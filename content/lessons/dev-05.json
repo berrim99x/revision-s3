@@ -1,0 +1,714 @@
+{
+ "id": "dev-05",
+ "module": "dev",
+ "n": 5,
+ "title": "الأنظمة المدمجة و CPS: التوقيت، الناقلات، الـ watchdog، الجدولة، والطاقة",
+ "titleSrc": "Ch. 1 (constraints, edge, energy) + Parts A and C of the 1-hour tests (Embedded Systems / IoT / CPS)",
+ "source": {
+  "file": "Course_s_support.pdf + 1-hour exams (Embedded Systems / IoT / CPS)",
+  "pages": "Ch. 1 p. 1–5, 9",
+  "teacher": "current",
+  "label": "Ch. 1 + tests"
+ },
+ "scope": "in",
+ "kinds": [
+  "concepts",
+  "comparison",
+  "formulas",
+  "exercises"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**Part A و C في امتحاني الساعة:** تعريف **CPS** و**النظام المدمج** مع مثال (4 عناصر)، **latency / jitter / throughput**، **UART + newline**، **I2C مقابل SPI**، **watchdog**؛ ثم **utilization U** و**Rate Monotonic** (T1 و T2 أو ثلاث مهام)، و**الطاقة**: النوم مقابل التأخير والموثوقية. **hysteresis** و **moving average** و **sampling rate** في الدرس 2.",
+ "idea": "**النظام المدمج** = حاسوب صغير (MCU + برنامج) **مخفي داخل جهاز** يؤدي مهمة واحدة بموارد محدودة وقيود **زمنية**. **CPS** = حلقة **حساب + شبكة + عملية فيزيائية**: حساسات ← controller ← actuators ← العالم. لتحكم جيد نقيس **التأخير (latency)**، **عدم انتظامه (jitter)**، و**الكمية (throughput)**؛ نختار **الناقل** (UART، I2C، SPI)؛ نحمي البرنامج بـ **watchdog**؛ نتأكد أن المهام **تلحق** ($U = \\sum C/T$، Rate Monotonic)؛ ونوفّر **الطاقة** بالنوم مع قبول ثمنه.",
+ "quick": [
+  "Embedded system: 4 عناصر",
+  "CPS: process · sensors · controller · actuators",
+  "Latency",
+  "Jitter",
+  "Throughput",
+  "UART + \\n",
+  "I2C مقابل SPI",
+  "Watchdog",
+  "Task: T، C، D",
+  "U = Σ C/T",
+  "Rate Monotonic",
+  "حد Liu & Layland",
+  "0.828 · 0.780",
+  "Response time",
+  "Duty cycling",
+  "Batching",
+  "Trade-off: طاقة ↔ تأخير"
+ ],
+ "analogy": "**المعمل الصغير:**\n- **النظام المدمج** = عامل متخصص في آلة واحدة (لا يتصفح الإنترنت، يراقب الفرن فقط).\n- **CPS** = العامل + الفرن + ميزان الحرارة + صمام الغاز: يقيس ويقرر ويعدّل، في حلقة.\n- **Latency** = كم يتأخر العامل بعد صفارة الإنذار؛ **jitter** = هل يتأخر نفس المدة كل مرة؛ **throughput** = كم قطعة ينتج في الساعة.\n- **Watchdog** = مشرف يقول: «إن لم تلوّح لي كل دقيقة، سأعيد تشغيل الآلة».\n- **الجدولة** = يوم العامل: هل يكفيه الوقت لكل مهامه الدورية؟",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 0) ما يقوله ملف الأستاذ\n- **Constraints** (من خصائص IoT): طاقة، حساب، ذاكرة، bandwidth **محدودة**.\n- **Edge/gateway:** يقلل **latency** و bandwidth، ويسمح بالعمل offline و**قواعد سلامة محلية**.\n- **تسيير الطاقة:** Deep sleep → Wake up → Read → Process → Transmit → Deep sleep (كل 5 دقائق مثلاً).\n- **حلقة sensing–decision–actuation:** البيئة ← حساس ← قياس ← controller ← قرار ← actuator ← البيئة.\n- عنوان الفصل 4.3: **Sensor and actuator programming** (بلا نص). `[ناقص: يحتاج المصدر]`\n\n<span class=\"label-extra\">توضيح إضافي</span> كل ما يلي **ليس في ملف الأستاذ**؛ إنه **Part A و C** من امتحاني الساعة (عنوانهما «Embedded Systems / IoT / CPS»، وهو الاسم الآخر للمقياس).\n\n### 1) النظام المدمج (embedded system)\n- **تعريف:** نظام حاسوبي (**microcontroller + firmware**) **مدمج داخل جهاز أكبر** لأداء **وظيفة مخصصة**، بموارد **محدودة**، ويتفاعل مع العالم المادي، وغالباً بقيود **زمن حقيقي**.\n- **مثال: عقدة البيت البلاستيكي (ESP32 + BME280):**\n  - **(i) القيود:** بطارية (طاقة)، ذاكرة RAM صغيرة، معالج بسيط، تكلفة وحجم.\n  - **(ii) المدخلات:** الحرارة والرطوبة والضغط (BME280 عبر I2C)، أوامر عبر Wi-Fi.\n  - **(iii) المخرجات:** relay المروحة، رسائل MQTT، LED.\n  - **(iv) التوقيت:** قياس **كل 5 دقائق**؛ تشغيل المروحة خلال **ثوانٍ** من تجاوز العتبة.\n\n### 2) النظام السيبراني الفيزيائي (CPS)\n- **تعريف:** **تكامل الحساب والشبكة مع عملية فيزيائية**: حواسيب مدمجة **تراقب وتتحكم** في العملية في **حلقة تغذية راجعة (feedback loop)**، والعملية بدورها تؤثر على الحساب.\n- **مثال: التحكم في حرارة البيت البلاستيكي:**\n  - **(i) العملية الفيزيائية:** حرارة الهواء داخل البيت (تسخنها الشمس، يبرّدها الهواء).\n  - **(ii) الحساسات:** BME280 (حرارة، رطوبة).\n  - **(iii) الـ controller:** ESP32 بقاعدة hysteresis (ON 29 °C، OFF 27 °C).\n  - **(iv) الـ actuators:** relay + مروحة، (ومضخة ري).\n- **أمثلة أخرى:** تثبيت سرعة السيارة (cruise control)، منظم الأنسولين، شبكة كهرباء ذكية، روبوت صناعي.\n- **العلاقة:** كل CPS فيه **أنظمة مدمجة**؛ IoT يضيف **الاتصال بالإنترنت والـ cloud**؛ CPS يركّز على **حلقة التحكم مع الفيزياء**.\n\n### 3) Latency، jitter، throughput (سؤال الامتحان A)\n| المقياس | التعريف | متى يكون الأهم |\n|---|---|---|\n| **Latency** | **الزمن** بين حدث والاستجابة له (أو بين الإرسال والاستقبال) | **زر توقف طارئ**، airbag، فتح البوابة أمام سيارة |\n| **Jitter** | **تغيّر** الـ latency (أو الفترة) من مرة لأخرى | **حلقة تحكم دورية** تفترض أن العيّنات كل 10 ms بالضبط، الصوت، التحكم في المحركات |\n| **Throughput** | **كمية البيانات** في وحدة زمن (B/s، عيّنات/s) | **كاميرا** أو حساس اهتزاز بآلاف العيّنات، تحميل **OTA** |\n- **مثال jitter:** رسائل يُفترض أن تصل كل 100 ms وصلت بفواصل 98، 103، 100، 99 ms: المتوسط 100 لكن **jitter ≈ ±3 ms**.\n\n### 4) الناقلات: UART، I2C، SPI\n\n| | **UART** | **I2C** | **SPI** |\n|---|---|---|---|\n| الأسلاك | TX، RX (+ GND) | **SDA، SCL** (+ GND) | **SCLK، MOSI، MISO، CS** لكل جهاز |\n| الساعة | غير متزامن (**baud rate** متفق عليه) | متزامن | متزامن |\n| أجهزة كثيرة | نقطة إلى نقطة | **نعم**، بالعنوان (7 bit) على نفس السلكين | نعم، **سلك CS** لكل جهاز |\n| السرعة المعتادة | 9600 – 115200 baud وأكثر | 100 kHz، **400 kHz**، 1 MHz | **عشرات MHz** |\n| الاتجاه | full-duplex | **half-duplex** | **full-duplex** |\n| تأكيد | لا | **ACK** بعد كل byte | لا |\n| أمثلة | GPS، طباعة debug، ESP32 ← PC | BME280، EEPROM، RTC | شاشات، بطاقات SD، ADC سريع |\n\n- **لماذا I2C؟ (سؤال B)** 1) **سلكان فقط** لأجهزة كثيرة (عناوين) ← **pins أقل**. 2) **ACK** مدمج وبساطة الوصل، مناسب لحساسات **بطيئة** (حرارة، رطوبة).\n- **لماذا SPI؟** 1) **أسرع بكثير** (MHz) و **full-duplex** ← شاشات، SD، ADC سريع. 2) **بروتوكول بسيط** بلا عناوين ولا تحكيم، وتوقيت يحدده الـ master.\n- **الثمن:** SPI يحتاج **سلك CS لكل جهاز**؛ I2C **أبطأ** والسلكان مشتركان.\n\n### 5) UART ولماذا ننهي الرسالة بـ \\n (سؤال الامتحان A)\n- UART ينقل **تيار bytes متصل بلا حدود رسائل**؛ الـ newline **يحدد نهاية الرسالة (framing)**.\n- **فائدتان:** 1) المستقبِل يقرأ **سطراً سطراً** (`readline`) ويحلّل بسهولة، ويعود للتزامن **بعد سطر تالف** (يرمي حتى `\\n` التالي). 2) **مقروء للإنسان** في Serial Monitor ويُحفظ مباشرة كسجل أو **CSV**.\n- **عيب:** إذا احتوت البيانات على `\\n` (أو binary) **ينكسر** التقسيم (تحتاج escaping)؛ والنص **أكبر** من binary؛ والخلط بين `\\n` و `\\r\\n`.\n\n### 6) الـ watchdog timer (سؤال الامتحان B)\n- **ما هو؟** عدّاد **عتادي** يجب أن «**يُغذّى (feed / kick)**» دورياً من البرنامج؛ إن لم يُغذَّ قبل انتهاء المهلة (timeout) **يعيد تشغيل** الـ MCU (المخطط 2).\n- **لماذا يحسّن الموثوقية؟** يكتشف **تعلّق البرنامج** (حلقة لا نهائية، deadlock، انتظار جهاز لا يرد) ويعيد الجهاز للعمل **وحده**.\n- **فائدتان:** 1) **استرجاع آلي** دون تدخل بشري (مهم لأجهزة بعيدة في حقل). 2) **إتاحة أعلى**، ويمكن **تسجيل سبب إعادة التشغيل** للتشخيص.\n- **خطر إذا أسيء ضبطه:** مهلة **قصيرة جداً** ← إعادة تشغيل أثناء عملية طويلة عادية (اتصال Wi-Fi، كتابة flash) ← **حلقة إعادة تشغيل**؛ أو التغذية من **مقاطعة timer** مهما كانت حالة البرنامج ← **يخفي** التعلّق؛ وإعادة التشغيل **تفقد البيانات** في الذاكرة.\n\n### 7) الجدولة: utilization و Rate Monotonic (سؤالا الامتحانين)\n- **مهمة دورية** $T_i$: **فترة** $T$، أسوأ زمن تنفيذ **WCET** $C$، **مهلة** $D$ (هنا $D = T$).\n- **استعمال المعالج:** $U = \\sum_i \\frac{C_i}{T_i}$. شرط **ضروري**: $U \\le 1$.\n- **Rate Monotonic (RM):** أولوية **ثابتة**، **فترة أقصر = أولوية أعلى**، مع **preemption** (المهمة الأعلى توقف الأدنى).\n- **حد Liu & Layland (شرط كافٍ لـ RM):** $U \\le n(2^{1/n} - 1)$: n = 1 ← **1**، n = 2 ← **0.828**، n = 3 ← **0.780**، ويقترب من **0.693** (ln 2).\n- **امتحان A:** $U = \\frac{2}{10} + \\frac{6}{25} = 0.2 + 0.24 = 0.44 \\le 0.828$ ← **قابل للجدولة** على أساس الاستعمال (المخطط 1).\n- **امتحان B:** $U = \\frac{1}{5} + \\frac{3}{20} + \\frac{8}{50} = 0.2 + 0.15 + 0.16 = 0.51 \\le 0.780$ ← قابل للجدولة؛ **T1 أعلى أولوية** لأن فترته **الأقصر (5 ms)**.\n- **انتبه:** إذا كان $0.780 < U \\le 1$ فالحد **لا يحكم**: قد تنجح الجدولة وقد لا تنجح ← تحليل زمن الاستجابة (أعمق 10).\n\n### 8) الطاقة في الاتصال (سؤال الامتحان B)\n- **استراتيجيات:** 1) **duty cycling**: الراديو **نائم** ويستيقظ للإرسال فقط (الدرس 2). 2) **التجميع (batching)**: رسالة واحدة لعدة قيم (الدرس 4). 3) **الإرسال عند التغيّر أو العتبة** (event-driven). 4) **معالجة محلية** (متوسط) وتنسيق **binary**. 5) **قدرة إرسال أقل** أو تقنية منخفضة الطاقة (BLE، LoRaWAN).\n- **الثمن (trade-off):**\n  - **Latency:** البيانات تنتظر الاستيقاظ أو امتلاء الدفعة؛ و**الأوامر نحو الجهاز** لا تصل إلا وهو مستيقظ.\n  - **Reliability:** وقت أقل لـ ACK و retries؛ ضياع رسالة دفعة = ضياع عدة قيم؛ أحداث بين استيقاظين **لا تُرى**؛ وإعادة الاتصال بـ Wi-Fi عند كل استيقاظ تأخذ وقتاً وطاقة.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 0) ما يقوله ملف الأستاذ\n- **Constraints** (من خصائص IoT): طاقة، حساب، ذاكرة، bandwidth **محدودة**.\n- **Edge/gateway:** يقلل **latency** و bandwidth، ويسمح بالعمل offline و**قواعد سلامة محلية**.\n- **تسيير الطاقة:** Deep sleep → Wake up → Read → Process → Transmit → Deep sleep (كل 5 دقائق مثلاً).\n- **حلقة sensing–decision–actuation:** البيئة ← حساس ← قياس ← controller ← قرار ← actuator ← البيئة.\n- عنوان الفصل 4.3: **Sensor and actuator programming** (بلا نص). `[ناقص: يحتاج المصدر]`\n\n<span class=\"label-extra\">توضيح إضافي</span> كل ما يلي **ليس في ملف الأستاذ**؛ إنه **Part A و C** من امتحاني الساعة (عنوانهما «Embedded Systems / IoT / CPS»، وهو الاسم الآخر للمقياس).\n\n### 1) النظام المدمج (embedded system)\n- **تعريف:** نظام حاسوبي (**microcontroller + firmware**) **مدمج داخل جهاز أكبر** لأداء **وظيفة مخصصة**، بموارد **محدودة**، ويتفاعل مع العالم المادي، وغالباً بقيود **زمن حقيقي**.\n- **مثال: عقدة البيت البلاستيكي (ESP32 + BME280):**\n  - **(i) القيود:** بطارية (طاقة)، ذاكرة RAM صغيرة، معالج بسيط، تكلفة وحجم.\n  - **(ii) المدخلات:** الحرارة والرطوبة والضغط (BME280 عبر I2C)، أوامر عبر Wi-Fi.\n  - **(iii) المخرجات:** relay المروحة، رسائل MQTT، LED.\n  - **(iv) التوقيت:** قياس **كل 5 دقائق**؛ تشغيل المروحة خلال **ثوانٍ** من تجاوز العتبة.\n\n### 2) النظام السيبراني الفيزيائي (CPS)\n- **تعريف:** **تكامل الحساب والشبكة مع عملية فيزيائية**: حواسيب مدمجة **تراقب وتتحكم** في العملية في **حلقة تغذية راجعة (feedback loop)**، والعملية بدورها تؤثر على الحساب.\n- **مثال: التحكم في حرارة البيت البلاستيكي:**\n  - **(i) العملية الفيزيائية:** حرارة الهواء داخل البيت (تسخنها الشمس، يبرّدها الهواء).\n  - **(ii) الحساسات:** BME280 (حرارة، رطوبة).\n  - **(iii) الـ controller:** ESP32 بقاعدة hysteresis (ON 29 °C، OFF 27 °C).\n  - **(iv) الـ actuators:** relay + مروحة، (ومضخة ري).\n- **أمثلة أخرى:** تثبيت سرعة السيارة (cruise control)، منظم الأنسولين، شبكة كهرباء ذكية، روبوت صناعي.\n- **العلاقة:** كل CPS فيه **أنظمة مدمجة**؛ IoT يضيف **الاتصال بالإنترنت والـ cloud**؛ CPS يركّز على **حلقة التحكم مع الفيزياء**.\n\n### 3) Latency، jitter، throughput (سؤال الامتحان A)\n| المقياس | التعريف | متى يكون الأهم |\n|---|---|---|\n| **Latency** | **الزمن** بين حدث والاستجابة له (أو بين الإرسال والاستقبال) | **زر توقف طارئ**، airbag، فتح البوابة أمام سيارة |\n| **Jitter** | **تغيّر** الـ latency (أو الفترة) من مرة لأخرى | **حلقة تحكم دورية** تفترض أن العيّنات كل 10 ms بالضبط، الصوت، التحكم في المحركات |\n| **Throughput** | **كمية البيانات** في وحدة زمن (B/s، عيّنات/s) | **كاميرا** أو حساس اهتزاز بآلاف العيّنات، تحميل **OTA** |\n- **مثال jitter:** رسائل يُفترض أن تصل كل 100 ms وصلت بفواصل 98، 103، 100، 99 ms: المتوسط 100 لكن **jitter ≈ ±3 ms**.\n\n### 4) الناقلات: UART، I2C، SPI\n\n| | **UART** | **I2C** | **SPI** |\n|---|---|---|---|\n| الأسلاك | TX، RX (+ GND) | **SDA، SCL** (+ GND) | **SCLK، MOSI، MISO، CS** لكل جهاز |\n| الساعة | غير متزامن (**baud rate** متفق عليه) | متزامن | متزامن |\n| أجهزة كثيرة | نقطة إلى نقطة | **نعم**، بالعنوان (7 bit) على نفس السلكين | نعم، **سلك CS** لكل جهاز |\n| السرعة المعتادة | 9600 – 115200 baud وأكثر | 100 kHz، **400 kHz**، 1 MHz | **عشرات MHz** |\n| الاتجاه | full-duplex | **half-duplex** | **full-duplex** |\n| تأكيد | لا | **ACK** بعد كل byte | لا |\n| أمثلة | GPS، طباعة debug، ESP32 ← PC | BME280، EEPROM، RTC | شاشات، بطاقات SD، ADC سريع |\n\n- **لماذا I2C؟ (سؤال B)** 1) **سلكان فقط** لأجهزة كثيرة (عناوين) ← **pins أقل**. 2) **ACK** مدمج وبساطة الوصل، مناسب لحساسات **بطيئة** (حرارة، رطوبة).\n- **لماذا SPI؟** 1) **أسرع بكثير** (MHz) و **full-duplex** ← شاشات، SD، ADC سريع. 2) **بروتوكول بسيط** بلا عناوين ولا تحكيم، وتوقيت يحدده الـ master.\n- **الثمن:** SPI يحتاج **سلك CS لكل جهاز**؛ I2C **أبطأ** والسلكان مشتركان.\n\n### 5) UART ولماذا ننهي الرسالة بـ \\n (سؤال الامتحان A)\n- UART ينقل **تيار bytes متصل بلا حدود رسائل**؛ الـ newline **يحدد نهاية الرسالة (framing)**.\n- **فائدتان:** 1) المستقبِل يقرأ **سطراً سطراً** (`readline`) ويحلّل بسهولة، ويعود للتزامن **بعد سطر تالف** (يرمي حتى `\\n` التالي). 2) **مقروء للإنسان** في Serial Monitor ويُحفظ مباشرة كسجل أو **CSV**.\n- **عيب:** إذا احتوت البيانات على `\\n` (أو binary) **ينكسر** التقسيم (تحتاج escaping)؛ والنص **أكبر** من binary؛ والخلط بين `\\n` و `\\r\\n`.\n\n### 6) الـ watchdog timer (سؤال الامتحان B)\n- **ما هو؟** عدّاد **عتادي** يجب أن «**يُغذّى (feed / kick)**» دورياً من البرنامج؛ إن لم يُغذَّ قبل انتهاء المهلة (timeout) **يعيد تشغيل** الـ MCU (المخطط 2).\n- **لماذا يحسّن الموثوقية؟** يكتشف **تعلّق البرنامج** (حلقة لا نهائية، deadlock، انتظار جهاز لا يرد) ويعيد الجهاز للعمل **وحده**.\n- **فائدتان:** 1) **استرجاع آلي** دون تدخل بشري (مهم لأجهزة بعيدة في حقل). 2) **إتاحة أعلى**، ويمكن **تسجيل سبب إعادة التشغيل** للتشخيص.\n- **خطر إذا أسيء ضبطه:** مهلة **قصيرة جداً** ← إعادة تشغيل أثناء عملية طويلة عادية (اتصال Wi-Fi، كتابة flash) ← **حلقة إعادة تشغيل**؛ أو التغذية من **مقاطعة timer** مهما كانت حالة البرنامج ← **يخفي** التعلّق؛ وإعادة التشغيل **تفقد البيانات** في الذاكرة.\n\n### 7) الجدولة: utilization و Rate Monotonic (سؤالا الامتحانين)\n- **مهمة دورية** $T_i$: **فترة** $T$، أسوأ زمن تنفيذ **WCET** $C$، **مهلة** $D$ (هنا $D = T$).\n- **استعمال المعالج:** $U = \\sum_i \\frac{C_i}{T_i}$. شرط **ضروري**: $U \\le 1$.\n- **Rate Monotonic (RM):** أولوية **ثابتة**، **فترة أقصر = أولوية أعلى**، مع **preemption** (المهمة الأعلى توقف الأدنى).\n- **حد Liu & Layland (شرط كافٍ لـ RM):** $U \\le n(2^{1/n} - 1)$: n = 1 ← **1**، n = 2 ← **0.828**، n = 3 ← **0.780**، ويقترب من **0.693** (ln 2).\n- **امتحان A:** $U = \\frac{2}{10} + \\frac{6}{25} = 0.2 + 0.24 = 0.44 \\le 0.828$ ← **قابل للجدولة** على أساس الاستعمال (المخطط 1).\n- **امتحان B:** $U = \\frac{1}{5} + \\frac{3}{20} + \\frac{8}{50} = 0.2 + 0.15 + 0.16 = 0.51 \\le 0.780$ ← قابل للجدولة؛ **T1 أعلى أولوية** لأن فترته **الأقصر (5 ms)**.\n- **انتبه:** إذا كان $0.780 < U \\le 1$ فالحد **لا يحكم**: قد تنجح الجدولة وقد لا تنجح ← تحليل زمن الاستجابة (أعمق 10).\n\n### 8) الطاقة في الاتصال (سؤال الامتحان B)\n- **استراتيجيات:** 1) **duty cycling**: الراديو **نائم** ويستيقظ للإرسال فقط (الدرس 2). 2) **التجميع (batching)**: رسالة واحدة لعدة قيم (الدرس 4). 3) **الإرسال عند التغيّر أو العتبة** (event-driven). 4) **معالجة محلية** (متوسط) وتنسيق **binary**. 5) **قدرة إرسال أقل** أو تقنية منخفضة الطاقة (BLE، LoRaWAN).\n- **الثمن (trade-off):**\n  - **Latency:** البيانات تنتظر الاستيقاظ أو امتلاء الدفعة؛ و**الأوامر نحو الجهاز** لا تصل إلا وهو مستيقظ.\n  - **Reliability:** وقت أقل لـ ACK و retries؛ ضياع رسالة دفعة = ضياع عدة قيم؛ أحداث بين استيقاظين **لا تُرى**؛ وإعادة الاتصال بـ Wi-Fi عند كل استيقاظ تأخذ وقتاً وطاقة.\n\n### 9) الفلترة في حلقة تحكم سريعة\n<span class=\"label-extra\">توضيح إضافي</span> (سؤال B، Part C1c) moving average على N عيّنة **يؤخر** رؤية التغيّر الحقيقي بنحو **(N − 1) / 2 عيّنة** في المتوسط ← في حلقة سريعة (محرك، توازن) هذا التأخير قد يجعل التحكم **متأخراً أو غير مستقر**. الحل: N صغير، أو فلتر أخف، أو hysteresis. (التفاصيل والأرقام في الدرس 2.)\n\n### 10) تحليل زمن الاستجابة (response time)\n<span class=\"label-extra\">توضيح إضافي</span> اختبار **دقيق** لـ RM: زمن استجابة المهمة $i$ = تنفيذها + ما تقطعه المهام الأعلى أولوية:\n\n$$R_i = C_i + \\sum_{j \\in hp(i)} \\left\\lceil \\frac{R_i}{T_j} \\right\\rceil C_j$$\n\nنكرر حتى تثبت القيمة؛ إذا $R_i \\le D_i$ لكل مهمة ← قابلة للجدولة.\n- **A:** $R_1 = 2$؛ $R_2 = 6 + \\lceil 8/10 \\rceil \\cdot 2 = 8 \\le 25$ ✓.\n- **B:** $R_1 = 1$؛ $R_2 = 3 + \\lceil 4/5 \\rceil \\cdot 1 = 4 \\le 20$ ✓؛ $R_3 = 8 + \\lceil 14/5 \\rceil \\cdot 1 + \\lceil 14/20 \\rceil \\cdot 3 = 8 + 3 + 3 = 14 \\le 50$ ✓.\n\n### 11) RM مقابل EDF\n<span class=\"label-extra\">توضيح إضافي</span>\n| | **Rate Monotonic** | **EDF (Earliest Deadline First)** |\n|---|---|---|\n| الأولوية | **ثابتة** (الفترة الأقصر أولاً) | **متغيرة** (أقرب مهلة أولاً) |\n| شرط النجاح (D = T) | كافٍ: $U \\le n(2^{1/n}-1)$ | **ضروري وكافٍ:** $U \\le 1$ |\n| التنفيذ | بسيط، متوفر في كل RTOS (مثل FreeRTOS بأولويات) | أعقد |\n\n### 12) مثال الحاسبة السريعة\n<span class=\"label-extra\">توضيح إضافي</span> 3 مهام: (T = 4، C = 1)، (T = 8، C = 2)، (T = 16، C = 4): $U = 0.25 + 0.25 + 0.25 = 0.75 \\le 0.780$ ← قابلة للجدولة بـ RM حسب الحد؛ ومع (T = 16، C = 6) يصبح $U = 0.875 > 0.780$ ← الحد **لا يكفي**، نحتاج تحليل زمن الاستجابة.\n\n### 13) أسئلة مجاورة محتملة: الزمن الحقيقي hard مقابل soft\n<span class=\"label-extra\">توضيح إضافي</span> الفرضان مبنيان على **أزواج متوازية** (CPS ↔ embedded، MQTT/HTTP ↔ I2C/SPI…). هذه الأقسام الثلاثة **أزواج قريبة** قد تأتي في النهائي، وليست في الدرس ولا في الفرضين.\n- **نظام زمن حقيقي (real-time):** صحة النتيجة تعتمد على **قيمتها وعلى وقت وصولها** (قبل **المهلة deadline**).\n- **Hard real-time:** تفويت المهلة **ولو مرة** = فشل أو خطر. أمثلة: الوسادة الهوائية، فرامل ABS، **زر التوقف الطارئ** لآلة.\n- **Soft real-time:** التفويت أحياناً = **جودة أقل** فقط. أمثلة: تحديث لوحة التحكم، بث فيديو، تسجيل الحرارة كل دقيقة.\n- **Firm real-time** للمعلومة فقط: النتيجة المتأخرة **بلا فائدة** فتُرمى، لكن دون ضرر، مثل عيّنة وصلت متأخرة.\n- **في الجدولة:** المهام **hard** هي التي نتحقق لها رياضياً (U، حد Liu & Layland، زمن الاستجابة).\n\n### 14) Polling مقابل interrupts\n<span class=\"label-extra\">توضيح إضافي</span>\n**Polling** (السؤال الدوري):\n- **الفكرة:** الحلقة تقرأ المدخل **مرة بعد مرة**: «هل ضُغط الزر؟»\n- **مزايا:** **بسيط**، توقيته متوقع، ومناسب لقياس **دوري بطيء**.\n- **عيوب:** يستهلك المعالج والطاقة، **قد يفوّت** حدثاً قصيراً بين قراءتين، والتأخير قد يصل إلى فترة الـ polling.\n- **مثال:** قراءة BME280 كل 5 دقائق.\n\n**Interrupt** (المقاطعة):\n- **الفكرة:** العتاد **ينبّه** المعالج عند الحدث، فتُنفَّذ دالة قصيرة (ISR) فوراً، مثل **جرس الباب**.\n- **مزايا:** **رد فعل سريع**، لا يضيع حدثاً قصيراً، والمعالج يمكنه **النوم** حتى الحدث (طاقة أقل).\n- **عيوب:** **أعقد**: الـ ISR يجب أن تكون **قصيرة**، والمتغيرات المشتركة تحتاج `volatile` وحماية، ومقاطعات كثيرة (ضجيج، ارتداد زر) **تُغرق** المعالج.\n- **مثال:** حساس التسرب، زر التوقف الطارئ، الاستيقاظ من deep sleep.\n\n### 15) Debouncing (إزالة ارتداد الزر)\n<span class=\"label-extra\">توضيح إضافي</span>\n- **المشكلة:** تلامس الزر الميكانيكي **يرتد**: يُفتح ويُغلق عدة مرات خلال **بضع ميلي ثوانٍ** (عادة أقل من نحو 20 ms) ← ضغطة واحدة تُقرأ **عدة ضغطات** (عدّاد خاطئ، toggle ينتهي في حالة خاطئة، مقاطعات كثيرة).\n- **الحل البرمجي:** لا نقبل التغيير إلا إذا **بقي المدخل ثابتاً** مدة معيّنة (مثلاً 20 إلى 50 ms)، أو نتجاهل الحواف الجديدة 50 ms بعد أول حافة. **العتادي:** مرشح RC + Schmitt trigger.\n- **فائدتان:** 1) ضغطة واحدة = **حدث واحد** (عدّ صحيح). 2) مقاطعات زائفة أقل.\n- **عيب:** يضيف **تأخيراً** بقدر مدة الـ debounce، ومدة طويلة جداً تجعل الزر **بطيئاً** أو تفوّت ضغطات سريعة حقيقية.\n- **نفس فكرة الـ hysteresis** (الدرس 2): لا نتفاعل مع تقلبات سريعة صغيرة.\n"
+ },
+ "reminders": [
+  {
+   "from": "الدرس 2",
+   "title": "Hysteresis و moving average",
+   "src": "extra",
+   "md": "Part C1 في الامتحانين: **عتبة واحدة** ← تذبذب. **Hysteresis**: ON 29 °C، OFF 27 °C، وبينهما نحتفظ بالحالة (ثمنه تأرجح أوسع). **Moving average** على N: ينعّم الضجيج (ثمنه **التأخير**)."
+  },
+  {
+   "from": "الدرس 2",
+   "title": "Sampling rate مقابل resolution",
+   "src": "extra",
+   "md": "**Sampling rate** = عيّنات في الثانية (التفاصيل في **الزمن**: اهتزاز، صوت). **Resolution** = أصغر تغيّر في القيمة (bits: قياس دقيق لحرارة بطيئة، وزن)."
+  }
+ ],
+ "example": {
+  "title": "مثال محلول: سؤال الجدولة كاملاً بأسلوب الامتحان",
+  "src": "exam",
+  "md": "**السؤال (امتحان الساعة B، Part C2):** T1 (5 ms، 1 ms، 5 ms)، T2 (20 ms، 3 ms، 20 ms)، T3 (50 ms، 8 ms، 50 ms). (a) احسب U. (b) مع Rate Monotonic، أي مهمة لها الأولوية الأعلى ولماذا؟\n\n**الجواب بلغة الورقة:**\n\n(a) $U = \\frac{1}{5} + \\frac{3}{20} + \\frac{8}{50} = 0.20 + 0.15 + 0.16 = 0.51$ (51% of the CPU).\n\n(b) *T1 has the highest priority because Rate Monotonic gives higher priority to shorter periods, and T1 has the shortest period (5 ms); then T2 (20 ms), then T3 (50 ms).*\n\n**إضافة تُكسبك الثقة (غير مطلوبة):** *Since U = 0.51 ≤ 3(2^{1/3} − 1) ≈ 0.78, the task set is schedulable under RM (Liu & Layland sufficient test).*\n\n<span class=\"label-extra\">توضيح إضافي</span> السؤال من امتحان الأستاذ؛ الحل من صنعنا ومحسوب بالبرنامج (U و الحد وزمن الاستجابة)."
+ },
+ "diagrams": [
+  {
+   "kind": "svg",
+   "caption": "توضيح إضافي: جدولة Rate Monotonic لمهمتي امتحان A خلال 50 ميلي ثانية، والمهمة T1 أولويتها أعلى فتقاطع T2 عند اللحظة 30",
+   "svg": "<svg viewBox=\"0 0 360 174\" role=\"img\" aria-label=\"Rate monotonic schedule of test A over 50 ms: T1 runs 2 ms every 10 ms with higher priority; T2 runs 6 ms every 25 ms and is preempted by T1 at 30 ms\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><text x=\"28\" y=\"46\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\">T1</text><line x1=\"34\" y1=\"54\" x2=\"354\" y2=\"54\" stroke=\"currentColor\" stroke-opacity=\".5\"/><line x1=\"34.0\" y1=\"22\" x2=\"34.0\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M30.5 29 L37.5 29 L34.0 34 z\" fill=\"currentColor\"/><line x1=\"98.0\" y1=\"22\" x2=\"98.0\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M94.5 29 L101.5 29 L98.0 34 z\" fill=\"currentColor\"/><line x1=\"162.0\" y1=\"22\" x2=\"162.0\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M158.5 29 L165.5 29 L162.0 34 z\" fill=\"currentColor\"/><line x1=\"226.0\" y1=\"22\" x2=\"226.0\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M222.5 29 L229.5 29 L226.0 34 z\" fill=\"currentColor\"/><line x1=\"290.0\" y1=\"22\" x2=\"290.0\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M286.5 29 L293.5 29 L290.0 34 z\" fill=\"currentColor\"/><text x=\"28\" y=\"98\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\">T2</text><line x1=\"34\" y1=\"106\" x2=\"354\" y2=\"106\" stroke=\"currentColor\" stroke-opacity=\".5\"/><line x1=\"34.0\" y1=\"74\" x2=\"34.0\" y2=\"82\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M30.5 81 L37.5 81 L34.0 86 z\" fill=\"currentColor\"/><line x1=\"194.0\" y1=\"74\" x2=\"194.0\" y2=\"82\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M190.5 81 L197.5 81 L194.0 86 z\" fill=\"currentColor\"/><rect x=\"34.0\" y=\"34\" width=\"12.8\" height=\"20\" rx=\"2\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"40.4\" y=\"48\" font-size=\"8\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">T1</text><rect x=\"46.8\" y=\"86\" width=\"38.4\" height=\"20\" rx=\"2\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"66.0\" y=\"100\" font-size=\"8\" text-anchor=\"middle\">T2</text><rect x=\"98.0\" y=\"34\" width=\"12.8\" height=\"20\" rx=\"2\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"104.4\" y=\"48\" font-size=\"8\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">T1</text><rect x=\"162.0\" y=\"34\" width=\"12.8\" height=\"20\" rx=\"2\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"168.4\" y=\"48\" font-size=\"8\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">T1</text><rect x=\"194.0\" y=\"86\" width=\"32.0\" height=\"20\" rx=\"2\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"210.0\" y=\"100\" font-size=\"8\" text-anchor=\"middle\">T2</text><rect x=\"226.0\" y=\"34\" width=\"12.8\" height=\"20\" rx=\"2\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"232.4\" y=\"48\" font-size=\"8\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">T1</text><rect x=\"238.8\" y=\"86\" width=\"6.4\" height=\"20\" rx=\"2\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><rect x=\"290.0\" y=\"34\" width=\"12.8\" height=\"20\" rx=\"2\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"296.4\" y=\"48\" font-size=\"8\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">T1</text><line x1=\"34.0\" y1=\"112\" x2=\"34.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"34.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">0</text><line x1=\"66.0\" y1=\"112\" x2=\"66.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"66.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">5</text><line x1=\"98.0\" y1=\"112\" x2=\"98.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"98.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">10</text><line x1=\"130.0\" y1=\"112\" x2=\"130.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"130.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">15</text><line x1=\"162.0\" y1=\"112\" x2=\"162.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"162.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">20</text><line x1=\"194.0\" y1=\"112\" x2=\"194.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"194.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">25</text><line x1=\"226.0\" y1=\"112\" x2=\"226.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"226.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">30</text><line x1=\"258.0\" y1=\"112\" x2=\"258.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"258.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">35</text><line x1=\"290.0\" y1=\"112\" x2=\"290.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"290.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">40</text><line x1=\"322.0\" y1=\"112\" x2=\"322.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"322.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">45</text><line x1=\"354.0\" y1=\"112\" x2=\"354.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"354.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">50</text><line x1=\"34\" y1=\"112\" x2=\"354\" y2=\"112\" stroke=\"currentColor\"/><text x=\"354\" y=\"139\" font-size=\"8\" text-anchor=\"end\">time (ms)</text><text x=\"226.0\" y=\"150\" font-size=\"8\" text-anchor=\"middle\" fill=\"var(--primary)\">t = 30: T1 preempts T2</text><line x1=\"226.0\" y1=\"142\" x2=\"226.0\" y2=\"108\" stroke=\"var(--primary)\" stroke-dasharray=\"2 2\"/><text x=\"34\" y=\"166\" font-size=\"8\">↓ = release. U = 2/10 + 6/25 = 0.44; worst response of T2 = 8 ms &lt; 25 ms</text></g></svg>"
+  },
+  {
+   "kind": "steps",
+   "caption": "توضيح إضافي: كيف يعمل الـ watchdog",
+   "nodes": [
+    {
+     "t": "Loop runs",
+     "d": "البرنامج يعمل عادياً"
+    },
+    {
+     "t": "Feed watchdog",
+     "d": "قبل انتهاء المهلة"
+    },
+    {
+     "t": "Hang",
+     "d": "حلقة لا نهائية أو انتظار"
+    },
+    {
+     "t": "Timeout",
+     "d": "لا تغذية في الوقت"
+    },
+    {
+     "t": "Reset",
+     "d": "إعادة تشغيل وتسجيل السبب"
+    }
+   ]
+  },
+  {
+   "kind": "cycle",
+   "caption": "توضيح إضافي: حلقة CPS في مثال البيت البلاستيكي",
+   "nodes": [
+    {
+     "t": "Physical process",
+     "d": "حرارة الهواء"
+    },
+    {
+     "t": "Sensors",
+     "d": "BME280"
+    },
+    {
+     "t": "Controller",
+     "d": "ESP32 + hysteresis"
+    },
+    {
+     "t": "Actuators",
+     "d": "relay + مروحة"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "t": "Embedded system",
+   "d": "MCU + firmware داخل جهاز"
+  },
+  {
+   "t": "CPS",
+   "d": "حساب + شبكة + عملية فيزيائية"
+  },
+  {
+   "t": "Feedback loop",
+   "d": "قياس ← قرار ← فعل ← قياس"
+  },
+  {
+   "t": "Latency",
+   "d": "زمن الاستجابة"
+  },
+  {
+   "t": "Jitter",
+   "d": "تغيّر زمن الاستجابة"
+  },
+  {
+   "t": "Throughput",
+   "d": "بيانات في الثانية"
+  },
+  {
+   "t": "UART",
+   "d": "TX/RX، baud rate"
+  },
+  {
+   "t": "I2C",
+   "d": "SDA/SCL، عناوين، ACK"
+  },
+  {
+   "t": "SPI",
+   "d": "4 أسلاك، سريع، CS"
+  },
+  {
+   "t": "Framing",
+   "d": "تحديد بداية ونهاية الرسالة"
+  },
+  {
+   "t": "Watchdog",
+   "d": "يعيد التشغيل عند التعلّق"
+  },
+  {
+   "t": "WCET",
+   "d": "أسوأ زمن تنفيذ"
+  },
+  {
+   "t": "Utilization",
+   "d": "U = Σ C/T"
+  },
+  {
+   "t": "Rate Monotonic",
+   "d": "فترة أقصر = أولوية أعلى"
+  },
+  {
+   "t": "Preemption",
+   "d": "الأعلى يوقف الأدنى"
+  },
+  {
+   "t": "Liu & Layland",
+   "d": "n(2^(1/n) − 1)"
+  },
+  {
+   "t": "Duty cycling",
+   "d": "نوم واستيقاظ دوري"
+  },
+  {
+   "t": "RTOS",
+   "d": "نظام تشغيل زمن حقيقي"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "star": true,
+   "title": "النظام المدمج",
+   "count": "تعريف + 4 عناصر",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- MCU + firmware **داخل جهاز**، وظيفة **مخصصة**، موارد **محدودة**، غالباً **زمن حقيقي**.\n- **مثال ESP32 + BME280:** قيود (بطارية، RAM، تكلفة)؛ مدخلات (T، H، P)؛ مخرجات (relay، MQTT، LED)؛ توقيت (كل 5 دقائق، المروحة خلال ثوانٍ).",
+   "exam": "An embedded system is a computer system, usually a microcontroller with dedicated firmware, built into a larger device to perform a specific function under limited resources and often real-time constraints. Example: a greenhouse node based on an ESP32. (i) Constraints: battery power, small memory, low cost and size. (ii) Inputs: temperature, humidity and pressure from a BME280 over I2C, and commands over Wi-Fi. (iii) Outputs: a fan relay, MQTT messages and a status LED. (iv) Timing: a measurement every five minutes, and the fan must react within a few seconds of the threshold being crossed.",
+   "hook": "**«عامل متخصص في آلة واحدة»**.",
+   "one": "حاسوب صغير مخفي بمهمة واحدة."
+  },
+  {
+   "id": "m2",
+   "star": true,
+   "title": "CPS",
+   "count": "تعريف + 4 عناصر",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **تكامل الحساب والشبكة مع عملية فيزيائية** في **حلقة تغذية راجعة**.\n- **مثال البيت البلاستيكي:** (i) حرارة الهواء، (ii) BME280، (iii) ESP32 + hysteresis، (iv) relay + مروحة.",
+   "exam": "A cyber-physical system (CPS) tightly integrates computation and networking with a physical process: embedded computers monitor and control the process through a feedback loop, and the process in turn affects the computation. Example: greenhouse climate control. (i) Physical process: the air temperature in the greenhouse. (ii) Sensors: a BME280 temperature and humidity sensor. (iii) Controller: an ESP32 running a hysteresis rule (ON at 29 °C, OFF at 27 °C). (iv) Actuators: a relay driving a ventilation fan (and an irrigation pump).",
+   "hook": "**«فيزياء ← حساس ← عقل ← يد ← فيزياء»**.",
+   "one": "CPS = حلقة تحكم مع العالم."
+  },
+  {
+   "id": "m3",
+   "star": true,
+   "title": "Latency، jitter، throughput",
+   "count": "3 + سيناريو لكل واحد",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **Latency:** زمن الاستجابة ← **توقف طارئ**، فتح البوابة.\n- **Jitter:** تغيّر الزمن ← **حلقة تحكم دورية**، صوت، محرك.\n- **Throughput:** بيانات في الثانية ← **كاميرا**، اهتزاز، OTA.",
+   "exam": "Latency is the time between an event (or a message being sent) and the response (or its reception); it matters most for an emergency stop or a gate that must open as a car arrives. Jitter is the variation of that latency or of a period from one occurrence to the next; it matters most in a periodic control loop that assumes samples exactly every 10 ms. Throughput is the amount of data processed or transferred per unit of time; it matters most for camera streaming, high-rate vibration monitoring or OTA firmware downloads.",
+   "hook": "**«متى؟ هل دائماً بنفس المدة؟ كم؟»**.",
+   "one": "سرعة، انتظام، كمية."
+  },
+  {
+   "id": "m4",
+   "star": true,
+   "title": "I2C مقابل SPI",
+   "count": "2 + 2 أسباب",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **I2C:** 1) سلكان لأجهزة كثيرة (عناوين) ← pins أقل. 2) ACK وبساطة، لحساسات بطيئة.\n- **SPI:** 1) أسرع بكثير (MHz) و full-duplex. 2) بروتوكول بسيط بلا عناوين، لشاشات و SD و ADC سريع.\n- الثمن: SPI = CS لكل جهاز؛ I2C أبطأ.",
+   "exam": "Choose I2C when you want to connect several sensors with only two shared wires (SDA and SCL), each device having its own address, which saves microcontroller pins, and when built-in acknowledgements and simple wiring are enough for slow sensors such as temperature or humidity sensors (typically 100–400 kHz). Choose SPI when you need much higher speed (tens of MHz) and full-duplex transfers, for example for displays, SD cards or fast ADCs, and when you prefer a simple protocol without addressing; its cost is more wires, with one chip-select line per device.",
+   "hook": "**«I2C يوفّر الأسلاك، SPI يوفّر الوقت»**.",
+   "one": "pins أقل أم سرعة أكبر."
+  },
+  {
+   "id": "m5",
+   "star": true,
+   "title": "UART و newline",
+   "count": "2 فوائد + 1 عيب",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- UART = تيار bytes **بلا حدود**؛ `\\n` = **framing**.\n- **فوائد:** 1) قراءة سطر سطر وإعادة التزامن بعد خطأ. 2) مقروء، سجل/CSV مباشر.\n- **عيب:** بيانات فيها `\\n` تكسر التقسيم؛ النص أكبر؛ `\\n` مقابل `\\r\\n`.",
+   "exam": "A UART link carries a continuous stream of bytes with no message boundaries, so a newline is used as a frame delimiter. Benefits: the receiver can read and parse one complete message per line (readline) and resynchronise after a corrupted or partial line by discarding up to the next newline; and the output stays human-readable in a serial monitor and can be logged directly as text or CSV. Drawback: if the data itself can contain a newline (or binary bytes), framing breaks unless it is escaped, and text lines are larger than a compact binary format.",
+   "hook": "**«النقطة في آخر الجملة»**.",
+   "one": "السطر الجديد يقول: انتهت الرسالة."
+  },
+  {
+   "id": "m6",
+   "star": true,
+   "title": "Watchdog",
+   "count": "دور + 2 فوائد + خطر",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- عدّاد يجب **تغذيته**؛ وإلا **reset**.\n- **فوائد:** استرجاع آلي من التعلّق دون إنسان؛ إتاحة أعلى + سبب الـ reset للتشخيص.\n- **خطر:** مهلة قصيرة ← reset loops؛ تغذية من interrupt ← يخفي التعلّق؛ فقد بيانات RAM.",
+   "exam": "A watchdog timer is a hardware counter that the firmware must refresh periodically; if the firmware hangs (infinite loop, deadlock, waiting on a peripheral) the timer expires and resets the microcontroller. It improves reliability because the device recovers automatically without human intervention, which is essential for remote IoT nodes, and the reset reason can be logged for diagnosis. If poorly configured, a timeout that is too short causes spurious resets or reset loops during long but normal operations such as a Wi-Fi connection, and feeding it from a timer interrupt regardless of the main loop hides real hangs; every reset also loses volatile data.",
+   "hook": "**«لوّح لي وإلا أطفأتك وأشعلتك»**.",
+   "one": "يعيد التشغيل عندما يتعلّق البرنامج."
+  },
+  {
+   "id": "m7",
+   "star": true,
+   "title": "U و Rate Monotonic",
+   "count": "صيغتان + نتيجتان",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- $U = \\sum C_i / T_i$؛ ضروري $U \\le 1$.\n- RM: **فترة أقصر = أولوية أعلى**، preemptive.\n- حد كافٍ: $n(2^{1/n} - 1)$ = 0.828 (n = 2)، 0.780 (n = 3).\n- **A:** 0.44 ✓. **B:** 0.51 ✓، T1 الأعلى (5 ms).",
+   "exam": "CPU utilization is U = Σ Ci/Ti. For test A, U = 2/10 + 6/25 = 0.44. Under fixed-priority preemptive Rate Monotonic scheduling (shorter period = higher priority) with deadlines equal to periods, the Liu & Layland bound n(2^{1/n} − 1) is a sufficient condition: for two tasks it equals about 0.828, and 0.44 ≤ 0.828, so the set is schedulable. For test B, U = 1/5 + 3/20 + 8/50 = 0.51 ≤ 0.78, and T1 has the highest priority because it has the shortest period (5 ms).",
+   "hook": "**«اجمع C/T، قارن بالحد، الأقصر أولاً»**.",
+   "one": "U ≤ الحد ← تلحق."
+  },
+  {
+   "id": "m8",
+   "star": true,
+   "title": "الطاقة في الاتصال",
+   "count": "5 استراتيجيات + ثمنها",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- duty cycling، batching، الإرسال عند التغيّر، معالجة محلية + binary، قدرة/تقنية منخفضة.\n- **ثمن latency:** انتظار الاستيقاظ أو الدفعة، الأوامر لا تصل والجهاز نائم.\n- **ثمن reliability:** retries أقل، ضياع دفعة كاملة، أحداث غير مرئية بين استيقاظين.",
+   "exam": "To save energy in the communication subsystem, the device can duty-cycle its radio (sleep most of the time and wake up only to transmit), batch several samples into one message, transmit only on change or when a threshold is crossed, and preprocess data locally. The trade-off is higher latency, because data wait for the next wake-up or for the batch to fill and downlink commands can only be received while the device is awake, and lower reliability, because there is less time for acknowledgements and retries, a lost batch loses several samples and events between wake-ups may be missed.",
+   "hook": "**«النائم لا يسمع»**.",
+   "one": "طاقة أقل = انتظار أطول."
+  },
+  {
+   "id": "m9",
+   "title": "أسئلة مجاورة: hard/soft، polling/interrupt، debouncing",
+   "count": "3 أزواج",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **Hard RT:** تفويت المهلة = فشل (وسادة هوائية، توقف طارئ). **Soft RT:** = جودة أقل (لوحة تحكم، فيديو).\n- **Polling:** بسيط ومتوقع، لكن يهدر المعالج وقد يفوّت حدثاً قصيراً. **Interrupt:** سريع، لا يفوّت، يسمح بالنوم؛ لكن ISR قصيرة و `volatile`.\n- **Debouncing:** الزر يرتد بضع ms ← نقبل التغيير بعد ثباته 20 إلى 50 ms. فائدتان: حدث واحد، مقاطعات أقل. عيب: تأخير.",
+   "exam": "In a hard real-time system, missing a deadline is a failure (airbag, emergency stop), whereas in a soft real-time system an occasional miss only degrades quality (dashboard refresh, video). Polling reads an input repeatedly: it is simple and predictable but wastes CPU time and energy and can miss short events; an interrupt makes the hardware notify the CPU when the event occurs: the reaction is fast, short events are not missed and the CPU can sleep, but the ISR must be short and shared variables must be protected. A mechanical button bounces for a few milliseconds, so one press can be read as several; debouncing accepts a change only after the input has been stable for about 20–50 ms. Benefits: one press gives one event and fewer spurious interrupts; drawback: it adds a small delay and may miss very fast presses.",
+   "hook": "**«المهلة، من يسأل، والزر المرتد»**.",
+   "one": "ثلاثة أزواج قريبة من أسئلة الفرض."
+  }
+ ],
+ "mistakes": [
+  "الخلط بين **latency** (كم يتأخر) و **jitter** (كم يتغير التأخير).",
+  "قول إن I2C **أسرع** من SPI: العكس.",
+  "في RM: إعطاء الأولوية للمهمة ذات **WCET** الأكبر أو الفترة الأطول: الأولوية للفترة **الأقصر**.",
+  "حساب U بـ C/D أو T/C: الصيغة **C/T** لكل مهمة ثم الجمع.",
+  "اعتبار حد Liu & Layland **شرطاً ضرورياً**: هو **كافٍ** فقط؛ فوقه لا نستنتج الفشل مباشرة.",
+  "ذكر فائدة الـ watchdog دون **الخطر** (السؤال يطلب الاثنين).",
+  "في سؤال الطاقة: ذكر الاستراتيجية دون **الثمن** (latency أو reliability)."
+ ],
+ "think": [
+  {
+   "q": "لماذا jitter أخطر على حلقة التحكم من latency ثابتة؟",
+   "a": "الـ controller مصمم لفترة عيّنات محددة؛ التأخير الثابت يمكن تعويضه، أما التغيّر العشوائي فيجعل الحسابات (مثل المشتقة) خاطئة ويهدد الاستقرار."
+  },
+  {
+   "q": "في جدول امتحان A، ماذا يحدث لو أصبح WCET لـ T2 يساوي 20 ms؟",
+   "a": "U = 0.2 + 0.8 = 1.0 > 0.828: الحد لا يكفي. نحسب R2 = 20 + ⌈R/10⌉·2 … = 26 > 25 ← تفشل المهلة."
+  },
+  {
+   "q": "لماذا لا نغذي الـ watchdog من مقاطعة timer؟",
+   "a": "لأن المقاطعة تستمر حتى لو تعلّقت الحلقة الرئيسية، فلا يكتشف الـ watchdog التعلّق أبداً."
+  },
+  {
+   "q": "جهاز يستيقظ كل 10 دقائق. المستخدم يرسل أمراً «افتح الصمام». ماذا يحدث؟",
+   "a": "الأمر ينتظر (retained أو في queue) حتى الاستيقاظ التالي: تأخير يصل إلى 10 دقائق. هذا ثمن الـ duty cycling."
+  }
+ ],
+ "check": [
+  {
+   "id": "dev-05-q1",
+   "type": "mcq",
+   "q": "In a CPS greenhouse example, the ESP32 running the hysteresis rule is the:",
+   "options": [
+    "Physical process",
+    "Sensor",
+    "Controller",
+    "Actuator"
+   ],
+   "answer": 2,
+   "explain": "process · sensors · controller · actuators."
+  },
+  {
+   "id": "dev-05-q2",
+   "type": "mcq",
+   "q": "Variation of latency from one message to the next is called:",
+   "options": [
+    "Throughput",
+    "Jitter",
+    "Bandwidth",
+    "Drift"
+   ],
+   "answer": 1,
+   "explain": "Jitter."
+  },
+  {
+   "id": "dev-05-q3",
+   "type": "mcq",
+   "q": "Which metric matters most for streaming camera images?",
+   "options": [
+    "Jitter",
+    "Throughput",
+    "Latency of an emergency stop",
+    "WCET"
+   ],
+   "answer": 1,
+   "explain": "كمية بيانات في الثانية."
+  },
+  {
+   "id": "dev-05-q4",
+   "type": "mcq",
+   "q": "A reason to choose I2C over SPI:",
+   "options": [
+    "Higher speed",
+    "Full-duplex transfers",
+    "Only two shared wires for many addressed devices",
+    "One chip-select per device"
+   ],
+   "answer": 2,
+   "explain": "SDA + SCL، عناوين."
+  },
+  {
+   "id": "dev-05-q5",
+   "type": "short",
+   "q": "Why is it common to terminate UART messages with a newline? Give two benefits and one drawback.",
+   "model": "UART is a byte stream without message boundaries, so the newline delimits messages. Benefits: line-by-line parsing with easy resynchronisation after a corrupted line; human-readable output that can be logged as text/CSV. Drawback: data containing a newline (or binary) breaks the framing unless escaped, and text is larger than binary.",
+   "explain": "⭐ Part A4، النسخة A."
+  },
+  {
+   "id": "dev-05-q6",
+   "type": "short",
+   "q": "Why can a watchdog timer improve reliability? Give two benefits and one risk if poorly configured.",
+   "model": "If the firmware hangs and stops feeding the watchdog, it resets the MCU. Benefits: automatic recovery without human intervention for remote devices; higher availability and a logged reset reason. Risk: too short a timeout causes reset loops during long normal operations (or feeding it from an interrupt hides real hangs).",
+   "explain": "⭐ Part A4، النسخة B."
+  },
+  {
+   "id": "dev-05-q7",
+   "type": "short",
+   "q": "T1: T = 10 ms, C = 2 ms; T2: T = 25 ms, C = 6 ms. Compute U and say whether the set is likely schedulable under fixed-priority preemptive scheduling.",
+   "model": "U = 2/10 + 6/25 = 0.44. With RM and D = T, the Liu & Layland bound for two tasks is 2(√2 − 1) ≈ 0.828; 0.44 ≤ 0.828, so it is schedulable.",
+   "explain": "⭐ Part C2، النسخة A."
+  },
+  {
+   "id": "dev-05-q8",
+   "type": "mcq",
+   "q": "Tasks: T1 (5 ms, 1 ms), T2 (20 ms, 3 ms), T3 (50 ms, 8 ms). U = ?",
+   "options": [
+    "0.36",
+    "0.44",
+    "0.51",
+    "0.78"
+   ],
+   "answer": 2,
+   "explain": "0.2 + 0.15 + 0.16."
+  },
+  {
+   "id": "dev-05-q9",
+   "type": "mcq",
+   "q": "Under Rate Monotonic, which task gets the highest priority?",
+   "options": [
+    "The one with the longest WCET",
+    "The one with the shortest period",
+    "The one released last",
+    "The one with the largest utilization"
+   ],
+   "answer": 1,
+   "explain": "shorter period = higher priority."
+  },
+  {
+   "id": "dev-05-q10",
+   "type": "tf",
+   "q": "If U is above the Liu & Layland bound but below 1, the task set is certainly not schedulable under RM.",
+   "answer": false,
+   "explain": "الحد كافٍ لا ضروري: نحتاج تحليل زمن الاستجابة."
+  },
+  {
+   "id": "dev-05-q11",
+   "type": "short",
+   "q": "Give one strategy to reduce the energy used by the radio of a battery device, and one trade-off it introduces.",
+   "model": "Duty-cycle the radio (sleep and wake only to transmit) or batch samples; trade-off: higher latency (data and downlink commands wait for the next wake-up) or lower reliability (fewer retries, a lost batch loses several samples).",
+   "explain": "⭐ Part C3، النسخة B."
+  },
+  {
+   "id": "dev-05-q12",
+   "type": "mcq",
+   "q": "Which bus is typically used in the course lab between the BME280 and the ESP32?",
+   "options": [
+    "SPI",
+    "UART",
+    "I2C",
+    "CAN"
+   ],
+   "answer": 2,
+   "explain": "SDA 21، SCL 22."
+  },
+  {
+   "id": "dev-05-q13",
+   "type": "mcq",
+   "q": "Which one is a hard real-time requirement?",
+   "options": [
+    "Refreshing a dashboard every second",
+    "Streaming a camera to a phone",
+    "Stopping a machine within 10 ms after the emergency button is pressed",
+    "Logging temperature every minute"
+   ],
+   "answer": 2,
+   "explain": "تفويت المهلة هنا = خطر."
+  },
+  {
+   "id": "dev-05-q14",
+   "type": "short",
+   "q": "Compare polling and interrupts for reading an input on a microcontroller: give one advantage and one drawback of each.",
+   "model": "Polling: simple and predictable timing, but wastes CPU time/energy and can miss short events between two reads. Interrupts: fast reaction, no missed short events and the CPU can sleep until the event, but more complex (short ISR, protected shared variables) and noisy inputs can flood the CPU with interrupts."
+  },
+  {
+   "id": "dev-05-q15",
+   "type": "short",
+   "q": "Why must a mechanical push-button be debounced? Give two benefits and one drawback.",
+   "model": "Its contacts bounce for a few milliseconds, so one press is read as several. Debouncing (accept a change only after the input is stable for 20–50 ms) gives one event per press and fewer spurious interrupts; drawback: it adds a small delay and may miss very fast presses."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Embedded system",
+   "back": "MCU + firmware · وظيفة مخصصة · موارد محدودة · زمن حقيقي"
+  },
+  {
+   "front": "CPS (4)",
+   "back": "process · sensors · controller · actuators"
+  },
+  {
+   "front": "Latency",
+   "back": "زمن الاستجابة · توقف طارئ"
+  },
+  {
+   "front": "Jitter",
+   "back": "تغيّر الزمن · حلقة تحكم دورية"
+  },
+  {
+   "front": "Throughput",
+   "back": "بيانات/ثانية · كاميرا، OTA"
+  },
+  {
+   "front": "I2C ✓",
+   "back": "سلكان · عناوين · ACK · بطيء"
+  },
+  {
+   "front": "SPI ✓",
+   "back": "MHz · full-duplex · CS لكل جهاز"
+  },
+  {
+   "front": "UART + \\n",
+   "back": "framing · مقروء/CSV · عيب: \\n في البيانات"
+  },
+  {
+   "front": "Watchdog",
+   "back": "استرجاع آلي · خطر: مهلة قصيرة"
+  },
+  {
+   "front": "U",
+   "back": "Σ C/T"
+  },
+  {
+   "front": "RM",
+   "back": "فترة أقصر = أولوية أعلى"
+  },
+  {
+   "front": "حد L&L",
+   "back": "n=2: 0.828 · n=3: 0.780 · ∞: 0.693"
+  },
+  {
+   "front": "امتحان A",
+   "back": "U = 0.44 ≤ 0.828 ✓"
+  },
+  {
+   "front": "امتحان B",
+   "back": "U = 0.51 · T1 الأعلى"
+  },
+  {
+   "front": "توفير الراديو",
+   "back": "duty cycling · batching · on change"
+  },
+  {
+   "front": "ثمن النوم",
+   "back": "latency ↑ · reliability ↓"
+  },
+  {
+   "front": "Hard / soft RT",
+   "back": "تفويت المهلة = فشل / = جودة أقل"
+  },
+  {
+   "front": "Polling / interrupt",
+   "back": "بسيط لكن يفوّت · سريع ويسمح بالنوم لكن ISR قصيرة"
+  },
+  {
+   "front": "Debouncing",
+   "back": "ثبات 20 إلى 50 ms · حدث واحد · عيب: تأخير"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Ch. 1 constraints, edge latency, deep sleep, sensing–decision–actuation loop",
+   "where": "الشرح 0",
+   "ok": true
+  },
+  {
+   "src": "Ch. 4.3 Sensor and actuator programming (heading only)",
+   "where": "الشرح 0 [ناقص]",
+   "ok": true
+  },
+  {
+   "src": "Test A, A1: CPS definition + example (4 parts)",
+   "where": "الشرح 2، المخطط 3، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Test B, A1: embedded system + example (4 parts)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Test A, A3: latency, jitter, throughput",
+   "where": "الشرح 3، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Test A, A4: UART newline",
+   "where": "الشرح 5، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Test B, A2: I2C vs SPI",
+   "where": "الشرح 4، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Test B, A3: sampling rate vs resolution",
+   "where": "التذكير (الدرس 2)",
+   "ok": true
+  },
+  {
+   "src": "Test B, A4: watchdog",
+   "where": "الشرح 6، المخطط 2، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Test A, C2 and Test B, C2: utilization, RM",
+   "where": "الشرح 7، المخطط 1، ← أعمق 10–12، المثال المحلول، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Test B, C1c: downside of filtering in a fast loop",
+   "where": "← أعمق 9 (والدرس 2)",
+   "ok": true
+  },
+  {
+   "src": "Test B, C3: energy strategy and trade-off",
+   "where": "الشرح 8، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Likely neighbour questions (not in the course nor the tests): hard/soft real-time, polling vs interrupts, debouncing",
+   "where": "← أعمق 13–15، للحفظ 9",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "ملف الأستاذ **لا يحتوي** دروساً عن الأنظمة المدمجة، CPS، الناقلات، الـ watchdog، أو الجدولة؛ كلها من امتحاني الساعة. لذلك الشرح «توضيح إضافي»، والحسابات متحقق منها ببرنامج.",
+  "سؤال الجدولة في النسخة A يقول «**Based on utilization only**»: الجواب المنتظر هو المقارنة بحد Liu & Layland (0.828)، لا محاكاة كاملة.",
+  "امتحانا الساعة بعنوان «**Embedded Systems / IoT / CPS**»، وأكدتَ أنهما **فرضا هذا العام 2026/27**، وأن «Real-Time & Distributed Embedded Systems» هو نفس المقياس."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "النظام المدمج حاسوب صغير **مخفي داخل جهاز** لمهمة واحدة بموارد محدودة. و **CPS** حلقة حساب وشبكة وعملية فيزيائية. ونقيس التأخير وعدم انتظامه والإنتاجية.",
+  "visuals": [
+   {
+    "kind": "svg",
+    "caption": "توضيح إضافي: جدولة Rate Monotonic لمهمتي امتحان A خلال 50 ميلي ثانية، والمهمة T1 أولويتها أعلى فتقاطع T2 عند اللحظة 30",
+    "svg": "<svg viewBox=\"0 0 360 174\" role=\"img\" aria-label=\"Rate monotonic schedule of test A over 50 ms: T1 runs 2 ms every 10 ms with higher priority; T2 runs 6 ms every 25 ms and is preempted by T1 at 30 ms\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><text x=\"28\" y=\"46\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\">T1</text><line x1=\"34\" y1=\"54\" x2=\"354\" y2=\"54\" stroke=\"currentColor\" stroke-opacity=\".5\"/><line x1=\"34.0\" y1=\"22\" x2=\"34.0\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M30.5 29 L37.5 29 L34.0 34 z\" fill=\"currentColor\"/><line x1=\"98.0\" y1=\"22\" x2=\"98.0\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M94.5 29 L101.5 29 L98.0 34 z\" fill=\"currentColor\"/><line x1=\"162.0\" y1=\"22\" x2=\"162.0\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M158.5 29 L165.5 29 L162.0 34 z\" fill=\"currentColor\"/><line x1=\"226.0\" y1=\"22\" x2=\"226.0\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M222.5 29 L229.5 29 L226.0 34 z\" fill=\"currentColor\"/><line x1=\"290.0\" y1=\"22\" x2=\"290.0\" y2=\"30\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M286.5 29 L293.5 29 L290.0 34 z\" fill=\"currentColor\"/><text x=\"28\" y=\"98\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\">T2</text><line x1=\"34\" y1=\"106\" x2=\"354\" y2=\"106\" stroke=\"currentColor\" stroke-opacity=\".5\"/><line x1=\"34.0\" y1=\"74\" x2=\"34.0\" y2=\"82\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M30.5 81 L37.5 81 L34.0 86 z\" fill=\"currentColor\"/><line x1=\"194.0\" y1=\"74\" x2=\"194.0\" y2=\"82\" stroke=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M190.5 81 L197.5 81 L194.0 86 z\" fill=\"currentColor\"/><rect x=\"34.0\" y=\"34\" width=\"12.8\" height=\"20\" rx=\"2\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"40.4\" y=\"48\" font-size=\"8\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">T1</text><rect x=\"46.8\" y=\"86\" width=\"38.4\" height=\"20\" rx=\"2\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"66.0\" y=\"100\" font-size=\"8\" text-anchor=\"middle\">T2</text><rect x=\"98.0\" y=\"34\" width=\"12.8\" height=\"20\" rx=\"2\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"104.4\" y=\"48\" font-size=\"8\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">T1</text><rect x=\"162.0\" y=\"34\" width=\"12.8\" height=\"20\" rx=\"2\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"168.4\" y=\"48\" font-size=\"8\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">T1</text><rect x=\"194.0\" y=\"86\" width=\"32.0\" height=\"20\" rx=\"2\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"210.0\" y=\"100\" font-size=\"8\" text-anchor=\"middle\">T2</text><rect x=\"226.0\" y=\"34\" width=\"12.8\" height=\"20\" rx=\"2\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"232.4\" y=\"48\" font-size=\"8\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">T1</text><rect x=\"238.8\" y=\"86\" width=\"6.4\" height=\"20\" rx=\"2\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><rect x=\"290.0\" y=\"34\" width=\"12.8\" height=\"20\" rx=\"2\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".4\"/><text x=\"296.4\" y=\"48\" font-size=\"8\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">T1</text><line x1=\"34.0\" y1=\"112\" x2=\"34.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"34.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">0</text><line x1=\"66.0\" y1=\"112\" x2=\"66.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"66.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">5</text><line x1=\"98.0\" y1=\"112\" x2=\"98.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"98.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">10</text><line x1=\"130.0\" y1=\"112\" x2=\"130.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"130.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">15</text><line x1=\"162.0\" y1=\"112\" x2=\"162.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"162.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">20</text><line x1=\"194.0\" y1=\"112\" x2=\"194.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"194.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">25</text><line x1=\"226.0\" y1=\"112\" x2=\"226.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"226.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">30</text><line x1=\"258.0\" y1=\"112\" x2=\"258.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"258.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">35</text><line x1=\"290.0\" y1=\"112\" x2=\"290.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"290.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">40</text><line x1=\"322.0\" y1=\"112\" x2=\"322.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"322.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">45</text><line x1=\"354.0\" y1=\"112\" x2=\"354.0\" y2=\"116\" stroke=\"currentColor\"/><text x=\"354.0\" y=\"127\" font-size=\"8\" text-anchor=\"middle\">50</text><line x1=\"34\" y1=\"112\" x2=\"354\" y2=\"112\" stroke=\"currentColor\"/><text x=\"354\" y=\"139\" font-size=\"8\" text-anchor=\"end\">time (ms)</text><text x=\"226.0\" y=\"150\" font-size=\"8\" text-anchor=\"middle\" fill=\"var(--primary)\">t = 30: T1 preempts T2</text><line x1=\"226.0\" y1=\"142\" x2=\"226.0\" y2=\"108\" stroke=\"var(--primary)\" stroke-dasharray=\"2 2\"/><text x=\"34\" y=\"166\" font-size=\"8\">↓ = release. U = 2/10 + 6/25 = 0.44; worst response of T2 = 8 ms &lt; 25 ms</text></g></svg>"
+   },
+   {
+    "kind": "flow",
+    "title": "توضيح إضافي: كيف يعمل الـ watchdog",
+    "items": [
+     {
+      "t": "Loop runs",
+      "d": "البرنامج يعمل عادياً"
+     },
+     {
+      "t": "Feed watchdog",
+      "d": "قبل انتهاء المهلة"
+     },
+     {
+      "t": "Hang",
+      "d": "حلقة لا نهائية أو انتظار"
+     },
+     {
+      "t": "Timeout",
+      "d": "لا تغذية في الوقت"
+     },
+     {
+      "t": "Reset",
+      "d": "إعادة تشغيل وتسجيل السبب"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "توضيح إضافي: حلقة CPS في مثال البيت البلاستيكي",
+    "items": [
+     {
+      "t": "Physical process",
+      "d": "حرارة الهواء"
+     },
+     {
+      "t": "Sensors",
+      "d": "BME280"
+     },
+     {
+      "t": "Controller",
+      "d": "ESP32 + hysteresis"
+     },
+     {
+      "t": "Actuators",
+      "d": "relay + مروحة"
+     },
+     {
+      "t": "↺ Physical process",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "الخلط بين **latency** (كم يتأخر) و **jitter** (كم يتغير التأخير).",
+   "قول إن I2C **أسرع** من SPI: العكس.",
+   "في RM: إعطاء الأولوية للمهمة ذات **WCET** الأكبر أو الفترة الأطول: الأولوية للفترة **الأقصر**."
+  ],
+  "lesson": [
+   {
+    "h": "المدمج و CPS",
+    "md": "المدمج: متحكم وبرنامج داخل جهاز، بوظيفة مخصصة وموارد محدودة. والـ CPS: الحرارة، ثم الحساس BME280، ثم ESP32 بالعتبتين، ثم المرحّل والمروحة، ثم تعود الحلقة.",
+    "v": 2
+   },
+   {
+    "h": "ثلاثة مقاييس",
+    "md": "التأخير مهم للتوقف الطارئ وفتح البوابة. وعدم انتظام الزمن jitter مهم لحلقة التحكم الدورية والمحرك. والإنتاجية مهمة للكاميرا والتحديث OTA."
+   },
+   {
+    "h": "الناقلات",
+    "md": "الـ I2C سلكان لأجهزة كثيرة بعناوين، للحساسات البطيئة. والـ SPI أسرع بكثير وفي الاتجاهين، للشاشات وبطاقة SD. والـ UART تيار بلا حدود، فنستعمل سطراً جديداً لفصل الرسائل."
+   },
+   {
+    "h": "الـ Watchdog",
+    "md": "عدّاد يجب أن **نغذّيه** دورياً، وإلا يعيد تشغيل الجهاز. فائدته: يرجع من التعلّق وحده. وخطره: مهلة قصيرة تسبب إعادة تشغيل متكررة، والتغذية من interrupt تخفي التعلّق.",
+    "v": 1
+   },
+   {
+    "h": "الجدولة Rate Monotonic",
+    "md": "نحسب $U = \\sum C_i / T_i$ ويجب أن يكون أقل من 1 أو يساويه. والفترة الأقصر لها أولوية أعلى. والحد الكافي لمهمتين 0.828 ولثلاث 0.780.",
+    "v": 0
+   },
+   {
+    "h": "الطاقة والزمن الحقيقي",
+    "md": "نوفّر الطاقة بالنوم الدوري، والإرسال على دفعات أو عند التغيّر، والثمن تأخير أكبر. وفي الزمن الحقيقي الصلب تفويت المهلة فشل، مثل الوسادة الهوائية، وفي المرن جودة أقل فقط."
+   }
+  ],
+  "note": "أغلب هذا الدرس توضيح إضافي مبني على أسئلة الامتحانات."
+ }
+}

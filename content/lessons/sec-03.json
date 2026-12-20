@@ -1,0 +1,606 @@
+{
+ "id": "sec-03",
+ "module": "sec",
+ "n": 3,
+ "title": "التشفير 2: التوقيعات المتقدمة والشهادات وتبادل المفاتيح",
+ "titleSrc": "Cryptography II: Advanced Signatures & Certification (ring, group, blind, aggregate, threshold, Shamir, Schnorr/MuSig, certificates, CRL/OCSP, Diffie–Hellman, ECDHE, STS)",
+ "source": {
+  "file": "session03_Cryptography_II_Advanced_Signatures.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 3 of 12"
+ },
+ "scope": "out",
+ "kinds": [
+  "definitions",
+  "comparisons",
+  "calculation"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**خارج امتحان هذه السنة:** هذه الجلسة **دخلت في الفرض**، لذلك لن تأتي في الامتحان النهائي. شرحناها لأن الجلسات 5–11 تبني عليها، ولكي تفهم المقياس كاملاً. **لكن** امتحان 2025/26 (الأستاذ السابق) سأل تمرين C3 (**دور PKI** في مصادقة IoT: أزواج مفاتيح + شهادات من **CA** موثوق + **سلسلة ثقة**) و QCM 9 (المصادقة قد تستعمل **شهادات أو tokens أو كلمات سر**). الشهادات تُستعمل أيضاً في الجلسة 6 (داخل الامتحان).",
+ "idea": "التوقيع العادي = موقّع واحد. هذه الجلسة تعطي توقيعات **بخصائص إضافية**:\n- **Ring** (مجهول تماماً)، **Group** (مجهول لكن المدير يكشف)، **Blind** (يوقّع دون أن يرى)، **Aggregate** (توقيعات كثيرة ← واحد)، **Threshold** ($t$ من $n$، مبني على **Shamir**)، و **Schnorr/MuSig**.\n- ثم: كيف نثق بالمفتاح العام؟ **الشهادات** و **CA** و**الإلغاء** (CRL/OCSP).\n- وأخيراً: **Diffie–Hellman**، **ECDHE (forward secrecy)**، و **STS** (تبادل موثّق).",
+ "quick": [
+  "Ring: unconditional anonymity",
+  "Group: manager can open (V2V)",
+  "Blind: m' = m·r^e, σ = σ'·r⁻¹",
+  "Aggregate: BLS, point addition, lose fault localization",
+  "Threshold (t, n)",
+  "Shamir: f(0) = s, degree t−1, Lagrange",
+  "t−1 shares → nothing",
+  "Schnorr: R = g^k, c = H(R‖pk‖m), s = k + cx",
+  "MuSig: 2 rounds, key-aggregation coefficients",
+  "Certificate = (id, pk, Sign_CA)",
+  "Certificate chain · root of trust",
+  "C509 · IEEE 802.1AR DevID",
+  "CRL (offline, stale) vs OCSP (live, leaks)",
+  "Diffie–Hellman g^ab",
+  "ECDHE → forward secrecy (TLS 1.3)",
+  "Station-to-Station"
+ ],
+ "analogy": "**أنواع التوقيعات كأنواع رسائل:**\n- **Ring** = رسالة موقعة «أحد مهندسي الفريق»، **ولا أحد في العالم** يعرف من.\n- **Group** = نفس الشيء، لكن **المدير** يحتفظ بمفتاح يكشف الكاتب عند المخالفة.\n- **Blind** = كاتب عدل يختم **ظرفاً مغلقاً** دون أن يقرأ ما بداخله.\n- **Aggregate** = 200 ختم مضغوطة في **ختم واحد**.\n- **Threshold** = خزنة تحتاج **3 مفاتيح من 5** مديرين.\n- **الشهادة** = **بطاقة هوية** تصدرها جهة يثق بها الجميع (CA)، و **CRL** = قائمة البطاقات المسروقة.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) Ring signatures (الشكل 1)\n- مجموعة مفاتيح عامة $R=\\{pk_1..pk_n\\}$ (**الحلقة**). أي عضو $i$ بمفتاحه الخاص يوقّع $m$ بحيث: (1) التحقق بـ $R$ و $\\sigma$ ينجح ← **عضو ما** من $R$ وقّع؛ (2) **لا أحد** يعرف أي عضو، **حتى بقدرة حسابية غير محدودة** (**مجهولية غير مشروطة**).\n- **مثال IoT:** مهندس ميداني يبلّغ **بمخالفة سلامة** مجهولاً، والمنظمة تريد **إثباتاً** أن البلاغ من مهندس مخوّل لا من غريب.\n\n### 2) Group signatures\n- مثل ring لكن مع **مدير مجموعة** يملك **مفتاح فتح (opening key)**: أي عضو يوقّع باسم المجموعة مجهولاً، لكن **المدير وحده** يستطيع **كشف** الموقّع عند الحاجة.\n- **الفرق الجوهري = المساءلة (accountability):** ring = مجهولية **غير مشروطة**؛ group = مجهولية **مشروطة**.\n- **مثال V2V (سيارة لسيارة):** البث يجب أن يكون **غير قابل للربط** (خصوصية السائق) لكن **قابلاً للتتبع** من سلطة إن أرسلت السيارة حركة خبيثة. اقتُرحت group signatures لذلك؛ والتصميم المنشور **IEEE 1609.2 / SCMS** يصل لهدف مشابه بـ**شهادات مستعارة قصيرة العمر (pseudonym certificates)**.\n\n### 3) Blind signatures\n- الموقّع يوقّع **دون أن يرى المحتوى**: الطالب «يعمّي» $m$ إلى $m'=Blind(r,m)$ بعامل عشوائي $r$، يأخذ $\\sigma'=Sign(sk,m')$، ثم «يزيل التعمية» محلياً $\\sigma=Unblind(r,\\sigma')$ ← توقيع صحيح على $m$ الأصلي، والموقّع **لم يرَ $m$** و**لا يربط** $\\sigma$ بالطلب لاحقاً.\n- **RSA blind:** $r$ أولي مع $n$؛ $m'=m\\cdot r^e \\bmod n$؛ الموقّع يعيد $\\sigma'=(m')^d \\bmod n$؛ الطالب يحسب $\\sigma=\\sigma'\\cdot r^{-1} \\bmod n$. لأن $\\sigma'=m^d\\cdot r^{ed}=m^d\\cdot r$ (بما أن $ed\\equiv1$)، نحصل على $\\sigma=m^d \\bmod n$.\n- **مثال IoT:** **tokens تنزيل firmware** مجهولة: الجهاز يعمّي token عشوائياً، يأخذ التوقيع، يزيل التعمية؛ عند التنزيل الخادم **يتحقق** من التوقيع لكن **لا يربطه** بطلب التوقيع.\n\n### 4) Aggregate signatures\n- $n$ موقّعين بمفاتيح مختلفة، كل واحد يوقّع رسالة $m_i$؛ $Aggregate(\\sigma_1..\\sigma_n)\\to\\sigma_{agg}$ **بحجم ثابت**. التحقق ينجح **فقط إذا كانت كل** التوقيعات صحيحة.\n- **BLS** (Boneh–Lynn–Shacham، منحنيات **pairing-friendly**): التوقيع **نقطة واحدة** على المنحنى، والتجميع **جمع نقاط**. بوابة تجمع 200 قراءة موقعة ← **توقيع واحد بحجم توقيع واحد** ← توفير هائل في عرض النطاق. (التحقق يحتاج **pairings**، والمفاتيح العامة تُسجل مع **proof of possession** لمنع **rogue-key attacks**.)\n- **ماذا نخسر؟ تحديد موضع الخطأ:** إن فشل التحقق نعرف أن **واحداً على الأقل** خاطئ لا **أيّه** ← حساس معطوب واحد قد يجبر على رمي الدفعة كلها أو إعادة الفحص فردياً.\n\n### 5) Threshold signatures و Shamir\n- **(t, n)-threshold:** المفتاح $sk$ يُقسم بمشاركة سرية إلى $n$ حصص؛ **أي $t$ أو أكثر** يوقّعون معاً (توقيعات جزئية تُدمج)، و**أقل من $t$ لا يعرفون شيئاً** مفيداً ولا يزورون. الموقّع الناتج **لا يُميز** عن توقيع موقّع واحد (الشكل 2: 3 من 5).\n- **مثال:** أسطول بوابات يوقّع دفعات firmware بـ **(3,5)**: اختراق **بوابتين** لا يعطي **شيئاً**، والنظام يتحمل **بوابتين** معطلتين.\n- **Shamir (t, n):** لسر $s\\in\\mathbb{Z}_q$ ($q$ أولي، $q>n$): كثير حدود عشوائي $f(x)=s+a_1x+\\dots+a_{t-1}x^{t-1}$ **من الدرجة $t-1$** مع $f(0)=s$. الطرف $i$ يأخذ $(i, f(i))$. **أي $t$ حصص** تحدد كثير الحدود بـ **استيفاء Lagrange** ← $f(0)=s$. **$t-1$ أو أقل** ← $s$ **غير محدد معلوماتياً**: لكل قيمة مرشحة يوجد كثير حدود يمر بالنقاط ← حتى بقدرة غير محدودة **لا شيء**.\n- **سرقة حصتين في (3,5):** المهاجم **لا يعرف شيئاً**؛ الحصة الثالثة تكفي لإعادة البناء ← اختر $t$ **أكبر** من عدد البوابات التي يمكن اختراقها واقعياً. (البروتوكولات الحديثة **لا تعيد تجميع المفتاح** في مكان واحد بل تدمج التوقيعات الجزئية.)\n\n### 6) Schnorr و MuSig\n- **Schnorr:** مولّد $g$ من رتبة أولية $q$، مفتاح خاص $x$، عام $pk=g^x$. للتوقيع: nonce جديد $k$، **التزام** $R=g^k$، **تحدي** $c=H(R\\|pk\\|m)$، **رد** $s=k+cx \\bmod q$. التوقيع $(R,s)$. التحقق: $g^s=R\\cdot pk^c$.\n- **MuSig (جولتان):**\n  - **الجولة 1:** كل موقّع $i$ يولّد $k_i$، يبث $R_i=g^{k_i}$؛ الجميع يحسب $R=\\prod R_i$ و $pk_{agg}=\\prod pk_i^{a_i}$ حيث $a_i=H(L\\|pk_i)$ **معاملات تجميع** (الضرب البسيط عرضة لـ **rogue-key**).\n  - **الجولة 2:** $s_i=k_i+c\\,a_i x_i \\bmod q$ مع $c=H(R\\|pk_{agg}\\|m)$؛ $s=\\sum s_i$ ← توقيع واحد $(R,s)$ يُتحقق منه بـ $pk_{agg}$، **ولم يُرسل أي مفتاح خاص**. (MuSig2 يستعمل عدة nonces؛ **لا تُعاد** أبداً.)\n- **لماذا جولتان؟** التحدي $c$ يعتمد على $R$ المجمّع، الذي يعتمد على **كل** $R_i$ ← لا أحد يحسب $s_i$ قبل تبادل كل الالتزامات.\n\n### 7) مقارنة عائلة التوقيعات\n| النوع | الخاصية | استعمال IoT |\n|---|---|---|\n| **Single** (RSA/ECDSA) | موقّع واحد وهوية واحدة | تحديثات firmware موقعة |\n| **Ring** | مجهولية **غير مشروطة** داخل مجموعة | بلاغ حوادث مجهول |\n| **Group** | مجهولية **مشروطة** (المدير يكشف) | بث V2V مستعار |\n| **Blind** | الموقّع **لا يرى** المحتوى | tokens تنزيل firmware مجهولة |\n| **Aggregate** | توقيعات كثيرة ← **واحد** | دفعات قياسات حساسات |\n| **Threshold** | **t من n** متحمل للأعطال | إدارة مفاتيح البوابات الموزعة |\n\n### 8) الشهادات (Certification)\n- **Digital certificate:** بنية تربط **مفتاحاً عاماً بهوية** (رقم تسلسلي، اسم نطاق)، **موقعة من CA**: $Cert=(identity, pk, Sign(sk_{CA}, identity\\|pk))$. من يثق بـ $pk_{CA}$ يتحقق ويثق أن $pk$ يخص الهوية.\n- **سلسلة الشهادات:** **root CA** يوقّع **intermediate CA**، التي توقّع شهادات **الأجهزة (leaf)**. المتحقق يثق مسبقاً بمجموعة صغيرة من **roots** فقط. أجهزة IoT تُشحن بـ roots **محروقة في firmware**.\n- **root لا يُحدَّث طوال 10 سنوات:** تقادم الخوارزميات و**مرساة ثقة دائمة غير قابلة للترقيع** إن اختُرقت أو انتهت ← نحتاج آلية **آمنة موثقة لتحديث roots** عن بعد.\n- **شهادات مضغوطة:** X.509 كبيرة (**1–2 KB**) ومكلفة؛ **C509** (IETF) يعيد ترميز الحقول بـ **CBOR** بدل ASN.1 DER ← أصغر بكثير. **IEEE 802.1AR** يعرّف **DevID**: هوية X.509 يثبتها المصنّع عند التصنيع.\n\n### 9) إلغاء الشهادات (Revocation)\n| | **CRL** | **OCSP** |\n|---|---|---|\n| **الآلية** | قائمة موقعة دورية بأرقام الشهادات الملغاة، تُنزّل وتُفحص **محلياً** | استعلام **مستجيب حي** عن حالة شهادة **واحدة** |\n| **مزايا** | تعمل **offline** بعد التنزيل | خفيف لكل استعلام، **آني** |\n| **عيوب** | تكبر ← تنزيلات كبيرة؛ **قديمة (stale)** | يحتاج **اتصالاً** وقت التحقق؛ **يكشف** أي شهادات تفحص |\n\n- **حساس في مكان بعيد باتصال متقطع ← CRL** (تُنزّل في نوافذ الاتصال)، والثمن **التقادم**: CRL عمرها أسابيع لا تعرف شهادة أُلغيت أمس.\n\n### 10) تبادل المفاتيح\n- **Diffie–Hellman:** مولد عام $g$: A يختار $a$ ويرسل $g^a$؛ B يختار $b$ ويرسل $g^b$؛ كلاهما يحسب $g^{ab}$. الأمان: **افتراض DH**: من يرى $g, g^a, g^b$ لا يحسب $g^{ab}$.\n- **ECDHE و forward secrecy:** **زوج مفاتيح مؤقت جديد لكل جلسة** ← حتى لو سُرق **المفتاح طويل الأمد** لاحقاً، الجلسات **المسجلة سابقاً** تبقى غير مقروءة (الأسرار المؤقتة أُتلفت). لذلك **TLS 1.3** يفرض التبادل المؤقت وأزال **static RSA key exchange**.\n- **DH وحده بلا مصادقة** ← **MITM** يستبدل $g^a$ و $g^b$. **Station-to-Station (STS):** A يرسل $g^a$؛ B يحسب $g^{ab}$ ويرسل $g^b$ مع **توقيع على $(g^b, g^a)$** بمفتاحه طويل الأمد **المعتمد بشهادة**، مشفراً بمفتاح مشتق من $g^{ab}$؛ A يتحقق ويرد بتوقيعه على $(g^a, g^b)$ ← سر مشترك **موثّق** للطرفين.\n- **في TLS:** الخادم **يوقّع** قيمة $g^b$ المؤقتة بمفتاحه المعتمد من CA ← MITM بلا المفتاح الخاص **لا يزوّر** التوقيع على قيمة بديلة.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) Ring signatures (الشكل 1)\n- مجموعة مفاتيح عامة $R=\\{pk_1..pk_n\\}$ (**الحلقة**). أي عضو $i$ بمفتاحه الخاص يوقّع $m$ بحيث: (1) التحقق بـ $R$ و $\\sigma$ ينجح ← **عضو ما** من $R$ وقّع؛ (2) **لا أحد** يعرف أي عضو، **حتى بقدرة حسابية غير محدودة** (**مجهولية غير مشروطة**).\n- **مثال IoT:** مهندس ميداني يبلّغ **بمخالفة سلامة** مجهولاً، والمنظمة تريد **إثباتاً** أن البلاغ من مهندس مخوّل لا من غريب.\n\n### 2) Group signatures\n- مثل ring لكن مع **مدير مجموعة** يملك **مفتاح فتح (opening key)**: أي عضو يوقّع باسم المجموعة مجهولاً، لكن **المدير وحده** يستطيع **كشف** الموقّع عند الحاجة.\n- **الفرق الجوهري = المساءلة (accountability):** ring = مجهولية **غير مشروطة**؛ group = مجهولية **مشروطة**.\n- **مثال V2V (سيارة لسيارة):** البث يجب أن يكون **غير قابل للربط** (خصوصية السائق) لكن **قابلاً للتتبع** من سلطة إن أرسلت السيارة حركة خبيثة. اقتُرحت group signatures لذلك؛ والتصميم المنشور **IEEE 1609.2 / SCMS** يصل لهدف مشابه بـ**شهادات مستعارة قصيرة العمر (pseudonym certificates)**.\n\n### 3) Blind signatures\n- الموقّع يوقّع **دون أن يرى المحتوى**: الطالب «يعمّي» $m$ إلى $m'=Blind(r,m)$ بعامل عشوائي $r$، يأخذ $\\sigma'=Sign(sk,m')$، ثم «يزيل التعمية» محلياً $\\sigma=Unblind(r,\\sigma')$ ← توقيع صحيح على $m$ الأصلي، والموقّع **لم يرَ $m$** و**لا يربط** $\\sigma$ بالطلب لاحقاً.\n- **RSA blind:** $r$ أولي مع $n$؛ $m'=m\\cdot r^e \\bmod n$؛ الموقّع يعيد $\\sigma'=(m')^d \\bmod n$؛ الطالب يحسب $\\sigma=\\sigma'\\cdot r^{-1} \\bmod n$. لأن $\\sigma'=m^d\\cdot r^{ed}=m^d\\cdot r$ (بما أن $ed\\equiv1$)، نحصل على $\\sigma=m^d \\bmod n$.\n- **مثال IoT:** **tokens تنزيل firmware** مجهولة: الجهاز يعمّي token عشوائياً، يأخذ التوقيع، يزيل التعمية؛ عند التنزيل الخادم **يتحقق** من التوقيع لكن **لا يربطه** بطلب التوقيع.\n\n### 4) Aggregate signatures\n- $n$ موقّعين بمفاتيح مختلفة، كل واحد يوقّع رسالة $m_i$؛ $Aggregate(\\sigma_1..\\sigma_n)\\to\\sigma_{agg}$ **بحجم ثابت**. التحقق ينجح **فقط إذا كانت كل** التوقيعات صحيحة.\n- **BLS** (Boneh–Lynn–Shacham، منحنيات **pairing-friendly**): التوقيع **نقطة واحدة** على المنحنى، والتجميع **جمع نقاط**. بوابة تجمع 200 قراءة موقعة ← **توقيع واحد بحجم توقيع واحد** ← توفير هائل في عرض النطاق. (التحقق يحتاج **pairings**، والمفاتيح العامة تُسجل مع **proof of possession** لمنع **rogue-key attacks**.)\n- **ماذا نخسر؟ تحديد موضع الخطأ:** إن فشل التحقق نعرف أن **واحداً على الأقل** خاطئ لا **أيّه** ← حساس معطوب واحد قد يجبر على رمي الدفعة كلها أو إعادة الفحص فردياً.\n\n### 5) Threshold signatures و Shamir\n- **(t, n)-threshold:** المفتاح $sk$ يُقسم بمشاركة سرية إلى $n$ حصص؛ **أي $t$ أو أكثر** يوقّعون معاً (توقيعات جزئية تُدمج)، و**أقل من $t$ لا يعرفون شيئاً** مفيداً ولا يزورون. الموقّع الناتج **لا يُميز** عن توقيع موقّع واحد (الشكل 2: 3 من 5).\n- **مثال:** أسطول بوابات يوقّع دفعات firmware بـ **(3,5)**: اختراق **بوابتين** لا يعطي **شيئاً**، والنظام يتحمل **بوابتين** معطلتين.\n- **Shamir (t, n):** لسر $s\\in\\mathbb{Z}_q$ ($q$ أولي، $q>n$): كثير حدود عشوائي $f(x)=s+a_1x+\\dots+a_{t-1}x^{t-1}$ **من الدرجة $t-1$** مع $f(0)=s$. الطرف $i$ يأخذ $(i, f(i))$. **أي $t$ حصص** تحدد كثير الحدود بـ **استيفاء Lagrange** ← $f(0)=s$. **$t-1$ أو أقل** ← $s$ **غير محدد معلوماتياً**: لكل قيمة مرشحة يوجد كثير حدود يمر بالنقاط ← حتى بقدرة غير محدودة **لا شيء**.\n- **سرقة حصتين في (3,5):** المهاجم **لا يعرف شيئاً**؛ الحصة الثالثة تكفي لإعادة البناء ← اختر $t$ **أكبر** من عدد البوابات التي يمكن اختراقها واقعياً. (البروتوكولات الحديثة **لا تعيد تجميع المفتاح** في مكان واحد بل تدمج التوقيعات الجزئية.)\n\n### 6) Schnorr و MuSig\n- **Schnorr:** مولّد $g$ من رتبة أولية $q$، مفتاح خاص $x$، عام $pk=g^x$. للتوقيع: nonce جديد $k$، **التزام** $R=g^k$، **تحدي** $c=H(R\\|pk\\|m)$، **رد** $s=k+cx \\bmod q$. التوقيع $(R,s)$. التحقق: $g^s=R\\cdot pk^c$.\n- **MuSig (جولتان):**\n  - **الجولة 1:** كل موقّع $i$ يولّد $k_i$، يبث $R_i=g^{k_i}$؛ الجميع يحسب $R=\\prod R_i$ و $pk_{agg}=\\prod pk_i^{a_i}$ حيث $a_i=H(L\\|pk_i)$ **معاملات تجميع** (الضرب البسيط عرضة لـ **rogue-key**).\n  - **الجولة 2:** $s_i=k_i+c\\,a_i x_i \\bmod q$ مع $c=H(R\\|pk_{agg}\\|m)$؛ $s=\\sum s_i$ ← توقيع واحد $(R,s)$ يُتحقق منه بـ $pk_{agg}$، **ولم يُرسل أي مفتاح خاص**. (MuSig2 يستعمل عدة nonces؛ **لا تُعاد** أبداً.)\n- **لماذا جولتان؟** التحدي $c$ يعتمد على $R$ المجمّع، الذي يعتمد على **كل** $R_i$ ← لا أحد يحسب $s_i$ قبل تبادل كل الالتزامات.\n\n### 7) مقارنة عائلة التوقيعات\n| النوع | الخاصية | استعمال IoT |\n|---|---|---|\n| **Single** (RSA/ECDSA) | موقّع واحد وهوية واحدة | تحديثات firmware موقعة |\n| **Ring** | مجهولية **غير مشروطة** داخل مجموعة | بلاغ حوادث مجهول |\n| **Group** | مجهولية **مشروطة** (المدير يكشف) | بث V2V مستعار |\n| **Blind** | الموقّع **لا يرى** المحتوى | tokens تنزيل firmware مجهولة |\n| **Aggregate** | توقيعات كثيرة ← **واحد** | دفعات قياسات حساسات |\n| **Threshold** | **t من n** متحمل للأعطال | إدارة مفاتيح البوابات الموزعة |\n\n### 8) الشهادات (Certification)\n- **Digital certificate:** بنية تربط **مفتاحاً عاماً بهوية** (رقم تسلسلي، اسم نطاق)، **موقعة من CA**: $Cert=(identity, pk, Sign(sk_{CA}, identity\\|pk))$. من يثق بـ $pk_{CA}$ يتحقق ويثق أن $pk$ يخص الهوية.\n- **سلسلة الشهادات:** **root CA** يوقّع **intermediate CA**، التي توقّع شهادات **الأجهزة (leaf)**. المتحقق يثق مسبقاً بمجموعة صغيرة من **roots** فقط. أجهزة IoT تُشحن بـ roots **محروقة في firmware**.\n- **root لا يُحدَّث طوال 10 سنوات:** تقادم الخوارزميات و**مرساة ثقة دائمة غير قابلة للترقيع** إن اختُرقت أو انتهت ← نحتاج آلية **آمنة موثقة لتحديث roots** عن بعد.\n- **شهادات مضغوطة:** X.509 كبيرة (**1–2 KB**) ومكلفة؛ **C509** (IETF) يعيد ترميز الحقول بـ **CBOR** بدل ASN.1 DER ← أصغر بكثير. **IEEE 802.1AR** يعرّف **DevID**: هوية X.509 يثبتها المصنّع عند التصنيع.\n\n### 9) إلغاء الشهادات (Revocation)\n| | **CRL** | **OCSP** |\n|---|---|---|\n| **الآلية** | قائمة موقعة دورية بأرقام الشهادات الملغاة، تُنزّل وتُفحص **محلياً** | استعلام **مستجيب حي** عن حالة شهادة **واحدة** |\n| **مزايا** | تعمل **offline** بعد التنزيل | خفيف لكل استعلام، **آني** |\n| **عيوب** | تكبر ← تنزيلات كبيرة؛ **قديمة (stale)** | يحتاج **اتصالاً** وقت التحقق؛ **يكشف** أي شهادات تفحص |\n\n- **حساس في مكان بعيد باتصال متقطع ← CRL** (تُنزّل في نوافذ الاتصال)، والثمن **التقادم**: CRL عمرها أسابيع لا تعرف شهادة أُلغيت أمس.\n\n### 10) تبادل المفاتيح\n- **Diffie–Hellman:** مولد عام $g$: A يختار $a$ ويرسل $g^a$؛ B يختار $b$ ويرسل $g^b$؛ كلاهما يحسب $g^{ab}$. الأمان: **افتراض DH**: من يرى $g, g^a, g^b$ لا يحسب $g^{ab}$.\n- **ECDHE و forward secrecy:** **زوج مفاتيح مؤقت جديد لكل جلسة** ← حتى لو سُرق **المفتاح طويل الأمد** لاحقاً، الجلسات **المسجلة سابقاً** تبقى غير مقروءة (الأسرار المؤقتة أُتلفت). لذلك **TLS 1.3** يفرض التبادل المؤقت وأزال **static RSA key exchange**.\n- **DH وحده بلا مصادقة** ← **MITM** يستبدل $g^a$ و $g^b$. **Station-to-Station (STS):** A يرسل $g^a$؛ B يحسب $g^{ab}$ ويرسل $g^b$ مع **توقيع على $(g^b, g^a)$** بمفتاحه طويل الأمد **المعتمد بشهادة**، مشفراً بمفتاح مشتق من $g^{ab}$؛ A يتحقق ويرد بتوقيعه على $(g^a, g^b)$ ← سر مشترك **موثّق** للطرفين.\n- **في TLS:** الخادم **يوقّع** قيمة $g^b$ المؤقتة بمفتاحه المعتمد من CA ← MITM بلا المفتاح الخاص **لا يزوّر** التوقيع على قيمة بديلة.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 11) مثال محسوب: RSA blind signature\n- المفتاح من الجلسة 2: $n=3233$، $e=17$، $d=2753$. الرسالة (hash) $m=65$، عامل التعمية $r=7$.\n- **التعمية:** $m' = 65\\cdot7^{17} \\bmod 3233 = 2034$ ← هذا فقط ما يراه الموقّع.\n- **التوقيع:** $\\sigma' = 2034^{2753} \\bmod 3233 = 883$.\n- **إزالة التعمية:** $7^{-1} \\bmod 3233 = 462$؛ $\\sigma = 883\\cdot462 \\bmod 3233 = 588$.\n- **تحقق:** $65^{2753} \\bmod 3233 = 588$ ✓ نفس التوقيع العادي، والموقّع لم يرَ 65 أبداً.\n\n### 12) مثال محسوب: Shamir (3, 5) على $\\mathbb{Z}_{17}$\n- السر $s=5$، $f(x)=5+3x+2x^2 \\bmod 17$ (الدرجة $t-1=2$).\n- الحصص: $f(1)=10$، $f(2)=2$، $f(3)=15$، $f(4)=15$، $f(5)=2$.\n- **إعادة البناء من الحصص 1، 3، 5** (Lagrange عند $x=0$):\n  - $\\ell_1=\\dfrac{(0-3)(0-5)}{(1-3)(1-5)}=\\dfrac{15}{8}\\equiv15\\cdot15\\equiv4$\n  - $\\ell_3=\\dfrac{(0-1)(0-5)}{(3-1)(3-5)}=\\dfrac{5}{-4}\\equiv5\\cdot4\\equiv3$ (لأن $-4\\equiv13$ و $13^{-1}\\equiv4$)\n  - $\\ell_5=\\dfrac{(0-1)(0-3)}{(5-1)(5-3)}=\\dfrac{3}{8}\\equiv3\\cdot15\\equiv11$\n  - $s=10\\cdot4+15\\cdot3+2\\cdot11=107\\equiv5 \\pmod{17}$ ✓\n- **بحصتين فقط:** لكل قيمة $s$ من 0 إلى 16 يوجد كثير حدود من الدرجة 2 يمر بالنقطتين ← لا معلومة.\n\n### 13) مثال محسوب: Diffie–Hellman صغير\n- (للتبسيط في المجموعة الضربية mod 23) $g=5$؛ A: $a=6$ ← $5^6 \\bmod 23=8$؛ B: $b=15$ ← $5^{15} \\bmod 23=19$.\n- A: $19^6 \\bmod 23=2$؛ B: $8^{15} \\bmod 23=2$ ← **السر المشترك 2**، ولم يُرسل أبداً.\n\n### 14) ربط بامتحان 2025/26\n- **دور PKI (C3):** أزواج مفاتيح عام/خاص + **شهادات** من **CA موثوق** ← **سلسلة ثقة** تثبت هوية الجهاز وتمنع **انتحال الشخصية**. أضف: **الإلغاء** (CRL/OCSP) و**تحديث roots**.\n- **المصادقة (QCM 9):** قد تعتمد على **شهادات، tokens، أو كلمات سر** (تفصيلها في الجلسة 6).\n"
+ },
+ "example": {
+  "title": "مثال محلول: اختيار نوع التوقيع لكل حالة IoT",
+  "src": "course",
+  "md": "**المسألة (مبنية على جدول الدرس):** لكل حالة اختر نوع التوقيع وعلّل:\n(a) مهندس يبلّغ عن مخالفة سلامة دون كشف هويته لأي أحد. (b) سيارات تبث رسائل مجهولة لكن السلطة تكشف المخالف. (c) بوابة تجمع 200 قراءة موقعة وتريد إرسالها بأقل حجم. (d) 5 بوابات تأذن بتحديث firmware ولا نريد نقطة فشل واحدة. (e) جهاز يريد token تنزيل لا يربطه الخادم بطلبه.\n\n**الحل:**\n- **(a) Ring:** مجهولية **غير مشروطة**، مع إثبات أن الموقّع من الحلقة.\n- **(b) Group:** المدير يملك **opening key** ← مجهولية **مشروطة** (أو شهادات مستعارة IEEE 1609.2/SCMS).\n- **(c) Aggregate (BLS):** 200 توقيع ← توقيع **واحد بحجم ثابت**؛ الثمن: إن فشل التحقق لا نعرف أي حساس.\n- **(d) Threshold (3,5) مبني على Shamir:** بوابتان مخترقتان ← لا شيء؛ بوابتان معطلتان ← النظام يعمل.\n- **(e) Blind:** الخادم يوقّع ما **لا يراه** ولا يربطه لاحقاً.\n\n**وللثقة في كل المفاتيح العامة:** **شهادات** من CA وسلسلة إلى **root** محدّث بأمان، و**CRL** للأجهزة ذات الاتصال المتقطع."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "سلسلة الشهادات (chain of trust)",
+   "nodes": [
+    {
+     "t": "Root CA",
+     "d": "pre-trusted, burned into firmware"
+    },
+    {
+     "t": "Intermediate CA",
+     "d": "signed by root"
+    },
+    {
+     "t": "Device (leaf) certificate",
+     "d": "(identity, pk, Sign_CA)"
+    },
+    {
+     "t": "Verifier",
+     "d": "checks every signature down the chain"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "Station-to-Station (DH موثّق)",
+   "nodes": [
+    {
+     "t": "A → B: g^a",
+     "d": "A picks random a"
+    },
+    {
+     "t": "B → A: g^b + Enc(Sig_B(g^b, g^a))",
+     "d": "key from g^ab, B's certified key"
+    },
+    {
+     "t": "A verifies",
+     "d": "B's signature and certificate"
+    },
+    {
+     "t": "A → B: Enc(Sig_A(g^a, g^b))",
+     "d": "mutual authenticated secret"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Ring signature",
+   "ar": "توقيع باسم حلقة، مجهولية غير مشروطة"
+  },
+  {
+   "term": "Group signature",
+   "ar": "مجهولية مشروطة، المدير يكشف بمفتاح الفتح"
+  },
+  {
+   "term": "Opening key",
+   "ar": "مفتاح المدير لكشف الموقّع"
+  },
+  {
+   "term": "Blind signature",
+   "ar": "توقيع دون رؤية المحتوى"
+  },
+  {
+   "term": "Blinding factor r",
+   "ar": "عامل عشوائي لتعمية الرسالة"
+  },
+  {
+   "term": "Aggregate signature (BLS)",
+   "ar": "ضغط توقيعات كثيرة في واحد ثابت الحجم"
+  },
+  {
+   "term": "Rogue-key attack",
+   "ar": "مفتاح عام خبيث يُبنى ليزور التجميع"
+  },
+  {
+   "term": "Threshold signature (t, n)",
+   "ar": "t من n يوقعون معاً، أقل من t لا شيء"
+  },
+  {
+   "term": "Shamir's secret sharing",
+   "ar": "كثير حدود درجة t−1 مع f(0) = s"
+  },
+  {
+   "term": "Lagrange interpolation",
+   "ar": "إعادة بناء كثير الحدود من t نقاط"
+  },
+  {
+   "term": "Schnorr signature",
+   "ar": "R = g^k، c = H(R‖pk‖m)، s = k + cx"
+  },
+  {
+   "term": "MuSig",
+   "ar": "توقيع متعدد بجولتين ومعاملات تجميع"
+  },
+  {
+   "term": "Certificate Authority (CA)",
+   "ar": "جهة موثوقة توقّع الشهادات"
+  },
+  {
+   "term": "Certificate chain",
+   "ar": "root ← intermediate ← leaf"
+  },
+  {
+   "term": "C509 / DevID",
+   "ar": "شهادة مضغوطة بـ CBOR / هوية جهاز من المصنّع"
+  },
+  {
+   "term": "CRL / OCSP",
+   "ar": "قائمة إلغاء offline / استعلام حالة حي"
+  },
+  {
+   "term": "Diffie–Hellman",
+   "ar": "تبادل g^a و g^b لحساب g^ab"
+  },
+  {
+   "term": "Forward secrecy",
+   "ar": "سرقة المفتاح طويل الأمد لا تكشف الجلسات السابقة"
+  },
+  {
+   "term": "Station-to-Station",
+   "ar": "DH مع توقيعات بشهادات ضد MITM"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "Ring مقابل Group",
+   "count": "تعريفان + فرق",
+   "remember": "- **Ring:** عضو ما من $R$ وقّع؛ **لا أحد** يعرف من، حتى بقدرة غير محدودة.\n- **Group:** نفس الشيء + **مدير** بـ **opening key** يكشف.\n- الفرق: **المساءلة**. Ring ← بلاغ مجهول؛ Group ← **V2V**.",
+   "exam": "A ring signature lets any member of a set of public keys sign so that verifiers confirm some member signed but no one, even with unlimited computation, can tell which: unconditional anonymity, useful for anonymous incident reporting. A group signature adds a group manager holding an opening key who alone can reveal the true signer if required: conditional anonymity with accountability, as needed for vehicle-to-vehicle broadcasts that must be unlinkable yet traceable by an authority.",
+   "hook": "**Ring لا يكشفه أحد، Group يكشفه المدير**.",
+   "one": "مجهولية كاملة أو مجهولية يكسرها المدير عند المخالفة."
+  },
+  {
+   "id": "m2",
+   "title": "Blind signature",
+   "count": "آلية + صيغ RSA",
+   "remember": "- $m'=m\\cdot r^e$ ← $\\sigma'=(m')^d$ ← $\\sigma=\\sigma'\\cdot r^{-1}=m^d$.\n- الموقّع **لا يرى** $m$ و**لا يربط** لاحقاً.\n- IoT: **tokens تنزيل firmware** مجهولة.",
+   "exam": "A blind signature lets a signer sign a message without seeing it. With RSA, the requester picks a random r coprime to n, sends m' = m * r^e mod n, receives sigma' = (m')^d mod n and computes sigma = sigma' * r^-1 mod n, which equals m^d mod n because ed = 1 mod phi(n). The signer never learns m and cannot later link sigma to the blinded request, which enables anonymous firmware download tokens.",
+   "hook": "**الختم على ظرف مغلق**.",
+   "one": "يوقّع دون أن يرى، ولا يتعرف على التوقيع لاحقاً."
+  },
+  {
+   "id": "m3",
+   "title": "Aggregate (BLS)",
+   "count": "تعريف + مثال + ثمن",
+   "remember": "- $n$ توقيعات ← $\\sigma_{agg}$ **ثابت الحجم**؛ يصح فقط إذا صحت **كلها**.\n- **BLS:** نقطة منحنى، التجميع = **جمع نقاط** (200 حساس ← توقيع واحد).\n- يحتاج **proof of possession** (rogue-key).\n- الثمن: **لا نعرف أي توقيع** خاطئ.",
+   "exam": "An aggregate signature scheme compresses n signatures by different signers, possibly on different messages, into one constant-size signature that verifies only if every individual signature was valid. In BLS signatures on pairing-friendly curves, each signature is a curve point and aggregation is point addition, so a gateway can compress 200 sensor signatures into one, saving bandwidth; keys need proof of possession against rogue-key attacks. The cost is losing fault localization: a failure does not reveal which signature was invalid.",
+   "hook": "**200 ختم في ختم واحد**.",
+   "one": "نضغط التوقيعات ونخسر معرفة أيها فاسد."
+  },
+  {
+   "id": "m4",
+   "title": "Threshold و Shamir",
+   "count": "تعريفان + نتيجة",
+   "remember": "- **(t,n):** $\\ge t$ يوقّعون، $<t$ **لا شيء**.\n- **Shamir:** $f(x)=s+a_1x+\\dots+a_{t-1}x^{t-1}$، $f(0)=s$، حصة $(i,f(i))$، **Lagrange** من $t$ حصص.\n- $t-1$ حصص ← **سرية معلوماتية**.\n- (3,5): بوابتان مخترقتان ← لا شيء.",
+   "exam": "In a (t, n)-threshold signature the private key is split into n shares so that any t or more parties jointly produce a valid signature while fewer than t learn nothing and cannot forge. It is built on Shamir's secret sharing: a random polynomial of degree t-1 with f(0) equal to the secret, party i receiving (i, f(i)); any t shares recover the secret by Lagrange interpolation, while t-1 shares leave it information-theoretically undetermined. In a (3, 5) scheme, two stolen shares reveal nothing.",
+   "hook": "**3 مفاتيح من 5 لفتح الخزنة**.",
+   "one": "نقسم المفتاح حتى لا يكفي أقل من t لصنع التوقيع."
+  },
+  {
+   "id": "m5",
+   "title": "Schnorr و MuSig",
+   "count": "صيغ + جولتان",
+   "remember": "- $R=g^k$، $c=H(R\\|pk\\|m)$، $s=k+cx$؛ تحقق $g^s=R\\cdot pk^c$.\n- MuSig: جولة 1 تبادل $R_i$؛ جولة 2 $s_i=k_i+c\\,a_ix_i$؛ $s=\\sum s_i$.\n- جولتان لأن $c$ يعتمد على **كل** $R_i$؛ $a_i$ ضد rogue-key.",
+   "exam": "A Schnorr signature uses a fresh nonce k, commitment R = g^k, challenge c = H(R || pk || m) and response s = k + cx mod q; verification checks g^s = R * pk^c. In MuSig, signers first broadcast nonce commitments R_i, compute R as their product and an aggregated public key with key-aggregation coefficients that prevent rogue-key attacks; then each sends a partial response s_i and s is their sum, giving one signature without revealing any private key. Two rounds are needed because the challenge depends on all commitments.",
+   "hook": "**التزم، تحدَّ، رُدّ**.",
+   "one": "Schnorr يُجمع بسهولة، والجولتان لأن التحدي يحتاج كل الالتزامات."
+  },
+  {
+   "id": "m6",
+   "title": "الشهادات والسلسلة",
+   "count": "تعريف + سلسلة + أمثلة",
+   "remember": "- $Cert=(identity, pk, Sign(sk_{CA}, identity\\|pk))$.\n- **Root ← Intermediate ← Leaf**؛ نثق بـ roots فقط.\n- root لا يُحدَّث 10 سنوات ← مرساة ثقة **لا تُرقّع**.\n- **C509** (CBOR) · **IEEE 802.1AR DevID**.",
+   "exam": "A digital certificate binds a public key to an identity and is signed by a trusted Certificate Authority; a verifier who trusts the CA's public key can trust the binding. A root CA signs intermediate CA certificates, which sign device (leaf) certificates, so verifiers need only pre-trust a few roots. A root certificate that can never be updated becomes a permanent unpatchable trust anchor, so IoT devices need secure root updates. C509 re-encodes X.509 in CBOR for smaller certificates, and IEEE 802.1AR defines manufacturer-installed DevIDs.",
+   "hook": "**بطاقة هوية موقعة من جهة يثق بها الجميع**.",
+   "one": "الشهادة تربط المفتاح بالهوية بتوقيع CA."
+  },
+  {
+   "id": "m7",
+   "title": "CRL مقابل OCSP",
+   "count": "مقارنة + حالة",
+   "remember": "- **CRL:** قائمة موقعة دورية؛ **offline**؛ تكبر و**تتقادم**.\n- **OCSP:** استعلام حي؛ خفيف؛ يحتاج **اتصالاً** و**يكشف** ما تفحص.\n- حساس متقطع الاتصال ← **CRL** (ثمن: staleness).",
+   "exam": "A Certificate Revocation List is a periodically published signed list of revoked serial numbers that verifiers download and check locally; it works offline but grows large and can be stale. The Online Certificate Status Protocol queries a live responder about one certificate in real time; it is lightweight per query but requires connectivity and can leak which certificates are being checked. A remote sensor with intermittent connectivity should use a CRL, accepting the risk of staleness.",
+   "hook": "**قائمة مطبوعة مقابل مكالمة هاتفية**.",
+   "one": "CRL تعمل بلا اتصال لكنها قديمة، و OCSP آنية لكنها تحتاج اتصالاً."
+  },
+  {
+   "id": "m8",
+   "title": "DH، ECDHE، STS",
+   "count": "3",
+   "remember": "- **DH:** $g^a$، $g^b$ ← $g^{ab}$؛ افتراض DH.\n- **ECDHE:** مفاتيح **مؤقتة لكل جلسة** ← **forward secrecy**؛ TLS 1.3 أزال static RSA.\n- DH وحده ← **MITM**؛ **STS** / TLS: **توقيع** القيم بمفتاح **معتمد بشهادة**.",
+   "exam": "In Diffie-Hellman key exchange, A sends g^a, B sends g^b and both compute g^ab; an eavesdropper seeing g, g^a and g^b cannot feasibly compute it. Ephemeral elliptic-curve Diffie-Hellman generates a fresh key pair per session, providing forward secrecy: compromising a long-term key later does not expose recorded past sessions, which is why TLS 1.3 mandates it. Plain DH is vulnerable to man-in-the-middle substitution; Station-to-Station and TLS fix this by signing the exchanged values with certified long-term keys.",
+   "hook": "**نخلط الألوان علناً، ونوقّع الخليط حتى لا يستبدله أحد**.",
+   "one": "DH يعطي سراً مشتركاً، والمؤقت يحمي الماضي، والتوقيع يمنع الوسيط."
+  }
+ ],
+ "mistakes": [
+  "قول إن **ring** يسمح لسلطة بكشف الموقّع: هذا **group**.",
+  "في Shamir: كثير الحدود من الدرجة **$t-1$** لا $t$؛ و $t-1$ حصص لا تعطي **أي** معلومة.",
+  "قول إن الـ aggregate يكشف أي توقيع فشل: يكشف فقط أن **واحداً على الأقل** فشل.",
+  "قول إن DH وحده يمنع MITM: يحتاج **مصادقة** (توقيعات بشهادات، STS).",
+  "خلط **forward secrecy** بالسرية العادية: هي حماية **الجلسات الماضية** بعد سرقة المفتاح طويل الأمد.",
+  "اختيار **OCSP** لحساس بلا اتصال دائم: CRL أنسب."
+ ],
+ "think": [
+  {
+   "q": "خدمة توزيع firmware تريد tokens تنزيل مجهولة لا يربطها الخادم بطلب الجهاز. كيف تحقق ذلك blind signatures؟",
+   "a": "الجهاز **يعمّي** token عشوائياً، يرسله للتوقيع، و**يزيل التعمية** محلياً. الخادم وقّع قيمة **لا يقرأها**؛ وعند تقديم الـ token لاحقاً **يتحقق** من صحة التوقيع لكن **لا يربطه** بطلب التوقيع."
+  },
+  {
+   "q": "التجميع يوفر عرض النطاق، لكن ماذا يخسر المتحقق مقارنة بفحص 200 توقيع منفرد؟",
+   "a": "**تحديد موضع الخطأ:** إن فشل التحقق يعرف أن **واحداً على الأقل** غير صحيح، لا **أيّه**؛ حساس معطوب واحد قد يجبر على رمي الدفعة أو إعادة الفحص فردياً، إلا مع آلية احتياطية."
+  },
+  {
+   "q": "مخطط (3,5) على 5 بوابات؛ مهاجم سرق حصتين. ماذا يستنتج عن المفتاح؟",
+   "a": "**لا شيء:** سرية **معلوماتية**، كل المفاتيح ممكنة بالتساوي. حصة ثالثة تكفي لإعادة البناء بـ Lagrange، لذلك يُختار $t$ أعلى من عدد البوابات القابلة للاختراق واقعياً."
+  },
+  {
+   "q": "لماذا يحتاج MuSig جولتين بدل جولة واحدة؟",
+   "a": "لأن التحدي $c$ يعتمد على $R$ المجمّع، الذي يعتمد على **كل** $R_i$ ← لا أحد يحسب $s_i$ قبل تبادل كل الالتزامات."
+  },
+  {
+   "q": "جهاز يثق بشهادة root لا تُحدَّث طوال 10 سنوات. ما الخطر؟",
+   "a": "**تقادم الخوارزميات** و**ثقة غير قابلة للاسترجاع**: root مخترق أو منتهٍ لا يستطيع الجهاز التوقف عن الثقة به ← مرساة ثقة **دائمة غير قابلة للترقيع**. نحتاج آلية **آمنة لتحديث roots**."
+  },
+  {
+   "q": "حساس بعيد باتصال متقطع يجب أن يتحقق من شهادة نظير. CRL أم OCSP؟ وما الثمن؟",
+   "a": "**CRL:** تُنزّل في نوافذ الاتصال وتُستعمل offline. الثمن **التقادم**: لا تعكس شهادة أُلغيت بعد تنزيلها."
+  }
+ ],
+ "check": [
+  {
+   "id": "sec-03-q1",
+   "type": "mcq",
+   "q": "Which signature offers unconditional anonymity within a set?",
+   "options": [
+    "Group",
+    "Ring",
+    "Blind",
+    "Threshold"
+   ],
+   "answer": 1,
+   "explain": "لا أحد يكشف الموقّع."
+  },
+  {
+   "id": "sec-03-q2",
+   "type": "mcq",
+   "q": "Vehicle-to-vehicle broadcasts that must be unlinkable yet traceable by an authority fit:",
+   "options": [
+    "Ring signatures",
+    "Group signatures",
+    "Aggregate signatures",
+    "Plain RSA"
+   ],
+   "answer": 1,
+   "explain": "مجهولية مشروطة."
+  },
+  {
+   "id": "sec-03-q3",
+   "type": "mcq",
+   "q": "In an RSA blind signature, the requester sends:",
+   "options": [
+    "m",
+    "m · r^e mod n",
+    "m^d mod n",
+    "r^d mod n"
+   ],
+   "answer": 1,
+   "explain": "التعمية بـ r^e."
+  },
+  {
+   "id": "sec-03-q4",
+   "type": "tf",
+   "q": "If an aggregate BLS signature over 200 sensors fails, the verifier knows exactly which sensor was faulty.",
+   "answer": false,
+   "explain": "خطأ: فقط أن واحداً على الأقل خاطئ."
+  },
+  {
+   "id": "sec-03-q5",
+   "type": "mcq",
+   "q": "In Shamir (t, n) secret sharing, the polynomial has degree:",
+   "options": [
+    "t",
+    "t − 1",
+    "n",
+    "n − 1"
+   ],
+   "answer": 1,
+   "explain": "t نقاط تحدد كثير حدود من الدرجة t − 1."
+  },
+  {
+   "id": "sec-03-q6",
+   "type": "short",
+   "q": "Shamir over Z17 with f(x) = 5 + 3x + 2x². Give the shares for parties 1..5 and recover the secret from shares 1, 3 and 5.",
+   "model": "Shares: f(1)=10, f(2)=2, f(3)=15, f(4)=15, f(5)=2. Lagrange at 0 with x = 1, 3, 5: coefficients 15/8 ≡ 4, 5/(−4) ≡ 3, 3/8 ≡ 11 (mod 17). s = 10·4 + 15·3 + 2·11 = 107 ≡ 5 (mod 17)."
+  },
+  {
+   "id": "sec-03-q7",
+   "type": "mcq",
+   "q": "A Schnorr signature verifies by checking:",
+   "options": [
+    "s = k + cx",
+    "g^s = R · pk^c",
+    "R = H(m)",
+    "σ^e = H(m)"
+   ],
+   "answer": 1,
+   "explain": "s = k + cx هي طريقة التوقيع لا التحقق."
+  },
+  {
+   "id": "sec-03-q8",
+   "type": "mcq",
+   "q": "A digital certificate binds:",
+   "options": [
+    "A private key to a password",
+    "A public key to an identity, signed by a CA",
+    "Two symmetric keys",
+    "A hash to a timestamp"
+   ],
+   "answer": 1,
+   "explain": "(identity, pk, Sign_CA)."
+  },
+  {
+   "id": "sec-03-q9",
+   "type": "mcq",
+   "q": "Which revocation method works offline after download but may be stale?",
+   "options": [
+    "OCSP",
+    "CRL",
+    "STS",
+    "ECDHE"
+   ],
+   "answer": 1,
+   "explain": "CRL."
+  },
+  {
+   "id": "sec-03-q10",
+   "type": "mcq",
+   "q": "Forward secrecy in TLS 1.3 comes from:",
+   "options": [
+    "Static RSA key exchange",
+    "Ephemeral (EC)DHE keys per session",
+    "Longer certificates",
+    "CRLs"
+   ],
+   "answer": 1,
+   "explain": "أسرار مؤقتة تُتلف بعد الجلسة."
+  },
+  {
+   "id": "sec-03-q11",
+   "type": "short",
+   "q": "Explain the role of PKI in IoT authentication.",
+   "model": "PKI uses public/private key pairs and digital certificates issued by a trusted Certificate Authority, forming a chain of trust (root → intermediate → device) that lets a verifier confirm that a public key belongs to a given device, preventing impersonation. It also needs revocation (CRL/OCSP) and a secure way to update trusted roots on long-lived devices."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Ring vs Group",
+   "back": "مجهولية غير مشروطة / مشروطة (المدير يكشف)"
+  },
+  {
+   "front": "Blind (RSA)",
+   "back": "m' = m·r^e، σ' = m'^d، σ = σ'·r⁻¹ = m^d"
+  },
+  {
+   "front": "Aggregate (BLS)",
+   "back": "جمع نقاط ← توقيع ثابت الحجم؛ نخسر تحديد الخطأ"
+  },
+  {
+   "front": "Threshold (t, n)",
+   "back": "≥ t يوقعون؛ < t لا شيء"
+  },
+  {
+   "front": "Shamir",
+   "back": "f(0) = s، درجة t − 1، Lagrange من t حصص"
+  },
+  {
+   "front": "Schnorr",
+   "back": "R = g^k، c = H(R‖pk‖m)، s = k + cx؛ g^s = R·pk^c"
+  },
+  {
+   "front": "MuSig",
+   "back": "جولتان؛ معاملات a_i ضد rogue-key"
+  },
+  {
+   "front": "Certificate",
+   "back": "(identity, pk, Sign_CA(identity‖pk))"
+  },
+  {
+   "front": "Chain of trust",
+   "back": "Root ← Intermediate ← Leaf"
+  },
+  {
+   "front": "CRL vs OCSP",
+   "back": "offline وقديمة / حي ويحتاج اتصالاً ويكشف"
+  },
+  {
+   "front": "Forward secrecy",
+   "back": "ECDHE مؤقت ← الجلسات الماضية آمنة بعد سرقة المفتاح"
+  },
+  {
+   "front": "STS",
+   "back": "DH + توقيعات بمفاتيح معتمدة ضد MITM"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Where We Are",
+   "where": "الفكرة",
+   "ok": true
+  },
+  {
+   "src": "1 Ring signatures + Figure 1 + example",
+   "where": "الشرح 1، للحفظ 1، تأكد 1",
+   "ok": true
+  },
+  {
+   "src": "2 Group signatures + V2V example",
+   "where": "الشرح 2، للحفظ 1، تأكد 2",
+   "ok": true
+  },
+  {
+   "src": "3 Blind signatures + RSA mechanism + Think about it",
+   "where": "الشرح 3، للحفظ 2، أعمق 11، فكّر 1، تأكد 3",
+   "ok": true
+  },
+  {
+   "src": "4 Aggregate signatures + BLS + Think about it",
+   "where": "الشرح 4، للحفظ 3، فكّر 2، تأكد 4",
+   "ok": true
+  },
+  {
+   "src": "5 Threshold signatures + Figure 2 + example",
+   "where": "الشرح 5، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "5.1 Shamir's secret sharing + Think about it",
+   "where": "الشرح 5، للحفظ 4، أعمق 12، فكّر 3، تأكد 5، 6",
+   "ok": true
+  },
+  {
+   "src": "6 Schnorr + MuSig + Think about it",
+   "where": "الشرح 6، للحفظ 5، فكّر 4، تأكد 7",
+   "ok": true
+  },
+  {
+   "src": "7 Comparing the signature family (table)",
+   "where": "الشرح 7، المثال المحلول",
+   "ok": true
+  },
+  {
+   "src": "8 Certification + chains + Think about it + C509/DevID",
+   "where": "الشرح 8، المخطط 1، للحفظ 6، فكّر 5، تأكد 8",
+   "ok": true
+  },
+  {
+   "src": "9 Revocation CRL vs OCSP + Think about it",
+   "where": "الشرح 9، للحفظ 7، فكّر 6، تأكد 9",
+   "ok": true
+  },
+  {
+   "src": "10 Diffie–Hellman + ECDHE forward secrecy",
+   "where": "الشرح 10، للحفظ 8، أعمق 13، تأكد 10",
+   "ok": true
+  },
+  {
+   "src": "10.1 Station-to-Station + Think about it",
+   "where": "الشرح 10، المخطط 2، للحفظ 8",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الدرس لا يعطي أمثلة عددية للتوقيع الأعمى ولا لـ Shamir ولا لـ DH؛ الأمثلة في «أعمق 11–13» **توضيح إضافي** محسوب ومتحقق منه بالحاسوب. مثال DH يستعمل المجموعة الضربية mod 23 للتبسيط، بينما الدرس يفترض مجموعة من رتبة أولية."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "التوقيع العادي لموقّع واحد. وهنا توقيعات **بخصائص إضافية**: مجهول، أو أعمى، أو مجمّع، أو بعتبة. ثم الشهادات وتبادل المفاتيح الآمن.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "سلسلة الشهادات (chain of trust)",
+    "items": [
+     {
+      "t": "Root CA",
+      "d": "pre-trusted, burned into firmware"
+     },
+     {
+      "t": "Intermediate CA",
+      "d": "signed by root"
+     },
+     {
+      "t": "Device (leaf) certificate",
+      "d": "(identity, pk, Sign_CA)"
+     },
+     {
+      "t": "Verifier",
+      "d": "checks every signature down the chain"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Station-to-Station (DH موثّق)",
+    "items": [
+     {
+      "t": "A → B: g^a",
+      "d": "A picks random a"
+     },
+     {
+      "t": "B → A: g^b + Enc(Sig_B(g^b, g^a))",
+      "d": "key from g^ab, B's certified key"
+     },
+     {
+      "t": "A verifies",
+      "d": "B's signature and certificate"
+     },
+     {
+      "t": "A → B: Enc(Sig_A(g^a, g^b))",
+      "d": "mutual authenticated secret"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قول إن **ring** يسمح لسلطة بكشف الموقّع: هذا **group**.",
+   "في Shamir: كثير الحدود من الدرجة **$t-1$** لا $t$؛ و $t-1$ حصص لا تعطي **أي** معلومة.",
+   "قول إن الـ aggregate يكشف أي توقيع فشل: يكشف فقط أن **واحداً على الأقل** فشل."
+  ],
+  "lesson": [
+   {
+    "h": "الحلقة والمجموعة",
+    "md": "توقيع الحلقة: عضو ما وقّع، و**لا أحد** يعرف من. وتوقيع المجموعة: مثله لكن **المدير** يستطيع كشف الموقّع. والفرق هو المساءلة."
+   },
+   {
+    "h": "الأعمى والمجمّع",
+    "md": "التوقيع الأعمى: الموقّع لا يرى الرسالة ولا يربطها لاحقاً، مثل tokens تنزيل مجهولة. والتوقيع المجمّع BLS: توقيعات كثيرة تصير توقيعاً **واحداً ثابت الحجم**، مثل 200 حساس."
+   },
+   {
+    "h": "العتبة و Shamir",
+    "md": "يوقّع $t$ من $n$ على الأقل، وأقل من $t$ لا يعرفون شيئاً. ونقسم السر بـ Shamir: $f(0)$ هو السر، وكل حصة نقطة، ونعيد البناء بـ Lagrange."
+   },
+   {
+    "h": "الشهادات",
+    "md": "الشهادة تربط هوية بمفتاح عام بتوقيع CA. والسلسلة: جذر، ثم وسيط، ثم الورقة، ونثق بالجذور فقط. والإلغاء: CRL قائمة دورية تعمل دون اتصال لكنها تتقادم، و OCSP استعلام حي.",
+    "v": 0
+   },
+   {
+    "h": "تبادل المفاتيح",
+    "md": "في DH كل طرف يرسل قيمته فيصلان لنفس السر. والـ ECDHE يستعمل مفاتيح مؤقتة لكل جلسة فيعطي **السرية الأمامية**. و DH وحده معرّض لـ MITM، والحل STS بتوقيع القيم.",
+    "v": 1
+   }
+  ]
+ }
+}

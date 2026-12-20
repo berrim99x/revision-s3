@@ -1,0 +1,596 @@
+{
+ "id": "os-04",
+ "module": "os",
+ "n": 4,
+ "title": "جدولة العمليات (1): الأهداف، الخوارزميات الكلاسيكية وعلاقتها بلينكس، سياسات الجدولة، قيمة nice والأوزان وحساب نصيب المعالج",
+ "titleSrc": "Chapter 2 – 2.6.1 Objectives, 2.6.2 Classical algorithms and Linux, 2.6.3 Scheduling policies, 2.6.3 nice value",
+ "source": {
+  "file": "Chapter_2_Process_Management.pdf",
+  "pages": "8–12",
+  "teacher": "current",
+  "label": "Chapter 2 (2.6.1–2.6.3)"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "tables",
+  "calculations",
+  "commands"
+ ],
+ "hasPastExam": false,
+ "pastExamNote": "امتحان 2025/26 (الأستاذ نفسه) **لم يسأل** عن الجدولة، لكن الجدولة هي **أطول جزء في فصول هذه السنة** (13 صفحة من 20) وفيها **حسابات** (نصيب المعالج). **استنتاج:** مرشحة بقوة لسؤال QCM أو تمرين حساب.",
+ "idea": "**الجدولة** تقرر **أي مهمة جاهزة تأخذ المعالج، ومتى، وبأي قواعد.**\n1. أهداف: الاستغلال، الإنتاجية، زمن الاستجابة، العدل، زمن تأخير محدد (real-time).\n2. FCFS و SJF و RR و Priority أدوات **للفهم**؛ لينكس **ليس مزيجاً بسيطاً منها**.\n3. لينكس له **سياسات**: OTHER، BATCH، IDLE (عادية) و FIFO، RR (زمن حقيقي) و DEADLINE.\n4. للمهام العادية: **nice** من −20 إلى +19 ← **وزن** ← **نصيب المعالج = الوزن ÷ مجموع الأوزان**.",
+ "quick": [
+  "Ordonnancement = quelle tâche prête obtient le CPU, quand, selon quelles règles",
+  "Chaque tâche = task_struct",
+  "Objectifs : utilisation, débit, temps de réponse, équité, latence déterministe",
+  "Linux est préemptif",
+  "FCFS, SJF, RR, Priorité, Multiniveaux = modèles pédagogiques",
+  "O(1) (2.6) → CFS (2.6.23) → EEVDF (6.6)",
+  "SCHED_OTHER/NORMAL, BATCH, IDLE : classe équitable",
+  "SCHED_FIFO, SCHED_RR : temps réel",
+  "SCHED_DEADLINE : runtime, deadline, period (EDF + CBS)",
+  "nice de −20 à +19 ; nice 0 = poids 1024",
+  "CPUShare = Wi / ΣW × 100",
+  "nice 0 vs +10 : 90,3 % / 9,7 %"
+ ],
+ "analogy": "**توزيع كعكة على أطفال:**\n- كل طفل يحمل **بطاقة وزن** (nice ← weight). الطفل بوزن 1024 والطفل بوزن 110: الكعكة تُقسم **بنسبة الأوزان**، لا بالتساوي: 90.3% و 9.7%.\n- **nice** = «كم أنت لطيف مع الآخرين»: nice كبير (+19) = تتنازل، وزن صغير. nice صغير (−20) = تأخذ أكثر.\n- أطفال **«زمن حقيقي»** (FIFO/RR) يأكلون **قبل** كل الأطفال العاديين، مهما كانت أوزانهم.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) الجدولة وأهدافها (2.6.1)\n- **الجدولة** آلية أساسية تحدد **أي مهمة جاهزة** تأخذ وقت المعالج، **متى** تعمل، و**بأي قواعد** تُقتسم الموارد.\n- في لينكس، كل كيان تنفيذ (عملية بخيط واحد أو خيط خفيف) يُمثَّل داخلياً بـ **task_struct**.\n- نواة المعالج تنفّذ **تدفق تعليمات واحداً** في اللحظة؛ المجدول يوفّر **اقتسام الوقت** لوهم التنفيذ المتزامن.\n\n| الهدف | المعنى |\n|---|---|\n| **CPU Utilization** | إبقاء المعالج مشغولاً، لا خمول ما دامت هناك مهام جاهزة |\n| **Throughput** | أكبر عدد من المهام المنتهية في وحدة الزمن |\n| **Response Time** | أقل تأخير أولي للمهام التفاعلية ومراقبات الأمن |\n| **Fairness** | منع **المجاعة (starvation)** بين المهام غير الزمن حقيقية |\n| **Deterministic Latency** | ضمان قيود زمنية صارمة لأنظمة الزمن الحقيقي الحرجة |\n\n- **تعدد المهام الاستباقي (preemptive):** لينكس الحديث يحتفظ بسلطة **إيقاف المهمة الجارية بالقوة** لإعطاء الوقت لمهمة **أعلى أولوية أو أحق**.\n\n### 2) الخوارزميات الكلاسيكية (2.6.2-1)\n\n| الخوارزمية | المبدأ |\n|---|---|\n| **FCFS** | First Come, First Served: حسب ترتيب الوصول |\n| **SJF** | Shortest Job First: أقصر عمل مقدَّر |\n| **Round Robin** | كمّ زمني بالتناوب بين الجاهزين |\n| **Priority** | تفضيل الأولوية الأعلى |\n| **Multilevel Queue** | عدة طوابير لفصل أصناف المهام |\n\n- مفيدة لتقديم **الاستباق، زمن الانتظار، اقتسام المعالج**. لكن **مجدولات لينكس ليست مزيجاً بسيطاً منها**: لها سياسات وبنى بيانات خاصة.\n\n### 3) تطور مجدول لينكس (2.6.2-2)\n\n| النسخة | المجدول |\n|---|---|\n| **Linux 2.6** (Bovet و Cesati) | **O(1)**: مصفوفتا مهام **active** و **expired** مع آليات أولوية |\n| **منذ 2.6.23** | **CFS** (Completely Fair Scheduler): توزيع **عادل موزون** لوقت المعالج |\n| **منذ 6.6** | **EEVDF** (Earliest Eligible Virtual Deadline First) يبدأ باستبدال طريقة اختيار CFS |\n\n### 4) علاقة لينكس بالخوارزميات الكلاسيكية (2.6.2-3)\n\n| الخوارزمية | في لينكس |\n|---|---|\n| **FCFS** | ليس السياسة العامة؛ لكن ترتيب الوصول مهم بين مهام **نفس الأولوية في SCHED_FIFO**. خطأ أن نقول إن لينكس يستعمل FCFS للمهام العادية |\n| **SJF** | CFS **ليس SJF**: يستعمل **vruntime** = الوقت الذي **أخذته** المهمة نسبياً؛ vruntime صغير لا يعني عملاً قصيراً |\n| **Round Robin** | **SCHED_RR** للزمن الحقيقي: تناوب بين مهام **نفس الأولوية**. CFS يجعل الكل يتقدم لكنه **ليس RR بكمّ ثابت** |\n| **Priority** | نوعان: **nice** للمهام العادية (يؤثر على **الوزن**)، و**أولوية زمن حقيقي** لـ FIFO و RR. **يجب التمييز بينهما** |\n| **Multilevel Queue** | لينكس ينظم المهام في **أصناف جدولة** لكل منها قواعدها: يشبه الطوابير المتعددة لكنه **ليس مطابقاً** |\n\n### 5) سياسات الجدولة (2.6.3)\n\n| السياسة | الوصف والاستعمال |\n|---|---|\n| **SCHED_OTHER / NORMAL** | الجدولة العادية الموزونة لأغلب التطبيقات؛ كانت تُدار بـ **CFS**، وفي النوى الحديثة الاختيار بـ **EEVDF** |\n| **SCHED_BATCH** | أحمال **غير تفاعلية** (حسابات علمية، معالجة بيانات)؛ من الصنف العادل بسلوك مكيّف |\n| **SCHED_IDLE** | أولوية **منخفضة جداً**: تعمل حين لا يحتاج الآخرون المعالج. **ليست مثل nice = +19** |\n| **SCHED_FIFO** | زمن حقيقي **بأولوية ثابتة**: تبقى على المعالج ما دامت جاهزة، إلا إذا جاءت مهمة RT **أعلى**، أو **حُجبت**، أو **تنازلت**. **لا كمّ زمني** |\n| **SCHED_RR** | مثل FIFO **مع كمّ زمني**: مهام نفس الأولوية تتناوب كمّاً كمّاً؛ والأعلى يستبق |\n| **SCHED_DEADLINE** | حسب معاملات زمنية: **Runtime** (وقت محجوز)، **Deadline** (موعد نسبي)، **Period** (دورة الحجز). مبني على **EDF** و **CBS**. **لا يضمن تلقائياً** كل المواعيد في كل الظروف |\n\n### 6) الأولوية وقيمة nice (2.6.3 الثانية)\n- الأولوية تؤثر على الوصول للمعالج، لكن **تفسيرها يعتمد على السياسة**.\n- للمهام العادية: **nice من −20 إلى +19**. **nice أصغر = وزن أكبر**؛ nice أكبر = وزن أصغر.\n- جدول الأوزان `sched_prio_to_weight` (تاريخياً `prio_to_weight`):\n\n| nice | Weight |\n|---|---|\n| −20 | 88761 |\n| −15 | 29154 |\n| −10 | 9548 |\n| −5 | 3121 |\n| **0** | **1024** (المرجع $W_0$) |\n| +5 | 335 |\n| +10 | 110 |\n| +15 | 36 |\n| +19 | 15 |\n\n### 7) حساب نصيب المعالج (مثال الدرس)\n- الشروط: عمليتان على **نفس النواة**، **جاهزتان باستمرار**، في نفس هرمية الجدولة العادلة، ولا مهمة أخرى مهمة.\n- القانون: $\\text{CPUShare}_i = \\dfrac{W_i}{\\sum W} \\times 100$\n- P1 (nice 0، 1024) و P2 (nice +10، 110): $W_{total} = 1024 + 110 = 1134$\n- $\\text{CPUShare}_1 = \\dfrac{1024}{1134} \\times 100 \\approx 90.3\\%$ و $\\text{CPUShare}_2 = \\dfrac{110}{1134} \\times 100 \\approx 9.7\\%$\n- **الخلاصة:** فرق 10 درجات في nice يعطي فرقاً كبيراً في الوزن؛ العلاقة بين nice ووقت المعالج **ليست خطية**.\n- هذه نسب **نظرية**؛ القياس الفعلي يعتمد على عدد المهام، **CPU affinity**، مجموعات الجدولة، والحمل.\n\n### 8) تغيير nice\n- `nice -n 10 ./program` ← تشغيل برنامج بأولوية عادية **مخفضة**.\n- `renice -n 10 -p 1234` ← تغيير nice لعملية موجودة (1234 = PID).\n- **تخفيض** nice (رفع الأولوية) يحتاج عادة **صلاحيات** مناسبة.",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) الجدولة وأهدافها (2.6.1)\n- **الجدولة** آلية أساسية تحدد **أي مهمة جاهزة** تأخذ وقت المعالج، **متى** تعمل، و**بأي قواعد** تُقتسم الموارد.\n- في لينكس، كل كيان تنفيذ (عملية بخيط واحد أو خيط خفيف) يُمثَّل داخلياً بـ **task_struct**.\n- نواة المعالج تنفّذ **تدفق تعليمات واحداً** في اللحظة؛ المجدول يوفّر **اقتسام الوقت** لوهم التنفيذ المتزامن.\n\n| الهدف | المعنى |\n|---|---|\n| **CPU Utilization** | إبقاء المعالج مشغولاً، لا خمول ما دامت هناك مهام جاهزة |\n| **Throughput** | أكبر عدد من المهام المنتهية في وحدة الزمن |\n| **Response Time** | أقل تأخير أولي للمهام التفاعلية ومراقبات الأمن |\n| **Fairness** | منع **المجاعة (starvation)** بين المهام غير الزمن حقيقية |\n| **Deterministic Latency** | ضمان قيود زمنية صارمة لأنظمة الزمن الحقيقي الحرجة |\n\n- **تعدد المهام الاستباقي (preemptive):** لينكس الحديث يحتفظ بسلطة **إيقاف المهمة الجارية بالقوة** لإعطاء الوقت لمهمة **أعلى أولوية أو أحق**.\n\n### 2) الخوارزميات الكلاسيكية (2.6.2-1)\n\n| الخوارزمية | المبدأ |\n|---|---|\n| **FCFS** | First Come, First Served: حسب ترتيب الوصول |\n| **SJF** | Shortest Job First: أقصر عمل مقدَّر |\n| **Round Robin** | كمّ زمني بالتناوب بين الجاهزين |\n| **Priority** | تفضيل الأولوية الأعلى |\n| **Multilevel Queue** | عدة طوابير لفصل أصناف المهام |\n\n- مفيدة لتقديم **الاستباق، زمن الانتظار، اقتسام المعالج**. لكن **مجدولات لينكس ليست مزيجاً بسيطاً منها**: لها سياسات وبنى بيانات خاصة.\n\n### 3) تطور مجدول لينكس (2.6.2-2)\n\n| النسخة | المجدول |\n|---|---|\n| **Linux 2.6** (Bovet و Cesati) | **O(1)**: مصفوفتا مهام **active** و **expired** مع آليات أولوية |\n| **منذ 2.6.23** | **CFS** (Completely Fair Scheduler): توزيع **عادل موزون** لوقت المعالج |\n| **منذ 6.6** | **EEVDF** (Earliest Eligible Virtual Deadline First) يبدأ باستبدال طريقة اختيار CFS |\n\n### 4) علاقة لينكس بالخوارزميات الكلاسيكية (2.6.2-3)\n\n| الخوارزمية | في لينكس |\n|---|---|\n| **FCFS** | ليس السياسة العامة؛ لكن ترتيب الوصول مهم بين مهام **نفس الأولوية في SCHED_FIFO**. خطأ أن نقول إن لينكس يستعمل FCFS للمهام العادية |\n| **SJF** | CFS **ليس SJF**: يستعمل **vruntime** = الوقت الذي **أخذته** المهمة نسبياً؛ vruntime صغير لا يعني عملاً قصيراً |\n| **Round Robin** | **SCHED_RR** للزمن الحقيقي: تناوب بين مهام **نفس الأولوية**. CFS يجعل الكل يتقدم لكنه **ليس RR بكمّ ثابت** |\n| **Priority** | نوعان: **nice** للمهام العادية (يؤثر على **الوزن**)، و**أولوية زمن حقيقي** لـ FIFO و RR. **يجب التمييز بينهما** |\n| **Multilevel Queue** | لينكس ينظم المهام في **أصناف جدولة** لكل منها قواعدها: يشبه الطوابير المتعددة لكنه **ليس مطابقاً** |\n\n### 5) سياسات الجدولة (2.6.3)\n\n| السياسة | الوصف والاستعمال |\n|---|---|\n| **SCHED_OTHER / NORMAL** | الجدولة العادية الموزونة لأغلب التطبيقات؛ كانت تُدار بـ **CFS**، وفي النوى الحديثة الاختيار بـ **EEVDF** |\n| **SCHED_BATCH** | أحمال **غير تفاعلية** (حسابات علمية، معالجة بيانات)؛ من الصنف العادل بسلوك مكيّف |\n| **SCHED_IDLE** | أولوية **منخفضة جداً**: تعمل حين لا يحتاج الآخرون المعالج. **ليست مثل nice = +19** |\n| **SCHED_FIFO** | زمن حقيقي **بأولوية ثابتة**: تبقى على المعالج ما دامت جاهزة، إلا إذا جاءت مهمة RT **أعلى**، أو **حُجبت**، أو **تنازلت**. **لا كمّ زمني** |\n| **SCHED_RR** | مثل FIFO **مع كمّ زمني**: مهام نفس الأولوية تتناوب كمّاً كمّاً؛ والأعلى يستبق |\n| **SCHED_DEADLINE** | حسب معاملات زمنية: **Runtime** (وقت محجوز)، **Deadline** (موعد نسبي)، **Period** (دورة الحجز). مبني على **EDF** و **CBS**. **لا يضمن تلقائياً** كل المواعيد في كل الظروف |\n\n### 6) الأولوية وقيمة nice (2.6.3 الثانية)\n- الأولوية تؤثر على الوصول للمعالج، لكن **تفسيرها يعتمد على السياسة**.\n- للمهام العادية: **nice من −20 إلى +19**. **nice أصغر = وزن أكبر**؛ nice أكبر = وزن أصغر.\n- جدول الأوزان `sched_prio_to_weight` (تاريخياً `prio_to_weight`):\n\n| nice | Weight |\n|---|---|\n| −20 | 88761 |\n| −15 | 29154 |\n| −10 | 9548 |\n| −5 | 3121 |\n| **0** | **1024** (المرجع $W_0$) |\n| +5 | 335 |\n| +10 | 110 |\n| +15 | 36 |\n| +19 | 15 |\n\n### 7) حساب نصيب المعالج (مثال الدرس)\n- الشروط: عمليتان على **نفس النواة**، **جاهزتان باستمرار**، في نفس هرمية الجدولة العادلة، ولا مهمة أخرى مهمة.\n- القانون: $\\text{CPUShare}_i = \\dfrac{W_i}{\\sum W} \\times 100$\n- P1 (nice 0، 1024) و P2 (nice +10، 110): $W_{total} = 1024 + 110 = 1134$\n- $\\text{CPUShare}_1 = \\dfrac{1024}{1134} \\times 100 \\approx 90.3\\%$ و $\\text{CPUShare}_2 = \\dfrac{110}{1134} \\times 100 \\approx 9.7\\%$\n- **الخلاصة:** فرق 10 درجات في nice يعطي فرقاً كبيراً في الوزن؛ العلاقة بين nice ووقت المعالج **ليست خطية**.\n- هذه نسب **نظرية**؛ القياس الفعلي يعتمد على عدد المهام، **CPU affinity**، مجموعات الجدولة، والحمل.\n\n### 8) تغيير nice\n- `nice -n 10 ./program` ← تشغيل برنامج بأولوية عادية **مخفضة**.\n- `renice -n 10 -p 1234` ← تغيير nice لعملية موجودة (1234 = PID).\n- **تخفيض** nice (رفع الأولوية) يحتاج عادة **صلاحيات** مناسبة.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 9) طريقة حل أي تمرين «نصيب المعالج»\n1. حوّل كل nice إلى وزن من الجدول.\n2. اجمع الأوزان.\n3. قسّم وزن كل مهمة على المجموع وضرب في 100.\n4. تحقّق: مجموع النسب = 100%.\n5. اكتب الشروط (نفس النواة، جاهزة باستمرار) وأن النتيجة **نظرية**.\n\n**مثال تدريب:** ثلاث مهام nice 0، 0، +5 على نواة واحدة: $\\sum W = 1024 + 1024 + 335 = 2383$\n- كل مهمة nice 0: $1024 / 2383 \\times 100 \\approx 42.97\\%$\n- مهمة nice +5: $335 / 2383 \\times 100 \\approx 14.06\\%$ (المجموع 100%).\n\n### 10) قاعدة تقريبية مفيدة\n- كل درجة nice تغيّر الوزن تقريباً **×1.25** (أي حوالي 10% من وقت المعالج بين مهمتين متنافستين).\n- تحقّق من الجدول: بين nice 0 و +5: $1024/335 \\approx 3.06$ و $1.25^5 \\approx 3.05$.\n\n### 11) عادية أم زمن حقيقي؟\n- مهمة **SCHED_FIFO** جاهزة تأخذ المعالج **قبل أي** مهمة SCHED_OTHER، حتى لو كانت هذه nice −20.\n- لهذا مهمة FIFO بحلقة لا نهائية قد **تجمّد** نظاماً بنواة واحدة؛ النواة تحتفظ افتراضياً بجزء صغير من الوقت للمهام العادية (RT throttling: 950000 من 1000000 µs)، وهذه معلومة ليست في الدرس."
+ },
+ "example": {
+  "title": "مثال محلول: نصيب المعالج لمهمتين nice 0 و +5",
+  "src": "توضيح إضافي بنفس طريقة مثال الدرس (2.6.3)",
+  "md": "**المعطى:** P1 nice 0، P2 nice +5 على نفس النواة، جاهزتان باستمرار.\n\n1. الأوزان من الجدول: $W_1 = 1024$، $W_2 = 335$.\n2. المجموع: $W_{total} = 1024 + 335 = 1359$.\n3. $\\text{CPUShare}_1 = 1024/1359 \\times 100 \\approx 75.35\\%$\n4. $\\text{CPUShare}_2 = 335/1359 \\times 100 \\approx 24.65\\%$\n5. التحقق: $75.35 + 24.65 = 100$.\n\n**الأوامر:** `nice -n 5 ./p2` عند التشغيل، أو `renice -n 5 -p <PID>` لعملية موجودة."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "تطور مجدول لينكس (2.6.2)",
+   "nodes": [
+    {
+     "t": "O(1)",
+     "d": "Linux 2.6: active / expired arrays"
+    },
+    {
+     "t": "CFS",
+     "d": "2.6.23: weighted fairness, vruntime"
+    },
+    {
+     "t": "EEVDF",
+     "d": "6.6: lag + virtual deadline"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "من nice إلى نصيب المعالج",
+   "nodes": [
+    {
+     "t": "nice",
+     "d": "−20 … +19"
+    },
+    {
+     "t": "weight",
+     "d": "table, nice 0 = 1024"
+    },
+    {
+     "t": "W_i / ΣW",
+     "d": "× 100"
+    },
+    {
+     "t": "CPU share",
+     "d": "theoretical %"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Scheduling",
+   "ar": "تحديد أي مهمة جاهزة تأخذ المعالج ومتى وبأي قواعد."
+  },
+  {
+   "term": "Preemptive multitasking",
+   "ar": "النواة توقف المهمة الجارية بالقوة لمهمة أحق."
+  },
+  {
+   "term": "Throughput",
+   "ar": "عدد المهام المنتهية في وحدة الزمن."
+  },
+  {
+   "term": "Starvation",
+   "ar": "مجاعة: مهمة لا تحصل على المعالج أبداً."
+  },
+  {
+   "term": "FCFS / SJF / RR",
+   "ar": "حسب الوصول / الأقصر أولاً / تناوب بكمّ زمني."
+  },
+  {
+   "term": "O(1) scheduler",
+   "ar": "مجدول 2.6 بمصفوفتي active و expired."
+  },
+  {
+   "term": "CFS",
+   "ar": "Completely Fair Scheduler منذ 2.6.23: عدل موزون بـ vruntime."
+  },
+  {
+   "term": "EEVDF",
+   "ar": "منذ 6.6: اختيار حسب الأهلية (lag) والموعد الافتراضي."
+  },
+  {
+   "term": "SCHED_OTHER / NORMAL",
+   "ar": "السياسة العادية لأغلب التطبيقات."
+  },
+  {
+   "term": "SCHED_BATCH / SCHED_IDLE",
+   "ar": "أحمال غير تفاعلية / أولوية منخفضة جداً."
+  },
+  {
+   "term": "SCHED_FIFO",
+   "ar": "زمن حقيقي بأولوية ثابتة بلا كمّ زمني."
+  },
+  {
+   "term": "SCHED_RR",
+   "ar": "زمن حقيقي مع كمّ زمني بين مهام نفس الأولوية."
+  },
+  {
+   "term": "SCHED_DEADLINE",
+   "ar": "runtime + deadline + period، مبني على EDF و CBS."
+  },
+  {
+   "term": "nice",
+   "ar": "قيمة من −20 إلى +19 تحدد وزن المهمة العادية."
+  },
+  {
+   "term": "Weight (sched_prio_to_weight)",
+   "ar": "وزن الجدولة؛ nice 0 = 1024."
+  },
+  {
+   "term": "renice",
+   "ar": "تغيير nice لعملية موجودة."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "تعريف الجدولة وأهدافها الخمسة",
+   "count": "تعريف + 5",
+   "remember": "- أي مهمة جاهزة، متى، بأي قواعد.\n- الاستغلال، الإنتاجية، زمن الاستجابة، العدل، زمن تأخير محدد.\n- لينكس **استباقي**.",
+   "exam": "L’ordonnancement détermine quelle tâche prête reçoit le temps processeur, quand elle s’exécute et selon quelles règles les ressources sont partagées. Objectifs : utilisation du CPU (éviter l’inactivité), débit (tâches terminées par unité de temps), temps de réponse (tâches interactives), équité (éviter la famine des tâches non temps réel) et latence déterministe (contraintes temps réel strictes). Linux est préemptif : le noyau peut suspendre de force une tâche pour en exécuter une plus prioritaire ou plus éligible.",
+   "hook": "«إ ن س ع ت»: استغلال، إنتاجية، استجابة، عدل، تأخير محدد.",
+   "one": "5 أهداف + استباقي."
+  },
+  {
+   "id": "m2",
+   "title": "لينكس والخوارزميات الكلاسيكية",
+   "count": "5 علاقات",
+   "remember": "- FCFS: فقط داخل **SCHED_FIFO** لنفس الأولوية.\n- SJF: CFS **ليس SJF** (vruntime).\n- RR: **SCHED_RR**؛ CFS ليس RR بكمّ ثابت.\n- Priority: **nice** (عادي) ≠ أولوية **RT**.\n- Multilevel: **أصناف جدولة** (يشبه، غير مطابق).",
+   "exam": "Linux n’est pas une simple combinaison des algorithmes classiques. FCFS n’est pas la politique générale, mais l’ordre d’arrivée compte entre tâches de même priorité en SCHED_FIFO. CFS n’est pas SJF : il utilise le vruntime, qui mesure le temps CPU déjà reçu. Round Robin correspond à SCHED_RR pour le temps réel ; CFS n’utilise pas de quantum fixe. La priorité des tâches ordinaires (nice, poids) est distincte de la priorité temps réel (FIFO, RR). Les classes d’ordonnancement ressemblent à des files multiniveaux sans être identiques.",
+   "hook": "كل خوارزمية كلاسيكية لها «ظل» في لينكس، لكن الظل ليس الأصل.",
+   "one": "يشبه ولا يطابق."
+  },
+  {
+   "id": "m3",
+   "title": "التطور O(1) ← CFS ← EEVDF",
+   "count": "3 مراحل",
+   "remember": "- **O(1)** في 2.6: active / expired.\n- **CFS** منذ **2.6.23**: عدل موزون.\n- **EEVDF** منذ **6.6**: الأهلية + الموعد الافتراضي.",
+   "exam": "Le noyau Linux 2.6 utilisait l’ordonnanceur O(1), avec des tableaux de tâches actives et expirées. À partir de Linux 2.6.23, le Completely Fair Scheduler (CFS) gère les tâches ordinaires selon un partage équitable et pondéré du temps CPU. À partir de Linux 6.6, EEVDF (Earliest Eligible Virtual Deadline First) remplace la méthode de sélection de CFS.",
+   "hook": "2.6 ← 2.6.23 ← 6.6: «واحد، عادل، موعد».",
+   "one": "O(1)، CFS 2.6.23، EEVDF 6.6."
+  },
+  {
+   "id": "m4",
+   "title": "السياسات الست",
+   "count": "6",
+   "remember": "- عادية: **OTHER/NORMAL**، **BATCH**، **IDLE** (≠ nice +19).\n- زمن حقيقي: **FIFO** (بلا كمّ)، **RR** (بكمّ).\n- **DEADLINE**: runtime، deadline، period؛ EDF + CBS؛ لا ضمان تلقائي.",
+   "exam": "SCHED_OTHER/SCHED_NORMAL : ordonnancement pondéré ordinaire (CFS, puis EEVDF). SCHED_BATCH : charges non interactives. SCHED_IDLE : priorité très faible, à ne pas confondre avec nice = +19. SCHED_FIFO : temps réel à priorité fixe, sans quantum ; la tâche garde le CPU tant qu’elle est prête, sauf préemption par une tâche temps réel plus prioritaire, blocage ou cession volontaire. SCHED_RR : comme FIFO avec un quantum entre tâches de même priorité. SCHED_DEADLINE : paramètres runtime, deadline et period, fondé sur EDF et CBS, sans garantie automatique de respect de toutes les échéances.",
+   "hook": "3 عادية + 2 حقيقية + 1 موعد.",
+   "one": "OTHER BATCH IDLE | FIFO RR | DEADLINE."
+  },
+  {
+   "id": "m5",
+   "title": "nice والأوزان وحساب النصيب",
+   "count": "قانون + مثال",
+   "remember": "- nice −20…+19؛ nice **أصغر** = وزن **أكبر**؛ nice 0 = **1024**.\n- $\\text{CPUShare}_i = W_i / \\sum W \\times 100$.\n- 0 مقابل +10: 1024 و 110، المجموع 1134 ← **90.3% / 9.7%**.\n- العلاقة **غير خطية**، والنتيجة **نظرية**.",
+   "exam": "La valeur nice va de -20 à +19 ; une valeur plus faible donne un poids plus élevé (nice 0 = poids 1024, nice +10 = 110). Part CPU théorique : CPUShare_i = W_i / somme(W) x 100. Exemple : W_total = 1024 + 110 = 1134 ; CPUShare1 = 1024/1134 x 100 = 90,3 % ; CPUShare2 = 110/1134 x 100 = 9,7 %. La relation entre nice et temps CPU n’est pas linéaire, et ces valeurs sont théoriques (nombre de tâches, affinité CPU, groupes, charge).",
+   "hook": "1024 للعادي، و 110 لمن تنازل 10 درجات.",
+   "one": "W/ΣW: 90.3 و 9.7."
+  },
+  {
+   "id": "m6",
+   "title": "أوامر nice و renice",
+   "count": "2 أمران",
+   "remember": "- `nice -n 10 ./program` عند التشغيل.\n- `renice -n 10 -p 1234` لعملية موجودة.\n- **تخفيض** nice يحتاج صلاحيات.",
+   "exam": "nice -n 10 ./program lance un programme avec une priorité ordinaire réduite. renice -n 10 -p 1234 modifie la valeur nice d’un processus existant (1234 = PID). Diminuer la valeur nice, c’est-à-dire augmenter la priorité, nécessite généralement des privilèges.",
+   "hook": "nice عند الولادة، renice بعدها.",
+   "one": "nice -n، renice -n -p."
+  }
+ ],
+ "mistakes": [
+  "القول إن لينكس يستعمل **FCFS** أو **SJF** للمهام العادية: لا.",
+  "القول إن CFS = **Round Robin**: لا يوجد كمّ ثابت.",
+  "عكس nice: **nice أصغر = أولوية/وزن أكبر**.",
+  "حساب النصيب **بنسبة nice** (0 و 10) بدل **الأوزان** (1024 و 110).",
+  "القول إن SCHED_IDLE = nice +19: الدرس ينفي ذلك صراحة.",
+  "القول إن SCHED_DEADLINE **يضمن** كل المواعيد دائماً.",
+  "نسيان أن النتيجة **نظرية** وبشروط (نفس النواة، جاهزة باستمرار)."
+ ],
+ "think": [
+  {
+   "q": "على بوابة IoT: مهمة قراءة حساس أمان يجب أن تستجيب خلال 2 ms، ومهمة ضغط سجلات ليلية. أي سياسة لكل منهما؟",
+   "a": "الأولى زمن حقيقي: **SCHED_FIFO** (أو **SCHED_DEADLINE** بمعاملات runtime/deadline/period). الثانية **SCHED_BATCH** أو **SCHED_IDLE** أو nice كبير، حتى لا تزاحم المهام التفاعلية."
+  },
+  {
+   "q": "لماذا لا يكفي nice −20 لجعل مهمة «زمن حقيقي»؟",
+   "a": "لأن nice يغيّر **الوزن داخل الصنف العادل** فقط؛ المهمة ما زالت تقتسم المعالج نسبياً، وأي مهمة FIFO/RR جاهزة **تسبقها**. الزمن الحقيقي يحتاج **سياسة RT** بأولوية RT."
+  }
+ ],
+ "check": [
+  {
+   "id": "os-04-q1",
+   "type": "mcq",
+   "q": "Deux processus continuellement prêts sur le même cœur ont nice 0 (1024) et nice +10 (110). La part CPU théorique du second est :",
+   "options": [
+    "50 %",
+    "9,7 %",
+    "10 %",
+    "90,3 %"
+   ],
+   "answer": 1,
+   "explain": "110/1134 × 100 ≈ 9.7%."
+  },
+  {
+   "id": "os-04-q2",
+   "type": "mcq",
+   "q": "Le poids de référence (nice 0) vaut :",
+   "options": [
+    "100",
+    "512",
+    "1024",
+    "88761"
+   ],
+   "answer": 2,
+   "explain": "W0 = 1024."
+  },
+  {
+   "id": "os-04-q3",
+   "type": "mcq",
+   "q": "Quelle politique est temps réel à priorité fixe SANS quantum ?",
+   "options": [
+    "SCHED_RR",
+    "SCHED_BATCH",
+    "SCHED_FIFO",
+    "SCHED_IDLE"
+   ],
+   "answer": 2,
+   "explain": "FIFO بلا كمّ؛ RR بكمّ."
+  },
+  {
+   "id": "os-04-q4",
+   "type": "mcq",
+   "q": "Depuis quelle version Linux utilise-t-il EEVDF ?",
+   "options": [
+    "2.6",
+    "2.6.23",
+    "5.10",
+    "6.6"
+   ],
+   "answer": 3,
+   "explain": "EEVDF منذ 6.6؛ CFS منذ 2.6.23."
+  },
+  {
+   "id": "os-04-q5",
+   "type": "tf",
+   "q": "CFS est une variante de l’algorithme SJF.",
+   "answer": false,
+   "explain": "خطأ: يستعمل vruntime لا مدة العمل."
+  },
+  {
+   "id": "os-04-q6",
+   "type": "tf",
+   "q": "Une valeur nice plus faible correspond à un poids d’ordonnancement plus élevé.",
+   "answer": true,
+   "explain": "صحيح."
+  },
+  {
+   "id": "os-04-q7",
+   "type": "tf",
+   "q": "SCHED_IDLE est équivalent à nice = +19.",
+   "answer": false,
+   "explain": "خطأ: الدرس ينفي ذلك."
+  },
+  {
+   "id": "os-04-q8",
+   "type": "mcq",
+   "q": "Les paramètres de SCHED_DEADLINE sont :",
+   "options": [
+    "nice, weight, vruntime",
+    "runtime, deadline, period",
+    "lag, deadline, quantum",
+    "priority, quantum, period"
+   ],
+   "answer": 1,
+   "explain": "runtime + deadline + period (EDF + CBS)."
+  },
+  {
+   "id": "os-04-q9",
+   "type": "mcq",
+   "q": "Quelle commande modifie la valeur nice du processus 1234 ?",
+   "options": [
+    "nice -p 1234 10",
+    "renice -n 10 -p 1234",
+    "chrt -n 10 1234",
+    "taskset -n 10 1234"
+   ],
+   "answer": 1,
+   "explain": "renice -n 10 -p 1234."
+  },
+  {
+   "id": "os-04-q10",
+   "type": "mcq",
+   "q": "Quel objectif vise à éviter la famine des tâches non temps réel ?",
+   "options": [
+    "Débit",
+    "Équité",
+    "Utilisation CPU",
+    "Latence déterministe"
+   ],
+   "answer": 1,
+   "explain": "Fairness."
+  },
+  {
+   "id": "os-04-q11",
+   "type": "short",
+   "q": "Trois tâches toujours prêtes sur un cœur : nice 0, 0 et +5. Calculer la part CPU théorique de chacune.",
+   "model": "Poids : 1024, 1024, 335 ; somme = 2383. Parts : 1024/2383 x 100 = 42,97 % pour chacune des deux premières, 335/2383 x 100 = 14,06 % pour la troisième (total 100 %). Valeurs théoriques."
+  },
+  {
+   "id": "os-04-q12",
+   "type": "short",
+   "q": "Différence entre SCHED_FIFO et SCHED_RR ?",
+   "model": "Les deux sont des politiques temps réel à priorité fixe. En SCHED_FIFO, la tâche garde le CPU tant qu’elle est prête (sauf préemption par une tâche plus prioritaire, blocage ou cession) : pas de quantum. En SCHED_RR, les tâches de même priorité tournent avec un quantum de temps."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Ordonnancement",
+   "back": "أي مهمة جاهزة، متى، بأي قواعد"
+  },
+  {
+   "front": "5 objectifs",
+   "back": "استغلال، إنتاجية، استجابة، عدل، تأخير محدد"
+  },
+  {
+   "front": "O(1) / CFS / EEVDF",
+   "back": "2.6 / 2.6.23 / 6.6"
+  },
+  {
+   "front": "CFS est-il SJF ?",
+   "back": "لا: vruntime"
+  },
+  {
+   "front": "SCHED_FIFO",
+   "back": "RT أولوية ثابتة، بلا كمّ"
+  },
+  {
+   "front": "SCHED_RR",
+   "back": "RT مع كمّ زمني"
+  },
+  {
+   "front": "SCHED_DEADLINE",
+   "back": "runtime، deadline، period؛ EDF + CBS"
+  },
+  {
+   "front": "SCHED_IDLE",
+   "back": "أولوية منخفضة جداً، ليست nice +19"
+  },
+  {
+   "front": "nice",
+   "back": "−20 … +19؛ أصغر = وزن أكبر"
+  },
+  {
+   "front": "Poids nice 0 / +10",
+   "back": "1024 / 110"
+  },
+  {
+   "front": "CPUShare",
+   "back": "W_i / ΣW × 100"
+  },
+  {
+   "front": "0 vs +10",
+   "back": "90.3% / 9.7%"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "2.6.1 Objectives, task_struct, preemptive",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "2.6.2-1 Classical algorithms table",
+   "where": "الشرح 2",
+   "ok": true
+  },
+  {
+   "src": "2.6.2-2 Evolution O(1), CFS, EEVDF",
+   "where": "الشرح 3، للحفظ 3، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "2.6.2-3 a–e relationship with FCFS, SJF, RR, Priority, Multilevel",
+   "where": "الشرح 4، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "2.6.3 Policies table + 1–6",
+   "where": "الشرح 5، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "2.6.3 (second) nice, weight table",
+   "where": "الشرح 6، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "CPU share example 90.3% / 9.7%",
+   "where": "الشرح 7، للحفظ 5، اختبر نفسك 1",
+   "ok": true
+  },
+  {
+   "src": "nice -n, renice",
+   "where": "الشرح 8، للحفظ 6",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الترقيم: يوجد قسمان برقم **2.6.3** (السياسات ثم nice)، والأقسام **2.6.7 و 2.6.8 غير موجودة** (من 2.6.6 إلى 2.6.9).",
+  "في مثال النصيب يظهر `90.3\\%` بشرطة مائلة: بقايا LaTeX، والقيمة الصحيحة 90.3%.",
+  "قانون CPUShare في الملف صورة بلا نص؛ أعدنا كتابته."
+ ],
+ "brief": {
+  "minutes": 6,
+  "idea": "للمهام العادية: **nice ← وزن ← نصيب المعالج = الوزن ÷ مجموع الأوزان**. واحفظ السياسات الست.",
+  "visuals": [
+   {
+    "kind": "formula",
+    "title": "نصيب المعالج (2.6.3)",
+    "tex": "\\text{CPUShare}_i = \\frac{W_i}{\\sum W} \\times 100",
+    "legend": [
+     {
+      "s": "W_i",
+      "d": "وزن المهمة (nice 0 = 1024)"
+     },
+     {
+      "s": "\\sum W",
+      "d": "مجموع أوزان المهام الجاهزة"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "مثال الدرس: nice 0 و nice +10",
+    "unit": "%",
+    "items": [
+     {
+      "label": "nice 0",
+      "value": 90.3,
+      "note": "W = 1024"
+     },
+     {
+      "label": "nice +10",
+      "value": 9.7,
+      "note": "W = 110"
+     }
+    ],
+    "caption": "مجموع الأوزان $1024 + 110 = 1134$. النتيجة **نظرية**: نفس النواة، والمهمتان جاهزتان باستمرار."
+   },
+   {
+    "kind": "compare",
+    "title": "سياسات الجدولة الست (`SCHED_…`)",
+    "cols": [
+     {
+      "t": "عادية",
+      "tone": "green",
+      "items": [
+       "OTHER (NORMAL)",
+       "BATCH",
+       "IDLE"
+      ]
+     },
+     {
+      "t": "زمن حقيقي",
+      "tone": "amber",
+      "items": [
+       "FIFO: بلا كمّ",
+       "RR: بكمّ"
+      ]
+     },
+     {
+      "t": "DEADLINE",
+      "tone": "red",
+      "items": [
+       "runtime، deadline، period",
+       "EDF + CBS",
+       "لا ضمان تلقائي"
+      ]
+     }
+    ]
+   },
+   {
+    "kind": "chain",
+    "title": "تطور مجدول لينكس (2.6.2)",
+    "rows": [
+     [
+      {
+       "t": "O(1)",
+       "d": "2.6"
+      },
+      {
+       "t": "CFS",
+       "d": "2.6.23"
+      },
+      {
+       "t": "EEVDF",
+       "d": "6.6",
+       "tone": "green"
+      }
+     ]
+    ]
+   }
+  ],
+  "points": [
+   {
+    "t": "مجال nice: `−20 … +19`. **nice أصغر = وزن أكبر = نصيب أكبر**. ووزن nice 0 هو 1024."
+   },
+   {
+    "t": "احسب بـ **الأوزان** 1024 و 110، لا بقيم nice. العلاقة غير خطية."
+   },
+   {
+    "t": "لينكس **ليس** FCFS ولا SJF ولا RR بسيطاً للمهام العادية. CFS بلا كمّ ثابت."
+   },
+   {
+    "t": "5 أهداف: الاستغلال، الإنتاجية، زمن الاستجابة، العدل، زمن تأخير محدد. لينكس **استباقي**."
+   },
+   {
+    "t": "`nice -n 10 ./program` عند التشغيل، `renice -n 10 -p 1234` لعملية موجودة. تخفيض nice يحتاج صلاحيات."
+   }
+  ],
+  "traps": [
+   "القول إن SCHED_IDLE = nice +19: الدرس ينفي ذلك صراحة.",
+   "القول إن SCHED_DEADLINE **يضمن** كل المواعيد دائماً."
+  ],
+  "lesson": [
+   {
+    "h": "ما هي الجدولة؟",
+    "md": "عدة مهام جاهزة ومعالج واحد: **المجدول** يقرر من يأخذ المعالج، ومتى، وبأي قواعد. أهدافه خمسة: استغلال المعالج، الإنتاجية، سرعة الاستجابة، العدل، واحترام المواعيد في الزمن الحقيقي. ولينكس **استباقي**: يمكنه إيقاف مهمة ليشغّل أخرى."
+   },
+   {
+    "h": "لينكس والخوارزميات الكلاسيكية",
+    "md": "الخوارزميات FCFS و SJF و RR و Priority أدوات لفهم الجدولة. لينكس يشبهها في أماكن لكنه **ليس مزيجاً بسيطاً منها**: مثلاً CFS لا يعطي كمّاً زمنياً ثابتاً مثل RR. وتطوّر مجدوله من O(1) إلى CFS ثم EEVDF.",
+    "v": 3
+   },
+   {
+    "h": "السياسات الست",
+    "md": "المهام **العادية** تستعمل OTHER أو BATCH أو IDLE. مهام **الزمن الحقيقي** تستعمل FIFO بلا كمّ، أو RR بكمّ. والسياسة **DEADLINE** تعطي كل مهمة runtime و deadline و period.",
+    "v": 2
+   },
+   {
+    "h": "قيمة nice والوزن",
+    "md": "لكل مهمة عادية قيمة nice بين `−20` و `+19`. كلما **صغرت** nice كبر **وزن** المهمة، ووزن nice 0 هو 1024. نصيب كل مهمة من المعالج = وزنها مقسوماً على مجموع الأوزان.",
+    "v": 0
+   },
+   {
+    "h": "مثال الدرس",
+    "md": "مهمتان جاهزتان: الأولى nice 0 ووزنها 1024، والثانية nice 10 ووزنها 110. المجموع 1134، فالأولى تأخذ $90.3\\%$ والثانية $9.7\\%$. احسب دائماً **بالأوزان** لا بقيم nice، والنتيجة نظرية.",
+    "v": 1
+   },
+   {
+    "h": "الأوامر",
+    "md": "لتغيير nice عند التشغيل: `nice -n 10 ./program`. ولعملية تعمل الآن: `renice -n 10 -p 1234`. وتخفيض nice، أي رفع الأولوية، يحتاج صلاحيات."
+   }
+  ]
+ }
+}

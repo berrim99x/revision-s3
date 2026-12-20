@@ -1,0 +1,1268 @@
+{
+ "module": "bc",
+ "paperHeader": {
+  "lines": [
+   "Echahid Hamma Lakhdar University of El-Oued",
+   "Faculty of Exact Sciences",
+   "Department of Computer Science",
+   "2nd Year Master – IoT & Cybersecurity"
+  ],
+  "course": "Course: Blockchain and Multi-Party Computation (MPC)",
+  "duration": "Duration: 1 hour 30 minutes"
+ },
+ "style": {
+  "title": "أسلوب امتحان Blockchain & MPC",
+  "sub": "ورقة واحدة متاحة (2025/26، الأستاذ السابق): حقائق منها، ثم ما نتوقعه من الأستاذ الحالي.",
+  "basis": "حللنا **ورقة واحدة**: امتحان السداسي الأول 2025/2026 مع الإجابة النموذجية (ملفان متطابقان). **الأستاذ تغيّر** هذه السنة، ولا توجد ورقة من الأستاذ الحالي، لذلك كل الاستنتاجات **توقّع**.",
+  "facts": [
+   "**1h30، 3 تمارين، 20 نقطة:** QCM **7.5** + Shamir **6.5** + عقد ذكي **6**.",
+   "**QCM:** 10 أسئلة × 0.75. الأسئلة **1–5 لها جوابان صحيحان** و6–10 جواب واحد (حسب الحل النموذجي).",
+   "**مواضيع QCM:** MPC في **3 أسئلة** (التقنيات، Yao، العتبة)، ثم ZKP، Merkle، hash، sharding، oracles، layer 2، integrity.",
+   "**تمرين حساب كامل عن Shamir:** الهدف، كثير حدود من الدرجة 2، 5 حصص، إعادة البناء بـ 3 حصص، لماذا حصتان لا تكفيان.",
+   "**تمرين Solidity:** شرح `msg.sender` وشرح دالة `refund` خطوة بخطوة، ثم **إضافة ميزة** (أكبر مساهمة وصاحبها).",
+   "اللغة **الإنجليزية**، والترويسة **بالعربية**.",
+   "الحل النموذجي **لا يحل** جملة المعادلات في السؤال 2.4، ويترك **stale max** بعد `refund`."
+  ],
+  "inferences": [
+   "الأستاذ الحالي **قد يغيّر الشكل كله**. الأكثر احتمالاً أن يبقى لأنه في دروسه بالتفصيل: **Shamir و Lagrange** (الدرس 10–11: الشكل 3 + تمرين)، و**Solidity** (الدرس 7: 7 listings، والدرس 8–9: re-entrancy).",
+   "الدرس 12 جديد وفيه **جدولا مقارنة جاهزان** (الأنظمة الخمسة، البروتوكولات الخمسة): مادة مثالية لـ QCM و«قارن» و«اختر».",
+   "توقّع QCM من: رأس الكتلة، nonce، rollups، sharding، `require`/mapping، re-entrancy، AMM، ABE، BGW/Yao/SPDZ.",
+   "حضّر **كتابة عقد كامل** (لا الشرح فقط): owner + modifier + event + payable + دالة view.",
+   "الامتحانات المقترحة A و B و C تغطي **3 أشكال محتملة**: نفس الشكل القديم، أسئلة محاضرة + حساب، ونسخة أصعب."
+  ],
+  "table": {
+   "title": "ماذا جاء في ورقة 2025/26؟",
+   "head": [
+    "الموضوع",
+    "النقاط",
+    "درس الأستاذ الحالي",
+    "الوسم"
+   ],
+   "rows": [
+    [
+     "QCM عن MPC (3 أسئلة)",
+     "2.25",
+     "10–11، 12",
+     "✅"
+    ],
+    [
+     "QCM عن البنية (Merkle، hash، sharding، layer 2، oracles)",
+     "3.75",
+     "5، 6، 7",
+     "✅"
+    ],
+    [
+     "QCM عن ZKP",
+     "0.75",
+     "8–9، 10–11",
+     "✅"
+    ],
+    [
+     "QCM عن integrity",
+     "0.75",
+     "5 (الفكرة)، 1 و3 (الكلمة)",
+     "🔁"
+    ],
+    [
+     "Shamir's Secret Sharing",
+     "6.5",
+     "10–11",
+     "✅"
+    ],
+    [
+     "عقد ذكي (شرح + إضافة)",
+     "6",
+     "7، 8–9",
+     "✅"
+    ]
+   ]
+  },
+  "mapping": {
+   "title": "جدول الربط: أسئلة الأستاذ السابق ← دروس الأستاذ الحالي",
+   "note": "لا نملك قائمة دروس الأستاذ السابق، لذلك نربط **كل سؤال** بالدرس الحالي الذي يغطيه. ✅ ضمن البرنامج · 🔁 نفس الموضوع بمصطلحات مختلفة · ⚠️ غير موجود. **لا يوجد سؤال ⚠️**: كل الورقة مغطاة بدروس الأستاذ الحالي.",
+   "head": [
+    "السؤال",
+    "الموضوع",
+    "الدرس الحالي",
+    "الحكم"
+   ],
+   "rows": [
+    [
+     "Ex1 Q1 (0.75)",
+     "تقنيات MPC",
+     "10–11، 12",
+     "✅"
+    ],
+    [
+     "Ex1 Q2 (0.75)",
+     "ZKP",
+     "8–9، 10–11، 3 (خارج)",
+     "✅"
+    ],
+    [
+     "Ex1 Q3 (0.75)",
+     "Merkle tree",
+     "5، 1 (خارج)",
+     "✅"
+    ],
+    [
+     "Ex1 Q4 (0.75)",
+     "استعمالات hash",
+     "5، 3 (خارج)",
+     "✅"
+    ],
+    [
+     "Ex1 Q5 (0.75)",
+     "Sharding",
+     "6",
+     "✅"
+    ],
+    [
+     "Ex1 Q6 (0.75)",
+     "Oracles / Events",
+     "5، 7",
+     "✅"
+    ],
+    [
+     "Ex1 Q7 (0.75)",
+     "Yao (طرفان)",
+     "10–11، 12",
+     "✅"
+    ],
+    [
+     "Ex1 Q8 (0.75)",
+     "Layer 2",
+     "6",
+     "✅"
+    ],
+    [
+     "Ex1 Q9 (0.75)",
+     "Integrity",
+     "5، 3 (خارج)",
+     "🔁"
+    ],
+    [
+     "Ex1 Q10 (0.75)",
+     "العتبة في secret sharing",
+     "10–11",
+     "✅"
+    ],
+    [
+     "Ex2 (6.5)",
+     "Shamir's Secret Sharing",
+     "10–11 (+ Threshold IBE في 12)",
+     "✅"
+    ],
+    [
+     "Ex3 (6)",
+     "عقد TripFund: msg.sender، refund، إضافة ميزة",
+     "7 (+ CEI في 8–9)",
+     "✅"
+    ]
+   ]
+  },
+  "methodTitle": "طريقة الإجابة في هذا المقياس",
+  "method": [
+   "**QCM:** «Which statements … are correct?» = قد يوجد **أكثر من جواب**. اقرأ الخيارات الأربعة كلها، وابحث عن الكلمات المطلقة (always، eliminates، replaces): غالباً خاطئة.",
+   "**Shamir:** الدرجة = **t − 1**، الحد الثابت = **S**، الحصص من **x = 1** (لا توزع f(0)).",
+   "**إعادة البناء:** أكمل الحل **حتى قيمة S** (جملة معادلات أو Lagrange)، ثم تحقق: مجموع معاملات Lagrange = 1.",
+   "**«لماذا t − 1 لا تكفي؟»:** معادلات أقل من المجاهيل ← عدد لا نهائي من كثيرات الحدود ← **كل سر ممكن**.",
+   "**شرح دالة Solidity:** سطراً سطراً **بالترتيب** (check ← effect ← interaction)، وسمِّ `msg.sender` و `require` و `transfer`.",
+   "**إضافة ميزة:** متغيرات حالة جديدة + تحديثها في الدالة الصحيحة + دالة `view` للعرض، واكتب العقد **كاملاً** وعلّم الجديد بـ `// NEW` كما فعل الحل النموذجي."
+  ]
+ },
+ "papers": [
+  {
+   "id": "bc-past-2526",
+   "kind": "past",
+   "year": "2025/2026",
+   "lang": "EN",
+   "minutes": 90,
+   "wantsLabel": "ماذا يُطلب بالضبط؟",
+   "title": "امتحان السداسي الأول 2025/2026 (الأستاذ السابق)",
+   "titleSrc": "First Semester Exam 2025/2026 – Blockchain and MPC (model answer)",
+   "source": "ملف الإجابة النموذجية KNZvcW….pdf (ونسخته المطابقة Rr16qB….pdf): 3 صفحات، ترويسة بالعربية، جامعة الشهيد حمه لخضر بالوادي، ثانية ماستر IoT & Cybersecurity، المدة ساعة ونصف.",
+   "official": "يوجد حل نموذجي. توزيع نقاط التمرينين 2 (6.5) و3 (6) على الأسئلة الفرعية مقترح منا. كود العقد في التمرين 3 أعدنا بناءه من الحل. هذه الورقة من الأستاذ السابق: كل سؤال موسوم حسب دروس الأستاذ الحالي.",
+   "summary": "QCM من 10 أسئلة × 0.75 (7.5) + Shamir's Secret Sharing بخمسة أسئلة (6.5) + عقد ذكي TripFund: شرح ثم إضافة ميزة (6).",
+   "questions": [
+    {
+     "id": "ex1-q1",
+     "title": "Exercise 1 – Q1",
+     "pts": 0.75,
+     "tag": "in",
+     "lessons": [
+      "bc-10",
+      "bc-12"
+     ],
+     "statement": "1. Which techniques are commonly used in MPC protocols?\n\n- A) Secret sharing\n- B) Proof of Work\n- C) Digital wallets\n- D) Homomorphic encryption",
+     "wants": "- **جوابان صحيحان** في الحل النموذجي: اختر الاثنين.\n- الدروس: bc-10، bc-12.",
+     "rubric": [
+      {
+       "pts": 0.375,
+       "t": "A) Secret sharing",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.375,
+       "t": "D) Homomorphic encryption",
+       "l": "bc-10"
+      }
+     ],
+     "answer": "**A, D**\n\nSecret sharing and homomorphic encryption let parties compute on hidden inputs; PoW is a consensus mechanism and wallets only store keys.",
+     "explain": "- **Secret sharing** (Shamir، المشاركة الجمعية في مثال الرواتب) و **Homomorphic encryption** (Paillier لعدّ الأصوات) أداتان من الدرس 10–11.\n- **PoW** إجماع، و**المحافظ** تخزين مفاتيح: لا علاقة لهما بـ MPC.\n- **التنقيط المقترح:** 0.375 لكل اختيار صحيح، وصفر للسؤال إذا اخترت خياراً خاطئاً (الورقة لا تذكر القاعدة).",
+     "official": []
+    },
+    {
+     "id": "ex1-q2",
+     "title": "Exercise 1 – Q2",
+     "pts": 0.75,
+     "tag": "in",
+     "lessons": [
+      "bc-08",
+      "bc-10",
+      "bc-03"
+     ],
+     "statement": "2. Which statements about Zero-Knowledge Proofs (ZKP) are correct?\n\n- A) They guarantee consensus\n- B) They allow proving knowledge without revealing the secret\n- C) They enhance privacy in blockchain systems\n- D) They always require interaction",
+     "wants": "- **جوابان صحيحان** في الحل النموذجي: اختر الاثنين.\n- الدروس: bc-08، bc-10، bc-03.",
+     "rubric": [
+      {
+       "pts": 0.375,
+       "t": "B) They allow proving knowledge without revealing the secret",
+       "l": "bc-08"
+      },
+      {
+       "pts": 0.375,
+       "t": "C) They enhance privacy in blockchain systems",
+       "l": "bc-08"
+      }
+     ],
+     "answer": "**B, C**\n\nA ZKP proves knowledge of a secret without revealing it, which is used for privacy (e.g., Zcash, mixers); it does not provide consensus, and non-interactive ZKPs (e.g., zk-SNARKs) exist.",
+     "explain": "- **B:** هذا تعريف ZKP نفسه.\n- **C:** تُستعمل للخصوصية (Zcash، Tornado Cash في الدرس 8–9، وكشف الغشاشين في MPC في الدرس 10–11).\n- **A خطأ:** الإجماع عمل PoW/PoS.\n- **D خطأ:** كلمة **always**: يوجد براهين **non-interactive** (مثل zk-SNARK).\n- **التنقيط المقترح:** 0.375 لكل اختيار صحيح، وصفر للسؤال إذا اخترت خياراً خاطئاً (الورقة لا تذكر القاعدة).",
+     "official": []
+    },
+    {
+     "id": "ex1-q3",
+     "title": "Exercise 1 – Q3",
+     "pts": 0.75,
+     "tag": "in",
+     "lessons": [
+      "bc-05",
+      "bc-01"
+     ],
+     "statement": "3. Which statements correctly describe a Merkle Tree?\n\n- A) It stores transactions in plain text\n- B) It requires a trusted third party\n- C) It allows efficient verification of data integrity\n- D) A single hash represents all underlying data",
+     "wants": "- **جوابان صحيحان** في الحل النموذجي: اختر الاثنين.\n- الدروس: bc-05، bc-01.",
+     "rubric": [
+      {
+       "pts": 0.375,
+       "t": "C) It allows efficient verification of data integrity",
+       "l": "bc-05"
+      },
+      {
+       "pts": 0.375,
+       "t": "D) A single hash represents all underlying data",
+       "l": "bc-05"
+      }
+     ],
+     "answer": "**C, D**\n\nThe Merkle root is a single hash that commits to all transactions; any change alters the root, so integrity can be verified efficiently without a trusted third party.",
+     "explain": "- **Merkle root** في رأس الكتلة = **hash واحد** يلخص كل معاملات الكتلة (الدرس 5).\n- أي تغيير في معاملة يغير الجذر ← تحقق **سريع** من السلامة (بلا تحميل الكتلة كاملة).\n- لا يحتاج **طرفاً ثالثاً**، ولا «يخزن نصاً واضحاً»: يخزن **hashes**.\n- **التنقيط المقترح:** 0.375 لكل اختيار صحيح، وصفر للسؤال إذا اخترت خياراً خاطئاً (الورقة لا تذكر القاعدة).",
+     "official": []
+    },
+    {
+     "id": "ex1-q4",
+     "title": "Exercise 1 – Q4",
+     "pts": 0.75,
+     "tag": "in",
+     "lessons": [
+      "bc-05",
+      "bc-03"
+     ],
+     "statement": "4. Which of the following are valid uses of hash functions in blockchain?\n\n- A) Linking blocks together\n- B) Encrypting transactions\n- C) Verifying data integrity\n- D) Generating random private keys",
+     "wants": "- **جوابان صحيحان** في الحل النموذجي: اختر الاثنين.\n- الدروس: bc-05، bc-03.",
+     "rubric": [
+      {
+       "pts": 0.375,
+       "t": "A) Linking blocks together",
+       "l": "bc-05"
+      },
+      {
+       "pts": 0.375,
+       "t": "C) Verifying data integrity",
+       "l": "bc-05"
+      }
+     ],
+     "answer": "**A, C**\n\nHashes link each block to the previous one and detect any modification; hashing is not encryption and is not how private keys are generated.",
+     "explain": "- **A:** كل رأس كتلة يحوي **hash الكتلة السابقة** ← سلسلة.\n- **C:** الـ hash يكشف أي تعديل.\n- **B خطأ:** الـ hash **ليس تشفيراً** (لا يُعكس ولا يوجد مفتاح).\n- **D خطأ:** المفتاح الخاص **عدد عشوائي**، لا يُولَّد بالـ hash في هذا السياق.\n- **التنقيط المقترح:** 0.375 لكل اختيار صحيح، وصفر للسؤال إذا اخترت خياراً خاطئاً (الورقة لا تذكر القاعدة).",
+     "official": []
+    },
+    {
+     "id": "ex1-q5",
+     "title": "Exercise 1 – Q5",
+     "pts": 0.75,
+     "tag": "in",
+     "lessons": [
+      "bc-06"
+     ],
+     "statement": "5. Which statements about sharding are correct?\n\n- A) It increases decentralization automatically\n- B) It is a scalability technique\n- C) It eliminates the need for consensus\n- D) It divides the network into smaller parts",
+     "wants": "- **جوابان صحيحان** في الحل النموذجي: اختر الاثنين.\n- الدروس: bc-06.",
+     "rubric": [
+      {
+       "pts": 0.375,
+       "t": "B) It is a scalability technique",
+       "l": "bc-06"
+      },
+      {
+       "pts": 0.375,
+       "t": "D) It divides the network into smaller parts",
+       "l": "bc-06"
+      }
+     ],
+     "answer": "**B, D**\n\nSharding partitions the network into parallel shards, each with its own state and validators, to increase throughput; consensus is still needed inside each shard.",
+     "explain": "- **Sharding** = تقسيم الشبكة إلى **shards متوازية**، لكل واحدة حالتها ومدققوها ← الإنتاجية تزيد حتى **k مرات** (الدرس 6).\n- **لا يلغي الإجماع**: كل shard لها إجماعها، والمعاملات بين الـ shards تحتاج **two-phase commit**.\n- **التنقيط المقترح:** 0.375 لكل اختيار صحيح، وصفر للسؤال إذا اخترت خياراً خاطئاً (الورقة لا تذكر القاعدة).",
+     "official": []
+    },
+    {
+     "id": "ex1-q6",
+     "title": "Exercise 1 – Q6",
+     "pts": 0.75,
+     "tag": "in",
+     "lessons": [
+      "bc-05",
+      "bc-07"
+     ],
+     "statement": "6. Which Ethereum feature allows smart contracts to react to external actions?\n\n- A) Events\n- B) Oracles\n- C) Gas\n- D) Nonces",
+     "wants": "- جواب **واحد**.\n- الدروس: bc-05، bc-07.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "B) Oracles",
+       "l": "bc-05"
+      }
+     ],
+     "answer": "**B**\n\nOracles bring external, real-world data and events on-chain so contracts can respond to them; events work in the opposite direction (contract → off-chain listeners).",
+     "explain": "- العقد **لا يستطيع** طلب بيانات من الخارج (نظام مغلق حتمي). **Oracle** ينشر بيانات العالم الحقيقي on-chain (Chainlink، الدرس 5).\n- **Events** عكس الاتجاه: العقد **يُعلم** التطبيقات الخارجية (off-chain) بما حدث.\n- ⚠️ صياغة السؤال غامضة قليلاً (react to external **actions**). الحل النموذجي = **Oracles**: اتبعه.",
+     "official": [
+      "صياغة «react to external actions» تحتمل الخلط مع **Events**. الحل النموذجي يختار **B) Oracles**، وهو المنطقي: Events تخرج من العقد إلى الخارج، لا العكس."
+     ]
+    },
+    {
+     "id": "ex1-q7",
+     "title": "Exercise 1 – Q7",
+     "pts": 0.75,
+     "tag": "in",
+     "lessons": [
+      "bc-10",
+      "bc-12"
+     ],
+     "statement": "7. Which protocol is commonly used for secure two-party computation?\n\n- A) Diffie-Hellman\n- B) RSA\n- C) SHA-256\n- D) Yao's Garbled Circuits",
+     "wants": "- جواب **واحد**.\n- الدروس: bc-10، bc-12.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "D) Yao's Garbled Circuits",
+       "l": "bc-10"
+      }
+     ],
+     "answer": "**D**\n\nYao's garbled circuits are the classic protocol for secure two-party computation; Diffie-Hellman, RSA and SHA-256 are key exchange, public-key and hash primitives.",
+     "explain": "- **Yao**: طرفان، garbled circuits + OT (الدرس 10–11، وجدول البروتوكولات في الدرس 12).\n- **DH** تبادل مفاتيح، **RSA** تشفير/توقيع، **SHA-256** hash: ليست بروتوكولات MPC.",
+     "official": []
+    },
+    {
+     "id": "ex1-q8",
+     "title": "Exercise 1 – Q8",
+     "pts": 0.75,
+     "tag": "in",
+     "lessons": [
+      "bc-06"
+     ],
+     "statement": "8. Which statement best describes layer-2 solutions?\n\n- A) They replace the base blockchain\n- B) They eliminate consensus mechanisms\n- C) They improve scalability off-chain\n- D) They reduce cryptographic security",
+     "wants": "- جواب **واحد**.\n- الدروس: bc-06.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "C) They improve scalability off-chain",
+       "l": "bc-06"
+      }
+     ],
+     "answer": "**C**\n\nLayer-2 solutions process transactions off-chain and settle them on layer 1 (rollups, state channels), improving scalability while inheriting L1 security.",
+     "explain": "- **Layer 2** يعالج المعاملات **off-chain** ثم يسوّي على **L1** (ZK-Rollups، Optimistic Rollups، state channels)، ويرث أمن L1.\n- **لا يستبدل** السلسلة الأساسية ولا يلغي الإجماع.",
+     "official": []
+    },
+    {
+     "id": "ex1-q9",
+     "title": "Exercise 1 – Q9",
+     "pts": 0.75,
+     "tag": "same",
+     "lessons": [
+      "bc-05",
+      "bc-03"
+     ],
+     "statement": "9. Which property ensures that transaction data has not been modified?\n\n- A) Integrity\n- B) Confidentiality\n- C) Scalability\n- D) Availability",
+     "wants": "- جواب **واحد**.\n- الدروس: bc-05، bc-03.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "A) Integrity",
+       "l": "bc-05"
+      }
+     ],
+     "answer": "**A**\n\nIntegrity guarantees that data has not been altered; in a blockchain any modification changes the Merkle root and the block hash, so it is detected.",
+     "explain": "- **Integrity** = البيانات **لم تُعدَّل**. Confidentiality = سرية، Availability = إتاحة.\n- 🔁 كلمة **integrity** موجودة في الدرسين 1 و3 (خارج الامتحان). الفكرة نفسها في الدرس 5: أي تغيير في معاملة **يغير Merkle root** ثم hash الرأس ← التعديل **يُكشف**.",
+     "official": []
+    },
+    {
+     "id": "ex1-q10",
+     "title": "Exercise 1 – Q10",
+     "pts": 0.75,
+     "tag": "in",
+     "lessons": [
+      "bc-10"
+     ],
+     "statement": "10. What is the significance of a threshold in secret sharing for MPC?\n\n- A) It controls the computation speed\n- B) It defines the total number of parties in the computation\n- C) It determines the number of participants required to reconstruct the secret\n- D) It dictates the security of the communication channels",
+     "wants": "- جواب **واحد**.\n- الدروس: bc-10.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "C) It determines the number of participants required to reconstruct the secret",
+       "l": "bc-10"
+      }
+     ],
+     "answer": "**C**\n\nThe threshold t is the minimum number of shares needed to reconstruct the secret; fewer than t shares reveal nothing. The total number of parties is n.",
+     "explain": "- **Threshold t** = **أقل عدد حصص** لإعادة بناء السر؛ أقل من t = **صفر معلومات**.\n- **B فخ:** العدد الكلي هو **n**، لا t.",
+     "official": []
+    },
+    {
+     "id": "ex2-1",
+     "title": "Exercise 2 – 1)",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "bc-10"
+     ],
+     "statement": "Shamir's Secret Sharing is a cryptographic method that allows a secret to be split into several parts (shares) such that only a minimum number of participants can recover the secret. Let the secret be **S = 10**. The secret is shared among **n = 5** participants with a threshold **t = 3**.\n\n1) Explain in a few sentences the goal of Shamir's Secret Sharing.",
+     "wants": "- **3 أفكار:** n حصص، **أي t** تعيد السر، **أقل من t** لا تكشف شيئاً (information-theoretic).\n- + **الهدف العملي:** توزيع الثقة.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "n حصص، وأي t حصص تعيد بناء S",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.25,
+       "t": "أقل من t حصص لا تكشف شيئاً (information-theoretic)",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.25,
+       "t": "الهدف: توزيع الثقة (لا أحد يملك السر وحده)",
+       "l": "bc-10"
+      }
+     ],
+     "answer": "Shamir's Secret Sharing splits a secret S into n shares so that any t shares can reconstruct S, while any set of fewer than t shares reveals nothing about S (information-theoretic security). Its goal is to distribute trust: no single participant can recover or misuse the secret alone (e.g., a master key or a wallet key).",
+     "explain": "- هذا نفس جواب الحل النموذجي تقريباً.\n- اذكر الكلمة **information-theoretically**: هي التي تميز Shamir (الأمن لا يعتمد على قوة الحاسوب).",
+     "official": []
+    },
+    {
+     "id": "ex2-2",
+     "title": "Exercise 2 – 2)",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "bc-10"
+     ],
+     "statement": "2) Construct a random polynomial f(x) of degree 2 such that f(0) = S.",
+     "wants": "- الدرجة **2 = t − 1**.\n- الحد الثابت **a₀ = S = 10**.\n- معاملان **عشوائيان** a₁ و a₂ (اخترهما أنت).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "الدرجة 2 والحد الثابت 10",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "كتابة f(x) كاملة بمعاملين a₁ و a₂",
+       "l": "bc-10"
+      }
+     ],
+     "answer": "The degree must be t − 1 = 2 and the constant term must be the secret: f(x) = a₀ + a₁x + a₂x² with a₀ = S = 10 and random a₁, a₂. Choosing a₁ = 4 and a₂ = 7:\n\n$$f(x) = 10 + 4x + 7x^2$$",
+     "explain": "- أي معاملات صحيحة **مقبولة**؛ اخترنا 4 و 7 مثل الحل النموذجي لتسهيل المقارنة.\n- اختر أعداداً **صغيرة** لتسهل الحساب في السؤالين التاليين.",
+     "official": []
+    },
+    {
+     "id": "ex2-3",
+     "title": "Exercise 2 – 3)",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "bc-10"
+     ],
+     "statement": "3) Using your polynomial from Question 2, compute the shares for the five participants: (xᵢ, f(xᵢ)) for xᵢ = 1, 2, 3, 4, 5.",
+     "wants": "- 5 حسابات **مكتوبة بالتفصيل**، ثم الحصص كأزواج.\n- **f(0) لا يُوزَّع**.",
+     "rubric": [
+      {
+       "pts": 0.3,
+       "t": "$f(1) = 21$",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.3,
+       "t": "$f(2) = 46$",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.3,
+       "t": "$f(3) = 85$",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.3,
+       "t": "$f(4) = 138$",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.3,
+       "t": "$f(5) = 205$",
+       "l": "bc-10"
+      }
+     ],
+     "answer": "- f(1) = 10 + 4(1) + 7(1²) = 10 + 4 + 7 = **21**\n- f(2) = 10 + 4(2) + 7(2²) = 10 + 8 + 28 = **46**\n- f(3) = 10 + 4(3) + 7(3²) = 10 + 12 + 63 = **85**\n- f(4) = 10 + 4(4) + 7(4²) = 10 + 16 + 112 = **138**\n- f(5) = 10 + 4(5) + 7(5²) = 10 + 20 + 175 = **205**\n\nShares: (1, 21), (2, 46), (3, 85), (4, 138), (5, 205).",
+     "explain": "- **تحقق آلياً**: كل القيم صحيحة (21، 46، 85، 138، 205).\n- كل مشارك يأخذ **نقطة واحدة**؛ لا أحد يأخذ (0, 10).",
+     "official": []
+    },
+    {
+     "id": "ex2-4",
+     "title": "Exercise 2 – 4)",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "bc-10"
+     ],
+     "statement": "4) Using any three shares, explain how the secret can be reconstructed.",
+     "wants": "- **شرح:** 3 مجاهيل ← 3 معادلات ← f ← f(0).\n- **ثم حل فعلي** حتى S = 10 (الحل النموذجي توقف قبل الحل: لا تتوقف أنت).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "الفكرة: 3 مجاهيل ($a_0, a_1, a_2$) وكل حصة معادلة",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "كتابة جملة المعادلات الثلاث (أو صيغة Lagrange)",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.75,
+       "t": "الحل حتى $a_0 = 10$ (أو Lagrange: $3\\cdot 21 - 3\\cdot 46 + 1\\cdot 85 = 10$)",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.25,
+       "t": "الخلاصة: $S = f(0) = 10$",
+       "l": "bc-10"
+      }
+     ],
+     "answer": "A degree-2 polynomial has three unknown coefficients (a₀, a₁, a₂); each share gives one equation, so three shares determine the polynomial, and the secret is f(0). With (1, 21), (2, 46), (3, 85):\n\n$$\\begin{cases} a_0 + a_1 + a_2 = 21 \\\\ a_0 + 2a_1 + 4a_2 = 46 \\\\ a_0 + 3a_1 + 9a_2 = 85 \\end{cases}$$\n\n(2) − (1): a₁ + 3a₂ = 25. (3) − (2): a₁ + 5a₂ = 39. Subtracting: 2a₂ = 14, so a₂ = 7, a₁ = 4 and a₀ = 21 − 4 − 7 = **10**.\n\n**Lagrange (same result):** L₁(0) = (0−2)(0−3)/((1−2)(1−3)) = 3, L₂(0) = (0−1)(0−3)/((2−1)(2−3)) = −3, L₃(0) = (0−1)(0−2)/((3−1)(3−2)) = 1, so\n\n$$\\begin{aligned} S = f(0) &= 3(21) - 3(46) + 1(85) \\\\ &= 63 - 138 + 85 = 10 \\end{aligned}$$",
+     "explain": "- **طريقتان، نفس النتيجة** (متحقق منهما آلياً، ومع أي 3 حصص أخرى أيضاً، مثل (2,46)، (4,138)، (5,205) ← 10).\n- **جملة المعادلات** أسهل عندما x = 1، 2، 3. **Lagrange** أسرع عندما الحصص متفرقة.\n- اكتب في الأخير **S = 10**: هذا ما يبحث عنه المصحح.",
+     "official": [
+      "⚠️ **الحل النموذجي ناقص:** يكتب المعادلات الثلاث ثم يقول «solving the three equations allows us to find the polynomial» **دون حلها**. أكملنا الحل (الطريقتان تعطيان 10). في الامتحان **أكمل الحل دائماً**."
+     ]
+    },
+    {
+     "id": "ex2-5",
+     "title": "Exercise 2 – 5)",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "bc-10"
+     ],
+     "statement": "5) Explain why two shares are not sufficient to recover the secret.",
+     "wants": "- **عدّ:** 3 مجاهيل، معادلتان.\n- **النتيجة:** عدد لا نهائي من كثيرات الحدود ← كل قيمة لـ f(0) ممكنة ← **صفر معلومات**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "3 مجاهيل ومعادلتان فقط",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "عدد لا نهائي من القطوع ← كل سر ممكن، فلا معلومة",
+       "l": "bc-10"
+      }
+     ],
+     "answer": "A degree-2 polynomial has three unknown coefficients, but two shares give only two equations. Infinitely many quadratics pass through the two points, each with a different value of f(0), so every secret remains possible and the two participants learn nothing about S.",
+     "explain": "- **الصورة:** نقطتان لا تحددان قطعاً مكافئاً (الشكل 3 في الدرس 10–11).\n- لا تكتب «يعرفان جزءاً من السر»: يعرفان **صفراً**.",
+     "official": []
+    },
+    {
+     "id": "ex3-1",
+     "title": "Exercise 3 – 1)",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "bc-07",
+      "bc-08"
+     ],
+     "statement": "Consider the following smart contract *(reconstructed: see the note below)*:\n\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract TripFund {\n    address public manager;\n    mapping(address => uint) public contributions;\n\n    modifier onlyManager() {\n        require(msg.sender == manager, \"Only manager\");\n        _;\n    }\n\n    constructor() {\n        manager = msg.sender;\n    }\n\n    function contribute() public payable {\n        require(msg.value > 0, \"Contribution must be greater than 0\");\n        contributions[msg.sender] += msg.value;\n    }\n\n    function refund(uint amount) public {\n        require(contributions[msg.sender] >= amount, \"Insufficient contribution\");\n        contributions[msg.sender] -= amount;\n        payable(msg.sender).transfer(amount);\n    }\n\n    function myContribution() public view returns (uint) {\n        return contributions[msg.sender];\n    }\n}\n```\n\n**1) Code explanation:**\n- Explain the purpose of the `msg.sender` instruction.\n- Explain step by step what the `refund(uint amount)` function does.",
+     "wants": "- **msg.sender:** تعريف في سطر.\n- **refund:** 3 خطوات **بالترتيب** (check، effect، interaction).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "msg.sender = عنوان من استدعى الدالة (EOA أو عقد)، يضعه EVM ولا يُزوَّر",
+       "l": "bc-07"
+      },
+      {
+       "pts": 0.75,
+       "t": "require: مساهمة المستدعي ≥ amount",
+       "l": "bc-07"
+      },
+      {
+       "pts": 0.75,
+       "t": "طرح amount من contributions[msg.sender]",
+       "l": "bc-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "إرسال amount إلى msg.sender بـ transfer",
+       "l": "bc-07"
+      }
+     ],
+     "answer": "- `msg.sender` is the address that called the current function (an externally owned account or another contract). It is set by the EVM and cannot be forged, so the contract uses it to identify who contributes, who is refunded, and who the manager is.\n- `refund(uint amount)`:\n  1. **Check:** `require` verifies that the caller has contributed at least `amount`; otherwise the call reverts with \"Insufficient contribution\".\n  2. **Effect:** it subtracts `amount` from the caller's recorded contribution in the mapping.\n  3. **Interaction:** it sends `amount` wei back to the caller with `payable(msg.sender).transfer(amount)`.\n\nBecause the state is updated before the Ether is sent (checks-effects-interactions), the function is not vulnerable to re-entrancy.",
+     "explain": "- الجملة الأخيرة (CEI) **ليست مطلوبة** في الحل النموذجي، لكنها تُظهر فهماً من الدرس 8–9 (re-entrancy)، ولا تكلّفك شيئاً.\n- اذكر أن `transfer` يرسل **wei** وأنه يفشل (revert) إذا فشل الإرسال.",
+     "official": [
+      "**نص السؤال الأصلي (كود العقد) غير موجود في الملف:** الملف يحوي الإجابة فقط. أعدنا بناء الكود بحذف الأسطر المعلّمة `NEW` من حل السؤال 2، وتحققنا أنه **يُترجم** (solc 0.8.28).",
+      "في الكود `onlyManager` **معرَّف ولا يُستعمل** في أي دالة. ربما كانت في السؤال الأصلي دالة للمدير؛ لا نعرف."
+     ]
+    },
+    {
+     "id": "ex3-2",
+     "title": "Exercise 3 – 2)",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "bc-07"
+     ],
+     "statement": "**2) Optimization and improvement:** Add what is necessary for the contract to store and display:\n- The largest contribution amount.\n- The address of the contributor who made it.",
+     "wants": "- **3 أشياء:** متغيرا حالة جديدان، تحديثهما في `contribute()`، ودالة `view` للعرض.\n- اكتب العقد **كاملاً** وعلّم الجديد بـ `// NEW`.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "متغيرا حالة: uint largestContribution و address largestContributor",
+       "l": "bc-07"
+      },
+      {
+       "pts": 1,
+       "t": "في contribute(): if (contributions[msg.sender] > largestContribution) ← تحديث الاثنين",
+       "l": "bc-07"
+      },
+      {
+       "pts": 1,
+       "t": "دالة view (مثل getLargest) تُرجع العنوان والمبلغ، أو جعل المتغيرين public",
+       "l": "bc-07"
+      }
+     ],
+     "answer": "```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract TripFund {\n    address public manager;\n    mapping(address => uint) public contributions;\n\n    // NEW: largest contribution tracking\n    uint public largestContribution;\n    address public largestContributor;\n\n    modifier onlyManager() {\n        require(msg.sender == manager, \"Only manager\");\n        _;\n    }\n\n    constructor() {\n        manager = msg.sender;\n    }\n\n    function contribute() public payable {\n        require(msg.value > 0, \"Contribution must be greater than 0\");\n        contributions[msg.sender] += msg.value;\n        // NEW: update if this person's total is now the biggest\n        if (contributions[msg.sender] > largestContribution) {\n            largestContribution = contributions[msg.sender];\n            largestContributor = msg.sender;\n        }\n    }\n\n    function refund(uint amount) public {\n        require(contributions[msg.sender] >= amount, \"Insufficient contribution\");\n        contributions[msg.sender] -= amount;\n        payable(msg.sender).transfer(amount);\n    }\n\n    function myContribution() public view returns (uint) {\n        return contributions[msg.sender];\n    }\n\n    // NEW: display largest contribution info\n    function getLargest() public view returns (address contributor, uint amount) {\n        return (largestContributor, largestContribution);\n    }\n}\n```",
+     "explain": "- **متحقق منه:** هذا الكود (الحل النموذجي) **يُترجم** بلا أخطاء.\n- `public` على المتغيرين يعطي **getter تلقائياً**؛ `getLargest()` يعرض الاثنين معاً في استدعاء واحد.\n- **نقارن المجموع** `contributions[msg.sender]` (لا `msg.value` وحده): هكذا فعل الحل النموذجي.",
+     "official": [
+      "⚠️ **ضعف منطقي في الحل النموذجي:** `refund` لا تحدّث `largestContribution`. إذا استرجع صاحب أكبر مساهمة ماله، تبقى القيمة القديمة معروضة (**stale max**). إصلاح كامل يحتاج قائمة المساهمين للبحث عن الأكبر من جديد (مكلف في gas). اذكر هذه الملاحظة في سطر: تُظهر فهماً.",
+      "السؤال يقول «largest contribution»: الحل النموذجي يقصد **مجموع** ما دفعه الشخص. لو قصد الأستاذ **أكبر دفعة واحدة**، قارن `msg.value` بدل المجموع."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bc-mock-a",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "level": "نفس شكل امتحان 2025/26",
+   "title": "الامتحان المقترح A",
+   "titleSrc": "Proposed Exam A",
+   "summary": "نفس شكل 2025/26: QCM من 10 أسئلة × 0.75 (7.5) + Shamir مع Lagrange (6.5) + عقد DonationBox: شرح ثم إضافة event وعدّاد (6). كل الأسئلة من دروس الأستاذ الحالي داخل الامتحان.",
+   "intro": "Answer on your paper. All computations can be done by hand.",
+   "questions": [
+    {
+     "id": "ex1",
+     "title": "Exercise 1: MCQ",
+     "pts": 7.5,
+     "tag": "in",
+     "lessons": [
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-12"
+     ],
+     "statement": "Choose the correct answer(s). **Some questions have more than one correct answer.**\n\n**1.** Which elements are stored in a block header?\n\n- A) The hash of the previous block header\n- B) The full list of transactions\n- C) The Merkle root of the transactions\n- D) The miner's private key\n\n**2.** What does the per-account transaction nonce prevent?\n\n- A) Double mining\n- B) Replay attacks\n- C) Sharding\n- D) Forks\n\n**3.** Which statements about rollups are correct?\n\n- A) A ZK-Rollup posts a validity proof with each batch\n- B) An Optimistic Rollup assumes batches are valid and allows fraud proofs during a challenge window\n- C) Rollups replace layer 1\n- D) Rollups remove the need for consensus\n\n**4.** The scalability trilemma states that a blockchain cannot fully maximize at the same time:\n\n- A) Security, decentralization and scalability\n- B) Privacy, integrity and availability\n- C) Speed, cost and latency\n- D) Atomicity, consistency and durability\n\n**5.** In Solidity, what happens when a `require` condition is false?\n\n- A) Execution continues\n- B) The call reverts and its state changes are undone\n- C) The Ether sent is burned\n- D) The contract is destroyed\n\n**6.** Which statements about Solidity mappings are correct?\n\n- A) Their keys can be iterated\n- B) They have no length\n- C) They are key-value stores\n- D) They exist only in memory\n\n**7.** Which practice prevents re-entrancy in a withdraw function?\n\n- A) Checks-effects-interactions: update the balance before sending Ether\n- B) Increasing the gas price\n- C) Using a public mapping\n- D) Emitting an event before sending\n\n**8.** In a constant-product AMM (x · y = k), a large purchase causes:\n\n- A) No change in price\n- B) Slippage: the average price paid is higher than the quoted price\n- C) The pool to close\n- D) k to double\n\n**9.** Which MPC protocol is information-theoretically secure and uses Shamir sharing without public-key cryptography?\n\n- A) Yao\n- B) BGW\n- C) SPDZ\n- D) RSA\n\n**10.** In ciphertext-policy ABE (CP-ABE), the access policy is attached to:\n\n- A) The user's private key\n- B) The ciphertext\n- C) The PKG\n- D) A certificate",
+     "wants": "- 10 أسئلة × 0.75. الأسئلة 1، 3، 6 لها **جوابان**.\n- اقرأ **كل** الخيارات قبل الاختيار.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "1: A, C",
+       "l": "bc-05"
+      },
+      {
+       "pts": 0.75,
+       "t": "2: B",
+       "l": "bc-05"
+      },
+      {
+       "pts": 0.75,
+       "t": "3: A, B",
+       "l": "bc-06"
+      },
+      {
+       "pts": 0.75,
+       "t": "4: A",
+       "l": "bc-06"
+      },
+      {
+       "pts": 0.75,
+       "t": "5: B",
+       "l": "bc-07"
+      },
+      {
+       "pts": 0.75,
+       "t": "6: B, C",
+       "l": "bc-07"
+      },
+      {
+       "pts": 0.75,
+       "t": "7: A",
+       "l": "bc-08"
+      },
+      {
+       "pts": 0.75,
+       "t": "8: B",
+       "l": "bc-08"
+      },
+      {
+       "pts": 0.75,
+       "t": "9: B",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.75,
+       "t": "10: B",
+       "l": "bc-12"
+      }
+     ],
+     "answer": "1. **A, C**: The header holds the previous block hash, the Merkle root, a timestamp, the difficulty and the nonce; transactions are in the body and private keys are never stored.\n2. **B**: Each transaction carries the sender's counter, so an old signed transaction cannot be broadcast again.\n3. **A, B**: ZK-Rollups attach a zero-knowledge validity proof; Optimistic Rollups rely on fraud proofs during a ~7-day window; both settle on layer 1.\n4. **A**: Improving one of security, decentralization and scalability usually weakens another.\n5. **B**: require throws: all state changes of the call are reverted (the gas already used is still paid).\n6. **B, C**: A mapping is a hash table from keys to values stored in contract storage; it has no length and cannot be iterated.\n7. **A**: If the state is updated before the external call, a re-entering call finds the balance already reduced.\n8. **B**: Each unit bought makes the next one more expensive along the curve x · y = k.\n9. **B**: BGW (1988) relies only on Shamir sharing; it tolerates t < n/3 malicious or t < n/2 semi-honest parties.\n10. **B**: In CP-ABE the ciphertext carries the policy and keys carry attribute sets; KP-ABE is the reverse.",
+     "explain": "- 1: رأس الكتلة (الدرس 5). 2: nonce (الدرس 5). 3–4: rollups والـ trilemma (الدرس 6). 5–6: `require` و mapping (الدرس 7). 7–8: re-entrancy و AMM (الدرس 8–9). 9–10: BGW و CP-ABE (الدرس 12).\n- **فخ 6:** mapping **لا يُعدّ** ولا طول له، وهو في **storage** لا في memory.",
+     "official": []
+    },
+    {
+     "id": "ex2",
+     "title": "Exercise 2: Shamir's Secret Sharing",
+     "pts": 6.5,
+     "tag": "in",
+     "lessons": [
+      "bc-10"
+     ],
+     "statement": "A secret **S = 7** is shared among **n = 5** participants with threshold **t = 3**.\n\n1) Explain the goal of Shamir's Secret Sharing and the role of the threshold t. (1 pt)\n2) Write a degree-2 polynomial f(x) with f(0) = S. Use the random coefficients a₁ = 5 and a₂ = 2. (1 pt)\n3) Compute the five shares (i, f(i)) for i = 1, …, 5. (1.5 pts)\n4) Participants 2, 3 and 5 meet. Reconstruct S using Lagrange interpolation. Show the three coefficients Lᵢ(0). (2 pts)\n5) Participants 1 and 4 collude. What do they learn about S? Justify. (1 pt)",
+     "wants": "- نفس تسلسل 2025/26، لكن إعادة البناء بحصص **غير متتالية** (2، 3، 5) و**بـ Lagrange**.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "الهدف + t = أقل عدد حصص لإعادة البناء",
+       "l": "bc-10"
+      },
+      {
+       "pts": 1,
+       "t": "$f(x) = 7 + 5x + 2x^2$",
+       "l": "bc-10"
+      },
+      {
+       "pts": 1.5,
+       "t": "الحصص 14، 25، 40، 59، 82 (0.3 لكل واحدة)",
+       "l": "bc-10"
+      },
+      {
+       "pts": 1.5,
+       "t": "$L_2(0) = 5$، $L_3(0) = -5$، $L_5(0) = 1$",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "$S = 5\\cdot 25 - 5\\cdot 40 + 1\\cdot 82 = 7$",
+       "l": "bc-10"
+      },
+      {
+       "pts": 1,
+       "t": "لا شيء: معادلتان لثلاثة مجاهيل، كل سر ممكن",
+       "l": "bc-10"
+      }
+     ],
+     "answer": "1) Shamir splits S into n shares so that any t shares reconstruct S and fewer than t reveal nothing (information-theoretic). The threshold t is the minimum number of shares needed; it distributes trust.\n\n2) f(x) = 7 + 5x + 2x² (degree t − 1 = 2, f(0) = 7).\n\n3) f(1) = 14, f(2) = 25, f(3) = 40, f(4) = 59, f(5) = 82.\n\n4) With x = 2, 3, 5:\n\n$$\\begin{aligned} L_2(0) &= \\tfrac{(0-3)(0-5)}{(2-3)(2-5)} = \\tfrac{15}{3} = 5 \\\\ L_3(0) &= \\tfrac{(0-2)(0-5)}{(3-2)(3-5)} = \\tfrac{10}{-2} = -5 \\\\ L_5(0) &= \\tfrac{(0-2)(0-3)}{(5-2)(5-3)} = \\tfrac{6}{6} = 1 \\end{aligned}$$\n\n$$\\begin{aligned} S &= 5(25) - 5(40) + 1(82) \\\\ &= 125 - 200 + 82 = 7 \\end{aligned}$$\n\n5) Nothing: two shares give two equations for three unknown coefficients, so infinitely many parabolas fit, each with a different f(0); every secret remains possible.",
+     "explain": "- **تحقق:** مجموع معاملات Lagrange دائماً **1**: $5 - 5 + 1 = 1$ (فحص سريع لأخطاء الحساب).\n- كل الأرقام متحقق منها آلياً.",
+     "official": []
+    },
+    {
+     "id": "ex3",
+     "title": "Exercise 3: Smart contract",
+     "pts": 6,
+     "tag": "in",
+     "lessons": [
+      "bc-07"
+     ],
+     "statement": "Consider the following contract:\n\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract DonationBox {\n    address public owner;\n    mapping(address => uint) public donations;\n    uint public total;\n\n    modifier onlyOwner() {\n        require(msg.sender == owner, \"Only owner\");\n        _;\n    }\n\n    constructor() {\n        owner = msg.sender;\n    }\n\n    function donate() public payable {\n        require(msg.value > 0, \"Empty donation\");\n        donations[msg.sender] += msg.value;\n        total += msg.value;\n    }\n\n    function withdraw(uint amount) public onlyOwner {\n        require(amount <= address(this).balance, \"Not enough funds\");\n        payable(owner).transfer(amount);\n    }\n}\n```\n\n1) What is the role of the modifier `onlyOwner` and of the `_;` line? (1 pt)\n2) Explain step by step what `donate()` does. Why must it be `payable`? (1.5 pts)\n3) Who can call `withdraw`? What happens if another address calls it? (1 pt)\n4) Modify the contract to: (a) emit an event `Donated(address indexed donor, uint amount)` on every donation; (b) count the number of distinct donors in `donorCount`; (c) add a function `getStats()` that returns `total` and `donorCount`. Write the complete contract. (2.5 pts)",
+     "wants": "- **شرح** (3.5) ثم **إضافة** (2.5)، مثل TripFund. اكتب العقد كاملاً وعلّم الجديد.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "modifier = فحص قابل لإعادة الاستعمال؛ _; = مكان جسم الدالة",
+       "l": "bc-07"
+      },
+      {
+       "pts": 1,
+       "t": "donate: require(msg.value > 0)، إضافة للـ mapping، إضافة لـ total",
+       "l": "bc-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "payable: لتستقبل Ether؛ msg.value = المبلغ بالـ wei",
+       "l": "bc-07"
+      },
+      {
+       "pts": 1,
+       "t": "المالك فقط؛ غيره ← revert «Only owner»",
+       "l": "bc-07"
+      },
+      {
+       "pts": 0.75,
+       "t": "event Donated + emit في donate",
+       "l": "bc-07"
+      },
+      {
+       "pts": 1,
+       "t": "donorCount يزيد فقط عند أول تبرع (donations == 0 قبل الإضافة)",
+       "l": "bc-07"
+      },
+      {
+       "pts": 0.75,
+       "t": "getStats view تُرجع (total, donorCount)",
+       "l": "bc-07"
+      }
+     ],
+     "answer": "1) `onlyOwner` is a reusable check: it requires `msg.sender == owner`, otherwise the call reverts. `_;` marks where the body of the modified function is executed.\n\n2) `donate()`: (1) `require(msg.value > 0)` rejects empty donations; (2) adds `msg.value` to the caller's total in `donations`; (3) adds it to `total`. It must be `payable` to accept Ether; `msg.value` is the amount sent, in wei.\n\n3) Only the owner (the deployer, set in the constructor). Any other caller fails the modifier check and the transaction reverts with \"Only owner\".\n\n4)\n\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract DonationBox {\n    address public owner;\n    mapping(address => uint) public donations;\n    uint public total;\n    uint public donorCount;                                   // NEW\n\n    event Donated(address indexed donor, uint amount);       // NEW\n\n    modifier onlyOwner() {\n        require(msg.sender == owner, \"Only owner\");\n        _;\n    }\n\n    constructor() {\n        owner = msg.sender;\n    }\n\n    function donate() public payable {\n        require(msg.value > 0, \"Empty donation\");\n        if (donations[msg.sender] == 0) {                     // NEW: first donation\n            donorCount += 1;\n        }\n        donations[msg.sender] += msg.value;\n        total += msg.value;\n        emit Donated(msg.sender, msg.value);                  // NEW\n    }\n\n    function withdraw(uint amount) public onlyOwner {\n        require(amount <= address(this).balance, \"Not enough funds\");\n        payable(owner).transfer(amount);\n    }\n\n    function getStats() public view returns (uint, uint) {    // NEW\n        return (total, donorCount);\n    }\n}\n```",
+     "explain": "- **الفخ في (b):** يجب الفحص **قبل** إضافة المبلغ: `if (donations[msg.sender] == 0)` ثم الإضافة. لو أضفت أولاً لن يكون صفراً أبداً.\n- `indexed` يجعل `donor` **قابلاً للبحث** في الـ logs.\n- الكود متحقق منه (يُترجم).",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "bc-mock-b",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "level": "أسئلة محاضرة + حساب + أمن العقود",
+   "title": "الامتحان المقترح B",
+   "titleSrc": "Proposed Exam B",
+   "summary": "شكل مختلف (احتياطاً لأن الأستاذ تغيّر): 4 أسئلة محاضرة (6) + حساب: مشاركة جمعية للرواتب و AMM (7) + ثغرة re-entrancy وإصلاحها (7).",
+   "intro": "Answer on your paper. Justify every answer.",
+   "questions": [
+    {
+     "id": "ex1",
+     "title": "Exercise 1: Course questions",
+     "pts": 6,
+     "tag": "in",
+     "lessons": [
+      "bc-05",
+      "bc-06",
+      "bc-10"
+     ],
+     "statement": "1) What is a blockchain oracle? Why can a smart contract not fetch external data itself, and how does a network like Chainlink reduce the trust problem? (1.5 pts)\n2) Define sharding. What is the main difficulty of cross-shard transactions? (1.5 pts)\n3) Compare ZK-Rollups and Optimistic Rollups: how is each batch shown to be correct, and what is the consequence for withdrawals? (1.5 pts)\n4) In MPC, what is the difference between a semi-honest and a malicious adversary? How can a semi-honest protocol be upgraded? (1.5 pts)",
+     "wants": "- 4 أسئلة «عرّف + لماذا»، كل واحد 1.5: تعريف دقيق + سبب + مثال من الدرس.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Oracle: خدمة تنشر بيانات العالم الحقيقي on-chain",
+       "l": "bc-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "البلوكشين نظام مغلق حتمي لا يرسل طلبات شبكة",
+       "l": "bc-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Chainlink: عقد مستقلة كثيرة + الوسيط (median) on-chain",
+       "l": "bc-05"
+      },
+      {
+       "pts": 0.75,
+       "t": "Sharding: shards متوازية، لكل واحدة حالتها ومدققوها (إنتاجية حتى ×k)",
+       "l": "bc-06"
+      },
+      {
+       "pts": 0.75,
+       "t": "الصعوبة: ذرّية المعاملة بين shardين (two-phase commit)",
+       "l": "bc-06"
+      },
+      {
+       "pts": 0.75,
+       "t": "ZK: برهان صحة مع كل دفعة ← سحب سريع",
+       "l": "bc-06"
+      },
+      {
+       "pts": 0.75,
+       "t": "Optimistic: تُفترض صحيحة + fraud proof خلال ~7 أيام ← سحب متأخر",
+       "l": "bc-06"
+      },
+      {
+       "pts": 0.75,
+       "t": "semi-honest يتبع البروتوكول لكنه فضولي؛ malicious يفعل أي شيء",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.75,
+       "t": "الترقية: ZKP لكل رسالة (مكلف) أو فحوص أخف (SPDZ)",
+       "l": "bc-10"
+      }
+     ],
+     "answer": "1) An oracle is a service that posts external, real-world data on-chain as a transaction. Blockchains are deterministic closed systems that cannot make outbound network requests, so contracts depend on oracles. Chainlink avoids a single point of trust by using many independent node operators that fetch data from several sources; a contract aggregates their answers (median). Contracts still cannot verify that data is true (\"garbage in, garbage out\").\n\n2) Sharding partitions the network into parallel shards, each with its own state and validator set, processing different transactions; with k shards, throughput can increase up to k times. The main difficulty is atomicity of cross-shard transactions: the debit on one shard and the credit on another must both succeed or both fail, which needs two-phase commit or similar protocols (more latency and complexity).\n\n3) A ZK-Rollup posts each batch with a zero-knowledge validity proof, so L1 verifies it immediately and withdrawals are fast. An Optimistic Rollup assumes batches are valid and lets anyone submit a fraud proof during a ~7-day challenge window, so withdrawals wait about 7 days (liquidity bridges can pay users earlier).\n\n4) A semi-honest (honest-but-curious) party follows the protocol but tries to learn from what it sees; a malicious party may deviate arbitrarily (wrong messages, aborting, changing inputs, colluding). A semi-honest protocol can be upgraded by forcing each party to attach zero-knowledge proofs that every message is computed correctly; practical protocols such as SPDZ use lighter checks (MACs).",
+     "explain": "- كل جواب = **تعريف + سبب + مثال/نتيجة**. هذا ما يجعل 1.5 نقطة كاملة.\n- الدروس: 5 (oracle)، 6 (sharding، rollups)، 10–11 (الخصوم).",
+     "official": []
+    },
+    {
+     "id": "ex2",
+     "title": "Exercise 2: Additive sharing and AMM",
+     "pts": 7,
+     "tag": "in",
+     "lessons": [
+      "bc-10",
+      "bc-08"
+     ],
+     "statement": "**Part A (3 pts).** Alice (30), Bob (45) and Carol (60) want their average salary without revealing salaries. Each keeps one piece and sends one piece to each other party:\n\n| | keeps | sends to the others |\n|---|---|---|\n| Alice | 10 | 12 to Bob, 8 to Carol |\n| Bob | 20 | 15 to Alice, 10 to Carol |\n| Carol | 25 | 20 to Alice, 15 to Bob |\n\n1) Check that each salary is correctly split. (0.5 pt)\n2) Compute what each party announces (the sum of the pieces it holds), then the average. (1.5 pts)\n3) After the protocol, what does Bob know about Alice's salary? (1 pt)\n\n**Part B (4 pts).** A constant-product AMM pool holds **100 ETH** and **300,000 USDC**.\n\n4) Compute k and the initial price of 1 ETH. (1 pt)\n5) A trader buys 20 ETH. How many USDC must they pay, and what is the average price per ETH? (1.5 pts)\n6) What is the new spot price? Name and explain the phenomenon. (1.5 pts)",
+     "wants": "- **A:** جدول الرواتب من الدرس 10–11 بأرقام جديدة.\n- **B:** نفس طريقة مثال AMM في الدرس 8–9 (x·y = k ثابت).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "التحقق: $10+12+8 = 30$، $20+15+10 = 45$، $25+20+15 = 60$",
+       "l": "bc-10"
+      },
+      {
+       "pts": 1,
+       "t": "الإعلانات: Alice 45، Bob 47، Carol 43",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "المجموع 135 ← المتوسط 45",
+       "l": "bc-10"
+      },
+      {
+       "pts": 1,
+       "t": "Bob يعرف المجموع وراتبه فقط ← يعرف Alice + Carol = 90، لا راتب Alice وحده",
+       "l": "bc-10"
+      },
+      {
+       "pts": 1,
+       "t": "$k = 30{,}000{,}000$؛ السعر 3000 USDC",
+       "l": "bc-08"
+      },
+      {
+       "pts": 1,
+       "t": "بعد الشراء: $y = 30{,}000{,}000 / 80 = 375{,}000$ ← يدفع 75,000 USDC",
+       "l": "bc-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "متوسط السعر 3,750 USDC/ETH",
+       "l": "bc-08"
+      },
+      {
+       "pts": 0.75,
+       "t": "السعر الجديد $375{,}000 / 80 = 4{,}687.5$ USDC",
+       "l": "bc-08"
+      },
+      {
+       "pts": 0.75,
+       "t": "slippage: كل وحدة أغلى من سابقتها على المنحنى، فالمتوسط أعلى من 3000",
+       "l": "bc-08"
+      }
+     ],
+     "answer": "1) Alice: 10 + 12 + 8 = 30 ✓, Bob: 20 + 15 + 10 = 45 ✓, Carol: 25 + 20 + 15 = 60 ✓.\n\n2) Alice announces 10 + 15 + 20 = **45**, Bob 20 + 12 + 15 = **47**, Carol 25 + 8 + 10 = **43**. Sum = 135 = 30 + 45 + 60, so the average is 135 / 3 = **45**.\n\n3) Bob saw only the piece 12 from Alice, which looks random. From the result he knows the total (135) and his own salary (45), so he learns Alice + Carol = 90, but not Alice's salary alone (the result itself reveals this sum, nothing more).\n\n4) k = 100 × 300,000 = **30,000,000**. Initial price = 300,000 / 100 = **3,000 USDC/ETH**.\n\n5) After the trade the pool keeps 80 ETH, so USDC = 30,000,000 / 80 = 375,000. The trader pays 375,000 − 300,000 = **75,000 USDC**, an average of 75,000 / 20 = **3,750 USDC/ETH**.\n\n6) New spot price = 375,000 / 80 = **4,687.5 USDC/ETH**. This is **slippage**: along x · y = k each ETH bought makes the next one more expensive, so a large trade pays an average price well above the quoted 3,000.",
+     "explain": "- **فحص الرواتب:** مجموع الإعلانات = مجموع الرواتب لأن كل قطعة تُعدّ مرة واحدة.\n- **AMM:** ثبّت k، احسب الطرف الآخر، ثم الفرق = ما تدفعه. كل الأرقام متحقق منها آلياً.",
+     "official": []
+    },
+    {
+     "id": "ex3",
+     "title": "Exercise 3: Smart contract security",
+     "pts": 7,
+     "tag": "in",
+     "lessons": [
+      "bc-08",
+      "bc-07"
+     ],
+     "statement": "Consider the following contract:\n\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract SimpleBank {\n    mapping(address => uint) public balances;\n\n    function deposit() public payable {\n        balances[msg.sender] += msg.value;\n    }\n\n    function withdrawAll() public {\n        uint amount = balances[msg.sender];\n        require(amount > 0, \"Nothing to withdraw\");\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        require(ok, \"Transfer failed\");\n        balances[msg.sender] = 0;\n    }\n}\n```\n\n1) Which vulnerability does `withdrawAll()` contain? Name the famous 2016 attack based on it. (2 pts)\n2) Explain step by step how an attacker contract can drain the bank. (2 pts)\n3) Rewrite `withdrawAll()` so that it is safe, and name the pattern you used. (2 pts)\n4) Give two general practices recommended in the course to reduce smart-contract risk. (1 pt)",
+     "wants": "- **ثغرة + اسم الهجوم + السيناريو + الإصلاح + ممارستان.** هذا موضوع الدرس 8–9 مباشرة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Re-entrancy: الإرسال قبل تحديث الرصيد",
+       "l": "bc-08"
+      },
+      {
+       "pts": 1,
+       "t": "The DAO hack 2016 (~60M$، ثم hard fork و Ethereum Classic)",
+       "l": "bc-08"
+      },
+      {
+       "pts": 2,
+       "t": "السيناريو: إيداع ← withdrawAll ← receive/fallback يستدعي withdrawAll مرة أخرى قبل التصفير ← تكرار",
+       "l": "bc-08"
+      },
+      {
+       "pts": 1.5,
+       "t": "الكود: التصفير قبل call",
+       "l": "bc-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "اسم النمط: checks-effects-interactions",
+       "l": "bc-08"
+      },
+      {
+       "pts": 1,
+       "t": "ممارستان: audit، formal verification، bug bounty، time-lock للترقيات",
+       "l": "bc-08"
+      }
+     ],
+     "answer": "1) **Re-entrancy**: the contract sends Ether with an external call **before** setting the balance to zero. It is the bug of **The DAO hack (2016)**, where about 3.6 million ETH (~$60M) was drained, leading to the hard fork that created Ethereum Classic.\n\n2) The attacker deploys a contract that deposits some Ether, then calls `withdrawAll()`. The bank sends the Ether with `call`, which triggers the attacker's `receive`/fallback function. That function calls `withdrawAll()` again: since `balances[attacker]` has not been set to zero yet, the check passes and the bank pays again. The loop repeats until the bank is empty or gas runs out; only then are the balances set to zero.\n\n3) Checks-effects-interactions: update the state before the external call.\n\n```solidity\nfunction withdrawAll() public {\n    uint amount = balances[msg.sender];\n    require(amount > 0, \"Nothing to withdraw\");   // 1. Checks\n    balances[msg.sender] = 0;                     // 2. Effects: update state first\n    (bool ok, ) = msg.sender.call{value: amount}(\"\");\n    require(ok, \"Transfer failed\");               // 3. Interaction last\n}\n```\n\n4) Any two of: professional security audits before deployment, formal verification, bug-bounty programmes, time-locks on upgrades.",
+     "explain": "- **لماذا يعمل الهجوم هنا في Solidity 0.8؟** لأن الرصيد **يُصفَّر** (`= 0`) ولا يُطرح، فلا underflow يوقف الهجوم (قارن بمثال الدرس 8–9).\n- الكود المصلح متحقق منه (يُترجم).",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "bc-mock-c",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "level": "أصعب قليلاً",
+   "title": "الامتحان المقترح C",
+   "titleSrc": "Proposed Exam C",
+   "summary": "QCM من 8 أسئلة × 0.5 (4) + اختيار نظام التشفير وبروتوكول MPC لسيناريوهات (5) + Shamir: إعادة البناء وكشف حصة مزورة (5) + ثغرة تحكم في الوصول في توكن وإضافة burn (6).",
+   "intro": "Answer on your paper. Justify every choice in one or two sentences.",
+   "questions": [
+    {
+     "id": "ex1",
+     "title": "Exercise 1: MCQ",
+     "pts": 4,
+     "tag": "in",
+     "lessons": [
+      "bc-05",
+      "bc-06",
+      "bc-12"
+     ],
+     "statement": "Choose the correct answer(s). Each question has one correct answer.\n\n**1.** Key escrow in IBE means that:\n\n- A) The PKG can derive every user's private key and decrypt any ciphertext\n- B) Users must escrow their certificates\n- C) Keys expire after a fixed time\n- D) The sender keeps a copy of the plaintext\n\n**2.** In KP-ABE, the ciphertext carries:\n\n- A) A Boolean policy\n- B) A set of attributes describing the data\n- C) The receiver's certificate\n- D) A list of revoked users\n\n**3.** Broadcast encryption must guarantee that:\n\n- A) Any coalition of users outside S cannot decrypt, even by combining keys\n- B) Only one user can decrypt\n- C) The header grows linearly with N\n- D) Identities are public keys\n\n**4.** The offline phase of SPDZ produces:\n\n- A) Beaver triples ([a], [b], [c]) with c = ab\n- B) Garbled truth tables\n- C) Merkle proofs\n- D) X.509 certificates\n\n**5.** A sandwich attack (MEV) consists of:\n\n- A) Placing one transaction before and one after a victim's transaction\n- B) Splitting a block into shards\n- C) Reusing an old signed transaction\n- D) Isolating a node with malicious peers\n\n**6.** Under EIP-1559, the base fee of a transaction is:\n\n- A) Paid to the block producer\n- B) Burned\n- C) Refunded to the sender\n- D) Sent to the called contract\n\n**7.** A soft fork is a protocol change that is:\n\n- A) Backward compatible with older nodes\n- B) Not backward compatible\n- C) Only possible in permissioned chains\n- D) A 51% attack\n\n**8.** Withdrawals from an Optimistic Rollup to layer 1 are slow mainly because of:\n\n- A) The ~7-day fraud-proof challenge window\n- B) The cost of ZK proofs\n- C) Sharding\n- D) The halving",
+     "wants": "- 8 × 0.5، جواب واحد لكل سؤال، من الدروس 5 و6 و12.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "1: A",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.5,
+       "t": "2: B",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.5,
+       "t": "3: A",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.5,
+       "t": "4: A",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.5,
+       "t": "5: A",
+       "l": "bc-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "6: B",
+       "l": "bc-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "7: A",
+       "l": "bc-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "8: A",
+       "l": "bc-06"
+      }
+     ],
+     "answer": "1. **A**: The PKG computes every private key from msk, so it can decrypt everything, even past messages.\n2. **B**: KP-ABE: attributes in the ciphertext, policy in the key (CP-ABE is the reverse).\n3. **A**: Users in S decrypt; no coalition outside S can, and costs should be sublinear in N.\n4. **A**: Authenticated Beaver triples are generated before the inputs are known, using threshold HE or OT.\n5. **A**: A front-run plus a back-run around the victim; the attacker profits from the price movement.\n6. **B**: The base fee is burned; only the priority tip goes to the block producer.\n7. **A**: Old nodes still accept blocks produced under a soft fork; a hard fork is incompatible.\n8. **A**: Layer 1 waits for the dispute window to pass before treating a withdrawal as final.",
+     "explain": "- **فخ 2:** في **KP**-ABE النص يحمل **السمات** (والسياسة في المفتاح).\n- **فخ 6:** الـ base fee **يُحرق**، والـ tip فقط للمنتج.",
+     "official": []
+    },
+    {
+     "id": "ex2",
+     "title": "Exercise 2: Choosing schemes and protocols",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "bc-12"
+     ],
+     "statement": "**Part A (2.5 pts).** For each case choose IBE, CP-ABE, KP-ABE, Broadcast Encryption or Threshold IBE, and justify:\na) A university wants anyone to encrypt to `prof@univ.dz` without certificates.\nb) A streaming service must exclude every month the subscribers who did not pay.\nc) Lab reports must be readable only by users who are \"Researcher AND (Cardiology OR Neurology)\".\nd) A data market where each buyer's key encodes the data types they purchased.\ne) Five ministries refuse to let one server hold the master secret key.\n\n**Part B (2.5 pts).** For each case choose a protocol or tool from the course and justify:\nf) Two companies want to know which of their bids is higher, and nothing else.\ng) Seven hospitals compute statistics with security against a dishonest majority.\nh) A client and a server run neural-network inference mixing matrix multiplications and ReLU.\ni) A Java enterprise team wants an MPC framework.\nj) n parties want information-theoretic security without public-key cryptography, with an honest majority.",
+     "wants": "- 10 حالات × 0.5: **الاختيار (0.25) + سبب من الدرس (0.25)**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "a) IBE",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.5,
+       "t": "b) Broadcast Encryption",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.5,
+       "t": "c) CP-ABE",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.5,
+       "t": "d) KP-ABE",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.5,
+       "t": "e) Threshold IBE",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.5,
+       "t": "f) Yao's garbled circuits",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.5,
+       "t": "g) SPDZ (SCALE-MAMBA أو MP-SPDZ)",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.5,
+       "t": "h) ABY",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.5,
+       "t": "i) FRESCO",
+       "l": "bc-12"
+      },
+      {
+       "pts": 0.5,
+       "t": "j) BGW",
+       "l": "bc-12"
+      }
+     ],
+     "answer": "a) **IBE**: the identity string is the public key, so no certificate is needed.\nb) **Broadcast Encryption** (e.g., Naor-Pinkas): an explicit set of subscribers with efficient revocation; the header grows with the number of revoked users.\nc) **CP-ABE**: the policy is attached to the ciphertext and users' keys hold attributes.\nd) **KP-ABE**: the policy is in the key; ciphertexts carry attributes describing the data.\ne) **Threshold IBE**: msk is Shamir-shared among the ministries; any t issue keys together and fewer than t learn nothing, which removes key escrow by a single PKG.\nf) **Yao's garbled circuits**: two parties and a Boolean comparison whose only output is one bit.\ng) **SPDZ** (via SCALE-MAMBA or MP-SPDZ): malicious security with a dishonest majority.\nh) **ABY**: two-party and switches between arithmetic sharing (matrix products) and Boolean/Yao circuits (ReLU, comparisons).\ni) **FRESCO**: Java framework for enterprise deployments.\nj) **BGW**: Shamir sharing only, information-theoretic, secure for t < n/2 semi-honest (t < n/3 malicious).",
+     "explain": "- كل الإجابات من جدولي المقارنة في الدرس 12 ومن سؤال «كيف تختار أداة MPC».\n- **التمييز الحاسم:** «بالأسماء» = Broadcast، «بالشروط» = ABE، «بلا شهادة» = IBE، «لا خادم وحده» = Threshold.",
+     "official": []
+    },
+    {
+     "id": "ex3",
+     "title": "Exercise 3: Shamir's Secret Sharing",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "bc-10",
+      "bc-12"
+     ],
+     "statement": "A secret S was shared with t = 3. You receive the shares **(1, 9)**, **(2, 19)** and **(4, 57)**.\n\n1) Reconstruct S with Lagrange interpolation. (2 pts)\n2) Find the full polynomial f(x). (1 pt)\n3) Participant 3 then sends the share (3, 36). Is it consistent? What does this show about malicious participants? (1 pt)\n4) Explain why this scheme is called information-theoretically secure. (1 pt)",
+     "wants": "- **Lagrange بحصص متفرقة** + إيجاد المعاملات + فكرة **كشف الغش** (malicious) + معنى information-theoretic.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "$L_1(0) = 8/3$، $L_2(0) = -2$، $L_4(0) = 1/3$",
+       "l": "bc-10"
+      },
+      {
+       "pts": 1,
+       "t": "$S = 24 - 38 + 19 = 5$",
+       "l": "bc-10"
+      },
+      {
+       "pts": 1,
+       "t": "$f(x) = 5 + x + 3x^2$",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "$f(3) = 35 \\ne 36$ ← الحصة مزورة",
+       "l": "bc-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "مع حصص زائدة يمكن كشف الغش؛ ضد malicious نحتاج فحوصاً (MACs، ZKP)",
+       "l": "bc-10"
+      },
+      {
+       "pts": 1,
+       "t": "t − 1 حصص لا تعطي أي معلومة مهما كانت قوة الحاسوب (كل سر ممكن)",
+       "l": "bc-10"
+      }
+     ],
+     "answer": "1) With x = 1, 2, 4: L₁(0) = (0−2)(0−4)/((1−2)(1−4)) = 8/3, L₂(0) = (0−1)(0−4)/((2−1)(2−4)) = −2, L₄(0) = (0−1)(0−2)/((4−1)(4−2)) = 1/3.\n\n$$\\begin{aligned} S &= \\tfrac{8}{3}(9) - 2(19) + \\tfrac{1}{3}(57) \\\\ &= 24 - 38 + 19 = 5 \\end{aligned}$$\n\n2) f(x) = 5 + a₁x + a₂x². From x = 1: a₁ + a₂ = 4; from x = 2: 2a₁ + 4a₂ = 14, i.e., a₁ + 2a₂ = 7. So a₂ = 3, a₁ = 1: **f(x) = 5 + x + 3x²** (check: f(4) = 5 + 4 + 48 = 57 ✓).\n\n3) f(3) = 5 + 3 + 27 = 35 ≠ 36, so the share is inconsistent: participant 3 lied (or the share was corrupted). Extra shares let honest parties detect cheating; against malicious parties MPC protocols need additional checks such as MACs (SPDZ) or zero-knowledge proofs.\n\n4) Fewer than t shares give fewer equations than unknown coefficients, so every value of S is equally possible: no information leaks even to an adversary with unlimited computing power.",
+     "explain": "- **فحص سريع:** مجموع المعاملات $\\tfrac{8}{3} - 2 + \\tfrac{1}{3} = 1$ ✓.\n- السؤال 3 يربط Shamir بفكرة **الخصم الخبيث** (الدرس 10–11) و MACs في SPDZ (الدرس 12).\n- كل الأرقام متحقق منها آلياً.",
+     "official": []
+    },
+    {
+     "id": "ex4",
+     "title": "Exercise 4: Token contract",
+     "pts": 6,
+     "tag": "in",
+     "lessons": [
+      "bc-07",
+      "bc-08"
+     ],
+     "statement": "Consider the following token:\n\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract ClubToken {\n    mapping(address => uint) public balanceOf;\n    uint public totalSupply;\n\n    event Transfer(address indexed from, address indexed to, uint amount);\n\n    function mint(address to, uint amount) public {\n        balanceOf[to] += amount;\n        totalSupply += amount;\n        emit Transfer(address(0), to, amount);\n    }\n\n    function transfer(address to, uint amount) public {\n        require(balanceOf[msg.sender] >= amount, \"Insufficient balance\");\n        balanceOf[msg.sender] -= amount;\n        balanceOf[to] += amount;\n        emit Transfer(msg.sender, to, amount);\n    }\n}\n```\n\n1) What does `public` give to `balanceOf`, and why is the event parameter `indexed`? (1.5 pts)\n2) The contract has a serious security flaw. Find it and explain how it can be exploited. (1.5 pts)\n3) Fix the flaw and add a function `burn(uint amount)` that destroys tokens of the caller and emits a `Transfer` to `address(0)`. Write the complete contract. (3 pts)",
+     "wants": "- **فهم** (getter، indexed) + **ثغرة تحكم في الوصول** + **إصلاح وإضافة** (owner، modifier، burn).",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "public ← getter تلقائي balanceOf(address)",
+       "l": "bc-07"
+      },
+      {
+       "pts": 0.75,
+       "t": "indexed ← البحث/التصفية في الـ logs off-chain",
+       "l": "bc-07"
+      },
+      {
+       "pts": 1.5,
+       "t": "mint بلا تحكم في الوصول ← أي أحد يطبع توكنات لنفسه ويضخم totalSupply",
+       "l": "bc-08"
+      },
+      {
+       "pts": 1.25,
+       "t": "owner + constructor + modifier onlyOwner على mint",
+       "l": "bc-07"
+      },
+      {
+       "pts": 1.25,
+       "t": "burn: require الرصيد، طرح من الرصيد و totalSupply",
+       "l": "bc-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "emit Transfer(msg.sender, address(0), amount)",
+       "l": "bc-07"
+      }
+     ],
+     "answer": "1) `public` makes the compiler generate a getter `balanceOf(address)` returning each balance. `indexed` lets off-chain applications search and filter the `Transfer` logs by `from` and `to`.\n\n2) `mint` has **no access control**: anyone can call `mint(attacker, hugeAmount)`, create tokens from nothing, inflate `totalSupply` and destroy the token's value. Access-control failures are one of the vulnerability classes in the course.\n\n3)\n\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract ClubToken {\n    mapping(address => uint) public balanceOf;\n    uint public totalSupply;\n    address public owner;                                  // NEW\n\n    event Transfer(address indexed from, address indexed to, uint amount);\n\n    modifier onlyOwner() {                                 // NEW\n        require(msg.sender == owner, \"Only owner\");\n        _;\n    }\n\n    constructor() {                                        // NEW\n        owner = msg.sender;\n    }\n\n    function mint(address to, uint amount) public onlyOwner {   // FIXED\n        balanceOf[to] += amount;\n        totalSupply += amount;\n        emit Transfer(address(0), to, amount);\n    }\n\n    function transfer(address to, uint amount) public {\n        require(balanceOf[msg.sender] >= amount, \"Insufficient balance\");\n        balanceOf[msg.sender] -= amount;\n        balanceOf[to] += amount;\n        emit Transfer(msg.sender, to, amount);\n    }\n\n    function burn(uint amount) public {                    // NEW\n        require(balanceOf[msg.sender] >= amount, \"Insufficient balance\");\n        balanceOf[msg.sender] -= amount;\n        totalSupply -= amount;\n        emit Transfer(msg.sender, address(0), amount);\n    }\n}\n```",
+     "explain": "- **عنوان الصفر** `address(0)` في `Transfer` = إنشاء (mint) أو إتلاف (burn)، كما في ERC-20.\n- في `burn` لا تنسَ **totalSupply**.\n- الكودان (الأصلي والمصلح) متحقق منهما (يُترجمان).",
+     "official": []
+    }
+   ]
+  }
+ ]
+}

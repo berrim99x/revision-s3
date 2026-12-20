@@ -1,0 +1,1269 @@
+{
+ "module": "os",
+ "paperHeader": {
+  "lines": [
+   "Université Echahid Hamma Lakhdar El-Oued",
+   "Faculté des sciences exactes",
+   "Département d'Informatique",
+   "Niveau : 2ème Année Master IoT & Cybersécurité"
+  ],
+  "course": "Module : Architecture des systèmes d’exploitation avancés · Examen proposé (non officiel)",
+  "duration": "Durée : 1h30 · /20"
+ },
+ "style": {
+  "title": "أسلوب امتحان Archi SE",
+  "sub": "نفس الأستاذ (برجوح شفيق) في السنتين. ورقة واحدة سابقة مع حلها النموذجي: حقائق منها، ثم ما نتوقعه.",
+  "basis": "حللنا **الامتحان السداسي 2025/26** (25/01/2026، 1h30، بالفرنسية) مع **Corrigé-Type** في نفس الملف. فصول هذه السنة ثلاثة: الأساسيات، إدارة العمليات والجدولة (20 صفحة)، ووحدات النواة LKM. في المجلد أيضاً كورس عربي من 81 صفحة **ليس من الأستاذ** (يبدو مولَّداً آلياً من نفس الفصول)، فلم نعتمد عليه.",
+  "facts": [
+   "**البنية:** التمرين 1 = **8 أسئلة QCM** بأربعة خيارات وجواب واحد؛ التمرين 2 = **وضعية قصيرة** (SSD) بخمسة أسئلة؛ التمرين 3 = **ربط 5 وضعيات بالحالات** R و S و D و T و Z.",
+   "**اللغة:** الفرنسية. **لا نقاط** على الورقة. الحل النموذجي **سطر واحد** لكل سؤال.",
+   "**لا يوجد أي حساب** في ورقة 2025/26: كلها مفاهيم.",
+   "**من الفصول الحالية:** QCM 1 و 6 و 7 والتمرين 3 فقط. **خارج الفصول:** QCM 2 و 3 و 4 و 5 و 8 **والتمرين 2 كاملاً** (الذاكرة الافتراضية، الأجهزة، التزامن، المقاطعات، DMA، I/O).",
+   "التمرين 3 يطابق **جدول الحالات** في Chapter 2 حرفياً تقريباً (انتظار قرص ← D، Ctrl+Z ← T، الجاهزة ← R)."
+  ],
+  "inferences": [
+   "**الشكل الأرجح:** نفسه (QCM + وضعية قصيرة + تمرين)، لأن الأستاذ لم يتغير.",
+   "**تمرين الحالات** (أو الإشارات و job control) **شبه مؤكد** من جديد: الدرسان 2 و 3.",
+   "**الجديد هذه السنة** = جزء الجدولة الطويل (CFS، vruntime، EEVDF، nice والأوزان) وفيه **حسابات مرقّمة** في الدرس، والفصل 3 (LKM). نتوقع **سؤال حساب** أو وضعية عنهما: الامتحانان المقترحان **B** (حساب) و**A** (LKM).",
+   "مواضيع التمرين 2 لعام 2025/26 **قد تعود** إذا كان الأستاذ ما زال يدرّسها في فصل لم يصلنا: راجع **الدرس 7** على الأقل للـ QCM (الامتحان المقترح C فيه 3 أسئلة منه).",
+   "إن جاء حساب، فالأرجح أن **جدول الأوزان يُعطى** في الورقة كما في الدرس، لكن **احفظ** 1024 (nice 0) و 335 (+5) و 110 (+10) احتياطاً."
+  ],
+  "table": {
+   "title": "امتحان 2025/26: البنية والنقاط المقترحة",
+   "head": [
+    "الجزء",
+    "المحتوى",
+    "العدد",
+    "النقاط (مقترحة)"
+   ],
+   "rows": [
+    [
+     "Exercice 1",
+     "QCM بجواب واحد",
+     "8",
+     "8 (8 × 1)"
+    ],
+    [
+     "Exercice 2",
+     "وضعية SSD: أسئلة قصيرة",
+     "5",
+     "6 (5 × 1.2)"
+    ],
+    [
+     "Exercice 3",
+     "ربط الوضعيات بالحالات",
+     "5",
+     "6 (5 × 1.2)"
+    ]
+   ]
+  },
+  "mapping": {
+   "title": "أين يقع كل سؤال سابق في الدروس؟",
+   "note": "الأستاذ لم يتغير، لكن 10 أسئلة من 14 (نحو 11 نقطة من 20 بتوزيعنا) ليست في فصول هذه السنة: ⚠️ = الدرس 7 التكميلي. الأرقام = أرقام الدروس.",
+   "head": [
+    "الورقة: المواضيع",
+    "درس"
+   ],
+   "rows": [
+    [
+     "أسئلة الاختيار 1 و 7: وضع النواة واستدعاء النظام",
+     "1"
+    ],
+    [
+     "سؤال الاختيار 6: دور مشغّل الجهاز",
+     "6 و 1"
+    ],
+    [
+     "أسئلة الاختيار 2 و 3 و 4 و 5 و 8: طرد الصفحات، ملفات الأجهزة، القفل، المقاطعة، الإدخال والإخراج غير المتزامن",
+     "7 ⚠️"
+    ],
+    [
+     "التمرين 2 عن قرص SSD: الجهاز الكتلي والمحرفي، مجدول الإدخال والإخراج، المقاطعات، DMA، التزامن",
+     "7 ⚠️"
+    ],
+    [
+     "التمرين 3: ربط خمس وضعيات بحالات العمليات",
+     "2 و 3"
+    ]
+   ]
+  },
+  "methodTitle": "طريقة الإجابة في هذا المقياس",
+  "method": [
+   "**QCM:** احذف الخيارات التي تخلط مكوّنين (مجدول المعالج / مجدول I/O، /proc / /dev، spinlock / mutex)، ثم اكتب **الحرف + العبارة**.",
+   "**الأسئلة القصيرة:** 2–3 جمل فرنسية بالكلمات المفتاحية (bloc adressable، flux d’octets، sans CPU، section critique، copy-on-write …).",
+   "**الحالات:** طبّق الترتيب: انتهى ← Z، إشارة إيقاف أو Ctrl+Z ← T، ينتظر قرصاً ← D، ينتظر حدثاً يُقاطَع ← S، وإلا ← R.",
+   "**الحسابات:** اكتب **الصيغة** ($W_i / \\sum W \\times 100$ أو $\\Delta t \\times 1024 / W$) ← التعويض ← النتيجة بمنزلتين، وتحقق أن مجموع النسب 100%.",
+   "**EEVDF:** احذف أولاً كل مهمة lag < 0، ثم أقرب موعد افتراضي.",
+   "**الوقت (90 د):** التمرين 1 نحو 15 دقيقة، التمرين 2 نحو 30، التمرين 3 نحو 30، والباقي للمراجعة."
+  ]
+ },
+ "papers": [
+  {
+   "id": "os-past-2526",
+   "kind": "past",
+   "year": "2025/2026",
+   "lang": "FR",
+   "minutes": 90,
+   "wantsLabel": "ماذا يُطلب بالضبط؟",
+   "paperHeader": {
+    "lines": [
+     "Université Eshahid Hamma Lakhdar El-Oued",
+     "Faculté des sciences exactes",
+     "Département d'Informatique",
+     "Niveau : 2ème Année Master IoT & Cybersécurité"
+    ],
+    "course": "Contrôle semestriel · Module : Architecture des systèmes d’exploitation avancés",
+    "duration": "Date : 25/01/2026 · Durée : 1h30"
+   },
+   "title": "الامتحان السداسي 2025/26 محلولاً (نفس الأستاذ)",
+   "titleSrc": "Contrôle semestriel – Architecture des systèmes d’exploitation avancés – 25/01/2026 (avec Corrigé-Type)",
+   "source": "الورقة كاملة مع الحل النموذجي (Corrigé-Type) في نفس الملف، بالفرنسية. نفس الأستاذ هذه السنة.",
+   "official": "الورقة لا تعطي أي نقاط: التوزيع 8 + 6 + 6 مقترح منا. الحل النموذجي مختصر (سطر لكل سؤال)، والأجوبة هنا موسّعة. 5 أسئلة QCM من 8 والتمرين 2 كله غير موجودة في فصول هذه السنة (الدرس 7 يغطيها).",
+   "summary": "التمرين 1: ثمانية أسئلة QCM (وضع النواة، طرد الصفحات، /dev، mutex، المقاطعة، المشغّل، استدعاء النظام، I/O غير متزامن). التمرين 2: SSD تحت طلبات متزامنة (bloc/caractère، مجدول I/O، المقاطعات، DMA، التزامن). التمرين 3: ربط 5 وضعيات بالحالات R S D T Z.",
+   "questions": [
+    {
+     "id": "q1",
+     "title": "Exercice 1 – QCM 1",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "os-01"
+     ],
+     "statement": "**Exercice 1 : Questions QCM**\n\n**1)** Le mode noyau est nécessaire car :\n\n- A. il accélère les calculs\n- B. il protège le matériel\n- C. il supprime les interruptions\n- D. il évite le multitâche",
+     "wants": "- جواب **واحد** من 4 (A–D). اكتب **الحرف + العبارة**، وجملة تبرير قصيرة إن أردت ضمان النقطة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "B. il protège le matériel",
+       "l": "os-01"
+      }
+     ],
+     "answer": "**B.** il protège le matériel\n\nLe mode noyau est réservé au noyau : seules les instructions privilégiées exécutées en mode noyau accèdent au matériel, ce qui protège le matériel et le système contre les applications.",
+     "explain": "- الدرس 1 (1.1.4): وضع المستخدم **محدود** حتى لا يهدد خطأ تطبيق واحد النظام كله؛ الهدف **الحماية**، لا السرعة.\n- A خطأ (الانتقال للنواة له **كلفة**، لا يسرّع)، C خطأ (النواة **تعالج** المقاطعات)، D خطأ (لينكس متعدد المهام).",
+     "official": [
+      "1. B — il protège le matériel"
+     ]
+    },
+    {
+     "id": "q2",
+     "title": "Exercice 1 – QCM 2",
+     "pts": 1,
+     "tag": "missing",
+     "lessons": [
+      "os-07"
+     ],
+     "statement": "**2)** Quel composant décide quelles pages doivent être évincées (éliminées) ?\n\n- A. Scheduler CPU\n- B. VFS\n- C. Virtual Memory Manager\n- D. BIOS",
+     "wants": "- جواب **واحد** من 4 (A–D). اكتب **الحرف + العبارة**، وجملة تبرير قصيرة إن أردت ضمان النقطة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "C. Virtual Memory Manager",
+       "l": "os-07"
+      }
+     ],
+     "answer": "**C.** Virtual Memory Manager\n\nC’est le gestionnaire de mémoire virtuelle (Virtual Memory Manager) : quand la mémoire physique manque, il choisit les pages peu utilisées à évincer (vers le swap si elles sont modifiées).",
+     "explain": "- **غير موجود في فصول هذه السنة** (الذاكرة الافتراضية): الشرح في الدرس 7 (الشرح 9).\n- Scheduler CPU يوزّع **المعالج**، VFS طبقة **أنظمة الملفات**، BIOS برنامج **الإقلاع**.",
+     "official": [
+      "2. C — Virtual Memory Manager"
+     ]
+    },
+    {
+     "id": "q3",
+     "title": "Exercice 1 – QCM 3",
+     "pts": 1,
+     "tag": "missing",
+     "lessons": [
+      "os-07",
+      "os-06"
+     ],
+     "statement": "**3)** Dans Linux, les fichiers spéciaux de périphériques se trouvent dans :\n\n- A. /proc\n- B. /sys\n- C. /dev\n- D. /boot",
+     "wants": "- جواب **واحد** من 4 (A–D). اكتب **الحرف + العبارة**، وجملة تبرير قصيرة إن أردت ضمان النقطة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "C. /dev",
+       "l": "os-07"
+      }
+     ],
+     "answer": "**C.** /dev\n\nLes fichiers spéciaux de périphériques (bloc et caractère, par exemple /dev/sda ou /dev/ttyS0) se trouvent dans /dev.",
+     "explain": "- **غير موجود في الفصول** كمفهوم: الدرس 7 (الشرح 4).\n- **/proc** معلومات العمليات والنواة (والفصل 3 يذكر `/proc/modules`)، **/sys** كائنات النواة (والفصل 3 يذكر `/sys/module/...`)، **/boot** ملفات الإقلاع.",
+     "official": [
+      "3. C — /dev"
+     ]
+    },
+    {
+     "id": "q4",
+     "title": "Exercice 1 – QCM 4",
+     "pts": 1,
+     "tag": "missing",
+     "lessons": [
+      "os-07"
+     ],
+     "statement": "**4)** Quel mécanisme garantit qu’un seul thread noyau exécute une section critique longue ?\n\n- A. spinlock\n- B. mutex\n- C. atomic\n- D. tasklet",
+     "wants": "- جواب **واحد** من 4 (A–D). اكتب **الحرف + العبارة**، وجملة تبرير قصيرة إن أردت ضمان النقطة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "B. mutex",
+       "l": "os-07"
+      }
+     ],
+     "answer": "**B.** mutex\n\nLe mutex : un seul propriétaire à la fois, et les autres threads dorment au lieu de tourner, ce qui convient à une section critique longue (le spinlock gaspillerait le CPU en attente active).",
+     "explain": "- **غير موجود في الفصول** (التزامن): الدرس 7 (الشرح 8).\n- الكلمة المفتاح «**longue**»: spinlock للأقسام **القصيرة** (انتظار بالدوران)، atomic لعدّاد بسيط، tasklet ليس قفلاً (bottom half).",
+     "official": [
+      "4. B — mutex"
+     ]
+    },
+    {
+     "id": "q5",
+     "title": "Exercice 1 – QCM 5",
+     "pts": 1,
+     "tag": "missing",
+     "lessons": [
+      "os-07",
+      "os-05"
+     ],
+     "statement": "**5)** Lorsqu’une interruption survient pendant l’exécution d’un processus utilisateur :\n\n- A. Le processus est détruit\n- B. Le CPU change temporairement de contexte\n- C. Le swap est déclenché\n- D. Le processus devient zombie",
+     "wants": "- جواب **واحد** من 4 (A–D). اكتب **الحرف + العبارة**، وجملة تبرير قصيرة إن أردت ضمان النقطة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "B. Le CPU change temporairement de contexte",
+       "l": "os-07"
+      }
+     ],
+     "answer": "**B.** Le CPU change temporairement de contexte\n\nLe CPU sauvegarde le contexte du processus, passe en mode noyau pour exécuter le gestionnaire d’interruption, puis restaure le contexte : le processus reprend ensuite son exécution.",
+     "explain": "- **المقاطعات غير موجودة** في الفصول (الدرس 7، الشرح 2)، لكن **تبديل السياق** في الدرس 5 (2.6.9): حفظ واسترجاع السياق.\n- العملية **لا تُدمَّر** ولا تصبح **زومبي** (الزومبي = انتهت، الدرس 2)، و swap لا علاقة له.",
+     "official": [
+      "5. B — Le CPU change temporairement de contexte"
+     ]
+    },
+    {
+     "id": "q6",
+     "title": "Exercice 1 – QCM 6",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "os-06",
+      "os-01"
+     ],
+     "statement": "**6)** Le rôle principal d’un pilote de périphérique est :\n\n- A. Exécuter des applications\n- B. Servir d’interface entre matériel et noyau\n- C. Gérer la mémoire virtuelle\n- D. Planifier les threads",
+     "wants": "- جواب **واحد** من 4 (A–D). اكتب **الحرف + العبارة**، وجملة تبرير قصيرة إن أردت ضمان النقطة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "B. Servir d’interface entre matériel et noyau",
+       "l": "os-06"
+      }
+     ],
+     "answer": "**B.** Servir d’interface entre matériel et noyau\n\nLe pilote sert d’interface entre le matériel et le noyau : le noyau et les applications utilisent le périphérique à travers lui. Sous Linux, les pilotes sont le plus souvent des modules noyau (LKM).",
+     "explain": "- الدرس 1 (1.1.1: «the kernel and device drivers interact with the hardware») والدرس 6 (المشغّلات **أشهر صنف** من LKM: e1000.ko، nvme.ko).",
+     "official": [
+      "6. B — Servir d’interface entre matériel et noyau"
+     ]
+    },
+    {
+     "id": "q7",
+     "title": "Exercice 1 – QCM 7",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "os-01"
+     ],
+     "statement": "**7)** Un appel système provoque :\n\n- A. Une interruption matérielle\n- B. Un changement vers le mode noyau\n- C. Une exception fatale\n- D. Un redémarrage",
+     "wants": "- جواب **واحد** من 4 (A–D). اكتب **الحرف + العبارة**، وجملة تبرير قصيرة إن أردت ضمان النقطة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "B. Un changement vers le mode noyau",
+       "l": "os-01"
+      }
+     ],
+     "answer": "**B.** Un changement vers le mode noyau\n\nUn appel système provoque une transition contrôlée vers le mode noyau ; le noyau exécute le service demandé puis l’exécution revient en mode utilisateur.",
+     "explain": "- الدرس 1 (1.1.3 و 1.1.4). ليس **مقاطعة عتادية** (A): هو طلب **مقصود** من البرنامج نفسه.",
+     "official": [
+      "7. B — Un changement vers le mode noyau"
+     ]
+    },
+    {
+     "id": "q8",
+     "title": "Exercice 1 – QCM 8",
+     "pts": 1,
+     "tag": "missing",
+     "lessons": [
+      "os-07"
+     ],
+     "statement": "**8)** Une E/S asynchrone permet :\n\n- A. Bloquer le CPU\n- B. Utiliser polling\n- C. Continuer l’exécution pendant l’opération\n- D. Arrêter le scheduler",
+     "wants": "- جواب **واحد** من 4 (A–D). اكتب **الحرف + العبارة**، وجملة تبرير قصيرة إن أردت ضمان النقطة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "C. Continuer l’exécution pendant l’opération",
+       "l": "os-07"
+      }
+     ],
+     "answer": "**C.** Continuer l’exécution pendant l’opération\n\nAvec une E/S asynchrone, le processus lance l’opération puis continue son exécution ; il est notifié lorsque l’opération se termine.",
+     "explain": "- **غير موجود في الفصول**: الدرس 7 (الشرح 7). عكسه الـ I/O **المتزامن**: `read()` العادي ينتظر (S أو D، الدرس 2).",
+     "official": [
+      "8. C — Continuer l’exécution pendant l’opération"
+     ]
+    },
+    {
+     "id": "e2q1",
+     "title": "Exercice 2 – Q1 bloc vs caractère",
+     "pts": 1.2,
+     "tag": "missing",
+     "lessons": [
+      "os-07"
+     ],
+     "statement": "**Exercice 2**\n\nUn disque SSD reçoit de nombreuses requêtes concurrentes.\n\n**1.** Quelle différence entre le périphérique bloc et caractère ?",
+     "wants": "- **فرق** بين نوعين: طريقة الوصول + **مثال** لكل نوع (والـ SSD في السياق هو **bloc**).",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "Bloc: كتل قابلة للعنونة (قرص، SSD)",
+       "l": "os-07"
+      },
+      {
+       "pts": 0.6,
+       "t": "Caractère: تدفق بايتات (tty، تسلسلي)",
+       "l": "os-07"
+      }
+     ],
+     "answer": "- **Périphérique bloc :** accès par **blocs** de taille fixe, **adressables** (accès aléatoire), via le cache de pages et l’ordonnanceur d’E/S. Exemples : disque dur, **SSD** (/dev/sda, /dev/nvme0n1).\n- **Périphérique caractère :** **flux continu d’octets**, accès séquentiel, sans blocs adressables. Exemples : terminal tty, port série (/dev/ttyS0).",
+     "explain": "- **غير موجود في فصول هذه السنة**: الدرس 7 (الشرح 5).\n- في `ls -l /dev` الجهاز الكتلي يبدأ بالحرف **b** والمحرفي بالحرف **c**.",
+     "official": [
+      "Bloc : accès par blocs, adressable (disque/SSD).",
+      "Caractère : flux continu d’octets (tty, série)."
+     ]
+    },
+    {
+     "id": "e2q2",
+     "title": "Exercice 2 – Q2 qui ordonne les requêtes",
+     "pts": 1.2,
+     "tag": "missing",
+     "lessons": [
+      "os-07"
+     ],
+     "statement": "**2.** Quel composant ordonne les requêtes disque ?",
+     "wants": "- **اسم المكوّن** + دوره في جملة.",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "Ordonnanceur d’E/S (I/O scheduler)",
+       "l": "os-07"
+      },
+      {
+       "pts": 0.6,
+       "t": "يدمج ويرتّب ويحسّن الطلبات",
+       "l": "os-07"
+      }
+     ],
+     "answer": "C’est l’**ordonnanceur d’E/S** (I/O scheduler) de la couche bloc : il organise, fusionne et trie les requêtes disque pour optimiser les accès et répartir le service entre les processus (par exemple mq-deadline, bfq, kyber ou none, souvent choisi pour les SSD/NVMe).",
+     "explain": "- **غير موجود في الفصول**: الدرس 7 (الشرح 6).\n- **لا تكتب** «l’ordonnanceur CPU (CFS)»: ذاك يوزّع **المعالج** (الدرسان 4 و 5).",
+     "official": [
+      "Ordonnanceur d’E/S (I/O scheduler) : organise et optimise."
+     ]
+    },
+    {
+     "id": "e2q3",
+     "title": "Exercice 2 – Q3 interruptions vs polling",
+     "pts": 1.2,
+     "tag": "missing",
+     "lessons": [
+      "os-07"
+     ],
+     "statement": "**3.** Pourquoi les interruptions sont-elles préférées au polling ?",
+     "wants": "- تعريف **polling** وعيبه، ثم **المقاطعات** وميزتها.",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "Polling: المعالج يتحقق في حلقة ← تبذير",
+       "l": "os-07"
+      },
+      {
+       "pts": 0.6,
+       "t": "Interruptions: المعالج يعمل غيره ويُنبَّه في النهاية",
+       "l": "os-07"
+      }
+     ],
+     "answer": "Avec le **polling**, le CPU vérifie en boucle l’état du périphérique : il gaspille du temps processeur tant que l’opération n’est pas terminée. Avec les **interruptions**, le CPU exécute d’autres tâches et le périphérique l’**avertit** à la fin de l’opération ; le CPU sauvegarde alors le contexte et exécute le gestionnaire d’interruption.",
+     "explain": "- **غير موجود في الفصول**: الدرس 7 (الشرح 2). مع SSD كثير الطلبات، polling يحجز المعالج بلا فائدة.",
+     "official": [
+      "Polling = CPU vérifie en boucle → gaspillage CPU.",
+      "Interruptions = CPU fait autre chose et est averti à la fin."
+     ]
+    },
+    {
+     "id": "e2q4",
+     "title": "Exercice 2 – Q4 rôle du DMA",
+     "pts": 1.2,
+     "tag": "missing",
+     "lessons": [
+      "os-07"
+     ],
+     "statement": "**4.** Quel rôle joue le DMA ?",
+     "wants": "- **ماذا ينقل** وبين من، **دون** من، و**الفائدة**.",
+     "rubric": [
+      {
+       "pts": 0.8,
+       "t": "نقل مباشر جهاز ↔ ذاكرة دون المعالج",
+       "l": "os-07"
+      },
+      {
+       "pts": 0.4,
+       "t": "يحرر المعالج ويحسّن الأداء (مقاطعة في النهاية)",
+       "l": "os-07"
+      }
+     ],
+     "answer": "Le **DMA** (Direct Memory Access) transfère directement les données entre le périphérique (ici le SSD) et la mémoire **sans que le CPU copie les données** : le pilote programme le transfert (adresse, taille), puis le contrôleur signale la fin par une interruption. Le CPU reste libre, ce qui améliore les performances.",
+     "explain": "- **غير موجود في الفصول**: الدرس 7 (الشرح 3).",
+     "official": [
+      "Transfert direct périphérique↔mémoire sans CPU, améliore performance."
+     ]
+    },
+    {
+     "id": "e2q5",
+     "title": "Exercice 2 – Q5 éviter la corruption",
+     "pts": 1.2,
+     "tag": "missing",
+     "lessons": [
+      "os-07"
+     ],
+     "statement": "**5.** Comment Linux évite-t-il la corruption quand plusieurs processus écrivent ?",
+     "wants": "- **آليتان**: الطوابير + أقفال التزامن، مع **أسماء** الأقفال.",
+     "rubric": [
+      {
+       "pts": 0.4,
+       "t": "طوابير داخلية للطلبات",
+       "l": "os-07"
+      },
+      {
+       "pts": 0.8,
+       "t": "تزامن للأقسام الحرجة: spinlock / mutex / sémaphores",
+       "l": "os-07"
+      }
+     ],
+     "answer": "Les requêtes sont placées dans des **files internes** de la couche bloc (ordonnanceur d’E/S), et les structures partagées du noyau sont protégées par des **mécanismes de synchronisation** : **spinlock** pour les sections critiques très courtes, **mutex** pour les sections longues pouvant dormir, **sémaphores** ; chaque section critique est ainsi exécutée en exclusion mutuelle.",
+     "explain": "- **غير موجود في الفصول**: الدرس 7 (الشرح 8).\n- الحل النموذجي يكتفي بسطر واحد؛ ذكر **متى** نستعمل كل قفل يقوّي الجواب.",
+     "official": [
+      "Files internes + mécanismes de synchronisation (spinlock/mutex/sémaphores) pour sections critiques."
+     ]
+    },
+    {
+     "id": "e3",
+     "title": "Exercice 3 – situations → états",
+     "pts": 6,
+     "tag": "in",
+     "lessons": [
+      "os-02",
+      "os-03"
+     ],
+     "statement": "**Exercice 3**\n\nOn observe les situations suivantes :\n\n1. Un processus attend la fin d’une lecture disque bloquante.\n2. Un processus a terminé, mais son père n’a pas encore récupéré son statut.\n3. Un job est suspendu avec Ctrl+Z.\n4. Un programme est prêt à s’exécuter mais n’a pas encore reçu le CPU.\n5. Un processus exécute actuellement ses instructions.\n\nQuestions : Associez chaque situation à l’état Linux correct : (R, S, D, T, Z).",
+     "wants": "- **حرف واحد** لكل وضعية + كلمة السبب. الحرف **S** موجود في القائمة كفخ: لا يُستعمل هنا.\n- الوضعيتان 4 و 5 **كلتاهما R**.",
+     "rubric": [
+      {
+       "pts": 1.2,
+       "t": "1) D",
+       "l": "os-02"
+      },
+      {
+       "pts": 1.2,
+       "t": "2) Z",
+       "l": "os-02"
+      },
+      {
+       "pts": 1.2,
+       "t": "3) T",
+       "l": "os-02"
+      },
+      {
+       "pts": 1.2,
+       "t": "4) R",
+       "l": "os-02"
+      },
+      {
+       "pts": 1.2,
+       "t": "5) R",
+       "l": "os-02"
+      }
+     ],
+     "answer": "1. **D** (Uninterruptible sleep) : attente d’E/S dans le noyau, ne répond pas aux signaux ordinaires.\n2. **Z** (Zombie) : terminé, code de sortie non récupéré par wait().\n3. **T** (Stopped) : Ctrl+Z envoie SIGTSTP au job de premier plan.\n4. **R** (Running/Ready) : Linux affiche les tâches prêtes et en exécution avec R.\n5. **R** (Running) : en cours d’exécution sur le CPU.",
+     "explain": "- الدرس 2 (جدول الحالات + المراحل الست) والدرس 3 (Ctrl+Z).\n- **قاعدة الترتيب** (الدرس 2، الشرح 10): انتهى؟ ← Z. إشارة إيقاف؟ ← T. ينتظر قرصاً؟ ← D. ينتظر حدثاً يُقاطَع؟ ← S. وإلا ← R.\n- **الفخ:** الوضعية 4 (جاهزة تنتظر المعالج) ليست نوماً، والحل النموذجي يقول: `Linux regroupe running et runnable`.",
+     "official": [
+      "Attente d’une lecture disque bloquante → D (Uninterruptible sleep)",
+      "Terminé, père n’a pas récupéré le statut → Z (Zombie)",
+      "Suspendu avec Ctrl+Z → T (Stopped)",
+      "Prêt mais n’a pas encore le CPU → R (Running/Ready) (Linux regroupe running et runnable)",
+      "Exécute ses instructions → R (Running)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "os-mock-a",
+   "kind": "mock",
+   "lang": "FR",
+   "minutes": 90,
+   "paperHeader": {
+    "lines": [
+     "Université Echahid Hamma Lakhdar El-Oued",
+     "Faculté des sciences exactes",
+     "Département d'Informatique",
+     "Niveau : 2ème Année Master IoT & Cybersécurité"
+    ],
+    "course": "Module : Architecture des systèmes d’exploitation avancés · Examen proposé (non officiel)",
+    "duration": "Durée : 1h30 · /20"
+   },
+   "title": "امتحان مقترح A: الأساسيات، العمليات، ووحدات النواة",
+   "titleSrc": "Examen proposé A – 8 QCM + passerelle IoT et module noyau + états des processus",
+   "level": "نفس شكل 2025/26 تماماً، على فصول هذه السنة",
+   "summary": "التمرين 1: 8 QCM (الحلقات، نوع النواة، space/mode، fork، الزومبي، kill، modprobe، LKM). التمرين 2: وحدة مستشعر على بوابة IoT (LKM، modprobe، module_init، module_param، الأمن). التمرين 3: خمس وضعيات بالحالات.",
+   "intro": "Répondez à toutes les questions en français. Exercice 1 : une seule réponse correcte par question. Calculatrice autorisée.",
+   "questions": [
+    {
+     "id": "e1",
+     "title": "Exercice 1 – 8 QCM",
+     "pts": 8,
+     "tag": "in",
+     "lessons": [
+      "os-01",
+      "os-02",
+      "os-03",
+      "os-06"
+     ],
+     "statement": "**Exercice 1 : Questions QCM**\n\n**1)** Sur x86-64, les applications Linux s’exécutent en :\n\n- A. Ring 1\n- B. Ring 0\n- C. Ring 3\n- D. Ring 2\n\n**2)** Linux est généralement décrit comme un noyau :\n\n- A. monolithique à conception modulaire\n- B. micro-noyau pur\n- C. exonoyau\n- D. hybride sans modules\n\n**3)** L’espace utilisateur et le mode utilisateur :\n\n- A. concernent uniquement le noyau\n- B. désignent exactement la même notion\n- C. n’existent que sur ARM\n- D. sont liés mais ne sont pas identiques\n\n**4)** Après fork(), le processus fils :\n\n- A. garde le même PID que son père\n- B. reçoit son propre PID\n- C. reçoit toujours le PID 1\n- D. n’a pas de PID\n\n**5)** Un processus zombie :\n\n- A. a terminé mais son code de sortie n’a pas été récupéré\n- B. attend une lecture disque\n- C. a été arrêté par SIGSTOP\n- D. s’exécute en mode noyau\n\n**6)** Sans option, la commande kill envoie :\n\n- A. SIGSTOP\n- B. SIGKILL\n- C. SIGTERM\n- D. SIGINT\n\n**7)** Quelle commande charge un module avec ses dépendances ?\n\n- A. insmod\n- B. modprobe\n- C. lsmod\n- D. modinfo\n\n**8)** Un module noyau (LKM) ne peut pas :\n\n- A. déclarer MODULE_LICENSE(\"GPL\")\n- B. utiliser pr_info()\n- C. déclarer module_init()\n- D. utiliser stdio.h et printf()",
+     "wants": "- 8 أسئلة × 1، **جواب واحد** لكل سؤال (كما في 2025/26).\n- الخيارات الخاطئة غالباً مفهوم صحيح **في مكان خطأ** (مثلاً مجدول المعالج بدل مجدول I/O).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "1) C",
+       "l": "os-01"
+      },
+      {
+       "pts": 1,
+       "t": "2) A",
+       "l": "os-01"
+      },
+      {
+       "pts": 1,
+       "t": "3) D",
+       "l": "os-01"
+      },
+      {
+       "pts": 1,
+       "t": "4) B",
+       "l": "os-02"
+      },
+      {
+       "pts": 1,
+       "t": "5) A",
+       "l": "os-02"
+      },
+      {
+       "pts": 1,
+       "t": "6) C",
+       "l": "os-03"
+      },
+      {
+       "pts": 1,
+       "t": "7) B",
+       "l": "os-06"
+      },
+      {
+       "pts": 1,
+       "t": "8) D",
+       "l": "os-06"
+      }
+     ],
+     "answer": "1. **C.** Ring 3\n2. **A.** monolithique à conception modulaire\n3. **D.** sont liés mais ne sont pas identiques\n4. **B.** reçoit son propre PID\n5. **A.** a terminé mais son code de sortie n’a pas été récupéré\n6. **C.** SIGTERM\n7. **B.** modprobe\n8. **D.** utiliser stdio.h et printf()",
+     "explain": "1. الدرس 1: التطبيقات Ring 3، النواة Ring 0، و 1–2 غير مستعملتين.\n2. الدرس 1 (1.1.2) والدرس 6 (القسم 1).\n3. الدرس 1: space = بيئة وذاكرة، mode = امتياز المعالج.\n4. الدرس 2: PID جديد، و PPID = PID الأب.\n5. الدرس 2: Z ينتظر wait()/waitpid().\n6. الدرس 3: SIGTERM (15) افتراضياً.\n7. الدرس 6: modprobe يقرأ modules.dep.\n8. الدرس 6: لا main ولا stdio.h؛ الطباعة بـ pr_info.",
+     "official": []
+    },
+    {
+     "id": "e2q1",
+     "title": "Exercice 2 – Q1 LKM",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-06"
+     ],
+     "statement": "**Exercice 2**\n\nUne passerelle IoT d’agriculture intelligente sous Linux doit gérer un nouveau capteur d’humidité du sol. Le développeur écrit un module noyau `sensor_lkm.c` qui dépend d’un autre module `i2c_helper`.\n\n**1.** Qu’est-ce qu’un LKM et pourquoi est-il préférable ici à une recompilation du noyau ?",
+     "wants": "- **تعريف** (.ko، تحميل ديناميكي، امتيازات النواة) + **فائدة** للبوابة (بلا إعادة ترجمة ولا إعادة تشغيل).",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "ملف .ko يُحمَّل ويُزال أثناء التشغيل بامتيازات النواة",
+       "l": "os-06"
+      },
+      {
+       "pts": 0.6,
+       "t": "بلا إعادة ترجمة/إقلاع، بلا انقطاع، ذاكرة للوحدات النشطة فقط",
+       "l": "os-06"
+      }
+     ],
+     "answer": "Un LKM (Loadable Kernel Module) est un fichier objet compilé .ko, chargé dynamiquement dans la mémoire du noyau, exécuté avec les privilèges du noyau et déchargeable sans arrêter le système. Il permet d’ajouter le pilote du capteur à chaud, sans recompiler le noyau ni redémarrer la passerelle (pas d’interruption de service), et la mémoire n’est utilisée que lorsque le module est chargé.",
+     "explain": "- الدرس 6 (القسمان 1 و 2: الأهداف الأربعة).",
+     "official": []
+    },
+    {
+     "id": "e2q2",
+     "title": "Exercice 2 – Q2 insmod ou modprobe",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-06"
+     ],
+     "statement": "**2.** Le module dépend de `i2c_helper`. Faut-il utiliser insmod ou modprobe ? Justifier.",
+     "wants": "- **اختيار + سبب**: التبعية.",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "modprobe يحل التبعيات تلقائياً (depmod/modules.dep)",
+       "l": "os-06"
+      },
+      {
+       "pts": 0.6,
+       "t": "مع insmod: تحميل i2c_helper أولاً يدوياً",
+       "l": "os-06"
+      }
+     ],
+     "answer": "Il faut utiliser **modprobe** : il charge le module par son nom et résout automatiquement ses dépendances grâce aux informations générées par depmod (modules.dep), donc il charge d’abord i2c_helper puis sensor_lkm. Avec **insmod**, l’administrateur devrait charger lui-même i2c_helper avant sensor_lkm.ko.",
+     "explain": "- الدرس 6 (5.2 و 5.3): مثال الوحدتين A و B.",
+     "official": []
+    },
+    {
+     "id": "e2q3",
+     "title": "Exercice 2 – Q3 module_init",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-06"
+     ],
+     "statement": "**3.** Que doit retourner la fonction d’initialisation en cas de succès et en cas d’échec ? Quelle fonction est appelée au déchargement ?",
+     "wants": "- **0** و **قيمة سالبة** (مثال) + اسم دالة التنظيف ودورها.",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "0 = نجاح، سالب (مثل −EINVAL) = فشل وإلغاء التحميل",
+       "l": "os-06"
+      },
+      {
+       "pts": 0.6,
+       "t": "module_exit: إلغاء التسجيل وتحرير الذاكرة",
+       "l": "os-06"
+      }
+     ],
+     "answer": "La fonction enregistrée par module_init() retourne **0** en cas de succès ; une valeur **négative** (par exemple -EINVAL) signale un échec et annule le chargement. Au déchargement (rmmod), la fonction enregistrée par **module_exit()** est exécutée : elle désenregistre le pilote et libère la mémoire pour éviter les fuites.",
+     "explain": "- الدرس 6 (المراحل 4 و 7). توضيح إضافي: عند فشل التهيئة **لا تُستدعى** module_exit.",
+     "official": []
+    },
+    {
+     "id": "e2q4",
+     "title": "Exercice 2 – Q4 paramètre",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-06"
+     ],
+     "statement": "**4.** Comment passer `sensor_id=12` au chargement, puis le modifier à 15 sans décharger le module ?",
+     "wants": "- سطر التصريح في الكود + أمر التحميل + أمر التعديل عبر sysfs.",
+     "rubric": [
+      {
+       "pts": 0.4,
+       "t": "module_param(sensor_id, int, 0644)",
+       "l": "os-06"
+      },
+      {
+       "pts": 0.4,
+       "t": "insmod/modprobe … sensor_id=12",
+       "l": "os-06"
+      },
+      {
+       "pts": 0.4,
+       "t": "echo 15 | sudo tee /sys/module/…/parameters/sensor_id",
+       "l": "os-06"
+      }
+     ],
+     "answer": "Dans le code : `module_param(sensor_id, int, 0644);` (avec MODULE_PARM_DESC). Au chargement : `sudo modprobe sensor_lkm sensor_id=12` (ou `sudo insmod sensor_lkm.ko sensor_id=12`). La permission 0644 rend le paramètre modifiable dans sysfs : `echo 15 | sudo tee /sys/module/sensor_lkm/parameters/sensor_id`.",
+     "explain": "- الدرس 6 (المختبر 2).",
+     "official": []
+    },
+    {
+     "id": "e2q5",
+     "title": "Exercice 2 – Q5 sécurité",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-06"
+     ],
+     "statement": "**5.** Citer deux risques de sécurité d’un module noyau sur cette passerelle et deux mécanismes de protection.",
+     "wants": "- **2 + 2** بالضبط.",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "خطران: panic، رفع امتياز، rootkit، تسرب ذاكرة",
+       "l": "os-06"
+      },
+      {
+       "pts": 0.6,
+       "t": "حمايتان: SIG_FORCE، Secure Boot/lockdown، modules_disabled=1",
+       "l": "os-06"
+      }
+     ],
+     "answer": "Risques : un accès mémoire invalide provoque un **kernel panic** qui arrête la collecte des données ; une vulnérabilité permet une **élévation de privilèges**, ou un module malveillant installe un **rootkit**. Protections : **signature des modules** avec CONFIG_MODULE_SIG_FORCE, **Secure Boot et lockdown** du noyau, et `kernel.modules_disabled = 1` après le chargement des pilotes nécessaires.",
+     "explain": "- الدرس 6 (8.1 و 8.2 و 8.3).",
+     "official": []
+    },
+    {
+     "id": "e3",
+     "title": "Exercice 3 – situations → états",
+     "pts": 6,
+     "tag": "in",
+     "lessons": [
+      "os-02",
+      "os-03"
+     ],
+     "statement": "**Exercice 3**\n\nAssociez chaque situation à l’état Linux correct (R, S, D, T, Z) et justifiez en une ligne :\n\n1. Un éditeur de texte attend une frappe au clavier.\n2. Un processus vient de recevoir `kill -STOP`.\n3. Un fils est terminé et son père n’appelle jamais wait().\n4. La commande `yes > /dev/null` utilise le CPU.\n5. Un processus attend la fin d’une E/S disque et ignore même SIGKILL pour l’instant.",
+     "wants": "- حرف + سبب في سطر. هذه المرة **كل الحروف الخمسة** مستعملة مرة واحدة.",
+     "rubric": [
+      {
+       "pts": 1.2,
+       "t": "1) S",
+       "l": "os-02"
+      },
+      {
+       "pts": 1.2,
+       "t": "2) T",
+       "l": "os-02"
+      },
+      {
+       "pts": 1.2,
+       "t": "3) Z",
+       "l": "os-02"
+      },
+      {
+       "pts": 1.2,
+       "t": "4) R",
+       "l": "os-02"
+      },
+      {
+       "pts": 1.2,
+       "t": "5) D",
+       "l": "os-02"
+      }
+     ],
+     "answer": "1. **S** : sommeil interruptible : attend un événement et peut être réveillé par un signal.\n2. **T** : arrêté par SIGSTOP, il n’est plus ordonnancé.\n3. **Z** : zombie : code de sortie non récupéré.\n4. **R** : en cours d’exécution.\n5. **D** : sommeil non interruptible lié à une E/S.",
+     "explain": "- الدرس 2 (الشرح 5 و 10) والدرس 3 (الإشارات).\n- الوضعية 5: SIGKILL يبقى **معلقاً** حتى تخرج من D.",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "os-mock-b",
+   "kind": "mock",
+   "lang": "FR",
+   "minutes": 90,
+   "paperHeader": {
+    "lines": [
+     "Université Echahid Hamma Lakhdar El-Oued",
+     "Faculté des sciences exactes",
+     "Département d'Informatique",
+     "Niveau : 2ème Année Master IoT & Cybersécurité"
+    ],
+    "course": "Module : Architecture des systèmes d’exploitation avancés · Examen proposé (non officiel)",
+    "duration": "Durée : 1h30 · /20"
+   },
+   "title": "امتحان مقترح B: الجدولة وحساب نصيب المعالج و vruntime",
+   "titleSrc": "Examen proposé B – 8 QCM + ordonnancement d’une passerelle IoT + calcul CFS (parts CPU, vruntime)",
+   "level": "الأهم: الجدولة أطول جزء في فصول هذه السنة",
+   "summary": "التمرين 1: 8 QCM (الأوزان، RR، EEVDF، vruntime، struct rq، تبديل السياق، chrt، FIFO). التمرين 2: ثلاث مهام على بوابة (السياسات، FIFO/RR، nice/renice، الاستباق، taskset). التمرين 3: نصيب المعالج لثلاث مهام، vruntime، اختيار CFS، أثر renice.",
+   "intro": "Répondez à toutes les questions en français. Exercice 1 : une seule réponse correcte par question. Calculatrice autorisée.",
+   "questions": [
+    {
+     "id": "e1",
+     "title": "Exercice 1 – 8 QCM",
+     "pts": 8,
+     "tag": "in",
+     "lessons": [
+      "os-04",
+      "os-05"
+     ],
+     "statement": "**Exercice 1 : Questions QCM**\n\n**1)** Le poids d’ordonnancement de référence (nice = 0) vaut :\n\n- A. 100\n- B. 1024\n- C. 0\n- D. 88761\n\n**2)** Quelle politique temps réel utilise un quantum de temps ?\n\n- A. SCHED_IDLE\n- B. SCHED_FIFO\n- C. SCHED_BATCH\n- D. SCHED_RR\n\n**3)** Depuis Linux 6.6, la sélection des tâches ordinaires repose sur :\n\n- A. EEVDF\n- B. l’ordonnanceur O(1)\n- C. FCFS\n- D. SJF\n\n**4)** Dans CFS, une tâche de poids plus élevé :\n\n- A. n’accumule pas de vruntime\n- B. accumule son vruntime plus vite\n- C. accumule son vruntime plus lentement\n- D. a toujours le plus grand vruntime\n\n**5)** Dans struct rq, quelle structure gère les tâches SCHED_DEADLINE ?\n\n- A. curr\n- B. cfs_rq\n- C. rt_rq\n- D. dl_rq\n\n**6)** La commutation de contexte consiste à :\n\n- A. sauvegarder et restaurer le contexte du processeur\n- B. choisir la prochaine tâche à exécuter\n- C. terminer la tâche en cours\n- D. augmenter la valeur nice\n\n**7)** Quelle commande affiche la politique d’ordonnancement du processus 1234 ?\n\n- A. renice -n 0 -p 1234\n- B. taskset -pc 1234\n- C. chrt -p 1234\n- D. ps -u 1234\n\n**8)** Une tâche SCHED_FIFO garde le CPU tant que :\n\n- A. son quantum n’est pas épuisé\n- B. elle reste prête, sauf tâche RT plus prioritaire, blocage ou cession\n- C. son vruntime est le plus petit\n- D. sa valeur nice est négative",
+     "wants": "- 8 أسئلة × 1، **جواب واحد** لكل سؤال (كما في 2025/26).\n- الخيارات الخاطئة غالباً مفهوم صحيح **في مكان خطأ** (مثلاً مجدول المعالج بدل مجدول I/O).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "1) B",
+       "l": "os-04"
+      },
+      {
+       "pts": 1,
+       "t": "2) D",
+       "l": "os-04"
+      },
+      {
+       "pts": 1,
+       "t": "3) A",
+       "l": "os-04"
+      },
+      {
+       "pts": 1,
+       "t": "4) C",
+       "l": "os-05"
+      },
+      {
+       "pts": 1,
+       "t": "5) D",
+       "l": "os-05"
+      },
+      {
+       "pts": 1,
+       "t": "6) A",
+       "l": "os-05"
+      },
+      {
+       "pts": 1,
+       "t": "7) C",
+       "l": "os-05"
+      },
+      {
+       "pts": 1,
+       "t": "8) B",
+       "l": "os-04"
+      }
+     ],
+     "answer": "1. **B.** 1024\n2. **D.** SCHED_RR\n3. **A.** EEVDF\n4. **C.** accumule son vruntime plus lentement\n5. **D.** dl_rq\n6. **A.** sauvegarder et restaurer le contexte du processeur\n7. **C.** chrt -p 1234\n8. **B.** elle reste prête, sauf tâche RT plus prioritaire, blocage ou cession",
+     "explain": "1. الدرس 4: W0 = 1024؛ 88761 = nice −20.\n2. الدرس 4: RR بكمّ، FIFO بلا كمّ.\n3. الدرس 4: O(1) ← CFS (2.6.23) ← EEVDF (6.6).\n4. الدرس 5: Δvruntime = Δt × 1024 / W.\n5. الدرس 5: dl_rq للـ deadline، rt_rq لـ FIFO/RR، cfs_rq للعادية.\n6. الدرس 5: الاختيار = الجدولة؛ التبديل = حفظ واسترجاع السياق.\n7. الدرس 5 (2.6.12): chrt -p؛ taskset للـ affinity.\n8. الدرس 4: FIFO بلا كمّ؛ الكمّ لـ RR، و vruntime لـ CFS.",
+     "official": []
+    },
+    {
+     "id": "e2q1",
+     "title": "Exercice 2 – Q1 politiques",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-04"
+     ],
+     "statement": "**Exercice 2**\n\nUne passerelle IoT exécute trois tâches : une **alarme incendie** qui doit réagir en quelques millisecondes, un **collecteur** de données de capteurs (application ordinaire) et une **compression** de journaux la nuit (calcul non interactif).\n\n**1.** Proposer une politique d’ordonnancement Linux pour chaque tâche. Justifier.",
+     "wants": "- **سياسة لكل مهمة** (3) مع سبب قصير.",
+     "rubric": [
+      {
+       "pts": 0.4,
+       "t": "الإنذار: SCHED_FIFO (أو RR/DEADLINE)",
+       "l": "os-04"
+      },
+      {
+       "pts": 0.4,
+       "t": "المجمّع: SCHED_OTHER",
+       "l": "os-04"
+      },
+      {
+       "pts": 0.4,
+       "t": "الضغط: SCHED_BATCH (أو IDLE)",
+       "l": "os-04"
+      }
+     ],
+     "answer": "- Alarme : **SCHED_FIFO** (temps réel à priorité fixe ; SCHED_RR ou SCHED_DEADLINE avec runtime/deadline/period sont aussi acceptables), car elle doit préempter les tâches ordinaires.\n- Collecteur : **SCHED_OTHER/SCHED_NORMAL**, politique ordinaire pondérée.\n- Compression : **SCHED_BATCH** (charge non interactive) ou SCHED_IDLE (très basse priorité).",
+     "explain": "- الدرس 4 (جدول السياسات).",
+     "official": []
+    },
+    {
+     "id": "e2q2",
+     "title": "Exercice 2 – Q2 FIFO vs RR",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-04"
+     ],
+     "statement": "**2.** Quelle est la différence entre SCHED_FIFO et SCHED_RR ?",
+     "wants": "- نقطة مشتركة + **الفرق**: الكمّ الزمني.",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "كلاهما زمن حقيقي بأولوية ثابتة",
+       "l": "os-04"
+      },
+      {
+       "pts": 0.6,
+       "t": "FIFO بلا كمّ، RR تناوب بكمّ بين نفس الأولوية",
+       "l": "os-04"
+      }
+     ],
+     "answer": "Les deux sont des politiques temps réel à priorité fixe. En SCHED_FIFO, la tâche garde le CPU tant qu’elle est prête, sauf préemption par une tâche plus prioritaire, blocage ou cession volontaire : il n’y a pas de quantum. En SCHED_RR, les tâches de même priorité tournent avec un quantum de temps.",
+     "explain": "- الدرس 4 (2.6.3، 4 و 5).",
+     "official": []
+    },
+    {
+     "id": "e2q3",
+     "title": "Exercice 2 – Q3 nice et renice",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-04"
+     ],
+     "statement": "**3.** Donner la commande qui lance `./compress` avec nice = 10, puis celle qui change le nice du collecteur (PID 4321) à 5.",
+     "wants": "- أمران بالضبط بالصيغة الصحيحة.",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "nice -n 10 ./compress",
+       "l": "os-04"
+      },
+      {
+       "pts": 0.6,
+       "t": "renice -n 5 -p 4321",
+       "l": "os-04"
+      }
+     ],
+     "answer": "```bash\nnice -n 10 ./compress\nrenice -n 5 -p 4321\n```\n\nAugmenter nice (réduire la priorité) est permis ; le diminuer nécessite des privilèges.",
+     "explain": "- الدرس 4 (الشرح 8).",
+     "official": []
+    },
+    {
+     "id": "e2q4",
+     "title": "Exercice 2 – Q4 préemption",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-05"
+     ],
+     "statement": "**4.** L’alarme devient prête pendant la compression. Que fait le noyau ? La compression est-elle terminée ?",
+     "wants": "- **الاستباق** + **تبديل السياق** + أن الضغط **سيُستأنف**.",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "استباق: النواة تقاطع الضغط وتشغّل الإنذار",
+       "l": "os-05"
+      },
+      {
+       "pts": 0.6,
+       "t": "تبديل سياق؛ الضغط لم ينته ويُستأنف لاحقاً",
+       "l": "os-05"
+      }
+     ],
+     "answer": "Le noyau **préempte** la compression : il l’interrompt temporairement et effectue une **commutation de contexte** (sauvegarde de son contexte, restauration de celui de l’alarme) pour exécuter l’alarme temps réel. La compression n’est pas terminée : elle reste prête et reprendra plus tard.",
+     "explain": "- الدرس 5 (2.6.9): نفس مثال الدرس P1 و P2.",
+     "official": []
+    },
+    {
+     "id": "e2q5",
+     "title": "Exercice 2 – Q5 affinité",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-05"
+     ],
+     "statement": "**5.** Comment exécuter le collecteur uniquement sur le CPU 0, et comment afficher l’affinité d’un processus existant ?",
+     "wants": "- أمران: التشغيل على CPU 0 + عرض الـ affinity.",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "taskset -c 0 ./collector",
+       "l": "os-05"
+      },
+      {
+       "pts": 0.6,
+       "t": "taskset -pc PID",
+       "l": "os-05"
+      }
+     ],
+     "answer": "```bash\ntaskset -c 0 ./collector\ntaskset -pc 4321\n```\n\nL’affinité CPU restreint les processeurs sur lesquels la tâche peut s’exécuter ; l’équilibrage de charge la respecte.",
+     "explain": "- الدرس 5 (2.6.6 و 2.6.10).",
+     "official": []
+    },
+    {
+     "id": "e3",
+     "title": "Exercice 3 – calcul CFS",
+     "pts": 6,
+     "tag": "in",
+     "lessons": [
+      "os-04",
+      "os-05"
+     ],
+     "statement": "**Exercice 3**\n\nTrois tâches ordinaires toujours prêtes partagent **le même cœur** : P1 (nice 0), P2 (nice +5) et P3 (nice +10).\n\n| nice | Weight |\n|---|---|\n| 0 | 1024 |\n| +5 | 335 |\n| +10 | 110 |\n\n1. Calculer la part CPU théorique de chaque tâche.\n2. Chaque tâche s’exécute réellement 6 ms. Calculer le Δvruntime de chacune (Δvruntime = Δt × 1024 / Weight).\n3. Partant d’un vruntime égal, quelle tâche CFS choisit-il ensuite ? Pourquoi ?\n4. On exécute `renice -n 0 -p <PID de P3>`. Recalculer les parts CPU.",
+     "wants": "- **الصيغة ← التعويض ← النتيجة** لكل مهمة، وتحقق أن المجموع 100%.\n- السؤال 3: اسم المهمة + القاعدة (أصغر vruntime).",
+     "rubric": [
+      {
+       "pts": 2,
+       "t": "المجموع 1469، والنسب 69.71% و 22.80% و 7.49%",
+       "l": "os-04"
+      },
+      {
+       "pts": 1.5,
+       "t": "Δvruntime = 6 و 18.34 و 55.85 ms",
+       "l": "os-05"
+      },
+      {
+       "pts": 1,
+       "t": "CFS يختار P1: أصغر vruntime",
+       "l": "os-05"
+      },
+      {
+       "pts": 1.5,
+       "t": "بعد renice: 2383، النسب 42.97% و 14.06% و 42.97%",
+       "l": "os-04"
+      }
+     ],
+     "answer": "**1.** $W_{total} = 1024 + 335 + 110 = 1469$\n\n- $P1 = 1024 / 1469 \\times 100 \\approx 69.71\\%$\n- $P2 = 335 / 1469 \\times 100 \\approx 22.80\\%$\n- $P3 = 110 / 1469 \\times 100 \\approx 7.49\\%$ (total 100 %, valeurs théoriques).\n\n**2.**\n\n- $P1 : 6 \\times 1024 / 1024 = 6\\ ms$\n- $P2 : 6 \\times 1024 / 335 \\approx 18.34\\ ms$\n- $P3 : 6 \\times 1024 / 110 \\approx 55.85\\ ms$\n\n**3.** CFS choisit **P1**, la tâche de plus petit vruntime (la plus à gauche de l’arbre rouge-noir) : son poids élevé fait croître son vruntime le plus lentement.\n\n**4.** Après renice, P3 a nice 0 (poids 1024) : $W_{total} = 1024 + 335 + 1024 = 2383$\n\n- P1 et P3 : $1024 / 2383 \\times 100 \\approx 42.97\\%$ chacune\n- P2 : $335 / 2383 \\times 100 \\approx 14.06\\%$",
+     "explain": "- الدرس 4 (القانون والجدول) والدرس 5 (vruntime).\n- **تحقّق:** 69.71 + 22.80 + 7.49 = 100.\n- **تحذير يرفع العلامة:** النسب **نظرية** (نفس النواة، جاهزة باستمرار)، وأصغر vruntime لا يعني أن P1 يُختار «3.06 مرة أكثر».\n- `renice` إلى قيمة **أصغر** (من +10 إلى 0) يحتاج صلاحيات (root).",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "os-mock-c",
+   "kind": "mock",
+   "lang": "FR",
+   "minutes": 90,
+   "paperHeader": {
+    "lines": [
+     "Université Echahid Hamma Lakhdar El-Oued",
+     "Faculté des sciences exactes",
+     "Département d'Informatique",
+     "Niveau : 2ème Année Master IoT & Cybersécurité"
+    ],
+    "course": "Module : Architecture des systèmes d’exploitation avancés · Examen proposé (non officiel)",
+    "duration": "Durée : 1h30 · /20"
+   },
+   "title": "امتحان مقترح C: العمليات والإشارات + EEVDF، مع مواضيع 2025/26",
+   "titleSrc": "Examen proposé C – 8 QCM (dont 3 sur les sujets 2025/26) + processus et signaux + EEVDF/CFS",
+   "level": "يشمل 3 أسئلة من الدرس 7 احتياطاً",
+   "summary": "التمرين 1: 8 QCM (Ctrl+Z، cron، اليتيم، VMM، جهاز محرفي، DMA، استدعاء النظام، modules_disabled). التمرين 2: خدمة MQTT تنشئ أبناء (fork، الزومبي، SIGTERM، cron، job control). التمرين 3: اختيار EEVDF ومقارنته بـ CFS و vruntime.",
+   "intro": "Répondez à toutes les questions en français. Exercice 1 : une seule réponse correcte par question. Calculatrice autorisée.",
+   "questions": [
+    {
+     "id": "e1",
+     "title": "Exercice 1 – 8 QCM",
+     "pts": 8,
+     "tag": "in",
+     "lessons": [
+      "os-01",
+      "os-02",
+      "os-03",
+      "os-06",
+      "os-07"
+     ],
+     "statement": "**Exercice 1 : Questions QCM**\n\n**1)** Ctrl+Z appliqué au job de premier plan :\n\n- A. le rend zombie\n- B. le termine\n- C. le passe en arrière-plan en exécution\n- D. l’arrête (état T)\n\n**2)** La ligne crontab « 30 3 * * * » exécute la commande :\n\n- A. toutes les 3 minutes\n- B. chaque jour à 03:30\n- C. le 30 de chaque mois\n- D. toutes les 3 heures\n\n**3)** Si le père se termine avant son fils, le fils :\n\n- A. est rattaché à kswapd\n- B. est rattaché à son grand-père dans tous les cas\n- C. est rattaché à init ou à un subreaper\n- D. est détruit immédiatement\n\n**4)** Quel composant décide quelles pages évincer quand la mémoire est pleine ?\n\n- A. Virtual Memory Manager\n- B. ordonnanceur CPU\n- C. VFS\n- D. ordonnanceur d’E/S\n\n**5)** Le port série /dev/ttyS0 est un périphérique :\n\n- A. bloc\n- B. caractère\n- C. de mémoire virtuelle\n- D. réseau\n\n**6)** Le DMA permet :\n\n- A. de chiffrer les données du disque\n- B. au CPU de copier chaque octet plus vite\n- C. de supprimer les interruptions\n- D. un transfert direct périphérique–mémoire sans copie par le CPU\n\n**7)** Un appel système :\n\n- A. fait passer le processeur en mode noyau de façon contrôlée\n- B. donne à l’application un accès direct au matériel\n- C. redémarre le noyau\n- D. crée toujours un nouveau processus\n\n**8)** Après « sysctl kernel.modules_disabled=1 » :\n\n- A. on peut revenir à 0 sans redémarrer\n- B. tous les modules chargés sont déchargés\n- C. aucun module ne peut être chargé jusqu’au redémarrage\n- D. seuls les modules non signés sont acceptés",
+     "wants": "- 8 أسئلة × 1، **جواب واحد** لكل سؤال (كما في 2025/26).\n- الخيارات الخاطئة غالباً مفهوم صحيح **في مكان خطأ** (مثلاً مجدول المعالج بدل مجدول I/O).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "1) D",
+       "l": "os-03"
+      },
+      {
+       "pts": 1,
+       "t": "2) B",
+       "l": "os-03"
+      },
+      {
+       "pts": 1,
+       "t": "3) C",
+       "l": "os-02"
+      },
+      {
+       "pts": 1,
+       "t": "4) A",
+       "l": "os-07"
+      },
+      {
+       "pts": 1,
+       "t": "5) B",
+       "l": "os-07"
+      },
+      {
+       "pts": 1,
+       "t": "6) D",
+       "l": "os-07"
+      },
+      {
+       "pts": 1,
+       "t": "7) A",
+       "l": "os-01"
+      },
+      {
+       "pts": 1,
+       "t": "8) C",
+       "l": "os-06"
+      }
+     ],
+     "answer": "1. **D.** l’arrête (état T)\n2. **B.** chaque jour à 03:30\n3. **C.** est rattaché à init ou à un subreaper\n4. **A.** Virtual Memory Manager\n5. **B.** caractère\n6. **D.** un transfert direct périphérique–mémoire sans copie par le CPU\n7. **A.** fait passer le processeur en mode noyau de façon contrôlée\n8. **C.** aucun module ne peut être chargé jusqu’au redémarrage",
+     "explain": "1. الدرس 3: SIGTSTP ← T؛ bg يستأنفه في الخلفية.\n2. الدرس 3: دقيقة 30، ساعة 3، كل يوم.\n3. الدرس 2: اليتيم يتبناه reaper.\n4. الدرس 7 (QCM 2 لعام 2025/26 بصيغة أخرى).\n5. الدرس 7: تدفق بايتات = caractère.\n6. الدرس 7: DMA + مقاطعة في النهاية.\n7. الدرس 1: انتقال محكوم ثم عودة.\n8. الدرس 6: لا رجعة حتى إعادة التشغيل.",
+     "official": []
+    },
+    {
+     "id": "e2q1",
+     "title": "Exercice 2 – Q1 fork",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-02"
+     ],
+     "statement": "**Exercice 2**\n\nUn service local de collecte MQTT (processus père) crée un processus fils pour chaque capteur connecté.\n\n**1.** Que fait fork() ? Que reçoit le fils et qu’hérite-t-il du père ?",
+     "wants": "- إنشاء ابن + PID/PPID + الإرث + copy-on-write.",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "ابن بـ PID جديد، و PPID = PID الأب",
+       "l": "os-02"
+      },
+      {
+       "pts": 0.6,
+       "t": "يرث البيئة والمجلد ونسخ واصفات الملفات؛ copy-on-write",
+       "l": "os-02"
+      }
+     ],
+     "answer": "fork() crée un processus fils qui reçoit son **propre PID** (son PPID est le PID du père). Il hérite de l’environnement, du répertoire courant et de copies des descripteurs de fichiers ; l’espace d’adressage est copié logiquement, en général par **copy-on-write**. Le fils peut ensuite remplacer son image par exec().",
+     "explain": "- الدرس 2 (2.1.2 و 2.1.5 c-1).",
+     "official": []
+    },
+    {
+     "id": "e2q2",
+     "title": "Exercice 2 – Q2 zombies",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-02"
+     ],
+     "statement": "**2.** Le père n’appelle jamais wait(). Qu’observe-t-on avec ps après la fin des fils ? Quelle solution ?",
+     "wants": "- **الحالة Z** + لماذا مشكلة + **الحل**.",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "حالة Z: انتهت وحالة الخروج غير مجموعة",
+       "l": "os-02"
+      },
+      {
+       "pts": 0.6,
+       "t": "الحل: wait()/waitpid() في الأب",
+       "l": "os-02"
+      }
+     ],
+     "answer": "Les fils terminés restent à l’état **Z (zombie)** : ils ont libéré la plupart de leurs ressources mais conservent leur code de sortie, qui n’a pas été récupéré. Ils occupent des entrées de la table des processus (PID). Solution : le père doit appeler **wait() ou waitpid()** ; si le père se termine, init (ou un subreaper) adopte et récupère les zombies.",
+     "explain": "- الدرس 2 (المرحلة 6 والشرح 12).",
+     "official": []
+    },
+    {
+     "id": "e2q3",
+     "title": "Exercice 2 – Q3 arrêt propre",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-03"
+     ],
+     "statement": "**3.** Comment arrêter proprement un fils de PID 5120 ? Quelle différence avec `kill -9 5120` ?",
+     "wants": "- الأمر + اسم الإشارة + الفرق مع SIGKILL.",
+     "rubric": [
+      {
+       "pts": 0.6,
+       "t": "kill 5120 أو kill -TERM: SIGTERM منظم",
+       "l": "os-03"
+      },
+      {
+       "pts": 0.6,
+       "t": "SIGKILL إجباري لا يُلتقط، بلا تنظيف",
+       "l": "os-03"
+      }
+     ],
+     "answer": "`kill 5120` (ou `kill -TERM 5120`) envoie **SIGTERM**, une demande de terminaison ordonnée que le processus peut intercepter pour fermer ses fichiers et sa connexion. `kill -9 5120` envoie **SIGKILL**, une terminaison forcée impossible à intercepter, sans nettoyage : on l’utilise seulement si SIGTERM échoue.",
+     "explain": "- الدرس 3 (2.4).",
+     "official": []
+    },
+    {
+     "id": "e2q4",
+     "title": "Exercice 2 – Q4 cron",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-03"
+     ],
+     "statement": "**4.** Écrire la ligne crontab qui lance `/home/iot/backup.sh` chaque jour à 03:30. Quelle commande ouvre la crontab ?",
+     "wants": "- السطر الكامل + الأمر.",
+     "rubric": [
+      {
+       "pts": 0.8,
+       "t": "السطر: `30 3 * * * /home/iot/backup.sh`",
+       "l": "os-03"
+      },
+      {
+       "pts": 0.4,
+       "t": "crontab -e",
+       "l": "os-03"
+      }
+     ],
+     "answer": "```bash\ncrontab -e\n30 3 * * * /home/iot/backup.sh\n```\n\nChamps : minute (30), heure (3), jour du mois, mois, jour de la semaine (* = tous).",
+     "explain": "- الدرس 3 (2.2.5 والشرح 5).",
+     "official": []
+    },
+    {
+     "id": "e2q5",
+     "title": "Exercice 2 – Q5 job control",
+     "pts": 1.2,
+     "tag": "in",
+     "lessons": [
+      "os-03"
+     ],
+     "statement": "**5.** Un test `sleep 300` est lancé au premier plan. Comment le suspendre, le reprendre en arrière-plan, puis le ramener au premier plan ?",
+     "wants": "- ثلاث خطوات بالترتيب.",
+     "rubric": [
+      {
+       "pts": 0.4,
+       "t": "Ctrl+Z ← T",
+       "l": "os-03"
+      },
+      {
+       "pts": 0.4,
+       "t": "bg %1",
+       "l": "os-03"
+      },
+      {
+       "pts": 0.4,
+       "t": "fg %1",
+       "l": "os-03"
+      }
+     ],
+     "answer": "**Ctrl+Z** envoie un signal d’arrêt du terminal (état T) ; **bg %1** le reprend en arrière-plan ; **fg %1** le ramène au premier plan (jobs affiche le numéro du job).",
+     "explain": "- الدرس 3 (2.5).",
+     "official": []
+    },
+    {
+     "id": "e3",
+     "title": "Exercice 3 – EEVDF et CFS",
+     "pts": 6,
+     "tag": "in",
+     "lessons": [
+      "os-05"
+     ],
+     "statement": "**Exercice 3**\n\nQuatre tâches ordinaires sont prêtes. Valeurs simplifiées (hypothétiques) :\n\n| Tâche | Lag / échéance virtuelle / vruntime |\n|---|---|\n| T1 | +2 / 30 / 50 |\n| T2 | -1 / 12 / 35 |\n| T3 | 0 / 18 / 42 |\n| T4 | +4 / 22 / 60 |\n\n1. Selon le modèle simplifié d’EEVDF, quelles tâches sont éligibles ? Laquelle est sélectionnée ?\n2. La tâche sélectionnée se bloque sur une E/S. Laquelle est choisie ensuite ?\n3. Quelle tâche le CFS traditionnel aurait-il choisie ? Pourquoi la différence ?\n4. T2 (nice −5, poids 3121) et T4 (nice +5, poids 335) s’exécutent 9 ms. Calculer leurs Δvruntime.",
+     "wants": "- السؤال 1: **الأهلية أولاً** (lag ≥ 0) ثم أقرب موعد.\n- السؤال 3: القاعدة القديمة (أصغر vruntime) + سبب اختلاف النتيجة.\n- السؤال 4: الصيغة + التعويض.",
+     "rubric": [
+      {
+       "pts": 2,
+       "t": "مؤهلة: T1 و T3 و T4؛ المختارة T3 (18)",
+       "l": "os-05"
+      },
+      {
+       "pts": 1,
+       "t": "بعدها T4 (22 < 30)",
+       "l": "os-05"
+      },
+      {
+       "pts": 1.5,
+       "t": "CFS يختار T2 (vruntime 35)؛ EEVDF يستبعده لأن lag سالب",
+       "l": "os-05"
+      },
+      {
+       "pts": 1.5,
+       "t": "T2: 2.95 ms، T4: 27.51 ms",
+       "l": "os-05"
+      }
+     ],
+     "answer": "**1.** Éligibles (lag ≥ 0) : **T1, T3, T4** ; T2 (lag −1) n’est pas éligible malgré l’échéance la plus proche (12). Parmi les éligibles, l’échéance virtuelle la plus proche est celle de **T3 (18)** : T3 est sélectionnée.\n\n**2.** Restent éligibles T1 (30) et T4 (22) : **T4** est choisie.\n\n**3.** Le CFS traditionnel choisit le plus petit vruntime : **T2 (35)**. EEVDF vérifie d’abord l’éligibilité : T2 a un lag négatif, elle a déjà reçu plus que sa part, donc elle n’est pas choisie.\n\n**4.**\n\n- $T2 : 9 \\times 1024 / 3121 \\approx 2.95\\ ms$\n- $T4 : 9 \\times 1024 / 335 \\approx 27.51\\ ms$ (environ 9,3 fois plus vite).",
+     "explain": "- الدرس 5 (الشرح 5 و 6 و 13 و 14).\n- **lag = 0 مؤهل** (غير سالب): لهذا T3 مؤهلة.\n- القيم **افتراضية** مثل مثال الدرس؛ وفي النواة الحقيقية تُحسب المواعيد من الأوزان وطول الطلب.",
+     "official": []
+    }
+   ]
+  }
+ ]
+}

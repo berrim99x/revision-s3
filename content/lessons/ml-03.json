@@ -1,0 +1,641 @@
+{
+ "id": "ml-03",
+ "module": "ml",
+ "n": 3,
+ "title": "أساسيات التعلم الآلي (2): أنواع النماذج، المقاييس، مسار ML، والتحديات",
+ "titleSrc": "Chapter 2: Types of ML Models · Evaluation Metrics · The ML Pipeline · Challenges in ML (slides 18–38)",
+ "source": {
+  "file": "Chapter2-slides.pdf",
+  "pages": 38,
+  "teacher": "current",
+  "label": "Chapter 2 (part 2)"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "formulas",
+  "comparisons",
+  "process"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**امتحان 2025/26، السؤال القصير 5:** «لماذا الدقة (accuracy) مضللة مع بيانات غير متوازنة؟» والجواب هو **مثال الاحتيال 99.9%** من الشريحة 33 حرفياً. ومقاييس precision / recall / F1 وخيارات النشر cloud / edge / hybrid مرشحة لأسئلة قصيرة مشابهة.",
+ "idea": "بعد مفردات الدرس السابق، هذا الدرس يجيب عن 4 أسئلة:\n1. **أي نوع تعلم؟** supervised (بيانات مسمّاة)، unsupervised (غير مسمّاة)، reinforcement (وكيل يتفاعل مع بيئة).\n2. **كيف نقيس؟** المقياس **يتبع المهمة**: MAE/MSE/R² للانحدار، precision/recall/F1 للتصنيف، silhouette/DBI للتجميع.\n3. **ما المسار؟** 8 خطوات من جمع البيانات إلى المراقبة، مع **حلقة رجوع** عند الانجراف.\n4. **ما الذي يفسد النشر في IoT؟** overfitting و **عدم التوازن** أولاً، ثم البيانات الناقصة، لعنة الأبعاد، و4 قيود نشر.",
+ "quick": [
+  "Supervised = labeled",
+  "Unsupervised = unlabeled",
+  "Reinforcement = agent + reward",
+  "Regression: linear, polynomial, SVR",
+  "Classification: logistic, tree, SVM, k-NN",
+  "K-means · hierarchical · DBSCAN",
+  "Q-learning · policy gradient · DQN",
+  "MAE · MSE · R²",
+  "Accuracy · precision · recall · F1",
+  "Silhouette ↑ · DBI ↓",
+  "Pipeline: 8 steps + feedback loop",
+  "Filter · wrapper · embedded",
+  "Concept drift",
+  "Grid · random · Bayesian search",
+  "Cloud · edge · hybrid",
+  "Imbalanced: accuracy misleads (99.9%)",
+  "MCAR · MAR · MNAR",
+  "Curse of dimensionality: PCA, t-SNE, AE",
+  "4 deployment constraints"
+ ],
+ "analogy": "اختيار المقياس يشبه **تقييم حارس أمن** في مصنع فيه سارق واحد بين 1,000 عامل:\n- حارس **لا يوقف أحداً** «دقيق» بنسبة 99.9% لكنه **عديم الفائدة**: هذا هو فخ **accuracy** مع بيانات غير متوازنة.\n- **Precision** = من الذين أوقفهم، كم منهم سارق فعلاً؟ (لا نريد اتهام الأبرياء).\n- **Recall** = من السارقين الحقيقيين، كم أمسك؟ (لا نريد أن يفلت أحد).\n- **F1** = علامة واحدة توازن بين الاثنين.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ثلاثة أنواع (paradigms)\n\n| | **Supervised** | **Unsupervised** | **Reinforcement** |\n|---|---|---|---|\n| البيانات | **مسمّاة** (labeled) | **غير مسمّاة** | لا مجموعة ثابتة: **تفاعل** مع بيئة |\n| ماذا يتعلم | ربط المدخلات بمخرجات **معروفة** | يكتشف **بنية خفية** | **سياسة** (policy) تعظّم المكافأة التراكمية |\n| الاستعمال | التنبؤ والتصنيف | التجميع، تقليل الأبعاد، كشف الشذوذ | القرارات المتتابعة |\n\n**Supervised (الشريحة 19):**\n- **Regression** (مخرج مستمر): **Linear** $y = mx + b$ · **Polynomial** (علاقات غير خطية) · **SVR**.\n- **Classification** (فئات منفصلة): **Logistic regression** (ثنائي، يعطي **احتمال** الانتماء للفئة) · **Decision trees** (سهلة التفسير) · **SVM** (أفضل مستوى فاصل hyperplane) · **k-NN** (أغلبية أقرب k جيران).\n\n**Unsupervised (الشريحة 20)**، التجميع = جمع النقاط المتشابهة:\n- **K-means**: يقسم البيانات إلى **K** مجموعات.\n- **Hierarchical**: يبني **شجرة** مجموعات (dendrogram).\n- **DBSCAN**: يجمع مناطق **الكثافة العالية** و**يتحمل الضجيج**.\n- **لماذا يهم في IoT:** بيانات الحساسات **رخيصة وغير مسمّاة** غالباً (لا توجد «حالة صحيحة» مسجلة)، فالتجميع هو طريقة اكتشاف البنية.\n\n**Reinforcement (الشريحة 21):** وكيل (**agent**) يأخذ **action** في بيئة (**environment**)، فيحصل على **reward** و**state** جديدة. المكونات: agent، environment، state، action، reward. أمثلة: **Q-Learning** (قيمة الفعل في حالة)، **Policy Gradient** (يتعلم السياسة مباشرة)، **DQN** (Q-learning + شبكات عميقة).\n\n### 2) مقاييس التقييم: المقياس يتبع المهمة\n**الانحدار (الشريحة 22):**\n- $MAE = \\frac{1}{n}\\sum |y_i - \\hat y_i|$: متوسط الخطأ المطلق، **بوحدة الهدف**.\n- $MSE = \\frac{1}{n}\\sum (y_i - \\hat y_i)^2$: يعاقب الأخطاء **الكبيرة** أكثر (و RMSE = جذره).\n- $R^2 = 1 - \\dfrac{\\sum (y_i - \\hat y_i)^2}{\\sum (y_i - \\bar y)^2}$: نسبة التباين المفسَّر؛ $R^2 \\approx 1$ = ملاءمة جيدة.\n\n**التصنيف (الشريحة 23)**، من مصفوفة الالتباس (confusion matrix):\n\n| | Predicted + | Predicted − |\n|---|---|---|\n| **Actual +** | TP | FN |\n| **Actual −** | FP | TN |\n\n- $Accuracy = \\dfrac{TP + TN}{Total}$\n- $Precision = \\dfrac{TP}{TP + FP}$: **من الذين أشرنا إليهم**، كم كان موجباً فعلاً؟\n- $Recall = \\dfrac{TP}{TP + FN}$: **من الموجبين فعلاً**، كم أمسكنا؟\n- $F1 = 2\\dfrac{P \\cdot R}{P + R}$: المتوسط التوافقي (harmonic mean) للاثنين.\n\n**التجميع (الشريحة 24):**\n- $Silhouette = \\dfrac{b - a}{\\max(a, b)}$، حيث a = متوسط المسافة داخل نفس المجموعة، b = متوسط المسافة إلى أقرب مجموعة أخرى. **الأعلى أفضل** (قريب من 1).\n- **Davies–Bouldin (DBI)** $= \\frac{1}{K}\\sum_i \\max_{j \\neq i} \\dfrac{S_i + S_j}{M_{ij}}$ (S = قطر المجموعة، M = المسافة بين المراكز). **الأقل أفضل**.\n\n### 3) مسار ML (الشريحة 25): 8 خطوات\n1. **Data collection** · 2. **Preprocessing** · 3. **Feature engineering & selection** · 4. **Model selection** · 5. **Training** · 6. **Evaluation & tuning** · 7. **Deployment** · 8. **Monitoring & maintenance**\n- مع **حلقة رجوع**: drift، بيانات جديدة، إعادة تدريب. **الخطوات 1–6** مسار المشروع الكلاسيكي، و**7–8 هما حيث يصبح IoT صعباً**.\n\n**الخطوات 1–2:** مصادر IoT (حساسات، أجهزة، سجلات). اعتبارات: الجودة والموثوقية، **الحجم والسرعة** (volume, velocity)، الخصوصية والأمن. التنظيف: القيم الناقصة (**حذف** أو **تعويض** بالمتوسط/الوسيط/المنوال/التنبؤ)، حذف المكرر، تصحيح التناقضات. التحويل: normalization و standardization. **الدمج (integration):** جمع مصادر متعددة مع ضمان التناسق.\n\n**الخطوة 3:** **Feature selection** = اختيار الأهم بطرق **filter، wrapper، embedded**؛ في IoT **يقلل التعقيد الحسابي** (مرتبط مباشرة بميزانية الذاكرة في الفصلين 4–5). **Feature engineering** = سمات جديدة: polynomial، تحويلات خاصة بالمجال، سمات **زمنية** للسلاسل الزمنية.\n\n**الخطوتان 4–5:** نختار النموذج حسب **طبيعة المشكلة**، **حجم وجودة البيانات**، و**الموارد الحسابية المتاحة** (مهم جداً في IoT). تحديات IoT: موارد محدودة على الطرف، **بيانات متدفقة** (streaming)، و**concept drift** = توزيع البيانات **يتغير مع الزمن**.\n\n**الخطوة 6:** المقياس حسب المهمة (انحدار: MSE، RMSE، MAE، R² · تصنيف: accuracy، precision و recall، F1، **AUC-ROC** · تجميع: silhouette، **Calinski–Harabasz**). الضبط: **grid search، random search، Bayesian optimization**. التحسين: **ensembles** (Random Forests، Gradient Boosting)، regularization، جدولة learning rate.\n\n**الخطوة 7، خيارات النشر (الشريحة 30):**\n\n| **Cloud** | **Edge** | **Hybrid** |\n|---|---|---|\n| النموذج على **خوادم السحابة** | النموذج على **الجهاز نفسه** | **مزيج** من الاثنين |\n\nالقيود الحاسمة: **حجم النموذج ومتطلباته الحسابية** · **متطلبات التأخير (latency)** · **استهلاك الطاقة** (خاصة الأجهزة بالبطارية).\n\n**الخطوة 8 (الشريحة 31):** **المراقبة:** تتبع الدقة مع الزمن، كشف concept drift؛ **التحديث:** إعادة التدريب، fine-tuning؛ تحديات IoT: **اتصال محدود** للتحديث عن بعد، **تناسق** بين الأجهزة الموزعة. **الأخلاقيات:** خصوصية البيانات، **التحيز والعدالة**، **الشفافية**، **الأمن** (حماية النماذج والبيانات من الهجمات).\n\n### 4) التحديات (الشرائح 32–36)\n- **Bias–variance مرة أخرى:** العلاج = feature selection/engineering، **L1/L2**، **ensembles**، **cross-validation** لاختيار النموذج.\n- **البيانات غير المتوازنة:** فئة **تفوق** الأخرى بكثير، شائع في IoT (كشف الشذوذ، الصيانة التنبؤية: الأعطال **نادرة**). الخوارزميات العادية **تميل للأغلبية**. **المثال:** إذا كانت 99.9% من المعاملات سليمة، نموذج يقول «سليم» للكل يحصل على **99.9% accuracy** ولا يكشف **أي** احتيال. **العلاج:** مقاييس مناسبة: **precision، recall، F1، ROC AUC** بدل accuracy الخام.\n- **البيانات الناقصة:** 3 أنواع: **MCAR** (ناقصة عشوائياً تماماً)، **MAR** (عشوائياً)، **MNAR** (ليست عشوائية). التقنيات: **حذف** (listwise، pairwise)، **تعويض** (mean/median/mode، regression imputation، multiple imputation)، **طرق ML** (خوارزميات تتعامل معها مثل decision trees، أو اعتبار النقص **سمة**). العواقب: نتائج **متحيزة**، قوة إحصائية أقل، مشاكل حسابية.\n- **لعنة الأبعاد:** كلما زاد عدد السمات، تزيد البيانات اللازمة للتعميم **أسياً**. التحديات: تعقيد حسابي، **overfitting**، صعوبة التصور والتفسير. التقنيات: **feature selection** (filter مثل correlation)، **تقليل الأبعاد**: **PCA، t-SNE، autoencoders**.\n- **4 قيود نشر في IoT:** 1. **قيود الموارد** · 2. **مشاكل الاتصال** · 3. **تحديث النماذج وصيانتها** · 4. **الأمن والخصوصية**. والدرس يربط: قيود الموارد هي دافع **الفصل 4** (قياس الحجم) و**الفصل 5** (تصغيره)، والاتصال هو سبب ظهور **MQTT والاستدلال السحابي** في الاستجوابات.\n\n### 5) الخلاصة (الشريحة 37)\n4 مفاهيم أساسية · 3 أنواع · **المقياس يطابق المهمة** · المسار من الجمع إلى المراقبة مع حلقة drift · **overfitting وعدم التوازن** هما الفشلان الأكثر إفساداً لنشر IoT.",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ثلاثة أنواع (paradigms)\n\n| | **Supervised** | **Unsupervised** | **Reinforcement** |\n|---|---|---|---|\n| البيانات | **مسمّاة** (labeled) | **غير مسمّاة** | لا مجموعة ثابتة: **تفاعل** مع بيئة |\n| ماذا يتعلم | ربط المدخلات بمخرجات **معروفة** | يكتشف **بنية خفية** | **سياسة** (policy) تعظّم المكافأة التراكمية |\n| الاستعمال | التنبؤ والتصنيف | التجميع، تقليل الأبعاد، كشف الشذوذ | القرارات المتتابعة |\n\n**Supervised (الشريحة 19):**\n- **Regression** (مخرج مستمر): **Linear** $y = mx + b$ · **Polynomial** (علاقات غير خطية) · **SVR**.\n- **Classification** (فئات منفصلة): **Logistic regression** (ثنائي، يعطي **احتمال** الانتماء للفئة) · **Decision trees** (سهلة التفسير) · **SVM** (أفضل مستوى فاصل hyperplane) · **k-NN** (أغلبية أقرب k جيران).\n\n**Unsupervised (الشريحة 20)**، التجميع = جمع النقاط المتشابهة:\n- **K-means**: يقسم البيانات إلى **K** مجموعات.\n- **Hierarchical**: يبني **شجرة** مجموعات (dendrogram).\n- **DBSCAN**: يجمع مناطق **الكثافة العالية** و**يتحمل الضجيج**.\n- **لماذا يهم في IoT:** بيانات الحساسات **رخيصة وغير مسمّاة** غالباً (لا توجد «حالة صحيحة» مسجلة)، فالتجميع هو طريقة اكتشاف البنية.\n\n**Reinforcement (الشريحة 21):** وكيل (**agent**) يأخذ **action** في بيئة (**environment**)، فيحصل على **reward** و**state** جديدة. المكونات: agent، environment، state، action، reward. أمثلة: **Q-Learning** (قيمة الفعل في حالة)، **Policy Gradient** (يتعلم السياسة مباشرة)، **DQN** (Q-learning + شبكات عميقة).\n\n### 2) مقاييس التقييم: المقياس يتبع المهمة\n**الانحدار (الشريحة 22):**\n- $MAE = \\frac{1}{n}\\sum |y_i - \\hat y_i|$: متوسط الخطأ المطلق، **بوحدة الهدف**.\n- $MSE = \\frac{1}{n}\\sum (y_i - \\hat y_i)^2$: يعاقب الأخطاء **الكبيرة** أكثر (و RMSE = جذره).\n- $R^2 = 1 - \\dfrac{\\sum (y_i - \\hat y_i)^2}{\\sum (y_i - \\bar y)^2}$: نسبة التباين المفسَّر؛ $R^2 \\approx 1$ = ملاءمة جيدة.\n\n**التصنيف (الشريحة 23)**، من مصفوفة الالتباس (confusion matrix):\n\n| | Predicted + | Predicted − |\n|---|---|---|\n| **Actual +** | TP | FN |\n| **Actual −** | FP | TN |\n\n- $Accuracy = \\dfrac{TP + TN}{Total}$\n- $Precision = \\dfrac{TP}{TP + FP}$: **من الذين أشرنا إليهم**، كم كان موجباً فعلاً؟\n- $Recall = \\dfrac{TP}{TP + FN}$: **من الموجبين فعلاً**، كم أمسكنا؟\n- $F1 = 2\\dfrac{P \\cdot R}{P + R}$: المتوسط التوافقي (harmonic mean) للاثنين.\n\n**التجميع (الشريحة 24):**\n- $Silhouette = \\dfrac{b - a}{\\max(a, b)}$، حيث a = متوسط المسافة داخل نفس المجموعة، b = متوسط المسافة إلى أقرب مجموعة أخرى. **الأعلى أفضل** (قريب من 1).\n- **Davies–Bouldin (DBI)** $= \\frac{1}{K}\\sum_i \\max_{j \\neq i} \\dfrac{S_i + S_j}{M_{ij}}$ (S = قطر المجموعة، M = المسافة بين المراكز). **الأقل أفضل**.\n\n### 3) مسار ML (الشريحة 25): 8 خطوات\n1. **Data collection** · 2. **Preprocessing** · 3. **Feature engineering & selection** · 4. **Model selection** · 5. **Training** · 6. **Evaluation & tuning** · 7. **Deployment** · 8. **Monitoring & maintenance**\n- مع **حلقة رجوع**: drift، بيانات جديدة، إعادة تدريب. **الخطوات 1–6** مسار المشروع الكلاسيكي، و**7–8 هما حيث يصبح IoT صعباً**.\n\n**الخطوات 1–2:** مصادر IoT (حساسات، أجهزة، سجلات). اعتبارات: الجودة والموثوقية، **الحجم والسرعة** (volume, velocity)، الخصوصية والأمن. التنظيف: القيم الناقصة (**حذف** أو **تعويض** بالمتوسط/الوسيط/المنوال/التنبؤ)، حذف المكرر، تصحيح التناقضات. التحويل: normalization و standardization. **الدمج (integration):** جمع مصادر متعددة مع ضمان التناسق.\n\n**الخطوة 3:** **Feature selection** = اختيار الأهم بطرق **filter، wrapper، embedded**؛ في IoT **يقلل التعقيد الحسابي** (مرتبط مباشرة بميزانية الذاكرة في الفصلين 4–5). **Feature engineering** = سمات جديدة: polynomial، تحويلات خاصة بالمجال، سمات **زمنية** للسلاسل الزمنية.\n\n**الخطوتان 4–5:** نختار النموذج حسب **طبيعة المشكلة**، **حجم وجودة البيانات**، و**الموارد الحسابية المتاحة** (مهم جداً في IoT). تحديات IoT: موارد محدودة على الطرف، **بيانات متدفقة** (streaming)، و**concept drift** = توزيع البيانات **يتغير مع الزمن**.\n\n**الخطوة 6:** المقياس حسب المهمة (انحدار: MSE، RMSE، MAE، R² · تصنيف: accuracy، precision و recall، F1، **AUC-ROC** · تجميع: silhouette، **Calinski–Harabasz**). الضبط: **grid search، random search، Bayesian optimization**. التحسين: **ensembles** (Random Forests، Gradient Boosting)، regularization، جدولة learning rate.\n\n**الخطوة 7، خيارات النشر (الشريحة 30):**\n\n| **Cloud** | **Edge** | **Hybrid** |\n|---|---|---|\n| النموذج على **خوادم السحابة** | النموذج على **الجهاز نفسه** | **مزيج** من الاثنين |\n\nالقيود الحاسمة: **حجم النموذج ومتطلباته الحسابية** · **متطلبات التأخير (latency)** · **استهلاك الطاقة** (خاصة الأجهزة بالبطارية).\n\n**الخطوة 8 (الشريحة 31):** **المراقبة:** تتبع الدقة مع الزمن، كشف concept drift؛ **التحديث:** إعادة التدريب، fine-tuning؛ تحديات IoT: **اتصال محدود** للتحديث عن بعد، **تناسق** بين الأجهزة الموزعة. **الأخلاقيات:** خصوصية البيانات، **التحيز والعدالة**، **الشفافية**، **الأمن** (حماية النماذج والبيانات من الهجمات).\n\n### 4) التحديات (الشرائح 32–36)\n- **Bias–variance مرة أخرى:** العلاج = feature selection/engineering، **L1/L2**، **ensembles**، **cross-validation** لاختيار النموذج.\n- **البيانات غير المتوازنة:** فئة **تفوق** الأخرى بكثير، شائع في IoT (كشف الشذوذ، الصيانة التنبؤية: الأعطال **نادرة**). الخوارزميات العادية **تميل للأغلبية**. **المثال:** إذا كانت 99.9% من المعاملات سليمة، نموذج يقول «سليم» للكل يحصل على **99.9% accuracy** ولا يكشف **أي** احتيال. **العلاج:** مقاييس مناسبة: **precision، recall، F1، ROC AUC** بدل accuracy الخام.\n- **البيانات الناقصة:** 3 أنواع: **MCAR** (ناقصة عشوائياً تماماً)، **MAR** (عشوائياً)، **MNAR** (ليست عشوائية). التقنيات: **حذف** (listwise، pairwise)، **تعويض** (mean/median/mode، regression imputation، multiple imputation)، **طرق ML** (خوارزميات تتعامل معها مثل decision trees، أو اعتبار النقص **سمة**). العواقب: نتائج **متحيزة**، قوة إحصائية أقل، مشاكل حسابية.\n- **لعنة الأبعاد:** كلما زاد عدد السمات، تزيد البيانات اللازمة للتعميم **أسياً**. التحديات: تعقيد حسابي، **overfitting**، صعوبة التصور والتفسير. التقنيات: **feature selection** (filter مثل correlation)، **تقليل الأبعاد**: **PCA، t-SNE، autoencoders**.\n- **4 قيود نشر في IoT:** 1. **قيود الموارد** · 2. **مشاكل الاتصال** · 3. **تحديث النماذج وصيانتها** · 4. **الأمن والخصوصية**. والدرس يربط: قيود الموارد هي دافع **الفصل 4** (قياس الحجم) و**الفصل 5** (تصغيره)، والاتصال هو سبب ظهور **MQTT والاستدلال السحابي** في الاستجوابات.\n\n### 5) الخلاصة (الشريحة 37)\n4 مفاهيم أساسية · 3 أنواع · **المقياس يطابق المهمة** · المسار من الجمع إلى المراقبة مع حلقة drift · **overfitting وعدم التوازن** هما الفشلان الأكثر إفساداً لنشر IoT.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 6) أعمق: لماذا precision أم recall؟\n- **Recall أهم** عندما يكون **تفويت** الموجب مكلفاً: عطل محرك، تسرب غاز، احتيال، مرض. تفضل إنذاراً كاذباً على عطل لم يُكتشف.\n- **Precision أهم** عندما يكون **الإنذار الكاذب** مكلفاً: إيقاف خط إنتاج كامل، رسائل spam تحجب بريداً مهماً.\n- **F1** عندما نحتاج توازناً، وخاصة مع بيانات غير متوازنة.\n- **قراءة سريعة:** FP يضر **precision**، و FN يضر **recall**. لاحظ أن TN لا يدخل في precision ولا recall: لذلك لا «تنتفخ» بالأغلبية مثل accuracy.\n\n### 7) أعمق: Cloud أم edge أم hybrid؟\n\n| المعيار | Cloud | Edge |\n|---|---|---|\n| حجم النموذج | غير محدود تقريباً | يجب أن يدخل في KB من SRAM |\n| التأخير | شبكة ذهاباً وإياباً | محلي، سريع ومتوقع |\n| الاتصال | **ضروري** | يعمل دون إنترنت |\n| الخصوصية | البيانات تغادر الجهاز | البيانات تبقى محلياً |\n| الطاقة | الإرسال اللاسلكي مكلف | الحساب المحلي (غالباً أرخص من الإرسال) |\n| التحديث | سهل (مركزي) | صعب (أجهزة موزعة) |\n\n**Hybrid** مثال: الجهاز يصفي ويكتشف الحالات العادية محلياً، ويرسل الحالات المشكوك فيها فقط إلى السحابة. وهذا بالضبط ما يُسأل عنه في جزء MQTT من الاستجواب الأول (الدرس 4).\n\n### 8) أعمق: AUC-ROC و concept drift بكلمتين\n- **ROC** يرسم recall (TPR) مقابل FPR عند كل عتبة قرار؛ **AUC** = المساحة تحته (1 = مثالي، 0.5 = عشوائي). مفيد لأنه لا يتعلق بعتبة واحدة.\n- **Concept drift:** مثال IoT: حساس يتقادم فتنزاح قراءاته، أو فصل الصيف يغير توزيع الحرارة. النموذج القديم يفقد دقته **بصمت**؛ لذلك المراقبة (الخطوة 8) ثم إعادة التدريب."
+ },
+ "example": {
+  "title": "مثال محلول: 1,000 آلة فيها 20 عطلاً حقيقياً",
+  "src": "توضيح إضافي (أرقام من عندنا) مبني على الشرائح 22–24 و 33",
+  "md": "**المعطى:** نموذج صيانة تنبؤية فحص 1,000 آلة، منها **20** معطلة فعلاً. أشار إلى 25 آلة: **15** معطلة فعلاً و **10** سليمة.\n\n**1) مصفوفة الالتباس:** TP = 15 · FP = 10 · FN = 20 − 15 = **5** · TN = 1000 − 15 − 10 − 5 = **970**.\n\n**2) المقاييس:**\n- Accuracy = (15 + 970)/1000 = **98.5%**\n- Precision = 15/(15 + 10) = **0.60**\n- Recall = 15/(15 + 5) = **0.75**\n- F1 = 2 × 0.6 × 0.75 / (0.6 + 0.75) = 0.9/1.35 ≈ **0.667**\n\n**3) الفخ:** نموذج «غبي» يقول **سليم** للكل: TN = 980، FN = 20 ← Accuracy = 980/1000 = **98%** (قريبة جداً من 98.5%!) لكن **Recall = 0**. الـ accuracy لا تفرق بين النموذجين تقريباً، و recall تكشف الفرق كاملاً. هذا هو جواب السؤال 5 في امتحان 2025/26.\n\n**4) انحدار صغير:** حرارة حقيقية $y = [20, 22, 25]$ ومتنبأ بها $\\hat y = [21, 22, 23]$:\n- الأخطاء $y - \\hat y = [-1, 0, 2]$ ← MAE = (1 + 0 + 2)/3 = **1 °C** · MSE = (1 + 0 + 4)/3 ≈ **1.667** · RMSE ≈ **1.29 °C**.\n- $\\bar y = 22.333$ ← $\\sum (y - \\bar y)^2 \\approx 12.667$ ← $R^2 = 1 - 5/12.667 \\approx$ **0.605**.\n\n**5) Silhouette لنقطة:** a = 2، b = 5 ← (5 − 2)/max(2, 5) = **0.6** (النقطة في مجموعتها الصحيحة بوضوح)."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "مسار ML (الشريحة 25)، مع حلقة رجوع من 8 إلى 1",
+   "nodes": [
+    {
+     "t": "1. Collect",
+     "d": "sensors, devices, logs"
+    },
+    {
+     "t": "2. Preprocess",
+     "d": "clean, transform, integrate"
+    },
+    {
+     "t": "3. Features",
+     "d": "selection + engineering"
+    },
+    {
+     "t": "4. Model",
+     "d": "problem, data, resources"
+    },
+    {
+     "t": "5. Train",
+     "d": "fit loop"
+    },
+    {
+     "t": "6. Evaluate",
+     "d": "metrics + tuning"
+    },
+    {
+     "t": "7. Deploy",
+     "d": "cloud / edge / hybrid"
+    },
+    {
+     "t": "8. Monitor",
+     "d": "drift → retrain"
+    }
+   ]
+  },
+  {
+   "kind": "cycle",
+   "caption": "Reinforcement learning (الشريحة 21)",
+   "nodes": [
+    {
+     "t": "Agent",
+     "d": "policy π"
+    },
+    {
+     "t": "Action aₜ",
+     "d": "acts on environment"
+    },
+    {
+     "t": "Environment",
+     "d": "dynamics"
+    },
+    {
+     "t": "Reward rₜ + state sₜ₊₁",
+     "d": "back to agent"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Supervised learning",
+   "ar": "تعلم من بيانات مسمّاة: تنبؤ وتصنيف."
+  },
+  {
+   "term": "Unsupervised learning",
+   "ar": "اكتشاف بنية في بيانات غير مسمّاة: تجميع، تقليل أبعاد، شذوذ."
+  },
+  {
+   "term": "Reinforcement learning",
+   "ar": "وكيل يتعلم سياسة تعظم المكافأة بالتفاعل مع بيئة."
+  },
+  {
+   "term": "Logistic regression",
+   "ar": "تصنيف ثنائي يعطي احتمال الانتماء للفئة."
+  },
+  {
+   "term": "K-means",
+   "ar": "تقسيم البيانات إلى K مجموعات."
+  },
+  {
+   "term": "DBSCAN",
+   "ar": "تجميع بالكثافة، يتحمل الضجيج."
+  },
+  {
+   "term": "MAE / MSE",
+   "ar": "متوسط الخطأ المطلق / المربع (MSE يعاقب الكبير أكثر)."
+  },
+  {
+   "term": "R²",
+   "ar": "نسبة التباين المفسر؛ قريب من 1 = جيد."
+  },
+  {
+   "term": "Precision",
+   "ar": "TP/(TP+FP): من الذين أشرنا إليهم، كم صحيح."
+  },
+  {
+   "term": "Recall",
+   "ar": "TP/(TP+FN): من الموجبين فعلاً، كم أمسكنا."
+  },
+  {
+   "term": "F1-score",
+   "ar": "المتوسط التوافقي لـ precision و recall."
+  },
+  {
+   "term": "Silhouette / DBI",
+   "ar": "جودة التجميع: silhouette الأعلى أفضل، DBI الأقل أفضل."
+  },
+  {
+   "term": "Concept drift",
+   "ar": "تغير توزيع البيانات مع الزمن."
+  },
+  {
+   "term": "Imbalanced dataset",
+   "ar": "فئة تفوق الأخرى بكثير؛ accuracy تصبح مضللة."
+  },
+  {
+   "term": "MCAR / MAR / MNAR",
+   "ar": "أنواع البيانات الناقصة حسب سبب النقص."
+  },
+  {
+   "term": "Curse of dimensionality",
+   "ar": "البيانات اللازمة تزيد أسياً مع عدد السمات."
+  },
+  {
+   "term": "Cloud / Edge / Hybrid",
+   "ar": "النموذج على الخادم / على الجهاز / مزيج."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "الأنواع الثلاثة",
+   "count": "3 أنواع + أمثلة",
+   "remember": "- **Supervised:** labeled، تنبؤ/تصنيف (linear، logistic، tree، SVM، k-NN).\n- **Unsupervised:** unlabeled، تجميع/أبعاد/شذوذ (K-means، hierarchical، DBSCAN).\n- **Reinforcement:** agent، environment، state، action، reward ← policy (Q-learning، policy gradient، DQN).",
+   "exam": "Supervised learning is trained on labeled data and maps inputs to known outputs (regression: linear, polynomial, SVR; classification: logistic regression, decision trees, SVM, k-NN). Unsupervised learning finds hidden structure in unlabeled data (clustering with K-means, hierarchical or DBSCAN; dimensionality reduction; anomaly detection). Reinforcement learning: an agent interacts with an environment through states, actions and rewards to learn a policy that maximizes cumulative reward (Q-learning, policy gradient, DQN).",
+   "hook": "**مع معلم، دون معلم، بالتجربة والمكافأة**.",
+   "one": "نوع التعلم يحدده شكل البيانات: مسمّاة، غير مسمّاة، أو تفاعل."
+  },
+  {
+   "id": "m2",
+   "title": "مقاييس التصنيف",
+   "count": "4 صيغ",
+   "remember": "- Accuracy = (TP + TN)/Total\n- Precision = TP/(TP + FP)\n- Recall = TP/(TP + FN)\n- F1 = 2PR/(P + R)",
+   "exam": "Accuracy = (TP + TN) / Total. Precision = TP / (TP + FP): of the samples flagged positive, how many really are. Recall = TP / (TP + FN): of the truly positive samples, how many were caught. F1 = 2PR / (P + R), the harmonic mean of precision and recall.",
+   "hook": "**Precision تنظر إلى ما أشرت إليه، Recall تنظر إلى ما كان موجوداً**.",
+   "one": "FP يضر precision، و FN يضر recall."
+  },
+  {
+   "id": "m3",
+   "title": "مقاييس الانحدار والتجميع",
+   "count": "3 + 2",
+   "remember": "- MAE = متوسط |y − ŷ| (بوحدة الهدف).\n- MSE = متوسط (y − ŷ)² (يعاقب الكبير).\n- R² = 1 − SSres/SStot (≈ 1 جيد).\n- Silhouette = (b − a)/max(a, b) ↑ · DBI ↓.",
+   "exam": "Regression: MAE is the average absolute difference between predicted and actual values, in the units of the target; MSE is the average squared difference and penalizes large errors more (RMSE is its square root); R2 = 1 - sum((y - yhat)^2) / sum((y - ybar)^2) is the proportion of variance explained, close to 1 for a good fit. Clustering: silhouette = (b - a) / max(a, b), higher is better; the Davies-Bouldin index, lower is better.",
+   "hook": "**المقياس يتبع المهمة**.",
+   "one": "انحدار بالأخطاء، تصنيف بالمصفوفة، تجميع بالمسافات."
+  },
+  {
+   "id": "m4",
+   "title": "مسار ML في 8 خطوات",
+   "count": "8 خطوات + حلقة",
+   "remember": "Collect ← Preprocess ← Features ← Model ← Train ← Evaluate ← **Deploy** ← **Monitor** (+ حلقة drift).\n- 1–6 كلاسيكي، **7–8 صعبة في IoT**.",
+   "exam": "The ML pipeline: 1 data collection, 2 preprocessing, 3 feature engineering and selection, 4 model selection, 5 training, 6 evaluation and tuning, 7 deployment, 8 monitoring and maintenance, with a feedback loop for drift, new data and retraining. Steps 1-6 are the classic project path; steps 7-8 are where IoT makes it hard.",
+   "hook": "**اجمع، نظّف، اختر، درّب، قيّم، انشر، راقب**.",
+   "one": "المشروع لا ينتهي عند النشر: المراقبة تعيدنا للبداية."
+  },
+  {
+   "id": "m5",
+   "title": "Cloud / Edge / Hybrid",
+   "count": "3 خيارات + 3 قيود",
+   "remember": "- Cloud = خوادم · Edge = الجهاز نفسه · Hybrid = مزيج.\n- القيود: **حجم النموذج والحساب**، **latency**، **الطاقة** (البطارية).",
+   "exam": "Deployment options: cloud (the model runs on cloud servers), edge (the model runs on the device itself) and hybrid (a combination of cloud and edge). The deciding constraints are model size and computational requirements, latency requirements, and power consumption, especially for battery-powered devices.",
+   "hook": "**بعيد، هنا، أو الاثنان**.",
+   "one": "نختار مكان النموذج حسب الحجم والتأخير والطاقة."
+  },
+  {
+   "id": "m6",
+   "title": "البيانات غير المتوازنة (سؤال 2025/26)",
+   "count": "مشكلة + مثال + علاج",
+   "remember": "- فئة تفوق الأخرى (الأعطال نادرة).\n- 99.9% سليم ← «الكل سليم» = **99.9% accuracy** و **صفر** احتيال مكتشف.\n- العلاج: **precision، recall، F1، ROC AUC**.",
+   "exam": "Accuracy is misleading on imbalanced data because standard algorithms favour the majority class. If 99.9% of transactions are legitimate, a model that labels everything as legitimate achieves 99.9% accuracy but fails to detect a single fraudulent transaction, which is the system's actual purpose. Appropriate metrics are precision, recall, F1-score and ROC AUC.",
+   "hook": "**حارس لا يوقف أحداً: دقيق 99.9% وعديم الفائدة**.",
+   "one": "مع الأقلية النادرة، recall تكشف ما تخفيه accuracy."
+  },
+  {
+   "id": "m7",
+   "title": "البيانات الناقصة ولعنة الأبعاد",
+   "count": "3 أنواع + تقنيات",
+   "remember": "- **MCAR، MAR، MNAR**.\n- حذف (listwise، pairwise) · تعويض (mean/median/mode، regression، multiple) · طرق ML.\n- لعنة الأبعاد: بيانات لازمة **أسية** ← feature selection، **PCA، t-SNE، autoencoders**.",
+   "exam": "Missing data types: MCAR (missing completely at random), MAR (missing at random) and MNAR (missing not at random). Techniques: deletion (listwise, pairwise), imputation (mean, median, mode, regression, multiple imputation) and ML approaches (algorithms that handle missing values natively such as decision trees, or treating missingness as a feature). Curse of dimensionality: as the number of features increases, the data needed to generalize grows exponentially, increasing computation and the risk of overfitting; remedies are feature selection and dimensionality reduction (PCA, t-SNE, autoencoders).",
+   "hook": "**3 أسباب للنقص، و3 أدوات لتقليل الأبعاد**.",
+   "one": "النقص يحرف النتائج، وكثرة السمات تجوّع النموذج من البيانات."
+  },
+  {
+   "id": "m8",
+   "title": "قيود النشر الأربعة في IoT",
+   "count": "4 قيود",
+   "remember": "1. الموارد · 2. الاتصال · 3. التحديث والصيانة · 4. الأمن والخصوصية.\n- الموارد ← الفصلان 4–5 · الاتصال ← MQTT والسحابة.",
+   "exam": "The four deployment challenges in IoT environments are resource constraints, connectivity issues, model updates and maintenance, and security and privacy concerns. Resource constraints motivate measuring the footprint (Chapter 4) and shrinking it with pruning, distillation and quantization (Chapter 5); connectivity is why MQTT and cloud inference are used.",
+   "hook": "**موارد، اتصال، تحديث، أمن**.",
+   "one": "كل قيد يدفع إلى حل: ضغط النموذج أو نقله إلى السحابة."
+  }
+ ],
+ "mistakes": [
+  "قلب precision و recall: precision مقامها **TP + FP** (ما أشرنا إليه)، و recall مقامها **TP + FN** (الموجود فعلاً).",
+  "اعتبار accuracy 99% دليلاً على نموذج جيد دون النظر إلى توازن الفئات.",
+  "قول إن DBI الأعلى أفضل: العكس، **DBI الأقل** أفضل، و silhouette **الأعلى** أفضل.",
+  "اعتبار logistic regression خوارزمية انحدار لأن اسمها «regression»: هي **تصنيف** (تعطي احتمال فئة).",
+  "نسيان الخطوتين 7–8: المسار لا ينتهي بالتقييم، بل بالنشر والمراقبة وحلقة drift.",
+  "الخلط بين MCAR و MNAR: في MNAR سبب النقص **مرتبط بالقيمة نفسها** (مثل حساس يتعطل عند الحرارة العالية)."
+ ],
+ "think": [
+  {
+   "q": "نظام كشف تسرب غاز: هل تفضّل precision عالية أم recall عالية؟",
+   "a": "**Recall** عالية: تفويت تسرب حقيقي (FN) خطر على الأرواح، بينما الإنذار الكاذب (FP) مجرد إزعاج. نقبل precision أقل مقابل ألا يفلت أي تسرب."
+  },
+  {
+   "q": "لماذا يقول الدرس إن الخطوتين 7–8 «حيث يصبح IoT صعباً»؟",
+   "a": "لأن النشر يصطدم بذاكرة وحساب وطاقة الجهاز (الفصلان 4–5)، والمراقبة والتحديث يصطدمان باتصال محدود وآلاف الأجهزة الموزعة التي يجب أن تبقى متناسقة، إضافة إلى concept drift في بيانات الحساسات."
+  }
+ ],
+ "check": [
+  {
+   "id": "ml-03-q1",
+   "type": "mcq",
+   "q": "Sensor data without any recorded device state is best explored with:",
+   "options": [
+    "Supervised regression",
+    "Unsupervised clustering",
+    "Reinforcement learning",
+    "Logistic regression"
+   ],
+   "answer": 1,
+   "explain": "بيانات غير مسمّاة ← تجميع (الشريحة 20)."
+  },
+  {
+   "id": "ml-03-q2",
+   "type": "mcq",
+   "q": "TP = 30, FP = 10, FN = 20. Precision is:",
+   "options": [
+    "0.60",
+    "0.75",
+    "0.40",
+    "0.67"
+   ],
+   "answer": 1,
+   "explain": "30/(30 + 10) = 0.75."
+  },
+  {
+   "id": "ml-03-q3",
+   "type": "mcq",
+   "q": "With the same values (TP = 30, FP = 10, FN = 20), recall is:",
+   "options": [
+    "0.60",
+    "0.75",
+    "0.50",
+    "0.33"
+   ],
+   "answer": 0,
+   "explain": "30/(30 + 20) = 0.60."
+  },
+  {
+   "id": "ml-03-q4",
+   "type": "tf",
+   "q": "On a dataset where 99.9% of samples are normal, a model with 99.9% accuracy is necessarily useful.",
+   "answer": false,
+   "explain": "خطأ: نموذج يقول «عادي» للكل يحصل عليها ولا يكشف أي حالة (سؤال 2025/26)."
+  },
+  {
+   "id": "ml-03-q5",
+   "type": "mcq",
+   "q": "Which clustering algorithm groups high-density regions and handles noise?",
+   "options": [
+    "K-means",
+    "Hierarchical",
+    "DBSCAN",
+    "k-NN"
+   ],
+   "answer": 2,
+   "explain": "DBSCAN: كثافة + ضجيج. و k-NN تصنيف supervised."
+  },
+  {
+   "id": "ml-03-q6",
+   "type": "mcq",
+   "q": "Which metric penalizes large errors more heavily?",
+   "options": [
+    "MAE",
+    "MSE",
+    "Accuracy",
+    "Silhouette"
+   ],
+   "answer": 1,
+   "explain": "التربيع يضخم الأخطاء الكبيرة."
+  },
+  {
+   "id": "ml-03-q7",
+   "type": "tf",
+   "q": "For the Davies–Bouldin index, a lower value means better clustering.",
+   "answer": true,
+   "explain": "صحيح: DBI الأقل أفضل، و silhouette الأعلى أفضل."
+  },
+  {
+   "id": "ml-03-q8",
+   "type": "mcq",
+   "q": "The change of the data distribution over time is called:",
+   "options": [
+    "Overfitting",
+    "Concept drift",
+    "Curse of dimensionality",
+    "Imputation"
+   ],
+   "answer": 1,
+   "explain": "concept drift (الشريحة 28)."
+  },
+  {
+   "id": "ml-03-q9",
+   "type": "mcq",
+   "q": "Which is NOT one of the deciding constraints for choosing cloud, edge or hybrid deployment?",
+   "options": [
+    "Model size and computation",
+    "Latency requirements",
+    "Power consumption",
+    "Number of classes in the dataset"
+   ],
+   "answer": 3,
+   "explain": "القيود الثلاثة: الحجم والحساب، latency، الطاقة."
+  },
+  {
+   "id": "ml-03-q10",
+   "type": "mcq",
+   "q": "PCA, t-SNE and autoencoders address:",
+   "options": [
+    "Missing data",
+    "The curse of dimensionality",
+    "Class imbalance",
+    "Concept drift"
+   ],
+   "answer": 1,
+   "explain": "تقليل الأبعاد (الشريحة 35)."
+  },
+  {
+   "id": "ml-03-q11",
+   "type": "short",
+   "q": "Why is accuracy misleading for an imbalanced dataset? Give an example and better metrics.",
+   "model": "With imbalanced data, standard algorithms favour the majority class, so accuracy is dominated by it. If 99.9% of transactions are legitimate, a model that labels everything as legitimate achieves 99.9% accuracy but detects no fraudulent transaction, which is the system's actual purpose. Better metrics: precision, recall, F1-score and ROC AUC."
+  },
+  {
+   "id": "ml-03-q12",
+   "type": "short",
+   "q": "List the eight steps of the ML pipeline and say which ones are hardest in IoT.",
+   "model": "1 data collection, 2 preprocessing, 3 feature engineering and selection, 4 model selection, 5 training, 6 evaluation and tuning, 7 deployment, 8 monitoring and maintenance, with a feedback loop (drift, new data, retraining). Steps 7 and 8 are the hardest in IoT because of device resource limits, latency and power, limited connectivity for updates and consistency across distributed devices."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Supervised / Unsupervised / RL",
+   "back": "مسمّاة / غير مسمّاة / وكيل + مكافأة"
+  },
+  {
+   "front": "أمثلة التجميع",
+   "back": "K-means (K مجموعات)، Hierarchical (dendrogram)، DBSCAN (كثافة + ضجيج)"
+  },
+  {
+   "front": "مكونات RL",
+   "back": "agent، environment، state، action، reward ← policy"
+  },
+  {
+   "front": "Precision",
+   "back": "TP/(TP + FP)"
+  },
+  {
+   "front": "Recall",
+   "back": "TP/(TP + FN)"
+  },
+  {
+   "front": "F1",
+   "back": "2PR/(P + R)"
+  },
+  {
+   "front": "R²",
+   "back": "1 − Σ(y − ŷ)²/Σ(y − ȳ)² · ≈ 1 جيد"
+  },
+  {
+   "front": "Silhouette",
+   "back": "(b − a)/max(a, b) · الأعلى أفضل"
+  },
+  {
+   "front": "خطوات المسار",
+   "back": "Collect، Preprocess، Features، Model، Train، Evaluate، Deploy، Monitor"
+  },
+  {
+   "front": "قيود اختيار مكان النشر",
+   "back": "الحجم والحساب، latency، الطاقة"
+  },
+  {
+   "front": "مثال accuracy المضللة",
+   "back": "99.9% سليم ← «الكل سليم» = 99.9% ولا احتيال مكتشف"
+  },
+  {
+   "front": "قيود النشر الأربعة",
+   "back": "الموارد، الاتصال، التحديث، الأمن والخصوصية"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Three paradigms (slide 18)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Supervised: regression and classification algorithms",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Unsupervised: K-means, hierarchical, DBSCAN + IoT relevance",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Reinforcement learning components and algorithms",
+   "where": "الشرح 1، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "Regression metrics MAE, MSE, R²",
+   "where": "الشرح 2، للحفظ 3، المثال",
+   "ok": true
+  },
+  {
+   "src": "Classification metrics + confusion matrix",
+   "where": "الشرح 2، للحفظ 2، المثال",
+   "ok": true
+  },
+  {
+   "src": "Clustering metrics silhouette, DBI",
+   "where": "الشرح 2، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Pipeline 8 steps + feedback loop",
+   "where": "الشرح 3، للحفظ 4، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "Steps 1–2 sources, cleaning, transformation, integration",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "Step 3 selection (filter/wrapper/embedded) and engineering",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "Steps 4–6 model choice, IoT challenges, tuning",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "Step 7 cloud / edge / hybrid + constraints",
+   "where": "الشرح 3، للحفظ 5، أعمق 7",
+   "ok": true
+  },
+  {
+   "src": "Step 8 monitoring, maintenance, ethics",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "Challenges: bias–variance, imbalance, missing data, curse of dimensionality, 4 deployment constraints, conclusion",
+   "where": "الشرح 4–5، للحفظ 6–8",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الشريحة 33 (مثال 99.9% احتيال) هي حرفياً جواب السؤال القصير 5 في امتحان 2025/26.",
+  "الشريحة 27 تقول إن feature selection مرتبط بميزانيات الذاكرة في «Chapters 4–5»؛ هذا صحيح، والملفات تحتوي الفصلين 4 و 5.",
+  "AUC-ROC و Calinski–Harabasz مذكوران بالاسم فقط في الشريحة 29؛ شرح ROC في «أعمق» من عندنا.",
+  "أرقام المثال المحلول من عندنا (لا توجد أرقام في الشرائح)."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "ثلاثة أنواع تعلّم، ولكل مهمة مقاييسها. ومسار ML من 8 خطوات، وآخر خطوتين، النشر والمراقبة، هما الأصعب في IoT.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "مسار ML (الشريحة 25)، مع حلقة رجوع من 8 إلى 1",
+    "items": [
+     {
+      "t": "1. Collect",
+      "d": "sensors, devices, logs"
+     },
+     {
+      "t": "2. Preprocess",
+      "d": "clean, transform, integrate"
+     },
+     {
+      "t": "3. Features",
+      "d": "selection + engineering"
+     },
+     {
+      "t": "4. Model",
+      "d": "problem, data, resources"
+     },
+     {
+      "t": "5. Train",
+      "d": "fit loop"
+     },
+     {
+      "t": "6. Evaluate",
+      "d": "metrics + tuning"
+     },
+     {
+      "t": "7. Deploy",
+      "d": "cloud / edge / hybrid"
+     },
+     {
+      "t": "8. Monitor",
+      "d": "drift → retrain"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Reinforcement learning (الشريحة 21)",
+    "items": [
+     {
+      "t": "Agent",
+      "d": "policy π"
+     },
+     {
+      "t": "Action aₜ",
+      "d": "acts on environment"
+     },
+     {
+      "t": "Environment",
+      "d": "dynamics"
+     },
+     {
+      "t": "Reward rₜ + state sₜ₊₁",
+      "d": "back to agent"
+     },
+     {
+      "t": "↺ Agent",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قلب precision و recall: precision مقامها **TP + FP** (ما أشرنا إليه)، و recall مقامها **TP + FN** (الموجود فعلاً).",
+   "اعتبار accuracy 99% دليلاً على نموذج جيد دون النظر إلى توازن الفئات.",
+   "قول إن DBI الأعلى أفضل: العكس، **DBI الأقل** أفضل، و silhouette **الأعلى** أفضل."
+  ],
+  "lesson": [
+   {
+    "h": "الأنواع الثلاثة",
+    "md": "الموجّه ببيانات مسمّاة للتنبؤ والتصنيف. وغير الموجّه ببيانات غير مسمّاة للتجميع وكشف الشذوذ، مثل K-means. والتعزيزي: وكيل يتعلم بالمكافأة من البيئة.",
+    "v": 1
+   },
+   {
+    "h": "مقاييس التصنيف",
+    "md": "الدقة Accuracy = الصحيح ÷ الكل. والـ Precision = $TP / (TP + FP)$، والـ Recall = $TP / (TP + FN)$، و F1 يجمعهما."
+   },
+   {
+    "h": "البيانات غير المتوازنة",
+    "md": "إذا كانت 99.9% من الحالات سليمة، فالنموذج الذي يقول «الكل سليم» دقته 99.9% ولا يكشف **أي** حالة. لذلك نستعمل Precision و Recall و F1. وهذا ⭐ جاء في امتحان 2025/26."
+   },
+   {
+    "h": "مقاييس الانحدار",
+    "md": "الـ MAE متوسط الخطأ المطلق بوحدة الهدف، و MSE يعاقب الأخطاء الكبيرة، و $R^2$ قريب من 1 يعني جيداً."
+   },
+   {
+    "h": "المسار في 8 خطوات",
+    "md": "الجمع، ثم المعالجة، ثم السمات، ثم النموذج، ثم التدريب، ثم التقييم، ثم **النشر**، ثم **المراقبة** مع الرجوع إذا تغيّرت البيانات.",
+    "v": 0
+   },
+   {
+    "h": "قيود النشر في IoT",
+    "md": "السحابة أم الحافة أم الهجين؟ والقيود: حجم النموذج والحساب، والتأخير، والطاقة. وأربعة قيود نشر: الموارد، والاتصال، والتحديث، والأمن."
+   }
+  ]
+ }
+}

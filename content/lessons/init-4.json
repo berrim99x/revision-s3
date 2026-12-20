@@ -1,0 +1,792 @@
+{
+ "id": "init-4",
+ "module": "init",
+ "n": 4,
+ "title": "كتابة المقال العلمي في 15 خطوة",
+ "titleSrc": "Writing a Scientific Paper: A 15-Step Method (Drake & Han)",
+ "source": {
+  "file": "Chap2_Article.pdf",
+  "pages": 30,
+  "teacher": "current",
+  "label": "Chap. 2"
+ },
+ "scope": "in",
+ "kinds": [
+  "concepts",
+  "process",
+  "comparison"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "من هذا الدرس جاء التمرين 1 في امتحان 2025/26 (5 نقاط): كتابة ملخص (abstract) بـ LaTeX يحترم قواعد الملخص. النقاط المعلّمة ⭐ هي قواعد الملخص.",
+ "idea": "المقال ليس **تقريراً** عمّا فعلتَ، بل **حجّة علمية** مدعومة **بالأدلة**.\nنفكّر أولاً (الرسالة، المشكلة، الثغرة، الإسهام)، ثم ننظّم، ثم نكتب. **ترتيب الكتابة ليس ترتيب القراءة.**",
+ "quick": [
+  "Central message",
+  "Research problem",
+  "Research gap",
+  "Contribution",
+  "Claim → Evidence → Reasoning → Conclusion",
+  "Evidence map",
+  "CARS (3 moves)",
+  "Topic sentence",
+  "Abstract structure",
+  "Results vs Discussion",
+  "Calibrated language",
+  "15 steps / 3 phases"
+ ],
+ "analogy": "فكّر في **محامٍ في المحكمة**:\n\n1. قبل أن يتكلم يعرف **جملة واحدة** يريد أن يقتنع بها القاضي (الرسالة المركزية).\n2. يعرض **القضية** (المشكلة) و**ما لم يُحسم بعد** (الثغرة).\n3. لكل ادعاء يقدّم **دليلاً**، ولا يقول «مؤكد» إذا كان الدليل ضعيفاً (لغة محسوبة).\n4. يرتّب أدلته حسب **الأسئلة** لا حسب يوم جمعها.\n5. ينتهي بما أثبته فعلاً، وحدود ما أثبته.",
+ "explain": {
+  "simple": "### 1) هدف المقال\n<span class=\"label-src\">من الدرس</span>\n\nالمقال يوصل **حجّة علمية مدعومة بالأدلة**. القارئ يجب أن يفهم **8 أشياء**:\n1. ما المشكلة؟ 2. لماذا هي مهمة؟ 3. ماذا نعرف؟ 4. ماذا ينقص؟ 5. ماذا فعل الباحثون؟ 6. ماذا وجدوا؟ 7. ماذا يعني ذلك؟ 8. ما الإسهام؟\n\nالسلسلة: **Problem → Knowledge → Gap → Question → Approach → Evidence → Finding → Interpretation → Contribution**.\n\n### 2) الخطوات 1–5: فكّر (THINK)\n1. **الرسالة المركزية:** «ما أهم شيء أريد أن يتذكره القارئ؟». صيغة: *We investigated X using Y and found Z, which provides evidence that...*. اختبار: أكمل «*This paper demonstrates that...*». الرسالة ≠ الموضوع ≠ العنوان ≠ المنهج ≠ قائمة نتائج.\n2. **المشكلة:** الموضوع ≠ المشكلة. «AI in agriculture» موضوع. «الأنظمة الحالية تعتمد على نوع واحد من البيانات فتضيّع معلومات التربة والبيئة» مشكلة. اسأل: ما الذي لا يعمل؟ ما غير المؤكد؟ ما الحدّ؟\n3. **الثغرة (gap):** ما ينقص أو غير كافٍ أو متناقض في الأدبيات. **لا تُخترع.** «Few studies have used our algorithm» ضعيفة.\n4. **الإسهام:** «*The main contribution of this study is...*». رئيسي + ثانوي، و**قابل للتحقق**. لا «innovative and powerful».\n5. **الحجّة:** **Claim → Evidence → Reasoning → Conclusion**. والارتباط ليس سببية.\n\n### 3) الخطوات 6–10: نظّم (ORGANIZE)\n6. **خريطة الأدلة:** أي دليل يدعم أي ادعاء؟ القاعدة الذهبية: كل ادعاء مهم **يمكن تتبّعه إلى دليل**.\n7. **النتائج:** رتّبها حسب **الأسئلة**، لا حسب ترتيب التجارب. Results = ما لوحظ، Discussion = ما يعنيه.\n8. **المنهج:** Question → design → data → procedure → analysis → evaluation. لا تبرّر طريقة بـ «because it is widely used».\n9. **المناقشة:** 7 خطوات: النتيجة الرئيسية، التفسير، المقارنة، شرح الاتفاق والاختلاف، الآثار، الحدود، البحث المستقبلي.\n10. **المقدمة: نموذج CARS** (Swales): 3 حركات:\n   - **Move 1:** establish a territory (الميدان وأهميته).\n   - **Move 2:** establish a niche (الثغرة: *However, Despite these advances...*).\n   - **Move 3:** occupy the niche (عملك: *To address this gap, we propose...*).\n\n### 4) الخطوات 11–15: اكتب (WRITE)\n11. **الفقرة:** فكرة واحدة. Topic sentence → supporting evidence → explanation → transition.\n12. **الجملة:** وضوح، دقة، إيجاز، علاقات منطقية، مصطلحات مناسبة. *The proposed method improved classification performance* أفضل من جملة طويلة لا تقول أكثر.\n13. **الروابط (transitions):** إضافة (Furthermore)، تعارض (However)، سبب/نتيجة (Therefore)، تقييد (Although). لا تضع رابطاً للزينة.\n14. **العنوان والملخص والكلمات المفتاحية** (انظر 5).\n15. **المراجعة** على 5 مستويات: المنطق العلمي، البنية، الأدلة، اللغة، متطلبات المجلة. **العلم أولاً ثم البنية ثم اللغة.**\n\n### 5) الملخص (Abstract) ⭐\n**البنية:** Background → Problem/Gap → Objective → Methods → Main Results → Conclusion/Implication.\n- يعمل مثل **مقال مصغّر**، ويجيب عن 6 أسئلة: لماذا المشكلة مهمة؟ ما الثغرة؟ ما الهدف؟ ما المنهج؟ ما النتائج؟ ماذا تعني؟\n- لا يكون عموميات فقط («AI has become increasingly important...»).\n- لا يحتوي معلومة **غير موجودة** في المقال.\n- هيكل: *X is an important problem because... However, existing approaches... To address this limitation, we... Experiments conducted on... showed that... These findings indicate that...*\n\n**العنوان:** Topic + approach + main object/context، أو [Object/Problem] + [Approach] + [Context]. مثال: *Multimodal Learning for Crop Disease Prediction Using Environmental and Soil Data*. بلا «revolutionary, novel, powerful».\n\n**الكلمات المفتاحية:** المجال، الظاهرة/المشكلة، المنهج، التطبيق، المفهوم الرئيسي. لا تكرّر كل كلمات العنوان.\n\n### 6) النتائج مقابل المناقشة\n| Results | Discussion |\n|---|---|\n| ماذا لاحظنا؟ | ماذا يعني؟ |\n| *The proposed method achieved an accuracy of 94.2%.* | *The higher accuracy may be associated with the integration of complementary features...* |\n\n### 7) اللغة المحسوبة (calibrated)\n| قوة الدليل | الأفعال |\n|---|---|\n| قوي | demonstrates، establishes، confirms |\n| متوسط | suggests، indicates، supports the hypothesis that |\n| محدود | may، might، could، is consistent with |\n",
+  "deep": "### 1) هدف المقال\n<span class=\"label-src\">من الدرس</span>\n\nالمقال يوصل **حجّة علمية مدعومة بالأدلة**. القارئ يجب أن يفهم **8 أشياء**:\n1. ما المشكلة؟ 2. لماذا هي مهمة؟ 3. ماذا نعرف؟ 4. ماذا ينقص؟ 5. ماذا فعل الباحثون؟ 6. ماذا وجدوا؟ 7. ماذا يعني ذلك؟ 8. ما الإسهام؟\n\nالسلسلة: **Problem → Knowledge → Gap → Question → Approach → Evidence → Finding → Interpretation → Contribution**.\n\n### 2) الخطوات 1–5: فكّر (THINK)\n1. **الرسالة المركزية:** «ما أهم شيء أريد أن يتذكره القارئ؟». صيغة: *We investigated X using Y and found Z, which provides evidence that...*. اختبار: أكمل «*This paper demonstrates that...*». الرسالة ≠ الموضوع ≠ العنوان ≠ المنهج ≠ قائمة نتائج.\n2. **المشكلة:** الموضوع ≠ المشكلة. «AI in agriculture» موضوع. «الأنظمة الحالية تعتمد على نوع واحد من البيانات فتضيّع معلومات التربة والبيئة» مشكلة. اسأل: ما الذي لا يعمل؟ ما غير المؤكد؟ ما الحدّ؟\n3. **الثغرة (gap):** ما ينقص أو غير كافٍ أو متناقض في الأدبيات. **لا تُخترع.** «Few studies have used our algorithm» ضعيفة.\n4. **الإسهام:** «*The main contribution of this study is...*». رئيسي + ثانوي، و**قابل للتحقق**. لا «innovative and powerful».\n5. **الحجّة:** **Claim → Evidence → Reasoning → Conclusion**. والارتباط ليس سببية.\n\n### 3) الخطوات 6–10: نظّم (ORGANIZE)\n6. **خريطة الأدلة:** أي دليل يدعم أي ادعاء؟ القاعدة الذهبية: كل ادعاء مهم **يمكن تتبّعه إلى دليل**.\n7. **النتائج:** رتّبها حسب **الأسئلة**، لا حسب ترتيب التجارب. Results = ما لوحظ، Discussion = ما يعنيه.\n8. **المنهج:** Question → design → data → procedure → analysis → evaluation. لا تبرّر طريقة بـ «because it is widely used».\n9. **المناقشة:** 7 خطوات: النتيجة الرئيسية، التفسير، المقارنة، شرح الاتفاق والاختلاف، الآثار، الحدود، البحث المستقبلي.\n10. **المقدمة: نموذج CARS** (Swales): 3 حركات:\n   - **Move 1:** establish a territory (الميدان وأهميته).\n   - **Move 2:** establish a niche (الثغرة: *However, Despite these advances...*).\n   - **Move 3:** occupy the niche (عملك: *To address this gap, we propose...*).\n\n### 4) الخطوات 11–15: اكتب (WRITE)\n11. **الفقرة:** فكرة واحدة. Topic sentence → supporting evidence → explanation → transition.\n12. **الجملة:** وضوح، دقة، إيجاز، علاقات منطقية، مصطلحات مناسبة. *The proposed method improved classification performance* أفضل من جملة طويلة لا تقول أكثر.\n13. **الروابط (transitions):** إضافة (Furthermore)، تعارض (However)، سبب/نتيجة (Therefore)، تقييد (Although). لا تضع رابطاً للزينة.\n14. **العنوان والملخص والكلمات المفتاحية** (انظر 5).\n15. **المراجعة** على 5 مستويات: المنطق العلمي، البنية، الأدلة، اللغة، متطلبات المجلة. **العلم أولاً ثم البنية ثم اللغة.**\n\n### 5) الملخص (Abstract) ⭐\n**البنية:** Background → Problem/Gap → Objective → Methods → Main Results → Conclusion/Implication.\n- يعمل مثل **مقال مصغّر**، ويجيب عن 6 أسئلة: لماذا المشكلة مهمة؟ ما الثغرة؟ ما الهدف؟ ما المنهج؟ ما النتائج؟ ماذا تعني؟\n- لا يكون عموميات فقط («AI has become increasingly important...»).\n- لا يحتوي معلومة **غير موجودة** في المقال.\n- هيكل: *X is an important problem because... However, existing approaches... To address this limitation, we... Experiments conducted on... showed that... These findings indicate that...*\n\n**العنوان:** Topic + approach + main object/context، أو [Object/Problem] + [Approach] + [Context]. مثال: *Multimodal Learning for Crop Disease Prediction Using Environmental and Soil Data*. بلا «revolutionary, novel, powerful».\n\n**الكلمات المفتاحية:** المجال، الظاهرة/المشكلة، المنهج، التطبيق، المفهوم الرئيسي. لا تكرّر كل كلمات العنوان.\n\n### 6) النتائج مقابل المناقشة\n| Results | Discussion |\n|---|---|\n| ماذا لاحظنا؟ | ماذا يعني؟ |\n| *The proposed method achieved an accuracy of 94.2%.* | *The higher accuracy may be associated with the integration of complementary features...* |\n\n### 7) اللغة المحسوبة (calibrated)\n| قوة الدليل | الأفعال |\n|---|---|\n| قوي | demonstrates، establishes، confirms |\n| متوسط | suggests، indicates، supports the hypothesis that |\n| محدود | may، might، could، is consistent with |\n\n### 8) صيغ الأقسام (Part III)\n<span class=\"label-src\">من الدرس</span>\n\n| القسم | الصيغة |\n|---|---|\n| Title | [Object/Problem] + [Approach] + [Context] |\n| Abstract | Context → Gap → Objective → Method → Results → Meaning |\n| Introduction | Broad context → Established knowledge → Specific problem → Research gap → Objective → Contribution |\n| Methods | Research design → Data → Materials → Procedure → Analysis → Evaluation |\n| Results | Question → Evidence → Observation |\n| Discussion | Finding → Interpretation → Comparison → Explanation → Implication → Limitation |\n| Conclusion | ما الذي ثبت؟ ما الإسهام؟ ماذا بقي؟ (لا يكرّر الملخص، لا نتيجة جديدة) |\n\n### 9) بناء ثغرة قوية (Part V)\n**What is known → What is limited → Why the limitation matters → What needs to be investigated.**\n- Weak: *Few studies have investigated this method.*\n- Better: *Although previous studies have demonstrated the effectiveness of X, existing approaches remain limited by Y, which prevents...*\n- Stronger: *Although X has been extensively investigated, the extent to which Y contributes to Z remains unclear. Addressing this question is important because...*\n\n**أشكال الثغرة (8):** سؤال غير محلول، حدّ منهجي، نتائج متناقضة، سياق أو فئة غير مدروسة، حدّ في البيانات، مقاربة غير مقيّمة، نقص التحقق، غياب مقارنة مناسبة.\n**الإسهام الحقيقي قد يكون:** a new question, dataset, comparison, interpretation, application, experimental design, theoretical insight, or a better validation.\n\n### 10) المراجع بهدف (Part VI): 5 وظائف\n1. إثبات حقيقة (*Previous studies have reported...*). 2. دعم اختيار منهجي. 3. إثبات حدّ (*However, previous approaches remain limited by...*). 4. مقارنة النتائج (*consistent with...*). 5. إبراز خلاف (*In contrast to previous reports...*).\nالسؤال: «لماذا هذا المرجع هنا؟». المراجع بناء حجّة لا تكديس.\n\n### 11) الأخطاء الشائعة (Part VIII): 6\n1. البدء بالمقدمة دون معرفة الرسالة (الحل: Message → Question → Gap → Contribution → Evidence).\n2. كتالوج أدبيات (Author A did X. Author B did Y.).\n3. المبالغة في الجِدّة (first, revolutionary). الأفضل: *To the best of our knowledge...*\n4. الخلط بين الارتباط والسببية.\n5. تكرار نفس الرقم في Results و Discussion و Conclusion و Abstract.\n6. المصطلحات المفرطة (jargon): عرّف المصطلحات المهمة (Nature).\n\n### 12) السلسلة المنطقية الشاملة (Part IX): 13 حلقة\nProblem ↓ Why does it matter? ↓ What is already known? ↓ What is missing? ↓ Research question ↓ Objective ↓ Method ↓ Evidence ↓ Result ↓ Interpretation ↓ Contribution ↓ Limitations ↓ Future research. **حلقة ضعيفة = مقال ضعيف.**\n\n### 13) القواعد الذهبية العشر (Part XII)\n1. فكّر قبل أن تكتب. 2. رسالة مركزية واحدة. 3. كل ادعاء له أساس. 4. فقرة = فكرة. 5. Results للأدلة، Discussion للمعنى. 6. لا تدّعِ أكثر من الدليل. 7. الوضوح أهم من التعقيد. 8. الأدبيات حجّة لا كتالوج. 9. القارئ لا يخمّن سبب وجود فقرة. 10. المقال حجّة منظّمة مدعومة بالأدلة.\n\n### 14) قائمة التحقق قبل الإرسال (Part XI)\n6 مجموعات: **المنطق العلمي** (8 أسئلة)، **البنية** (5)، **الأدلة** (5)، **اللغة** (6)، **الصور والجداول** (5)، **الإرسال** (6: نطاق المجلة، البنية، شكل المراجع، الأخلاقيات والتأليف، توفر البيانات/الشيفرة، الملفات الإضافية).\nمتطلبات المجلة في الخطوة 15: scope، article type، word count، structure، reference style، figures، tables، supplementary material، ethics، data availability، code availability، declarations، authorship.\n\n### 15) المبدأ\nلا تسأل أولاً «كيف أكتب هذه الفقرة؟» بل **«لماذا توجد هذه الفقرة، وما دورها في حجّتي؟»**\n"
+ },
+ "reminders": [],
+ "example": {
+  "title": "مثال محلول: امتحان 2025/26، التمرين 1 (5 نقاط): اكتب ملخص مشروع بـ LaTeX",
+  "src": "exam",
+  "md": "**المسألة:** «You are asked to write the abstract of a scientific project that you have already conducted. The abstract must be written in LaTeX and should respect the standard conventions of a scientific abstract.»\n\n**ماذا تريد الأستاذة؟** شيئين معاً: (1) **شكل LaTeX** صحيح (`\\documentclass`، `\\begin{document}`، بيئة `abstract`)، و(2) **بنية الملخص** من الدرس. حلها الرسمي هيكل بتعليقات: Research Problem، Methods، Results and Findings، Conclusion and future work.\n\n**الخطوات:**\n1. اختر مشروعاً تعرفه (مذكرة الليسانس أو مشروع ماستر).\n2. جملة لكل جزء: Background → Problem/Gap → Objective → Methods → Results (بالأرقام) → Conclusion.\n3. 150–200 كلمة تقريباً، بلا مراجع، بلغة محسوبة (*suggest*).\n\n```latex\n\\documentclass[12pt]{article}\n\\usepackage[utf8]{inputenc}\n\\begin{document}\n\\begin{abstract}\nGlaucoma is a leading cause of irreversible blindness, and its early detection from\nretinal fundus images remains difficult in routine screening.\n% Problem / gap\nHowever, existing deep learning models are often evaluated on a single dataset,\nwhich limits evidence about their robustness.\n% Objective + methods\nThis study aimed to evaluate a convolutional neural network for automated glaucoma\ndetection. We trained a ResNet50 model on the public REFUGE dataset and evaluated it\non an independent test set using accuracy and the area under the ROC curve (AUC).\n% Results\nThe model achieved an accuracy of 0.91 and an AUC of 0.95 on the test set.\n% Conclusion / implication\nThese findings suggest that the model may support glaucoma screening under the\nevaluated conditions; future work will address external validation and explainability.\n\\end{abstract}\n\\end{document}\n```\n**تنبيه:** الأرقام هنا مثال للتدريب، لا نتائج حقيقية. في الامتحان استعمل مشروعك الحقيقي. **جرّبنا الشيفرة بـ pdflatex.**"
+ },
+ "diagrams": [
+  {
+   "kind": "cycle",
+   "caption": "السلسلة المنطقية للمقال (Part I): كل حلقة تقود إلى التالية",
+   "nodes": [
+    {
+     "t": "Problem",
+     "d": "المشكلة"
+    },
+    {
+     "t": "Gap",
+     "d": "الثغرة"
+    },
+    {
+     "t": "Question",
+     "d": "السؤال"
+    },
+    {
+     "t": "Approach",
+     "d": "المنهج"
+    },
+    {
+     "t": "Evidence",
+     "d": "الأدلة"
+    },
+    {
+     "t": "Interpretation",
+     "d": "التفسير"
+    },
+    {
+     "t": "Contribution",
+     "d": "الإسهام"
+    }
+   ]
+  },
+  {
+   "kind": "svg",
+   "caption": "15 خطوة في 3 مراحل: فكّر، نظّم، اكتب (Part X)",
+   "svg": "<svg viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"15 steps in 3 phases: think 1-5, organize 6-10, write 11-15\" style=\"width:100%;max-width:460px;direction:ltr\">\n<g font-family=\"Readex Pro, sans-serif\" font-size=\"11\" fill=\"currentColor\">\n<rect x=\"6\" y=\"10\" width=\"110\" height=\"130\" rx=\"14\" fill=\"var(--primary)\"/><text x=\"61\" y=\"32\" text-anchor=\"middle\" font-weight=\"700\" fill=\"var(--btn-ink)\">THINK</text>\n<text x=\"16\" y=\"54\" fill=\"var(--btn-ink)\">1 Message</text><text x=\"16\" y=\"72\" fill=\"var(--btn-ink)\">2 Problem</text><text x=\"16\" y=\"90\" fill=\"var(--btn-ink)\">3 Gap</text><text x=\"16\" y=\"108\" fill=\"var(--btn-ink)\">4 Contribution</text><text x=\"16\" y=\"126\" fill=\"var(--btn-ink)\">5 Argument</text>\n<rect x=\"125\" y=\"10\" width=\"110\" height=\"130\" rx=\"14\" fill=\"var(--primary-soft)\"/><text x=\"180\" y=\"32\" text-anchor=\"middle\" font-weight=\"700\" fill=\"var(--primary)\">ORGANIZE</text>\n<text x=\"135\" y=\"54\">6 Evidence map</text><text x=\"135\" y=\"72\">7 Results</text><text x=\"135\" y=\"90\">8 Methods</text><text x=\"135\" y=\"108\">9 Discussion</text><text x=\"135\" y=\"126\">10 Introduction</text>\n<rect x=\"244\" y=\"10\" width=\"110\" height=\"130\" rx=\"14\" fill=\"var(--surface-2)\"/><text x=\"299\" y=\"32\" text-anchor=\"middle\" font-weight=\"700\" fill=\"var(--primary)\">WRITE</text>\n<text x=\"254\" y=\"54\">11 Paragraphs</text><text x=\"254\" y=\"72\">12 Sentences</text><text x=\"254\" y=\"90\">13 Transitions</text><text x=\"254\" y=\"108\">14 Title/Abstract</text><text x=\"254\" y=\"126\">15 Revise</text>\n</g></svg>"
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Central scientific message",
+   "ar": "الرسالة المركزية: أهم ما يتذكره القارئ"
+  },
+  {
+   "term": "Research topic vs research problem",
+   "ar": "موضوع عام مقابل مشكلة محددة"
+  },
+  {
+   "term": "Research gap",
+   "ar": "الثغرة: ما ينقص في الأدبيات"
+  },
+  {
+   "term": "Main / secondary contribution",
+   "ar": "الإسهام الرئيسي / الثانوي"
+  },
+  {
+   "term": "Claim → Evidence → Reasoning → Conclusion",
+   "ar": "بنية الحجّة"
+  },
+  {
+   "term": "Evidence map",
+   "ar": "خريطة: أي دليل يدعم أي ادعاء"
+  },
+  {
+   "term": "Overclaiming",
+   "ar": "ادعاء أكثر مما يسمح الدليل"
+  },
+  {
+   "term": "Association vs causation",
+   "ar": "الارتباط ليس سببية"
+  },
+  {
+   "term": "CARS model (Swales)",
+   "ar": "Create a Research Space: 3 حركات للمقدمة"
+  },
+  {
+   "term": "Territory / Niche / Occupying the niche",
+   "ar": "الميدان / الثغرة / ملء الثغرة"
+  },
+  {
+   "term": "Topic sentence",
+   "ar": "الجملة الأولى التي تعلن فكرة الفقرة"
+  },
+  {
+   "term": "Transitions",
+   "ar": "روابط منطقية: إضافة، تعارض، سبب، تقييد"
+  },
+  {
+   "term": "Abstract",
+   "ar": "الملخص: مقال مصغّر من 6 أجزاء"
+  },
+  {
+   "term": "Keywords",
+   "ar": "الكلمات المفتاحية: مجال، مشكلة، منهج، تطبيق، مفهوم"
+  },
+  {
+   "term": "Calibrated language",
+   "ar": "أفعال حسب قوة الدليل"
+  },
+  {
+   "term": "Literature catalogue",
+   "ar": "سرد المقالات واحداً واحداً بلا تحليل"
+  },
+  {
+   "term": "Jargon",
+   "ar": "مصطلحات مفرطة غير معرّفة"
+  },
+  {
+   "term": "Drake & Han (2025)",
+   "ar": "مصدر طريقة الـ 15 خطوة (PLOS Comput Biol)"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "هدف المقال والسلسلة المنطقية",
+   "count": "تعريف + 9 حلقات",
+   "remember": "- المقال = **حجّة علمية مدعومة بالأدلة**، لا تقرير.\n- **Problem → Knowledge → Gap → Question → Approach → Evidence → Finding → Interpretation → Contribution.**",
+   "exam": "A scientific paper communicates a scientific argument supported by evidence: Problem → Knowledge → Gap → Question → Approach → Evidence → Finding → Interpretation → Contribution.",
+   "hook": "**مشكلة، معرفة، ثغرة، سؤال، منهج، دليل، نتيجة، تفسير، إسهام.**",
+   "one": "المقال حجّة، والأدلة أعمدتها."
+  },
+  {
+   "id": "m2",
+   "title": "الـ 15 خطوة في 3 مراحل",
+   "count": "3 مراحل × 5",
+   "remember": "1. **THINK (1–5):** message، problem، gap، contribution، question/argument.\n2. **ORGANIZE (6–10):** evidence map، results، methods، discussion، introduction.\n3. **WRITE (11–15):** paragraphs، sentences، transitions، title/abstract/keywords، revise.",
+   "exam": "Phase 1 – Think: message, problem, gap, contribution, research question. Phase 2 – Organize: evidence, results, methods, discussion, introduction. Phase 3 – Write: paragraphs, sentences, transitions, title/abstract/keywords, revision and submission.",
+   "hook": "**فكّر، نظّم، اكتب**: والمقدمة تُبنى في الخطوة 10، لا الأولى.",
+   "one": "ترتيب الكتابة ليس ترتيب القراءة."
+  },
+  {
+   "id": "m3",
+   "title": "الرسالة المركزية (الخطوة 1)",
+   "count": "صيغة + اختبار",
+   "remember": "- صيغة: *We investigated X using Y and found Z, which provides evidence that...*\n- اختبار: *This paper demonstrates that...*\n- الرسالة ≠ الموضوع، العنوان، المنهج، قائمة النتائج.",
+   "exam": "Central message: \"We investigated X using Y and found Z, which provides evidence that...\". Test: complete \"This paper demonstrates that...\".",
+   "hook": "**جملة واحدة يحفظها القارئ.**",
+   "one": "إذا لم تستطع إكمال الجملة، لم تفكّر بما يكفي بعد."
+  },
+  {
+   "id": "m4",
+   "title": "الموضوع مقابل المشكلة (الخطوة 2)",
+   "count": "مقارنة + 5 أسئلة",
+   "remember": "- **Topic:** *AI in agriculture* (عام).\n- **Problem:** الأنظمة تعتمد على نوع بيانات واحد فتضيّع معلومات مكمّلة.\n- اسأل: ما لا يعمل؟ ما غير المؤكد؟ ما الحدّ؟ ما غير المفهوم؟ ما الصعوبة الباقية؟",
+   "exam": "A topic is broad (e.g., AI in agriculture); a research problem identifies something that requires investigation (e.g., existing systems rely on a single data modality and fail to exploit complementary information).",
+   "hook": "**الموضوع غرفة، والمشكلة الشقّ في جدارها.**",
+   "one": "المشكلة تقول ما الذي لا يعمل بعد."
+  },
+  {
+   "id": "m5",
+   "title": "الثغرة البحثية (الخطوة 3)",
+   "count": "تعريف + 8 أشكال",
+   "remember": "- ما **ينقص أو غير كافٍ أو متناقض** في الأدبيات، و**لا تُخترع**.\n- 8 أشكال: سؤال غير محلول، حدّ منهجي، نتائج متناقضة، سياق غير مدروس، حدّ بيانات، مقاربة غير مقيّمة، نقص تحقق، غياب مقارنة.\n- ≠ «لا أحد استعمل طريقتي».",
+   "exam": "Weak gap: \"Few studies have used our particular algorithm.\" Stronger: \"Although previous studies have demonstrated the usefulness of X, the integration of Y and Z remains insufficiently investigated under...\"",
+   "hook": "**الثغرة تُكتشف ولا تُصنع.**",
+   "one": "الثغرة تخرج من الأدبيات، لا من رغبتك."
+  },
+  {
+   "id": "m6",
+   "title": "الإسهام (الخطوة 4)",
+   "count": "رئيسي + ثانوي",
+   "remember": "- يجيب: ماذا يضيف المقال؟\n- *The main contribution of this study is...*\n- **قابل للتحقق**.\n- لا: *innovative and powerful*. نعم: *introduces a framework that integrates X and Y to address Z*.",
+   "exam": "Avoid: \"This study presents an innovative and powerful method.\" Prefer: \"This study introduces a framework that integrates X and Y to address Z.\"",
+   "hook": "**قل ماذا أضفت، لا كم هو رائع.**",
+   "one": "الإسهام الجيد محدد ويمكن التحقق منه."
+  },
+  {
+   "id": "m7",
+   "title": "بنية الحجّة (الخطوة 5)",
+   "count": "4 عناصر",
+   "remember": "1. **Claim:** الطريقة تحسّن الأداء.\n2. **Evidence:** أداء أعلى بنفس بروتوكول التقييم.\n3. **Reasoning:** قد يرتبط بدمج خصائص مكمّلة.\n4. **Conclusion:** النتائج تدعم فائدة الدمج.\n- الارتباط ≠ السببية.",
+   "exam": "Claim → Evidence → Reasoning → Conclusion. Claim: the proposed approach improves prediction performance. Evidence: higher performance under the same evaluation protocol. Reasoning: the improvement may be associated with complementary features. Conclusion: the results support the usefulness of the integration.",
+   "hook": "**ادّعِ، أثبت، فسّر، استنتج.**",
+   "one": "لا ادعاء بلا دليل."
+  },
+  {
+   "id": "m8",
+   "title": "خريطة الأدلة وترتيب النتائج (6–7)",
+   "count": "قاعدتان + جدول من 4 أعمدة",
+   "remember": "- **القاعدة الذهبية:** كل ادعاء مهم يمكن تتبّعه إلى دليل.\n- **جدول الخريطة (4 أعمدة):** Claim | Evidence | Source | Interpretation.\n  - X improves Y | Experiment 1 | Figure 2 | Supports hypothesis\n  - Method A differs from B | Statistical comparison | Table 3 | Indicates difference\n  - Limitation exists | Error analysis | Figure 4 | Defines boundary\n- النتائج حسب **الأسئلة**: RQ1 → Evidence، RQ2 → Evidence...\n- لا حسب الترتيب الزمني للتجارب.",
+   "exam": "Evidence map: a table with four columns (Claim, Evidence, Source, Interpretation), e.g., X improves Y | Experiment 1 | Figure 2 | Supports hypothesis. It prevents the manuscript from becoming a collection of unsupported statements. Organize Results according to the scientific questions they answer (Research Question 1 → Evidence, Research Question 2 → Evidence), not in the chronological order of the experiments.",
+   "hook": "**سؤال ثم دليله**، لا يوم التجربة.",
+   "one": "النتائج مرتبة حسب ما تجيب عنه."
+  },
+  {
+   "id": "m9",
+   "title": "المنهج (الخطوة 8)",
+   "count": "6 مراحل + 9 أسئلة",
+   "remember": "- Question → design → data → procedure → analysis → evaluation.\n- يجيب: أي بيانات؟ كيف جُمعت؟ كيف عولجت؟ أي طرق؟ لماذا؟ أي معاملات؟ كيف قُيّم الأداء؟ أي إحصاء؟ أي baseline؟\n- لا تبرير بـ *widely used*.",
+   "exam": "The Methods should allow a knowledgeable reader to understand how the research question was investigated and how the results can be evaluated or reproduced: research question → experimental design → data → procedure → analysis → evaluation.",
+   "hook": "**قارئ خبير يعيد تجربتك.**",
+   "one": "المنهج يشرح كيف ولماذا، لا ماذا فقط."
+  },
+  {
+   "id": "m10",
+   "title": "المناقشة (الخطوة 9)",
+   "count": "7 خطوات",
+   "remember": "1. النتيجة الرئيسية.\n2. التفسير.\n3. المقارنة مع الأبحاث السابقة.\n4. شرح الاتفاق أو الاختلاف.\n5. الآثار العلمية والعملية.\n6. الحدود.\n7. البحث المستقبلي.\n- لا تكرّر النتائج، ولا تبالغ.",
+   "exam": "Discussion: main finding → interpretation → comparison with previous research → explanation of agreement/disagreement → implications → limitations → future research.",
+   "hook": "**وجدنا، يعني، مثل غيرنا، لماذا، فائدة، حدود، بعدها.**",
+   "one": "المناقشة تجيب: ماذا تعني النتائج؟"
+  },
+  {
+   "id": "m11",
+   "title": "نموذج CARS للمقدمة (الخطوة 10)",
+   "count": "3 حركات",
+   "remember": "1. **Establish a territory:** الميدان، أهميته، المعروف.\n2. **Establish a niche:** الثغرة (*However, Despite these advances, Nevertheless...*).\n3. **Occupy the niche:** الهدف، السؤال، المنهج، الإسهام (*To address this gap, we propose...*).\n- إطار مرن، لا قالب جامد (Samraj 2002).",
+   "exam": "CARS model (Swales): Move 1 – establish a territory; Move 2 – establish a niche (the gap); Move 3 – occupy the niche (present the study, objective, approach and contribution).",
+   "hook": "**أرض، شقّ، ثم ادخل الشقّ.**",
+   "one": "المقدمة تنتقل من العام إلى ثغرتك ثم إلى عملك."
+  },
+  {
+   "id": "m12",
+   "title": "الفقرة والجملة والروابط (11–13)",
+   "count": "3 قواعد",
+   "remember": "- **فقرة = فكرة**: topic sentence → evidence → explanation → transition.\n- **جملة:** clarity، precision، concision، logic، terminology.\n- **روابط:** addition (Furthermore)، contrast (However)، cause (Therefore)، qualification (Although).",
+   "exam": "A paragraph develops one main idea: topic sentence → supporting evidence → explanation → link/transition. Transitions must express a real logical relationship.",
+   "hook": "**فكرة واحدة، جملة واضحة، رابط صادق.**",
+   "one": "الوضوح أهم من التعقيد."
+  },
+  {
+   "id": "m13",
+   "star": true,
+   "title": "بنية الملخص (Abstract)",
+   "count": "6 أجزاء",
+   "remember": "1. **Background** (لماذا المشكلة مهمة).\n2. **Problem/Gap.**\n3. **Objective.**\n4. **Methods.**\n5. **Main Results.**\n6. **Conclusion/Implication.**\n- مقال مصغّر، بلا عموميات، بلا معلومة غائبة عن المقال.",
+   "exam": "Abstract structure: Background → Problem/Gap → Objective → Methods → Main Results → Conclusion/Implication. \"X is an important problem because... However, existing approaches... To address this limitation, we... Experiments conducted on... showed that... These findings indicate that...\"",
+   "hook": "**لماذا، ما الناقص، ماذا أردنا، كيف، ماذا وجدنا، ماذا يعني.**",
+   "one": "الملخص يجيب عن 6 أسئلة في فقرة واحدة."
+  },
+  {
+   "id": "m14",
+   "title": "العنوان والكلمات المفتاحية",
+   "count": "صيغة + 5 أنواع",
+   "remember": "- **العنوان:** [Object/Problem] + [Approach] + [Context]: إعلامي، دقيق، موجز، مفهوم، وفيّ للمحتوى.\n- بلا *revolutionary, novel, powerful*.\n- **الكلمات:** المجال، المشكلة، المنهج، التطبيق، المفهوم الرئيسي. لا تكرار كل كلمات العنوان.",
+   "exam": "Title formula: [Object/Problem] + [Approach] + [Context], e.g., \"Multimodal Learning for Crop Disease Prediction Using Environmental and Soil Data\".",
+   "hook": "**ماذا + كيف + أين.**",
+   "one": "العنوان يقول المحتوى بلا مبالغة."
+  },
+  {
+   "id": "m15",
+   "title": "المراجعة على 5 مستويات (الخطوة 15)",
+   "count": "5 مستويات",
+   "remember": "1. **المنطق العلمي.**\n2. **البنية.**\n3. **الأدلة.**\n4. **اللغة.**\n5. **متطلبات المجلة** (scope، word count، reference style، data/code availability...).\n- العلم أولاً، ثم البنية، ثم اللغة.",
+   "exam": "Revision levels: (1) scientific logic, (2) structure, (3) evidence, (4) language, (5) journal requirements. Check the science first, then the structure, then the language.",
+   "hook": "**من الأساس إلى الطلاء.**",
+   "one": "لا تصحّح نحو مقال منطقه ضعيف."
+  },
+  {
+   "id": "m16",
+   "title": "Results مقابل Discussion",
+   "count": "مقارنة من 2",
+   "remember": "| | Results | Discussion |\n|---|---|---|\n| السؤال | ماذا لاحظنا؟ | ماذا يعني؟ |\n| مثال | accuracy of 94.2% | may be associated with... |",
+   "exam": "Results: \"The proposed method achieved an accuracy of 94.2%.\" Discussion: \"The higher accuracy may be associated with the integration of complementary features, although additional experiments would be required...\"",
+   "hook": "**النتائج عيون، والمناقشة عقل.**",
+   "one": "النتائج تعرض، والمناقشة تفسّر."
+  },
+  {
+   "id": "m17",
+   "title": "اللغة المحسوبة",
+   "count": "3 مستويات",
+   "remember": "1. **قوي:** demonstrates، establishes، confirms.\n2. **متوسط:** suggests، indicates، supports the hypothesis that.\n3. **محدود:** may، might، could، is consistent with.\n- *suggest* أحوط من *prove*.",
+   "exam": "Strong evidence: demonstrates, establishes, confirms. Moderate: suggests, indicates. Limited: may, might, could, is consistent with.",
+   "hook": "**صوت الفعل على قدر قوة الدليل.**",
+   "one": "لا تقل prove إذا كان دليلك suggests."
+  },
+  {
+   "id": "m18",
+   "title": "بناء ثغرة قوية",
+   "count": "4 مراحل",
+   "remember": "1. ما المعروف.\n2. ما المحدود.\n3. لماذا يهمّ الحدّ.\n4. ما يجب دراسته.\n- **الثغرة تُبرهن، لا تُعلن.**",
+   "exam": "What is known → What is limited → Why the limitation matters → What needs to be investigated.",
+   "hook": "**نعرف، لكن، وهذا مهم، لذلك.**",
+   "one": "الثغرة القوية لها سبب أهمية."
+  },
+  {
+   "id": "m19",
+   "title": "وظائف المراجع",
+   "count": "5 وظائف",
+   "remember": "1. إثبات حقيقة.\n2. دعم اختيار منهجي.\n3. إثبات حدّ.\n4. مقارنة النتائج.\n5. إبراز خلاف.\n- سؤال: لماذا هذا المرجع هنا؟",
+   "exam": "A reference should have a purpose: establishing a fact, supporting a methodological choice, establishing a limitation, comparing findings, identifying disagreement.",
+   "hook": "**حقيقة، طريقة، حدّ، مقارنة، خلاف.**",
+   "one": "المرجع جزء من الحجّة لا زينة."
+  },
+  {
+   "id": "m20",
+   "title": "الأخطاء الستة الشائعة",
+   "count": "6 أخطاء",
+   "remember": "1. البدء بالمقدمة.\n2. كتالوج أدبيات.\n3. مبالغة في الجِدّة.\n4. ارتباط = سببية.\n5. تكرار نفس المعلومة.\n6. jargon مفرط.",
+   "exam": "Common mistakes: starting with the Introduction, writing a literature catalogue, overclaiming novelty, confusing correlation and causation, repeating the same information, excessive jargon.",
+   "hook": "**بداية، كتالوج، مبالغة، سببية، تكرار، رطانة.**",
+   "one": "كل خطأ منها يضعف الحجّة."
+  },
+  {
+   "id": "m21",
+   "title": "مبادئ الأسلوب العلمي (من TP1، توضيح إضافي)",
+   "count": "6 مبادئ + 3 أشياء نتجنبها",
+   "remember": "1. **Precision** (الدقة): أرقام وشروط بدل كلمات عامة.\n2. **Clarity** (الوضوح).\n3. **Conciseness** (الإيجاز): بلا تكرار.\n4. **Objectivity** (الموضوعية): بلا «I think» ولا مبالغة.\n5. **Formality** (الأسلوب الرسمي): بلا *really, super, lots of*.\n6. **Logical organization** (التنظيم المنطقي).\n- + الدعم بالأدلة عند الحاجة.\n- **نتجنب:** الغموض، التكرار، الادعاءات المبالغ فيها.\n- مصدرها TP1 (عمل تطبيقي)، وهي تطبيق لقواعد الجملة في الخطوات 11–13.",
+   "exam": "A scientific text should be precise, clear, concise, objective, logically organized, formal, and supported by appropriate evidence. It avoids vague expressions, unsupported claims, excessive repetition and informal language.",
+   "hook": "**دقيق، واضح، موجز، محايد، رسمي، مرتّب.**",
+   "one": "الكتابة العلمية وضوح ودقة، لا كلمات معقدة."
+  }
+ ],
+ "mistakes": [
+  "البدء بكتابة المقدمة قبل معرفة الرسالة المركزية.",
+  "الخلط بين **الموضوع** (عام) و**المشكلة** (محددة).",
+  "ثغرة من نوع «لا أحد استعمل طريقتي» أو «few studies».",
+  "مناقشة تكرّر الأرقام: *Our method achieved 95% accuracy. Table 3 shows 95% accuracy.*",
+  "كتابة *X caused Y* والدراسة تثبت فقط *X was associated with Y*.",
+  "ملخص كله عموميات أو فيه معلومة غير موجودة في المقال.",
+  "ترتيب النتائج حسب تاريخ التجارب لا حسب الأسئلة.",
+  "تبرير المنهج بـ *because it is widely used*.",
+  "إضافة *Furthermore* للزينة دون علاقة منطقية حقيقية."
+ ],
+ "think": [
+  {
+   "q": "لماذا تُبنى المقدمة في الخطوة 10 وليس في الخطوة 1؟",
+   "a": "لأن المقدمة تعرض المشكلة والثغرة والإسهام، ولا يمكن كتابتها جيداً قبل معرفة الرسالة والأدلة. **ترتيب العرض للقارئ ليس ترتيب البناء للباحث** (فكرة Drake & Han)."
+  },
+  {
+   "q": "حوّل هذه الجملة إلى ثغرة قوية: «Few studies have investigated this method.»",
+   "a": "*Although X has been extensively investigated, the extent to which Y contributes to Z remains unclear. Addressing this question is important because...* (معروف ← محدود ← لماذا يهم ← ما يجب دراسته)."
+  },
+  {
+   "q": "صنّف: «The model achieved an AUC of 0.95» و«This suggests the features are complementary».",
+   "a": "الأولى **Results** (ملاحظة)، والثانية **Discussion** (تفسير)."
+  }
+ ],
+ "check": [
+  {
+   "id": "init-4-q1",
+   "type": "mcq",
+   "q": "According to the course, what is the primary purpose of a scientific paper?",
+   "options": [
+    "To report everything the researcher did",
+    "To communicate a scientific argument supported by evidence",
+    "To list the results",
+    "To cite many references"
+   ],
+   "answer": 1,
+   "explain": "المقال حجّة علمية مدعومة بالأدلة، لا تقرير."
+  },
+  {
+   "id": "init-4-q2",
+   "type": "mcq",
+   "q": "Which is a research **problem**, not a topic?",
+   "options": [
+    "Artificial intelligence in agriculture",
+    "Machine learning in healthcare",
+    "Existing prediction systems rely on a single data modality and fail to exploit complementary soil data",
+    "Deep learning"
+   ],
+   "answer": 2,
+   "explain": "المشكلة تحدد ما لا يعمل ويحتاج دراسة."
+  },
+  {
+   "id": "init-4-q3",
+   "type": "short",
+   "q": "Give the standard structure of a scientific abstract (6 parts).",
+   "model": "Background → Problem/Gap → Objective → Methods → Main Results → Conclusion/Implication.",
+   "explain": "هذا جوهر التمرين 1 في امتحان 2025/26."
+  },
+  {
+   "id": "init-4-q4",
+   "type": "mcq",
+   "q": "In the CARS model, Move 2 is:",
+   "options": [
+    "Establishing a territory",
+    "Establishing a niche (the gap)",
+    "Occupying the niche",
+    "Writing the conclusion"
+   ],
+   "answer": 1,
+   "explain": "Move 2 = إظهار الثغرة (However, Despite these advances...)."
+  },
+  {
+   "id": "init-4-q5",
+   "type": "tf",
+   "q": "Results should be organized in the chronological order in which experiments were performed.",
+   "answer": false,
+   "explain": "خطأ: حسب الأسئلة العلمية التي تجيب عنها."
+  },
+  {
+   "id": "init-4-q6",
+   "type": "mcq",
+   "q": "Which verb fits **limited** evidence?",
+   "options": [
+    "demonstrates",
+    "establishes",
+    "may",
+    "confirms"
+   ],
+   "answer": 2,
+   "explain": "may / might / could / is consistent with للدليل المحدود."
+  },
+  {
+   "id": "init-4-q7",
+   "type": "short",
+   "q": "List the 7 steps of a strong Discussion.",
+   "model": "Main finding, interpretation, comparison with previous research, explanation of agreement/disagreement, scientific or practical implications, limitations, future research.",
+   "explain": "نصف نقطة لكل خطوتين صحيحتين تقريباً."
+  },
+  {
+   "id": "init-4-q8",
+   "type": "mcq",
+   "q": "Which is the weakest research gap?",
+   "options": [
+    "Although X has been extensively investigated, the extent to which Y contributes to Z remains unclear",
+    "Few studies have used our particular algorithm",
+    "Existing approaches remain limited by Y, which prevents...",
+    "Results on X are contradictory across datasets"
+   ],
+   "answer": 1,
+   "explain": "الثغرة لا تعني «لا أحد استعمل طريقتي»."
+  },
+  {
+   "id": "init-4-q9",
+   "type": "short",
+   "q": "Complete the central-message formula and its test sentence.",
+   "model": "\"We investigated X using Y and found Z, which provides evidence that...\"; test: \"This paper demonstrates that...\"",
+   "explain": "إذا لم تستطع إكمال الجملة، فالمقال يحتاج توضيحاً مفاهيمياً."
+  },
+  {
+   "id": "init-4-q10",
+   "type": "mcq",
+   "q": "In which order should a manuscript be revised?",
+   "options": [
+    "Language → structure → science",
+    "Science → structure → language",
+    "References → figures → title",
+    "Grammar only"
+   ],
+   "answer": 1,
+   "explain": "خطأ شائع: تصحيح نحو مقال منطقه ضعيف."
+  },
+  {
+   "id": "init-4-q11",
+   "type": "tf",
+   "q": "The abstract may contain information that does not appear in the paper if it helps the reader.",
+   "answer": false,
+   "explain": "خطأ: لا معلومة في الملخص غائبة عن المقال."
+  },
+  {
+   "id": "init-4-q12",
+   "type": "mcq",
+   "q": "\"X was associated with Y\" allows you to write:",
+   "options": [
+    "X causes Y",
+    "X was associated with Y (no causal claim)",
+    "X proves Y",
+    "Y depends only on X"
+   ],
+   "answer": 1,
+   "explain": "الارتباط ليس سببية."
+  },
+  {
+   "id": "init-4-q13",
+   "type": "short",
+   "q": "Give the title formula and one example.",
+   "model": "[Object/Problem] + [Approach] + [Context], e.g., \"Multimodal Learning for Crop Disease Prediction Using Environmental and Soil Data\".",
+   "explain": "بلا كلمات ترويجية."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "هدف المقال",
+   "back": "حجّة علمية مدعومة بالأدلة"
+  },
+  {
+   "front": "3 مراحل",
+   "back": "THINK (1–5) · ORGANIZE (6–10) · WRITE (11–15)"
+  },
+  {
+   "front": "صيغة الرسالة",
+   "back": "We investigated X using Y and found Z, which provides evidence that..."
+  },
+  {
+   "front": "بنية الحجّة",
+   "back": "Claim → Evidence → Reasoning → Conclusion"
+  },
+  {
+   "front": "CARS",
+   "back": "Territory → Niche (gap) → Occupy the niche"
+  },
+  {
+   "front": "الملخص (6)",
+   "back": "Background → Problem/Gap → Objective → Methods → Results → Conclusion"
+  },
+  {
+   "front": "العنوان",
+   "back": "[Object/Problem] + [Approach] + [Context]"
+  },
+  {
+   "front": "Results / Discussion",
+   "back": "ماذا لاحظنا / ماذا يعني"
+  },
+  {
+   "front": "المناقشة (7)",
+   "back": "finding · interpretation · comparison · explanation · implications · limitations · future"
+  },
+  {
+   "front": "لغة محسوبة",
+   "back": "demonstrates > suggests > may"
+  },
+  {
+   "front": "ثغرة قوية",
+   "back": "known → limited → why it matters → what to investigate"
+  },
+  {
+   "front": "5 مستويات مراجعة",
+   "back": "logic · structure · evidence · language · journal"
+  },
+  {
+   "front": "الفقرة",
+   "back": "topic sentence → evidence → explanation → transition"
+  },
+  {
+   "front": "وظائف المرجع (5)",
+   "back": "fact · method · limitation · comparison · disagreement"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Part I §1: هدف المقال + 8 أسئلة + السلسلة",
+   "where": "الشرح 1، للحفظ 1، المخطط",
+   "ok": true
+  },
+  {
+   "src": "Step 1: الرسالة المركزية (صيغة، اختبار، ما ليست)",
+   "where": "الشرح 2، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Step 2: الموضوع مقابل المشكلة + 5 أسئلة",
+   "where": "الشرح 2، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Step 3: الثغرة (8 أشكال، weak/strong، الإسهام الحقيقي)",
+   "where": "الشرح 2 و← أعمق 9، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Step 4: الإسهام (رئيسي/ثانوي، قابل للتحقق)",
+   "where": "للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Step 5: Claim → Evidence → Reasoning → Conclusion + مثال",
+   "where": "للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Step 6: خريطة الأدلة + القاعدة الذهبية + الجدول (صورة ص 6)",
+   "where": "للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Step 7: ترتيب النتائج حسب الأسئلة",
+   "where": "للحفظ 8، سؤال 5",
+   "ok": true
+  },
+  {
+   "src": "Step 8: المنهج (6 مراحل، 9 أسئلة)",
+   "where": "للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "Step 9: المناقشة (7 خطوات، overclaiming)",
+   "where": "للحفظ 10، سؤال 7",
+   "ok": true
+  },
+  {
+   "src": "Step 10: CARS (3 moves + transitions + Samraj)",
+   "where": "الشرح 3، للحفظ 11",
+   "ok": true
+  },
+  {
+   "src": "Steps 11–13: الفقرة، الجملة، الروابط",
+   "where": "الشرح 4، للحفظ 12",
+   "ok": true
+  },
+  {
+   "src": "Step 14: العنوان، الملخص، الكلمات المفتاحية",
+   "where": "الشرح 5، للحفظ 13–14، مثال محلول",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Step 15: المراجعة (5 مستويات + متطلبات المجلة)",
+   "where": "للحفظ 15، ← أعمق 14",
+   "ok": true
+  },
+  {
+   "src": "Part III: صيغ الأقسام",
+   "where": "← أعمق 8",
+   "ok": true
+  },
+  {
+   "src": "Part IV: Results vs Discussion",
+   "where": "الشرح 6، للحفظ 16",
+   "ok": true
+  },
+  {
+   "src": "Part V: بناء الثغرة (weak/better/stronger)",
+   "where": "← أعمق 9، للحفظ 18",
+   "ok": true
+  },
+  {
+   "src": "Part VI: وظائف المراجع (5)",
+   "where": "← أعمق 10، للحفظ 19",
+   "ok": true
+  },
+  {
+   "src": "Part VII: مستويات اليقين",
+   "where": "الشرح 7، للحفظ 17",
+   "ok": true
+  },
+  {
+   "src": "Part VIII: الأخطاء الشائعة (6)",
+   "where": "← أعمق 11، للحفظ 20",
+   "ok": true
+  },
+  {
+   "src": "Part IX: السلسلة الشاملة (13 حلقة)",
+   "where": "← أعمق 12",
+   "ok": true
+  },
+  {
+   "src": "Part X: workflow في 3 مراحل",
+   "where": "المخطط، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Part XI: قائمة التحقق (6 مجموعات)",
+   "where": "← أعمق 14",
+   "ok": true
+  },
+  {
+   "src": "Part XII: القواعد الذهبية العشر + Final formula + المبدأ",
+   "where": "← أعمق 13 و15",
+   "ok": true
+  },
+  {
+   "src": "TP1 (توضيح إضافي): مبادئ الأسلوب العلمي الستة",
+   "where": "للحفظ 21",
+   "ok": true
+  },
+  {
+   "src": "المراجع: Drake & Han 2025، Swales CARS، Samraj 2002، Nature 2018",
+   "where": "الكلمات المفتاحية، للحفظ 11",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الدرس ثنائي اللغة (إنجليزي/فرنسي). كتبنا جمل «اكتبها في الامتحان» بالإنجليزية لأن آخر امتحان (2025/26) كان بالإنجليزية.",
+  "جدول خريطة الأدلة في الخطوة 6 صورة داخل الملف (الصفحة 6)، نقلناه كما هو في «للحفظ 8».",
+  "الملخص في المثال المحلول نموذج للتدريب، والأرقام فيه ليست نتائج حقيقية."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "المقال ليس تقريراً عمّا فعلت، بل **حجّة علمية** مدعومة بالأدلة. نفكّر، ثم ننظّم، ثم نكتب.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "السلسلة المنطقية للمقال (Part I): كل حلقة تقود إلى التالية",
+    "items": [
+     {
+      "t": "Problem",
+      "d": "المشكلة"
+     },
+     {
+      "t": "Gap",
+      "d": "الثغرة"
+     },
+     {
+      "t": "Question",
+      "d": "السؤال"
+     },
+     {
+      "t": "Approach",
+      "d": "المنهج"
+     },
+     {
+      "t": "Evidence",
+      "d": "الأدلة"
+     },
+     {
+      "t": "Interpretation",
+      "d": "التفسير"
+     },
+     {
+      "t": "Contribution",
+      "d": "الإسهام"
+     },
+     {
+      "t": "↺ Problem",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   },
+   {
+    "kind": "svg",
+    "caption": "15 خطوة في 3 مراحل: فكّر، نظّم، اكتب (Part X)",
+    "svg": "<svg viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"15 steps in 3 phases: think 1-5, organize 6-10, write 11-15\" style=\"width:100%;max-width:460px;direction:ltr\">\n<g font-family=\"Readex Pro, sans-serif\" font-size=\"11\" fill=\"currentColor\">\n<rect x=\"6\" y=\"10\" width=\"110\" height=\"130\" rx=\"14\" fill=\"var(--primary)\"/><text x=\"61\" y=\"32\" text-anchor=\"middle\" font-weight=\"700\" fill=\"var(--btn-ink)\">THINK</text>\n<text x=\"16\" y=\"54\" fill=\"var(--btn-ink)\">1 Message</text><text x=\"16\" y=\"72\" fill=\"var(--btn-ink)\">2 Problem</text><text x=\"16\" y=\"90\" fill=\"var(--btn-ink)\">3 Gap</text><text x=\"16\" y=\"108\" fill=\"var(--btn-ink)\">4 Contribution</text><text x=\"16\" y=\"126\" fill=\"var(--btn-ink)\">5 Argument</text>\n<rect x=\"125\" y=\"10\" width=\"110\" height=\"130\" rx=\"14\" fill=\"var(--primary-soft)\"/><text x=\"180\" y=\"32\" text-anchor=\"middle\" font-weight=\"700\" fill=\"var(--primary)\">ORGANIZE</text>\n<text x=\"135\" y=\"54\">6 Evidence map</text><text x=\"135\" y=\"72\">7 Results</text><text x=\"135\" y=\"90\">8 Methods</text><text x=\"135\" y=\"108\">9 Discussion</text><text x=\"135\" y=\"126\">10 Introduction</text>\n<rect x=\"244\" y=\"10\" width=\"110\" height=\"130\" rx=\"14\" fill=\"var(--surface-2)\"/><text x=\"299\" y=\"32\" text-anchor=\"middle\" font-weight=\"700\" fill=\"var(--primary)\">WRITE</text>\n<text x=\"254\" y=\"54\">11 Paragraphs</text><text x=\"254\" y=\"72\">12 Sentences</text><text x=\"254\" y=\"90\">13 Transitions</text><text x=\"254\" y=\"108\">14 Title/Abstract</text><text x=\"254\" y=\"126\">15 Revise</text>\n</g></svg>"
+   }
+  ],
+  "traps": [
+   "البدء بكتابة المقدمة قبل معرفة الرسالة المركزية.",
+   "الخلط بين **الموضوع** (عام) و**المشكلة** (محددة).",
+   "ثغرة من نوع «لا أحد استعمل طريقتي» أو «few studies»."
+  ],
+  "lesson": [
+   {
+    "h": "السلسلة المنطقية",
+    "md": "مشكلة، ثم ما يُعرف، ثم **الثغرة**، ثم السؤال، ثم المنهج، ثم الأدلة، ثم النتيجة وتفسيرها، ثم **الإسهام**. كل حلقة تقود إلى التي بعدها.",
+    "v": 0
+   },
+   {
+    "h": "15 خطوة في 3 مراحل",
+    "md": "**فكّر** أولاً: الرسالة، المشكلة، الثغرة، الإسهام، الحجّة. ثم **نظّم**: خريطة الأدلة، النتائج، المنهج، المناقشة، المقدمة. ثم **اكتب**: الفقرات والجمل والروابط والعنوان والملخص، ثم راجع. ترتيب الكتابة ليس ترتيب القراءة.",
+    "v": 1
+   },
+   {
+    "h": "الموضوع والمشكلة والثغرة",
+    "md": "الموضوع عام، والمشكلة محددة: ما الذي لا يعمل؟ والثغرة هي ما ينقص في الأدبيات أو يتناقض، وتُثبت ولا تُخترع. وليست «لا أحد استعمل طريقتي»."
+   },
+   {
+    "h": "النتائج والمناقشة",
+    "md": "النتائج تقول: **ماذا لاحظنا؟** والمناقشة تقول: **ماذا يعني؟** وفيها: التفسير، المقارنة بالسابق، الآثار، الحدود، والمستقبل. والارتباط لا يعني السببية."
+   },
+   {
+    "h": "المقدمة والملخص",
+    "md": "المقدمة بنموذج CARS: حدّد الميدان، ثم أظهر الثغرة، ثم املأها بهدفك وإسهامك. والملخص مقال مصغّر: خلفية، مشكلة، هدف، منهج، نتائج، خلاصة. وهذا جاء في امتحان."
+   },
+   {
+    "h": "اللغة المحسوبة",
+    "md": "كلمات قوية مثل demonstrates لما أثبتّه فعلاً، ومتوسطة مثل suggests، ومحدودة مثل may. وتجنّب المبالغة مثل novel و revolutionary."
+   }
+  ]
+ }
+}

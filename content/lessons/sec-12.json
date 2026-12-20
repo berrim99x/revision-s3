@@ -1,0 +1,605 @@
+{
+ "id": "sec-12",
+ "module": "sec",
+ "n": 12,
+ "title": "أمن تطبيقات الهاتف (Mobile Application Security)",
+ "titleSrc": "Mobile Application Security (MSM/MDM, remote wipe, compliance and revocation, geofencing, secure storage, MSS, BYOD, shift-left, MASVS/MASTG, testing tools, pinning, AI, API authorization, rate limiting, course conclusion)",
+ "source": {
+  "file": "session12_Mobile_Application_Security.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 12 of 12"
+ },
+ "scope": "out",
+ "kinds": [
+  "definitions",
+  "comparisons"
+ ],
+ "hasPastExam": false,
+ "pastExamNote": "**خارج امتحان هذه السنة:** جلسة **Mobile Application Security** ليست ضمن برنامج الامتحان النهائي (حسب ما أكدته). شرحناها للفهم لأنها تربط كل المقياس: التخزين الآمن (الجلسة 8)، الشهادات (3)، المصادقة والتفويض (6)، الاختبار (9)، والكشف (10). لم يأتِ منها سؤال في امتحان 2025/26.",
+ "idea": "جهاز IoT مؤمّن بالكامل يُتحكم فيه عبر **تطبيق هاتف غير آمن** = آمن بقدر **أضعف حلقة**. هذه الجلسة:\n- **MSM/MDM** (التنفيذ التقني المركزي: مسح عن بعد، سحب الوصول، geofencing) و **MSS** (السياسة: BYOD أم ملك الشركة).\n- **التخزين الآمن** (Keystore/Keychain)، **shift-left** و **OWASP MASVS/MASTG**، **أدوات الاختبار** و **certificate pinning**.\n- **الخلفية (API):** التفويض يُفرض **في الخادم**، و **rate limiting**.",
+ "quick": [
+  "MSM / MDM",
+  "Remote wipe = cryptographic erasure · selective wipe",
+  "Compliance tracking · auto-revocation (zero trust)",
+  "Geofencing (location can be spoofed)",
+  "Android Keystore · iOS Keychain/Secure Enclave",
+  "Plaintext credentials = recurring finding",
+  "Sandboxing is not enough",
+  "MSS: compliance, risk assessment, usage policy",
+  "BYOD vs corporate-owned",
+  "Shift-left · threat modeling",
+  "OWASP MASVS + MASTG",
+  "Static · dynamic · network · binary analysis",
+  "APKTool · JADX · Frida · MobSF · Burp/Charles · Ghidra · emulators · NowSecure/Zimperium/Lookout",
+  "Dedicated test device",
+  "Certificate pinning (and its fragility)",
+  "Emulator + real device",
+  "ML malware classification (Play Protect)",
+  "Server-side authorization",
+  "Rate limiting"
+ ],
+ "analogy": "**التطبيق = جهاز التحكم عن بعد (الريموت) لبيت ذكي:**\n- **MDM** = مكتب أمن الشركة الذي يسجل كل ريموت، ويستطيع **تعطيل** ريموت ضاع (**remote wipe**) أو **سحب صلاحيته** إن عُبث به (**jailbreak**).\n- **Keystore** = **خزنة داخل الريموت** لا يُستخرج منها المفتاح حتى لو فُك الريموت.\n- **Pinning** = الريموت يقبل فقط **بوابة بيت محددة** يعرف بصمتها، لا أي بوابة عليها ختم معروف.\n- **تفويض في التطبيق فقط** = إخفاء زر «افتح كل الأبواب» في الريموت، بينما **الباب نفسه** لا يتحقق من هوية من يضغط.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) إدارة أمن الهاتف (MSM) (الشكل 1)\n- **MSM** (غالباً عبر منصة **MDM**): السياسات والضوابط التقنية التي تطبقها المنظمة على الهواتف التي تديرها: **فرض الإعدادات الأمنية**، **مراقبة الامتثال**، و**الإجراء التصحيحي**، **مركزياً وعلى نطاق واسع**.\n- **Remote wipe:** عند ضياع/سرقة الهاتف يأمر المدير **بمسح** كل البيانات (أو فقط التطبيق المُدار وبياناته = **selective wipe**). تطبيق لمبدأ **cryptographic erasure** (الجلسة 8): المسح **فوري تقريباً** بـ**إتلاف مفتاح التشفير** بدل الكتابة فوق كل التخزين.\n- **Access tracking & revocation:** جرد حي لكل جهاز وحالة امتثاله (إصدار النظام، **jailbroken/rooted**، التطبيقات المثبتة) و**سحب الوصول آلياً** لحظة خروجه عن الامتثال ← صدى **zero trust** (الجلسة 6): الوصول **يُعاد تقييمه باستمرار** لا يُمنح دائماً. مثال: هاتف فني **jailbroken** لتثبيت تطبيق غير مصرح ← سحب الوصول لأدوات تشخيص المصنع **دون تدخل يدوي** حتى يعود ممتثلاً.\n- **Geofencing:** السماح بأوامر الإعداد **فقط داخل حدود المنشأة** حسب الموقع المبلّغ (الجلسة 8). بما أن الموقع **يمكن تزويره**، فهو **مكمّل** لا بديل.\n\n### 2) تخزين البيانات على الهاتف\n- تطبيقات التحكم بـ IoT تخزن محلياً **اعتمادات الأجهزة**، **tokens**، أو قياسات ← فئة نتائج **متكررة وعالية القيمة**.\n- **التخزين الآمن المدعوم بالعتاد:** **Android Keystore**، **iOS Keychain / Secure Enclave**: لحفظ المفاتيح والاعتمادات بحيث **لا يُستخرج** المفتاح حتى بكود بصلاحيات **root/jailbreak** (الذي قد **يستعمل** المفاتيح أثناء الاختراق). أما التخزين العادي (**shared preferences، SQLite، ملفات**) فيقرأه أي عملية بصلاحيات كافية، منها **malware** صعّد صلاحياته.\n- **نتيجة متكررة:** tokens مصادقة الأجهزة أو **اعتمادات Wi-Fi للتهيئة** في تخزين **غير مشفر** ← وصول فيزيائي لهاتف مفتوح أو malware بـ root يستخرجها ← اختراق **كل جهاز IoT هيّأه التطبيق**. اعتمادات **التهيئة (provisioning)** تستحق تخزيناً عتادياً **إلزامياً** لأن سرقتها تسمح **بتسجيل/انتحال أي جهاز** (نطاق ضرر أكبر من token جلسة واحدة).\n- **«الـ sandbox يكفي»؟ لا:** الـ sandbox يحمي من **تطبيقات أخرى غير مميزة** فقط. **الوصول الفيزيائي** لهاتف مفتوح يتجاوزه (أدوات المطور أو حاسوب موصول)، و**malware بـ root** يعمل **فوق** طبقة فرض الـ sandbox.\n\n### 3) استراتيجية أمن الهاتف (MSS)\n- **MSS** = طبقة **السياسة والتخطيط** المؤسسية: تحديد **متطلبات الامتثال**، **تقييم مخاطر** الهاتف في سياق المنظمة، ووضع **سياسات الاستعمال** (أي أجهزة، بأي نموذج ملكية) التي تُضبط ضوابط **MSM** لفرضها.\n- **BYOD مقابل ملك الشركة:** **BYOD** يقلل كلفة العتاد لكن **يصعّب** فرض MSM (سلطة محدودة على جهاز لا تملكه) ويثير **خصوصية الموظف**؛ **ملك الشركة** = تحكم تقني كامل بكلفة أعلى. الاختيار يحدد أي ضوابط MSM **ممكنة تقنياً وقانونياً**.\n- **مثال:** تقييم المخاطر وجد أن أكبر خطر = هواتف الفنيين **الشخصية** على Wi-Fi المصنع **نفسه** الذي يحمل حركة التحكم الصناعي ← قرار MSS: **تقسيم الشبكة** (الهواتف الشخصية لا تشارك قطاع حركة التحكم أبداً، **مهما كانت ممتثلة**)؛ MSM يفرضه بـ **سياسات التحكم بالوصول للشبكة** حسب فئة الجهاز. الخطر **طوبولوجي** لا اختراق جهاز.\n\n### 4) الأمن في كل دورة التطوير\n- **Shift-left:** دمج الأمن في **كل** دورة حياة البرنامج (تصميم، كود، اختبار، نشر) لا كبوابة أخيرة قبل الإصدار. الاسم من مخططات تُقرأ يساراً ليميناً: الأنشطة تُنقل **لليسار** (أبكر).\n- **OWASP MASVS** = **متطلبات** أمن قابلة للاختبار عبر فئات (التخزين، التشفير، الاتصال الشبكي، المصادقة…)؛ **MASTG** = **منهجية الاختبار** لكل متطلب. امتداد لـ **OWASP WSTG** (الجلسة 9) للهاتف.\n- **ممارسة shift-left: Threat modeling قبل الكود:** كيف يصادق التطبيق الأجهزة؟ ماذا يخزن محلياً؟ ماذا يصل إليه مهاجم بهاتف مسروق أو jailbroken؟ ← قرارات معمارية (مثل **عدم تخزين الاعتمادات واضحة**) **قبل** الكتابة، بدل اكتشافها في تدقيق نهائي حين يكون الإصلاح **أغلى بكثير**.\n\n### 5) أدوات اختبار تطبيقات الهاتف (الشكل 2)\n- **4 تقنيات متكاملة:** **Static** (فك APK دون تشغيل) ← **Dynamic** (أدوات وقت التشغيل) ← **Network** (اعتراض الحركة، فحص pinning) ← **Binary** (هندسة عكسية عميقة للكود الأصلي/التعمية). في **محاكي** للنطاق و**جهاز حقيقي** لما لا يُحاكى.\n\n| الأداة | الفئة | الغرض |\n|---|---|---|\n| **APKTool** | Static | فك وإعادة تجميع حزم **APK** |\n| **JADX** / Bytecode Viewer | Static | bytecode ← كود شبيه بـ **Java** مقروء |\n| **Frida** | Dynamic | **instrumentation** وقت التشغيل: ربط ومراقبة سلوك التطبيق |\n| **MobSF** | Combined | منصة مفتوحة تؤتمت **static + dynamic** |\n| **Burp Suite / Charles Proxy** | Network | **intercepting proxies** لحركة API |\n| **Ghidra** | Binary | حزمة هندسة عكسية (من **NSA**) للكود **الأصلي المترجم** |\n| **Genymotion / Android Studio Emulator** | Testing environment | Android **افتراضي** لاختبار قابل للتكرار |\n| **NowSecure / Zimperium / Lookout** | Mobile threat defense | منصات تجارية لكشف تهديدات **مستمر** |\n\n- **تحضير مختبر:** جهاز اختبار **rooted/jailbroken** (أو محاكٍ) **منفصل عن أي جهاز إنتاج** (Frida يحتاج صلاحيات عالية)؛ **proxy** شهادته موثوقة **على جهاز الاختبار فقط**؛ و**تفويض مكتوب** (مثل **RoE**، الجلسة 9) يحدد إصدار التطبيق وبيئة الخلفية في النطاق.\n- **شهادة الـ proxy على هاتفك الشخصي؟** الجهاز سيثق باتصالات TLS المعترضة بمفتاح الـ proxy **لكل تطبيق** يقبل الشهادات المضافة من المستخدم؛ إن اختُرق مفتاح الـ proxy أو حاسوب المختبر ← تطبيقات حساسة (**بنك، رسائل**) معرضة للاعتراض.\n- **Certificate pinning:** التحقق من شهادة الخادم (أو مفتاحه العام) مقابل **قيمة محددة مدمجة في التطبيق**، لا مجرد أي شهادة موقعة من **root CA** موثوق (الجلسة 3). بدونه التطبيق أضعف أمام **MITM على الجهاز** (مثلاً **profile خبيث** ثبّت root خاصاً بالمهاجم).\n- **ثمن pinning:** إن **انتهت** الشهادة المثبتة ولم يُصدر تحديث ← التطبيق **يرفض خادمه الشرعي** = **DoS ذاتي**. pinning يقايض أماناً أعلى بـ**هشاشة تشغيلية**: يجب مزامنته مع **تدوير الشهادات** (مثلاً تثبيت **مفتاح احتياطي** أيضاً).\n- **محاكي + جهاز حقيقي:** المحاكي **سريع وقابل للأتمتة**، لكن **التخزين العتادي الحقيقي**، **منطق كشف root/المحاكي**، وظروف الشبكة الحقيقية تظهر فقط **على العتاد**.\n\n### 6) الذكاء الاصطناعي في أمن الهاتف\n- المتاجر تستقبل تطبيقات أكثر مما تراجعه يدوياً ← نماذج **ML** مدربة على خصائص من التحليل static و dynamic **تصنف احتمال الخبث** وترفع الخطر العالي للمراجعة البشرية (فرز، مثل الجلسة 11). مثال: **Google Play Protect**؛ ومنصات mobile threat defense تطبق **كشف الشذوذ** (الجلسة 10) على سلوك التطبيقات.\n\n### 7) أمن الـ API: جهة الخلفية\n- **نتيجة متكررة خطيرة:** **التفويض في التطبيق فقط** (إخفاء زر «حذف الجهاز» لغير المدير) بدل فرضه في **API الخلفية**. المهاجم **يتجاوز التطبيق** ويرسل طلبات API مباشرة (بأدوات الشبكة) ← فحص في الكود الأمامي **لا يحمي شيئاً**. **RBAC** والتفويض (الجلسة 6) يُفرضان **في الخادم**، وفحوص العميل **راحة** للمستخدم الشرعي لا **حدود أمان**.\n- **زر «factory reset all devices»** مخفي، والـ endpoint لا يتحقق من الدور ← **أي مستخدم مصادَق** يرسل طلباً خاماً ويعيد ضبط **كل الأجهزة** ← خرق مبدأ: **التفويض يُفرض عند المورد المحمي** لا في طبقة العرض.\n- **الدرس المتكرر:** العميل (متصفح أو تطبيق) **مدخل غير موثوق** من وجهة نظر الخادم؛ كل خاصية أمنية مهمة تُفرض **حيث حدود الثقة فعلاً**. السؤال الدائم: **أين يُفرض هذا الضمان؟ وهل يستطيع الخصم الالتفاف حول الطبقة التي فيها الفحص؟**\n- **Rate limiting:** تحديد عدد الطلبات لكل اعتماد أو IP في نافذة زمنية ← ضد **credential stuffing** (ضعف المصادقة آلياً، الجلسة 6) وضد تطبيق مخترق يرسل **أوامر كثيرة غير عادية**، وهو نمط يكشفه أيضاً **anomaly detection** (الجلسة 10) عند بوابة API.\n\n### 8) خاتمة المقياس\n- الخيوط المتكررة: **defense in depth** (الجلسة 1 ← تبادل مفاتيح هجين ما بعد الكمّي في 5 ← طبقات MSM/MSS هنا)؛ التوتر بين **الضمان الأمني والكلفة التشغيلية** (padding oracle ← هشاشة pinning)؛ و**قوة التشفير وحدها لا تكفي**: إدارة المفاتيح، التفويض، الوصول الفيزيائي، العمليات البشرية، والقبول القانوني كلها تحدد هل يصمد التصميم.\n- الهدف: **التفكير الدقيق** في الضمانات الأمنية و**افتراضاتها** و**حدودها**.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) إدارة أمن الهاتف (MSM) (الشكل 1)\n- **MSM** (غالباً عبر منصة **MDM**): السياسات والضوابط التقنية التي تطبقها المنظمة على الهواتف التي تديرها: **فرض الإعدادات الأمنية**، **مراقبة الامتثال**، و**الإجراء التصحيحي**، **مركزياً وعلى نطاق واسع**.\n- **Remote wipe:** عند ضياع/سرقة الهاتف يأمر المدير **بمسح** كل البيانات (أو فقط التطبيق المُدار وبياناته = **selective wipe**). تطبيق لمبدأ **cryptographic erasure** (الجلسة 8): المسح **فوري تقريباً** بـ**إتلاف مفتاح التشفير** بدل الكتابة فوق كل التخزين.\n- **Access tracking & revocation:** جرد حي لكل جهاز وحالة امتثاله (إصدار النظام، **jailbroken/rooted**، التطبيقات المثبتة) و**سحب الوصول آلياً** لحظة خروجه عن الامتثال ← صدى **zero trust** (الجلسة 6): الوصول **يُعاد تقييمه باستمرار** لا يُمنح دائماً. مثال: هاتف فني **jailbroken** لتثبيت تطبيق غير مصرح ← سحب الوصول لأدوات تشخيص المصنع **دون تدخل يدوي** حتى يعود ممتثلاً.\n- **Geofencing:** السماح بأوامر الإعداد **فقط داخل حدود المنشأة** حسب الموقع المبلّغ (الجلسة 8). بما أن الموقع **يمكن تزويره**، فهو **مكمّل** لا بديل.\n\n### 2) تخزين البيانات على الهاتف\n- تطبيقات التحكم بـ IoT تخزن محلياً **اعتمادات الأجهزة**، **tokens**، أو قياسات ← فئة نتائج **متكررة وعالية القيمة**.\n- **التخزين الآمن المدعوم بالعتاد:** **Android Keystore**، **iOS Keychain / Secure Enclave**: لحفظ المفاتيح والاعتمادات بحيث **لا يُستخرج** المفتاح حتى بكود بصلاحيات **root/jailbreak** (الذي قد **يستعمل** المفاتيح أثناء الاختراق). أما التخزين العادي (**shared preferences، SQLite، ملفات**) فيقرأه أي عملية بصلاحيات كافية، منها **malware** صعّد صلاحياته.\n- **نتيجة متكررة:** tokens مصادقة الأجهزة أو **اعتمادات Wi-Fi للتهيئة** في تخزين **غير مشفر** ← وصول فيزيائي لهاتف مفتوح أو malware بـ root يستخرجها ← اختراق **كل جهاز IoT هيّأه التطبيق**. اعتمادات **التهيئة (provisioning)** تستحق تخزيناً عتادياً **إلزامياً** لأن سرقتها تسمح **بتسجيل/انتحال أي جهاز** (نطاق ضرر أكبر من token جلسة واحدة).\n- **«الـ sandbox يكفي»؟ لا:** الـ sandbox يحمي من **تطبيقات أخرى غير مميزة** فقط. **الوصول الفيزيائي** لهاتف مفتوح يتجاوزه (أدوات المطور أو حاسوب موصول)، و**malware بـ root** يعمل **فوق** طبقة فرض الـ sandbox.\n\n### 3) استراتيجية أمن الهاتف (MSS)\n- **MSS** = طبقة **السياسة والتخطيط** المؤسسية: تحديد **متطلبات الامتثال**، **تقييم مخاطر** الهاتف في سياق المنظمة، ووضع **سياسات الاستعمال** (أي أجهزة، بأي نموذج ملكية) التي تُضبط ضوابط **MSM** لفرضها.\n- **BYOD مقابل ملك الشركة:** **BYOD** يقلل كلفة العتاد لكن **يصعّب** فرض MSM (سلطة محدودة على جهاز لا تملكه) ويثير **خصوصية الموظف**؛ **ملك الشركة** = تحكم تقني كامل بكلفة أعلى. الاختيار يحدد أي ضوابط MSM **ممكنة تقنياً وقانونياً**.\n- **مثال:** تقييم المخاطر وجد أن أكبر خطر = هواتف الفنيين **الشخصية** على Wi-Fi المصنع **نفسه** الذي يحمل حركة التحكم الصناعي ← قرار MSS: **تقسيم الشبكة** (الهواتف الشخصية لا تشارك قطاع حركة التحكم أبداً، **مهما كانت ممتثلة**)؛ MSM يفرضه بـ **سياسات التحكم بالوصول للشبكة** حسب فئة الجهاز. الخطر **طوبولوجي** لا اختراق جهاز.\n\n### 4) الأمن في كل دورة التطوير\n- **Shift-left:** دمج الأمن في **كل** دورة حياة البرنامج (تصميم، كود، اختبار، نشر) لا كبوابة أخيرة قبل الإصدار. الاسم من مخططات تُقرأ يساراً ليميناً: الأنشطة تُنقل **لليسار** (أبكر).\n- **OWASP MASVS** = **متطلبات** أمن قابلة للاختبار عبر فئات (التخزين، التشفير، الاتصال الشبكي، المصادقة…)؛ **MASTG** = **منهجية الاختبار** لكل متطلب. امتداد لـ **OWASP WSTG** (الجلسة 9) للهاتف.\n- **ممارسة shift-left: Threat modeling قبل الكود:** كيف يصادق التطبيق الأجهزة؟ ماذا يخزن محلياً؟ ماذا يصل إليه مهاجم بهاتف مسروق أو jailbroken؟ ← قرارات معمارية (مثل **عدم تخزين الاعتمادات واضحة**) **قبل** الكتابة، بدل اكتشافها في تدقيق نهائي حين يكون الإصلاح **أغلى بكثير**.\n\n### 5) أدوات اختبار تطبيقات الهاتف (الشكل 2)\n- **4 تقنيات متكاملة:** **Static** (فك APK دون تشغيل) ← **Dynamic** (أدوات وقت التشغيل) ← **Network** (اعتراض الحركة، فحص pinning) ← **Binary** (هندسة عكسية عميقة للكود الأصلي/التعمية). في **محاكي** للنطاق و**جهاز حقيقي** لما لا يُحاكى.\n\n| الأداة | الفئة | الغرض |\n|---|---|---|\n| **APKTool** | Static | فك وإعادة تجميع حزم **APK** |\n| **JADX** / Bytecode Viewer | Static | bytecode ← كود شبيه بـ **Java** مقروء |\n| **Frida** | Dynamic | **instrumentation** وقت التشغيل: ربط ومراقبة سلوك التطبيق |\n| **MobSF** | Combined | منصة مفتوحة تؤتمت **static + dynamic** |\n| **Burp Suite / Charles Proxy** | Network | **intercepting proxies** لحركة API |\n| **Ghidra** | Binary | حزمة هندسة عكسية (من **NSA**) للكود **الأصلي المترجم** |\n| **Genymotion / Android Studio Emulator** | Testing environment | Android **افتراضي** لاختبار قابل للتكرار |\n| **NowSecure / Zimperium / Lookout** | Mobile threat defense | منصات تجارية لكشف تهديدات **مستمر** |\n\n- **تحضير مختبر:** جهاز اختبار **rooted/jailbroken** (أو محاكٍ) **منفصل عن أي جهاز إنتاج** (Frida يحتاج صلاحيات عالية)؛ **proxy** شهادته موثوقة **على جهاز الاختبار فقط**؛ و**تفويض مكتوب** (مثل **RoE**، الجلسة 9) يحدد إصدار التطبيق وبيئة الخلفية في النطاق.\n- **شهادة الـ proxy على هاتفك الشخصي؟** الجهاز سيثق باتصالات TLS المعترضة بمفتاح الـ proxy **لكل تطبيق** يقبل الشهادات المضافة من المستخدم؛ إن اختُرق مفتاح الـ proxy أو حاسوب المختبر ← تطبيقات حساسة (**بنك، رسائل**) معرضة للاعتراض.\n- **Certificate pinning:** التحقق من شهادة الخادم (أو مفتاحه العام) مقابل **قيمة محددة مدمجة في التطبيق**، لا مجرد أي شهادة موقعة من **root CA** موثوق (الجلسة 3). بدونه التطبيق أضعف أمام **MITM على الجهاز** (مثلاً **profile خبيث** ثبّت root خاصاً بالمهاجم).\n- **ثمن pinning:** إن **انتهت** الشهادة المثبتة ولم يُصدر تحديث ← التطبيق **يرفض خادمه الشرعي** = **DoS ذاتي**. pinning يقايض أماناً أعلى بـ**هشاشة تشغيلية**: يجب مزامنته مع **تدوير الشهادات** (مثلاً تثبيت **مفتاح احتياطي** أيضاً).\n- **محاكي + جهاز حقيقي:** المحاكي **سريع وقابل للأتمتة**، لكن **التخزين العتادي الحقيقي**، **منطق كشف root/المحاكي**، وظروف الشبكة الحقيقية تظهر فقط **على العتاد**.\n\n### 6) الذكاء الاصطناعي في أمن الهاتف\n- المتاجر تستقبل تطبيقات أكثر مما تراجعه يدوياً ← نماذج **ML** مدربة على خصائص من التحليل static و dynamic **تصنف احتمال الخبث** وترفع الخطر العالي للمراجعة البشرية (فرز، مثل الجلسة 11). مثال: **Google Play Protect**؛ ومنصات mobile threat defense تطبق **كشف الشذوذ** (الجلسة 10) على سلوك التطبيقات.\n\n### 7) أمن الـ API: جهة الخلفية\n- **نتيجة متكررة خطيرة:** **التفويض في التطبيق فقط** (إخفاء زر «حذف الجهاز» لغير المدير) بدل فرضه في **API الخلفية**. المهاجم **يتجاوز التطبيق** ويرسل طلبات API مباشرة (بأدوات الشبكة) ← فحص في الكود الأمامي **لا يحمي شيئاً**. **RBAC** والتفويض (الجلسة 6) يُفرضان **في الخادم**، وفحوص العميل **راحة** للمستخدم الشرعي لا **حدود أمان**.\n- **زر «factory reset all devices»** مخفي، والـ endpoint لا يتحقق من الدور ← **أي مستخدم مصادَق** يرسل طلباً خاماً ويعيد ضبط **كل الأجهزة** ← خرق مبدأ: **التفويض يُفرض عند المورد المحمي** لا في طبقة العرض.\n- **الدرس المتكرر:** العميل (متصفح أو تطبيق) **مدخل غير موثوق** من وجهة نظر الخادم؛ كل خاصية أمنية مهمة تُفرض **حيث حدود الثقة فعلاً**. السؤال الدائم: **أين يُفرض هذا الضمان؟ وهل يستطيع الخصم الالتفاف حول الطبقة التي فيها الفحص؟**\n- **Rate limiting:** تحديد عدد الطلبات لكل اعتماد أو IP في نافذة زمنية ← ضد **credential stuffing** (ضعف المصادقة آلياً، الجلسة 6) وضد تطبيق مخترق يرسل **أوامر كثيرة غير عادية**، وهو نمط يكشفه أيضاً **anomaly detection** (الجلسة 10) عند بوابة API.\n\n### 8) خاتمة المقياس\n- الخيوط المتكررة: **defense in depth** (الجلسة 1 ← تبادل مفاتيح هجين ما بعد الكمّي في 5 ← طبقات MSM/MSS هنا)؛ التوتر بين **الضمان الأمني والكلفة التشغيلية** (padding oracle ← هشاشة pinning)؛ و**قوة التشفير وحدها لا تكفي**: إدارة المفاتيح، التفويض، الوصول الفيزيائي، العمليات البشرية، والقبول القانوني كلها تحدد هل يصمد التصميم.\n- الهدف: **التفكير الدقيق** في الضمانات الأمنية و**افتراضاتها** و**حدودها**.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 9) MSM مقابل MSS في جملة\n- **MSS = ماذا ولماذا** (سياسة، امتثال، تقييم مخاطر، BYOD أم ملك الشركة).\n- **MSM = كيف تقنياً** (MDM يدفع الإعدادات، يكشف jailbreak، يمسح عن بعد، يسحب الوصول).\n- MSS **يقرر**، و MSM **ينفذ**.\n\n### 10) أين يُفرض الأمن؟ جدول سريع\n| الضمان | خطأ شائع | المكان الصحيح |\n|---|---|---|\n| التفويض | إخفاء زر في التطبيق | **API الخلفية** (RBAC) |\n| سرية الاعتمادات | ملف أو SQLite عادي | **Keystore / Keychain** |\n| الثقة في الخادم | أي شهادة من root موثوق | **Pinning** (+ مفتاح احتياطي) |\n| منع الإساءة الآلية | لا شيء | **Rate limiting** + كشف شذوذ |\n"
+ },
+ "example": {
+  "title": "مثال محلول: تدقيق تطبيق يتحكم في أقفال ذكية",
+  "src": "course",
+  "md": "**المسألة (مبنية على أمثلة الدرس):** شركة تطلب تقييم تطبيق Android يتحكم في أقفال أبواب ذكية. صف: (1) تحضير المختبر، (2) ما تبحث عنه في كل تقنية، (3) أهم نتيجتين متوقعتين وعلاجهما.\n\n**الحل:**\n1. **المختبر:** جهاز اختبار **rooted** (أو Genymotion) **منفصل**؛ **Burp/Charles** بشهادة موثوقة **على جهاز الاختبار فقط**؛ **تفويض مكتوب** يحدد إصدار التطبيق وبيئة الخلفية (لا خادم إنتاج يتحكم في أقفال حقيقية).\n2. **التقنيات:**\n   - **Static (APKTool، JADX):** مفاتيح أو عناوين API مكتوبة في الكود؟ أين تُخزّن الاعتمادات؟\n   - **Dynamic (Frida، MobSF):** ماذا يكتب التطبيق في **SharedPreferences/SQLite** وقت التشغيل؟\n   - **Network (Burp):** هل يستعمل **TLS**؟ هل يطبق **pinning**؟ هل الـ API يتحقق من **الدور**؟\n   - **Binary (Ghidra):** مكتبات native ومنطق كشف root.\n   - **جهاز حقيقي** للتحقق من **Keystore** الفعلي وكشف root.\n3. **نتائج متوقعة:**\n   - **اعتمادات التهيئة واضحة** في التخزين ← انقلها إلى **Android Keystore** (إلزامي لاعتمادات provisioning).\n   - **زر «فتح كل الأقفال» مخفي فقط** و endpoint لا يتحقق من الدور ← **تفويض RBAC في الخادم** + **rate limiting**.\n\n**الدرس:** العميل **غير موثوق**؛ الأمن يُفرض **في الخادم والخزنة العتادية**."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "خط اختبار تطبيق الهاتف (الشكل 2)",
+   "nodes": [
+    {
+     "t": "Static analysis",
+     "d": "APKTool, JADX: no execution"
+    },
+    {
+     "t": "Dynamic analysis",
+     "d": "Frida, MobSF: live behaviour"
+    },
+    {
+     "t": "Network analysis",
+     "d": "Burp Suite, Charles: TLS pinning"
+    },
+    {
+     "t": "Binary analysis",
+     "d": "Ghidra: native code, obfuscation"
+    }
+   ]
+  },
+  {
+   "kind": "cycle",
+   "caption": "MSS يقرر و MSM ينفذ",
+   "nodes": [
+    {
+     "t": "MSS",
+     "d": "compliance, risk assessment, usage policy"
+    },
+    {
+     "t": "MSM / MDM",
+     "d": "push configuration, detect jailbreak"
+    },
+    {
+     "t": "Enforcement",
+     "d": "remote wipe, revocation, geofencing"
+    },
+    {
+     "t": "Compliance state",
+     "d": "continuously re-evaluated"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "MSM / MDM",
+   "ar": "إدارة أمن الهواتف مركزياً بمنصة تدير الأجهزة"
+  },
+  {
+   "term": "Remote wipe",
+   "ar": "مسح الهاتف عن بعد بإتلاف مفتاح التشفير"
+  },
+  {
+   "term": "Selective wipe",
+   "ar": "مسح تطبيق المنظمة وبياناته فقط"
+  },
+  {
+   "term": "Jailbreak / Root",
+   "ar": "كسر قيود النظام للحصول على صلاحيات كاملة"
+  },
+  {
+   "term": "Geofencing",
+   "ar": "تقييد الوصول حسب الموقع الجغرافي"
+  },
+  {
+   "term": "Android Keystore / iOS Keychain",
+   "ar": "تخزين مفاتيح مدعوم بالعتاد"
+  },
+  {
+   "term": "Secure Enclave",
+   "ar": "معالج أمني معزول في iOS"
+  },
+  {
+   "term": "Sandboxing",
+   "ar": "عزل بيانات كل تطبيق عن التطبيقات الأخرى"
+  },
+  {
+   "term": "Provisioning credentials",
+   "ar": "اعتمادات تهيئة وتسجيل الأجهزة الجديدة"
+  },
+  {
+   "term": "MSS",
+   "ar": "استراتيجية أمن الهاتف: سياسة وامتثال ومخاطر"
+  },
+  {
+   "term": "BYOD",
+   "ar": "استعمال الموظف هاتفه الشخصي للعمل"
+  },
+  {
+   "term": "Shift-left",
+   "ar": "إدخال الأمن مبكراً في كل دورة التطوير"
+  },
+  {
+   "term": "Threat modeling",
+   "ar": "تعداد التهديدات قبل كتابة الكود"
+  },
+  {
+   "term": "OWASP MASVS / MASTG",
+   "ar": "متطلبات أمن تطبيقات الهاتف / دليل اختبارها"
+  },
+  {
+   "term": "Static / Dynamic analysis",
+   "ar": "تحليل دون تشغيل / أثناء التشغيل"
+  },
+  {
+   "term": "Frida",
+   "ar": "أداة instrumentation وقت التشغيل"
+  },
+  {
+   "term": "Certificate pinning",
+   "ar": "قبول شهادة أو مفتاح خادم محدد فقط"
+  },
+  {
+   "term": "Server-side authorization",
+   "ar": "فرض الصلاحيات في الـ API لا في التطبيق"
+  },
+  {
+   "term": "Rate limiting",
+   "ar": "تحديد عدد الطلبات في نافذة زمنية"
+  },
+  {
+   "term": "Credential stuffing",
+   "ar": "تجربة اعتمادات مسربة آلياً على نطاق واسع"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "MSM وضوابطه",
+   "count": "تعريف + 3 ضوابط",
+   "remember": "- **MSM/MDM:** فرض الإعدادات، مراقبة الامتثال، الإجراء التصحيحي **مركزياً**.\n- **Remote wipe** (= **crypto erasure**؛ selective wipe).\n- **Tracking & revocation** (jailbreak ← سحب آلي؛ **zero trust**).\n- **Geofencing** (الموقع قابل للتزوير ← مكمّل).",
+   "exam": "Mobile Security Management, usually implemented with a Mobile Device Management platform, covers the policies and technical controls an organization applies to managed mobile devices: enforcing security configuration, monitoring compliance and taking corrective action centrally at scale. Controls include remote or selective wipe, typically by destroying the encryption key (cryptographic erasure); access tracking with automatic revocation when a device becomes non-compliant, such as jailbroken, following zero trust; and geofencing, which complements but cannot replace other controls because location can be spoofed.",
+   "hook": "**امسح، اسحب، سيّج**.",
+   "one": "منصة مركزية تفرض السياسة على كل هاتف وتسحب الثقة عند المخالفة."
+  },
+  {
+   "id": "m2",
+   "title": "التخزين الآمن على الهاتف",
+   "count": "خياران + نتيجة + sandbox",
+   "remember": "- **Keystore / Keychain / Secure Enclave:** المفتاح **لا يُستخرج** حتى مع root.\n- التخزين العادي (prefs، SQLite، ملفات) ← يقرأه root/malware.\n- نتيجة متكررة: **اعتمادات واضحة**؛ provisioning ← **عتادي إلزامي**.\n- **Sandbox لا يكفي** ضد الوصول الفيزيائي و **root**.",
+   "exam": "Hardware-backed secure storage such as Android Keystore and iOS Keychain or Secure Enclave holds keys and credentials so that key material cannot be extracted even by code with root or jailbreak privileges, whereas ordinary app storage (shared preferences, SQLite, files) is readable by any sufficiently privileged process. A recurring finding is device tokens or provisioning Wi-Fi credentials in plaintext storage; provisioning credentials justify mandatory hardware-backed storage. App sandboxing is insufficient because physical access to an unlocked device and root malware both bypass it.",
+   "hook": "**الخزنة العتادية لا الدرج العادي**.",
+   "one": "الاعتمادات في Keystore، لأن الـ sandbox لا يصمد أمام root."
+  },
+  {
+   "id": "m3",
+   "title": "MSS و BYOD",
+   "count": "تعريف + مقارنة",
+   "remember": "- **MSS:** سياسة وتخطيط: **امتثال**، **تقييم مخاطر**، **سياسات استعمال**؛ MSM ينفذها.\n- **BYOD:** أرخص، تحكم محدود، **خصوصية الموظف**.\n- **ملك الشركة:** تحكم كامل، أغلى.\n- خطر شبكي ← **segmentation** يفرضه MSM بـ NAC.",
+   "exam": "Mobile Security Strategy is the organizational policy and planning layer: defining compliance requirements, assessing mobile-related risks in the organization's context and setting device usage policies that MSM controls then enforce. A Bring Your Own Device policy reduces hardware cost but limits enforcement and raises employee privacy concerns, while a corporate-owned model gives full technical control at higher cost. If personal phones on a factory Wi-Fi carrying control traffic are the main risk, the policy is network segmentation enforced through network access control.",
+   "hook": "**MSS يقرر، MSM ينفذ**.",
+   "one": "الاستراتيجية تختار السياسة والإدارة تطبقها تقنياً."
+  },
+  {
+   "id": "m4",
+   "title": "Shift-left و MASVS/MASTG",
+   "count": "تعريف + معياران + ممارسة",
+   "remember": "- **Shift-left:** الأمن في **كل** دورة التطوير لا بوابة أخيرة.\n- **MASVS** = متطلبات؛ **MASTG** = منهجية اختبار (امتداد WSTG).\n- **Threat modeling** في التصميم ← قرارات قبل الكود (أرخص).",
+   "exam": "Shift-left security integrates security throughout the software development lifecycle, from design through coding, testing and deployment, instead of a final pre-release gate. The OWASP Mobile Application Security Verification Standard defines testable requirements across categories such as storage, cryptography, network communication and authentication, and the Mobile Application Security Testing Guide gives the testing methodology for each. Threat modeling during design lets architectural decisions, such as never storing device credentials in plaintext, be made before code is written, when fixes are far cheaper.",
+   "hook": "**حرّك الأمن لليسار: من الآخر إلى الأول**.",
+   "one": "نفكر في التهديدات قبل الكود ونختبر بمعيار OWASP."
+  },
+  {
+   "id": "m5",
+   "title": "أدوات الاختبار",
+   "count": "4 تقنيات + أدوات",
+   "remember": "- **Static:** APKTool، JADX · **Dynamic:** Frida · **Combined:** MobSF · **Network:** Burp/Charles · **Binary:** Ghidra · **بيئة:** Genymotion/Emulator · **MTD:** NowSecure/Zimperium/Lookout.\n- مختبر: جهاز **rooted منفصل** + شهادة proxy عليه فقط + **تفويض مكتوب**.\n- **محاكي + جهاز حقيقي**.",
+   "exam": "A mobile app assessment layers static analysis (APKTool, JADX), dynamic analysis (Frida, with MobSF combining both), network analysis with intercepting proxies (Burp Suite, Charles) and binary analysis (Ghidra), using emulators such as Genymotion for scale and real devices for hardware-backed storage, root detection and real network behaviour. The lab needs a dedicated rooted test device, the proxy certificate trusted only on that device, and written authorization naming the app version and backend in scope.",
+   "hook": "**افكك، شغّل، اعترض، اقلب العكس**.",
+   "one": "أربع تقنيات تكمل بعضها، على جهاز اختبار معزول."
+  },
+  {
+   "id": "m6",
+   "title": "Certificate pinning",
+   "count": "تعريف + فائدة + ثمن",
+   "remember": "- التحقق مقابل **شهادة/مفتاح محدد** مدمج، لا أي root موثوق.\n- يهزم **MITM على الجهاز** (root خبيث مثبت).\n- ثمن: شهادة منتهية بلا تحديث ← **DoS ذاتي** ← **مفتاح احتياطي** ومزامنة مع التدوير.",
+   "exam": "Certificate pinning validates the server's certificate or public key against a specific expected value built into the app, rather than accepting any certificate signed by a trusted root CA, defeating an attacker who installed their own trusted root on the device. Its cost is operational fragility: if the pinned certificate expires before an updated app ships, the app refuses its own legitimate backend, a self-inflicted denial of service, so pins must be kept synchronized with certificate rotation, for example by also pinning a backup key.",
+   "hook": "**تعرف بصمة بيتك، لا أي ختم رسمي**.",
+   "one": "التثبيت يمنع الوسيط على الجهاز لكنه هش عند تدوير الشهادات."
+  },
+  {
+   "id": "m7",
+   "title": "أمن الـ API والدرس المتكرر",
+   "count": "قاعدتان + سؤال",
+   "remember": "- **التفويض في الخادم** (RBAC)، فحوص العميل **راحة** فقط.\n- زر مخفي + endpoint بلا فحص دور ← **أي مستخدم** يعيد ضبط كل الأجهزة.\n- **Rate limiting** ضد **credential stuffing** والأوامر الكثيرة.\n- السؤال: **أين يُفرض الضمان؟ هل يُلتف حوله؟**",
+   "exam": "Authorization implemented only in the mobile client, such as hiding a button from non-administrators, provides no security because an attacker can bypass the app and call the backend API directly; RBAC and authorization must be enforced server-side at the protected resource, with client checks serving only as convenience. Rate limiting per credential or IP defends against credential stuffing and abnormal command volumes. The recurring lesson is that the client is untrusted input, so every important guarantee must be enforced where the trust boundary actually is.",
+   "hook": "**إخفاء الزر ليس قفلاً**.",
+   "one": "التفويض يُفرض في الخادم لأن العميل غير موثوق."
+  }
+ ],
+ "mistakes": [
+  "الاعتماد على **sandbox** لحماية الاعتمادات: لا يصمد أمام الوصول الفيزيائي و **root**.",
+  "خلط **MSS** (السياسة) مع **MSM** (التنفيذ التقني).",
+  "الاعتماد على **geofencing** وحده: الموقع **يُزوَّر**.",
+  "تثبيت شهادة الـ proxy على **الهاتف الشخصي**.",
+  "اعتبار **إخفاء زر** في التطبيق تفويضاً: يجب فرضه **في الـ API**.",
+  "تطبيق pinning دون **خطة تدوير** (مفتاح احتياطي): DoS ذاتي عند انتهاء الشهادة."
+ ],
+ "think": [
+  {
+   "q": "مطوّر يقول: تخزين اعتمادات الأجهزة في التخزين العادي مقبول لأن sandbox Android يمنع التطبيقات الأخرى من القراءة. لماذا هذا غير كافٍ؟",
+   "a": "الـ sandbox يحمي من **تطبيقات غير مميزة** فقط. **الوصول الفيزيائي** لهاتف مفتوح يتجاوزه (أدوات المطور/حاسوب)، و**malware بـ root** يعمل **فوق** طبقة الفرض. التخزين **العتادي** يقاوم النموذجين."
+  },
+  {
+   "q": "تقييم المخاطر وجد أن الخطر الأكبر = هواتف الفنيين الشخصية على Wi-Fi المصنع نفسه الذي يحمل حركة التحكم. ما قرار MSS وكيف يفرضه MSM؟",
+   "a": "**تقسيم الشبكة:** الهواتف الشخصية لا تشارك قطاع حركة التحكم أبداً، **مهما كانت ممتثلة**، لأن الخطر **قرب شبكي** لا اختراق جهاز. MSM يفرضه بـ**سياسات التحكم بالوصول للشبكة** حسب فئة الجهاز."
+  },
+  {
+   "q": "مختبر ثبّت شهادة الـ proxy كموثوقة على هاتفه الشخصي. ما الخطر؟",
+   "a": "الجهاز يثق بكل اتصال TLS معترض بمفتاح الـ proxy **لكل تطبيق** يقبل شهادات المستخدم. إن اختُرق مفتاح الـ proxy أو الحاسوب ← تطبيقات **البنك والرسائل** معرضة للاعتراض."
+  },
+  {
+   "q": "تطبيق يطبق pinning صحيحاً، لكن الشهادة المثبتة انتهت ولم يُصدر تحديث. ماذا يحدث؟",
+   "a": "التطبيق **يرفض خادمه الشرعي** = **DoS ذاتي**. pinning يقايض الأمان بـ**هشاشة تشغيلية**: يجب مزامنته مع تدوير الشهادات (مثلاً **مفتاح احتياطي**)."
+  },
+  {
+   "q": "التطبيق يخفي زر «factory reset all devices» عن غير المدراء، لكن الـ endpoint لا يتحقق من الدور. ماذا يُثبت الباحث؟",
+   "a": "**أي مستخدم مصادَق** يرسل طلب API خاماً ويعيد ضبط **كل الأجهزة**: تجاوز تفويض. يخرق مبدأ أن **التفويض يُفرض عند المورد المحمي** (الـ API) لا في طبقة العرض."
+  }
+ ],
+ "check": [
+  {
+   "id": "sec-12-q1",
+   "type": "mcq",
+   "q": "Remote wipe in MSM is typically achieved near-instantly by:",
+   "options": [
+    "Overwriting the whole storage",
+    "Destroying the encryption key (cryptographic erasure)",
+    "Factory-resetting the SIM",
+    "Disabling Wi-Fi"
+   ],
+   "answer": 1,
+   "explain": "crypto erasure."
+  },
+  {
+   "id": "sec-12-q2",
+   "type": "mcq",
+   "q": "Automatic revocation of a jailbroken phone's access reflects which principle?",
+   "options": [
+    "Security through obscurity",
+    "Zero trust: continuous re-evaluation",
+    "Kerckhoffs's principle",
+    "Forward secrecy"
+   ],
+   "answer": 1,
+   "explain": "الوصول يُعاد تقييمه باستمرار."
+  },
+  {
+   "id": "sec-12-q3",
+   "type": "mcq",
+   "q": "Where should IoT provisioning credentials be stored on Android?",
+   "options": [
+    "SharedPreferences",
+    "A local SQLite file",
+    "Android Keystore (hardware-backed)",
+    "The SD card"
+   ],
+   "answer": 2,
+   "explain": "لا يُستخرج المفتاح حتى مع root."
+  },
+  {
+   "id": "sec-12-q4",
+   "type": "tf",
+   "q": "App sandboxing alone protects stored credentials against root malware.",
+   "answer": false,
+   "explain": "خطأ: root يعمل فوق الـ sandbox."
+  },
+  {
+   "id": "sec-12-q5",
+   "type": "mcq",
+   "q": "Which is an MSS (not MSM) activity?",
+   "options": [
+    "Pushing a password policy to phones",
+    "Remote wipe",
+    "Choosing between BYOD and corporate-owned devices",
+    "Detecting jailbreak"
+   ],
+   "answer": 2,
+   "explain": "MSS = سياسة وتخطيط."
+  },
+  {
+   "id": "sec-12-q6",
+   "type": "mcq",
+   "q": "OWASP MASTG provides:",
+   "options": [
+    "Testable requirements",
+    "The testing methodology for verifying mobile security requirements",
+    "A malware scanner",
+    "A certificate authority"
+   ],
+   "answer": 1,
+   "explain": "MASVS = متطلبات، MASTG = منهجية."
+  },
+  {
+   "id": "sec-12-q7",
+   "type": "mcq",
+   "q": "Frida is a tool for:",
+   "options": [
+    "Static decompilation",
+    "Runtime instrumentation (dynamic analysis)",
+    "Binary reverse engineering of native code",
+    "Wi-Fi cracking"
+   ],
+   "answer": 1,
+   "explain": "Dynamic."
+  },
+  {
+   "id": "sec-12-q8",
+   "type": "mcq",
+   "q": "Certificate pinning mainly defeats:",
+   "options": [
+    "SQL injection",
+    "An on-device MITM using an attacker-installed trusted root",
+    "Brute-force on passwords",
+    "Physical theft"
+   ],
+   "answer": 1,
+   "explain": "لا يكفي أي root موثوق."
+  },
+  {
+   "id": "sec-12-q9",
+   "type": "tf",
+   "q": "Hiding an admin button in the mobile app is sufficient authorization if the API is authenticated.",
+   "answer": false,
+   "explain": "خطأ: التفويض يُفرض في الـ API."
+  },
+  {
+   "id": "sec-12-q10",
+   "type": "short",
+   "q": "What happens if a pinned certificate expires before an updated app is released, and how can this be mitigated?",
+   "model": "The app refuses to connect to its own legitimate backend, a self-inflicted denial of service, because pin validation fails against the new certificate. Mitigation: keep pins synchronized with certificate rotation, for example by pinning a backup key as well."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "MSM / MDM",
+   "back": "فرض الإعدادات، مراقبة الامتثال، إجراء تصحيحي مركزياً"
+  },
+  {
+   "front": "Remote wipe",
+   "back": "إتلاف المفتاح (crypto erasure)؛ selective wipe"
+  },
+  {
+   "front": "Revocation",
+   "back": "jailbreak ← سحب آلي (zero trust)"
+  },
+  {
+   "front": "Keystore / Keychain",
+   "back": "مفتاح لا يُستخرج حتى مع root"
+  },
+  {
+   "front": "Sandbox",
+   "back": "يحمي من التطبيقات الأخرى فقط، لا من root أو الوصول الفيزيائي"
+  },
+  {
+   "front": "MSS",
+   "back": "امتثال، تقييم مخاطر، سياسة استعمال (BYOD؟)"
+  },
+  {
+   "front": "Shift-left",
+   "back": "الأمن في كل دورة التطوير؛ threat modeling قبل الكود"
+  },
+  {
+   "front": "MASVS / MASTG",
+   "back": "متطلبات / منهجية اختبار"
+  },
+  {
+   "front": "Static / Dynamic / Network / Binary",
+   "back": "APKTool، JADX / Frida، MobSF / Burp، Charles / Ghidra"
+  },
+  {
+   "front": "Pinning",
+   "back": "شهادة محددة؛ يهزم root خبيثاً؛ هش عند التدوير"
+  },
+  {
+   "front": "API authorization",
+   "back": "في الخادم؛ إخفاء الزر ليس أماناً"
+  },
+  {
+   "front": "Rate limiting",
+   "back": "ضد credential stuffing والأوامر الكثيرة"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Where We Are",
+   "where": "الفكرة",
+   "ok": true
+  },
+  {
+   "src": "1 MSM definition + Figure 1",
+   "where": "الشرح 1، المخطط 2، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Examples: remote wipe, tracking & revocation, geofencing",
+   "where": "الشرح 1، للحفظ 1، تأكد 1، 2",
+   "ok": true
+  },
+  {
+   "src": "2 Secure storage + plaintext credentials finding",
+   "where": "الشرح 2، للحفظ 2، تأكد 3",
+   "ok": true
+  },
+  {
+   "src": "Think about it: sandboxing insufficient",
+   "where": "الشرح 2، فكّر 1، تأكد 4",
+   "ok": true
+  },
+  {
+   "src": "3 MSS + BYOD vs corporate-owned + Think about it",
+   "where": "الشرح 3، للحفظ 3، فكّر 2، تأكد 5",
+   "ok": true
+  },
+  {
+   "src": "4 Shift-left + MASVS/MASTG + threat modeling",
+   "where": "الشرح 4، للحفظ 4، تأكد 6",
+   "ok": true
+  },
+  {
+   "src": "5 Testing tools + Figure 2 (table)",
+   "where": "الشرح 5، المخطط 1، للحفظ 5، تأكد 7",
+   "ok": true
+  },
+  {
+   "src": "Example: testing lab + Think about it (proxy cert on personal phone)",
+   "where": "الشرح 5، فكّر 3، المثال المحلول",
+   "ok": true
+  },
+  {
+   "src": "Example: TLS pinning + Think about it (expired pin)",
+   "where": "الشرح 5، للحفظ 6، فكّر 4، تأكد 8، 10",
+   "ok": true
+  },
+  {
+   "src": "Example: emulator vs real device",
+   "where": "الشرح 5",
+   "ok": true
+  },
+  {
+   "src": "6 AI: ML malware classification (Play Protect)",
+   "where": "الشرح 6",
+   "ok": true
+  },
+  {
+   "src": "7 API security: client-side authorization + Think about it + recurring lesson",
+   "where": "الشرح 7، للحفظ 7، فكّر 5، تأكد 9",
+   "ok": true
+  },
+  {
+   "src": "Rate limiting",
+   "where": "الشرح 7، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Course conclusion (table + threads)",
+   "where": "الشرح 8",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "**ملاحظة على المصدر:** جدول خاتمة المقياس يقول إن الجلسات 6–7 تغطي «**multi-party computation**»، لكن الجلسة 7 (Anonymization & Cryptographic Verification) لا تحتوي أي قسم عن MPC."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "جهاز IoT مؤمّن بالكامل لكن يُتحكم فيه **بتطبيق هاتف غير آمن**، فهو آمن بقدر أضعف حلقة. نحمي الأجهزة بالإدارة المركزية، والتطبيق بالاختبار، والـ API بالتفويض في الخادم.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "خط اختبار تطبيق الهاتف (الشكل 2)",
+    "items": [
+     {
+      "t": "Static analysis",
+      "d": "APKTool, JADX: no execution"
+     },
+     {
+      "t": "Dynamic analysis",
+      "d": "Frida, MobSF: live behaviour"
+     },
+     {
+      "t": "Network analysis",
+      "d": "Burp Suite, Charles: TLS pinning"
+     },
+     {
+      "t": "Binary analysis",
+      "d": "Ghidra: native code, obfuscation"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "MSS يقرر و MSM ينفذ",
+    "items": [
+     {
+      "t": "MSS",
+      "d": "compliance, risk assessment, usage policy"
+     },
+     {
+      "t": "MSM / MDM",
+      "d": "push configuration, detect jailbreak"
+     },
+     {
+      "t": "Enforcement",
+      "d": "remote wipe, revocation, geofencing"
+     },
+     {
+      "t": "Compliance state",
+      "d": "continuously re-evaluated"
+     },
+     {
+      "t": "↺ MSS",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "الاعتماد على **sandbox** لحماية الاعتمادات: لا يصمد أمام الوصول الفيزيائي و **root**.",
+   "خلط **MSS** (السياسة) مع **MSM** (التنفيذ التقني).",
+   "الاعتماد على **geofencing** وحده: الموقع **يُزوَّر**."
+  ],
+  "lesson": [
+   {
+    "h": "إدارة الأجهزة MSM",
+    "md": "نفرض الإعدادات ونراقب الامتثال مركزياً، ومنها المسح عن بعد. والـ MSS يضع السياسة، و MSM ينفّذها. والـ BYOD أرخص لكن التحكم فيه أقل.",
+    "v": 1
+   },
+   {
+    "h": "التخزين الآمن",
+    "md": "نحفظ المفاتيح في Keystore أو Keychain أو Secure Enclave، فلا تُستخرج حتى مع root. أما التخزين العادي فيُقرأ بسهولة."
+   },
+   {
+    "h": "الأمن من البداية",
+    "md": "نقل الأمن إلى اليسار: الأمن في **كل** مراحل التطوير لا في آخرها. و MASVS هو المتطلبات، و MASTG هو منهجية الاختبار."
+   },
+   {
+    "h": "أدوات الاختبار",
+    "md": "الثابت بـ JADX و APKTool، والديناميكي بـ Frida، والمجمّع بـ MobSF، والشبكة بـ Burp. والخط: تحليل ثابت، ثم ديناميكي، ثم شبكة، ثم تقرير.",
+    "v": 0
+   },
+   {
+    "h": "تثبيت الشهادة",
+    "md": "التطبيق يقبل **شهادة محددة** مدمجة فيه، لا أي جذر موثوق. فيهزم MITM حتى لو أُضيف جذر خبيث على الهاتف."
+   },
+   {
+    "h": "أمن الـ API",
+    "md": "التفويض يكون **في الخادم**، وفحوص التطبيق راحة فقط. فزر مخفي في التطبيق مع endpoint بلا فحص يعني ثغرة."
+   }
+  ]
+ }
+}

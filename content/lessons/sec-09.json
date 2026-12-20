@@ -1,0 +1,702 @@
+{
+ "id": "sec-09",
+ "module": "sec",
+ "n": 9,
+ "title": "إدارة الأمن والاختراق الأخلاقي",
+ "titleSrc": "Security Management & Ethical Hacking (monitoring, auditing, incident management; hacker types, threat actors, five phases, footprinting, rules of engagement, tools, methodologies, remediation, AI)",
+ "source": {
+  "file": "session09_Security_Management_Ethical_Hacking.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 9 of 12"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "process",
+  "comparisons"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**في امتحان 2025/26 (الأستاذ السابق):** QCM 7 (أداة كسر كلمات المرور: الجواب **Hydra**؛ في درس هذه السنة أداة الفئة نفسها هي **Hashcat**)، QCM 10 (**Nmap** = اكتشاف المضيفين النشطين والمنافذ المفتوحة)، وسؤال قصير 6 (أدوات مراقبة منها **Wireshark**). جدول الأدوات (القسم 5) والمراحل الخمس **مرشحان بقوة** لـ QCM.",
+ "idea": "الدفاع الجيد يحتاج أن **تفكر مثل المهاجم**:\n- **إدارة الأمن** = مراقبة (الآن) + تدقيق (دوري) + إدارة الحوادث (بعد التأكيد).\n- **الاختراق الأخلاقي** = نفس تقنيات المهاجم، لكن **بإذن مكتوب** من المالك، لإيجاد الثغرات **قبل** المهاجم. الفرق الوحيد عن الجريمة: **التفويض**.\n- **5 مراحل** (+ التقرير والمعالجة)، **Rules of Engagement**، **أدوات**، **منهجيات** (MITRE ATT&CK، OWASP، NIST، OSSTMM، PTES)، ثم **المعالجة** هي الهدف الحقيقي.",
+ "quick": [
+  "Monitoring · Auditing · Incident management",
+  "Proactive ethical hacking",
+  "Scanner vs human tester",
+  "Authorization = the only difference",
+  "White / Black / Gray hat",
+  "Threat actors: skill × resources",
+  "Script kiddie · Hacktivist · Cybercrime · Insider · Nation-state/APT",
+  "Stuxnet",
+  "5 phases + reporting",
+  "Passive vs active footprinting",
+  "Shodan",
+  "MAC OUI",
+  "Rules of Engagement",
+  "Physical-safety constraints",
+  "Nmap · Wireshark · Nessus · Metasploit · Burp · Aircrack-ng · Hashcat · BeEF · Mimikatz · Maltego",
+  "MITRE ATT&CK · OWASP WSTG · NIST SP 800-115 · OSSTMM · PTES",
+  "Remediation: fix · compensating control · risk acceptance",
+  "ML-guided fuzzing · OSS-Fuzz"
+ ],
+ "analogy": "**فحص أمني لبنك:**\n- **المراقبة** = كاميرات تعمل الآن. **التدقيق** = مراجعة السجلات كل شهر. **إدارة الحوادث** = خطة ماذا نفعل إذا وقعت سرقة.\n- **المخترق الأخلاقي** = لص محترف **استأجره البنك بعقد مكتوب** ليجرب الدخول ثم **يكتب تقريراً** بكل باب ضعيف. نفس المهارة، نية معاكسة، و**ورقة إذن**.\n- **Rules of Engagement** = العقد: أي فرع، في أي ساعات، ممنوع كسر الخزنة الحقيقية، ورقم هاتف للطوارئ.\n- **المراحل:** يدرس البنك من الخارج ← يجرّب الأبواب ← يدخل ← يرى هل يستطيع البقاء دون أن يُكتشف ← يرى هل تُمسح آثاره دون أن يلاحظ أحد ← **التقرير**.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) إدارة الأمن: الثلاثية\n| | **Monitoring** (المراقبة) | **Auditing** (التدقيق) | **Incident management** (إدارة الحوادث) |\n|---|---|---|---|\n| **متى** | **مستمرة** | **دورية**، غالباً بعد الحدث | بعد **تأكيد** حدث أمني |\n| **العمل** | مراقبة حالة ونشاط النظام لكشف الشذوذ **لحظة حدوثه** | مراجعة منظمة للسجلات والإعدادات وسجلات الوصول **مقابل سياسة أو معيار** | عملية رسمية لـ**الاستجابة والاحتواء والتعلم** |\n\n- **أين يقع الاختراق الأخلاقي؟** **استباقي (proactive)**: يبحث عن الثغرات **قبل** المهاجم، لا يكشف هجوماً جارياً (**الجلسة 10**) ولا يحقق في هجوم وقع (**الجلسة 11**).\n- برنامج ناضج يجدول **اختبار اختراق منتظماً** تعود نتائجه إلى **قواعد المراقبة، قوائم التدقيق، وخطط الاستجابة**: **دورة مستمرة** لا أنشطة منفصلة.\n- **فحص آلي فقط بلا مختبر بشري؟** الماسحات ممتازة في **التواقيع المعروفة** (برامج غير محدثة، ترويسات أمان ناقصة، **اعتمادات افتراضية**) وضعيفة في **أخطاء منطق العمل** و**سلاسل الهجوم الإبداعية** التي تجمع عدة ثغرات صغيرة: هذا عمل الإنسان الذي **يفكر كخصم**.\n\n### 2) أسس الاختراق الأخلاقي\n- **التعريف:** استعمال **نفس تقنيات وأدوات وعقلية** المهاجم، لكن **بتفويض صريح موثق** من مالك النظام، بهدف **إيجاد الثغرات والإبلاغ عنها** لإصلاحها قبل استغلالها.\n- **العنصر الوحيد** الذي يفرق الاختراق الأخلاقي عن **الجريمة** = **التفويض (authorization)**. الطرق التقنية قد تكون **متطابقة**.\n\n**أنواع المخترقين:**\n| النوع | التعريف |\n|---|---|\n| **White hat** | **بتفويض صريح**، يبلغ بمسؤولية؛ الاختراق الأخلاقي كمهنة |\n| **Black hat** | **بلا تفويض**، لمكسب شخصي أو أذى أو تعطيل؛ المجرم التقليدي |\n| **Gray hat** | **بلا تفويض صريح** لكن **بلا نية سيئة**، يكشف النتائج للعامة أو للمورد بعدها؛ منطقة **غامضة قانونياً** حتى مع حسن النية |\n\n- **باحث يختبر جهازاً اشتراه بنفسه دون إذن المورد ← gray hat:** حسن النية والإفصاح المسؤول **لا يمنحان تفويضاً بأثر رجعي**. وقد يخالف **شروط الخدمة** أو **قوانين جرائم الحاسوب** رغم الملكية، حسب البلد والتقنية.\n\n### 3) فاعلو التهديد (Threat actors)\n- يختلفون على **بعدين مستقلين**: **المهارة التقنية** و**الموارد** (الشكل 1). من الأدنى للأعلى تقريباً: **Script kiddie** ← **Hacktivist** ← **Organized cybercrime** ← **Malicious insider** ← **Nation-state / APT**. و**White hat** مهارته مثل أقوى الخصوم لكن **بنية معاكسة وتفويض**.\n- **لماذا يهم التصنيف؟** يحدد **أولويات الدفاع**:\n  - بائع أجهزة منزلية ← خطره الواقعي **script kiddie** يستغل ثغرات **معروفة آلية** على نطاق واسع (**Mirai**) ← يكفي **النظافة الأساسية**: اعتمادات فريدة، تحديثات.\n  - مشغل بنية حرجة وطنية ← يجب أن يحسب **الدول (nation-state)** القادرة على تطوير ثغرات جديدة ← **defense in depth** (الجلسة 1) و **zero trust** (الجلسة 6).\n- **مثال حقيقي: Stuxnet** (يُنسب لدول) استهدف **أنظمة تحكم صناعي** (متحكمات أجهزة الطرد المركزي)، واستعمل عدة ثغرات **zero-day** مع معرفة عميقة بالعملية الصناعية: بعيد جداً عن قدرة script kiddie.\n\n### 4) المراحل الخمس للاختراق الأخلاقي (الشكل 2)\n1. **Reconnaissance / Footprinting:** جمع المعلومات (سلبي + نشط).\n2. **Scanning:** المنافذ، الخدمات، الثغرات.\n3. **Gaining access:** استغلال ثغرة وُجدت.\n4. **Maintaining access:** اختبار **الاستمرار (persistence)**.\n5. **Covering tracks:** اختبار **التهرب وتحليل السجلات**.\n6. **Reporting & Remediation:** **الخطوة التي تفرق** الاختراق الأخلاقي عن الهجوم الحقيقي.\n\n- المرحلة 5 **تُختبر دفاعياً**: للتحقق أن **سجلات المنظمة وكشفها** سيلتقطان مهاجماً يحاول مسح آثاره، **لا للتهرب** فعلاً. وكل مرحلة تنتهي **بتقرير** لا باستغلال لمكسب شخصي.\n\n**المرحلة 1: Passive مقابل Active footprinting**\n| | **Passive** | **Active** |\n|---|---|---|\n| **التفاعل مع الهدف** | **لا** تفاعل مباشر | تفاعل **مباشر** قد **يُسجَّل ويُكشف** |\n| **أمثلة** | سجلات عامة، شبكات اجتماعية، سجلات **DNS**، **إعلانات توظيف** تكشف التقنيات | **مسح المنافذ**، **banner grabbing** |\n| **التفويض** | — | **يتطلب** التفويض المتفق عليه قبل الاختبار |\n\n- **Footprinting لنشر IoT:** تحديد **المصنّع والطراز** (غالباً من بادئة **OUI** في عنوان MAC أو من التسويق)، إيجاد **صور firmware** عامة أو تقارير تفكيك، والبحث في **Shodan** (يفهرس الأجهزة المتصلة بالإنترنت حسب **banner الخدمة والبروتوكول**). لأن Shodan يستعلم **فهرساً جاهزاً** لا الهدف نفسه ← **سلبي إلى حد كبير**، ويكشف **كم نسخة** من طراز ضعيف مكشوفة.\n- **مثال حقيقي:** Shodan استعمله باحثون **لاختبارات مفوضة**، واستعمله مهاجمون لإيجاد آلاف الأجهزة الضعيفة بسرعة: أدوات **مزدوجة الاستعمال (dual-use)**، والفرق الوحيد **التفويض**.\n\n**المراحل 2–5:**\n| المرحلة | الهدف |\n|---|---|\n| **Scanning** | عدّ **المضيفين النشطين، المنافذ المفتوحة، الخدمات**، والثغرات المعروفة لإصدارات البرامج المكتشفة |\n| **Gaining Access** | محاولة **استغلال** ثغرة للحصول على وصول، **ضمن النطاق المتفق عليه مسبقاً** |\n| **Maintaining Access** | اختبار هل تنجح آليات **الاستمرار** (موطئ قدم يصمد بعد إعادة التشغيل أو تدوير الاعتمادات) ← **كم يبقى الوصول غير مكتشف** |\n| **Covering Tracks** | اختبار هل **تكشف سجلات المنظمة** محاولة محو الأدلة ← تحسين قدرة الكشف |\n\n- **لماذا Maintaining Access مهمة والاختبار سينتهي على أي حال؟** لأنها تقيس **كم كان سيبقى مهاجم حقيقي دون اكتشاف**: تكشف **ثغرات الكشف والمراقبة** التي لن تُعرف إلا بعد اختراق حقيقي طويل. قيمتها فيما **تكشفه**، لا في الوصول نفسه.\n\n### 5) التفويض و Rules of Engagement (RoE)\n- **RoE:** وثيقة **مكتوبة رسمية** يُتفق عليها **قبل** أي اختبار، تحدد:\n  1. **النطاق بدقة**: الأنظمة/نطاقات IP/التطبيقات **داخل** النطاق و**خارجه صراحة**.\n  2. **نافذة الاختبار** (مهمة جداً لأنظمة IoT في الإنتاج: الاختبار في ساعات الذروة قد يسبب **ضرراً حقيقياً**).\n  3. **التقنيات المسموحة** (مثلاً هل اختبار **DoS** مسموح).\n  4. **إجراءات الاتصال الطارئ**.\n  5. **تفويض قانوني موقّع** من شخص **يملك فعلاً السلطة** لكل نظام في النطاق.\n- **دقة النطاق في IoT:** يجب تحديد ليس فقط الأجهزة، بل **هل يجوز التأثير على العمليات الفيزيائية** التي تتحكم فيها. اختبار مصادقة **متحكم صمام صناعي** قد يُسمح، لكن **تشغيل الصمام فعلاً** قد يسبب عواقب **مكلفة أو خطيرة** ← RoE لـ IoT و OT تتضمن **قيود السلامة الفيزيائية** صراحة.\n- **اكتشاف اختراق حقيقي آخر أثناء الاختبار؟** **أوقف الاختبار فوراً** وأبلغ العميل عبر **إجراء الطوارئ** في RoE، **لا** تكمل الاختبار ولا تحقق بنفسك. هذا **حادث حقيقي** يخضع لإجراءات **الجنائيات والاستجابة** (الجلسة 11) بتفويض وعملية مختلفين.\n\n### 6) أدوات المهنة ⭐\n| الأداة | الفئة | الغرض العام |\n|---|---|---|\n| **Nmap** | Scanning | **اكتشاف الشبكة** وعدّ **المنافذ/الخدمات** |\n| **Wireshark** | Analysis | **التقاط الحزم** وفحص الحركة على مستوى البروتوكول |\n| **Nessus / Pentera** | Vulnerability scanning | تحديد **الثغرات المعروفة** آلياً في الخدمات المكتشفة |\n| **Metasploit** | Exploitation framework | مكتبة **ثغرات وحمولات (payloads)** معروفة للاختبار المفوض |\n| **Burp Suite** | Web application testing | **Intercepting proxy** لتحليل وتعديل حركة الويب/API |\n| **Aircrack-ng / WiFite / Fern** | Wireless assessment | اختبار أمان **Wi-Fi** (طبقة IoT اللاسلكية) |\n| **Hashcat** | Password auditing | اختبار قوة **كلمات المرور/الاعتمادات** ضد الكسر |\n| **BeEF** | Client-side testing | إطار **استغلال المتصفح** |\n| **Mimikatz** | Post-exploitation | **استخراج الاعتمادات** من أنظمة Windows مخترقة (لاختبار نظافة التعامل معها) |\n| **Maltego / theHarvester** | OSINT / reconnaissance | **استخبارات المصادر المفتوحة** ورسم العلاقات أثناء footprinting |\n\n- الدرس يغطي **الغرض والفئة**، لا الاستعمال التشغيلي المفصل.\n- **ما قيمة المخترق الخبير إذا كانت الأدوات مجانية للجميع؟** **الحكم (judgment)**: أي أداة لأي حالة، تفسير النتائج الغامضة، **ربط ثغرات صغيرة** في مسار هجوم واقعي، وتحديد النطاق والتنفيذ والتقرير **دون إضرار** بالإنتاج. الأدوات سلعة؛ القيمة في **الخبرة**.\n\n### 7) المنهجيات والمعايير\n| المنهجية | التركيز |\n|---|---|\n| **MITRE ATT&CK** | قاعدة معرفة **محدثة باستمرار** لتكتيكات وتقنيات الخصوم الحقيقية، لقياس **تغطية الدفاع** |\n| **OWASP WSTG** | **Web Security Testing Guide**: منهجية مفصلة لاختبار تطبيقات **الويب و API** |\n| **NIST SP 800-115** | دليل الحكومة الأمريكية التقني **لاختبار وتقييم أمن المعلومات**؛ للمهام الرسمية والامتثال |\n| **OSSTMM** | **مقاييس قابلة للقياس** للاختبار عبر **قنوات متعددة** (لا الشبكات فقط) |\n| **PTES** | **7 مراحل** (المراحل الخمس + **ما قبل الاتفاق** و**التقرير**) تُنظم حولها مهام كثيرة |\n\n### 8) المعالجة ودور الذكاء الاصطناعي\n- **Remediation:** معالجة الثغرة حتى لا تبقى خطراً، من **إصلاح مباشر** (patch، إعادة إعداد) إلى **ضابط تعويضي (compensating control)** (مراقبة إضافية، **تقسيم الشبكة**) إلى **قبول الخطر رسمياً** إذا تعذر الإصلاح فوراً. **قيمة الاختبار تتحقق بالمعالجة، لا بالتقرير وحده.**\n- **AI في اكتشاف الثغرات:** يسرّع المراحل **الأولى الآلية**: **NLP** على الوثائق والمستودعات العامة لإيجاد أسطح هجوم مرشحة، و **ML-guided fuzzing** (مدخلات مولدة ومعدلة بكميات كبيرة مع مراقبة الانهيارات) يصل لمسارات يفوتها المراجع والـ fuzzers البسيطة. **لا يعوض الحكم البشري**. مثال: **OSS-Fuzz** من Google (fuzzing مستمر واسع لبرامج مفتوحة المصدر) أبلغ عن **آلاف الثغرات وعشرات آلاف الأخطاء**.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) إدارة الأمن: الثلاثية\n| | **Monitoring** (المراقبة) | **Auditing** (التدقيق) | **Incident management** (إدارة الحوادث) |\n|---|---|---|---|\n| **متى** | **مستمرة** | **دورية**، غالباً بعد الحدث | بعد **تأكيد** حدث أمني |\n| **العمل** | مراقبة حالة ونشاط النظام لكشف الشذوذ **لحظة حدوثه** | مراجعة منظمة للسجلات والإعدادات وسجلات الوصول **مقابل سياسة أو معيار** | عملية رسمية لـ**الاستجابة والاحتواء والتعلم** |\n\n- **أين يقع الاختراق الأخلاقي؟** **استباقي (proactive)**: يبحث عن الثغرات **قبل** المهاجم، لا يكشف هجوماً جارياً (**الجلسة 10**) ولا يحقق في هجوم وقع (**الجلسة 11**).\n- برنامج ناضج يجدول **اختبار اختراق منتظماً** تعود نتائجه إلى **قواعد المراقبة، قوائم التدقيق، وخطط الاستجابة**: **دورة مستمرة** لا أنشطة منفصلة.\n- **فحص آلي فقط بلا مختبر بشري؟** الماسحات ممتازة في **التواقيع المعروفة** (برامج غير محدثة، ترويسات أمان ناقصة، **اعتمادات افتراضية**) وضعيفة في **أخطاء منطق العمل** و**سلاسل الهجوم الإبداعية** التي تجمع عدة ثغرات صغيرة: هذا عمل الإنسان الذي **يفكر كخصم**.\n\n### 2) أسس الاختراق الأخلاقي\n- **التعريف:** استعمال **نفس تقنيات وأدوات وعقلية** المهاجم، لكن **بتفويض صريح موثق** من مالك النظام، بهدف **إيجاد الثغرات والإبلاغ عنها** لإصلاحها قبل استغلالها.\n- **العنصر الوحيد** الذي يفرق الاختراق الأخلاقي عن **الجريمة** = **التفويض (authorization)**. الطرق التقنية قد تكون **متطابقة**.\n\n**أنواع المخترقين:**\n| النوع | التعريف |\n|---|---|\n| **White hat** | **بتفويض صريح**، يبلغ بمسؤولية؛ الاختراق الأخلاقي كمهنة |\n| **Black hat** | **بلا تفويض**، لمكسب شخصي أو أذى أو تعطيل؛ المجرم التقليدي |\n| **Gray hat** | **بلا تفويض صريح** لكن **بلا نية سيئة**، يكشف النتائج للعامة أو للمورد بعدها؛ منطقة **غامضة قانونياً** حتى مع حسن النية |\n\n- **باحث يختبر جهازاً اشتراه بنفسه دون إذن المورد ← gray hat:** حسن النية والإفصاح المسؤول **لا يمنحان تفويضاً بأثر رجعي**. وقد يخالف **شروط الخدمة** أو **قوانين جرائم الحاسوب** رغم الملكية، حسب البلد والتقنية.\n\n### 3) فاعلو التهديد (Threat actors)\n- يختلفون على **بعدين مستقلين**: **المهارة التقنية** و**الموارد** (الشكل 1). من الأدنى للأعلى تقريباً: **Script kiddie** ← **Hacktivist** ← **Organized cybercrime** ← **Malicious insider** ← **Nation-state / APT**. و**White hat** مهارته مثل أقوى الخصوم لكن **بنية معاكسة وتفويض**.\n- **لماذا يهم التصنيف؟** يحدد **أولويات الدفاع**:\n  - بائع أجهزة منزلية ← خطره الواقعي **script kiddie** يستغل ثغرات **معروفة آلية** على نطاق واسع (**Mirai**) ← يكفي **النظافة الأساسية**: اعتمادات فريدة، تحديثات.\n  - مشغل بنية حرجة وطنية ← يجب أن يحسب **الدول (nation-state)** القادرة على تطوير ثغرات جديدة ← **defense in depth** (الجلسة 1) و **zero trust** (الجلسة 6).\n- **مثال حقيقي: Stuxnet** (يُنسب لدول) استهدف **أنظمة تحكم صناعي** (متحكمات أجهزة الطرد المركزي)، واستعمل عدة ثغرات **zero-day** مع معرفة عميقة بالعملية الصناعية: بعيد جداً عن قدرة script kiddie.\n\n### 4) المراحل الخمس للاختراق الأخلاقي (الشكل 2)\n1. **Reconnaissance / Footprinting:** جمع المعلومات (سلبي + نشط).\n2. **Scanning:** المنافذ، الخدمات، الثغرات.\n3. **Gaining access:** استغلال ثغرة وُجدت.\n4. **Maintaining access:** اختبار **الاستمرار (persistence)**.\n5. **Covering tracks:** اختبار **التهرب وتحليل السجلات**.\n6. **Reporting & Remediation:** **الخطوة التي تفرق** الاختراق الأخلاقي عن الهجوم الحقيقي.\n\n- المرحلة 5 **تُختبر دفاعياً**: للتحقق أن **سجلات المنظمة وكشفها** سيلتقطان مهاجماً يحاول مسح آثاره، **لا للتهرب** فعلاً. وكل مرحلة تنتهي **بتقرير** لا باستغلال لمكسب شخصي.\n\n**المرحلة 1: Passive مقابل Active footprinting**\n| | **Passive** | **Active** |\n|---|---|---|\n| **التفاعل مع الهدف** | **لا** تفاعل مباشر | تفاعل **مباشر** قد **يُسجَّل ويُكشف** |\n| **أمثلة** | سجلات عامة، شبكات اجتماعية، سجلات **DNS**، **إعلانات توظيف** تكشف التقنيات | **مسح المنافذ**، **banner grabbing** |\n| **التفويض** | — | **يتطلب** التفويض المتفق عليه قبل الاختبار |\n\n- **Footprinting لنشر IoT:** تحديد **المصنّع والطراز** (غالباً من بادئة **OUI** في عنوان MAC أو من التسويق)، إيجاد **صور firmware** عامة أو تقارير تفكيك، والبحث في **Shodan** (يفهرس الأجهزة المتصلة بالإنترنت حسب **banner الخدمة والبروتوكول**). لأن Shodan يستعلم **فهرساً جاهزاً** لا الهدف نفسه ← **سلبي إلى حد كبير**، ويكشف **كم نسخة** من طراز ضعيف مكشوفة.\n- **مثال حقيقي:** Shodan استعمله باحثون **لاختبارات مفوضة**، واستعمله مهاجمون لإيجاد آلاف الأجهزة الضعيفة بسرعة: أدوات **مزدوجة الاستعمال (dual-use)**، والفرق الوحيد **التفويض**.\n\n**المراحل 2–5:**\n| المرحلة | الهدف |\n|---|---|\n| **Scanning** | عدّ **المضيفين النشطين، المنافذ المفتوحة، الخدمات**، والثغرات المعروفة لإصدارات البرامج المكتشفة |\n| **Gaining Access** | محاولة **استغلال** ثغرة للحصول على وصول، **ضمن النطاق المتفق عليه مسبقاً** |\n| **Maintaining Access** | اختبار هل تنجح آليات **الاستمرار** (موطئ قدم يصمد بعد إعادة التشغيل أو تدوير الاعتمادات) ← **كم يبقى الوصول غير مكتشف** |\n| **Covering Tracks** | اختبار هل **تكشف سجلات المنظمة** محاولة محو الأدلة ← تحسين قدرة الكشف |\n\n- **لماذا Maintaining Access مهمة والاختبار سينتهي على أي حال؟** لأنها تقيس **كم كان سيبقى مهاجم حقيقي دون اكتشاف**: تكشف **ثغرات الكشف والمراقبة** التي لن تُعرف إلا بعد اختراق حقيقي طويل. قيمتها فيما **تكشفه**، لا في الوصول نفسه.\n\n### 5) التفويض و Rules of Engagement (RoE)\n- **RoE:** وثيقة **مكتوبة رسمية** يُتفق عليها **قبل** أي اختبار، تحدد:\n  1. **النطاق بدقة**: الأنظمة/نطاقات IP/التطبيقات **داخل** النطاق و**خارجه صراحة**.\n  2. **نافذة الاختبار** (مهمة جداً لأنظمة IoT في الإنتاج: الاختبار في ساعات الذروة قد يسبب **ضرراً حقيقياً**).\n  3. **التقنيات المسموحة** (مثلاً هل اختبار **DoS** مسموح).\n  4. **إجراءات الاتصال الطارئ**.\n  5. **تفويض قانوني موقّع** من شخص **يملك فعلاً السلطة** لكل نظام في النطاق.\n- **دقة النطاق في IoT:** يجب تحديد ليس فقط الأجهزة، بل **هل يجوز التأثير على العمليات الفيزيائية** التي تتحكم فيها. اختبار مصادقة **متحكم صمام صناعي** قد يُسمح، لكن **تشغيل الصمام فعلاً** قد يسبب عواقب **مكلفة أو خطيرة** ← RoE لـ IoT و OT تتضمن **قيود السلامة الفيزيائية** صراحة.\n- **اكتشاف اختراق حقيقي آخر أثناء الاختبار؟** **أوقف الاختبار فوراً** وأبلغ العميل عبر **إجراء الطوارئ** في RoE، **لا** تكمل الاختبار ولا تحقق بنفسك. هذا **حادث حقيقي** يخضع لإجراءات **الجنائيات والاستجابة** (الجلسة 11) بتفويض وعملية مختلفين.\n\n### 6) أدوات المهنة ⭐\n| الأداة | الفئة | الغرض العام |\n|---|---|---|\n| **Nmap** | Scanning | **اكتشاف الشبكة** وعدّ **المنافذ/الخدمات** |\n| **Wireshark** | Analysis | **التقاط الحزم** وفحص الحركة على مستوى البروتوكول |\n| **Nessus / Pentera** | Vulnerability scanning | تحديد **الثغرات المعروفة** آلياً في الخدمات المكتشفة |\n| **Metasploit** | Exploitation framework | مكتبة **ثغرات وحمولات (payloads)** معروفة للاختبار المفوض |\n| **Burp Suite** | Web application testing | **Intercepting proxy** لتحليل وتعديل حركة الويب/API |\n| **Aircrack-ng / WiFite / Fern** | Wireless assessment | اختبار أمان **Wi-Fi** (طبقة IoT اللاسلكية) |\n| **Hashcat** | Password auditing | اختبار قوة **كلمات المرور/الاعتمادات** ضد الكسر |\n| **BeEF** | Client-side testing | إطار **استغلال المتصفح** |\n| **Mimikatz** | Post-exploitation | **استخراج الاعتمادات** من أنظمة Windows مخترقة (لاختبار نظافة التعامل معها) |\n| **Maltego / theHarvester** | OSINT / reconnaissance | **استخبارات المصادر المفتوحة** ورسم العلاقات أثناء footprinting |\n\n- الدرس يغطي **الغرض والفئة**، لا الاستعمال التشغيلي المفصل.\n- **ما قيمة المخترق الخبير إذا كانت الأدوات مجانية للجميع؟** **الحكم (judgment)**: أي أداة لأي حالة، تفسير النتائج الغامضة، **ربط ثغرات صغيرة** في مسار هجوم واقعي، وتحديد النطاق والتنفيذ والتقرير **دون إضرار** بالإنتاج. الأدوات سلعة؛ القيمة في **الخبرة**.\n\n### 7) المنهجيات والمعايير\n| المنهجية | التركيز |\n|---|---|\n| **MITRE ATT&CK** | قاعدة معرفة **محدثة باستمرار** لتكتيكات وتقنيات الخصوم الحقيقية، لقياس **تغطية الدفاع** |\n| **OWASP WSTG** | **Web Security Testing Guide**: منهجية مفصلة لاختبار تطبيقات **الويب و API** |\n| **NIST SP 800-115** | دليل الحكومة الأمريكية التقني **لاختبار وتقييم أمن المعلومات**؛ للمهام الرسمية والامتثال |\n| **OSSTMM** | **مقاييس قابلة للقياس** للاختبار عبر **قنوات متعددة** (لا الشبكات فقط) |\n| **PTES** | **7 مراحل** (المراحل الخمس + **ما قبل الاتفاق** و**التقرير**) تُنظم حولها مهام كثيرة |\n\n### 8) المعالجة ودور الذكاء الاصطناعي\n- **Remediation:** معالجة الثغرة حتى لا تبقى خطراً، من **إصلاح مباشر** (patch، إعادة إعداد) إلى **ضابط تعويضي (compensating control)** (مراقبة إضافية، **تقسيم الشبكة**) إلى **قبول الخطر رسمياً** إذا تعذر الإصلاح فوراً. **قيمة الاختبار تتحقق بالمعالجة، لا بالتقرير وحده.**\n- **AI في اكتشاف الثغرات:** يسرّع المراحل **الأولى الآلية**: **NLP** على الوثائق والمستودعات العامة لإيجاد أسطح هجوم مرشحة، و **ML-guided fuzzing** (مدخلات مولدة ومعدلة بكميات كبيرة مع مراقبة الانهيارات) يصل لمسارات يفوتها المراجع والـ fuzzers البسيطة. **لا يعوض الحكم البشري**. مثال: **OSS-Fuzz** من Google (fuzzing مستمر واسع لبرامج مفتوحة المصدر) أبلغ عن **آلاف الثغرات وعشرات آلاف الأخطاء**.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 9) ربط أسئلة امتحان 2025/26 بهذا الدرس\n- **«ما الغرض الرئيسي من Nmap؟»** ← **اكتشاف المضيفين النشطين والمنافذ المفتوحة** (فئة Scanning، المرحلة 2).\n- **«أي أداة لكسر/تدقيق كلمات المرور؟»** ← الأستاذ السابق قبل **Hydra** (أداة تخمين كلمات المرور **عبر الشبكة** ضد خدمات مثل SSH و FTP). في درس هذه السنة، أداة فئة **Password auditing** هي **Hashcat** (كسر **hashes** كلمات المرور offline). احفظ الاثنين: Hydra = **online** ضد خدمة، Hashcat = **offline** ضد hashes.\n- **«أدوات مراقبة IoT»** ← **Wireshark** (التقاط وتحليل الحركة). الحل النموذجي أضاف **Prometheus** (جمع مقاييس النظام) و **Grafana** (لوحات عرض)، وهما **غير مذكورين** في دروس هذه السنة.\n\n### 10) كيف تحفظ المراحل؟\n- **R-S-G-M-C** ثم **R**: «**R**econ، **S**can، **G**ain، **M**aintain، **C**over، **R**eport».\n- جملة: «**ر**أيتُ، **ف**حصتُ، **د**خلتُ، **ب**قيتُ، **م**سحتُ، **ك**تبتُ».\n"
+ },
+ "example": {
+  "title": "مثال محلول: خطة اختبار اختراق لمصنع فيه متحكمات IoT",
+  "src": "course",
+  "md": "**المسألة (مبنية على أمثلة الدرس):** مصنع يطلب اختبار اختراق لشبكة متحكماته (صمامات، حساسات). اكتب: (1) ما يجب في RoE، (2) المراحل والأدوات، (3) ماذا تفعل إن وجدت اختراقاً حقيقياً قائماً.\n\n**الحل خطوة بخطوة:**\n1. **RoE قبل أي شيء:**\n   - **النطاق:** نطاقات IP للمتحكمات والبوابة **داخل**؛ شبكة الفوترة **خارج** صراحة.\n   - **النافذة:** خارج ساعات الإنتاج.\n   - **التقنيات:** **لا DoS**؛ اختبار **مصادقة** الصمام مسموح، **تشغيله فعلاً ممنوع** (قيد سلامة فيزيائية).\n   - **رقم طوارئ** + **تفويض موقّع** من مدير يملك السلطة.\n2. **المراحل والأدوات:**\n   - **Recon (سلبي):** OUI في عناوين MAC لمعرفة المصنّع، صور firmware عامة، **Shodan**؛ OSINT بـ **Maltego/theHarvester**.\n   - **Scanning:** **Nmap** للمضيفين والمنافذ والخدمات؛ **Nessus** للثغرات المعروفة؛ **Wireshark** لفهم البروتوكولات.\n   - **Gaining access:** **Metasploit** لثغرة معروفة **ضمن النطاق**؛ **Hashcat** لاختبار قوة الاعتمادات.\n   - **Maintaining access:** هل يصمد موطئ القدم بعد إعادة التشغيل؟ (يقيس **مدة البقاء غير المكتشف**).\n   - **Covering tracks:** هل تلتقط **سجلاتهم** محاولة المسح؟\n   - **Reporting & remediation:** لكل ثغرة: إصلاح، أو **ضابط تعويضي** (تقسيم الشبكة)، أو **قبول خطر** موثق.\n3. **اختراق حقيقي قائم:** **أوقف** الاختبار فوراً وأبلغ عبر **إجراء الطوارئ**. لا تحقق بنفسك: هذا عمل **الاستجابة للحوادث والجنائيات** (الجلسة 11) بتفويض آخر.\n\n**الدرس:** في IoT/OT، **السلامة الفيزيائية** جزء من النطاق، و**التفويض** هو ما يجعل كل هذا قانونياً."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "مراحل الاختراق الأخلاقي (الشكل 2)",
+   "nodes": [
+    {
+     "t": "1. Reconnaissance",
+     "d": "passive + active footprinting"
+    },
+    {
+     "t": "2. Scanning",
+     "d": "hosts, ports, services, vulnerabilities"
+    },
+    {
+     "t": "3. Gaining access",
+     "d": "exploit, within scope"
+    },
+    {
+     "t": "4. Maintaining access",
+     "d": "persistence testing"
+    },
+    {
+     "t": "5. Covering tracks",
+     "d": "test log analysis / evasion detection"
+    },
+    {
+     "t": "6. Reporting",
+     "d": "and remediation"
+    }
+   ]
+  },
+  {
+   "kind": "cycle",
+   "caption": "ثلاثية إدارة الأمن: دورة مستمرة يغذيها اختبار الاختراق",
+   "nodes": [
+    {
+     "t": "Monitoring",
+     "d": "continuous, detect anomalies now"
+    },
+    {
+     "t": "Auditing",
+     "d": "periodic review vs policy"
+    },
+    {
+     "t": "Incident management",
+     "d": "respond, contain, learn"
+    },
+    {
+     "t": "Pen test findings",
+     "d": "feed rules, checklists, playbooks"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Monitoring",
+   "ar": "مراقبة مستمرة لحالة النظام لكشف الشذوذ لحظياً"
+  },
+  {
+   "term": "Auditing",
+   "ar": "مراجعة دورية منظمة للسجلات والإعدادات مقابل سياسة"
+  },
+  {
+   "term": "Incident management",
+   "ar": "عملية رسمية للاستجابة والاحتواء والتعلم"
+  },
+  {
+   "term": "Ethical hacking",
+   "ar": "تقنيات المهاجم بتفويض صريح لإيجاد الثغرات والإبلاغ عنها"
+  },
+  {
+   "term": "White / Black / Gray hat",
+   "ar": "بتفويض / بلا تفويض وبنية سيئة / بلا تفويض وبلا نية سيئة"
+  },
+  {
+   "term": "Threat actor",
+   "ar": "فاعل التهديد: يختلف بالمهارة والموارد"
+  },
+  {
+   "term": "APT / Nation-state",
+   "ar": "تهديد متقدم مستمر بموارد دولة"
+  },
+  {
+   "term": "Script kiddie",
+   "ar": "مهاجم قليل المهارة يستعمل أدوات جاهزة"
+  },
+  {
+   "term": "Footprinting",
+   "ar": "جمع المعلومات عن الهدف (سلبي أو نشط)"
+  },
+  {
+   "term": "Banner grabbing",
+   "ar": "قراءة رسالة تعريف الخدمة لمعرفة نوعها وإصدارها"
+  },
+  {
+   "term": "Shodan",
+   "ar": "محرك بحث يفهرس الأجهزة المتصلة حسب banner والبروتوكول"
+  },
+  {
+   "term": "OUI",
+   "ar": "أول 3 بايتات من MAC تحدد المصنّع"
+  },
+  {
+   "term": "Persistence",
+   "ar": "بقاء موطئ القدم بعد إعادة التشغيل أو تدوير الاعتمادات"
+  },
+  {
+   "term": "Rules of Engagement (RoE)",
+   "ar": "وثيقة مكتوبة: النطاق، النافذة، التقنيات، الطوارئ، التفويض"
+  },
+  {
+   "term": "Dual-use tool",
+   "ar": "أداة تخدم الدفاع والهجوم معاً"
+  },
+  {
+   "term": "MITRE ATT&CK",
+   "ar": "قاعدة معرفة لتكتيكات وتقنيات الخصوم"
+  },
+  {
+   "term": "PTES",
+   "ar": "معيار تنفيذ اختبار الاختراق بسبع مراحل"
+  },
+  {
+   "term": "Remediation",
+   "ar": "معالجة الثغرة: إصلاح، ضابط تعويضي، أو قبول الخطر"
+  },
+  {
+   "term": "Compensating control",
+   "ar": "ضابط بديل يقلل الخطر حين يتعذر الإصلاح"
+  },
+  {
+   "term": "Fuzzing",
+   "ar": "إدخال بيانات مولدة ومعدلة بكثرة لكشف الانهيارات"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "ثلاثية إدارة الأمن",
+   "count": "3 تعريفات",
+   "remember": "- **Monitoring:** مستمرة، تكشف الشذوذ **الآن**.\n- **Auditing:** دورية، مراجعة السجلات والإعدادات **مقابل سياسة**.\n- **Incident management:** استجابة، احتواء، **تعلم** بعد تأكيد الحدث.\n- الاختراق الأخلاقي **استباقي** ويغذي الثلاثة.",
+   "exam": "Security management has three activities: monitoring, the continuous observation of system state and activity to detect anomalies as they occur; auditing, the periodic structured review of logs, configurations and access records against a policy or standard; and incident management, the formal process for responding to, containing and learning from a confirmed security event. Ethical hacking is proactive and its findings feed back into monitoring rules, audit checklists and response playbooks.",
+   "hook": "**الآن، دورياً، بعد الحادث**.",
+   "one": "نراقب باستمرار، ندقق دورياً، ونستجيب للحوادث."
+  },
+  {
+   "id": "m2",
+   "title": "تعريف الاختراق الأخلاقي وأنواع المخترقين",
+   "count": "تعريف + 3 أنواع",
+   "remember": "- نفس تقنيات المهاجم + **تفويض صريح موثق** + **إبلاغ** لإصلاح الثغرات.\n- **الفرق الوحيد عن الجريمة: التفويض.**\n- **White:** بتفويض · **Black:** بلا تفويض، نية سيئة · **Gray:** بلا تفويض، بلا نية سيئة، **غامض قانونياً**.",
+   "exam": "Ethical hacking uses the same techniques, tools and mindset as a malicious attacker, but under explicit documented authorization from the system owner, to identify and report vulnerabilities so they are fixed before exploitation. Authorization is the single element distinguishing it from a crime. White hats act with authorization and report responsibly; black hats act without authorization for gain, malice or disruption; gray hats act without explicit authorization but without malicious intent, in legally ambiguous territory.",
+   "hook": "**القبعة لونها ورقة الإذن**.",
+   "one": "نفس المهارة، والتفويض وحده يفرق الأخلاقي عن المجرم."
+  },
+  {
+   "id": "m3",
+   "title": "فاعلو التهديد",
+   "count": "بعدان + 5 فئات + مثال",
+   "remember": "- **بعدان:** المهارة × الموارد.\n- Script kiddie · Hacktivist · Organized cybercrime · Malicious insider · **Nation-state/APT**.\n- منزلي ← script kiddie ← **نظافة أساسية**؛ بنية حرجة ← دول ← **defense in depth + zero trust**.\n- **Stuxnet** = دول، zero-days، أنظمة صناعية.",
+   "exam": "Threat actors vary along two independent dimensions, technical skill and resources: script kiddies, hacktivists, organized cybercrime, malicious insiders and nation-state/APT actors; a white hat has comparable skill but opposite intent and authorization. Profiling sets defensive priorities: a consumer IoT vendor mainly faces script kiddies exploiting known flaws at scale (basic hygiene), while critical infrastructure must consider nation-states (defense in depth, zero trust). Stuxnet, attributed to nation-states, combined several zero-days against industrial controllers.",
+   "hook": "**من يهاجمك يحدد كيف تدافع**.",
+   "one": "نصنف المهاجمين بالمهارة والموارد لنختار الدفاع المناسب."
+  },
+  {
+   "id": "m4",
+   "title": "المراحل الخمس + التقرير",
+   "count": "5 + 1",
+   "remember": "1. **Reconnaissance** (footprinting)\n2. **Scanning** (منافذ، خدمات، ثغرات)\n3. **Gaining access** (ضمن النطاق)\n4. **Maintaining access** (persistence ← مدة عدم الاكتشاف)\n5. **Covering tracks** (يُختبر **دفاعياً**: هل تكشفه السجلات؟)\n6. **Reporting & remediation** ← ما يفرقه عن الهجوم.",
+   "exam": "The five phases of ethical hacking are reconnaissance (passive and active footprinting), scanning (live hosts, open ports, services, known vulnerabilities), gaining access (exploiting a vulnerability within the agreed scope), maintaining access (testing persistence to reveal how long undetected access could last) and covering tracks (testing whether the organization's logging detects evidence erasure). Every engagement ends with reporting and remediation, which distinguishes it from a real attack.",
+   "hook": "**رأيت، فحصت، دخلت، بقيت، مسحت، كتبت**.",
+   "one": "خمس مراحل للمهاجم، والسادسة (التقرير) تجعلها أخلاقية."
+  },
+  {
+   "id": "m5",
+   "title": "Passive مقابل Active footprinting",
+   "count": "مقارنة + IoT",
+   "remember": "- **Passive:** بلا تفاعل مع الهدف (سجلات عامة، DNS، إعلانات توظيف، **Shodan**).\n- **Active:** تفاعل مباشر **قد يُسجل** (مسح منافذ، banner grabbing) ← **يحتاج تفويضاً**.\n- IoT: **OUI** في MAC، صور firmware، Shodan.",
+   "exam": "Passive footprinting gathers information without interacting directly with target systems (public records, social media, DNS records, job postings). Active footprinting interacts directly in ways that can be logged or detected (port scanning, banner grabbing) and therefore requires prior authorization. For IoT targets it includes identifying manufacturers and models from MAC OUI prefixes, finding public firmware images and searching Shodan, which is largely passive because it queries a pre-built index.",
+   "hook": "**Passive = تقرأ عنه، Active = تطرق بابه**.",
+   "one": "السلبي لا يلمس الهدف، والنشط يلمسه ويحتاج إذناً."
+  },
+  {
+   "id": "m6",
+   "title": "Rules of Engagement",
+   "count": "5 عناصر + حالة خاصة",
+   "remember": "1. **النطاق** (داخل وخارج صراحة)\n2. **نافذة الاختبار**\n3. **التقنيات المسموحة** (DoS؟)\n4. **اتصال الطوارئ**\n5. **تفويض قانوني موقّع** من صاحب سلطة\n- IoT/OT: **قيود السلامة الفيزيائية**.\n- اختراق حقيقي آخر ← **أوقف وأبلغ**.",
+   "exam": "Rules of Engagement are a formal written document agreed before testing that specifies the precise scope (systems, IP ranges, applications in and explicitly out of bounds), the testing window, permitted techniques such as whether DoS is allowed, emergency contact procedures, and legal authorization signed by someone with real authority. IoT and OT engagements add physical-safety constraints. If a real unrelated intrusion is discovered, testing stops and the client is notified through the emergency procedure.",
+   "hook": "**أين، متى، كيف، من نتصل، من وقّع**.",
+   "one": "عقد مكتوب يحدد حدود الاختبار قبل أن يبدأ."
+  },
+  {
+   "id": "m7",
+   "title": "جدول الأدوات (أهمها)",
+   "count": "10 أدوات",
+   "remember": "- **Nmap** scanning · **Wireshark** packet analysis · **Nessus/Pentera** vuln scan · **Metasploit** exploitation\n- **Burp Suite** web proxy · **Aircrack-ng** Wi-Fi · **Hashcat** passwords · **BeEF** browser\n- **Mimikatz** post-exploitation (Windows creds) · **Maltego/theHarvester** OSINT",
+   "exam": "Common tools: Nmap (scanning: network discovery and port/service enumeration), Wireshark (packet capture and protocol analysis), Nessus/Pentera (automated known-vulnerability scanning), Metasploit (exploitation framework), Burp Suite (intercepting proxy for web/API testing), Aircrack-ng/WiFite/Fern (wireless assessment), Hashcat (password auditing), BeEF (browser exploitation), Mimikatz (post-exploitation credential extraction on Windows), Maltego/theHarvester (OSINT reconnaissance). The professional value lies in judgment, not in the tools.",
+   "hook": "**N-W-N-M** للشبكة (Nmap، Wireshark، Nessus، Metasploit)، ثم الويب واللاسلكي والكلمات.",
+   "one": "لكل مرحلة أداة، والقيمة في حكم المختبر."
+  },
+  {
+   "id": "m8",
+   "title": "المنهجيات الخمس",
+   "count": "5",
+   "remember": "- **MITRE ATT&CK:** تكتيكات الخصوم ← تغطية الدفاع.\n- **OWASP WSTG:** اختبار الويب و API.\n- **NIST SP 800-115:** اختبار رسمي/امتثال.\n- **OSSTMM:** مقاييس قابلة للقياس، قنوات متعددة.\n- **PTES:** **7 مراحل** (5 + ما قبل الاتفاق + التقرير).",
+   "exam": "MITRE ATT&CK is a continuously updated knowledge base of real adversary tactics and techniques used to benchmark defensive coverage. OWASP WSTG is a detailed web and API testing methodology. NIST SP 800-115 is the U.S. government technical guide to security testing and assessment for formal, compliance-oriented engagements. OSSTMM emphasizes measurable testing metrics across multiple channels. PTES defines seven phases: the five phases plus pre-engagement and reporting.",
+   "hook": "**ATT&CK للخصم، WSTG للويب، NIST للحكومة، OSSTMM للقياس، PTES للمراحل**.",
+   "one": "منهجيات توحد طريقة الاختبار والتقرير."
+  },
+  {
+   "id": "m9",
+   "title": "المعالجة والذكاء الاصطناعي",
+   "count": "3 خيارات + AI",
+   "remember": "- **Remediation:** إصلاح مباشر ← **ضابط تعويضي** (مراقبة، تقسيم) ← **قبول خطر** رسمي.\n- القيمة في **المعالجة** لا في التقرير.\n- AI: **NLP** على الوثائق + **ML-guided fuzzing**؛ مثال **OSS-Fuzz**؛ لا يعوض الحكم.",
+   "exam": "Remediation addresses a discovered vulnerability so it no longer poses a risk: a direct fix (patching, reconfiguration), a compensating control (additional monitoring, network segmentation) or formal risk acceptance when a fix is not immediately feasible; a penetration test's value is realized only through remediation. AI accelerates the early mechanical phases with NLP over public documentation and ML-guided fuzzing, as in Google's OSS-Fuzz, but does not replace human judgment.",
+   "hook": "**أصلح، أو عوّض، أو اقبل موقّعاً**.",
+   "one": "الاختبار بلا معالجة تقرير بلا فائدة."
+  }
+ ],
+ "mistakes": [
+  "قول إن الفرق بين الأخلاقي والمجرم هو **الأدوات**: الأدوات قد تكون متطابقة، الفرق **التفويض** فقط.",
+  "اعتبار باحث حسن النية بلا إذن **white hat**: هو **gray hat**؛ الإفصاح المسؤول لا يمنح تفويضاً بأثر رجعي.",
+  "قول إن مرحلة Covering tracks هدفها **التهرب** فعلاً: تُختبر **دفاعياً** لمعرفة هل تكشف السجلات المحاولة.",
+  "اعتبار **Shodan** مسحاً نشطاً: هو استعلام **فهرس جاهز** ← سلبي إلى حد كبير.",
+  "الخلط بين أدوات الفئات: **Nmap = scanning** (منافذ وخدمات)، **Wireshark = تحليل الحزم**، **Nessus = الثغرات المعروفة**، **Metasploit = الاستغلال**.",
+  "نسيان أن PTES فيها **7 مراحل** (لا 5): تضيف ما قبل الاتفاق والتقرير.",
+  "إكمال الاختبار بعد اكتشاف **اختراق حقيقي آخر**: الصواب **الإيقاف والإبلاغ** عبر إجراء الطوارئ."
+ ],
+ "think": [
+  {
+   "q": "منظمة تشغّل مسحاً آلياً مستمراً للثغرات ولم تطلب أبداً اختبار اختراق بشرياً. ماذا ستفوت غالباً؟",
+   "a": "الماسحات ممتازة في **التواقيع المعروفة** (إصدارات غير محدثة، ترويسات ناقصة، اعتمادات افتراضية)، لكنها ضعيفة في **أخطاء منطق العمل** و**سلاسل الهجوم الإبداعية** التي تجمع ثغرات صغيرة: هذا ما يجده إنسان **يفكر كخصم**."
+  },
+  {
+   "q": "لماذا «Maintaining Access» مرحلة مهمة إذا كان الوصول سيُترك على أي حال؟",
+   "a": "لأنها تقيس **كم كان سيبقى مهاجم حقيقي دون اكتشاف**. نجاح الاستمرار يكشف **ثغرات الكشف والمراقبة** التي لن تُعرف إلا بعد اختراق حقيقي طويل؛ قيمتها فيما تكشفه لا في الوصول."
+  },
+  {
+   "q": "ما القيمة المهنية لمخترق أخلاقي خبير إذا كانت كل الأدوات مجانية حتى للمهاجمين؟",
+   "a": "**الحكم:** اختيار الأداة المناسبة، تفسير النتائج الغامضة، **ربط ثغرات صغيرة** في مسار هجوم واقعي، وتحديد النطاق والتنفيذ والتقرير **دون إضرار** بالإنتاج. الأدوات سلعة، والقيمة في الخبرة."
+  }
+ ],
+ "check": [
+  {
+   "id": "sec-09-q1",
+   "type": "mcq",
+   "q": "Which activity is the periodic, structured review of logs and configurations against a policy?",
+   "options": [
+    "Monitoring",
+    "Auditing",
+    "Incident management",
+    "Footprinting"
+   ],
+   "answer": 1,
+   "explain": "التدقيق دوري ومقابل سياسة."
+  },
+  {
+   "id": "sec-09-q2",
+   "type": "mcq",
+   "q": "What single element distinguishes ethical hacking from a crime?",
+   "options": [
+    "The tools used",
+    "Authorization",
+    "The attacker's skill",
+    "The use of AI"
+   ],
+   "answer": 1,
+   "explain": "التفويض."
+  },
+  {
+   "id": "sec-09-q3",
+   "type": "mcq",
+   "q": "A researcher tests a device they bought, without the vendor's permission, and reports responsibly. They are:",
+   "options": [
+    "White hat",
+    "Black hat",
+    "Gray hat",
+    "Script kiddie"
+   ],
+   "answer": 2,
+   "explain": "بلا تفويض لكن بلا نية سيئة."
+  },
+  {
+   "id": "sec-09-q4",
+   "type": "mcq",
+   "q": "Which phase tests whether a foothold survives reboot or credential rotation?",
+   "options": [
+    "Scanning",
+    "Gaining access",
+    "Maintaining access",
+    "Covering tracks"
+   ],
+   "answer": 2,
+   "explain": "persistence testing."
+  },
+  {
+   "id": "sec-09-q5",
+   "type": "tf",
+   "q": "In ethical hacking, the covering-tracks phase is performed to evade the client's detection permanently.",
+   "answer": false,
+   "explain": "خطأ: يُختبر دفاعياً لمعرفة هل تكشفه السجلات."
+  },
+  {
+   "id": "sec-09-q6",
+   "type": "mcq",
+   "q": "Which is an example of passive footprinting?",
+   "options": [
+    "Port scanning",
+    "Banner grabbing",
+    "Reading job postings that reveal the technology stack",
+    "Exploiting a service"
+   ],
+   "answer": 2,
+   "explain": "لا تفاعل مع الهدف."
+  },
+  {
+   "id": "sec-09-q7",
+   "type": "mcq",
+   "q": "The main purpose of Nmap is:",
+   "options": [
+    "Cracking password hashes",
+    "Discovering active hosts and open ports/services",
+    "Intercepting web traffic",
+    "Extracting Windows credentials"
+   ],
+   "answer": 1,
+   "explain": "Scanning: اكتشاف الشبكة وعدّ المنافذ والخدمات."
+  },
+  {
+   "id": "sec-09-q8",
+   "type": "mcq",
+   "q": "Which tool is listed in the course under 'password auditing'?",
+   "options": [
+    "Hashcat",
+    "Burp Suite",
+    "Metasploit",
+    "Maltego"
+   ],
+   "answer": 0,
+   "explain": "Hashcat (والأستاذ السابق ذكر Hydra)."
+  },
+  {
+   "id": "sec-09-q9",
+   "type": "mcq",
+   "q": "Burp Suite is mainly:",
+   "options": [
+    "A wireless cracker",
+    "An intercepting proxy for web/API traffic",
+    "A forensic imager",
+    "A signature-based IDS"
+   ],
+   "answer": 1,
+   "explain": "Web application testing."
+  },
+  {
+   "id": "sec-09-q10",
+   "type": "tf",
+   "q": "Rules of Engagement for IoT/OT testing routinely include explicit physical-safety constraints.",
+   "answer": true,
+   "explain": "صحيح: تشغيل صمام حقيقي قد يكون خطيراً."
+  },
+  {
+   "id": "sec-09-q11",
+   "type": "mcq",
+   "q": "Mid-engagement, the tester finds evidence of a real, unrelated intrusion. The correct action is:",
+   "options": [
+    "Continue the planned test",
+    "Investigate the intruder independently",
+    "Halt testing and notify the client via the emergency contact",
+    "Delete the intruder's files"
+   ],
+   "answer": 2,
+   "explain": "حادث حقيقي يخضع لعملية مختلفة."
+  },
+  {
+   "id": "sec-09-q12",
+   "type": "mcq",
+   "q": "Which methodology defines seven phases including pre-engagement and reporting?",
+   "options": [
+    "OSSTMM",
+    "PTES",
+    "NIST SP 800-115",
+    "MITRE ATT&CK"
+   ],
+   "answer": 1,
+   "explain": "PTES."
+  },
+  {
+   "id": "sec-09-q13",
+   "type": "mcq",
+   "q": "Network segmentation used because a patch is not yet available is an example of:",
+   "options": [
+    "Risk acceptance",
+    "A compensating control",
+    "Footprinting",
+    "Covering tracks"
+   ],
+   "answer": 1,
+   "explain": "ضابط تعويضي."
+  },
+  {
+   "id": "sec-09-q14",
+   "type": "short",
+   "q": "Name the five phases of ethical hacking and state what follows them.",
+   "model": "1) Reconnaissance/footprinting (passive and active), 2) scanning (hosts, ports, services, vulnerabilities), 3) gaining access (exploitation within scope), 4) maintaining access (persistence testing), 5) covering tracks (testing whether logging detects evidence erasure). They are followed by reporting and remediation, the step that distinguishes ethical hacking from an actual attack."
+  },
+  {
+   "id": "sec-09-q15",
+   "type": "short",
+   "q": "List the elements of a Rules of Engagement document.",
+   "model": "Precise scope (systems, IP ranges, applications in-bounds and explicitly out-of-bounds), testing window, permitted techniques (e.g. whether DoS is allowed), emergency contact procedures, and legal authorization signed by someone with real authority over every in-scope system; for IoT/OT also physical-safety constraints."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Monitoring · Auditing · Incident mgmt",
+   "back": "مستمرة الآن · دورية مقابل سياسة · استجابة واحتواء وتعلم"
+  },
+  {
+   "front": "Ethical hacking",
+   "back": "تقنيات المهاجم + تفويض موثق + إبلاغ · الفرق = التفويض"
+  },
+  {
+   "front": "White / Black / Gray",
+   "back": "بإذن · بلا إذن ونية سيئة · بلا إذن وبلا نية سيئة"
+  },
+  {
+   "front": "Threat actors",
+   "back": "مهارة × موارد · script kiddie ← APT · Stuxnet"
+  },
+  {
+   "front": "5 مراحل",
+   "back": "Recon · Scan · Gain · Maintain · Cover ← Report"
+  },
+  {
+   "front": "Passive vs Active footprinting",
+   "back": "DNS، توظيف، Shodan · مسح منافذ، banner"
+  },
+  {
+   "front": "RoE",
+   "back": "نطاق · نافذة · تقنيات · طوارئ · تفويض موقّع (+ سلامة فيزيائية)"
+  },
+  {
+   "front": "Nmap / Wireshark / Nessus",
+   "back": "منافذ وخدمات · التقاط الحزم · ثغرات معروفة"
+  },
+  {
+   "front": "Metasploit / Burp / Hashcat",
+   "back": "استغلال · proxy للويب · تدقيق كلمات المرور"
+  },
+  {
+   "front": "Aircrack-ng / BeEF / Mimikatz / Maltego",
+   "back": "Wi-Fi · المتصفح · اعتمادات Windows · OSINT"
+  },
+  {
+   "front": "المنهجيات",
+   "back": "ATT&CK · OWASP WSTG · NIST SP 800-115 · OSSTMM · PTES (7)"
+  },
+  {
+   "front": "Remediation",
+   "back": "إصلاح · ضابط تعويضي · قبول الخطر · OSS-Fuzz للـ AI"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Where We Are",
+   "where": "الفكرة",
+   "ok": true
+  },
+  {
+   "src": "1 Security management triad",
+   "where": "الشرح 1، المخطط 2، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Example: where ethical hacking fits",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Think about it: scanner vs human pen test",
+   "where": "الشرح 1، فكّر 1",
+   "ok": true
+  },
+  {
+   "src": "2 Definition: ethical hacking",
+   "where": "الشرح 2، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "2.1 Hacker types (table) + Think about it (gray hat)",
+   "where": "الشرح 2، للحفظ 2، تأكد 3",
+   "ok": true
+  },
+  {
+   "src": "2.2 Threat actors + Figure 1 + Stuxnet",
+   "where": "الشرح 3، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "3 Five phases + Figure 2",
+   "where": "الشرح 4، المخطط 1، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "3.1 Passive vs active footprinting",
+   "where": "الشرح 4، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Example: footprinting an IoT deployment (OUI, Shodan) + Think about it",
+   "where": "الشرح 4، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "3.2 Phases 2–5 table + Think about it (maintaining access)",
+   "where": "الشرح 4، فكّر 2",
+   "ok": true
+  },
+  {
+   "src": "4 Rules of Engagement + IoT scope example",
+   "where": "الشرح 5، للحفظ 6، المثال المحلول",
+   "ok": true
+  },
+  {
+   "src": "Think about it: real intrusion discovered mid-engagement",
+   "where": "الشرح 5، تأكد 11",
+   "ok": true
+  },
+  {
+   "src": "5 Tools of the trade (table) + Think about it",
+   "where": "الشرح 6، للحفظ 7، فكّر 3",
+   "ok": true
+  },
+  {
+   "src": "6 Methodologies and standards (table)",
+   "where": "الشرح 7، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "7 Remediation + AI-assisted discovery (OSS-Fuzz)",
+   "where": "الشرح 8، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "Session Summary",
+   "where": "الفكرة",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الشكل 1 (Threat Actor Spectrum) لا يعطي ترتيباً رقمياً دقيقاً؛ الترتيب الذي كتبناه تقريبي كما يظهر في الرسم (المهارة أفقياً والموارد عمودياً).",
+  "أداة **Hydra** (جواب QCM 7 في امتحان 2025/26) غير موجودة في جدول أدوات هذه السنة؛ أداة نفس الفئة هي Hashcat. شرحنا الفرق في «أعمق 9».",
+  "**Prometheus** و **Grafana** (من حل سؤال قصير 6 في 2025/26) غير مذكورين في دروس هذه السنة."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "الدفاع الجيد يحتاج أن **تفكر مثل المهاجم**. إدارة الأمن = مراقبة وتدقيق وإدارة حوادث، والاختراق الأخلاقي يختبرها بتفويض صريح.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "مراحل الاختراق الأخلاقي (الشكل 2)",
+    "items": [
+     {
+      "t": "1. Reconnaissance",
+      "d": "passive + active footprinting"
+     },
+     {
+      "t": "2. Scanning",
+      "d": "hosts, ports, services, vulnerabilities"
+     },
+     {
+      "t": "3. Gaining access",
+      "d": "exploit, within scope"
+     },
+     {
+      "t": "4. Maintaining access",
+      "d": "persistence testing"
+     },
+     {
+      "t": "5. Covering tracks",
+      "d": "test log analysis / evasion detection"
+     },
+     {
+      "t": "6. Reporting",
+      "d": "and remediation"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "ثلاثية إدارة الأمن: دورة مستمرة يغذيها اختبار الاختراق",
+    "items": [
+     {
+      "t": "Monitoring",
+      "d": "continuous, detect anomalies now"
+     },
+     {
+      "t": "Auditing",
+      "d": "periodic review vs policy"
+     },
+     {
+      "t": "Incident management",
+      "d": "respond, contain, learn"
+     },
+     {
+      "t": "Pen test findings",
+      "d": "feed rules, checklists, playbooks"
+     },
+     {
+      "t": "↺ Monitoring",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قول إن الفرق بين الأخلاقي والمجرم هو **الأدوات**: الأدوات قد تكون متطابقة، الفرق **التفويض** فقط.",
+   "اعتبار باحث حسن النية بلا إذن **white hat**: هو **gray hat**؛ الإفصاح المسؤول لا يمنح تفويضاً بأثر رجعي.",
+   "قول إن مرحلة Covering tracks هدفها **التهرب** فعلاً: تُختبر **دفاعياً** لمعرفة هل تكشف السجلات المحاولة."
+  ],
+  "lesson": [
+   {
+    "h": "ثلاثية إدارة الأمن",
+    "md": "المراقبة مستمرة وتكشف الشذوذ **الآن**. والتدقيق دوري يراجع السجلات والإعدادات. وإدارة الحوادث تستجيب. والاختبار يغذّي الدورة كلها.",
+    "v": 1
+   },
+   {
+    "h": "الاختراق الأخلاقي",
+    "md": "نفس تقنيات المهاجم، لكن مع **تفويض صريح موثق** وإبلاغ لإصلاح الثغرات. والفاعلون يختلفون بالمهارة والموارد: من الهاوي إلى الجريمة المنظمة إلى الدول."
+   },
+   {
+    "h": "المراحل الخمس والتقرير",
+    "md": "الاستطلاع، ثم المسح للمنافذ والخدمات، ثم الدخول ضمن النطاق، ثم الحفاظ على الوصول، ثم إخفاء الأثر. ثم **التقرير والإصلاح**، وهو ما يفرّق الاختبار عن الهجوم.",
+    "v": 0
+   },
+   {
+    "h": "الاستطلاع السلبي والنشط",
+    "md": "السلبي بلا تفاعل مع الهدف: سجلات عامة و DNS وإعلانات توظيف و Shodan. والنشط يتفاعل مع الهدف مثل مسح المنافذ، فقد يُكشف."
+   },
+   {
+    "h": "قواعد الاشتباك",
+    "md": "النطاق داخله وخارجه، ونافذة الاختبار، والتقنيات المسموحة مثل هل نجرب DoS، وجهة الاتصال للطوارئ. والأدوات: Nmap للمسح، و Wireshark للحزم، و Metasploit للاستغلال."
+   },
+   {
+    "h": "المعالجة",
+    "md": "الإصلاح المباشر أولاً، وإن لم يمكن فضابط تعويضي مثل المراقبة أو التقسيم، وإلا قبول الخطر رسمياً. والمنهجيات مثل MITRE ATT&CK و OWASP و NIST."
+   }
+  ]
+ }
+}

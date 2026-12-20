@@ -1,0 +1,597 @@
+{
+ "id": "ml-04",
+ "module": "ml",
+ "n": 4,
+ "title": "النماذج الكلاسيكية على ESP32: logistic و softmax و Random Forest، ميزانية الذاكرة، والاستدلال السحابي عبر MQTT",
+ "titleSrc": "From the interrogations: logistic regression (2025/26), softmax classifier + edge Random Forest (2026/27); Ch2 slide 19, Ch3 activations table, Ch1 MQTT platforms",
+ "source": {
+  "file": "first_exam.pdf · photo_2026-11-29_14-34-09.jpg · Chapter2-slides.pdf",
+  "pages": 3,
+  "teacher": "current",
+  "label": "Interrogations (classic ML on the edge)"
+ },
+ "scope": "in",
+ "kinds": [
+  "calculations",
+  "process",
+  "comparisons"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "هذا الدرس **مبني على الاستجوابين**: الأول 2025/26 (logistic regression + ميزانية 4 KB + int8 + MQTT) والثاني 2026/27 (softmax 3 فئات + Random Forest بـ 33 شجرة). الشكل الثابت: **حساب التنبؤ خطوة بخطوة ← عدّ القيم × البايتات ← مقارنة مع 4 KB ← حل (تكميم أو تصغير أو السحابة)**.",
+ "idea": "كل تمارين هذا النوع تتبع **3 أسئلة**:\n1. **ماذا يخرج النموذج؟** نقيّس المدخلات، نحسب $z$، ثم **sigmoid** (فئتان) أو **softmax** (عدة فئات)، أو **تصويت الأشجار** (Random Forest).\n2. **كم يأخذ من الذاكرة؟** **عدد القيم × بايتات النوع** (float64 = 8، float32 = 4، int8 = 1)، ثم نقسم على **1024** للـ KB.\n3. **هل يدخل؟** نقارن مع **الذاكرة الحرة** (4 KB في التمارين، لا 520 KB)، وإن لم يدخل: **تكميم**، **تصغير النموذج**، أو **نقله إلى السحابة عبر MQTT**.",
+ "quick": [
+  "x' = (x − μ)/σ",
+  "z = b + Σ wᵢxᵢ'",
+  "σ(z) = 1/(1 + e⁻ᶻ)",
+  "ŷ = 1 if σ ≥ 0.5 (z ≥ 0)",
+  "Softmax: pₖ = eᶻᵏ / Σ eᶻʲ",
+  "Predicted class = argmax",
+  "Bytes = values × bytes/value",
+  "float64 8 · float32 4 · int8 1",
+  "KB = bytes / 1024",
+  "Logistic n features: 4n + 2 values",
+  "Softmax params: K·n + K + 2n",
+  "Free RAM 4 KB ≠ 520 KB SRAM",
+  "RF: B trees, majority vote",
+  "Full tree depth d: 2ᵈ − 1 internal, 2ᵈ leaves",
+  "Tree bytes = I·9 + Lf·1",
+  "Fixes: depth ↓, quantize, implicit layout, fewer trees",
+  "MQTT: client · broker · cloud service",
+  "Cloud: + big model, easy update",
+  "Cloud: − latency, connectivity, privacy"
+ ],
+ "analogy": "**ESP32 = حقيبة يد صغيرة (4 KB)**:\n- **عدد القيم** = عدد الأغراض، و**نوع القيمة** = حجم كل غرض: float64 علبة كبيرة (8)، float32 متوسطة (4)، int8 صغيرة (1).\n- إن لم تدخل الأغراض: **نصغّر العلب** (تكميم)، أو **نأخذ أغراضاً أقل** (أشجار أقل عمقاً، سمات أقل)، أو **نتركها في المخزن ونطلبها بالهاتف** (السحابة عبر MQTT): لكن الطلب يأخذ وقتاً ويحتاج شبكة.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الاستجوابات</span>\n\n### 1) Logistic regression (فئتان) على الجهاز\nالنموذج (الاستجواب الأول 2025/26):\n$$y = \\sigma(z), \\quad z = b + w_1 T' + w_2 H' + w_3 L', \\quad \\sigma(z) = \\frac{1}{1 + e^{-z}}$$\n- $\\sigma$ تحول أي عدد إلى **احتمال بين 0 و 1**. القرار: $\\hat y = 1$ إذا $y \\ge 0.5$، أي إذا $z \\ge 0$ (لأن $\\sigma(0) = 0.5$).\n- المدخلات **مقيّسة** أولاً: $x' = (x - \\mu)/\\sigma$ بقيم التدريب المخزنة (الدرس 2).\n- **مثال الاستجواب:** $T' = 1, H' = 1, L' = 2$ ← $z = -3.2 + 0.05 + 0.04 + 0.002 = -3.108$ ← $\\sigma(z) \\approx 0.0428 < 0.5$ ← **Bad (0)**.\n\n### 2) Softmax regression (عدة فئات)\nالنموذج (الاستجواب الثاني 2026/27، 3 فئات: نمو مثالي / جفاف / رطوبة زائدة):\n$$z = Wx + b, \\quad p_k = \\frac{e^{z_k}}{\\sum_j e^{z_j}}, \\quad \\hat y = \\arg\\max_k p_k$$\n- $W$ مصفوفة **K × n** (سطر لكل فئة)، و $b$ متجه طوله K. كل $z_k$ = مجموع موزون **خاص بالفئة k**.\n- softmax تجعل الاحتمالات **موجبة** و**مجموعها 1**. الفئة المتنبأ بها = **الأكبر احتمالاً** (وهي نفسها صاحبة أكبر $z$).\n- softmax هو تعميم sigmoid: جدول دوال التفعيل في الفصل 3 يذكر **Sigmoid للمخرج الثنائي** و **Softmax للمخرج متعدد الفئات**.\n- **مثال الاستجواب:** $x' = [1, -1, -1]$ ← $z = [0.59, -0.65, -0.30]$ ← $p \\approx [0.588, 0.170, 0.242]$ ← **الفئة 0 (Optimal Growth)**.\n\n### 3) مسار الاستدلال على ESP32 (سؤال «pseudo-code»)\n```text\nsetup():\n    load b, w[1..n], mu[1..n], sd[1..n]      # stored in flash/RAM\nloop():\n    x  = read_sensors()                      # T, H, L ...\n    x' = (x - mu) / sd                       # same scaler as training\n    z  = b + sum(w[i] * x'[i])               # softmax: z = W x' + b\n    y  = 1 / (1 + exp(-z))                   # softmax: p = exp(z) / sum(exp(z))\n    label = (y >= 0.5) ? GOOD : BAD          # softmax: argmax(p)\n    act_or_publish(label)                    # LED / relay / MQTT\n    sleep(period)\n```\n\n### 4) ميزانية الذاكرة: الطريقة الثابتة\n**البايتات = (عدد القيم) × (بايتات النوع)**، و **KB = البايتات / 1024**.\n\n| النوع | بايت لكل قيمة |\n|---|---|\n| float64 | 8 |\n| float32 | 4 |\n| int8 | 1 |\n\n**عدّ القيم في logistic بـ n سمة** (كل ما يطلبه السؤال: المعاملات + scaler + المدخلات + المخرج):\n\n| المكون | العدد |\n|---|---|\n| الأوزان + bias | n + 1 |\n| scaler ($\\mu$ و $\\sigma$ لكل سمة) | 2n |\n| المدخلات | n |\n| المخرج | 1 |\n| **المجموع** | **4n + 2** |\n\n- n = 3 بـ float32: 14 × 4 = **56 B ≈ 0.0547 KB** ← يدخل في 4 KB بسهولة.\n- n = 200 بـ float64: 802 × 8 = **6,416 B ≈ 6.27 KB > 4 KB** ← **لا يدخل**. بعد **int8**: 802 B ≈ **0.78 KB** ← يدخل.\n- **softmax بـ K فئة و n سمة** (معاملات + scaler فقط، كما في 2026/27): $K \\cdot n + K + 2n$ = 9 + 3 + 6 = **18 قيمة × 4 = 72 B**.\n- **انتبه:** الجهاز فيه 520 KB SRAM، لكن **الحرة للاستدلال 4 KB فقط** (Wi-Fi، التسجيل، buffers). المقارنة دائماً مع **4 KB**.\n\n### 5) Random Forest على الطرف (2026/27)\n- **الفكرة:** مجموعة (ensemble) من **B شجرة قرار**؛ كل شجرة تعطي فئة، والنتيجة = **تصويت الأغلبية**. تلتقط علاقات **غير خطية** بين السمات (ما لا يستطيعه النموذج الخطي). Random Forest مذكور في الفصل 2 كـ ensemble ضد overfitting.\n- **شجرة ثنائية كاملة بعمق d:** $2^d - 1$ عقدة داخلية و $2^d$ ورقة. عمق 4 ← **15 داخلية + 16 ورقة** (كما في الاستجواب).\n- **حجم العقدة** (سجل ثابت): داخلية = feature index (uint8، 1) + threshold (float32، 4) + مؤشران يسار/يمين (uint16، 2 + 2) = **9 B**؛ ورقة = class label (uint8) = **1 B** (الورقة تخزن الفئة فقط، لا احتمالات).\n- **شجرة واحدة** = 15 × 9 + 16 × 1 = **151 B**. **33 شجرة** = 33 × 151 = **4,983 B ≈ 4.87 KB > 4,096 B** ← **لا يدخل**.\n- **الحلول:**\n\n| الحل | الحساب (33 شجرة) | الحجم |\n|---|---|---|\n| **عمق 3** (7 داخلية + 8 أوراق) | (7 × 9 + 8) × 33 | **2,343 B ≈ 2.29 KB** ✓ |\n| **تكميم العقدة**: threshold int8 + مؤشرات uint8 (4 B) | (15 × 4 + 16) × 33 | **2,508 B ≈ 2.45 KB** ✓ |\n| **تخطيط ضمني** (مصفوفة، الأبناء في 2i+1 و 2i+2، بلا مؤشرات: 5 B) | (15 × 5 + 16) × 33 | **3,003 B ≈ 2.93 KB** ✓ |\n| **أشجار أقل** | ⌊4096 / 151⌋ = 27 | 4,077 B: يدخل **بالكاد** (19 B فقط تبقى) |\n\n### 6) البديل: الاستدلال في السحابة عبر MQTT\n\n| المكون | الدور |\n|---|---|\n| **ESP32 (client)** | يقرأ الحساسات، يرسل القراءات (**publish**) إلى topic مثل `farm/sensors`، ويشترك (**subscribe**) في topic النتيجة `farm/prediction` لينفذ القرار |\n| **MQTT broker** | **يوجّه** الرسائل بين الناشرين والمشتركين حسب الـ topic؛ **لا يحسب** شيئاً |\n| **Cloud inference service** | يشترك في `farm/sensors`، يطبق scaler + النموذج (حتى الكبير بـ float64)، ثم ينشر التنبؤ في `farm/prediction` |\n\n**المسار:** ESP32 —publish→ Broker —deliver→ Cloud service —publish prediction→ Broker —deliver→ ESP32.\n\n| مزايا (مقارنة بالمحلي) | حدود |\n|---|---|\n| **لا حد لذاكرة النموذج**: 200 سمة بـ float64 أو أكبر | **تأخير** الشبكة (ذهاب وإياب) |\n| **تحديث النموذج مركزياً** دون إعادة برمجة الأجهزة | **يتوقف دون اتصال** (Wi-Fi، broker) |\n| حساب أقوى ونماذج أدق | **الخصوصية**: البيانات تغادر الجهاز |\n| الجهاز يبقى بسيطاً ورخيصاً | **طاقة الإرسال** اللاسلكي، والـ broker نقطة فشل واحدة |",
+  "deep": "<span class=\"label-src\">من الاستجوابات</span>\n\n### 1) Logistic regression (فئتان) على الجهاز\nالنموذج (الاستجواب الأول 2025/26):\n$$y = \\sigma(z), \\quad z = b + w_1 T' + w_2 H' + w_3 L', \\quad \\sigma(z) = \\frac{1}{1 + e^{-z}}$$\n- $\\sigma$ تحول أي عدد إلى **احتمال بين 0 و 1**. القرار: $\\hat y = 1$ إذا $y \\ge 0.5$، أي إذا $z \\ge 0$ (لأن $\\sigma(0) = 0.5$).\n- المدخلات **مقيّسة** أولاً: $x' = (x - \\mu)/\\sigma$ بقيم التدريب المخزنة (الدرس 2).\n- **مثال الاستجواب:** $T' = 1, H' = 1, L' = 2$ ← $z = -3.2 + 0.05 + 0.04 + 0.002 = -3.108$ ← $\\sigma(z) \\approx 0.0428 < 0.5$ ← **Bad (0)**.\n\n### 2) Softmax regression (عدة فئات)\nالنموذج (الاستجواب الثاني 2026/27، 3 فئات: نمو مثالي / جفاف / رطوبة زائدة):\n$$z = Wx + b, \\quad p_k = \\frac{e^{z_k}}{\\sum_j e^{z_j}}, \\quad \\hat y = \\arg\\max_k p_k$$\n- $W$ مصفوفة **K × n** (سطر لكل فئة)، و $b$ متجه طوله K. كل $z_k$ = مجموع موزون **خاص بالفئة k**.\n- softmax تجعل الاحتمالات **موجبة** و**مجموعها 1**. الفئة المتنبأ بها = **الأكبر احتمالاً** (وهي نفسها صاحبة أكبر $z$).\n- softmax هو تعميم sigmoid: جدول دوال التفعيل في الفصل 3 يذكر **Sigmoid للمخرج الثنائي** و **Softmax للمخرج متعدد الفئات**.\n- **مثال الاستجواب:** $x' = [1, -1, -1]$ ← $z = [0.59, -0.65, -0.30]$ ← $p \\approx [0.588, 0.170, 0.242]$ ← **الفئة 0 (Optimal Growth)**.\n\n### 3) مسار الاستدلال على ESP32 (سؤال «pseudo-code»)\n```text\nsetup():\n    load b, w[1..n], mu[1..n], sd[1..n]      # stored in flash/RAM\nloop():\n    x  = read_sensors()                      # T, H, L ...\n    x' = (x - mu) / sd                       # same scaler as training\n    z  = b + sum(w[i] * x'[i])               # softmax: z = W x' + b\n    y  = 1 / (1 + exp(-z))                   # softmax: p = exp(z) / sum(exp(z))\n    label = (y >= 0.5) ? GOOD : BAD          # softmax: argmax(p)\n    act_or_publish(label)                    # LED / relay / MQTT\n    sleep(period)\n```\n\n### 4) ميزانية الذاكرة: الطريقة الثابتة\n**البايتات = (عدد القيم) × (بايتات النوع)**، و **KB = البايتات / 1024**.\n\n| النوع | بايت لكل قيمة |\n|---|---|\n| float64 | 8 |\n| float32 | 4 |\n| int8 | 1 |\n\n**عدّ القيم في logistic بـ n سمة** (كل ما يطلبه السؤال: المعاملات + scaler + المدخلات + المخرج):\n\n| المكون | العدد |\n|---|---|\n| الأوزان + bias | n + 1 |\n| scaler ($\\mu$ و $\\sigma$ لكل سمة) | 2n |\n| المدخلات | n |\n| المخرج | 1 |\n| **المجموع** | **4n + 2** |\n\n- n = 3 بـ float32: 14 × 4 = **56 B ≈ 0.0547 KB** ← يدخل في 4 KB بسهولة.\n- n = 200 بـ float64: 802 × 8 = **6,416 B ≈ 6.27 KB > 4 KB** ← **لا يدخل**. بعد **int8**: 802 B ≈ **0.78 KB** ← يدخل.\n- **softmax بـ K فئة و n سمة** (معاملات + scaler فقط، كما في 2026/27): $K \\cdot n + K + 2n$ = 9 + 3 + 6 = **18 قيمة × 4 = 72 B**.\n- **انتبه:** الجهاز فيه 520 KB SRAM، لكن **الحرة للاستدلال 4 KB فقط** (Wi-Fi، التسجيل، buffers). المقارنة دائماً مع **4 KB**.\n\n### 5) Random Forest على الطرف (2026/27)\n- **الفكرة:** مجموعة (ensemble) من **B شجرة قرار**؛ كل شجرة تعطي فئة، والنتيجة = **تصويت الأغلبية**. تلتقط علاقات **غير خطية** بين السمات (ما لا يستطيعه النموذج الخطي). Random Forest مذكور في الفصل 2 كـ ensemble ضد overfitting.\n- **شجرة ثنائية كاملة بعمق d:** $2^d - 1$ عقدة داخلية و $2^d$ ورقة. عمق 4 ← **15 داخلية + 16 ورقة** (كما في الاستجواب).\n- **حجم العقدة** (سجل ثابت): داخلية = feature index (uint8، 1) + threshold (float32، 4) + مؤشران يسار/يمين (uint16، 2 + 2) = **9 B**؛ ورقة = class label (uint8) = **1 B** (الورقة تخزن الفئة فقط، لا احتمالات).\n- **شجرة واحدة** = 15 × 9 + 16 × 1 = **151 B**. **33 شجرة** = 33 × 151 = **4,983 B ≈ 4.87 KB > 4,096 B** ← **لا يدخل**.\n- **الحلول:**\n\n| الحل | الحساب (33 شجرة) | الحجم |\n|---|---|---|\n| **عمق 3** (7 داخلية + 8 أوراق) | (7 × 9 + 8) × 33 | **2,343 B ≈ 2.29 KB** ✓ |\n| **تكميم العقدة**: threshold int8 + مؤشرات uint8 (4 B) | (15 × 4 + 16) × 33 | **2,508 B ≈ 2.45 KB** ✓ |\n| **تخطيط ضمني** (مصفوفة، الأبناء في 2i+1 و 2i+2، بلا مؤشرات: 5 B) | (15 × 5 + 16) × 33 | **3,003 B ≈ 2.93 KB** ✓ |\n| **أشجار أقل** | ⌊4096 / 151⌋ = 27 | 4,077 B: يدخل **بالكاد** (19 B فقط تبقى) |\n\n### 6) البديل: الاستدلال في السحابة عبر MQTT\n\n| المكون | الدور |\n|---|---|\n| **ESP32 (client)** | يقرأ الحساسات، يرسل القراءات (**publish**) إلى topic مثل `farm/sensors`، ويشترك (**subscribe**) في topic النتيجة `farm/prediction` لينفذ القرار |\n| **MQTT broker** | **يوجّه** الرسائل بين الناشرين والمشتركين حسب الـ topic؛ **لا يحسب** شيئاً |\n| **Cloud inference service** | يشترك في `farm/sensors`، يطبق scaler + النموذج (حتى الكبير بـ float64)، ثم ينشر التنبؤ في `farm/prediction` |\n\n**المسار:** ESP32 —publish→ Broker —deliver→ Cloud service —publish prediction→ Broker —deliver→ ESP32.\n\n| مزايا (مقارنة بالمحلي) | حدود |\n|---|---|\n| **لا حد لذاكرة النموذج**: 200 سمة بـ float64 أو أكبر | **تأخير** الشبكة (ذهاب وإياب) |\n| **تحديث النموذج مركزياً** دون إعادة برمجة الأجهزة | **يتوقف دون اتصال** (Wi-Fi، broker) |\n| حساب أقوى ونماذج أدق | **الخصوصية**: البيانات تغادر الجهاز |\n| الجهاز يبقى بسيطاً ورخيصاً | **طاقة الإرسال** اللاسلكي، والـ broker نقطة فشل واحدة |\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 7) أعمق: لماذا 4n + 2 مفيدة؟\nبدل عدّ كل شيء من جديد، اكتب الصيغة **قبل** التعويض: الأستاذ يمنح نقاطاً على **التفصيل**. مثلاً «(n + 1) أوزان + 2n scaler + n مدخلات + 1 مخرج = 4n + 2». ولاحظ أن **scaler يأخذ ضعف** الأوزان تقريباً: نصف الذاكرة يذهب إلى $\\mu$ و $\\sigma$ لا إلى النموذج. حيلة معروفة: **دمج التقييس في الأوزان** ($w_i' = w_i/\\sigma_i$ و $b' = b - \\sum w_i \\mu_i/\\sigma_i$) يحذف 2n قيمة. هذه ليست من الدرس، اذكرها فقط كفكرة إضافية.\n\n### 8) أعمق: مقارنة الحلول في سؤال Random Forest\n- **تقليل العمق:** أصغر حجم (2.29 KB) لكنه يقلل **التعبيرية**: كل شجرة تميز 8 مناطق بدل 16 ← قد تنخفض الدقة.\n- **التكميم (int8 threshold):** يحافظ على **بنية** الأشجار (نفس العمق ونفس العدد) مع خسارة دقة صغيرة عادة، بشرط **تكميم المدخلات بنفس المقياس** قبل المقارنة بالعتبة. لذلك هو الخيار **الأكثر أماناً للدقة**.\n- **أشجار أقل (27):** حل ضعيف: لا يترك مكاناً للمدخلات والـ scaler، ويقلل قوة التصويت.\n- **الجواب النموذجي:** اختر حلاً واحداً، اذكر حسابه، ثم **الحجم الناتج** و**الكلفة** (دقة أم مرونة). السؤال يطلب «what footprint does your choice achieve».\n\n### 9) أعمق: مقارنة المحلي والسحابي بجملة واحدة لكل معيار\nالمحلي (edge) يفوز في **latency، العمل دون اتصال، الخصوصية، طاقة الإرسال**؛ السحابي يفوز في **حجم النموذج، الدقة، التحديث المركزي**. والـ **hybrid**: نموذج صغير محلي للقرار السريع، والسحابة للحالات المشكوك فيها أو لإعادة التدريب (الدرس 3)."
+ },
+ "example": {
+  "title": "مثال محلول (أرقام من عندنا): قراءة جديدة في البيت البلاستيكي + غابة أخرى",
+  "src": "توضيح إضافي: نفس W و b و scaler من استجواب 2026/27، بقراءة مختلفة",
+  "md": "**1) Softmax:** $T = 20$ °C، $H = 70\\%$، $M = 55\\%$ مع $\\mu_T = 25, \\sigma_T = 5$ · $\\mu_H = 60, \\sigma_H = 10$ · $\\mu_M = 40, \\sigma_M = 15$.\n- التقييس: $T' = (20 - 25)/5 = -1$ · $H' = (70 - 60)/10 = 1$ · $M' = (55 - 40)/15 = 1$ ← $x' = [-1, 1, 1]$.\n- $z_0 = 0.12(-1) - 0.05(1) + 0.08(1) + 0.5 = 0.41$\n- $z_1 = -0.30(-1) + 0.25(1) - 0.10(1) - 0.2 = 0.25$\n- $z_2 = 0.05(-1) - 0.15(1) + 0.20(1) - 0.3 = -0.30$\n- $e^{z} \\approx [1.507, 1.284, 0.741]$، المجموع ≈ 3.532 ← $p \\approx [0.427, 0.364, 0.210]$.\n- **الفئة 0 (Optimal Growth)**، لكن بثقة أقل من مثال الاستجواب (0.427 مقابل 0.588): الجفاف (0.364) قريب.\n\n**2) Random Forest آخر:** B = 20 شجرة بعمق 5 ← 31 داخلية + 32 ورقة.\n- شجرة = 31 × 9 + 32 × 1 = **311 B** · الغابة = 20 × 311 = **6,220 B ≈ 6.07 KB > 4 KB** ✗\n- عمق 4 بدل 5: (15 × 9 + 16) × 20 = **3,020 B** ✓ · أو تكميم العقدة إلى 4 B: (31 × 4 + 32) × 20 = **3,120 B** ✓\n- أقصى عدد أشجار بعمق 5 دون تغيير: ⌊4096/311⌋ = **13**."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "مسار الاستدلال على ESP32",
+   "nodes": [
+    {
+     "t": "Read sensors",
+     "d": "T, H, L / M"
+    },
+    {
+     "t": "Standardize",
+     "d": "x' = (x − μ)/σ"
+    },
+    {
+     "t": "Linear score",
+     "d": "z = b + Σ wᵢxᵢ'"
+    },
+    {
+     "t": "Activation",
+     "d": "sigmoid or softmax"
+    },
+    {
+     "t": "Decide",
+     "d": "≥ 0.5 or argmax"
+    },
+    {
+     "t": "Act / publish",
+     "d": "relay, LED, MQTT"
+    }
+   ]
+  },
+  {
+   "kind": "cycle",
+   "caption": "الاستدلال السحابي عبر MQTT (الاستجواب الأول، الجزء 3)",
+   "nodes": [
+    {
+     "t": "ESP32 client",
+     "d": "publish farm/sensors"
+    },
+    {
+     "t": "MQTT broker",
+     "d": "routes by topic"
+    },
+    {
+     "t": "Cloud inference",
+     "d": "scaler + model"
+    },
+    {
+     "t": "MQTT broker",
+     "d": "routes farm/prediction"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Sigmoid σ(z)",
+   "ar": "1/(1 + e^−z): تحول z إلى احتمال بين 0 و 1."
+  },
+  {
+   "term": "Decision threshold",
+   "ar": "ŷ = 1 إذا σ ≥ 0.5، أي إذا z ≥ 0."
+  },
+  {
+   "term": "Softmax",
+   "ar": "eᶻᵏ / Σ eᶻʲ: احتمالات موجبة مجموعها 1 لعدة فئات."
+  },
+  {
+   "term": "argmax",
+   "ar": "الفئة ذات أكبر احتمال."
+  },
+  {
+   "term": "Weight matrix W (K × n)",
+   "ar": "سطر أوزان لكل فئة."
+  },
+  {
+   "term": "Standard scaler",
+   "ar": "μ و σ لكل سمة، مخزنة على الجهاز."
+  },
+  {
+   "term": "float64 / float32 / int8",
+   "ar": "8 / 4 / 1 بايت لكل قيمة."
+  },
+  {
+   "term": "Free RAM for inference",
+   "ar": "الذاكرة المتاحة فعلاً للنموذج (4 KB) لا كل SRAM."
+  },
+  {
+   "term": "Random Forest",
+   "ar": "عدة أشجار قرار، النتيجة بتصويت الأغلبية."
+  },
+  {
+   "term": "Internal node / leaf",
+   "ar": "عقدة اختبار (سمة + عتبة + مؤشرين) / عقدة فئة."
+  },
+  {
+   "term": "Tree depth",
+   "ar": "عمق d: 2ᵈ − 1 داخلية و 2ᵈ ورقة."
+  },
+  {
+   "term": "Implicit tree layout",
+   "ar": "تخزين الشجرة كمصفوفة: الأبناء في 2i+1 و 2i+2 دون مؤشرات."
+  },
+  {
+   "term": "MQTT broker",
+   "ar": "يوجّه الرسائل حسب topic، لا يحسب."
+  },
+  {
+   "term": "Publish / subscribe",
+   "ar": "إرسال إلى topic / الاشتراك لاستقبال رسائله."
+  },
+  {
+   "term": "Cloud inference service",
+   "ar": "خدمة تشغل النموذج في السحابة وترجع التنبؤ."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "Logistic regression: التنبؤ",
+   "count": "3 صيغ + قاعدة",
+   "remember": "- $x' = (x - \\mu)/\\sigma$\n- $z = b + \\sum w_i x_i'$\n- $\\sigma(z) = 1/(1 + e^{-z})$\n- $\\hat y = 1$ إذا $\\sigma \\ge 0.5$ (أي $z \\ge 0$).",
+   "exam": "Standardize each input x' = (x - mu) / sigma with the stored training scaler, compute z = b + sum(w_i * x'_i), apply the sigmoid y = 1 / (1 + e^-z), then predict class 1 if y >= 0.5 (equivalently z >= 0) and class 0 otherwise.",
+   "hook": "**قيّس، اجمع، اضغط، قرّر**.",
+   "one": "sigmoid تحول المجموع الموزون إلى احتمال نقارنه بـ 0.5."
+  },
+  {
+   "id": "m2",
+   "title": "Softmax: التنبؤ متعدد الفئات",
+   "count": "3 خطوات",
+   "remember": "- $z = Wx' + b$ (W بحجم K × n).\n- $p_k = e^{z_k}/\\sum_j e^{z_j}$ (موجبة، مجموعها 1).\n- الفئة = **argmax**.",
+   "exam": "For K classes, compute the logits z = W x' + b, where W is K x n and b has K entries, then the softmax probabilities p_k = e^(z_k) / sum_j e^(z_j), which are positive and sum to 1. The predicted class is the one with the largest probability (argmax), which is also the one with the largest logit.",
+   "hook": "**كل فئة تأخذ نصيبها من الكعكة: e^z على المجموع**.",
+   "one": "softmax يحول الدرجات إلى احتمالات ونختار الأكبر."
+  },
+  {
+   "id": "m3",
+   "title": "Pseudo-code الاستدلال على ESP32",
+   "count": "6 خطوات",
+   "remember": "load params ← read sensors ← standardize ← z ← sigmoid/softmax ← threshold/argmax ← act/publish ← sleep.",
+   "exam": "setup: load bias, weights, mu and sigma. loop: x = read_sensors(); x' = (x - mu) / sigma; z = b + sum(w[i] * x'[i]); y = 1 / (1 + exp(-z)); label = GOOD if y >= 0.5 else BAD; act on or publish the label; sleep until the next period.",
+   "hook": "**حمّل مرة، ثم اقرأ، قيّس، احسب، قرّر، نفّذ، نم**.",
+   "one": "التحميل مرة واحدة، والباقي حلقة لكل قراءة."
+  },
+  {
+   "id": "m4",
+   "title": "حساب ذاكرة النموذج الخطي",
+   "count": "قاعدة + صيغتان",
+   "remember": "- Bytes = **values × bytes/value** · KB = /1024.\n- float64 8 · float32 4 · int8 1.\n- logistic: **4n + 2** قيمة (n+1 أوزان، 2n scaler، n مدخلات، 1 مخرج).\n- softmax params: **K·n + K + 2n**.\n- قارن مع **الذاكرة الحرة (4 KB)**.",
+   "exam": "Memory = number of values x bytes per value (float64 = 8, float32 = 4, int8 = 1), and KB = bytes / 1024. For logistic regression with n features: (n + 1) weights and bias + 2n scaler values + n inputs + 1 output = 4n + 2 values. With n = 3 in float32: 14 x 4 = 56 B, about 0.055 KB, which fits in the 4 KB free RAM. With n = 200 in float64: 802 x 8 = 6,416 B, about 6.27 KB > 4 KB, so it does not fit; in int8: 802 B, about 0.78 KB, which fits.",
+   "hook": "**عدد × حجم ÷ 1024، ثم قارن بـ 4**.",
+   "one": "الذاكرة = عدد القيم في حجم النوع، والمرجع هو الحر لا الكلي."
+  },
+  {
+   "id": "m5",
+   "title": "ذاكرة Random Forest وتصغيرها",
+   "count": "صيغة + 3 حلول",
+   "remember": "- شجرة بعمق d: $2^d - 1$ داخلية، $2^d$ ورقة.\n- شجرة = I × 9 + Lf × 1 · الغابة = B × شجرة.\n- 33 × 151 = **4,983 B > 4,096** ✗.\n- عمق 3 ← 2,343 B · تكميم العقدة ← 2,508 B · تخطيط ضمني ← 3,003 B.",
+   "exam": "A full binary tree of depth 4 has 15 internal nodes and 16 leaves. With 9-byte internal nodes (uint8 feature index, float32 threshold, two uint16 child pointers) and 1-byte leaves (uint8 class label), one tree takes 15 x 9 + 16 x 1 = 151 B and 33 trees take 4,983 B, about 4.87 KB, which exceeds the 4,096 B free SRAM. Reducing the depth to 3 (7 internal, 8 leaves) gives 33 x 71 = 2,343 B, about 2.29 KB; quantizing thresholds to int8 and pointers to uint8 (4-byte nodes) gives 33 x 76 = 2,508 B, about 2.45 KB; both fit.",
+   "hook": "**عقدة 9، ورقة 1، اضرب في الأشجار**.",
+   "one": "نصغر الغابة بتقصير الأشجار أو بتصغير كل عقدة."
+  },
+  {
+   "id": "m6",
+   "title": "MQTT: أدوار المكونات الثلاثة",
+   "count": "3 أدوار + مسار",
+   "remember": "- **ESP32 client:** يقرأ، **ينشر** القراءات، **يشترك** في النتيجة.\n- **Broker:** **يوجّه** حسب topic، لا يحسب.\n- **Cloud service:** يشترك، يشغّل النموذج، ينشر التنبؤ.",
+   "exam": "The ESP32 client reads the sensors, publishes the readings to a topic (e.g. farm/sensors) and subscribes to the prediction topic to act on the result. The MQTT broker receives published messages and routes them to the subscribers of each topic; it performs no computation. The cloud inference service subscribes to the sensor topic, applies the scaler and the model, and publishes the prediction (e.g. farm/prediction) back through the broker.",
+   "hook": "**الجهاز يتكلم، الوسيط يوصّل، السحابة تفكر**.",
+   "one": "الوسيط ساعي بريد فقط، والحساب في السحابة."
+  },
+  {
+   "id": "m7",
+   "title": "السحابة مقابل المحلي: مزايا وحدود",
+   "count": "2 + 2 على الأقل",
+   "remember": "- **مزايا:** لا حد لحجم النموذج (200 سمة float64)، تحديث مركزي، دقة أعلى.\n- **حدود:** **latency** الشبكة، **يحتاج اتصالاً دائماً**، **خصوصية**، طاقة الإرسال، broker نقطة فشل.",
+   "exam": "Advantages of MQTT cloud inference over local inference: the model is not limited by the device memory (a 200-feature float64 model or larger can run), and the model can be updated centrally without reflashing devices. Limitations: network latency for each prediction, and dependence on connectivity (no prediction when Wi-Fi or the broker is down); data also leaves the device, raising privacy concerns, and radio transmission costs energy.",
+   "hook": "**السحابة: ذاكرة بلا حدود، لكن على بعد شبكة**.",
+   "one": "نربح الحجم والتحديث، ونخسر السرعة والاستقلالية."
+  }
+ ],
+ "mistakes": [
+  "مقارنة الحجم مع **520 KB** بدل **الذاكرة الحرة 4 KB**: السؤال يقول صراحة إن الباقي تستهلكه المهام الأخرى.",
+  "نسيان قيم **scaler** (2n) أو **المدخلات** و**المخرج** في العدّ عندما يطلبها السؤال («all parameters, scaler, inputs, the output»).",
+  "القسمة على 1000 بدل **1024** للتحويل إلى KB (الاستجوابات والحل الرسمي تستعمل 1024).",
+  "تطبيق sigmoid على كل فئة في المسألة متعددة الفئات: الصحيح **softmax** ثم **argmax**.",
+  "نسيان التقييس واستعمال القيم الخام (30، 60، 500) مباشرة في z.",
+  "حساب الأوراق بحجم العقدة الداخلية (9 B): الورقة **1 B** فقط (الفئة)."
+ ],
+ "think": [
+  {
+   "q": "لماذا يكفي في softmax أن نختار أكبر z دون حساب الأسس؟",
+   "a": "لأن $e^z$ دالة **متزايدة** والمقام مشترك بين كل الفئات، فترتيب الاحتمالات هو نفسه ترتيب $z$. نحسب softmax فقط عندما يُطلب **الاحتمال** (كما في الاستجواب)، أو لقياس الثقة. على ESP32 هذا يوفر حساب الأسس."
+  },
+  {
+   "q": "النموذج ذو 200 سمة لا يدخل بـ float64. لماذا int8 يحل المشكلة، وما ثمنه؟",
+   "a": "لأن كل قيمة تصبح **1 بايت بدل 8**، فالحجم يقسم على 8: 6,416 B ← 802 B. الثمن: **خطأ تقريب** (256 مستوى فقط) قد يخفض الدقة قليلاً، ويجب تكميم المدخلات بنفس المقياس. التفصيل في الدرس 10 (Quantization)."
+  }
+ ],
+ "check": [
+  {
+   "id": "ml-04-q1",
+   "type": "mcq",
+   "q": "σ(0) equals:",
+   "options": [
+    "0",
+    "0.5",
+    "1",
+    "e"
+   ],
+   "answer": 1,
+   "explain": "1/(1 + e⁰) = 1/2: لذلك العتبة 0.5 تعادل z = 0."
+  },
+  {
+   "id": "ml-04-q2",
+   "type": "mcq",
+   "q": "A logistic model gives z = −3.108. The prediction is:",
+   "options": [
+    "Good (1), because |z| > 0.5",
+    "Bad (0), because σ(z) ≈ 0.043 < 0.5",
+    "Good (1), because σ(z) ≈ 0.957",
+    "Undefined"
+   ],
+   "answer": 1,
+   "explain": "z سالب ← σ < 0.5 ← الفئة 0."
+  },
+  {
+   "id": "ml-04-q3",
+   "type": "mcq",
+   "q": "How many values does a logistic regression with n = 10 features need (weights, bias, scaler, inputs, output)?",
+   "options": [
+    "21",
+    "31",
+    "42",
+    "40"
+   ],
+   "answer": 2,
+   "explain": "4n + 2 = 42."
+  },
+  {
+   "id": "ml-04-q4",
+   "type": "mcq",
+   "q": "802 values stored in float64 take:",
+   "options": [
+    "802 B",
+    "3,208 B",
+    "6,416 B",
+    "12,832 B"
+   ],
+   "answer": 2,
+   "explain": "802 × 8 = 6,416 B ≈ 6.27 KB."
+  },
+  {
+   "id": "ml-04-q5",
+   "type": "tf",
+   "q": "Softmax probabilities always sum to 1.",
+   "answer": true,
+   "explain": "صحيح: كل eᶻᵏ مقسوم على مجموعها."
+  },
+  {
+   "id": "ml-04-q6",
+   "type": "mcq",
+   "q": "Logits are z = [0.2, 1.4, −0.5]. The predicted class is:",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "Cannot tell without the exponentials"
+   ],
+   "answer": 1,
+   "explain": "argmax z = argmax p ← الفئة 1."
+  },
+  {
+   "id": "ml-04-q7",
+   "type": "mcq",
+   "q": "A full binary tree of depth 4 has:",
+   "options": [
+    "8 internal nodes, 8 leaves",
+    "15 internal nodes, 16 leaves",
+    "16 internal nodes, 15 leaves",
+    "31 internal nodes, 32 leaves"
+   ],
+   "answer": 1,
+   "explain": "2⁴ − 1 = 15 داخلية و 2⁴ = 16 ورقة."
+  },
+  {
+   "id": "ml-04-q8",
+   "type": "mcq",
+   "q": "With 9-byte internal nodes and 1-byte leaves, one depth-4 tree takes:",
+   "options": [
+    "144 B",
+    "151 B",
+    "160 B",
+    "279 B"
+   ],
+   "answer": 1,
+   "explain": "15 × 9 + 16 × 1 = 151 B."
+  },
+  {
+   "id": "ml-04-q9",
+   "type": "tf",
+   "q": "The MQTT broker runs the machine-learning model in a cloud inference architecture.",
+   "answer": false,
+   "explain": "خطأ: الـ broker يوجّه الرسائل فقط؛ النموذج في خدمة الاستدلال السحابية."
+  },
+  {
+   "id": "ml-04-q10",
+   "type": "mcq",
+   "q": "Which is a limitation of cloud inference compared with local inference?",
+   "options": [
+    "The model size is limited by the ESP32",
+    "The model cannot be updated",
+    "Each prediction depends on network connectivity and adds latency",
+    "It needs a standard scaler"
+   ],
+   "answer": 2,
+   "explain": "الشبكة = تأخير واعتماد على الاتصال."
+  },
+  {
+   "id": "ml-04-q11",
+   "type": "short",
+   "q": "A Random Forest has 33 depth-4 trees (9-byte internal nodes, 1-byte leaves). Does it fit in 4 KB? If not, propose one fix and its footprint.",
+   "model": "One tree: 15 x 9 + 16 x 1 = 151 B; 33 trees: 4,983 B, about 4.87 KB > 4,096 B, so it does not fit. Fix: reduce the depth to 3 (7 internal nodes, 8 leaves): 33 x (7 x 9 + 8) = 2,343 B, about 2.29 KB, which fits (at the cost of less expressive trees). Alternatively, quantize thresholds to int8 and pointers to uint8 (4-byte nodes): 33 x (15 x 4 + 16) = 2,508 B, about 2.45 KB."
+  },
+  {
+   "id": "ml-04-q12",
+   "type": "short",
+   "q": "Explain the roles of the ESP32 client, the MQTT broker and the cloud inference service, and give one advantage and one limitation of this design.",
+   "model": "The ESP32 client reads the sensors, publishes the readings to a topic and subscribes to the prediction topic. The broker routes each published message to the subscribers of its topic and computes nothing. The cloud inference service subscribes to the sensor topic, runs the scaler and the model and publishes the prediction. Advantage: no device memory limit and central model updates. Limitation: network latency and dependence on connectivity (no prediction offline)."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "sigmoid",
+   "back": "σ(z) = 1/(1 + e⁻ᶻ) · σ(0) = 0.5"
+  },
+  {
+   "front": "قاعدة القرار الثنائي",
+   "back": "ŷ = 1 إذا σ ≥ 0.5 ⇔ z ≥ 0"
+  },
+  {
+   "front": "softmax",
+   "back": "pₖ = eᶻᵏ / Σ eᶻʲ ثم argmax"
+  },
+  {
+   "front": "بايتات الأنواع",
+   "back": "float64 8 · float32 4 · int8 1"
+  },
+  {
+   "front": "قيم logistic بـ n سمة",
+   "back": "4n + 2 (n+1 أوزان، 2n scaler، n مدخلات، 1 مخرج)"
+  },
+  {
+   "front": "معاملات softmax + scaler",
+   "back": "K·n + K + 2n (3 فئات، 3 سمات = 18)"
+  },
+  {
+   "front": "الذاكرة المرجع في التمارين",
+   "back": "الحرة 4 KB، لا 520 KB"
+  },
+  {
+   "front": "شجرة بعمق d",
+   "back": "2ᵈ − 1 داخلية، 2ᵈ ورقة"
+  },
+  {
+   "front": "حجم شجرة عمق 4 (9 B / 1 B)",
+   "back": "151 B · 33 شجرة = 4,983 B"
+  },
+  {
+   "front": "حلول RF",
+   "back": "عمق أقل، تكميم العقدة، تخطيط ضمني، أشجار أقل"
+  },
+  {
+   "front": "دور MQTT broker",
+   "back": "يوجّه حسب topic، لا يحسب"
+  },
+  {
+   "front": "مزايا / حدود السحابة",
+   "back": "+ حجم، تحديث · − latency، اتصال، خصوصية"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Logistic regression (Ch2 slide 19) + sigmoid (Ch3 table)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Softmax (Ch3 activations table: multi-class)",
+   "where": "الشرح 2، للحفظ 2، المثال",
+   "ok": true
+  },
+  {
+   "src": "Interrogation 2025/26 Part 1 Q1: inference pseudo-code",
+   "where": "الشرح 3، للحفظ 3، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "Interrogation 2025/26 Part 1 Q2: prediction",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Interrogation 2025/26 Part 1 Q3–Q4: memory in float32, deployability",
+   "where": "الشرح 4، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Interrogation 2025/26 Part 2: 200 features float64, int8",
+   "where": "الشرح 4، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Interrogation 2025/26 Part 3: MQTT roles, diagram, pros/cons",
+   "where": "الشرح 6، للحفظ 6–7، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "Interrogation 2026/27 Part 1: softmax prediction + 72 B",
+   "where": "الشرح 2 و 4",
+   "ok": true
+  },
+  {
+   "src": "Interrogation 2026/27 Part 2 Q3: RF footprint per tree / 33 trees",
+   "where": "الشرح 5، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Interrogation 2026/27 Part 2 Q4: optimisation (depth or quantisation)",
+   "where": "الشرح 5، أعمق 8",
+   "ok": true
+  },
+  {
+   "src": "Ensembles / Random Forests (Ch2 slides 29, 32)",
+   "where": "الشرح 5",
+   "ok": true
+  },
+  {
+   "src": "Cloud / edge / hybrid (Ch2 slide 30) applied to MQTT",
+   "where": "أعمق 9",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "هذا الدرس مبني على **الاستجوابات** لأن الفصول لا تشرح logistic/softmax/Random Forest على ESP32 ولا MQTT بالتفصيل (MQTT مذكور فقط في منصات الفصل 1).",
+  "الاستجواب الأول 2025/26: مع المدخلات **المقيّسة** كما يكتب السؤال، $z = -3.108$ ← Bad. لكن الأوزان (0.05، 0.04، 0.001) تبدو مصممة للقيم **الخام**: بالقيم الخام $z = 1.2$ و $\\sigma \\approx 0.769$ ← Good. ومع التقييس لا يمكن تقريباً أن يقول النموذج Good أبداً ($z \\ge 0$ يتطلب $L' > 3100$). اتبع نص السؤال (مقيّسة)، ويمكنك ذكر الملاحظة.",
+  "حجم العقدة (9 B / 1 B) من نص استجواب 2026/27؛ حلول «التخطيط الضمني» و«أشجار أقل» ودمج scaler في الأوزان من عندنا.",
+  "أسماء topics مثل farm/sensors من عندنا (أي أسماء واضحة مقبولة)."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "نموذج صغير مثل logistic أو softmax أو غابة عشوائية يعمل على ESP32 إذا **حسبنا ذاكرته** بدقة. وإلا نرسل البيانات للسحابة عبر MQTT.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "مسار الاستدلال على ESP32",
+    "items": [
+     {
+      "t": "Read sensors",
+      "d": "T, H, L / M"
+     },
+     {
+      "t": "Standardize",
+      "d": "x' = (x − μ)/σ"
+     },
+     {
+      "t": "Linear score",
+      "d": "z = b + Σ wᵢxᵢ'"
+     },
+     {
+      "t": "Activation",
+      "d": "sigmoid or softmax"
+     },
+     {
+      "t": "Decide",
+      "d": "≥ 0.5 or argmax"
+     },
+     {
+      "t": "Act / publish",
+      "d": "relay, LED, MQTT"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "الاستدلال السحابي عبر MQTT (الاستجواب الأول، الجزء 3)",
+    "items": [
+     {
+      "t": "ESP32 client",
+      "d": "publish farm/sensors"
+     },
+     {
+      "t": "MQTT broker",
+      "d": "routes by topic"
+     },
+     {
+      "t": "Cloud inference",
+      "d": "scaler + model"
+     },
+     {
+      "t": "MQTT broker",
+      "d": "routes farm/prediction"
+     },
+     {
+      "t": "↺ ESP32 client",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "مقارنة الحجم مع **520 KB** بدل **الذاكرة الحرة 4 KB**: السؤال يقول صراحة إن الباقي تستهلكه المهام الأخرى.",
+   "نسيان قيم **scaler** (2n) أو **المدخلات** و**المخرج** في العدّ عندما يطلبها السؤال («all parameters, scaler, inputs, the output»).",
+   "القسمة على 1000 بدل **1024** للتحويل إلى KB (الاستجوابات والحل الرسمي تستعمل 1024)."
+  ],
+  "lesson": [
+   {
+    "h": "الانحدار اللوجستي",
+    "md": "نوحّد المدخلات، ثم $z = b + \\sum w_i x_i$، ثم $\\sigma(z) = 1 / (1 + e^{-z})$. والنتيجة 1 إذا $\\sigma \\geq 0.5$، أي إذا $z \\geq 0$."
+   },
+   {
+    "h": "دالة Softmax",
+    "md": "لعدة فئات: $z = Wx + b$، ثم نحوّل كل قيمة إلى احتمال موجب ومجموع الاحتمالات 1. والفئة المختارة هي الأكبر، أي argmax."
+   },
+   {
+    "h": "الاستدلال على ESP32",
+    "md": "نحمّل المعاملات، نقرأ الحساسات، نوحّد، نحسب $z$، ثم sigmoid أو softmax، ثم العتبة أو argmax، ثم ننفّذ أو ننشر، ثم ننام.",
+    "v": 0
+   },
+   {
+    "h": "ذاكرة النموذج الخطي",
+    "md": "البايتات = عدد القيم × حجم القيمة: float64 ثمانية، و float32 أربعة، و int8 واحد. وللانحدار اللوجستي $4n + 2$ قيمة: الأوزان والانحياز، ومعاملات التوحيد، والمدخلات، والمخرج."
+   },
+   {
+    "h": "ذاكرة الغابة العشوائية",
+    "md": "شجرة بعمق $d$ فيها $2^d - 1$ عقدة داخلية و $2^d$ ورقة. والعقدة الداخلية 9 بايت، والورقة 1. مثال: $33 \\times 151 = 4983$ بايت، أكبر من 4096 فلا تكفي. والحل: عمق أقل أو تكميم."
+   },
+   {
+    "h": "السحابة عبر MQTT",
+    "md": "الـ ESP32 ينشر القراءات ويشترك في النتيجة، والـ broker يوجّه ولا يحسب، والخدمة السحابية تشغّل النموذج. ميزتها نموذج كبير وتحديث مركزي، وحدّها التأخير والحاجة لاتصال دائم.",
+    "v": 1
+   }
+  ]
+ }
+}

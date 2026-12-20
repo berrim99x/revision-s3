@@ -1,0 +1,1293 @@
+{
+ "module": "init",
+ "paperHeader": {
+  "lines": [
+   "Hamma Lakhdar University of El-Oued",
+   "Faculty of Exact Sciences",
+   "Department of Computer Science",
+   "2nd Year Master’s Program – Cybersecurity & IoT"
+  ],
+  "course": "Course: Introduction to Scientific Research",
+  "duration": "Duration: 1 hour 30 minutes"
+ },
+ "style": {
+  "title": "أسلوب الأستاذة حمود مريم",
+  "basis": "حللنا 3 أوراق: فرض 2024/25 (بالفرنسية، مع Corrigé type)، امتحان 2025/26 (بالإنجليزية، مع Model Answers)، وFirst Semester Assignment (بالإنجليزية، بلا سنة، صورة مؤرخة 29/11/2026، بلا حل).",
+  "facts": [
+   "كل الأوراق **1h30** وبنفس الترويسة (Hamma Lakhdar University – Department of Computer Science – 2nd Year Master).",
+   "**LaTeX في كل ورقة:** 20/20 في الفرض، 15/20 في امتحان 2025/26، 20/20 في Assignment.",
+   "**«صحّح الأخطاء في هذا الكود» في الأوراق الثلاث:** 6 نقاط، 15 نقطة، 10 نقاط.",
+   "**«اكتب الكود الذي يعطي هذه النتيجة» (صورة)** في الأوراق الثلاث: الفرض (معادلة + جدول)، 2025/26 (لقطات تساعد في التصحيح)، Assignment (تقرير كامل).",
+   "**معادلات في كل ورقة:** Gabor (الفرض)، BCE وDice وregularization وgradient descent (2025/26)، MSE وMAE وTV (Assignment).",
+   "**جداول بدمج الخلايا** (`\\multicolumn`/`\\multirow` + `\\cline`) في ورقتين.",
+   "**الحاشية** في ورقتين، و**الماكرو** `\\newcommand` في ورقتين (مع فخ الفراغ).",
+   "**خلط** `\\ref`/`\\cite` في ورقتين، و**`\\printbibliography` مع BibTeX** في ورقتين، و`IEEEtran` في ورقتين.",
+   "**صنف report بفصول وشكل Conny** في ورقتين.",
+   "**سؤال محاضرة واحد** فقط في الأوراق الثلاث: كتابة **ملخص (abstract)** بـ LaTeX، 5 نقاط (2025/26).",
+   "لغة الورقة: فرنسية في 2024/25، **إنجليزية** في 2025/26 وفي Assignment.",
+   "المواضيع: تصوير طبي وتعلم عميق (Glaucoma، Brain Tumor، Denoising، ADN)."
+  ],
+  "inferences": [
+   "توقّع **15 نقطة أو أكثر LaTeX**: تمرين تصحيح + تمرين «اكتب الكود»، غالباً مع صور.",
+   "قلتَ إنها «تطرح دوماً أسئلة محاضرة»: توقّع حوالي **5 نقاط** محاضرة. الأرجح حسب ما رأيناه: الملخص، ثم العنوان والكلمات المفتاحية، ثم بنية المقال IMRAD والمقدمة والخاتمة.",
+   "الورقة غالباً **بالإنجليزية** (آخر ورقتين).",
+   "الأخطاء نفسها تعود: حزمة ناقصة، `\\ref`/`\\cite`، `$` ناقصة، `equation` غير مغلقة، `_2_2`، الماكرو والفراغ، `\\printbibliography`.",
+   "الحل الرسمي يكتب **الكود كاملاً مع تعليق لكل خطأ**: هذا الشكل الذي تنتظره."
+  ],
+  "table": {
+   "head": [
+    "الموضوع",
+    "فرض 24/25",
+    "امتحان 25/26",
+    "Assignment",
+    "الدرس"
+   ],
+   "rows": [
+    [
+     "تصحيح كود",
+     "6",
+     "15",
+     "10",
+     "init-3"
+    ],
+    [
+     "كتابة كود من صورة/نص",
+     "14",
+     "(لقطات)",
+     "10",
+     "init-1، init-2"
+    ],
+    [
+     "معادلات",
+     "✓",
+     "✓",
+     "✓",
+     "init-2"
+    ],
+    [
+     "جدول مدمج الخلايا",
+     "✓",
+     "✓",
+     "—",
+     "init-2"
+    ],
+    [
+     "صورة figure",
+     "—",
+     "✓",
+     "✓",
+     "init-2"
+    ],
+    [
+     "حاشية",
+     "✓",
+     "✓",
+     "—",
+     "init-1"
+    ],
+    [
+     "ماكرو",
+     "✓",
+     "✓",
+     "—",
+     "init-1"
+    ],
+    [
+     "مراجع .bib / \\cite",
+     "—",
+     "✓",
+     "✓",
+     "init-3"
+    ],
+    [
+     "report + Conny",
+     "✓ (report)",
+     "✓",
+     "✓",
+     "init-1"
+    ],
+    [
+     "سؤال محاضرة",
+     "—",
+     "abstract (5)",
+     "—",
+     "init-4، init-5"
+    ]
+   ]
+  },
+  "method": [
+   "اقرأ الكود **من الأعلى**: كل أمر في النص ← هل حزمته محمّلة؟",
+   "كل `\\begin{X}` ← هل يُغلق بـ `\\end{X}` نفسه؟ وكل `{` ← `}`؟",
+   "كل رمز رياضي (`_`، `^`، `\\eta`، `\\lambda`) ← هل هو داخل `$...$`؟",
+   "كل `\\ref{x}` ← هل يوجد `\\label{x}` **بعد** `\\caption`؟ كل `\\cite{k}` ← هل `k` في .bib؟",
+   "المراجع: BibTeX = `\\bibliographystyle` + `\\bibliography`؛ لا `\\printbibliography`.",
+   "قارن **مع الصور**: عمود ناقص؟ صف ناقص؟ رابط؟ شكل الفصول؟",
+   "اكتب الكود **كاملاً** وضع `% ERROR:` أو `% fixed` بجانب كل تصحيح."
+  ]
+ },
+ "papers": [
+  {
+   "id": "init-past-2526",
+   "kind": "past",
+   "year": "2025/2026",
+   "lang": "EN",
+   "minutes": 90,
+   "title": "امتحان السداسي الأول 2025/2026",
+   "titleSrc": "First Semester Exam 2025/2026 – Model Answers",
+   "source": "ملف الحل mz3Iqq….pdf (ونسخته 7sOd3G….pdf)، وصور الورقة photo_2026-11-29 (14-52-49 و14-52-56 و14-52-57).",
+   "official": "يوجد حل نموذجي من الأستاذة (Model Answers). سلم التنقيط التفصيلي أدناه مقترح منا: الحل الرسمي يعطي فقط 05 و15.",
+   "summary": "ملخص بـ LaTeX (5) + تصحيح تقرير كامل من 71 سطراً بمساعدة لقطات الشاشة (15).",
+   "questions": [
+    {
+     "id": "ex1",
+     "title": "Exercise 1",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "init-5",
+      "init-4",
+      "init-1"
+     ],
+     "statement": "You are asked to write the abstract of a scientific project that you have already conducted. The abstract must be written in LaTeX and should respect the standard conventions of a scientific abstract.",
+     "wants": "- **ملخص حقيقي** لمشروع أنجزته أنت (مذكرة الليسانس، مشروع M1، تربص...).\n- مكتوب **داخل بيئة** `abstract` في ملف يُترجَم.\n- الحل الرسمي يرتّبه في **4 أجزاء**: المشكلة ← المنهج ← النتائج ← الخاتمة والآفاق.\n- و«قواعد الملخص» من الدرس: فقرة واحدة، **150–200 كلمة**، بلا مراجع، بلا jargon.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "هيكل LaTeX صحيح: `\\documentclass` + `document` + بيئة `abstract`",
+       "l": "init-1"
+      },
+      {
+       "pts": 0.75,
+       "t": "السياق والمشكلة في الجملة الأولى أو الثانية",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.75,
+       "t": "المنهج: ماذا فعلت وكيف (بيانات، طريقة، تقييم)",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.75,
+       "t": "النتائج الرئيسية بأرقام",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.75,
+       "t": "الخاتمة والآفاق (الأثر + العمل المستقبلي)",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.5,
+       "t": "القواعد: فقرة واحدة، 150–200 كلمة، بلا مراجع ولا اختصار غير معرّف",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.5,
+       "t": "سطر Keywords بـ 4–5 كلمات لا تكرر العنوان",
+       "l": "init-5"
+      }
+     ],
+     "answer": "```latex\n\\documentclass[12pt]{article}\n\\usepackage[utf8]{inputenc}\n\\begin{document}\n\\begin{abstract}\n% 1. Research problem (context + gap)\nNetwork intrusions against Internet of Things (IoT) devices are increasing, while most\nintrusion detection systems are too heavy to run on low-power gateways. As a result,\nattacks are often detected late, far from the devices that they target.\n% 2. Methods\nIn this project, we designed a lightweight intrusion detection system based on a\ndecision tree trained on traffic features extracted at the gateway. We evaluated it on a\npublic IoT traffic dataset and measured detection quality, inference time and memory use\non a Raspberry Pi, which plays the role of the gateway.\n% 3. Results and findings\nThe system detected attacks with an F1-score of 96\\% and classified a flow in less than\n2 ms, while using less than 50 MB of memory.\n% 4. Conclusion and future work\nThese results show that accurate intrusion detection is possible directly on IoT\ngateways, without sending the traffic to a remote server. Future work will test the system\non real traffic from a smart-home network and extend it to attacks that were not seen\nduring training.\n\\end{abstract}\n\\noindent\\textbf{Keywords:} Internet of Things, intrusion detection, decision tree,\nedge computing, network security.\n\\end{document}\n```\n\n*Example for an IoT project: the numbers are illustrative. Write the real numbers of your own project.*",
+     "explain": "- **لماذا 4 تعليقات؟** هي نفس أجزاء الحل الرسمي. اكتبها في ورقتك: تُظهر للأستاذة أنك تعرف البنية.\n- **العدّ:** هذا الملخص 154 كلمة (بدون التعليقات)، داخل المجال 150–200.\n- **بلا مراجع** وبلا `\\cite` داخل الملخص.\n- كل اختصار يُعرَّف مرة: *Internet of Things (IoT)*.\n- **Keywords** ليست في الحل الرسمي، لكن الدرس (init-5) يطلب حوالي 5 كلمات بعد الملخص: إضافة مجانية.\n- حضّر **ملخص مشروعك أنت** قبل الامتحان واحفظه: السؤال قد يعود كما هو.",
+     "official": [
+      "الحل الرسمي يعطي **الهيكل فقط**: 4 تعليقات داخل بيئة `abstract`، بلا نص.",
+      "في الامتحان يجب أن تكتب النص فعلاً."
+     ]
+    },
+    {
+     "id": "ex2",
+     "title": "Exercise 2",
+     "pts": 15,
+     "tag": "in",
+     "lessons": [
+      "init-1",
+      "init-2",
+      "init-3"
+     ],
+     "statement": "You are provided with LaTeX source code corresponding to a scientific report. The code contains errors. To assist you in identifying and correcting these errors, some screenshots of the compiled output (PDF) are provided. Your task is to write the correct LaTeX source code that reproduces these elements accurately, ensuring proper mathematical notation, footnote formatting, proper formatting of the table and inclusion of the image: `fundus_image.jpg`.\n\n```latex\n1  \\documentclass[12pt]{report}\n 2  \\usepackage{float}\n 3  \\newcommand{\\dataset}{REFUGE}\n 4  \\newcommand{\\model}{ResNet50}\n 5  \\begin{document}\n 6  \\title{Deep Learning for Glaucoma Detection}\n 7  \\maketitle\n 8  \\chapter{Introduction}\n 9  Glaucoma is a major cause of irreversible blindness worldwide.\n10  Deep learning methods have shown promising results for glaucoma detection\n11  from retinal fundus images \\cite{unknown2023glaucoma}.\n12  Figure~\\ref{fig:fundus_image} illustrates a sample fundus image.\n13  \\begin{figure}[h]\n14  \\centering\n15  \\caption{Example of retinal fundus image used for glaucoma detection.}\n16  \\label{fig:glaucoma_example}\n17  \\end{figure}\n18  \\chapter{Related Work}\n19  Several studies have explored CNNs and vision transformers\n20  for ocular disease analysis. Table~\\ref{tab:results} summarizes\n21  different models.\n22  \\begin{table}[h]\n23  \\centering\n24  \\caption{Performance comparison on glaucoma datasets}\n25  \\begin{tabular}{|l|c|c|}\n26  \\hline\n27  Model & Accuracy & AUC \\\\\n28  \\hline\n29  CNN & 0.91 & 0.95 \\\\\n30  \\multirow{3}{*}{Transformer} & 0.93 & 0.96 \\\\\n31  \\hline\n32  \\label{tab:results}\n33  \\end{table}\n34  \\chapter{Mathematical Formulation}\n35  The Binary Cross-Entropy loss is defined as:\n36  \\begin{equation}\n37  \\mathcal{L}_{\\mathrm{BCE}} =\n38  -\\frac{1}{N} \\sum_{i=1}^{N}\n39  \\left[\n40  y_i \\log(p_i) + (1 - y_i)\\log(1 - p_i)\n41  \\right]\n42  \\label{eq:bce}\n43  \\end{equation}\n44  We also define the Dice Loss as:\n45  \\begin{equation}\n46  \\mathrm{Dice} =\n47  \\frac{2\\,\\mathrm{TP}}{2\\,\\mathrm{TP} + \\mathrm{FP} + \\mathrm{FN}}\n48  \\end{equation}\n49  Equation~\\ref{eq:dice} shows the Dice formulation.\n50  A regularization term is introduced:\n51  \\begin{equation}\n52  \\Omega(\\mathbf{w}) = \\lambda \\|\\mathbf{w}\\|_2_2\n53  \\label{eq:reg}\n54  \\end{equation}\n55  Equations~\\eqref{eq:bce}--\\eqref{eq:reg} are commonly used in Deep Learning optimization\n56  problems defined over \\R^n.\n57  \\chapter{Methodology}\n58  The dataset \\REFUGE consists of retinal fundus images collected from a publicly available\n59  repository\\footnote{Dataset available online}.\n60  The model \\ResNet50 is trained using gradient descent:\n61  \\begin{equation}\n62  \\mathbf{w}_{t+1} = \\mathbf{w}_t - \\eta \\nabla \\mathcal{L}\n63  \\label{eq:gd}\n64  \\end{equation}\n65  where \\eta denotes the learning rate and \\mathcal{L} is the loss function.\n66  \\chapter{Conclusion}\n67  This report presented deep learning techniques for glaucoma detection.\n68  Future work will focus on multi-modal learning and explainability.\n69  \\printbibliography\n70  \\bibliography{references}\n71  \\end{document}\n```\n\nPS: The file `references.bib` contains the following entries:\n\n```bibtex\n@article{isensee2021nnunet,\n  author = {Isensee, Fabian and Jaeger, Paul F. and Kohl, Simon A. A. and Petersen, Joachim and Maier-Hein, Klaus H.},\n  title = {nnU-Net: A Self-configuring Method for Deep Learning-Based Biomedical Image Segmentation},\n  journal = {Nature Methods},\n  volume = {18},\n  number = {2},\n  pages = {203--211},\n  year = {2021}\n}\n@article{li2023transformerMRI,\n  author = {Li, Chen and Wang, Yifan and Zhou, Huaqi},\n  title = {Transformer-Based Retinal Image Analysis for Glaucoma Detection},\n  journal = {IEEE Transactions on Medical Imaging},\n  volume = {42},\n  number = {6},\n  pages = {1456--1468},\n  year = {2023}\n}\n```\n\n![Screenshots of the compiled output (photo of the exam paper)](content/exams/img/init-exam2526-output.jpg)",
+     "wants": "- اكتب **الشيفرة الصحيحة كاملة**، لا قائمة أخطاء فقط (هكذا فعل الحل الرسمي، مع تعليق لكل خطأ).\n- **الصور تكشف ما لا يقوله النص:** شكل الفصول (Conny)، عمود **Notes** في الجدول، **سطران** لـ Transformer، **الرابط** في الحاشية، المراجع [1, 2].\n- الأخطاء من **5 عائلات**: حزم ناقصة، إحالات (`\\ref` / `\\cite`)، رياضيات، جدول، مراجع.",
+     "rubric": [
+      {
+       "pts": 2,
+       "t": "الحزم الناقصة: `graphicx`، `multirow`، `amsmath` (+`amssymb`)، `hyperref`، `cite`، `fncychap` [Conny]",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 11: `\\cite{isensee2021nnunet,li2023transformerMRI}` (مفاتيح موجودة في .bib)",
+       "l": "init-3"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 12: `\\ref{fig:glaucoma_example}` (نفس اسم `\\label`)",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "الصورة: إضافة `\\includegraphics{fundus_image.jpg}` داخل figure",
+       "l": "init-2"
+      },
+      {
+       "pts": 3,
+       "t": "الجدول: عمود Notes، `\\multirow{2}`، الصف الثاني، `\\cline{2-4}`، `\\end{tabular}`، التعليق كما في الصورة",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 48: إضافة `\\label{eq:dice}`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 52: `\\|\\mathbf{w}\\|_2^2` بدل `_2_2`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 56: `$\\mathbb{R}^n$` (وضع رياضي + `amssymb`)",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطرا 58 و60: `\\dataset{}` و`\\model{}` بدل أوامر غير معرّفة",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 59: `\\footnote{\\url{https://refuge.grand-challenge.org}}`",
+       "l": "init-3"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 65: `$\\eta$` و`$\\mathcal{L}$` في الوضع الرياضي",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطرا 69–70: حذف `\\printbibliography` وإضافة `\\bibliographystyle{IEEEtran}`",
+       "l": "init-3"
+      }
+     ],
+     "answer": "```latex\n\\documentclass[12pt]{report}\n\\usepackage{float}\n\\usepackage{graphicx}            % \\includegraphics\n\\usepackage{amsmath}             % \\eqref, equation\n\\usepackage{amssymb}             % \\mathbb{R}\n\\usepackage{multirow}            % \\multirow\n\\usepackage{cite}                % [1, 2]\n\\usepackage{hyperref}            % \\url and clickable links\n\\usepackage[Conny]{fncychap}     % chapter style of the screenshot\n\\newcommand{\\dataset}{REFUGE}\n\\newcommand{\\model}{ResNet50}\n\\begin{document}\n\\title{Deep Learning for Glaucoma Detection}\n\\maketitle\n\\chapter{Introduction}\nGlaucoma is a major cause of irreversible blindness worldwide.\nDeep learning methods have shown promising results for glaucoma detection\nfrom retinal fundus images \\cite{isensee2021nnunet,li2023transformerMRI}.\nFigure~\\ref{fig:glaucoma_example} illustrates a sample fundus image.\n\\begin{figure}[h]\n\\centering\n\\includegraphics[width=0.5\\textwidth]{fundus_image.jpg}\n\\caption{Example of retinal fundus image used for glaucoma detection.}\n\\label{fig:glaucoma_example}\n\\end{figure}\n\\chapter{Related Work}\nSeveral studies have explored CNNs and vision transformers\nfor ocular disease analysis. Table~\\ref{tab:results} summarizes\ndifferent models.\n\\begin{table}[h]\n\\centering\n\\caption{Performance comparison of deep learning models for glaucoma detection.}\n\\begin{tabular}{|l|c|c|c|}\n\\hline\nModel & Accuracy & AUC & Notes \\\\\n\\hline\nCNN & 0.91 & 0.95 & Baseline model \\\\\n\\hline\n\\multirow{2}{*}{Transformer} & 0.93 & 0.96 & Standard training \\\\\n\\cline{2-4}\n & 0.94 & 0.97 & Fine-tuned version \\\\\n\\hline\n\\end{tabular}\n\\label{tab:results}\n\\end{table}\n\\chapter{Mathematical Formulation}\nThe Binary Cross-Entropy loss is defined as:\n\\begin{equation}\n\\mathcal{L}_{\\mathrm{BCE}} =\n-\\frac{1}{N} \\sum_{i=1}^{N}\n\\left[\ny_i \\log(p_i) + (1 - y_i)\\log(1 - p_i)\n\\right]\n\\label{eq:bce}\n\\end{equation}\nWe also define the Dice Loss as:\n\\begin{equation}\n\\mathrm{Dice} =\n\\frac{2\\,\\mathrm{TP}}{2\\,\\mathrm{TP} + \\mathrm{FP} + \\mathrm{FN}}\n\\label{eq:dice}\n\\end{equation}\nEquation~\\ref{eq:dice} shows the Dice formulation.\nA regularization term is introduced:\n\\begin{equation}\n\\Omega(\\mathbf{w}) = \\lambda \\|\\mathbf{w}\\|_2^2\n\\label{eq:reg}\n\\end{equation}\nEquations~\\eqref{eq:bce}--\\eqref{eq:reg} are commonly used in Deep Learning optimization\nproblems defined over $\\mathbb{R}^n$.\n\\chapter{Methodology}\nThe dataset \\dataset{} consists of retinal fundus images collected from a publicly available\nrepository\\footnote{\\url{https://refuge.grand-challenge.org}}.\nThe model \\model{} is trained using gradient descent:\n\\begin{equation}\n\\mathbf{w}_{t+1} = \\mathbf{w}_t - \\eta \\nabla \\mathcal{L}\n\\label{eq:gd}\n\\end{equation}\nwhere $\\eta$ denotes the learning rate and $\\mathcal{L}$ is the loss function.\n\\chapter{Conclusion}\nThis report presented deep learning techniques for glaucoma detection.\nFuture work will focus on multi-modal learning and explainability.\n\\bibliographystyle{IEEEtran}\n\\bibliography{references}\n\\end{document}\n```",
+     "explain": "| السطر | الخطأ | لماذا خطأ؟ | التصحيح |\n|---|---|---|---|\n| 1–4 | حزم ناقصة | كل أمر يحتاج حزمته | `graphicx`، `multirow`، `amsmath`، `amssymb`، `cite`، `hyperref`، `fncychap` |\n| 11 | `\\cite{unknown2023glaucoma}` | المفتاح غير موجود في .bib ← [?] | `\\cite{isensee2021nnunet,li2023transformerMRI}` |\n| 12 | `\\ref{fig:fundus_image}` | لا يوجد `\\label` بهذا الاسم ← ?? | `\\ref{fig:glaucoma_example}` |\n| 13–17 | لا صورة | figure بلا `\\includegraphics` | `\\includegraphics[width=0.5\\textwidth]{fundus_image.jpg}` |\n| 25–33 | الجدول | 3 أعمدة بدل 4، `\\multirow{3}` بدل 2، صف ناقص، `\\end{tabular}` ناقص | انظر الشيفرة (عمود Notes + `\\cline{2-4}`) |\n| 45–48 | `\\ref{eq:dice}` | المعادلة بلا `\\label` ← ?? | `\\label{eq:dice}` |\n| 52 | `_2_2` | Double subscript | `_2^2` |\n| 56 | `\\R^n` | خارج الرياضيات + `\\R` غير معرّف | `$\\mathbb{R}^n$` |\n| 58، 60 | `\\REFUGE`، `\\ResNet50` | الماكرو اسمه `\\dataset` و`\\model` | `\\dataset{}`، `\\model{}` |\n| 59 | الحاشية | الصورة تُظهر رابطاً | `\\footnote{\\url{https://refuge.grand-challenge.org}}` |\n| 65 | `\\eta`، `\\mathcal{L}` | أوامر رياضية خارج `$` ← Missing $ inserted | `$\\eta$`، `$\\mathcal{L}$` |\n| 69–70 | `\\printbibliography` | أمر biblatex مع BibTeX | حذفه + `\\bibliographystyle{IEEEtran}` |\n\n- تحققنا: هذه الشيفرة **تُترجَم بلا أي خطأ** وتعطي 7 صفحات مطابقة للصور.\n- `\\cite{a,b}` مع حزمة `cite` تعطي **[1, 2]** كما في الصورة.",
+     "official": [
+      "الحل الرسمي يكتب `\\parencite{...}` في السطر 11: هذا أمر **biblatex**، ومع BibTeX يعطي خطأ *Undefined control sequence*. الصحيح `\\cite{...}`.",
+      "الحل الرسمي يكتب `$\\R^n$`: الأمر `\\R` **غير معرّف** في أي حزمة محمّلة. الصحيح `$\\mathbb{R}^n$` مع `amssymb` (أو تعريف `\\newcommand{\\R}{\\mathbb{R}}`).",
+      "الحل يذكر `array` و`tabulary` ضمن الحزم الناقصة: هذا الملف لا يحتاجهما (إضافتهما لا تضر).",
+      "لقطة الأستاذة نفسها تُظهر «REFUGEconsists» و«ResNet50is»: الماكرو **يبتلع الفراغ** بعده. الأنظف `\\dataset{}` و`\\model{}`؛ اكتبها هكذا واشرح السبب في سطر."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "init-past-dev2425",
+   "kind": "past",
+   "year": "2024/2025",
+   "lang": "FR",
+   "minutes": 90,
+   "title": "فرض السداسي الأول 2024/2025",
+   "titleSrc": "Devoir du 1er semestre 2024/2025",
+   "source": "Devoir-M2-24-25.pdf + sol-dev1.pdf (Corrigé type)",
+   "official": "يوجد «Corrigé type». توزيع نقاط التمرين 2 (2 لكل جزء) وتفصيل التمرين 3 مقترحان منا.",
+   "summary": "تصحيح 6 أخطاء (6) + 4 أكواد قصيرة: عنوان وتاريخ، حاشية، ماكرو، معادلة (8) + جدول بدمج خلايا (6).",
+   "questions": [
+    {
+     "id": "ex1",
+     "title": "Exercice 1",
+     "pts": 6,
+     "tag": "in",
+     "lessons": [
+      "init-1"
+     ],
+     "statement": "Soit le code source Latex suivant, corrigez les erreurs observées.\n\n```latex\n1  \\documentclass[french]{article}\n 2  \\usepackage[utf8]{inputenc}\n 3  \\usepackage[T1]{fontenc}\n 4  \\usepackage{lmodern}\n 5  \\usepackage[a4paper]{geomatry}\n 6  \\usepackage{babel}\n 7  Bonjour tout le monde!\n 8  \\begin{document}\n 9  \\texbf{Les caprices de votre traitement de texte vous exaspèrent, vous\n10  n'en pouvez plus de la lourdeur de votre éditeur d'équations, vos\n11  documents sont d'une qualité typographique douteuse et vous\n12  désespérez de voir votre mise en page évoluer au gré d'un changement\n13  de machine ou d'un numéro de version\\dots{} Si vous vous\n14  reconnaissez dans ce portrait, alors \\LaTeX{} pourrait vous\n15  intéresser.}\n16  \\begin{center}\n17  \\LaTeX{} est un logiciel de composition typographique\n18  particulièrement bien adapté à la rédaction de textes techniques et\n19  scientifiques de haute qualité: rapports, livres, transparents,\n20  posters,~etc. Il est si efficace pour l'écriture d'équations\n21  qu'aujourd'hui la quasi-totalité des livres et articles\n22  mathématiques sont écrits en \\LaTeX{}.\n23  \\end{tiny}\n24  \\textbf{La mise en page y est automatique, tout en étant entièrement\n25  configurable. Les outils nécessaires à la génération d'une table des\n26  matières, d'un index ou d'une bibliographie sont faciles à utiliser\n27  et la numérotation des équations, figures, tableaux et références\n28  est un jeu d'enfant.}}\n29  \\begin{flushleft}\n30  Le même fichier source \\LaTeX{} (par ailleurs extrêmement compact)\n31  engendre aujourd'hui comme hier le même document (dvi, PostScript,\n32  pdf, html,~etc.) que l'on utilise un environnement Unix, Linux,\n33  Windows ou MacOS. Ajoutons à cela que \\LaTeX{} est stable, libre et\n34  gratuit.\n35  \\end{document}\n```",
+     "wants": "- **6 أخطاء بالضبط** (نقطة لكل خطأ).\n- لكل خطأ: **رقم السطر + الخطأ + التصحيح** (هكذا كتب الحل الرسمي).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "سطر 5: `geomatry` ← `geometry`",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 7: نص قبل `\\begin{document}`",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 9: `\\texbf` ← `\\textbf`",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 23: `\\end{tiny}` ← `\\end{center}`",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 28: حذف `}` الزائدة",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 29: إغلاق `flushleft`",
+       "l": "init-1"
+      }
+     ],
+     "answer": "```latex\n\\documentclass[french]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage{lmodern}\n\\usepackage[a4paper]{geometry}      % 1. geomatry -> geometry\n\\usepackage{babel}\n% 2. \"Bonjour tout le monde!\" supprimé (ou déplacé après \\begin{document})\n\\begin{document}\n\\textbf{Les caprices de votre traitement de texte vous exaspèrent, vous   % 3. \\texbf -> \\textbf\nn'en pouvez plus de la lourdeur de votre éditeur d'équations, vos\ndocuments sont d'une qualité typographique douteuse et vous\ndésespérez de voir votre mise en page évoluer au gré d'un changement\nde machine ou d'un numéro de version\\dots{} Si vous vous\nreconnaissez dans ce portrait, alors \\LaTeX{} pourrait vous\nintéresser.}\n\\begin{center}\n\\LaTeX{} est un logiciel de composition typographique\nparticulièrement bien adapté à la rédaction de textes techniques et\nscientifiques de haute qualité: rapports, livres, transparents,\nposters,~etc. Il est si efficace pour l'écriture d'équations\nqu'aujourd'hui la quasi-totalité des livres et articles\nmathématiques sont écrits en \\LaTeX{}.\n\\end{center}                        % 4. \\end{tiny} -> \\end{center}\n\\textbf{La mise en page y est automatique, tout en étant entièrement\nconfigurable. Les outils nécessaires à la génération d'une table des\nmatières, d'un index ou d'une bibliographie sont faciles à utiliser\net la numérotation des équations, figures, tableaux et références\nest un jeu d'enfant.}               % 5. accolade en trop supprimée\n\\begin{flushleft}\nLe même fichier source \\LaTeX{} (par ailleurs extrêmement compact)\nengendre aujourd'hui comme hier le même document (dvi, PostScript,\npdf, html,~etc.) que l'on utilise un environnement Unix, Linux,\nWindows ou MacOS. Ajoutons à cela que \\LaTeX{} est stable, libre et\ngratuit.\n\\end{flushleft}                     % 6. flushleft fermé\n\\end{document}\n```",
+     "explain": "| # | السطر | الخطأ | التصحيح |\n|---|---|---|---|\n| 1 | 5 | `geomatry`: حزمة غير موجودة | `geometry` |\n| 2 | 7 | نص قبل `\\begin{document}` ← *Missing \\begin{document}* | حذفه (أو نقله بعد `\\begin{document}`) |\n| 3 | 9 | `\\texbf` أمر غير معروف | `\\textbf` |\n| 4 | 16 و23 | `center` تُفتح و`tiny` تُغلق | `\\end{center}` |\n| 5 | 28 | `}` زائدة بلا `{` | حذفها |\n| 6 | 29 | `flushleft` لا تُغلق | `\\end{flushleft}` قبل `\\end{document}` |\n\n- تحققنا: الملف المصحّح **يُترجَم بلا خطأ**.\n- قاعدة: كل `\\begin{X}` يُغلق بـ `\\end{X}` **بنفس الاسم**، وكل `{` لها `}`.",
+     "official": [
+      "الحل الرسمي يكتب «remplacer tiny par **centrer**»: خطأ مطبعي، الصحيح `center`."
+     ]
+    },
+    {
+     "id": "ex2-1",
+     "title": "Exercice 2 – 1)",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "init-1"
+     ],
+     "statement": "Donnez le code source sous Latex qui permet de donner le titre suivant : « Document de test des outils fondamentaux de LaTeX » à un document de taille A4 et de catégorie rapport.\n\nPS : affichez la date actuelle dans le document Latex.",
+     "wants": "- 4 أشياء: صنف **report**، ورق **A4**، **العنوان**، **التاريخ الحالي**.\n- و`\\maketitle` بعد `\\begin{document}` حتى يظهر العنوان.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "`\\documentclass[a4paper]{report}` (أو `geometry` بخيار a4paper)",
+       "l": "init-1"
+      },
+      {
+       "pts": 0.5,
+       "t": "`\\title{Document de test des outils fondamentaux de \\LaTeX{}}`",
+       "l": "init-1"
+      },
+      {
+       "pts": 0.5,
+       "t": "التاريخ: `\\date{\\today}` (والوقت بـ `datetime` و`\\currenttime` إن أردت)",
+       "l": "init-1"
+      },
+      {
+       "pts": 0.5,
+       "t": "`\\maketitle` بعد `\\begin{document}`",
+       "l": "init-1"
+      }
+     ],
+     "answer": "```latex\n\\documentclass[a4paper]{report}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[french]{babel}\n\\usepackage{datetime}                % \\currenttime\n\\title{Document de test des outils fondamentaux de \\LaTeX{}}\n\\author{Nom Prénom}\n\\date{\\today{} à \\currenttime}       % date actuelle (+ heure)\n\\begin{document}\n\\maketitle\n\\end{document}\n```",
+     "explain": "- `\\today` يكفي «للتاريخ الحالي». الحل الرسمي أضاف الوقت بحزمة `datetime` و`\\currenttime`.\n- `\\LaTeX{}`: الأقواس تحفظ الفراغ بعد الشعار.\n- تحققنا: يُترجَم بلا خطأ.",
+     "official": [
+      "الحل الرسمي يحمّل `varioref` مع `datetime`: لا علاقة لها بالسؤال (هي لـ `\\vref`). غير مضرّة.",
+      "يستعمل `\\usepackage[a4paper]{geometry}`: صحيح أيضاً، وبديله `\\documentclass[a4paper]{report}`."
+     ]
+    },
+    {
+     "id": "ex2-2",
+     "title": "Exercice 2 – 2)",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "init-1"
+     ],
+     "statement": "Donnez le code source sous Latex qui permet d’insérer une note de bas de page : « Bien que fondamentaux, ces outils sont faciles à mettre en œuvre » juste après le terme fondamentaux : … outils fondamentaux¹",
+     "wants": "- أمر `\\footnote{...}` **ملتصق** بالكلمة «fondamentaux» (بلا فراغ قبله).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "الأمر `\\footnote{...}` بالنص الكامل",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "المكان: مباشرة بعد «fondamentaux» بلا فراغ",
+       "l": "init-1"
+      }
+     ],
+     "answer": "```latex\n... outils fondamentaux\\footnote{Bien que fondamentaux, ces outils sont faciles à mettre en œuvre.} ...\n```",
+     "explain": "- الرقم **1** يُكتب تلقائياً، والنص ينزل إلى أسفل الصفحة.\n- فراغ قبل `\\footnote` يجعل الرقم منفصلاً عن الكلمة.",
+     "official": []
+    },
+    {
+     "id": "ex2-3",
+     "title": "Exercice 2 – 3)",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "init-1"
+     ],
+     "statement": "Nous désirons définir une macro personnelle `\\adn` signifiant : L’acide désoxyribonucléique pour générer le texte suivant :\n\n> L’acide désoxyribonucléique (souvent abrégé en ADN)… L’acide désoxyribonucléique est par exemple… Pour fabriquer un brin d’acide désoxyribonucléique, il suffit…",
+     "wants": "- **تعريف** الماكرو في الديباجة بـ `\\newcommand`.\n- **استعماله** 3 مرات في النص.\n- الفخ: **الفراغ بعد الماكرو**.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "`\\newcommand{\\adn}{acide désoxyribonucléique}`",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "الاستعمال 3 مرات مع حفظ الفراغ: `\\adn{}`",
+       "l": "init-1"
+      }
+     ],
+     "answer": "```latex\n\\newcommand{\\adn}{acide désoxyribonucléique}   % dans le préambule\n\nL'\\adn{} (souvent abrégé en ADN)\\dots{} L'\\adn{} est par exemple\\dots{}\nPour fabriquer un brin d'\\adn, il suffit\\dots\n```",
+     "explain": "- بعد اسم أمر من حروف، LaTeX **يبتلع الفراغ**: `L'\\adn est` تعطي «désoxyribonucléiqueest».\n- الحل: `\\adn{}` (أو حزمة `xspace`). أمام الفاصلة `\\adn,` لا مشكلة.\n- تحققنا بالترجمة.",
+     "official": [
+      "الحل الرسمي يكتب `L'\\adn (souvent` و`L'\\adn est`: يعطي «désoxyribonucléique(souvent» و«désoxyribonucléiqueest» (فراغ مفقود). الصحيح `\\adn{}`."
+     ]
+    },
+    {
+     "id": "ex2-4",
+     "title": "Exercice 2 – 4)",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "init-2",
+      "init-1"
+     ],
+     "statement": "Donner le code source qui génèrera la formule suivante :\n\n![Formule de Gabor 2D, numérotée (6), avec la liste des symboles](content/exams/img/init-dev2425-gabor.png)",
+     "wants": "- معادلة **مرقّمة** (6) ببيئة `equation`.\n- ثم **قائمة نقطية** `itemize` تشرح كل رمز، والرموز داخل `$...$`.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "بيئة `equation` مرقّمة، بلا أسطر فارغة داخلها",
+       "l": "init-2"
+      },
+      {
+       "pts": 0.75,
+       "t": "المعادلة صحيحة: `\\frac`، `\\exp`، `\\sigma_x`، `\\theta`، `u_0`، `x^2`",
+       "l": "init-2"
+      },
+      {
+       "pts": 0.75,
+       "t": "`itemize` بـ 5 عناصر، كل رمز داخل `$...$`",
+       "l": "init-1"
+      }
+     ],
+     "answer": "```latex\nLe filtre de Gabor 2D est une fonction de noyau gaussien modifiée par une fonction\nsinusoïdale complexe, où la formule du filtre de Gabor 2D est la suivante :\n\\setcounter{equation}{5}   % pour obtenir le numéro (6) comme sur l'image\n\\begin{equation}\nh(x,y) = \\frac{1}{\\sigma_x \\sigma_y 2\\pi}\n\\exp(-\\frac{x^2}{2\\sigma_x^2} - \\frac{y^2}{2\\sigma_y^2})\n\\exp(j 2\\pi u_0 (x\\cos\\theta + y\\sin\\theta))\n\\label{eq:gabor}\n\\end{equation}\n\\begin{itemize}\n\\item $u_0$ : la fréquence spatiale.\n\\item $\\theta$ : la direction de modulation du filtre.\n\\item $\\sigma_x$ et $\\sigma_y$ : Ce sont les écarts-types (ou déviations standard) qui\ncontrôlent la largeur de la distribution gaussienne dans les directions x et y respectivement.\n\\item $\\exp\\left(-\\frac{x^2}{2\\sigma_x^2} - \\frac{y^2}{2\\sigma_y^2}\\right)$ : C'est le terme\ngaussien qui décrit la distribution spatiale de la fonction. Il représente une gaussienne\nbidimensionnelle centrée en (0,0) avec des écarts-types $\\sigma_x$ et $\\sigma_y$ dans les\ndirections x et y respectivement.\n\\item $\\exp(j2\\pi u_0 (x\\cos\\theta + y\\sin\\theta))$ : C'est le terme de modulation\nsinusoïdal qui introduit une variation de phase spatiale en fonction de la direction\n$\\theta$ et de la fréquence spatiale $u_0$. Ce terme peut être interprété comme une onde\nsinusoïdale dépendante de la position (x,y) dans l'espace.\n\\end{itemize}\n```",
+     "explain": "- `\\setcounter{equation}{5}` اختياري: يجعل الرقم (6) كما في الصورة.\n- في المعادلة أقواس عادية `(`، وفي العنصر الرابع أقواس كبيرة `\\left( ... \\right)`: انظر الصورة.\n- تحققنا: يُترجَم بلا خطأ.",
+     "official": [
+      "الحل الرسمي يترك **أسطراً فارغة داخل** `equation`: هذا يعطي خطأ *Missing $ inserted*. لا تترك سطراً فارغاً داخل معادلة.",
+      "يكتب `écarts\\-types`: الأمر `\\-` مجرد إشارة لقطع الكلمة، فتظهر «écartstypes» كما في الصورة. الأصح `écarts-types`."
+     ]
+    },
+    {
+     "id": "ex3",
+     "title": "Exercice 3",
+     "pts": 6,
+     "tag": "in",
+     "lessons": [
+      "init-2"
+     ],
+     "statement": "Donnez le code source sous Latex qui génèrera :\n\n![Tableau des Habsbourg avec cellules fusionnées](content/exams/img/init-dev2425-table.png)",
+     "wants": "- جملة فيها `\\ref` (الرقم في مربع أحمر = `hyperref`).\n- جدول 4 أعمدة بخط **مزدوج** في الوسط، دمج أفقي `\\multicolumn`، خطوط جزئية `\\cline`.\n- تعليق **تحت** الجدول.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "`table` + `\\centering` + `\\caption` تحت الجدول + `\\label` + `\\ref` في الجملة",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "`{|c|c||c|c|}` (الخط المزدوج)",
+       "l": "init-2"
+      },
+      {
+       "pts": 1.5,
+       "t": "العناوين: `\\multicolumn{2}{|c||}{Espagne}` و`\\multicolumn{2}{c|}{Maison d'Autriche}`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "`\\multicolumn{2}{c|}{1556}` في الصف الأول",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "`\\cline{3-4}` (مرتان) و`\\cline{1-2}` في أماكنها",
+       "l": "init-2"
+      }
+     ],
+     "answer": "```latex\n\\documentclass{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[french]{babel}\n\\usepackage{hyperref}\n\\begin{document}\nNous présentons sur le tableau~\\ref{tab:hasb} les Habsbourg en Espagne et en Autriche.\n\\begin{table}[ht]\n\\centering\n\\begin{tabular}{|c|c||c|c|}\n\\hline\n\\multicolumn{2}{|c||}{Espagne} & \\multicolumn{2}{c|}{Maison d'Autriche} \\\\\n\\hline\nPhilippe II & \\multicolumn{2}{c|}{1556} & Ferdinand I \\\\\n\\cline{3-4}\n & & 1564 & Maximilien II \\\\\n\\cline{3-4}\n & & 1576 & Rodolphe II \\\\\n\\cline{1-2}\nPhilippe III & 1598 & & \\\\\n\\hline\n\\end{tabular}\n\\caption{Les Habsbourg en Espagne et en Autriche}\n\\label{tab:hasb}\n\\end{table}\n\\end{document}\n```",
+     "explain": "- **اقرأ الجدول خلية خلية:** الصف الأول 1556 تغطي عمودين (2 و3).\n- `\\cline{3-4}` خط تحت العمودين 3 و4 فقط.\n- `\\cline{1-2}` قبل Philippe III.\n- تحققنا: الترجمة تعطي نفس الصورة.",
+     "official": [
+      "الحل الرسمي صحيح ومطابق للصورة."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "init-past-assign",
+   "kind": "past",
+   "year": "السنة غير مكتوبة",
+   "lang": "EN",
+   "minutes": 90,
+   "title": "فرض السداسي الأول (Brain Tumor / Denoising)",
+   "titleSrc": "First Semester Assignment",
+   "source": "photo_2026-11-29_14-52-59.jpg + photo_2026-11-29_14-53-00.jpg",
+   "official": "لا يوجد حل نموذجي في الملفات. الحل أدناه من عندنا، وتحققنا منه بالترجمة.",
+   "summary": "تصحيح ملف عن Brain Tumor (10) + كتابة تقرير كامل من 4 فصول بمعادلات وصورة ومراجع (10).",
+   "questions": [
+    {
+     "id": "ex1",
+     "title": "Exercise 1",
+     "pts": 10,
+     "tag": "in",
+     "lessons": [
+      "init-1",
+      "init-2",
+      "init-3"
+     ],
+     "statement": "You are provided with the following LaTeX source code where the document contains several issues. Your task is to carefully identify and correct all the errors so that the LaTeX code compiles successfully.\n\n```latex\n1  \\documentclass{article}\n 2  \\usepackage[english]{babel}\n 3  \\usepackage{url}\n 4  \\title{Deep Learning for Brain Tumor Detection}\n 5  \\date{\\today}\n 6  \\maketitle\n 7  \\begin{document}\n 8  \\section{Introduction}\n 9  Deep learning methods such as UNETR have improved tumor segmentation performance\n10  \\ref{hatamizadeh2022unetr}.\n11  \\section{Mathematical Formulation}\n12  The Mean Squared Error is given by:\n13  $ L = \\frac{1}{N}\\sum_i^N (y_i - \\hat{y}_i)^2 $\n14  where y_i is the true value, $\\hat{y}_i$ the predicted value, and N the number of samples.\n15  \\\\\n16  Equation \\cite{eq1:loss} shows the total loss including a regularization term to penalize model complexity:\n17  \\begin{equation}\n18  \\label{eq:loss}\n19  \\mathcal{L}_{\\text{total}} = \\mathcal{L}_{\\text{data}} + \\lambda \\, \\mathcal{L}_{\\text{reg}}\n20  where:\n21  \\[\n22  \\mathcal{L}_{\\text{data}} = \\frac{1}{N}\\sum_{i=1}^{N}(y_i - \\hat{y}_i)^2,\n23  \\qquad\n24  \\mathcal{L}_{\\text{reg}} = \\sum_{j=1}^{M} w_j^2\n25  \\]\n26  and lambda is the regularization coefficient, w_j the model weights.\n27  \\section{Web Reference}\n28  The WHO website link is \\url{www.who.int/news-room/fact-sheets/detail/brain-tumours} available in\n29  \\ref{2}\n30  \\bibliographystyle{IEEEtran}\n31  \\printbibliography\n32  \\end{document}\n```\n\nPS: The file `references.bib` contains the following entries:\n\n```bibtex\n@inproceedings{hatamizadeh2022unetr,\n  author    = {Hatamizadeh, Ali and Tang, Yucheng and Nath, Vishwesh and Yang, Dong and Myronenko, Andriy and Landman, Bennett A. and Roth, Holger R. and Xu, Daguang},\n  title     = {{UNETR}: Transformers for {3D} Medical Image Segmentation},\n  booktitle = {Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},\n  year      = {2022},\n  pages     = {1748--1758},\n  publisher = {IEEE}\n}\n@electronic{1,\n  url = \"https://www.who.int/news-room/fact-sheets/detail/brain-tumours\",\n}\n```\n\n*(Line numbers added by us for the explanation.)*",
+     "wants": "- ملف **يُترجَم** بنجاح: كل خطأ ترجمة يجب أن يختفي.\n- و**الإحالات صحيحة**: لا ?? ولا [?].",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "سطر 6: `\\maketitle` بعد `\\begin{document}`",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 10: `\\ref{hatamizadeh2022unetr}` ← `\\cite{...}`",
+       "l": "init-3"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 14: `$y_i$` و`$N$` في الوضع الرياضي",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 13: `\\sum_{i=1}^{N}` + سطر 15: حذف `\\\\` المعزولة",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 16: `Equation~\\ref{eq:loss}` بدل `\\cite{eq1:loss}`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "إضافة `\\usepackage{amsmath}` (من أجل `\\text`)",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 20: إغلاق `\\end{equation}` قبل where",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 27: `$\\lambda$` و`$w_j$`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطرا 29–30: رابط كامل `https://` + `\\cite{1}` بدل `\\ref{2}`",
+       "l": "init-3"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 32: `\\bibliography{references}` بدل `\\printbibliography`",
+       "l": "init-3"
+      }
+     ],
+     "answer": "```latex\n\\documentclass{article}\n\\usepackage[english]{babel}\n\\usepackage{url}\n\\usepackage{amsmath}            % for \\text\n\\title{Deep Learning for Brain Tumor Detection}\n\\date{\\today}\n\\begin{document}\n\\maketitle                      % moved after \\begin{document}\n\\section{Introduction}\nDeep learning methods such as UNETR have improved tumor segmentation performance\n\\cite{hatamizadeh2022unetr}.     % \\ref -> \\cite\n\\section{Mathematical Formulation}\nThe Mean Squared Error is given by:\n$ L = \\frac{1}{N}\\sum_{i=1}^{N} (y_i - \\hat{y}_i)^2 $\nwhere $y_i$ is the true value, $\\hat{y}_i$ the predicted value, and $N$ the number of samples.\n\nEquation~\\ref{eq:loss} shows the total loss including a regularization term to penalize model complexity:\n\\begin{equation}\n\\label{eq:loss}\n\\mathcal{L}_{\\text{total}} = \\mathcal{L}_{\\text{data}} + \\lambda \\, \\mathcal{L}_{\\text{reg}}\n\\end{equation}\nwhere:\n\\[\n\\mathcal{L}_{\\text{data}} = \\frac{1}{N}\\sum_{i=1}^{N}(y_i - \\hat{y}_i)^2,\n\\qquad\n\\mathcal{L}_{\\text{reg}} = \\sum_{j=1}^{M} w_j^2\n\\]\nand $\\lambda$ is the regularization coefficient, $w_j$ the model weights.\n\\section{Web Reference}\nThe WHO website link is \\url{https://www.who.int/news-room/fact-sheets/detail/brain-tumours} available in \\cite{1}.\n\\bibliographystyle{IEEEtran}\n\\bibliography{references}       % \\printbibliography -> \\bibliography{references}\n\\end{document}\n```",
+     "explain": "| السطر | الخطأ | التصحيح |\n|---|---|---|\n| 6 | `\\maketitle` قبل `\\begin{document}` ← خطأ | نقله بعده |\n| 10 | `\\ref` لمرجع | `\\cite{hatamizadeh2022unetr}` |\n| 13 | `\\sum_i^N` | `\\sum_{i=1}^{N}` |\n| 14 | `y_i`، `N` خارج `$` ← Missing $ inserted | `$y_i$`، `$N$` |\n| 15 | `\\\\` وحدها | حذفها (سطر فارغ لفقرة جديدة) |\n| 16 | `\\cite{eq1:loss}` لمعادلة | `Equation~\\ref{eq:loss}` |\n| 19 | `\\text` بلا `amsmath` | `\\usepackage{amsmath}` |\n| 20 | `equation` لا تُغلق | `\\end{equation}` قبل where |\n| 27 | `lambda`، `w_j` نص عادي | `$\\lambda$`، `$w_j$` |\n| 29 | `\\url{www...}` | `\\url{https://www...}` |\n| 30 | `\\ref{2}` ومفتاح .bib هو `1` | `\\cite{1}` |\n| 32 | `\\printbibliography` (biblatex) | `\\bibliography{references}` |\n\n- تحققنا: الملف المصحّح يُترجَم بلا خطأ وبلا [?].",
+     "official": [
+      "لا يوجد حل رسمي لهذا الفرض في الملفات."
+     ]
+    },
+    {
+     "id": "ex2",
+     "title": "Exercise 2",
+     "pts": 10,
+     "tag": "in",
+     "lessons": [
+      "init-1",
+      "init-2",
+      "init-3"
+     ],
+     "statement": "Write a LaTeX source code that generates a scientific report entitled: \"Image Denoising and Feature Extraction using Convolutional Neural Networks (CNNs)\". The report must include all the structural and formatting components studied previously, including:\n\n- **Chapter 1 Introduction:** Image denoising aims to remove noise while preserving details. Deep learning models like DnCNN and UNETR have demonstrated remarkable results in this task. Recent study (Hatamizadeh et al., 2022) shows that CNN-based methods outperform traditional filters.\n- **Chapter 2 Mathematical Formulation:** (screenshot)\n- **Chapter 3 Results and discussion:** (screenshot)\n- **Chapter 4 Conclusion:** Deep CNNs are powerful for denoising tasks. Future work includes integrating transformer-based architectures for adaptive noise reduction.\n\nFinally, the BIBLIOGRAPHY. PS: a file `references.bib` is considered:\n\n```bibtex\n@inproceedings{hatamizadeh2022unetr,\n  author    = {Hatamizadeh, Ali and Tang, Yucheng and Nath, Vishwesh and Yang, Dong and Myronenko, Andriy and Landman, Bennett A. and Roth, Holger R. and Xu, Daguang},\n  title     = {{UNETR}: Transformers for {3D} Medical Image Segmentation},\n  booktitle = {Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},\n  year      = {2022},\n  pages     = {1748--1758},\n  publisher = {IEEE},\n  url       = {https://doi.org/10.1109/WACV51458.2022.00181}\n}\n```\n\n![Screenshots of Chapters 2 and 3 (photo of the paper)](content/exams/img/init-assign-ex2.jpg)",
+     "wants": "- تقرير **report** كامل يُترجَم: 4 فصول بشكل Conny، قسم 2.1، **3 معادلات مرقّمة** (2.1–2.3)، **صورة** Figure 3.1، **استشهاد**، **مراجع**.\n- «كل المكوّنات المدروسة»: صفحة عنوان، حزم، إحالات.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "الديباجة: `report` + الحزم (`amsmath`، `graphicx`، `cite`، `hyperref`)",
+       "l": "init-1"
+      },
+      {
+       "pts": 0.5,
+       "t": "العنوان والمؤلف والتاريخ + `\\maketitle`",
+       "l": "init-1"
+      },
+      {
+       "pts": 1.5,
+       "t": "`fncychap` [Conny] + 4 فصول `\\chapter`",
+       "l": "init-1"
+      },
+      {
+       "pts": 0.5,
+       "t": "`\\section{Loss Functions}` (2.1)",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "MAE (2.1): `\\frac`، `\\sum`، `|...|`، `\\hat{y}_i`، `\\label`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "TV (2.2): `\\sqrt`، `x_{i+1,j}`، الأسس",
+       "l": "init-2"
+      },
+      {
+       "pts": 0.5,
+       "t": "المجموع (2.3) بـ `\\lambda`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1.5,
+       "t": "الصورة: `\\includegraphics` + `\\caption` + `\\label` + `Fig.~\\ref`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1.5,
+       "t": "الاستشهاد: `\\cite{hatamizadeh2022unetr}` + `\\bibliographystyle{IEEEtran}` + `\\bibliography{references}`",
+       "l": "init-3"
+      },
+      {
+       "pts": 1,
+       "t": "الملف يُترجَم بلا خطأ ويطابق الصور",
+       "l": "init-3"
+      }
+     ],
+     "answer": "```latex\n\\documentclass[12pt]{report}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage{amsmath}\n\\usepackage{graphicx}\n\\usepackage{cite}\n\\usepackage{hyperref}\n\\usepackage[Conny]{fncychap}\n\\title{Image Denoising and Feature Extraction using Convolutional Neural Networks (CNNs)}\n\\author{Student Name}\n\\date{\\today}\n\\begin{document}\n\\maketitle\n\\chapter{Introduction}\nImage denoising aims to remove noise while preserving details. Deep learning models\nlike DnCNN and UNETR have demonstrated remarkable results in this task. Recent study\n\\cite{hatamizadeh2022unetr} shows that CNN-based methods outperform traditional filters.\n\\chapter{Mathematical Formulation}\n\\section{Loss Functions}\nThe most common loss function for image denoising is the Mean Absolute Error (MAE), defined as:\n\\begin{equation}\nMAE = \\frac{1}{N}\\sum_{i=1}^{N} |y_i - \\hat{y}_i|\n\\label{eq:mae}\n\\end{equation}\nIn some cases, the Total Variation (TV) loss is added to preserve smoothness:\n\\begin{equation}\nTV = \\sum_{i,j}\\sqrt{(x_{i+1,j} - x_{i,j})^2 + (x_{i,j+1} - x_{i,j})^2}\n\\label{eq:tv}\n\\end{equation}\nThe total objective function then becomes:\n\\begin{equation}\ntotal = MAE + \\lambda TV\n\\label{eq:total}\n\\end{equation}\n\\chapter{Results and Discussion}\nThe denoised image after CNN reconstruction is shown in Fig.~\\ref{fig:denoise}.\nVisual inspection confirms the reduction of Gaussian noise.\n\\begin{figure}[h]\n\\centering\n\\includegraphics[width=0.8\\textwidth]{denoising.png}\n\\caption{Example of a noisy and denoised image using CNN.}\n\\label{fig:denoise}\n\\end{figure}\n\\chapter{Conclusion}\nDeep CNNs are powerful for denoising tasks. Future work includes integrating\ntransformer-based architectures for adaptive noise reduction.\n\\bibliographystyle{IEEEtran}\n\\bibliography{references}\n\\end{document}\n```\n\n```bibtex\n@inproceedings{hatamizadeh2022unetr,\n  author    = {Hatamizadeh, Ali and Tang, Yucheng and Nath, Vishwesh and Yang, Dong and Myronenko, Andriy and Landman, Bennett A. and Roth, Holger R. and Xu, Daguang},\n  title     = {{UNETR}: Transformers for {3D} Medical Image Segmentation},\n  booktitle = {Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},\n  year      = {2022},\n  pages     = {1748--1758},\n  publisher = {IEEE},\n  url       = {https://doi.org/10.1109/WACV51458.2022.00181}\n}\n```",
+     "explain": "- **ترتيب الكتابة:** الديباجة ← العنوان ← الفصول بالترتيب ← المراجع.\n- الصورة `denoising.png` اسم مقترح: الورقة لا تعطي اسم الملف.\n- النص يكتب «(Hatamizadeh et al., 2022)»: مع `IEEEtran` يظهر **[1]**. لشكل «مؤلف، سنة» استعمل `natbib` + `\\bibliographystyle{plainnat}` + `\\citep{...}` (تحققنا أنه يعمل). كلاهما مقبول في رأينا؛ اذكر اختيارك.\n- تحققنا: يُترجَم بلا خطأ.",
+     "official": [
+      "لا يوجد حل رسمي لهذا الفرض في الملفات."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "init-mock-a",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "level": "مشابه للامتحان الحقيقي",
+   "title": "الامتحان المقترح A",
+   "titleSrc": "Proposed Exam A",
+   "summary": "نفس شكل 2025/26: ملخص بـ LaTeX من معطيات مشروع (5) + تصحيح تقرير بـ 15 خطأ مع لقطات الشاشة (15).",
+   "intro": "Answer on your paper. Write complete LaTeX code. Calculators and documents are not allowed.",
+   "questions": [
+    {
+     "id": "ex1",
+     "title": "Exercise 1",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "init-5",
+      "init-4",
+      "init-1"
+     ],
+     "statement": "A research team carried out the following project (*fictitious data, for practice only*):\n\n- **Problem:** manual grading of diabetic retinopathy (DR) from fundus images is slow, and retina specialists are scarce.\n- **Method:** an EfficientNet-B3 network was fine-tuned on about 3,000 public fundus images graded from 0 to 4 and evaluated with five-fold cross-validation against a ResNet50 baseline.\n- **Results:** quadratic weighted kappa 0.91 (baseline: 0.88); about 40 ms per image on a laptop processor.\n- **Future work:** validation on images from a local hospital; visual explanations for ophthalmologists.\n\nWrite, in LaTeX, the title, the abstract and the keywords of the corresponding scientific article. Respect the conventions of a scientific abstract studied in the course.",
+     "wants": "- **عنوان** (صيغة: الموضوع + المنهج + السياق، 10–12 كلمة).\n- **ملخص** بالتسلسل: سياق ← هدف/منهج ← نتائج بأرقام ← أثر وآفاق.\n- **Keywords** 4–5.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "LaTeX: `\\title` + `\\maketitle` + بيئة `abstract` + سطر Keywords، يُترجَم",
+       "l": "init-1"
+      },
+      {
+       "pts": 0.5,
+       "t": "عنوان فعّال: يبدأ بكلمة مفتاحية، محدد، 10–12 كلمة، بلا jargon",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.5,
+       "t": "السياق والمشكلة في سطر أو سطرين",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.75,
+       "t": "الهدف والمنهج (البيانات، النموذج، طريقة التقييم)",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.75,
+       "t": "النتائج الرئيسية بأرقامها",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.5,
+       "t": "الأثر + العمل المستقبلي",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.5,
+       "t": "القواعد: فقرة واحدة، 150–200 كلمة، بلا مراجع، كل اختصار معرّف",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.5,
+       "t": "Keywords 4–5، لا تكرر العنوان كله",
+       "l": "init-4"
+      }
+     ],
+     "answer": "```latex\n\\documentclass[12pt]{article}\n\\usepackage[utf8]{inputenc}\n\\begin{document}\n\\title{Lightweight Deep Learning for Diabetic Retinopathy Grading from Fundus Images}\n\\author{M2 Student}\n\\date{\\today}\n\\maketitle\n\\begin{abstract}\n% 1. Context and problem\nDiabetic retinopathy (DR) is a leading cause of preventable vision loss, and its manual\ngrading from fundus images is slow, especially where retina specialists are scarce.\nAutomatic grading could reduce this delay, but accurate models are often too heavy for\nordinary clinic computers.\n% 2. Objective and method\nThis study aims to provide an accurate and fast tool for automatic DR grading. We\nfine-tuned an EfficientNet-B3 network on about 3,000 public fundus images graded from 0\n(no DR) to 4 (proliferative DR) and evaluated it with five-fold cross-validation against a\nResNet50 baseline.\n% 3. Results\nThe proposed model reached a quadratic weighted kappa of 0.91, compared with 0.88 for the\nbaseline, and graded one image in about 40 ms on a laptop processor without a graphics\ncard.\n% 4. Conclusion and future work\nThese results suggest that lightweight networks can support DR screening in clinics with\nlimited resources. Future work will validate the model on images collected in a local\nhospital and add visual explanations to help ophthalmologists trust its decisions.\n\\end{abstract}\n\\noindent\\textbf{Keywords:} diabetic retinopathy, fundus images, deep learning,\nmedical image classification, screening.\n\\end{document}\n```",
+     "explain": "- العنوان: *Lightweight Deep Learning for Diabetic Retinopathy Grading from Fundus Images* = 11 كلمة؛ يبدأ بالمنهج ويذكر الموضوع والسياق.\n- الملخص 157 كلمة، **بلا مراجع**، و«DR» معرّف عند أول ظهور.\n- لغة محسوبة: *suggest* لا *prove*، بلا *revolutionary* أو *first time*.",
+     "official": []
+    },
+    {
+     "id": "ex2",
+     "title": "Exercise 2",
+     "pts": 15,
+     "tag": "in",
+     "lessons": [
+      "init-1",
+      "init-2",
+      "init-3"
+     ],
+     "statement": "You are provided with the LaTeX source code of a short report and with the file `references.bib`. The code contains errors. Using the screenshots of the expected compiled output, write the correct LaTeX source code that reproduces them exactly (mathematical notation, footnote, table, image `retina.png` and bibliography). The results are fictitious.\n\n```latex\n1  \\documentclass[12pt]{report}\n 2  \\usepackage{amsmath}\n 3  \\usepackage{cite}\n 4  \\newcommand{\\data}{APTOS}\n 5  \\begin{document}\n 6  \\title{Deep Learning for Diabetic Retinopathy Grading}\n 7  \\author{M2 Student}\n 8  \\maketitle\n 9  \\chapter{Introduction}\n10  Diabetic retinopathy (DR) is a leading cause of vision loss \\cite{gulshan2016}.\n11  Convolutional networks such as ResNet \\ref{he2016resnet} reach expert-level accuracy.\n12  Figure~\\ref{fig:retina} shows a retinal image from the \\data dataset.\n13  \\begin{figure}[H]\n14  \\centering\n15  \\includegraphics[width=0.45\\textwidth]{retina.png}\n16  \\label{fig:retina}\n17  \\caption{Retinal fundus image with DR lesions.}\n18  \\end{figure}\n19  \\chapter{Method}\n20  We minimise the categorical cross-entropy:\n21  \\begin{equation}\n22  \\mathcal{L}_{\\mathrm{CE}} = -\\sum_{i=1}^{N}\\sum_{c=1}^{C} y_{i,c}\\,\\log(\\hat{y}_{i,c})\n23  \\label{eq:ce}\n24  where y_{i,c} is the true label and C=5 is the number of grades.\n25  The quadratic weighted kappa is given in Equation~\\eqref{eq:kappa}:\n26  \\begin{equation}\n27  \\kappa = 1 - \\frac{\\sum_{i,j} w_{i,j}\\,O_{i,j}}{\\sum_{i,j} w_{i,j}\\,E_{i,j}}\n28  \\end{equation}\n29  The learning rate was set to $\\eta = 10^-4$ and the batch size to 32\\footnote{Experiments were run on https://colab.research.google.com}.\n30  \\chapter{Results}\n31  Table~\\ref{tab:res} shows that fine-tuning improves the kappa by 2% compared to standard training.\n32  \\begin{table}[H]\n33  \\centering\n34  \\caption{Results on the \\data test set.}\n35  \\begin{tabular}{|l|c|c|}\n36  \\hline\n37  \\textbf{Model} & \\textbf{Setting} & \\textbf{Accuracy} & \\textbf{Kappa} \\\\\n38  \\hline\n39  \\multirow{2}{*}{ResNet50} & Standard & 0.82 & 0.88 \\\\\n40   & Fine-tuned & 0.85 & 0.90 \\\\\n41  \\hline\n42  EfficientNet-B3 & Fine-tuned & 0.87 & 0.92 \\\\\n43  \\hline\n44  \\end{tabular}\n45  \\end{table}\n46  \\chapter{Conclusion}\n47  Future work includes explainability with Grad-CAM \\cite{selvaraju2017gradcam} and deployment on mobile devices.\n48  \\printbibliography\n49  \\end{document}\n```\n\n`references.bib`:\n\n```bibtex\n@article{gulshan2016jama,\n  author  = {Gulshan, Varun and Peng, Lily and Coram, Marc and Stumpe, Martin C. and Wu, Derek and Narayanaswamy, Arunachalam and Venugopalan, Subhashini and Widner, Kasumi and Madams, Tom and Cuadros, Jorge and Kim, Ramasamy and Raman, Rajiv and Nelson, Philip C. and Mega, Jessica L. and Webster, Dale R.},\n  title   = {Development and Validation of a Deep Learning Algorithm for Detection of Diabetic Retinopathy in Retinal Fundus Photographs},\n  journal = {JAMA},\n  volume  = {316},\n  number  = {22},\n  pages   = {2402--2410},\n  year    = {2016}\n}\n@inproceedings{he2016resnet,\n  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},\n  title     = {Deep Residual Learning for Image Recognition},\n  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},\n  pages     = {770--778},\n  year      = {2016}\n}\n@inproceedings{selvaraju2017gradcam,\n  author    = {Selvaraju, Ramprasaath R. and Cogswell, Michael and Das, Abhishek and Vedantam, Ramakrishna and Parikh, Devi and Batra, Dhruv},\n  title     = {Grad-{CAM}: Visual Explanations from Deep Networks via Gradient-Based Localization},\n  booktitle = {Proceedings of the IEEE International Conference on Computer Vision (ICCV)},\n  pages     = {618--626},\n  year      = {2017}\n}\n```\n\n![Expected compiled output: chapters 1 to 4 and bibliography](content/exams/img/init-mock-a-output.png)",
+     "wants": "- نفس منطق 2025/26: **الشيفرة الصحيحة كاملة**.\n- انظر الصور: Conny، الرابط في الحاشية، عمود Setting، الخط الجزئي تحت Standard، «2%» كاملة في الجملة.",
+     "rubric": [
+      {
+       "pts": 2,
+       "t": "الحزم: `graphicx`، `float`، `multirow`، `hyperref` (أو `url`)، `fncychap` [Conny]",
+       "l": "init-1"
+      },
+      {
+       "pts": 0.5,
+       "t": "سطر 10: المفتاح `gulshan2016jama`",
+       "l": "init-3"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 11: `\\cite{he2016resnet}` بدل `\\ref`",
+       "l": "init-3"
+      },
+      {
+       "pts": 1,
+       "t": "سطرا 12 و34: `\\data{}` (الفراغ)",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطرا 16–17: `\\label` بعد `\\caption`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 24: `\\end{equation}` قبل where",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 24: `$y_{i,c}$` و`$C=5$`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 28: `\\label{eq:kappa}`",
+       "l": "init-2"
+      },
+      {
+       "pts": 0.5,
+       "t": "سطر 29: `10^{-4}`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 29: الرابط داخل `\\url{...}`",
+       "l": "init-3"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 31: `2\\%`",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 34: `\\label{tab:res}`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 35: 4 أعمدة `{|l|l|c|c|}`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 40: `\\cline{2-4}` بين صفّي ResNet50",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 48: `\\bibliographystyle{IEEEtran}` + `\\bibliography{references}`",
+       "l": "init-3"
+      }
+     ],
+     "answer": "```latex\n\\documentclass[12pt]{report}\n\\usepackage{amsmath}\n\\usepackage{cite}\n\\usepackage{graphicx}            % E1 \\includegraphics\n\\usepackage{float}               % E1 [H]\n\\usepackage{multirow}            % E1 \\multirow\n\\usepackage{hyperref}            % E1 \\url (and clickable links)\n\\usepackage[Conny]{fncychap}     % E1 chapter style of the screenshots\n\\newcommand{\\data}{APTOS}\n\\begin{document}\n\\title{Deep Learning for Diabetic Retinopathy Grading}\n\\author{M2 Student}\n\\maketitle\n\\chapter{Introduction}\nDiabetic retinopathy (DR) is a leading cause of vision loss \\cite{gulshan2016jama}.   % E2\nConvolutional networks such as ResNet \\cite{he2016resnet} reach expert-level accuracy. % E3\nFigure~\\ref{fig:retina} shows a retinal image from the \\data{} dataset.                % E4\n\\begin{figure}[H]\n\\centering\n\\includegraphics[width=0.45\\textwidth]{retina.png}\n\\caption{Retinal fundus image with DR lesions.}\n\\label{fig:retina}                                                                     % E5\n\\end{figure}\n\\chapter{Method}\nWe minimise the categorical cross-entropy:\n\\begin{equation}\n\\mathcal{L}_{\\mathrm{CE}} = -\\sum_{i=1}^{N}\\sum_{c=1}^{C} y_{i,c}\\,\\log(\\hat{y}_{i,c})\n\\label{eq:ce}\n\\end{equation}                                                                         % E6\nwhere $y_{i,c}$ is the true label and $C=5$ is the number of grades.                  % E7\nThe quadratic weighted kappa is given in Equation~\\eqref{eq:kappa}:\n\\begin{equation}\n\\kappa = 1 - \\frac{\\sum_{i,j} w_{i,j}\\,O_{i,j}}{\\sum_{i,j} w_{i,j}\\,E_{i,j}}\n\\label{eq:kappa}                                                                       % E8\n\\end{equation}\nThe learning rate was set to $\\eta = 10^{-4}$ and the batch size                       % E9\nto 32\\footnote{Experiments were run on \\url{https://colab.research.google.com}.}.     % E10\n\\chapter{Results}\nTable~\\ref{tab:res} shows that fine-tuning improves the kappa by 2\\% compared to standard training. % E11\n\\begin{table}[H]\n\\centering\n\\caption{Results on the \\data{} test set.}\n\\label{tab:res}                                                                        % E12\n\\begin{tabular}{|l|l|c|c|}                                                             % E13\n\\hline\n\\textbf{Model} & \\textbf{Setting} & \\textbf{Accuracy} & \\textbf{Kappa} \\\\\n\\hline\n\\multirow{2}{*}{ResNet50} & Standard & 0.82 & 0.88 \\\\\n\\cline{2-4}                                                                            % E14\n & Fine-tuned & 0.85 & 0.90 \\\\\n\\hline\nEfficientNet-B3 & Fine-tuned & 0.87 & 0.92 \\\\\n\\hline\n\\end{tabular}\n\\end{table}\n\\chapter{Conclusion}\nFuture work includes explainability with Grad-CAM \\cite{selvaraju2017gradcam} and deployment on mobile devices.\n\\bibliographystyle{IEEEtran}                                                           % E15\n\\bibliography{references}\n\\end{document}\n```",
+     "explain": "| # | السطر | الخطأ | ماذا يحدث؟ | التصحيح |\n|---|---|---|---|---|\n| E1 | 2–3 | حزم ناقصة | Undefined control sequence / Unknown float option H | 5 حزم |\n| E2 | 10 | `gulshan2016` | [?] | `gulshan2016jama` |\n| E3 | 11 | `\\ref` لمرجع | ?? | `\\cite` |\n| E4 | 12، 34 | `\\data dataset` | «APTOSdataset» | `\\data{}` |\n| E5 | 16–17 | `\\label` قبل `\\caption` | الإحالة تعطي رقم الفصل (1) لا 1.1 | `\\label` بعد `\\caption` |\n| E6 | 24 | `equation` لا تُغلق | Missing $ / Display math | `\\end{equation}` |\n| E7 | 24 | رموز خارج `$` | Missing $ inserted | `$y_{i,c}$`، `$C=5$` |\n| E8 | 25–28 | لا `\\label{eq:kappa}` | (??) | إضافته |\n| E9 | 29 | `10^-4` | 10⁻4 | `10^{-4}` |\n| E10 | 29 | رابط نص عادي | لا يُقطع ولا يُنقر | `\\url{...}` |\n| E11 | 31 | `2%` | بقية السطر تصبح **تعليقاً** | `2\\%` |\n| E12 | 34 | لا `\\label` للجدول | Table ?? | `\\label{tab:res}` |\n| E13 | 35 | 3 أعمدة لـ 4 خلايا | Extra alignment tab | `{|l|l|c|c|}` |\n| E14 | 40 | لا خط جزئي | الصورة تُظهره | `\\cline{2-4}` |\n| E15 | 48 | `\\printbibliography` | أمر biblatex | `\\bibliographystyle` + `\\bibliography` |\n\n- تحققنا: النسخة المصحّحة تُترجَم وتعطي الصور حرفياً.",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "init-mock-b",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "level": "مشابه للفرض + أسئلة محاضرة",
+   "title": "الامتحان المقترح B",
+   "titleSrc": "Proposed Exam B",
+   "summary": "3 أسئلة محاضرة عن المقال (5) + تصحيح 6 أخطاء (6) + 4 أكواد: عنوان، ماكرو، معادلة، جدول (9).",
+   "intro": "Answer on your paper. Write complete LaTeX code where it is asked.",
+   "questions": [
+    {
+     "id": "ex1-1",
+     "title": "Exercise 1 – Q1",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "init-5"
+     ],
+     "statement": "Give the general structure of a scientific article: the elements that come before the main text, the main text (IMRAD) and the elements that come after it.",
+     "wants": "- 3 مجموعات: **قبل** (Title، Authors، Abstract، Keywords)، **الجسم** IMRAD مفصّلاً، **بعد** (Acknowledgements، References...).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "قبل النص: Title، Authors، Abstract، Keywords",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.75,
+       "t": "IMRAD = Introduction، Methods، Results And Discussion",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.25,
+       "t": "بعد النص: Acknowledgements، References (+ Supplementary material)",
+       "l": "init-5"
+      }
+     ],
+     "answer": "- **Before the main text:** Title, Authors, Abstract, Keywords (simple to find and index: informative, attractive, effective).\n- **Main text – IMRAD:** Introduction, Methods, Results And Discussion.\n- **After the main text:** Acknowledgements, References, Supplementary material (tables and figures according to the journal).",
+     "explain": "- من init-5 (البطاقة m4). لاحظ أن **A في IMRAD = And**، لا «Abstract».",
+     "official": []
+    },
+    {
+     "id": "ex1-2",
+     "title": "Exercise 1 – Q2",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "init-5",
+      "init-4"
+     ],
+     "statement": "Give the four characteristics of an effective title. Then propose a title for a study that detects DDoS attacks in IoT networks using a lightweight convolutional neural network.",
+     "wants": "- **4 خصائص** محفوظة + **عنوان** يطبّقها (والعدد 10–12 كلمة).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "الخصائص الأربع (0.25 لكل واحدة)",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.5,
+       "t": "عنوان يحترمها: كلمة مفتاحية أولاً، محدد، 10–12 كلمة، بلا jargon",
+       "l": "init-4"
+      }
+     ],
+     "answer": "An effective title: (1) starts with a keyword reflecting the main theme; (2) uses catchy, simple and specific language; (3) is limited to 10–12 words; (4) avoids uncommon abbreviations and jargon.\n\nExample: **\"DDoS Attack Detection in IoT Networks Using a Lightweight Convolutional Neural Network\"** (12 words).",
+     "explain": "- العنوان يتبع صيغة init-4: **المشكلة** (DDoS Attack Detection) + **السياق** (IoT Networks) + **المنهج** (Lightweight CNN).\n- DDoS وIoT اختصارات مألوفة في المجال، فهي مقبولة.",
+     "official": []
+    },
+    {
+     "id": "ex1-3",
+     "title": "Exercise 1 – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "init-5"
+     ],
+     "statement": "The introduction of a scientific article is organised in five paragraphs (Figure 1 of the course). Give them in order, then give two mistakes to avoid when writing an introduction.",
+     "wants": "- الفقرات **الخمس بالترتيب** (من العام إلى الخاص) + **خطآن**.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "الفقرات الخمس بالترتيب (0.3 لكل واحدة)",
+       "l": "init-5"
+      },
+      {
+       "pts": 0.5,
+       "t": "خطآن يجب تجنبهما",
+       "l": "init-5"
+      }
+     ],
+     "answer": "1. Theoretical perspective and key concepts.\n2. Concise review of the relevant literature.\n3. Research gap.\n4. Significance of the study.\n5. Objectives.\n\nMistakes to avoid: extra words (padding); mixing the introduction with results or discussion; overusing \"new\", \"first time\" or \"paradigm shift\".",
+     "explain": "- من init-5 (البطاقة m10، Figure 1). خطاف الحفظ: **نظرية ← أدبيات ← ثغرة ← أهمية ← أهداف**.",
+     "official": []
+    },
+    {
+     "id": "ex2",
+     "title": "Exercise 2",
+     "pts": 6,
+     "tag": "in",
+     "lessons": [
+      "init-1",
+      "init-2"
+     ],
+     "statement": "Correct the errors in the following LaTeX source code (6 errors).\n\n```latex\n1  \\documentclass[a4paper,12pt]{article}\n 2  \\usepackage[utf8]{inputenc}\n 3  \\usepackage{graphix}\n 4  \\title{Security of IoT Devices}\n 5  \\author{M2 Student}\n 6  \\begin{document}\n 7  \\usepackage{amsmath}\n 8  \\maketitle\n 9  \\section{Introduction}\n10  The number of connected devices keeps growing\\footnote{Billions of devices are expected.}.\n11  They are used in many domains:\n12  \\begin{itemize}\n13  \\item smart homes;\n14  \\item healthcare;\n15  \\item Industry 4.0.\n16  \\end{enumerate}\n17  \\section{Threat Model}\n18  An attacker can \\emph{eavesdrop}, \\textit{spoof} or \\textbf{flood the network.\n19  \n20  \\begin{figure}[h]\n21  \\centering\n22  \\includegraphics[width=0.5\\textwidth]{threats.png}\n23  \\caption{Main threats against IoT devices.}\n24  \\label{fig:threats}\n25  \\end{figure}\n26  Figure~\\ref{fig:threats} summarises these threats.\n27  \\section{Energy Cost}\n28  The energy needed to send $k$ bits over a distance $d$ is:\n29  \\begin{equation}\n30  E_{tx}(k,d) = E_{elec}\\,k + \\varepsilon_{amp}\\,k\\,d^2\n31  \\label{eq:energy}\n32  \\end{equation}\n33  where E_{elec} is the energy of the electronics.\n34  Equation~\\ref{eq:enrgy} shows that the cost grows with $d^2$.\n35  \\section{Conclusion}\n36  Lightweight security remains an open problem.\n37  \\end{document}\n```",
+     "wants": "- **6 أخطاء**: رقم السطر + الخطأ + التصحيح (كالفرض 2024/25).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "سطر 3: `graphix` ← `graphicx`",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 7: `\\usepackage{amsmath}` إلى الديباجة",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 16: `\\end{itemize}`",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 18: `\\textbf{flood}` (القوس الناقص)",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 33: `$E_{elec}$`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "سطر 34: `\\eqref{eq:energy}` (اسم الـ label)",
+       "l": "init-2"
+      }
+     ],
+     "answer": "```latex\n\\documentclass[a4paper,12pt]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage{graphicx}              % 1. graphix -> graphicx\n\\usepackage{amsmath}               % 2. moved before \\begin{document}\n\\title{Security of IoT Devices}\n\\author{M2 Student}\n\\begin{document}\n\\maketitle\n\\section{Introduction}\nThe number of connected devices keeps growing\\footnote{Billions of devices are expected.}.\nThey are used in many domains:\n\\begin{itemize}\n\\item smart homes;\n\\item healthcare;\n\\item Industry 4.0.\n\\end{itemize}                      % 3. enumerate -> itemize\n\\section{Threat Model}\nAn attacker can \\emph{eavesdrop}, \\textit{spoof} or \\textbf{flood} the network.  % 4. missing }\n\n\\begin{figure}[h]\n\\centering\n\\includegraphics[width=0.5\\textwidth]{threats.png}\n\\caption{Main threats against IoT devices.}\n\\label{fig:threats}\n\\end{figure}\nFigure~\\ref{fig:threats} summarises these threats.\n\\section{Energy Cost}\nThe energy needed to send $k$ bits over a distance $d$ is:\n\\begin{equation}\nE_{tx}(k,d) = E_{elec}\\,k + \\varepsilon_{amp}\\,k\\,d^2\n\\label{eq:energy}\n\\end{equation}\nwhere $E_{elec}$ is the energy of the electronics.               % 5. math mode\nEquation~\\eqref{eq:energy} shows that the cost grows with $d^2$.  % 6. right label\n\\section{Conclusion}\nLightweight security remains an open problem.\n\\end{document}\n```",
+     "explain": "| # | السطر | الخطأ | التصحيح |\n|---|---|---|---|\n| 1 | 3 | حزمة `graphix` غير موجودة | `graphicx` |\n| 2 | 7 | `\\usepackage` بعد `\\begin{document}` ← Can be used only in preamble | نقله قبل `\\begin{document}` |\n| 3 | 16 | `itemize` تُغلق بـ `enumerate` | `\\end{itemize}` |\n| 4 | 18 | `\\textbf{` بلا `}` ← Paragraph ended / Runaway argument | `\\textbf{flood} the network.` |\n| 5 | 33 | `E_{elec}` خارج `$` | `$E_{elec}$` |\n| 6 | 34 | `eq:enrgy` غير موجود ← ?? | `\\eqref{eq:energy}` |\n\n- تحققنا: النسخة المصحّحة تُترجَم بلا خطأ.",
+     "official": []
+    },
+    {
+     "id": "ex3-1",
+     "title": "Exercise 3 – 1)",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "init-1"
+     ],
+     "statement": "Give the LaTeX source code that gives the title \"Lightweight Cryptography for Constrained IoT Devices\" to an A4 document of class report, with your name as author. Display the current date and time.",
+     "wants": "- report + A4 + `\\title` + `\\author` + تاريخ **ووقت** (`datetime`).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "`\\documentclass[a4paper]{report}`",
+       "l": "init-1"
+      },
+      {
+       "pts": 0.5,
+       "t": "`\\title` و`\\author`",
+       "l": "init-1"
+      },
+      {
+       "pts": 0.5,
+       "t": "`\\usepackage{datetime}` + `\\date{\\today{} at \\currenttime}`",
+       "l": "init-1"
+      },
+      {
+       "pts": 0.5,
+       "t": "`\\maketitle` بعد `\\begin{document}`",
+       "l": "init-1"
+      }
+     ],
+     "answer": "```latex\n\\documentclass[a4paper]{report}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage{datetime}\n\\title{Lightweight Cryptography for Constrained IoT Devices}\n\\author{Your Name}\n\\date{\\today{} at \\currenttime}\n\\begin{document}\n\\maketitle\n\\end{document}\n```",
+     "explain": "- نفس سؤال الفرض 2024/25 بعنوان آخر: احفظ القالب.",
+     "official": []
+    },
+    {
+     "id": "ex3-2",
+     "title": "Exercise 3 – 2)",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "init-1"
+     ],
+     "statement": "Define a personal macro `\\iot` meaning \"Internet of Things\" and use it to generate the following text:\n\n![Text to generate](content/exams/img/init-mock-b-macro.png)",
+     "wants": "- `\\newcommand` + الاستعمال 3 مرات **دون ضياع الفراغ**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "`\\newcommand{\\iot}{Internet of Things}`",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "الاستعمال 3 مرات مع `\\iot{}` (الفراغ محفوظ)",
+       "l": "init-1"
+      }
+     ],
+     "answer": "```latex\n\\newcommand{\\iot}{Internet of Things}\n\nThe \\iot{} (IoT) connects billions of objects\\dots{} The \\iot{} is also\\dots{}\nThe security of the \\iot{} remains\\dots\n```",
+     "explain": "- بدون `{}`: «Internet of Things(IoT)» و«Internet of Thingsis». هذا هو الفخ الذي تكرر في الفرض والامتحان.",
+     "official": []
+    },
+    {
+     "id": "ex3-3",
+     "title": "Exercise 3 – 3)",
+     "pts": 2.5,
+     "tag": "in",
+     "lessons": [
+      "init-2",
+      "init-1"
+     ],
+     "statement": "Give the LaTeX source code that generates the following (the equation is numbered (7)):\n\n![Equation to generate](content/exams/img/init-mock-b-eq.png)",
+     "wants": "- `equation` مرقّمة + `\\exp\\left( ... \\right)` + `\\frac` + `\\|...\\|^2` + `\\mathbf` + `itemize`.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "بيئة `equation` (+ الرقم 7 اختياري بـ `\\setcounter`)",
+       "l": "init-2"
+      },
+      {
+       "pts": 1.25,
+       "t": "المعادلة: `\\exp\\left(-\\frac{...}{2\\sigma^2}\\right)`، `\\|\\mathbf{x}-\\mathbf{x}'\\|^2`",
+       "l": "init-2"
+      },
+      {
+       "pts": 0.75,
+       "t": "`itemize` بـ 3 عناصر والرموز في `$...$`",
+       "l": "init-1"
+      }
+     ],
+     "answer": "```latex\nThe Gaussian (RBF) kernel used by the SVM is defined as:\n\\setcounter{equation}{6}   % so that the number is (7), as in the screenshot\n\\begin{equation}\nK(\\mathbf{x}, \\mathbf{x}') = \\exp\\left( -\\frac{\\|\\mathbf{x} - \\mathbf{x}'\\|^2}{2\\sigma^2} \\right)\n\\label{eq:rbf}\n\\end{equation}\nwhere:\n\\begin{itemize}\n\\item $\\mathbf{x}$ and $\\mathbf{x}'$ : two feature vectors (two network flows);\n\\item $\\|\\mathbf{x} - \\mathbf{x}'\\|^2$ : the squared Euclidean distance between them;\n\\item $\\sigma$ : the width of the kernel.\n\\end{itemize}\n```",
+     "explain": "- `\\left( ... \\right)` تكبّر القوسين على قدر الكسر (انظر الصورة).\n- `\\|` تعطي الخطين المزدوجين للمعيار (norm).",
+     "official": []
+    },
+    {
+     "id": "ex3-4",
+     "title": "Exercise 3 – 4)",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "init-2"
+     ],
+     "statement": "Give the LaTeX source code that generates:\n\n![Table to generate](content/exams/img/init-mock-b-table.png)",
+     "wants": "- دمج **أفقي** (`\\multicolumn`) و**عمودي** (`\\multirow`) وخطوط **جزئية** في عمودين منفصلين.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "`table` + `\\centering` + `\\caption` + `\\label` + `\\ref`",
+       "l": "init-2"
+      },
+      {
+       "pts": 0.5,
+       "t": "`{|c|c||c|c|}`",
+       "l": "init-2"
+      },
+      {
+       "pts": 0.5,
+       "t": "العناوين بـ `\\multicolumn{2}`",
+       "l": "init-2"
+      },
+      {
+       "pts": 0.75,
+       "t": "`\\multirow{2}{*}{MQTT}` و`\\multirow{2}{*}{IPv6}` + `multirow`",
+       "l": "init-2"
+      },
+      {
+       "pts": 0.5,
+       "t": "`\\cline{2-2}\\cline{4-4}`",
+       "l": "init-2"
+      },
+      {
+       "pts": 0.25,
+       "t": "`\\multicolumn{2}{c|}{IPv4 / IPv6}`",
+       "l": "init-2"
+      }
+     ],
+     "answer": "```latex\n\\usepackage{multirow}   % preamble (+ hyperref for the red box)\n\nTable~\\ref{tab:proto} gives some IoT protocols per layer.\n\\begin{table}[h]\n\\centering\n\\begin{tabular}{|c|c||c|c|}\n\\hline\n\\multicolumn{2}{|c||}{Application} & \\multicolumn{2}{c|}{Network} \\\\\n\\hline\n\\multirow{2}{*}{MQTT} & TCP & \\multirow{2}{*}{IPv6} & 6LoWPAN \\\\\n\\cline{2-2}\\cline{4-4}\n & TLS & & RPL \\\\\n\\hline\nCoAP & UDP & \\multicolumn{2}{c|}{IPv4 / IPv6} \\\\\n\\hline\n\\end{tabular}\n\\caption{Some IoT protocols per layer}\n\\label{tab:proto}\n\\end{table}\n```",
+     "explain": "- `\\cline{2-2}\\cline{4-4}`: خطان قصيران في سطر واحد، تحت TCP وتحت 6LoWPAN فقط.\n- في الصف الثاني تبقى خانتا `\\multirow` **فارغتين**: `& TLS & & RPL`.",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "init-mock-c",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "level": "أصعب قليلاً",
+   "title": "الامتحان المقترح C",
+   "titleSrc": "Proposed Exam C",
+   "summary": "أسئلة محاضرة: AI والإفصاح وهندسة المذكرة (6) + كتابة تقرير كامل مع ملف المراجع references.bib من لقطات الشاشة (14).",
+   "intro": "Answer on your paper. In Exercise 2, write both files: main.tex and references.bib.",
+   "questions": [
+    {
+     "id": "ex1-1",
+     "title": "Exercise 1 – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "init-7"
+     ],
+     "statement": "Distinguish AI-assisted content from AI-generated content. Then give the five levels of AI involvement in scientific writing, from the least to the most substantive.",
+     "wants": "- مقارنة (من أين يبدأ النص؟ من المتحكم؟ الإفصاح؟) + **السلّم بالترتيب**.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "الفرق: نص بشري يحسّنه AI مقابل محتوى أنتجه AI أولاً + أثر ذلك على التحقق والإفصاح",
+       "l": "init-7"
+      },
+      {
+       "pts": 1,
+       "t": "الدرجات الخمس بالترتيب (0.2 لكل واحدة)",
+       "l": "init-7"
+      }
+     ],
+     "answer": "- **AI-assisted content** starts from human-written material that AI improves (grammar, clarity, wording); the author stays in control, and it may be routine copy editing.\n- **AI-generated content** is initially produced by AI (text, sections, tables, figures, interpretations, code); its extent must be assessed and verified, and it is more likely to require disclosure.\n- The boundary can be blurred: the nature and extent of AI involvement matter more than a yes/no label.\n\nLevels: (1) correction of form → (2) improvement of expression → (3) production of content → (4) contribution to analysis → (5) contribution to scientific reasoning.",
+     "explain": "- من init-7 (البطاقتان m3 وm6). خطاف: **شكل ← تعبير ← محتوى ← تحليل ← استدلال**.",
+     "official": []
+    },
+    {
+     "id": "ex1-2",
+     "title": "Exercise 1 – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "init-7",
+      "init-1"
+     ],
+     "statement": "For your report, you used ChatGPT (GPT-4o) to improve the English of Chapters 1 and 2 and to propose a first draft of the related-work comparison table. You checked every reference in Google Scholar and removed two wrong ones.\n\na) Explain why the following disclosure is weak: \"We used ChatGPT for research and writing.\"\n\nb) Give the five questions that an informative disclosure answers.\n\nc) Write an informative disclosure in LaTeX, as an unnumbered section.",
+     "wants": "- (أ) لماذا ضعيف؟ (ب) **WHO / WHAT / WHY / HOW MUCH / HOW VERIFIED** (ج) نص إفصاح في `\\section*{...}`.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "(أ) غامض: لا أداة/إصدار، لا مهام محددة، لا حجم، لا تحقق",
+       "l": "init-7"
+      },
+      {
+       "pts": 0.5,
+       "t": "(ب) الأسئلة الخمسة",
+       "l": "init-7"
+      },
+      {
+       "pts": 1,
+       "t": "(ج) إفصاح في `\\section*`: الأداة والإصدار، المهام، التحقق، المسؤولية",
+       "l": "init-7"
+      }
+     ],
+     "answer": "a) It is too vague: it names no version, no specific task, no extent and no verification.\n\nb) WHO used it and in what role? WHAT did it do? WHY was it used? HOW MUCH did it contribute? HOW were the outputs VERIFIED? (+ tool and version, and human responsibility).\n\nc)\n\n```latex\n\\section*{Declaration of AI Use}\nDuring the preparation of this report, the author used ChatGPT (GPT-4o, OpenAI) to improve\nthe English of Chapters 1 and 2 and to suggest a first draft of the comparison table of\nrelated works. The tool did not produce results or interpretations. Every suggested\nsentence was reviewed and edited by the author, and every reference in the table was\nchecked manually in Google Scholar against the original paper; two incorrect references\nproposed by the tool were removed. The author takes full responsibility for the content of\nthis report.\n```",
+     "explain": "- من init-7 (m8 وm9). الإفصاح **تقرير منهجي لا اعتراف**: يذكر الأداة والإصدار، المهام بالتحديد، كيف تحققنا، ومن يتحمل المسؤولية.\n- `\\section*` = قسم **بلا رقم**.",
+     "official": []
+    },
+    {
+     "id": "ex1-3",
+     "title": "Exercise 1 – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "init-6"
+     ],
+     "statement": "Give the typical architecture of a Master thesis (seven parts, in order) and the question that each part answers. What is the essential requirement between the parts?",
+     "wants": "- **7 أجزاء بالترتيب** + سؤال كل جزء + «الاستمرارية المنطقية».",
+     "rubric": [
+      {
+       "pts": 1.25,
+       "t": "الأجزاء السبعة بالترتيب",
+       "l": "init-6"
+      },
+      {
+       "pts": 0.5,
+       "t": "سؤال كل جزء",
+       "l": "init-6"
+      },
+      {
+       "pts": 0.25,
+       "t": "الاستمرارية المنطقية أهم من الأسماء",
+       "l": "init-6"
+      }
+     ],
+     "answer": "1. General Introduction – why is the research necessary?\n2. State of the Art – what is known and what remains open?\n3. Methodology / Proposed Approach – how?\n4. Experiments or Study Design – how is it tested?\n5. Results – what was observed?\n6. Discussion – what does it mean?\n7. General Conclusion – what did we demonstrate?\n\nThe essential requirement is logical continuity between the parts, not the chapter labels.",
+     "explain": "- من init-6 (m7). المصدر لا يعطي سؤالاً صريحاً للجزء 4؛ «how is it tested?» توضيح منا.",
+     "official": []
+    },
+    {
+     "id": "ex2",
+     "title": "Exercise 2",
+     "pts": 14,
+     "tag": "in",
+     "lessons": [
+      "init-1",
+      "init-2",
+      "init-3"
+     ],
+     "statement": "Write the complete LaTeX source code (`main.tex`) **and** the file `references.bib` that reproduce the following output (title page, contents, three chapters and bibliography). The figure file is `ids.png`. The F1-scores are fictitious.\n\nThe two references are:\n\n[1] Y. Meidan, M. Bohadana, Y. Mathov, Y. Mirsky, A. Shabtai, D. Breitenbacher, and Y. Elovici, \"N-BaIoT: Network-based detection of IoT botnet attacks using deep autoencoders,\" *IEEE Pervasive Computing*, vol. 17, no. 3, pp. 12–22, 2018.\n\n[2] N. Koroniotis, N. Moustafa, E. Sitnikova, and B. Turnbull, \"Towards the development of realistic botnet dataset in the Internet of Things for network forensic analytics: Bot-IoT dataset,\" *Future Generation Computer Systems*, vol. 100, pp. 779–796, 2019.\n\n![Expected compiled output: title page, contents, chapters 1–3 and bibliography](content/exams/img/init-mock-c-output.png)",
+     "wants": "- **كل شيء من الصفر**: ديباجة، صفحة عنوان، فهرس، 3 فصول Conny، `align` بـ 3 معادلات، جدول بدمج مزدوج، صورة، حاشية، و**كتابة مدخلين** في .bib.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "الديباجة: `report` + `amsmath`، `graphicx`، `multirow`، `float`، `cite`، `hyperref`",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "`\\title` + `\\author` + `\\date{\\today}` + `\\maketitle` + `\\tableofcontents`",
+       "l": "init-1"
+      },
+      {
+       "pts": 1,
+       "t": "`fncychap` [Conny] + 3 فصول",
+       "l": "init-1"
+      },
+      {
+       "pts": 0.5,
+       "t": "الحاشية",
+       "l": "init-1"
+      },
+      {
+       "pts": 2,
+       "t": "مدخلا .bib: `@article` + مفتاح + author بـ `and` + title + journal + volume + number + pages `--` + year",
+       "l": "init-3"
+      },
+      {
+       "pts": 1,
+       "t": "`\\cite{k1,k2}` + `\\bibliographystyle{IEEEtran}` + `\\bibliography{references}`",
+       "l": "init-3"
+      },
+      {
+       "pts": 2,
+       "t": "`align`: 3 معادلات مرقّمة (2.1–2.3) بـ `&=` و`\\frac` و`\\label`",
+       "l": "init-2"
+      },
+      {
+       "pts": 0.5,
+       "t": "`itemize` + `\\eqref`",
+       "l": "init-2"
+      },
+      {
+       "pts": 2.5,
+       "t": "الجدول: caption فوق + `\\label` + `\\multirow{2}` في العنوان + `\\multicolumn{2}{c|}{Dataset}` + `\\cline{3-4}` + `\\multirow` لـ Classical ML + `\\cline{2-4}`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "الصورة: `\\includegraphics[width=...]{ids.png}` + caption + label + `\\ref`",
+       "l": "init-2"
+      },
+      {
+       "pts": 1,
+       "t": "الملف يُترجَم بلا خطأ ويطابق الصور",
+       "l": "init-3"
+      }
+     ],
+     "answer": "`main.tex`:\n\n```latex\n\\documentclass[12pt]{report}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage{amsmath}\n\\usepackage{graphicx}\n\\usepackage{multirow}\n\\usepackage{float}\n\\usepackage{cite}\n\\usepackage{hyperref}\n\\usepackage[Conny]{fncychap}\n\\title{Intrusion Detection in IoT Networks Using Machine Learning}\n\\author{M2 Student}\n\\date{\\today}\n\\begin{document}\n\\maketitle\n\\tableofcontents\n\\chapter{Introduction}\nIoT botnets can be detected from network traffic \\cite{meidan2018nbaiot,koroniotis2019botiot}.\nIn this report, we compare classical and deep models on two public\ndatasets\\footnote{Both datasets are publicly available online.}.\n\\chapter{Evaluation Metrics}\nWe use precision, recall and F1-score:\n\\begin{align}\nP   &= \\frac{TP}{TP + FP} \\label{eq:p}\\\\\nR   &= \\frac{TP}{TP + FN} \\label{eq:r}\\\\\nF_1 &= \\frac{2\\,P\\,R}{P + R} \\label{eq:f1}\n\\end{align}\nwhere:\n\\begin{itemize}\n\\item $TP$, $FP$ and $FN$ are the true positives, false positives and false negatives;\n\\item $F_1$ combines Equations~\\eqref{eq:p} and \\eqref{eq:r}.\n\\end{itemize}\n\\chapter{Results}\nTable~\\ref{tab:f1} gives the F1-scores and Figure~\\ref{fig:ids} shows the proposed system.\n\\begin{table}[H]\n\\centering\n\\caption{F1-scores of the compared models (\\%).}\n\\label{tab:f1}\n\\begin{tabular}{|l|l|c|c|}\n\\hline\n\\multirow{2}{*}{\\textbf{Family}} & \\multirow{2}{*}{\\textbf{Model}} & \\multicolumn{2}{c|}{\\textbf{Dataset}} \\\\\n\\cline{3-4}\n & & N-BaIoT & Bot-IoT \\\\\n\\hline\n\\multirow{2}{*}{Classical ML} & Random Forest & 97.1 & 95.4 \\\\\n\\cline{2-4}\n & SVM & 93.8 & 90.2 \\\\\n\\hline\nDeep learning & Autoencoder & 98.6 & 96.9 \\\\\n\\hline\n\\end{tabular}\n\\end{table}\n\\begin{figure}[H]\n\\centering\n\\includegraphics[width=0.8\\textwidth]{ids.png}\n\\caption{Architecture of the proposed intrusion detection system.}\n\\label{fig:ids}\n\\end{figure}\n\\bibliographystyle{IEEEtran}\n\\bibliography{references}\n\\end{document}\n```\n\n`references.bib`:\n\n```bibtex\n@article{meidan2018nbaiot,\n  author  = {Meidan, Yair and Bohadana, Michael and Mathov, Yael and Mirsky, Yisroel and Shabtai, Asaf and Breitenbacher, Dominik and Elovici, Yuval},\n  title   = {{N-BaIoT}: Network-Based Detection of {IoT} Botnet Attacks Using Deep Autoencoders},\n  journal = {IEEE Pervasive Computing},\n  volume  = {17},\n  number  = {3},\n  pages   = {12--22},\n  year    = {2018}\n}\n@article{koroniotis2019botiot,\n  author  = {Koroniotis, Nickolaos and Moustafa, Nour and Sitnikova, Elena and Turnbull, Benjamin},\n  title   = {Towards the Development of Realistic Botnet Dataset in the {Internet of Things} for Network Forensic Analytics: {Bot-IoT} Dataset},\n  journal = {Future Generation Computer Systems},\n  volume  = {100},\n  pages   = {779--796},\n  year    = {2019}\n}\n```",
+     "explain": "- **قراءة المرجع:** المؤلفون ← `author = {A and B and C}`؛ اسم المجلة المائل ← `journal`؛ vol. ← `volume`؛ no. ← `number`؛ pp. 12–22 ← `pages = {12--22}`.\n- المرجع [2] بلا no. ← لا حقل `number`.\n- `align` يرقّم كل سطر؛ `&` قبل `=` للمحاذاة؛ `\\\\` بين الأسطر لا بعد الأخير.\n- عنوان الجدول **فوقه** في الصورة ← `\\caption` قبل `tabular`.\n- تحققنا: الملفان يُترجَمان ويعطيان الصور حرفياً (المراجع الحقيقية مكتوبة كما في المجلات).",
+     "official": []
+    }
+   ]
+  }
+ ]
+}

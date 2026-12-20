@@ -1,0 +1,2626 @@
+{
+ "module": "ml",
+ "paperHeader": {
+  "lines": [
+   "Echahid Hamma Lakhdar University of El-Oued",
+   "Faculty of Exact Sciences",
+   "Department of Computer Science",
+   "2nd Year Master – IoT & Cybersecurity"
+  ],
+  "course": "Module: Machine Learning for IoT · Proposed exam (unofficial)",
+  "duration": "Duration: 1h30 · /20"
+ },
+ "style": {
+  "title": "أسلوب امتحان ML pour l'IoT",
+  "sub": "نفس الأستاذ في السنتين: 5 أوراق (استجوابان 2025/26، حل النهائي 2025/26، واستجوابا هذه السنة). حقائق منها، ثم ما نتوقعه.",
+  "basis": "حللنا **5 أوراق** لنفس الأستاذ (غنابزية أحمد، لم يتغير): الاستجواب الأول 2025/26، تمرين CNN بلا ترويسة (غالباً الاستجواب الثاني 2025/26)، **ملف حل** النهائي 2025/26 (بلا ورقة الأسئلة)، واستجوابا 2026/27 (نسختان أ و ب). الدروس 5 فصول؛ الشرائح تقول «Next: Chapter 6» لكن **الفصل 6 غير موجود** في الملفات.",
+  "facts": [
+   "**النهائي 2025/26** = **5 أسئلة قصيرة** (KD، ذاكرة التدريب مقابل الاستدلال، latency للسيارة الذاتية، NAS مقابل KD، الدقة مع بيانات غير متوازنة) + **تمرين واحد كبير** بثلاثة أجزاء (الذاكرة، التقليم و Int8، FLOPs والزمن والعملاء).",
+   "**تمرين النهائي = تمرين الاستجواب الثاني** بنفس الشبكة لكن بضعف المرشحات (8/16 ← 16/32)، مع أسئلة إضافية (تقليم، زمن، عملاء).",
+   "**كل** الأوراق: **ESP32** وميزانية ذاكرة (4 KB حرة، 520 أو 512 KB SRAM)، **KB = 1024 B**، float32 = 4 B، int8 = 1 B، والحكم «can it be deployed?».",
+   "**الصيغ تُعطى في الورقة** في تمرين CNN وفي استجواب 2026/27 (ب) (مربع كامل للصيغ)، لكن لا تُعطى في الاستجواب الأول.",
+   "كل الأوراق **بالإنجليزية**، ولا يوجد QCM ولا صح/خطأ. الأسئلة القصيرة في الحل الرسمي = **جملتان أو ثلاث** بالكلمات المفتاحية.",
+   "استجوابا هذه السنة أصعب من السنة الماضية: **softmax + Random Forest** (أ)، و**depthwise/pointwise + ping-pong + MACs + FPS** على XIAO ESP32S3 (ب)."
+  ],
+  "inferences": [
+   "**الشكل الأرجح للنهائي 2026/27:** 5 أسئلة قصيرة + تمرين واحد كبير، كما في 2025/26.",
+   "**التمرين الأرجح:** مبني على **استجواب هذه السنة (ب)** (MicroFaceNet: معاملات كل نوع طبقة، Flash، ذروة ping-pong، MACs، FPS، INT8)، كما بُني نهائي 2025/26 على استجوابه. لذلك الامتحان المقترح **B** هو الأهم.",
+   "قد يضيف التمرين **تقليماً** و**عملاء بقيود زمن ودقة** كما في 2025/26 (الامتحان المقترح A).",
+   "الأسئلة القصيرة تأتي من **جمل الفصل 5** (KD، NAS، التقليم، التكميم، الإطار الثلاثي) و**الفصل 4** (ذاكرة التدريب، latency/throughput) و**الفصل 2–3** (المقاييس، overfitting، دوال التنشيط).",
+   "إن دُرِّس **فصل 6** لا نملكه، فقد يأتي منه سؤال قصير: اسأل زملاءك عنه."
+  ],
+  "table": {
+   "title": "نهائي 2025/26: البنية والنقاط المقترحة",
+   "head": [
+    "الجزء",
+    "المحتوى",
+    "العدد",
+    "النقاط (مقترحة)"
+   ],
+   "rows": [
+    [
+     "Questions",
+     "أسئلة قصيرة مفاهيمية",
+     "5",
+     "5 (5 × 1)"
+    ],
+    [
+     "Exercise – Part 1",
+     "المعاملات، ذاكرة المعاملات، الذروة، المجموع، الحكم",
+     "5",
+     "4.5"
+    ],
+    [
+     "Exercise – Part 2",
+     "تقليم بنيوي وحده، Int8 وحده، الاثنان",
+     "2",
+     "3.5"
+    ],
+    [
+     "Exercise – Part 3",
+     "FLOPs، الزمن (4 إعدادات)، عميلان",
+     "4",
+     "7"
+    ]
+   ]
+  },
+  "mapping": {
+   "title": "أين يقع كل سؤال سابق في الدروس؟",
+   "note": "الأستاذ لم يتغير، فكل الأسئلة السابقة ✅ داخل البرنامج. الأرقام = أرقام الدروس.",
+   "head": [
+    "الورقة: المواضيع",
+    "درس"
+   ],
+   "rows": [
+    [
+     "استجواب 1 (2025/26)، وفيها: Logistic regression، scaler، ذاكرة float32/64/int8 على 4 KB، MQTT",
+     "4، 1، 3، 7، 10"
+    ],
+    [
+     "تمرين CNN 8/16 (2025/26)، وفيها: معاملات، ذروة التنشيط، 520 KB، MFLOPs، Int8",
+     "7، 10"
+    ],
+    [
+     "النهائي 2025/26: الأسئلة 1–5، وفيها: KD، ذاكرة التدريب، latency، NAS/KD، الدقة مع عدم التوازن",
+     "9، 8، 8، 9، 3"
+    ],
+    [
+     "النهائي 2025/26: التمرين، وفيها: CNN 16/32، تقليم بنيوي، Int8، الزمن، اختيار إعداد للعملاء",
+     "7، 9، 10"
+    ],
+    [
+     "استجواب 2026/27 (أ)، وفيها: Softmax 3 فئات، Random Forest 33 شجرة على 4 KB",
+     "4"
+    ],
+    [
+     "استجواب 2026/27 (ب)، وفيها: المعلم ResNet-50، المعمارية، depthwise/pointwise، ping-pong، MACs، FPS، INT8",
+     "7، 9، 10"
+    ]
+   ]
+  },
+  "methodTitle": "طريقة الإجابة في هذا المقياس",
+  "method": [
+   "**الحسابات:** اكتب **الصيغة** ← التعويض ← النتيجة **بالوحدة** (B و KB). اقسم على **1024** وقرّب إلى منزلتين.",
+   "**كل طبقة في سطر**، ثم المجموع. لا تنسَ +1 للـ bias إلا إذا قالت الورقة **bias = False**.",
+   "**الذروة:** اذكر **اسم الطبقة** واستعمل التعريف الذي تعطيه الورقة (أكبر خريطة، أو ping-pong = مدخل + مخرج).",
+   "**الحكم:** جملة فيها **متراجحة** (669.76 KB > 520 KB ← No).",
+   "**أسئلة العملاء:** جدول واحد (الإعداد، الزمن، الذاكرة، الدقة) ← احذف من يخالف **أي** قيد ← اختر الأدق.",
+   "**الأسئلة القصيرة:** 2–3 جمل إنجليزية بالكلمات المفتاحية (Teacher/Student، gradients + optimizer states + activations، latency …).",
+   "**الوقت (90 د):** الأسئلة القصيرة نحو 20 دقيقة، التمرين نحو 60، والباقي للمراجعة."
+  ]
+ },
+ "papers": [
+  {
+   "id": "ml-past-i2b-2627",
+   "kind": "past",
+   "year": "استجواب 2026/2027 (ب)",
+   "lang": "EN",
+   "minutes": 60,
+   "wantsLabel": "ماذا يُطلب بالضبط؟",
+   "paperHeader": {
+    "lines": [
+     "University of El Oued · Department of Computer Science",
+     "AIoT Second Interrogation — 2026/2027",
+     "Artificial Intelligence for IoT (AIoT)"
+    ],
+    "course": "Seeed Studio XIAO ESP32S3 Sense",
+    "duration": "Duration: not written"
+   },
+   "title": "استجواب هذه السنة 2026/27 (النسخة ب): MicroFaceNet على XIAO ESP32S3",
+   "titleSrc": "AIoT Second Interrogation — 2026/2027 (ResNet-50 ArcFace teacher, KD student MicroFaceNet, ping-pong RAM, MACs, FPS, INT8)",
+   "source": "صورتان مؤرختان 17/12/2026 (صفحتان). أحدث ورقة للأستاذ وأقربها للنهائي (استنتاج).",
+   "official": "لا حل رسمي ولا نقاط: الحل والتوزيع (5 + 10.5 + 4.5) من عندنا. كل الأرقام محسوبة ومتحقق منها.",
+   "summary": "الجزء 1: لماذا لا يعمل المعلم ResNet-50 على الجهاز، والمعمارية العامة (جهاز، شبكة، سحابة). الجزء 2: معاملات كل طبقة، Flash، ذروة RAM بـ ping-pong، MACs و FPS، الحكم، ثم INT8.",
+   "questions": [
+    {
+     "id": "q1",
+     "title": "Part 1 – Q1 teacher bottleneck",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "ml-09",
+      "ml-07"
+     ],
+     "statement": "**Device: Seeed Studio XIAO ESP32S3 Sense**: Flash 8 MB · PSRAM 8 MB · SRAM 512 KB · Xtensa LX7 dual-core @ 240 MHz · camera · Wi-Fi · FP32 ≈ 0.5 GFLOP/s · INT8 ≈ 2 GFLOP/s.\n\nYou are deploying a **face-recognition feature extractor** on this device. The recognition pipeline must use a state-of-the-art backbone: a **ResNet-50 ArcFace** network with about **43 million parameters**, about **172 MB** with FLOAT32 weights. It does not output class logits: it produces a 128-dimensional embedding vector, which is L2-normalized, $e/\\lVert e \\rVert_2$. Two faces are compared with the cosine similarity $s(e_1, e_2) = e_1^T e_2$, and a threshold rejects unknown identities. Recognition is therefore open-set: the model is not retrained when a new person is enrolled; a new embedding is simply added to the gallery.\n\n**Part 1: Teacher Bottleneck and Global Solution Architecture**\n\n**1.** Explain why the ResNet-50 ArcFace teacher cannot run on the XIAO ESP32S3 Sense.",
+     "wants": "- **أرقام**: 172 MB مقابل 8 MB Flash و 512 KB SRAM، ثم الحساب مقابل 0.5 GFLOP/s.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "الأوزان 172 MB > Flash 8 MB (≈ 20×) و > PSRAM 8 MB",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1,
+       "t": "التنشيطات والحساب يتجاوزان SRAM 512 KB و 0.5 GFLOP/s ← زمن غير مقبول",
+       "l": "ml-09"
+      }
+     ],
+     "answer": "Storage: 43M parameters × 4 B ≈ 172 MB of FP32 weights, about 20 times the 8 MB of flash (and more than the 8 MB PSRAM), so the model cannot even be stored. Memory: its intermediate activations far exceed the 512 KB of internal SRAM. Compute: ResNet-50 needs billions of operations per image, so at about 0.5 GFLOP/s one inference would take several seconds, far from real time. Even INT8 (≈ 43 MB) would not fit. Hence the teacher stays in the cloud and is only used to train (distil) a small student.",
+     "explain": "- **توضيح إضافي:** ResNet-50 يحتاج نحو 4 مليارات MAC لصورة 224×224 (رقم شائع، ليس في الورقة)، أي ≈ 16 ث على 0.5 GFLOP/s.\n- القسمة: 172 MB ÷ 8 MiB ≈ 20.5.",
+     "official": []
+    },
+    {
+     "id": "q2",
+     "title": "Part 1 – Q2 global architecture",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "ml-09",
+      "ml-03"
+     ],
+     "statement": "**2.** Give the global architecture of the solution: the main blocks on the device, the network and the cloud service, and the data flow between them.",
+     "wants": "- **ثلاث كتل** (جهاز، شبكة، سحابة) + **تدفق البيانات** بالأسهم. الاعتماد على كلمات النص: embedding، cosine، threshold، gallery، open-set.",
+     "rubric": [
+      {
+       "pts": 1.25,
+       "t": "الجهاز: كاميرا ← قص الوجه ← الطالب ← تضمين مطبع ← cosine مع المعرض ← عتبة",
+       "l": "ml-09"
+      },
+      {
+       "pts": 0.75,
+       "t": "الشبكة: Wi-Fi + MQTT/HTTPS بـ TLS، ترسل التضمين/الحدث لا الصورة",
+       "l": "ml-03"
+      },
+      {
+       "pts": 1,
+       "t": "السحابة: تسجيل الأشخاص والمعرض، التقطير بالمعلم، تحديث OTA",
+       "l": "ml-09"
+      }
+     ],
+     "answer": "```text\n[ DEVICE: XIAO ESP32S3 ]\ncamera -> face detect / crop\n-> 96x96x3 -> MicroFaceNet INT8\n-> 128-D embedding, L2-normalize\n-> cosine vs local gallery\n-> threshold: accept / reject\n   |                  ^\n   | embedding,       | gallery sync,\n   | events (no img)  | OTA model\n   v                  |\n[ NETWORK: Wi-Fi, MQTT/HTTPS + TLS ]\n   |                  ^\n   v                  |\n[ CLOUD ]\nenrollment API + gallery DB\nlogging, dashboard, alerts\nResNet-50 teacher -> KD training\nof the student -> OTA update\n```\n\n- **Device:** camera capture, face detection and crop to 96×96×3, the MicroFaceNet student (INT8) producing a 128-D embedding, L2 normalization, cosine similarity against the locally cached gallery, threshold decision (known identity or unknown).\n- **Network:** Wi-Fi with MQTT or HTTPS over TLS; only embeddings and recognition events are sent, never raw images (bandwidth and privacy).\n- **Cloud:** enrollment service and gallery database (a new person = a new embedding, no retraining), logging and alerts, and offline training: the ResNet-50 teacher distils the student, which is pushed to devices by OTA update with the synced gallery.",
+     "explain": "- لا حل رسمي: هذا جواب مقترح مبني على نص السؤال.\n- **نقطة دقيقة:** تضمينات المعرض يجب أن تُحسب **بنفس نموذج الطالب** (أو بفضاء متطابق معه)، وإلا فالمقارنة بـ cosine لا معنى لها.",
+     "official": []
+    },
+    {
+     "id": "q3a",
+     "title": "Part 2 – Q3(a) parameters",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Part 2: MicroFaceNet-Student: Flash, Peak RAM, FLOPs and INT8**\n\nThe ResNet-50 ArcFace teacher is compressed by knowledge distillation into the compact student CNN below. Input 96 × 96 × 3. All layers have bias = False (BatchNorm is folded into the preceding convolution).\n\n| L | Operation | Kernel / stride | Input shape | Output shape |\n|---|---|---|---|---|\n| L1 | Conv2D + ReLU | 3×3, s=2 | 96×96×3 | 48×48×32 |\n| L2 | Depthwise Conv + ReLU | 3×3, s=1 | 48×48×32 | 48×48×32 |\n| L3 | Pointwise Conv + ReLU | 1×1, s=1 | 48×48×32 | 48×48×64 |\n| L4 | Depthwise Conv + ReLU | 3×3, s=2 | 48×48×64 | 24×24×64 |\n| L5 | Pointwise Conv + ReLU | 1×1, s=1 | 24×24×64 | 24×24×128 |\n| L6 | Depthwise Conv + ReLU | 3×3, s=2 | 24×24×128 | 12×12×128 |\n| L7 | Pointwise Conv + ReLU | 1×1, s=1 | 12×12×128 | 12×12×256 |\n| L8 | Global Depthwise Conv (GDConv) | 12×12, s=1 | 12×12×256 | 1×1×256 |\n| L9 | Linear Pointwise Conv (embedding) | 1×1, s=1 | 1×1×256 | 1×1×128 |\n\n*Formulas given in the paper:* $H' = \\lfloor (H + 2p - K_h)/s \\rfloor + 1$ (3×3 kernels use $p = 1$). Bias = False. $P_{std} = K_hK_wC_{in}C_{out}$, $P_{dw} = K_hK_wC$, $P_{pw} = C_{in}C_{out}$, $P_{gd} = HWC$, $P_{lin} = C_{in}C_{out}$. $\\text{MAC}_{std} = H'W'C_{out}K_hK_wC_{in}$, $\\text{MAC}_{dw} = H'W'CK_hK_w$, $\\text{MAC}_{pw} = H'W'C_{out}C_{in}$, $\\text{MAC}_{lin} = C_{in}C_{out}$; FLOPs = 2 × MACs. Peak RAM (ping-pong): $A_i = (In_i + Out_i)\\,b$, $A_{peak} = \\max_i A_i$, $b$ = 4 B (FP32) or 1 B (INT8). Example given: with $s = 1$ in L1, L1 alone would cost $96^2 \\cdot 32 \\cdot 3^2 \\cdot 3 = 7{,}962{,}624$ MACs instead of 1,990,656.\n\n**3.** For the FLOAT32 student:\n\n(a) calculate the parameter count of every layer and the total;",
+     "wants": "- صيغة **حسب نوع الطبقة** (std، dw، pw، gd، lin)، بلا bias، ثم المجموع.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "L1–L7 (864، 288، 2,048، 576، 8,192، 1,152، 32,768)",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1,
+       "t": "L8 = 36,864 و L9 = 32,768",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "المجموع 115,520",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "| Layer: formula | $P$ |\n|---|---|\n| L1 Conv2D: 3·3·3·32 | 864 |\n| L2 Depthwise: 3·3·32 | 288 |\n| L3 Pointwise: 32·64 | 2,048 |\n| L4 Depthwise: 3·3·64 | 576 |\n| L5 Pointwise: 64·128 | 8,192 |\n| L6 Depthwise: 3·3·128 | 1,152 |\n| L7 Pointwise: 128·256 | 32,768 |\n| L8 GDConv: 12·12·256 | 36,864 |\n| L9 Linear PW: 256·128 | 32,768 |\n| **Total** | **115,520** |",
+     "explain": "- Depthwise رخيص جداً (288)، و **pointwise و GDConv و Linear** تحمل أغلب المعاملات.",
+     "official": []
+    },
+    {
+     "id": "q3b",
+     "title": "Part 2 – Q3(b) flash",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "(b) calculate the Flash memory needed for the weights (B and KB);",
+     "wants": "- × 4 B ثم ÷ 1024.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "462,080 B = 451.25 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "$115{,}520 \\times 4 = 462{,}080$ B $= 451.25$ KB (fits easily in 8 MB of flash).",
+     "explain": "- الأوزان تُقرأ من Flash؛ لا تحتاج أن تكون في SRAM.",
+     "official": []
+    },
+    {
+     "id": "q3c",
+     "title": "Part 2 – Q3(c) peak RAM",
+     "pts": 2.5,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "(c) calculate the peak activation RAM with the ping-pong formula and state which layer peaks;",
+     "wants": "- $A_i = In_i + Out_i$ لكل طبقة، ثم **الأكبر** (لا المجموع) × 4 B.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "جدول In + Out لكل طبقة",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1,
+       "t": "الذروة L3: 221,184 قيمة × 4 = 864 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "| Layer: $In_i + Out_i$ | Values |\n|---|---|\n| L1: 27,648 + 73,728 | 101,376 |\n| L2: 73,728 + 73,728 | 147,456 |\n| L3: 73,728 + 147,456 | **221,184** |\n| L4: 147,456 + 36,864 | 184,320 |\n| L5: 36,864 + 73,728 | 110,592 |\n| L6: 73,728 + 18,432 | 92,160 |\n| L7: 18,432 + 36,864 | 55,296 |\n| L8: 36,864 + 256 | 37,120 |\n| L9: 256 + 128 | 384 |\n\nPeak at **L3**: $(48 \\cdot 48 \\cdot 32 + 48 \\cdot 48 \\cdot 64) \\times 4 = 221{,}184 \\times 4 = 884{,}736$ B $= 864$ KB.",
+     "explain": "- L3 لأن مدخله (48×48×32) ومخرجه (48×48×64) كلاهما بالدقة الكاملة 48×48، والمخرج تضاعفت قنواته.",
+     "official": []
+    },
+    {
+     "id": "q3d",
+     "title": "Part 2 – Q3(d) MACs, FLOPs, FPS",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "(d) calculate the total MACs, the total FLOPs, and the maximum theoretical frame rate (FPS) at the device's throughput;",
+     "wants": "- MACs لكل طبقة ← المجموع ← FLOPs = 2 × MACs ← FPS = 0.5 × 10⁹ ÷ FLOPs.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "MACs = 17,377,280",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "FLOPs = 34,754,560",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "FPS ≈ 14.4",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "| L | MACs |\n|---|---|\n| L1 | 1,990,656 |\n| L2 | 663,552 |\n| L3 | 4,718,592 |\n| L4 | 331,776 |\n| L5 | 4,718,592 |\n| L6 | 165,888 |\n| L7 | 4,718,592 |\n| L8 | 36,864 |\n| L9 | 32,768 |\n| **Total** | **17,377,280** |\n\nFLOPs $= 2 \\times 17{,}377{,}280 = 34{,}754{,}560 \\approx 34.75$ MFLOPs; $\\text{FPS}_{max} = 0.5 \\times 10^9 / 34{,}754{,}560 \\approx 14.4$ frames/s.",
+     "explain": "- L1 وحدها 1,990,656 MAC (11%): الـ stride 2 قسّمها على 4 كما يقول النص.",
+     "official": []
+    },
+    {
+     "id": "q3e",
+     "title": "Part 2 – Q3(e) verdict FP32",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "(e) give a verdict: does the model fit the device, and does it run well?",
+     "wants": "- جوابان: **يتسع؟** (Flash نعم، SRAM لا ← PSRAM) و**يعمل جيداً؟** (14 FPS نظرياً، أقل فعلياً).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Flash 451 KB ✓؛ الذروة 864 KB > 512 KB SRAM ✗ (يحتاج PSRAM)",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1,
+       "t": "يعمل لكن ليس جيداً: 14.4 FPS حد نظري، PSRAM أبطأ",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "Weights: 451.25 KB fit in the 8 MB flash. Activations: the 864 KB arena does not fit in the 512 KB internal SRAM, so it must be placed in the external PSRAM, which is much slower. At most 14.4 FPS in theory, and less in practice (PSRAM traffic, ReLU and normalization not counted): it fits only with PSRAM and runs, but not well. FP32 is not the right deployment format.",
+     "explain": "- «runs well» = هل الأداء مريح؟ 14 FPS **حد أعلى نظري**، والوصول إلى PSRAM يبطئه.",
+     "official": []
+    },
+    {
+     "id": "q4a",
+     "title": "Q4(a) INT8 flash",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "**4.** Apply full integer quantization (FLOAT32 → INT8, weights and activations):\n\n(a) recalculate the Flash weight memory;",
+     "wants": "- ÷ 4.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "115,520 B ≈ 112.81 KB",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "$115{,}520 \\times 1 = 115{,}520$ B $\\approx 112.81$ KB (4× smaller).",
+     "explain": "- 451.25 ÷ 4 = 112.81.",
+     "official": []
+    },
+    {
+     "id": "q4b",
+     "title": "Q4(b) INT8 arena",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "(b) recalculate the peak activation arena;",
+     "wants": "- نفس الطبقة L3، × 1 B.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "221,184 B = 216 KB",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "$A_{peak} = 221{,}184 \\times 1 = 221{,}184$ B $= 216$ KB (still at L3).",
+     "explain": "- الطبقة نفسها تبقى الذروة؛ القيمة فقط ÷ 4.",
+     "official": []
+    },
+    {
+     "id": "q4c",
+     "title": "Q4(c) fits SRAM?",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "(c) check whether the arena fits inside the 512 KB internal SRAM, and conclude;",
+     "wants": "- متراجحة + خلاصة.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "216 KB < 512 KB ✓: كل التنشيطات في SRAM السريعة",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "216 KB < 512 KB: the whole activation arena now fits in the fast internal SRAM (with about 296 KB left for buffers and the system), no PSRAM traffic is needed: INT8 makes the deployment feasible and efficient.",
+     "explain": "- هذا هو الهدف: التكميم **غيّر الحكم** من «PSRAM بطيء» إلى «SRAM سريع».",
+     "official": []
+    },
+    {
+     "id": "q4d",
+     "title": "Q4(d) INT8 FPS",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "(d) calculate the new maximum frame rate (FPS) at the INT8 throughput.",
+     "wants": "- 2 × 10⁹ ÷ FLOPs.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "≈ 57.5 FPS",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "$\\text{FPS}_{max} = 2 \\times 10^9 / 34{,}754{,}560 \\approx 57.5$ frames/s (4× faster than FP32).",
+     "explain": "- عدد العمليات لم يتغير؛ تغيّرت **سرعة** العتاد (0.5 ← 2 GOP/s).",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "ml-past-i2a-2627",
+   "kind": "past",
+   "year": "استجواب 2026/2027 (أ)",
+   "lang": "EN",
+   "minutes": 60,
+   "wantsLabel": "ماذا يُطلب بالضبط؟",
+   "paperHeader": {
+    "lines": [
+     "AIoT Second Interrogation — 2026/2027",
+     "Artificial Intelligence for IoT (AIoT)",
+     "Target device: ESP32-S3 · SRAM: 512 KB · Free RAM for inference: 4 KB"
+    ],
+    "course": "El Oued University",
+    "duration": "Duration: not written"
+   },
+   "title": "استجواب هذه السنة 2026/27 (النسخة أ): Softmax و Random Forest",
+   "titleSrc": "AIoT Second Interrogation — 2026/2027 (greenhouse, softmax 3 classes, Random Forest 33 trees, 4 KB)",
+   "source": "صورة مؤرخة 29/11/2026. عنوانها «Second Interrogation» مثل النسخة ب (17/12)؛ نرجح أنهما نسختان لفوجين أو لموعدين (استنتاج).",
+   "official": "لا حل رسمي ولا نقاط: الحل والتوزيع (7 + 3 + 5 + 5) من عندنا.",
+   "summary": "الجزء 1: توحيد المدخلات، logits، softmax والفئة، ثم ذاكرة المعاملات. الجزء 2: بصمة Random Forest بـ 33 شجرة، والحكم على 4 KB واستراتيجية التصغير.",
+   "questions": [
+    {
+     "id": "q1",
+     "title": "Part 1 – Q1 softmax prediction",
+     "pts": 7,
+     "tag": "in",
+     "lessons": [
+      "ml-04"
+     ],
+     "statement": "*Target device: ESP32-S3 · SRAM: 512 KB · Free RAM for inference: **4 KB***\n\nAn intelligent greenhouse monitoring system evaluates crop health states from three continuous environmental sensors:\n\n| Sensor | Feature | Symbol | Unit |\n|---|---|---|---|\n| SHT31 | Temperature | $T$ | °C |\n| SHT31 | Relative humidity | $H$ | % |\n| Capacitive probe | Soil moisture | $M$ | % |\n\nThe system classifies the greenhouse condition into one of three classes ($K = 3$): class 0 *Optimal Growth*, class 1 *Drought Stress*, class 2 *Excess Moisture / Fungal Risk*.\n\n**Part 1: Multiclass Logistic Regression (Softmax Classifier)**\n\n$z = Wx + b$, $z_k = w_{k,1} T' + w_{k,2} H' + w_{k,3} M' + b_k$, $k \\in \\{0, 1, 2\\}$, where $x = [T', H', M']^T$ is the standardized input; $\\hat p_k = e^{z_k} / \\sum_j e^{z_j}$.\n\n$T' = (T - \\mu_T)/\\sigma_T$, $H' = (H - \\mu_H)/\\sigma_H$, $M' = (M - \\mu_M)/\\sigma_M$, with $\\mu_T = 25, \\sigma_T = 5$; $\\mu_H = 60, \\sigma_H = 10$; $\\mu_M = 40, \\sigma_M = 15$. Parameters are stored as float32.\n\n$$W = \\begin{bmatrix} 0.12 & -0.05 & 0.08 \\\\ -0.30 & 0.25 & -0.10 \\\\ 0.05 & -0.15 & 0.20 \\end{bmatrix}, \\quad b = \\begin{bmatrix} 0.5 \\\\ -0.2 \\\\ -0.3 \\end{bmatrix}$$\n\n**1.** For $T = 30$ °C, $H = 50$ %, $M = 25$ %, compute the standardized input $x$, the logits $z_0, z_1, z_2$ and the softmax probabilities, then state the predicted class.",
+     "wants": "- أربع نتائج: $x$، ثلاث logits، ثلاث احتمالات (مجموعها 1)، والفئة (أكبر احتمال).",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "x = [1, −1, −1]",
+       "l": "ml-04"
+      },
+      {
+       "pts": 2.5,
+       "t": "z = [0.59, −0.65, −0.30]",
+       "l": "ml-04"
+      },
+      {
+       "pts": 2,
+       "t": "p ≈ [0.588, 0.170, 0.242]",
+       "l": "ml-04"
+      },
+      {
+       "pts": 1,
+       "t": "الفئة 0: Optimal Growth",
+       "l": "ml-04"
+      }
+     ],
+     "answer": "$T' = (30 - 25)/5 = 1$, $H' = (50 - 60)/10 = -1$, $M' = (25 - 40)/15 = -1$, so $x = [1, -1, -1]^T$.\n\n- $z_0 = 0.12(1) - 0.05(-1) + 0.08(-1) + 0.5 = 0.59$\n- $z_1 = -0.30(1) + 0.25(-1) - 0.10(-1) - 0.2 = -0.65$\n- $z_2 = 0.05(1) - 0.15(-1) + 0.20(-1) - 0.3 = -0.30$\n\n$e^{0.59} = 1.804$, $e^{-0.65} = 0.522$, $e^{-0.30} = 0.741$; sum $= 3.067$.\n\n$\\hat p_0 = 0.588$, $\\hat p_1 = 0.170$, $\\hat p_2 = 0.242$ (sum = 1). Predicted class: **0, Optimal Growth**.",
+     "explain": "- انتبه للإشارات: $-0.05 \\times (-1) = +0.05$.\n- الفئة = **argmax**؛ softmax يُحسب لأن السؤال طلب الاحتمالات.",
+     "official": []
+    },
+    {
+     "id": "q2",
+     "title": "Part 1 – Q2 memory",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "ml-04",
+      "ml-07"
+     ],
+     "statement": "**2.** Compute the total memory required (in Bytes and KB) to store all model parameters (weights, biases and scaler parameters), assuming every value is stored as float32 (4 bytes per value).",
+     "wants": "- العدّ: W (3×3) + b (3) + scaler (3 μ + 3 σ).",
+     "rubric": [
+      {
+       "pts": 2,
+       "t": "9 + 3 + 6 = 18 قيمة",
+       "l": "ml-04"
+      },
+      {
+       "pts": 1,
+       "t": "18 × 4 = 72 B ≈ 0.07 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "$W$: 9 + $b$: 3 + scaler: 6 = 18 values; $18 \\times 4 = 72$ B $= 72/1024 \\approx 0.07$ KB.",
+     "explain": "- السؤال يطلب **المعاملات فقط** (لا مدخلات ولا مخرجات)، عكس استجواب 2025/26.\n- الصيغة العامة لـ softmax: $K(n + 1) + 2n$ قيمة.",
+     "official": []
+    },
+    {
+     "id": "q3",
+     "title": "Part 2 – Q3 Random Forest footprint",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "ml-04"
+     ],
+     "statement": "**Part 2: Edge Random Forest Classifier**\n\nYou replace the linear model with an ensemble Random Forest of **B = 33** decision trees. Each tree is a complete binary tree of maximum depth 4, with **15 internal nodes** and **16 leaf nodes**. Each node is a fixed-size record:\n\n| Node type | Fields | Size |\n|---|---|---|\n| Internal | feature index (uint8) + split threshold (float32) + left/right child pointers (uint16 each) | 9 bytes |\n| Leaf | predicted class label (uint8) | 1 byte |\n\nA leaf stores only its predicted class label: the vote is all the ensemble needs, so no probability field is kept.\n\n**3.** Compute the total static memory footprint (in Bytes and KB) required to store the entire Random Forest model in the ESP32 memory. Show your step-by-step calculation for a single tree and across all 33 trees.",
+     "wants": "- شجرة واحدة: داخلية × 9 + أوراق × 1. ثم × 33. ثم KB.",
+     "rubric": [
+      {
+       "pts": 2.5,
+       "t": "شجرة: 15 × 9 + 16 × 1 = 151 B",
+       "l": "ml-04"
+      },
+      {
+       "pts": 1.5,
+       "t": "33 × 151 = 4,983 B",
+       "l": "ml-04"
+      },
+      {
+       "pts": 1,
+       "t": "≈ 4.87 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "One tree: $15 \\times 9 + 16 \\times 1 = 135 + 16 = 151$ B. Forest: $33 \\times 151 = 4{,}983$ B $\\approx 4.87$ KB.",
+     "explain": "- شجرة كاملة بعمق d: $2^d - 1$ داخلية و $2^d$ ورقة (عمق 4: 15 و 16).",
+     "official": []
+    },
+    {
+     "id": "q4",
+     "title": "Part 2 – Q4 fit and optimisation",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "ml-04",
+      "ml-10"
+     ],
+     "statement": "**4.** Analyse whether this 33-tree Random Forest can fit within the ESP32's 4 KB free SRAM limit. If it exceeds or nears the threshold, which optimisation strategy would you apply (reducing the tree depth or quantisation) and what footprint does your choice achieve?",
+     "wants": "- **حكم بمقارنة** (4,983 > 4,096)، ثم **استراتيجية واحدة على الأقل مع رقمها** وتبرير قصير.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "لا يتسع: 4,983 B > 4,096 B",
+       "l": "ml-04"
+      },
+      {
+       "pts": 2.5,
+       "t": "استراتيجية + بصمتها (مثلاً عمق 3 ← 2,343 B، أو تكميم ← 3,498 أو 2,508 B)",
+       "l": "ml-04"
+      },
+      {
+       "pts": 1,
+       "t": "تبرير: الهامش للمكدس والمدخلات، وأثر الدقة",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "No: 4,983 B > 4,096 B (4 KB), it exceeds the free SRAM by 887 B. (Even at most 27 trees fit: 27 × 151 = 4,077 B, with almost no margin.)\n\n| Option (per tree) | 33 trees |\n|---|---|\n| Depth 3: 7 × 9 + 8 = 71 B | 2,343 B ≈ 2.29 KB |\n| int8 threshold (6 B node): 15 × 6 + 16 = 106 B | 3,498 B ≈ 3.42 KB |\n| int8 threshold + uint8 pointers (4 B node): 15 × 4 + 16 = 76 B | 2,508 B ≈ 2.45 KB |\n\nChoice: quantisation (int8 thresholds and uint8 child pointers, valid since each tree has only 31 nodes < 256) gives 2,508 B ≈ 2.45 KB. It keeps all 33 trees at depth 4, so the decision structure is preserved, and it leaves about 1.6 KB for the input buffer and stack. Reducing the depth to 3 gives an even smaller 2,343 B but each tree becomes less expressive (8 leaves instead of 16), which may reduce accuracy.",
+     "explain": "- لا يوجد حل رسمي: **أي** اختيار مقبول إذا كان رقمه صحيحاً ومبرراً.\n- تكميم العتبة إلى int8 يتطلب أن تُكمَّم المدخلات بنفس السلّم (مقارنة int8 مع int8).\n- float16 للعتبة فقط: 15 × 7 + 16 = 121 B ← 3,993 B، **أقل** من 4,096 لكن بلا هامش تقريباً؛ لا ننصح به.",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "ml-past-final-2526",
+   "kind": "past",
+   "year": "2025/2026",
+   "lang": "EN",
+   "minutes": 90,
+   "wantsLabel": "ماذا يُطلب بالضبط؟",
+   "paperHeader": {
+    "lines": [
+     "El Oued University · Faculty of Exact Science",
+     "Solution: ML for IoT Exam",
+     "Academic Year: 2025/2026"
+    ],
+    "course": "Module: ML for IoT (same teacher)",
+    "duration": "Duration: 1h30 (from the exam schedule)"
+   },
+   "title": "امتحان 2025/2026 النهائي محلولاً (من ملف الحل)",
+   "titleSrc": "Exam Solution Key – ML for IoT – 2025/2026 (5 questions + exercise in 3 parts)",
+   "source": "ملف الحل الرسمي فقط (صفحتان؛ الملفان u8eB و ur10E متطابقان). ورقة الأسئلة غير موجودة: صياغة الأسئلة الخمسة ونص التمرين مُعاد بناؤها من الحل.",
+   "official": "الحل الرسمي لا يعطي نقاطاً: التوزيع (5 + 4.5 + 3.5 + 7) مقترح منا. فيه أخطاء تقريب صغيرة نصححها (34.29M و 4.29M و 6.62M).",
+   "summary": "5 أسئلة قصيرة (KD، ذاكرة التدريب، latency، NAS مقابل KD، الدقة مع بيانات غير متوازنة) ثم تمرين CNN بـ 16 و 32 مرشحاً: الذاكرة، التقليم البنيوي و Int8، FLOPs والزمن واختيار الإعداد لعميلين.",
+   "questions": [
+    {
+     "id": "q1",
+     "title": "Question 1 – KD objective",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-09"
+     ],
+     "statement": "**Questions**\n\n*The exact wording is not in the file (solution key only): this is the likely question, inferred from the official answer.*\n\n**1.** What is the primary objective of Knowledge Distillation (KD)?",
+     "wants": "- **Teacher ← Student** + لماذا (جهاز محدود). جملتان.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "نقل أداء/معرفة نموذج كبير (Teacher) إلى نموذج صغير سريع (Student) ليعمل على أجهزة IoT",
+       "l": "ml-09"
+      }
+     ],
+     "answer": "The primary goal of KD is to transfer the performance and \"knowledge\" of a large, complex model (the Teacher) into a smaller, faster model (the Student). The student learns from the teacher's soft predictions, which allows high-accuracy performance on resource-constrained IoT devices.",
+     "explain": "- الكلمات المفتاحية: **Teacher، Student، transfer knowledge، soft predictions، resource-constrained**.",
+     "official": [
+      "Knowledge Distillation Objective: The primary goal is to transfer the performance and \"knowledge\" of a large, complex model (Teacher) into a smaller, faster model (Student). This allows high-accuracy performance on resource-constrained IoT devices."
+     ]
+    },
+    {
+     "id": "q2",
+     "title": "Question 2 – training vs inference memory",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-08"
+     ],
+     "statement": "*The exact wording is not in the file (solution key only): this is the likely question, inferred from the official answer.*\n\n**2.** Why does training require significantly more memory than inference?",
+     "wants": "- **ثلاثة أشياء** يخزنها التدريب ولا يخزنها الاستدلال.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "التدرجات + حالات المحسِّن (Adam) + كل التنشيطات للانتشار العكسي",
+       "l": "ml-08"
+      }
+     ],
+     "answer": "Training must store, besides the weights, the gradients of every parameter for backpropagation, the optimizer states (e.g. momentum and variance in Adam) and the full layer activations of the forward pass needed to compute the derivatives. With FP32 and Adam this static part is about 4P versus about 1P (the weights) for inference.",
+     "explain": "- 4P = أوزان + تدرجات + عزمان لـ Adam (الدرس 8). الاستدلال: أوزان فقط تقريباً.",
+     "official": [
+      "Memory: Training vs. Inference: Training requires significantly more memory because it must store Gradients for backpropagation, Optimizer States (like momentum or variance in Adam), and Full Layer Activations from the forward pass to compute derivatives."
+     ]
+    },
+    {
+     "id": "q3",
+     "title": "Question 3 – autonomous vehicle",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-08"
+     ],
+     "statement": "*The exact wording is not in the file (solution key only): this is the likely question, inferred from the official answer.*\n\n**3.** For an autonomous vehicle, what is the primary constraint: latency or throughput? Justify.",
+     "wants": "- اختيار واحد (**Latency**) + تبرير بالسلامة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Latency: يجب الكشف والتفاعل في أجزاء من الثانية",
+       "l": "ml-08"
+      }
+     ],
+     "answer": "The primary constraint is latency (real-time response). Safety requires the system to detect and react to obstacles within milliseconds; high throughput is useless if the decision arrives after a collision.",
+     "explain": "- Latency = زمن مدخل واحد؛ throughput = عدد المدخلات في الثانية (الدرس 8).",
+     "official": [
+      "Autonomous Vehicle Constraint: The primary constraint is Latency (Real-time response). Safety requires the system to detect and react to obstacles in milliseconds; high throughput is useless if the decision arrives after a collision."
+     ]
+    },
+    {
+     "id": "q4",
+     "title": "Question 4 – NAS vs KD",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-09"
+     ],
+     "statement": "*The exact wording is not in the file (solution key only): this is the likely question, inferred from the official answer.*\n\n**4.** Compare Neural Architecture Search (NAS) and Knowledge Distillation (KD) in terms of their trade-offs.",
+     "wants": "- لكل تقنية: **ماذا تغيّر** (البنية أم التدريب) و**ثمنها**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "NAS: تبحث في فضاء البنى عن أكفأ طوبولوجيا، مكلفة جداً أثناء البحث",
+       "l": "ml-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "KD: البنية ثابتة، تركز على التدريب لرفع دقة النموذج الصغير",
+       "l": "ml-09"
+      }
+     ],
+     "answer": "NAS explores the structural design space to find the most efficient topology for the constraints, but it is computationally very expensive during the search phase. KD keeps the (student) architecture fixed and focuses on the training process to maximize the smaller model's accuracy using the teacher; its cost is training the student. They are complementary: NAS can find the student, KD can train it.",
+     "explain": "- جدول من سطرين يكفي: «what changes» / «cost».",
+     "official": [
+      "NAS vs. KD Trade-offs: NAS (Neural Architecture Search) explores the structural design space to find the most efficient topology, which is computationally expensive during the search phase. KD (Knowledge Distillation) keeps the architecture fixed and focuses on the training process to maximize the smaller model's accuracy."
+     ]
+    },
+    {
+     "id": "q5",
+     "title": "Question 5 – accuracy on imbalanced data",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-03"
+     ],
+     "statement": "*The exact wording is not in the file (solution key only): this is the likely question, inferred from the official answer.*\n\n**5.** In fraud detection, 99.9% of transactions are legitimate. Why is accuracy a misleading metric here?",
+     "wants": "- مثال رقمي (99.9%) + ما المقاييس الأفضل.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "نموذج يقول «Legitimate» دائماً = 99.9% دقة ولا يكشف أي احتيال؛ استعمل Recall/Precision/F1",
+       "l": "ml-03"
+      }
+     ],
+     "answer": "Accuracy is misleading because the classes are highly imbalanced: a model that labels every transaction as \"Legitimate\" achieves 99.9% accuracy but detects no fraudulent transaction, which is the system's actual purpose. Precision, recall (on the fraud class), F1-score or ROC AUC should be used instead.",
+     "explain": "- الدرس 3: المقاييس + تحدي البيانات غير المتوازنة.",
+     "official": [
+      "Accuracy in Imbalanced Data: Accuracy is misleading here. If 99.9% of transactions are legitimate, a model that labels everything as \"Legitimate\" achieves 99.9% accuracy but fails to detect a single fraudulent transaction, which is the system's actual purpose."
+     ]
+    },
+    {
+     "id": "e11",
+     "title": "Exercise Part 1 – Q1 parameters",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Exercise**\n\n*The exam paper is not in the files: only the official solution key exists. The statement below is our reconstruction from the key (every number in it appears in the official solution or follows from it).*\n\nA CNN classifies 128 × 128 × 1 grayscale images on an **ESP32 with 520 KB of SRAM**. Architecture: Conv2D 3×3 (16 filters, S = 1, P = 0) → MaxPool 2×2 → Conv2D 3×3 (32 filters) → MaxPool 2×2 → Flatten (30 × 30 × 32 = 28,800) → Dense (3). Float32 = 4 bytes, Int8 = 1 byte.\n\n**Part 1: Architecture & Memory Analysis**\n\n**Q1.** Compute the total number of parameters $P_{total}$.",
+     "wants": "- نفس الصيغ: $(K_hK_wC_{in}+1)C_{out}$ و $(N_{in}+1)N_{out}$.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Conv1 = 160 و Conv2 = 4,640",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Dense = 86,403",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "المجموع 91,203",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "- Layer 1: $(3 \\times 3 \\times 1 + 1) \\times 16 = 160$\n- Layer 3: $(3 \\times 3 \\times 16 + 1) \\times 32 = 4{,}640$\n- Layer 6 (Dense): $(28{,}800 + 1) \\times 3 = 86{,}403$\n\n$P_{total} = 160 + 4{,}640 + 86{,}403 = 91{,}203$ parameters.",
+     "explain": "- مطابق للحل الرسمي.",
+     "official": [
+      "Layer 1: (3×3×1+1)×16 = 160; Layer 3: (3×3×16+1)×32 = 4,640; Layer 6 (Dense): (28,800+1)×3 = 86,403; Total: 91,203 parameters."
+     ]
+    },
+    {
+     "id": "e12",
+     "title": "Exercise Part 1 – Q2 parameter memory",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Q2.** Memory for parameters $M_{params}$ (FP32).",
+     "wants": "- × 4 ÷ 1024.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "91,203 × 4 / 1024 = 356.26 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "$M_{params} = 91{,}203 \\times 4 / 1024 \\approx 356.26$ KB.",
+     "explain": "- مطابق للحل الرسمي.",
+     "official": [
+      "Mparams = 91,203 × 4 / 1024 = 356.26 KB"
+     ]
+    },
+    {
+     "id": "e13",
+     "title": "Exercise Part 1 – Q3 peak activation",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Q3.** Peak activation memory $M_{hidden}$: identify the largest output feature map.",
+     "wants": "- قارن مخرج L1 و L3 واذكر الأكبر.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "L3: 61×61×32 → 465.13 KB",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1,
+       "t": "L1: 126×126×16 → 992.25 KB = الذروة",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "- Layer 1: $126 \\times 126 \\times 16 \\times 4 / 1024 = 992.25$ KB\n- Layer 3: $61 \\times 61 \\times 32 \\times 4 / 1024 \\approx 465.13$ KB\n\nPeak: Layer 1, 992.25 KB.",
+     "explain": "- الرسمي يكتب 465.12 (تقريب)، والقيمة الدقيقة 465.125.",
+     "official": [
+      "Layer 1: 126×126×16×4 bytes ≈ 992.25 KB; Layer 3: 61×61×32×4 bytes ≈ 465.12 KB; Peak Memory (Layer 1): 992.25 KB"
+     ]
+    },
+    {
+     "id": "e14",
+     "title": "Exercise Part 1 – Q4 total",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Q4.** Total inference memory $M_{total}$.",
+     "wants": "- المجموع.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "356.26 + 992.25 = 1,348.51 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "$M_{total} = 356.26 + 992.25 = 1{,}348.51$ KB.",
+     "explain": "- مطابق.",
+     "official": [
+      "Mtotal = 356.26 + 992.25 = 1,348.51 KB"
+     ]
+    },
+    {
+     "id": "e15",
+     "title": "Exercise Part 1 – Q5 feasibility",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Q5.** Can the model be deployed on the ESP32?",
+     "wants": "- لا + المتراجحة.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "لا: 1,348.51 KB > 520 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "No: 1,348.51 KB > 520 KB of SRAM.",
+     "explain": "- مطابق.",
+     "official": [
+      "Deployment feasibility: No. 1,348.51 KB > 520 KB SRAM."
+     ]
+    },
+    {
+     "id": "e21",
+     "title": "Exercise Part 2 – Q1 independent scenarios",
+     "pts": 2.5,
+     "tag": "in",
+     "lessons": [
+      "ml-09",
+      "ml-10"
+     ],
+     "statement": "**Part 2: Structural Pruning & Optimization**\n\n**Q1.** Independent scenarios: (a) only structural pruning, keeping **8 filters** in each convolutional layer (FP32); (b) only Int8 quantization of the base model. Compute the total memory in each case.",
+     "wants": "- (a) أعد حساب **كل شيء** بـ 8 مرشحات: المعاملات، الذروة، المجموع. (b) المجموع ÷ 4.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "P = 80 + 584 + 21,603 = 22,267",
+       "l": "ml-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "M_params = 86.98 KB",
+       "l": "ml-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "الذروة 496.13 KB والمجموع 583.11 KB",
+       "l": "ml-09"
+      },
+      {
+       "pts": 1,
+       "t": "Int8 فقط: 1,348.51 / 4 = 337.13 KB",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "**(a) Structural pruning only (FP32):** $P = (3 \\times 3 \\times 1 + 1) \\times 8 + (3 \\times 3 \\times 8 + 1) \\times 8 + (7{,}200 + 1) \\times 3 = 80 + 584 + 21{,}603 = 22{,}267$.\n$M_{params} = 22{,}267 \\times 4 / 1024 \\approx 86.98$ KB; new peak (L1) $= 126 \\times 126 \\times 8 \\times 4 / 1024 = 496.13$ KB; total $\\approx 583.11$ KB (still > 520 KB).\n\n**(b) Int8 quantization only:** $M_{total} = 1{,}348.51 / 4 \\approx 337.13$ KB (fits).",
+     "explain": "- **Structural** = حذف مرشحات كاملة، فتتغير **أبعاد** الطبقات: Conv2 يصبح $C_{in} = 8$ و $C_{out} = 8$، و Flatten = 30×30×8 = 7,200.\n- الرسمي كتب «(10 × 8)» لـ Conv1، أي $(9 + 1) \\times 8$.\n- ملاحظة: التقليم وحده **لا يكفي** هنا (583 > 520)، والتكميم وحده يكفي.",
+     "official": [
+      "Only Structural Pruning (FP32): New Ptotal = (10×8) + (3×3×8+1)×8 + (7,200+1)×3 = 80 + 584 + 21,603 = 22,267. Mparams = (22,267×4)/1024 = 86.98 KB. New Peak Activation (L1): (126×126×8×4)/1024 = 496.12 KB. Total: 86.98 + 496.12 = 583.1 KB.",
+      "Only Int8 Quantization: Total Memory / 4 = 1,348.51/4 = 337.13 KB."
+     ]
+    },
+    {
+     "id": "e22",
+     "title": "Exercise Part 2 – Q2 pruned + Int8",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "**Q2.** Pruned + quantized (Int8): total memory, and does it fit?",
+     "wants": "- 583.11 ÷ 4 + حكم.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "583.11 / 4 ≈ 145.78 KB < 520 ✓",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "$M_{total} = 583.11 / 4 \\approx 145.78$ KB $< 520$ KB: it fits.",
+     "explain": "- الرسمي 145.77 (لأنه قرّب 583.1 أولاً).",
+     "official": [
+      "Mtotal = 583.1 KB / 4 = 145.77 KB. Does it fit? Yes, 145.77 KB < 520 KB."
+     ]
+    },
+    {
+     "id": "e31",
+     "title": "Exercise Part 3 – Q1 FLOPs",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Part 3: Computational Cost & Latency**\n\n**Q1.** Total operations (in millions) of the base and pruned models ($\\text{FLOPs}_{Conv} = 2 H' W' K_h K_w C_{in} C_{out}$, $\\text{FLOPs}_{Dense} = 2 N_{in} N_{out}$).",
+     "wants": "- ثلاث طبقات لكل نموذج، بالملايين.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Base: 4.57 + 34.29 + 0.17 ≈ 39.04 M",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1,
+       "t": "Pruned: 2.29 + 4.29 + 0.04 ≈ 6.62 M",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "- Base: $2 \\cdot 126^2 \\cdot 9 \\cdot 1 \\cdot 16 = 4.57$M; $2 \\cdot 61^2 \\cdot 9 \\cdot 16 \\cdot 32 = 34.29$M; $2 \\cdot 28{,}800 \\cdot 3 = 0.17$M; total $\\approx 39.04$ MFLOPs.\n- Pruned: $2.29$M + $2 \\cdot 61^2 \\cdot 9 \\cdot 8 \\cdot 8 = 4.29$M + $0.04$M $\\approx 6.62$ MFLOPs.",
+     "explain": "- **أخطاء حسابية في الحل الرسمي:** يكتب 34.26M (الصحيح **34.29M**)، و 4.27M (الصحيح **4.29M**)، فالمجموع 6.59M (الصحيح **6.62M**). الفرق صغير لكن اكتب القيم الصحيحة.",
+     "official": [
+      "Base Model: (4.57M + 34.26M + 0.17M) = 39 MFLOPs",
+      "Pruned Model: (2.28M + 4.27M + 0.04M) = 6.59 MFLOPs"
+     ]
+    },
+    {
+     "id": "e32",
+     "title": "Exercise Part 3 – Q2 latency",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "ml-07",
+      "ml-10"
+     ],
+     "statement": "**Q2.** Latency of each configuration on a device with **10 MFLOPS in FP32** and **80 MOPS in Int8**.",
+     "wants": "- Latency = FLOPs ÷ throughput، أربع قيم في جدول.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Base: 3.904 s و 0.488 s",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1,
+       "t": "Pruned: 0.662 s و 0.083 s",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "- Base FP32: 39.04 M / 10 M = **3.904 s**\n- Base Int8: 39.04 M / 80 M = **0.488 s**\n- Pruned FP32: 6.62 M / 10 M = **0.662 s**\n- Pruned Int8: 6.62 M / 80 M = **0.083 s**\n\nExample: $39.04 \\times 10^6 / (10 \\times 10^6) = 3.904$ s.",
+     "explain": "- الرسمي: 3.9 / 0.487 / 0.659 / 0.082 (من قيمه المقرّبة).",
+     "official": [
+      "Base (39M): 3.9 s FP32, 0.487 s Int8; Pruned (6.59M): 0.659 s FP32, 0.082 s Int8."
+     ]
+    },
+    {
+     "id": "e33",
+     "title": "Exercise Part 3 – Q3 client 1",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "**Q3.** The base model accuracy is **93%**; structural pruning costs **5%** and Int8 quantization **3%**. Client 1 requires a latency **below 0.2 s**. Which configuration do you recommend, and with what accuracy?",
+     "wants": "- صفِّ الإعدادات حسب القيد ثم خذ **الأدق**.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "الوحيد تحت 0.2 s: Pruned + Int8 (0.083 s)",
+       "l": "ml-10"
+      },
+      {
+       "pts": 0.75,
+       "t": "الدقة 93 − 5 − 3 = 85%",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "Only Pruned + Int8 (0.083 s) is below 0.2 s (it also fits: 145.78 KB). Accuracy: 93% − 5% − 3% = 85%.",
+     "explain": "- نسب الدقة (93%، −5%، −3%) **مستنتجة من الحل الرسمي** لأن النص مفقود.",
+     "official": [
+      "Client 1 (< 0.2s): Best config is Pruned + Int8. Accuracy: 93% − 5% − 3% = 85%."
+     ]
+    },
+    {
+     "id": "e34",
+     "title": "Exercise Part 3 – Q4 client 2",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "**Q4.** Client 2 requires a latency **below 0.5 s**. Which configuration do you recommend, and with what accuracy?",
+     "wants": "- نفس الطريقة: كل من يحقق القيد، ثم الأدق.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "Base + Int8 (0.488 s < 0.5) وهو أدق من Pruned + Int8",
+       "l": "ml-10"
+      },
+      {
+       "pts": 0.75,
+       "t": "الدقة 93 − 3 = 90%",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "Base + Int8 (0.488 s < 0.5 s, 337.13 KB fits) and Pruned + Int8 (0.083 s) satisfy the constraint; Base + Int8 is more accurate: 93% − 3% = 90%.",
+     "explain": "- 0.488 قريبة جداً من 0.5: اكتب الرقم بثلاث خانات لتُظهر أنها **أقل**.",
+     "official": [
+      "Client 2 (< 0.5s): Best config is Base + Int8. Accuracy: 93% − 3% = 90%."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ml-past-cnn-8-16",
+   "kind": "past",
+   "year": "تمرين CNN (2025/26 غالباً)",
+   "lang": "EN",
+   "minutes": 60,
+   "wantsLabel": "ماذا يُطلب بالضبط؟",
+   "paperHeader": {
+    "lines": [
+     "ML for IoT – CNN on ESP32 exercise",
+     "(the file has no header)"
+    ],
+    "course": "Artificial Intelligence for IoT",
+    "duration": "Duration: not written"
+   },
+   "title": "اختبار CNN على ESP32 (8 و 16 مرشحاً) محلولاً",
+   "titleSrc": "second_exam.pdf: CNN 128×128×1, Conv 8 / Conv 16, Dense 3, ESP32 520 KB, Float32 → Int8",
+   "source": "second_exam.pdf بلا ترويسة ولا تاريخ. نفس الشبكة بالضبط عادت في نهائي 2025/26 بضعف المرشحات (16 و 32)، لذلك نرجح أنه الاستجواب الثاني 2025/26 (استنتاج).",
+   "official": "لا حل رسمي ولا نقاط: التوزيع 11 + 9 من عندنا. الصيغ مكتوبة في الورقة نفسها.",
+   "summary": "الجزء 1: المعاملات لكل طبقة، ذاكرة المعاملات، ذروة التنشيط، الحكم على 520 KB. الجزء 2: FLOPs بالـ MFLOPs ثم تكميم Int8 وأثره على النشر.",
+   "questions": [
+    {
+     "id": "q11",
+     "title": "Part 1 – Q1 parameters",
+     "pts": 4,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "You are designing a Convolutional Neural Network (CNN) for an image classification task to be deployed on an ESP32 microcontroller.\n\n- Hardware constraint: the device has **520 KB** of available SRAM.\n- Input: grayscale images of size 128 × 128 × 1.\n- Conv2D: kernel 3 × 3, stride S = 1, padding P = 0. MaxPool: window 2 × 2, stride 2.\n- Data types: standard parameters are Float32 (4 bytes); quantized parameters are Int8 (1 byte). The final Dense layer has an output size of 3.\n\n| Layer | Type | Kernel / Stride | Input Shape | # Kernels | Output Shape |\n|---|---|---|---|---|---|\n| 1 | Conv2D | 3×3, S=1 | 128×128×1 | 8 | 126×126×8 |\n| 2 | MaxPool | 2×2, S=2 | 126×126×8 | — | 63×63×8 |\n| 3 | Conv2D | 3×3, S=1 | 63×63×8 | 16 | 61×61×16 |\n| 4 | MaxPool | 2×2, S=2 | 61×61×16 | — | 30×30×16 |\n| 5 | Flatten | — | 30×30×16 | — | 14400 |\n| 6 | Dense | — | 14400 | — | 3 |\n\n**Part 1: Memory Analysis (Float32)**: assume all weights, biases and activations are stored as Float32 (4 bytes/value).\n\n**1.** Calculate the total number of parameters ($P_{total}$) for the entire model (Conv2D layers + Dense layer). Show your work for each layer. Formulas: $P_{Conv} = (K_h K_w C_{in} + 1) \\cdot C_{out}$, $P_{Dense} = (\\text{InputSize} + 1) \\cdot \\text{OutputSize}$.",
+     "wants": "- تطبيق الصيغتين **لكل طبقة** (مع +1 للـ bias)، و **0** للتجميع و Flatten، ثم المجموع.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Conv1 = 80",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1,
+       "t": "Conv2 = 1,168",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1.5,
+       "t": "Dense = 43,203",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "المجموع 44,451",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "- Layer 1 (Conv2D): $(3 \\cdot 3 \\cdot 1 + 1) \\cdot 8 = 80$\n- Layer 3 (Conv2D): $(3 \\cdot 3 \\cdot 8 + 1) \\cdot 16 = 1{,}168$\n- Layer 6 (Dense): $(14{,}400 + 1) \\cdot 3 = 43{,}203$\n- MaxPool and Flatten: 0 parameters\n\n$P_{total} = 80 + 1{,}168 + 43{,}203 = 44{,}451$ parameters.",
+     "explain": "- لاحظ: طبقة Dense وحدها **97%** من المعاملات، لأن Flatten يحوّل 30×30×16 إلى 14,400 مدخل (الدرس 7).",
+     "official": []
+    },
+    {
+     "id": "q12",
+     "title": "Part 1 – Q2 parameter memory",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**2.** Calculate the memory usage for parameters ($M_{params}$) in kilobytes (KB).",
+     "wants": "- $P \\times 4$ ثم ÷ 1024.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "44,451 × 4 / 1024 ≈ 173.64 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "$M_{params} = \\frac{44{,}451 \\times 4}{1024} = \\frac{177{,}804}{1024} \\approx 173.64$ KB.",
+     "explain": "- KB = 1024 B دائماً عند هذا الأستاذ.",
+     "official": []
+    },
+    {
+     "id": "q13",
+     "title": "Part 1 – Q3 peak activation",
+     "pts": 2.5,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**3.** Calculate the peak activation memory ($M_{hidden}$). Identify the layer with the largest output feature map and calculate its size in KB.",
+     "wants": "- قارن **مخرجات** الطبقات، واذكر **أي طبقة** هي الأكبر، ثم احسب حجمها.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "الطبقة 1 هي الأكبر (126×126×8)",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1.5,
+       "t": "127,008 × 4 / 1024 = 496.125 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "| Layer output (values) | KB (×4/1024) |\n|---|---|\n| L1 126×126×8 = 127,008 | **496.13** |\n| L2 63×63×8 = 31,752 | 124.03 |\n| L3 61×61×16 = 59,536 | 232.56 |\n| L4 30×30×16 = 14,400 | 56.25 |\n\nThe largest output feature map is Layer 1: $M_{hidden} = \\frac{126 \\times 126 \\times 8 \\times 4}{1024} = 496.125$ KB.",
+     "explain": "- الطبقة الأولى غالباً هي الأكبر: الدقة المكانية لم تُخفَّض بعد.\n- هذا هو تعريف «**أكبر خريطة**»؛ تعريف **ping-pong** (مدخل + مخرج) جاء في استجواب 2026/27 (الدرس 7).",
+     "official": []
+    },
+    {
+     "id": "q14",
+     "title": "Part 1 – Q4 feasibility",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**4.** Deployment feasibility: calculate the total inference memory ($M_{total}$) required (parameters + peak activation). Can it be deployed if both parameters and peak activations must fit in SRAM? Justify your answer.",
+     "wants": "- مجموع + مقارنة مع 520 KB + حكم.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "M_total = 173.64 + 496.13 = 669.76 KB",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1.5,
+       "t": "لا: 669.76 > 520 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "$M_{total} = 173.64 + 496.13 \\approx 669.76$ KB. No: $669.76 > 520$ KB, so the Float32 model cannot fit in SRAM.",
+     "explain": "- الحكم بجملة فيها **المتراجحة**.",
+     "official": []
+    },
+    {
+     "id": "q21",
+     "title": "Part 2 – Q1 FLOPs",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Part 2: Computational Cost & Optimization**\n\n**1.** Calculate the total FLOPs for the model using: $\\text{FLOPs}_{Conv} \\approx 2 \\cdot H' \\cdot W' \\cdot K_h \\cdot K_w \\cdot C_{in} \\cdot C_{out}$ (neglect pooling and bias adds) and $\\text{FLOPs}_{Dense} \\approx 2 \\cdot \\text{InputSize} \\cdot \\text{OutputSize}$. Express your answer in MFLOPs.",
+     "wants": "- $H'$ و $W'$ = أبعاد **مخرج** الطبقة. ثلاث طبقات ثم المجموع بـ MFLOPs.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "Conv1 = 2,286,144",
+       "l": "ml-07"
+      },
+      {
+       "pts": 2,
+       "t": "Conv2 = 8,573,184",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1,
+       "t": "Dense = 86,400",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "≈ 10.95 MFLOPs",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "- Conv1: $2 \\cdot 126 \\cdot 126 \\cdot 3 \\cdot 3 \\cdot 1 \\cdot 8 = 2{,}286{,}144$\n- Conv2: $2 \\cdot 61 \\cdot 61 \\cdot 3 \\cdot 3 \\cdot 8 \\cdot 16 = 8{,}573{,}184$\n- Dense: $2 \\cdot 14{,}400 \\cdot 3 = 86{,}400$\n\nTotal $= 10{,}945{,}728$ FLOPs $\\approx 10.95$ MFLOPs.",
+     "explain": "- عكس المعاملات: **Conv2** هي الأغلى حساباً (78%) و Dense رخيصة. المعاملات ≠ الحساب.",
+     "official": []
+    },
+    {
+     "id": "q22",
+     "title": "Part 2 – Q2 Int8",
+     "pts": 4,
+     "tag": "in",
+     "lessons": [
+      "ml-10",
+      "ml-07"
+     ],
+     "statement": "**2.** Quantization (Int8): you apply post-training quantization, converting all parameters and activations to Int8 (1 byte/value).\n- Recalculate $M_{params, Int8}$ in KB.\\n- Recalculate $M_{total, Int8}$ in KB.\\n- Briefly explain how this quantization affects the feasibility of deployment on the ESP32 compared to the Float32 version.",
+     "wants": "- كل حد ÷ 4، ثم مقارنة الحكمين (FP32 لا، INT8 نعم) مع ثمن الدقة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "M_params = 44,451 B ≈ 43.41 KB",
+       "l": "ml-10"
+      },
+      {
+       "pts": 1.5,
+       "t": "M_total = 43.41 + 124.03 = 167.44 KB",
+       "l": "ml-10"
+      },
+      {
+       "pts": 1.5,
+       "t": "يصبح قابلاً للنشر (< 520 KB) مع خسارة دقة طفيفة",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "- $M_{params, Int8} = 44{,}451 \\times 1 / 1024 \\approx 43.41$ KB\n- Peak activation: $127{,}008 / 1024 \\approx 124.03$ KB, so $M_{total, Int8} = 43.41 + 124.03 \\approx 167.44$ KB (= 669.76 / 4).\n\nFeasibility: the Float32 model (669.76 KB) does not fit in 520 KB, while the Int8 model (167.44 KB) fits with about 350 KB to spare. Integer arithmetic is also faster and cheaper in energy; the price is a small accuracy loss due to quantization error (PTQ, no retraining).",
+     "explain": "- **4×** أصغر بالضبط لأن كل القيم (معاملات + تنشيطات) صارت 1 B بدل 4.",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "ml-past-i1-2526",
+   "kind": "past",
+   "year": "استجواب 2025/2026",
+   "lang": "EN",
+   "minutes": 60,
+   "wantsLabel": "ماذا يُطلب بالضبط؟",
+   "paperHeader": {
+    "lines": [
+     "AIoT First Interrogation - 2025/2026",
+     "El Oued University"
+    ],
+    "course": "Artificial Intelligence for IoT",
+    "duration": "Duration: not written on the paper"
+   },
+   "title": "الاستجواب الأول 2025/2026 محلولاً: Logistic Regression على ESP32",
+   "titleSrc": "AIoT First Interrogation - 2025/2026 (smart agriculture, logistic regression, 4 KB, MQTT)",
+   "source": "first_exam.pdf + صورتان لنفس الورقة (29/11). نفس الأستاذ هذه السنة.",
+   "official": "لا يوجد حل رسمي ولا نقاط: الحل والتوزيع (9 + 6 + 5) من عندنا، والمدة غير مكتوبة (60 دقيقة تقديراً للمؤقت).",
+   "summary": "الجزء 1: كود كاذب للاستدلال، حساب التنبؤ، ذاكرة float32، الحكم. الجزء 2: 200 سمة float64 ثم int8. الجزء 3: الاستدلال السحابي عبر MQTT (الأدوار، رسم، مزايا وحدود).",
+   "questions": [
+    {
+     "id": "p1q1",
+     "title": "Part 1 – Q1 pseudo-code",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "ml-04"
+     ],
+     "statement": "A smart agriculture system monitors environmental conditions using the following sensors:\n\n| Sensor | Feature | Unit |\n|---|---|---|\n| DHT22 | Temperature ($T$) | °C |\n| DHT22 | Humidity ($H$) | % |\n| LDR | Light ($L$) | Lux |\n\nThe system uses a logistic regression model to predict whether conditions are **Good (1)** for plant growth or **Bad (0)**. The model is defined as:\n\n$$y = \\sigma(z) = \\sigma(w_0 + w_1 T' + w_2 H' + w_3 L')$$\n\n- Weights: bias $= -3.2$, $w_1 = 0.05$, $w_2 = 0.04$, $w_3 = 0.001$.\n- Prediction: $\\hat y = 1$ (Good) if $y \\ge 0.5$, and $\\hat y = 0$ (Bad) if $y < 0.5$.\n\nInputs are standardized using a standard scaler with these parameters: $\\mu_T = 25, \\sigma_T = 5$; $\\mu_H = 50, \\sigma_H = 10$; $\\mu_L = 300, \\sigma_L = 100$.\n\nThe ESP32 device has 520 KB of total SRAM, but due to system tasks (Wi-Fi, data logging, buffers), only **4 KB of free memory** is available for ML inference.\n\n**Part 1**\n\n**1.** Write a clear, short pseudo-code that describes the complete inference pipeline of this model running on the ESP32.",
+     "wants": "- **كل** مراحل الاستدلال بالترتيب: قراءة الحساسات ← **standard scaler** بـ μ و σ ← $z$ ← **sigmoid** ← العتبة 0.5 ← إخراج.\n- «short» و «clear»: 8 إلى 12 سطراً تكفي، ولا يُطلب كود C حقيقي.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "قراءة الحساسات الثلاثة داخل حلقة",
+       "l": "ml-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "التوحيد (x − μ)/σ بثوابت التدريب",
+       "l": "ml-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "z = bias + Σ wᵢxᵢ ثم sigmoid",
+       "l": "ml-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "العتبة 0.5 ← Good/Bad + الإخراج",
+       "l": "ml-04"
+      }
+     ],
+     "answer": "```text\nCONST b = -3.2 ; w = [0.05, 0.04, 0.001]\nCONST mu = [25, 50, 300] ; sd = [5, 10, 100]\n\nSETUP: init DHT22 and LDR (ADC), connect Wi-Fi if needed\nLOOP every period:\n    x[0] = read_temperature()        # DHT22, °C\n    x[1] = read_humidity()           # DHT22, %\n    x[2] = read_light()              # LDR, Lux\n    FOR i = 0..2: x[i] = (x[i] - mu[i]) / sd[i]     # standard scaler\n    z = b + w[0]*x[0] + w[1]*x[1] + w[2]*x[2]       # linear part\n    y = 1 / (1 + exp(-z))                           # sigmoid\n    IF y >= 0.5: y_hat = 1 (Good) ELSE: y_hat = 0 (Bad)\n    output y_hat (LED / log / publish)\n    sleep(period)\n```",
+     "explain": "- الثوابت (b و w و μ و σ) **محفوظة في الذاكرة** منذ التدريب: الجهاز لا يتعلم، يطبّق فقط.\n- انتبه للترتيب: **التوحيد قبل** الضرب في الأوزان، لأن النموذج تدرّب على قيم موحّدة.\n- الشكل الكامل في الدرس 4 (الشرح 3).",
+     "official": []
+    },
+    {
+     "id": "p1q2",
+     "title": "Part 1 – Q2 prediction",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "ml-04"
+     ],
+     "statement": "**2.** Calculate the final prediction ($\\hat y$) for the given inputs: $T = 30$ °C, $H = 60$ %, $L = 500$ Lux. Show your work clearly.",
+     "wants": "- ثلاث خطوات مكتوبة: **التوحيد** ثم **z** ثم **σ(z)** ثم القرار. «Show your work» = كل تعويض ظاهر.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "T' = 1 ، H' = 1 ، L' = 2",
+       "l": "ml-04"
+      },
+      {
+       "pts": 1,
+       "t": "z = −3.108",
+       "l": "ml-04"
+      },
+      {
+       "pts": 1,
+       "t": "σ(z) ≈ 0.0428 < 0.5 ← ŷ = 0 (Bad)",
+       "l": "ml-04"
+      }
+     ],
+     "answer": "Standardization: $T' = \\frac{30 - 25}{5} = 1$, $H' = \\frac{60 - 50}{10} = 1$, $L' = \\frac{500 - 300}{100} = 2$.\n\nLinear part: $z = -3.2 + 0.05(1) + 0.04(1) + 0.001(2) = -3.2 + 0.092 = -3.108$.\n\nSigmoid: $y = \\frac{1}{1 + e^{3.108}} = \\frac{1}{1 + 22.38} \\approx 0.0428$.\n\nSince $y = 0.0428 < 0.5$, $\\hat y = 0$: conditions are **Bad** for plant growth.",
+     "explain": "- $e^{3.108} \\approx 22.38$ (الآلة الحاسبة).\n- **ملاحظة على المصدر:** الأوزان صغيرة جداً على قيم موحّدة (حول 0 إلى 2)، فـ $z$ يبقى قريباً من −3.2 مهما كانت الظروف، والنموذج يقول **Bad دائماً** تقريباً. الأوزان تبدو مصممة لقيم **خام** (30 و 60 و 500 تعطي z = 1.2 ← Good). نحسب كما طلب النص (بالتوحيد)، ويمكن ذكر الملاحظة في سطر.",
+     "official": []
+    },
+    {
+     "id": "p1q3",
+     "title": "Part 1 – Q3 memory float32",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "ml-04",
+      "ml-07"
+     ],
+     "statement": "**3.** Compute the total memory required (in Bytes and KB) for the entire memory usage in inference. Assume that the size of all parameters, scaler, inputs and the output is float32 (4 bytes per value).",
+     "wants": "- **عدّ القيم** واحدة واحدة (معاملات، scaler، مدخلات، مخرج) ثم × 4 B ثم ÷ 1024.\n- الجواب بوحدتين: **Bytes و KB**.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "العدّ: 4 + 6 + 3 + 1 = 14 قيمة",
+       "l": "ml-04"
+      },
+      {
+       "pts": 1,
+       "t": "14 × 4 = 56 B",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "56 / 1024 ≈ 0.0547 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "| Component | Values |\n|---|---|\n| Parameters: bias + $w_1, w_2, w_3$ | 4 |\n| Scaler: $\\mu_T, \\sigma_T, \\mu_H, \\sigma_H, \\mu_L, \\sigma_L$ | 6 |\n| Inputs: $T, H, L$ (standardized in place) | 3 |\n| Output: $y$ | 1 |\n| **Total** | **14** |\n\n$M = 14 \\times 4 = 56$ B $= 56 / 1024 \\approx 0.0547$ KB.",
+     "explain": "- **KB = 1024 B** في كل حلول هذا الأستاذ.\n- إن حسبت المدخلات الخام والموحّدة منفصلة: 17 × 4 = **68 B**؛ اكتب افتراضك في سطر، والنتيجة لا تغيّر الحكم.",
+     "official": []
+    },
+    {
+     "id": "p1q4",
+     "title": "Part 1 – Q4 deployable?",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-04"
+     ],
+     "statement": "**4.** Determine if this model can be deployed on the ESP32. Justify your answer briefly.",
+     "wants": "- **نعم/لا + مقارنة رقمية** مع 4 KB.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "نعم: 56 B ≪ 4 KB = 4,096 B",
+       "l": "ml-04"
+      }
+     ],
+     "answer": "Yes. The model needs only 56 B (about 0.05 KB), far below the 4 KB (4,096 B) of free memory, and the computation (3 multiplications, a sum and one exponential) is trivial for the ESP32.",
+     "explain": "- الحكم **دائماً بمقارنة**: «56 B < 4,096 B». الكلمة «briefly» تعني سطرين.",
+     "official": []
+    },
+    {
+     "id": "p2q1",
+     "title": "Part 2 – Q1 200 features float64",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "ml-04",
+      "ml-07"
+     ],
+     "statement": "**Part 2**\n\nWe developed the logistic regression model to use **200 features** instead of 3. Each parameter (weights and scaling) is stored as **float64** (8 bytes per value).\n\n**1.** Compute the total memory required (in KB) for all components. Assume that all parameters, scaler, inputs and the output are float64 (8 bytes per value).",
+     "wants": "- نفس العدّ لكن بـ **n = 200**: أوزان n + bias، scaler = 2n، مدخلات n، مخرج 1.\n- الصيغة العامة: $4n + 2$ قيمة.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "العدّ: 201 + 400 + 200 + 1 = 802 قيمة",
+       "l": "ml-04"
+      },
+      {
+       "pts": 1,
+       "t": "802 × 8 = 6,416 B",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "≈ 6.27 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "| Component | Values |\n|---|---|\n| Weights + bias | 200 + 1 = 201 |\n| Scaler ($\\mu$, $\\sigma$ per feature) | 2 × 200 = 400 |\n| Inputs | 200 |\n| Output | 1 |\n| **Total** | **802** |\n\n$M = 802 \\times 8 = 6{,}416$ B $= 6{,}416 / 1024 \\approx 6.27$ KB.",
+     "explain": "- القاعدة: عدد القيم = $4n + 2$ (هنا 4 × 200 + 2 = 802). احفظها، فهي تعمل لأي n.",
+     "official": []
+    },
+    {
+     "id": "p2q2",
+     "title": "Part 2 – Q2 why not deployable",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-04"
+     ],
+     "statement": "**2.** Explain why this model cannot be directly deployed on the ESP32.",
+     "wants": "- السبب الرقمي أولاً (6.27 KB > 4 KB)، ثم سبب ثانٍ إن أمكن.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "6.27 KB > 4 KB المتاحة (+ float64 بطيء على ESP32)",
+       "l": "ml-04"
+      }
+     ],
+     "answer": "Because it needs about 6.27 KB, which exceeds the 4 KB of free memory available for inference (6,416 B > 4,096 B). In addition, float64 doubles the size compared with float32 without a useful accuracy gain here, and the ESP32 FPU supports single precision only, so double-precision arithmetic is emulated in software and slow.",
+     "explain": "- **توضيح إضافي:** وحدة الفاصلة العائمة في ESP32 (Xtensa LX6) **أحادية الدقة** فقط؛ هذا ليس في الدرس، لكنه يقوّي الجواب.",
+     "official": []
+    },
+    {
+     "id": "p2q3",
+     "title": "Part 2 – Q3 int8",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "ml-04",
+      "ml-10"
+     ],
+     "statement": "**3.** To fit the larger (200-feature) model on the ESP32, you decide to quantize all parameters and inputs to **int8** (1 byte per value). Recalculate the total memory usage (in KB) for the 200-feature model after this quantization.",
+     "wants": "- نفس العدد 802 لكن × **1 B**، ثم الحكم.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "802 × 1 = 802 B ≈ 0.78 KB",
+       "l": "ml-10"
+      },
+      {
+       "pts": 1,
+       "t": "يتسع: 0.78 KB < 4 KB (تصغير 8×)",
+       "l": "ml-04"
+      }
+     ],
+     "answer": "$M = 802 \\times 1 = 802$ B $\\approx 0.78$ KB $< 4$ KB, so the quantized model fits (8× smaller than the float64 version).",
+     "explain": "- من float64 إلى int8 = قسمة على **8** (وليس 4 كما من float32).\n- إن بقي المخرج float64: 801 + 8 = 809 B ≈ 0.79 KB، نفس الحكم.\n- عملياً يضاف لكل tensor **scale** (و zero-point) لبضعة بايتات (الدرس 10).",
+     "official": []
+    },
+    {
+     "id": "p3q1",
+     "title": "Part 3 – Q1 MQTT roles",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "ml-04",
+      "ml-01"
+     ],
+     "statement": "**Part 3**\n\nAs an alternative to local deployment, you decide to run the model in the cloud, using **MQTT** for communication.\n\n**1.** Briefly explain the role of the ESP32 client, the MQTT Broker, and the Cloud Inference Service in this system.",
+     "wants": "- ثلاثة أدوار، جملة أو جملتان لكل واحد، مع كلمتي **publish** و **subscribe**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "ESP32: يقرأ الحساسات وينشر البيانات ويشترك في النتيجة",
+       "l": "ml-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "Broker: وسيط يستقبل ويوزع حسب topic، يفصل المرسل عن المستقبل",
+       "l": "ml-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "الخدمة السحابية: تشترك، توحّد، تحسب التنبؤ، تنشره",
+       "l": "ml-04"
+      }
+     ],
+     "answer": "- **ESP32 client:** reads the DHT22 and LDR sensors, publishes the raw measurements to a topic (e.g. `farm/1/sensors`) and subscribes to the prediction topic to act on the result (irrigation, LED). It no longer runs the model.\n- **MQTT Broker:** the central server of the publish/subscribe model; it receives every published message and forwards it to all clients subscribed to that topic, so the device and the cloud never talk directly (decoupling).\n- **Cloud Inference Service:** subscribes to the sensor topic, applies the scaler and the model (any size), and publishes the prediction (e.g. `farm/1/pred`) back through the broker; it can also store data and update the model centrally.",
+     "explain": "- MQTT في الدرس 1 (منصات IoT) والدرس 4 (الشرح 6).",
+     "official": []
+    },
+    {
+     "id": "p3q2",
+     "title": "Part 3 – Q2 architecture diagram",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-04"
+     ],
+     "statement": "**2.** Visualize a simple system architecture diagram showing the components and the flow of communication.",
+     "wants": "- رسم بسيط بالمربعات والأسهم: الحساسات ← ESP32 ← Broker ← السحابة، **والعودة** بالنتيجة. اكتب اسم topic على الأسهم.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "المكونات الأربعة والأسهم في الاتجاهين",
+       "l": "ml-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "أسماء topics أو publish/subscribe على الأسهم",
+       "l": "ml-04"
+      }
+     ],
+     "answer": "```text\nDHT22 + LDR\n     |\n     v\n[ ESP32 client ] -> actuator / LED\n  |  publish          ^  deliver\n  |  farm/1/sensors   |  farm/1/pred\n  v                   |\n[     MQTT Broker (topics)     ]\n  |  deliver          ^  publish\n  |  farm/1/sensors   |  farm/1/pred\n  v                   |\n[ Cloud Inference Service ]\n  scaler + model + storage\n```",
+     "explain": "- في الورقة ارسمه بخط اليد: **مربعات + أسهم + كلمة publish/subscribe**. الاتجاه المزدوج هو ما يميز الجواب الكامل.",
+     "official": []
+    },
+    {
+     "id": "p3q3",
+     "title": "Part 3 – Q3 pros and cons",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-04",
+      "ml-03"
+     ],
+     "statement": "**3.** Briefly discuss **two advantages** and **two limitations** of this MQTT-based cloud solution compared to local inference.",
+     "wants": "- **2 + 2 بالضبط**، كل واحدة في سطر، ومقارنة بـ «local inference».",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "ميزتان: نموذج أكبر بلا قيد 4 KB، تحديث مركزي",
+       "l": "ml-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "حدّان: يعتمد على الاتصال + زمن ذهاب وإياب (أو خصوصية/طاقة)",
+       "l": "ml-03"
+      }
+     ],
+     "answer": "**Advantages**\n- No 4 KB limit: the cloud can run a larger, more accurate model (200 features or more, float32/64) without quantization.\n- Central management: the model can be retrained and updated in one place without reflashing every device; data are stored for monitoring.\n\n**Limitations**\n- Depends on connectivity: no prediction when Wi-Fi or the broker is down.\n- Added latency (network round trip) and energy for radio transmission, plus privacy/security risks because data leave the device (TLS and authentication needed).",
+     "explain": "- هذه نفس محاور الدرس 3: **cloud vs edge** (الحجم، الزمن، الطاقة) وتحديات IoT (الاتصال، الأمن).",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "ml-mock-a",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "paperHeader": {
+    "lines": [
+     "Echahid Hamma Lakhdar University of El-Oued",
+     "Faculty of Exact Sciences",
+     "Department of Computer Science",
+     "2nd Year Master – IoT & Cybersecurity"
+    ],
+    "course": "Module: Machine Learning for IoT · Proposed exam (unofficial)",
+    "duration": "Duration: 1h30 · /20"
+   },
+   "title": "امتحان مقترح A: نسخة من نهائي 2025/26",
+   "titleSrc": "Proposed exam A – 5 questions + CNN on ESP32-S3 (memory, pruning, Int8, latency, clients)",
+   "level": "نفس شكل نهائي 2025/26 بالضبط",
+   "summary": "5 أسئلة قصيرة (التقليم، PTQ/QAT، Recall، latency/throughput، overfitting) + تمرين CNN بـ 12 و 24 مرشحاً: الذاكرة، التقليم و Int8، FLOPs والزمن، وثلاثة عملاء.",
+   "intro": "Answer all questions in English. Calculators are allowed. Use 1 KB = 1024 bytes, Float32 = 4 bytes, Int8 = 1 byte. Show every formula and substitution.",
+   "questions": [
+    {
+     "id": "q1",
+     "title": "Question 1 – structured vs unstructured pruning",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-09"
+     ],
+     "statement": "**Questions (5 points)**\n\n**1.** Distinguish structured and unstructured pruning. Which one gives a real speed-up on a standard microcontroller, and why?",
+     "wants": "- تعريفان + أيهما يسرّع فعلاً + السبب (حساب منتظم/كثيف).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Unstructured = أوزان فردية (نموذج متفرق يحتاج عتاداً خاصاً)؛ Structured = قنوات/مرشحات كاملة ← شبكة كثيفة أصغر تسرّع على أي معالج",
+       "l": "ml-09"
+      }
+     ],
+     "answer": "Unstructured pruning removes individual weights: high compression, but the model becomes sparse and an MCU without sparse kernels still multiplies the zeros, so it rarely runs faster. Structured pruning removes whole neurons, channels or filters: the result is a smaller dense network with regular computation, so it gives a real speed-up on standard hardware.",
+     "explain": "- الدرس 9. مثال: في تمرين النهائي، التقليم البنيوي غيّر أبعاد الطبقات فعلاً (16 ← 8 مرشحات).",
+     "official": []
+    },
+    {
+     "id": "q2",
+     "title": "Question 2 – PTQ vs QAT",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "**2.** Compare post-training quantization (PTQ) and quantization-aware training (QAT). When would you choose QAT?",
+     "wants": "- لكل طريقة: متى تُطبق + الكلفة + الدقة. ثم حالة اختيار QAT.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "PTQ بعد التدريب بمعايرة صغيرة، رخيص وسريع لكن قد يخسر دقة؛ QAT يحاكي التكميم أثناء التدريب ← دقة أعلى بكلفة تدريب؛ يُختار عندما تكون خسارة PTQ كبيرة",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "PTQ converts an already trained model to INT8 using only a small calibration dataset to set the scales: no retraining, cheap and fast, but accuracy can drop on sensitive models. QAT simulates low-precision arithmetic during training (straight-through estimator) so the weights adapt to the quantization error: more training cost but much better accuracy. Choose QAT when PTQ loses too much accuracy (sensitive models, very low bit-widths) and retraining is affordable.",
+     "explain": "- الدرس 10: PTQ = «cheapest and fastest»، QAT = «higher accuracy».",
+     "official": []
+    },
+    {
+     "id": "q3",
+     "title": "Question 3 – recall for a gas-leak detector",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-03"
+     ],
+     "statement": "**3.** A gas-leak detector must almost never miss a real leak. Which metric, precision or recall, must be prioritized? Give its formula.",
+     "wants": "- اختيار + صيغة + تبرير بكلفة FN.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Recall = TP/(TP+FN): تفويت تسرب (FN) خطير أكثر من إنذار كاذب",
+       "l": "ml-03"
+      }
+     ],
+     "answer": "Recall must be prioritized: Recall = TP / (TP + FN). A missed leak (false negative) is dangerous, while a false alarm (false positive, which lowers precision) only costs an unnecessary check.",
+     "explain": "- قاعدة: FN خطير ← Recall؛ FP مكلف ← Precision (الدرس 3).",
+     "official": []
+    },
+    {
+     "id": "q4",
+     "title": "Question 4 – latency vs throughput",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-08"
+     ],
+     "statement": "**4.** Define latency and throughput. Which one matters most for a server that re-analyses one day of stored camera footage every night?",
+     "wants": "- تعريفان + اختيار مبرر (عكس السيارة الذاتية).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Latency = زمن مدخل واحد، Throughput = مدخلات في الثانية؛ هنا Throughput لأن لا أحد ينتظر نتيجة إطار واحد",
+       "l": "ml-08"
+      }
+     ],
+     "answer": "Latency is the time to process a single input; throughput is the number of inputs processed per second. For the nightly batch analysis, throughput matters most: nobody waits for one frame, the goal is to finish the whole day of footage within the night, so large batches that raise throughput are preferred even if each frame takes longer.",
+     "explain": "- عكس سؤال النهائي (السيارة الذاتية ← latency). الدرس 8.",
+     "official": []
+    },
+    {
+     "id": "q5",
+     "title": "Question 5 – overfitting",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-02"
+     ],
+     "statement": "**5.** What is overfitting, how do you detect it, and give two techniques to prevent it.",
+     "wants": "- تعريف + علامة الكشف + تقنيتان.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "حفظ التدريب مع الضجيج: دقة تدريب عالية واختبار ضعيف؛ الوقاية: L1/L2، early stopping، augmentation، ensembles",
+       "l": "ml-02"
+      }
+     ],
+     "answer": "Overfitting happens when the model learns the training data too well, including noise and outliers, so it performs well on training data but poorly on unseen data. It is detected by a gap between high training accuracy and low validation/test accuracy. Prevention: L1/L2 regularization, early stopping on the validation set, data augmentation or ensemble methods.",
+     "explain": "- الدرس 2. «Two techniques»: اكتب اثنتين فقط بوضوح.",
+     "official": []
+    },
+    {
+     "id": "e11",
+     "title": "Exercise Part 1 – Q1 parameters",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Exercise (15 points)**\n\nA camera node classifies **96 × 96 × 1** grayscale images of fruit on a conveyor into 4 quality classes. It runs on an **ESP32-S3 with 512 KB of SRAM**; parameters and the peak activation must both fit in SRAM.\n\n| Layer | Type | Kernel / Stride | Input | # Kernels | Output |\n|---|---|---|---|---|---|\n| 1 | Conv2D | 3×3, S=1, P=0 | 96×96×1 | 12 | 94×94×12 |\n| 2 | MaxPool | 2×2, S=2 | 94×94×12 | — | 47×47×12 |\n| 3 | Conv2D | 3×3, S=1, P=0 | 47×47×12 | 24 | 45×45×24 |\n| 4 | MaxPool | 2×2, S=2 | 45×45×24 | — | 22×22×24 |\n| 5 | Flatten | — | 22×22×24 | — | 11,616 |\n| 6 | Dense | — | 11,616 | — | 4 |\n\nFormulas: $P_{Conv} = (K_hK_wC_{in} + 1)C_{out}$, $P_{Dense} = (N_{in} + 1)N_{out}$, $\\text{FLOPs}_{Conv} = 2H'W'K_hK_wC_{in}C_{out}$, $\\text{FLOPs}_{Dense} = 2N_{in}N_{out}$ (neglect pooling).\n\n**Part 1: Memory Analysis (Float32)**\n\n**Q1.** Compute $P_{total}$, layer by layer.",
+     "wants": "- ثلاث طبقات بمعاملات + المجموع.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Conv1 = 120 و Conv2 = 2,616",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Dense = 46,468",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "المجموع 49,204",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "- Conv1: $(3 \\cdot 3 \\cdot 1 + 1) \\cdot 12 = 120$\n- Conv2: $(3 \\cdot 3 \\cdot 12 + 1) \\cdot 24 = 2{,}616$\n- Dense: $(11{,}616 + 1) \\cdot 4 = 46{,}468$\n\n$P_{total} = 49{,}204$.",
+     "explain": "- MaxPool و Flatten = 0.",
+     "official": []
+    },
+    {
+     "id": "e12",
+     "title": "Exercise Part 1 – Q2 parameter memory",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Q2.** $M_{params}$ in KB.",
+     "wants": "- × 4 ÷ 1024.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "49,204 × 4 / 1024 ≈ 192.20 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "$M_{params} = 49{,}204 \\times 4 / 1024 \\approx 192.20$ KB.",
+     "explain": "- 196,816 B.",
+     "official": []
+    },
+    {
+     "id": "e13",
+     "title": "Exercise Part 1 – Q3 peak activation",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Q3.** Peak activation memory $M_{hidden}$ (largest output feature map).",
+     "wants": "- قارن L1 و L3 واذكر الطبقة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "L1: 94×94×12×4/1024 = 414.19 KB (L3 = 189.84 KB)",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "L1: $94 \\cdot 94 \\cdot 12 \\cdot 4 / 1024 \\approx 414.19$ KB; L3: $45 \\cdot 45 \\cdot 24 \\cdot 4 / 1024 \\approx 189.84$ KB. Peak = Layer 1, 414.19 KB.",
+     "explain": "- الطبقة الأولى دائماً المرشحة الأولى.",
+     "official": []
+    },
+    {
+     "id": "e14",
+     "title": "Exercise Part 1 – Q4 total and feasibility",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Q4.** Compute $M_{total}$ and decide whether the model can be deployed.",
+     "wants": "- مجموع + متراجحة.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "192.20 + 414.19 = 606.39 KB",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "لا: > 512 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "$M_{total} = 192.20 + 414.19 \\approx 606.39$ KB $> 512$ KB: the FP32 model cannot be deployed.",
+     "explain": "- 606.39 ليست بعيدة عن 512: تحسين واحد قد يكفي.",
+     "official": []
+    },
+    {
+     "id": "e21",
+     "title": "Exercise Part 2 – Q1 independent scenarios",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "ml-09",
+      "ml-10"
+     ],
+     "statement": "**Part 2: Optimization**\n\n**Q1.** Independent scenarios: (a) structural pruning only, halving the filters (Conv1: 6, Conv2: 12), FP32; (b) Int8 quantization only of the base model. Give the total memory and the verdict for each.",
+     "wants": "- (a) كل الأبعاد تتغير (Conv2 مدخله 6، Flatten = 22×22×12). (b) ÷ 4.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "P = 60 + 660 + 23,236 = 23,956 ← 93.58 KB",
+       "l": "ml-09"
+      },
+      {
+       "pts": 1,
+       "t": "الذروة 207.09 KB، المجموع 300.67 KB ✓",
+       "l": "ml-09"
+      },
+      {
+       "pts": 1,
+       "t": "Int8: 606.39/4 = 151.60 KB ✓",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "**(a)** $P = (9 + 1) \\cdot 6 + (3 \\cdot 3 \\cdot 6 + 1) \\cdot 12 + (5{,}808 + 1) \\cdot 4 = 60 + 660 + 23{,}236 = 23{,}956$; $M_{params} \\approx 93.58$ KB; peak (L1) $= 94 \\cdot 94 \\cdot 6 \\cdot 4 / 1024 \\approx 207.09$ KB; total $\\approx 300.67$ KB $< 512$ KB: fits.\n\n**(b)** $606.39 / 4 \\approx 151.60$ KB $< 512$ KB: fits.",
+     "explain": "- هنا (عكس النهائي) **كل** تقنية وحدها تكفي، لأن النموذج أقرب للحد.",
+     "official": []
+    },
+    {
+     "id": "e22",
+     "title": "Exercise Part 2 – Q2 pruned + Int8",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "**Q2.** Combine pruning and Int8. Compute the total memory and the compression ratio compared with the base FP32 model.",
+     "wants": "- ÷ 4 ثم نسبة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "300.67 / 4 ≈ 75.17 KB",
+       "l": "ml-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "النسبة 606.39 / 75.17 ≈ 8.1×",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "$M_{total} = 300.67 / 4 \\approx 75.17$ KB; compression $\\approx 606.39 / 75.17 \\approx 8.1\\times$.",
+     "explain": "- التقليم (≈ 2×) والتكميم (4×) **يتضاعفان**.",
+     "official": []
+    },
+    {
+     "id": "e31",
+     "title": "Exercise Part 3 – Q1 FLOPs",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Part 3: Computational Cost & Latency**\n\n**Q1.** Compute the FLOPs of the base and pruned models (in MFLOPs).",
+     "wants": "- ست قيم + مجموعان.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Base: 1.91 + 10.50 + 0.09 ≈ 12.50 M",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1,
+       "t": "Pruned: 0.95 + 2.62 + 0.05 ≈ 3.63 M",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "- Base: $2 \\cdot 94^2 \\cdot 9 \\cdot 1 \\cdot 12 = 1{,}908{,}576$; $2 \\cdot 45^2 \\cdot 9 \\cdot 12 \\cdot 24 = 10{,}497{,}600$; $2 \\cdot 11{,}616 \\cdot 4 = 92{,}928$; total $= 12{,}499{,}104 \\approx 12.50$ MFLOPs.\n- Pruned: $954{,}288 + 2{,}624{,}400 + 46{,}464 = 3{,}625{,}152 \\approx 3.63$ MFLOPs.",
+     "explain": "- Conv2 يتأثر مرتين بالتقليم ($C_{in}$ و $C_{out}$ نصفان ← ÷ 4).",
+     "official": []
+    },
+    {
+     "id": "e32",
+     "title": "Exercise Part 3 – Q2 latency",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "ml-07",
+      "ml-10"
+     ],
+     "statement": "**Q2.** The device reaches **10 MFLOPS in FP32** and **80 MOPS in Int8**. Compute the latency of the four configurations.",
+     "wants": "- FLOPs ÷ throughput، جدول.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Base: 1.250 s و 0.156 s",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1,
+       "t": "Pruned: 0.363 s و 0.045 s",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "- Base FP32: 12.50 M / 10 M = **1.250 s** · 606.39 KB ✗ · 94%\n- Base Int8: 12.50 M / 80 M = **0.156 s** · 151.60 KB · 92%\n- Pruned FP32: 3.63 M / 10 M = **0.363 s** · 300.67 KB · 90%\n- Pruned Int8: 3.63 M / 80 M = **0.045 s** · 75.17 KB · 88%",
+     "explain": "- جدول واحد فيه الزمن والذاكرة والدقة يجعل أسئلة العملاء التالية سريعة جداً.",
+     "official": []
+    },
+    {
+     "id": "e33",
+     "title": "Exercise Part 3 – Q3 client 1",
+     "pts": 0.75,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "**Q3.** Base accuracy is **94%**; pruning costs **4%**, Int8 costs **2%**. Client 1 needs a latency **below 0.1 s**. Recommend a configuration and give its accuracy.",
+     "wants": "- من يحقق القيد؟ ثم الأدق.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "Pruned + Int8 فقط (0.045 s) ← 94 − 4 − 2 = 88%",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "Only Pruned + Int8 (0.045 s) is below 0.1 s: accuracy 94% − 4% − 2% = 88%.",
+     "explain": "- Base Int8 = 0.156 s > 0.1.",
+     "official": []
+    },
+    {
+     "id": "e34",
+     "title": "Exercise Part 3 – Q4 client 2",
+     "pts": 0.75,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "**Q4.** Client 2 cannot run integer kernels (FP32 only) and needs a latency **below 0.5 s**. Recommend a configuration.",
+     "wants": "- استبعد Int8 أولاً.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "Pruned FP32: 0.363 s، 300.67 KB ✓ ← 90%",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "FP32 only: Base FP32 is too slow (1.25 s) and does not fit (606.39 KB); Pruned FP32 takes 0.363 s and 300.67 KB: accuracy 94% − 4% = 90%.",
+     "explain": "- القيد الإضافي يغيّر الجواب.",
+     "official": []
+    },
+    {
+     "id": "e35",
+     "title": "Exercise Part 3 – Q5 client 3",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-10",
+      "ml-07"
+     ],
+     "statement": "**Q5.** Client 3 accepts up to **2 s** of latency and wants the highest possible accuracy. Is Base FP32 (94%) a valid answer? Recommend a configuration.",
+     "wants": "- فخ: الزمن مقبول، لكن **الذاكرة**؟",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Base FP32 مرفوض: 606.39 KB > 512 KB رغم 1.25 s < 2 s",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "الأفضل Base Int8 ← 92%",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "No: Base FP32 meets the latency (1.25 s < 2 s) but needs 606.39 KB > 512 KB, so it cannot be deployed. The most accurate valid configuration is Base Int8 (0.156 s, 151.60 KB): 92%.",
+     "explain": "- **كل** القيود معاً: الزمن **و** الذاكرة. هذا ما يميز الجواب الكامل.",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "ml-mock-b",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "paperHeader": {
+    "lines": [
+     "Echahid Hamma Lakhdar University of El-Oued",
+     "Faculty of Exact Sciences",
+     "Department of Computer Science",
+     "2nd Year Master – IoT & Cybersecurity"
+    ],
+    "course": "Module: Machine Learning for IoT · Proposed exam (unofficial)",
+    "duration": "Duration: 1h30 · /20"
+   },
+   "title": "امتحان مقترح B: شكل استجواب 2026/27 (ب)",
+   "titleSrc": "Proposed exam B – 5 questions + depthwise-separable CNN on XIAO ESP32S3 (flash, ping-pong RAM, MACs, FPS, INT8)",
+   "level": "الأرجح لهذه السنة: تمرين على نمط MicroFaceNet",
+   "summary": "5 أسئلة قصيرة (حرارة KD، سحابة/حافة/هجين، bias–variance، حدود FLOPs، LSTM) + تمرين كاشف أشخاص: معاملات كل طبقة، Flash، ذروة ping-pong، MACs و FPS، INT8، ومقارنة depthwise separable بالالتفاف العادي.",
+   "intro": "Answer all questions in English. Calculators are allowed. Use 1 KB = 1024 bytes, Float32 = 4 bytes, Int8 = 1 byte. Show every formula and substitution.",
+   "questions": [
+    {
+     "id": "q1",
+     "title": "Question 1 – KD temperature",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-09"
+     ],
+     "statement": "**Questions (5 points)**\n\n**1.** In knowledge distillation, why does the teacher provide \"soft\" predictions obtained with a temperature T > 1 instead of hard labels?",
+     "wants": "- ماذا تفعل T + ما المعلومة الإضافية للطالب.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "T تليّن softmax فتظهر علاقات الفئات وعدم اليقين (dark knowledge)، فيتعلم الطالب أكثر من الوسم الصلب",
+       "l": "ml-09"
+      }
+     ],
+     "answer": "Dividing the logits by T > 1 softens the softmax: p_i = exp(z_i/T) / sum_j exp(z_j/T). The soft distribution keeps the teacher's inter-class relationships and uncertainty (e.g. a face is \"a bit similar\" to another identity), information that a one-hot label throws away. The student learns from it through the KL term of the loss, which helps a small model reach higher accuracy.",
+     "explain": "- الخسارة: $\\alpha\\,CE(y, p_s) + (1-\\alpha)\\,T^2\\,KL(p_t \\Vert p_s)$ (الدرس 9).",
+     "official": []
+    },
+    {
+     "id": "q2",
+     "title": "Question 2 – cloud, edge, hybrid",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-03"
+     ],
+     "statement": "**2.** Give one advantage and one drawback of cloud, edge and hybrid deployment of an ML model in IoT.",
+     "wants": "- 3 × (ميزة + عيب)، جدول صغير.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "سحابة: نماذج كبيرة/زمن واتصال؛ حافة: زمن منخفض وخصوصية/موارد محدودة؛ هجين: أفضل الاثنين/تعقيد",
+       "l": "ml-03"
+      }
+     ],
+     "answer": "- Cloud: large models and central updates; but needs connectivity and adds latency.\n- Edge: low latency, offline operation and privacy (data stay local); but limited memory, compute and energy.\n- Hybrid (e.g. light model on the device, heavy model in the cloud): balances both; but more complex to design, synchronize and secure.",
+     "explain": "- القيود الحاسمة في الدرس 3: حجم النموذج، الزمن، الطاقة.",
+     "official": []
+    },
+    {
+     "id": "q3",
+     "title": "Question 3 – bias–variance",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-02"
+     ],
+     "statement": "**3.** Explain the bias–variance trade-off and link it to underfitting and overfitting.",
+     "wants": "- تعريفان + الربط + الهدف.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Bias = افتراضات بسيطة جداً (underfitting)، Variance = تعقيد زائد (overfitting)؛ خفض أحدهما يرفع الآخر؛ الهدف أقل خطأ كلي",
+       "l": "ml-02"
+      }
+     ],
+     "answer": "Bias is the error from overly simple assumptions; variance is the error from too much sensitivity to the training data (too much complexity). A too simple model has high bias and low variance (underfitting); a too complex model has low bias and high variance (overfitting). Decreasing one usually increases the other, so we look for the sweet spot that minimizes the total error (regularization, cross-validation, ensembles).",
+     "explain": "- الدرس 2.",
+     "official": []
+    },
+    {
+     "id": "q4",
+     "title": "Question 4 – FLOPs are not enough",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "**4.** Why can a model with 50% fewer FLOPs fail to run faster on a microcontroller? Give two reasons.",
+     "wants": "- سببان: حركة البيانات/الذاكرة، والتفرق غير المنتظم (أو ضعف الاستغلال).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "الزمن تحكمه حركة البيانات والجدولة: unstructured sparsity لا يسرّع بلا kernels متفرقة، والوصول للذاكرة (PSRAM) يسيطر",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "Latency is not only arithmetic: (1) memory traffic often dominates, e.g. activations stored in slow external PSRAM or weights read from flash; (2) unstructured sparsity gives irregular access and the MCU still multiplies the zeros without sparse kernels; also poor utilization or no operator fusion. FLOPs reduction must be matched to the hardware (structured pruning, INT8, fusion).",
+     "explain": "- الدرس 10: «FLOPs are not enough».",
+     "official": []
+    },
+    {
+     "id": "q5",
+     "title": "Question 5 – LSTM for sensor sequences",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-06"
+     ],
+     "statement": "**5.** A vibration sensor sends a time series. Why is an LSTM better suited than a plain RNN to detect a fault pattern that spans many time steps?",
+     "wants": "- مشكلة RNN + حل LSTM (البوابات).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "RNN تعاني vanishing gradient فتنسى البعيد؛ LSTM بخلية ذاكرة وبوابات (forget/input/output) تحفظ الاعتماديات الطويلة",
+       "l": "ml-06"
+      }
+     ],
+     "answer": "A plain RNN passes information through a hidden state, but its gradients vanish over long sequences, so it forgets distant time steps. An LSTM adds a cell state controlled by forget, input and output gates, which decide what to keep or discard; this preserves long-term dependencies, so a pattern spread over many steps can be learned.",
+     "explain": "- الدرس 6. GRU بديل أخف (بوابتان).",
+     "official": []
+    },
+    {
+     "id": "e1a",
+     "title": "Exercise – (a) parameters",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**Exercise (15 points)**\n\nA **person detector** runs on a Seeed Studio XIAO ESP32S3 Sense (Flash 8 MB, PSRAM 8 MB, internal SRAM **512 KB**, FP32 ≈ **0.5 GFLOP/s**, INT8 ≈ **2 GFLOP/s**). It wakes a door camera when a person is present (2 classes). The network below takes a **128 × 128 × 3** image; all layers have bias = False (BatchNorm folded); 3×3 kernels use padding 1.\n\n| L | Operation | Kernel / stride | Input shape | Output shape |\n|---|---|---|---|---|\n| L1 | Conv2D + ReLU | 3×3, s=2 | 128×128×3 | 64×64×16 |\n| L2 | Depthwise Conv + ReLU | 3×3, s=1 | 64×64×16 | 64×64×16 |\n| L3 | Pointwise Conv + ReLU | 1×1, s=1 | 64×64×16 | 64×64×32 |\n| L4 | Depthwise Conv + ReLU | 3×3, s=2 | 64×64×32 | 32×32×32 |\n| L5 | Pointwise Conv + ReLU | 1×1, s=1 | 32×32×32 | 32×32×64 |\n| L6 | Depthwise Conv + ReLU | 3×3, s=2 | 32×32×64 | 16×16×64 |\n| L7 | Pointwise Conv + ReLU | 1×1, s=1 | 16×16×64 | 16×16×128 |\n| L8 | Global Depthwise Conv | 16×16, s=1 | 16×16×128 | 1×1×128 |\n| L9 | Linear Pointwise Conv (logits) | 1×1, s=1 | 1×1×128 | 1×1×2 |\n\nFormulas: $P_{std} = K^2C_{in}C_{out}$, $P_{dw} = K^2C$, $P_{pw} = P_{lin} = C_{in}C_{out}$, $P_{gd} = HWC$; $\\text{MAC}_{std} = H'W'C_{out}K^2C_{in}$, $\\text{MAC}_{dw} = H'W'CK^2$, $\\text{MAC}_{pw} = H'W'C_{out}C_{in}$, $\\text{MAC}_{gd} = HWC$, $\\text{MAC}_{lin} = C_{in}C_{out}$; FLOPs = 2 × MACs; ping-pong RAM $A_i = (In_i + Out_i)\\,b$, $A_{peak} = \\max_i A_i$.\n\n**1.** For the FLOAT32 model:\n\n(a) calculate the parameter count of every layer and the total;",
+     "wants": "- صيغة حسب نوع الطبقة، بلا bias.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "L1–L7",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1,
+       "t": "L8 = 32,768 و L9 = 256",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "المجموع 45,216",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "| Layer: formula | $P$ |\n|---|---|\n| L1 Conv2D: 3·3·3·16 | 432 |\n| L2 Depthwise: 3·3·16 | 144 |\n| L3 Pointwise: 16·32 | 512 |\n| L4 Depthwise: 3·3·32 | 288 |\n| L5 Pointwise: 32·64 | 2,048 |\n| L6 Depthwise: 3·3·64 | 576 |\n| L7 Pointwise: 64·128 | 8,192 |\n| L8 GDConv: 16·16·128 | 32,768 |\n| L9 Linear PW: 128·2 | 256 |\n| **Total** | **45,216** |",
+     "explain": "- GDConv بـ 16×16×128 = 32,768 هي أثقل طبقة (72%).",
+     "official": []
+    },
+    {
+     "id": "e1b",
+     "title": "Exercise – (b) flash",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "(b) the Flash memory for the weights (B and KB);",
+     "wants": "- × 4.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "180,864 B = 176.63 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "$45{,}216 \\times 4 = 180{,}864$ B $\\approx 176.63$ KB.",
+     "explain": "- 176.625 بالضبط.",
+     "official": []
+    },
+    {
+     "id": "e1c",
+     "title": "Exercise – (c) peak RAM",
+     "pts": 2.5,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "(c) the peak activation RAM (ping-pong) and the layer that peaks;",
+     "wants": "- جدول In + Out، الأكبر × 4.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "جدول A_i",
+       "l": "ml-07"
+      },
+      {
+       "pts": 1,
+       "t": "L3: 196,608 × 4 = 768 KB",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "| Layer: $In_i + Out_i$ | Values |\n|---|---|\n| L1: 49,152 + 65,536 | 114,688 |\n| L2: 65,536 + 65,536 | 131,072 |\n| L3: 65,536 + 131,072 | **196,608** |\n| L4: 131,072 + 32,768 | 163,840 |\n| L5: 32,768 + 65,536 | 98,304 |\n| L6: 65,536 + 16,384 | 81,920 |\n| L7: 16,384 + 32,768 | 49,152 |\n| L8: 32,768 + 128 | 32,896 |\n| L9: 128 + 2 | 130 |\n\nPeak at **L3**: $(64 \\cdot 64 \\cdot 16 + 64 \\cdot 64 \\cdot 32) \\times 4 = 196{,}608 \\times 4 = 786{,}432$ B $= 768$ KB.",
+     "explain": "- نفس نمط MicroFaceNet: أول pointwise بالدقة الكاملة.",
+     "official": []
+    },
+    {
+     "id": "e1d",
+     "title": "Exercise – (d) MACs, FLOPs, FPS",
+     "pts": 2.5,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "(d) the total MACs, FLOPs and the maximum theoretical FPS in FP32;",
+     "wants": "- MACs لكل طبقة ← × 2 ← FPS.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "MACs = 9,126,144",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "FLOPs = 18,252,288",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "FPS ≈ 27.4",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "| L | MACs |\n|---|---|\n| L1 | 1,769,472 |\n| L2 | 589,824 |\n| L3 | 2,097,152 |\n| L4 | 294,912 |\n| L5 | 2,097,152 |\n| L6 | 147,456 |\n| L7 | 2,097,152 |\n| L8 | 32,768 |\n| L9 | 256 |\n| **Total** | **9,126,144** |\n\nFLOPs $= 18{,}252{,}288 \\approx 18.25$ M; $\\text{FPS}_{max} = 0.5 \\times 10^9 / 18{,}252{,}288 \\approx 27.4$.",
+     "explain": "- الطبقات pointwise الثلاث = 2,097,152 لكل واحدة (69% من الحساب).",
+     "official": []
+    },
+    {
+     "id": "e1e",
+     "title": "Exercise – (e) verdict FP32",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "(e) verdict: does the FP32 model fit, and does it run well?",
+     "wants": "- Flash، SRAM، FPS.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Flash ✓، الذروة 768 KB > 512 KB ← PSRAM أبطأ؛ 27 FPS حد نظري",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "Weights (176.63 KB) fit in flash, but the 768 KB arena exceeds the 512 KB SRAM and must go to the slower PSRAM; at most 27.4 FPS in theory, less in practice. It runs, but FP32 is not the efficient choice.",
+     "explain": "- نفس منطق 2026/27 (ب).",
+     "official": []
+    },
+    {
+     "id": "e2",
+     "title": "Exercise – 2. INT8",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "**2.** Apply full INT8 quantization (weights and activations): (a) Flash; (b) peak arena; (c) does it fit in SRAM?; (d) new maximum FPS at 2 GFLOP/s.",
+     "wants": "- أربع نتائج قصيرة.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Flash 44.16 KB",
+       "l": "ml-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "Arena 192 KB",
+       "l": "ml-10"
+      },
+      {
+       "pts": 1,
+       "t": "192 < 512 KB ✓",
+       "l": "ml-10"
+      },
+      {
+       "pts": 1,
+       "t": "FPS ≈ 109.6",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "(a) $45{,}216$ B $\\approx 44.16$ KB. (b) $196{,}608$ B $= 192$ KB (L3). (c) $192 < 512$ KB: fits in fast SRAM, no PSRAM. (d) $2 \\times 10^9 / 18{,}252{,}288 \\approx 109.6$ FPS.",
+     "explain": "- كل حد ÷ 4، والسرعة × 4.",
+     "official": []
+    },
+    {
+     "id": "e3",
+     "title": "Exercise – 3. depthwise separable vs standard",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "ml-07"
+     ],
+     "statement": "**3.** Suppose L2 + L3 (depthwise 3×3 then pointwise 16 → 32) were replaced by one standard 3×3 convolution 16 → 32 (s = 1, output 64×64×32). Compare parameters and MACs, and give the reduction factor.",
+     "wants": "- حساب الطريقتين ← النسبة ← (اختياري) الصيغة 1/(1/C_out + 1/K²).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Standard: P = 4,608، MAC = 18,874,368",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "DS: P = 656، MAC = 2,686,976",
+       "l": "ml-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "التخفيض ≈ 7×",
+       "l": "ml-07"
+      }
+     ],
+     "answer": "Standard: $P = 3 \\cdot 3 \\cdot 16 \\cdot 32 = 4{,}608$; MACs $= 64 \\cdot 64 \\cdot 32 \\cdot 9 \\cdot 16 = 18{,}874{,}368$.\n\nDepthwise separable: $P = 144 + 512 = 656$; MACs $= 589{,}824 + 2{,}097{,}152 = 2{,}686{,}976$.\n\nReduction $\\approx 7.02\\times$ for both, matching $1 / (1/C_{out} + 1/K^2) = 1 / (1/32 + 1/9) \\approx 7.02$.",
+     "explain": "- لهذا تستعمل MicroFaceNet و MobileNet طبقات depthwise + pointwise.",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "ml-mock-c",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "paperHeader": {
+    "lines": [
+     "Echahid Hamma Lakhdar University of El-Oued",
+     "Faculty of Exact Sciences",
+     "Department of Computer Science",
+     "2nd Year Master – IoT & Cybersecurity"
+    ],
+    "course": "Module: Machine Learning for IoT · Proposed exam (unofficial)",
+    "duration": "Duration: 1h30 · /20"
+   },
+   "title": "امتحان مقترح C: ML كلاسيكي على 2 KB + تحجيم Transformer",
+   "titleSrc": "Proposed exam C – 5 questions + softmax/Random Forest on 2 KB + Transformer sizing (12d², 4P, KV cache, 6PD)",
+   "level": "يغطي الاستجواب (أ) والفصل 4",
+   "summary": "5 أسئلة قصيرة (التطبيع، ReLU/softmax، low-rank، تحديات IoT، لماذا INT8) + تمرين softmax و Random Forest على 2 KB + تمرين Transformer: المعاملات، الذاكرة، تدريب Adam، KV cache، و 6PD.",
+   "intro": "Answer all questions in English. Calculators are allowed. Use 1 KB = 1024 bytes, Float32 = 4 bytes, Int8 = 1 byte. Show every formula and substitution.",
+   "questions": [
+    {
+     "id": "q1",
+     "title": "Question 1 – normalization vs standardization",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-02"
+     ],
+     "statement": "**Questions (5 points)**\n\n**1.** Give the formulas of min–max normalization and standardization. Which statistics must the device use at inference time?",
+     "wants": "- صيغتان + «إحصاءات التدريب».",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Xnorm = (X − Xmin)/(Xmax − Xmin)، X' = (X − μ)/σ؛ الجهاز يستعمل μ و σ (أو min و max) المحسوبة من بيانات التدريب",
+       "l": "ml-02"
+      }
+     ],
+     "answer": "Normalization: X_norm = (X - X_min) / (X_max - X_min), range 0-1. Standardization: X' = (X - mu) / sigma, zero mean and unit variance. At inference the device must reuse the statistics computed on the training data (stored as constants, like the scaler parameters of the interrogations), never statistics of the new samples.",
+     "explain": "- لهذا تُحسب μ و σ ضمن ذاكرة النموذج في الاستجوابات (الدرس 4).",
+     "official": []
+    },
+    {
+     "id": "q2",
+     "title": "Question 2 – ReLU and softmax",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-05"
+     ],
+     "statement": "**2.** Why is ReLU preferred in the hidden layers of a model for a microcontroller, and why is softmax used at the output of a multi-class classifier?",
+     "wants": "- سببان لـ ReLU + دور softmax.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "ReLU = max(0,x) رخيصة ولا تشبع (تتجنب vanishing gradient)؛ softmax تحوّل logits إلى احتمالات مجموعها 1",
+       "l": "ml-05"
+      }
+     ],
+     "answer": "ReLU = max(0, x) costs one comparison (no exponential) and does not saturate for positive inputs, which avoids the vanishing gradient of sigmoid and tanh. Softmax turns the K output logits into probabilities that are positive and sum to 1, so the predicted class is the one with the highest probability.",
+     "explain": "- الدرس 5 (جدول دوال التنشيط).",
+     "official": []
+    },
+    {
+     "id": "q3",
+     "title": "Question 3 – low-rank factorization",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-09"
+     ],
+     "statement": "**3.** A dense layer has a 512 × 512 weight matrix. It is approximated by low-rank factorization with rank k = 32. Give the parameter counts before and after, and the compression ratio.",
+     "wants": "- A = UV، العدّ قبل وبعد، النسبة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "512² = 262,144 ← 512·32 + 32·512 = 32,768 ← 8×",
+       "l": "ml-09"
+      }
+     ],
+     "answer": "A ≈ UV with U (512 × 32) and V (32 × 512). Before: 512 × 512 = 262,144 parameters. After: 512 × 32 + 32 × 512 = 32,768 parameters, an 8× compression (storage goes from O(mn) to O(k(m + n))).",
+     "explain": "- 262,144 ÷ 32,768 = 8.",
+     "official": []
+    },
+    {
+     "id": "q4",
+     "title": "Question 4 – IoT deployment challenges",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-03"
+     ],
+     "statement": "**4.** List the four challenges of deploying ML models in IoT environments.",
+     "wants": "- أربعة بالضبط.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Resource constraints، connectivity، model updates & maintenance، security & privacy",
+       "l": "ml-03"
+      }
+     ],
+     "answer": "Resource constraints (memory, compute, energy), connectivity issues, model updates and maintenance, and security and privacy concerns.",
+     "explain": "- الدرس 3. كل فصل لاحق يعالج واحداً منها.",
+     "official": []
+    },
+    {
+     "id": "q5",
+     "title": "Question 5 – why INT8 is faster",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-10"
+     ],
+     "statement": "**5.** Why does INT8 inference run faster and use less energy than FP32 on embedded hardware?",
+     "wants": "- 3 أسباب: حجم، وحدات صحيحة، طاقة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "4× أصغر (نطاق ذاكرة أقل)، وحدات حساب صحيحة مخصصة/SIMD، وكلفة طاقة أقل لكل عملية ولكل بايت منقول",
+       "l": "ml-10"
+      }
+     ],
+     "answer": "INT8 values are 4× smaller than FP32, so 4× fewer bytes move between memory and the processor; integer units (often SIMD, several INT8 operations per cycle) are faster than floating-point units; and 8-bit integer arithmetic and fewer memory accesses cost much less energy. The price is a small quantization error.",
+     "explain": "- مثال: XIAO ESP32S3 = 0.5 GFLOP/s FP32 مقابل 2 GOP/s INT8.",
+     "official": []
+    },
+    {
+     "id": "e1a",
+     "title": "Exercise 1 – Q1 softmax prediction",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "ml-04"
+     ],
+     "statement": "**Exercise 1: Classic ML on a tiny budget (7 points)**\n\nA motor-monitoring node (ESP32-C3, **2 KB** of free RAM for inference) classifies the machine state into class 0 *Normal*, class 1 *Warning*, class 2 *Fault* from the temperature $T$ (°C) and the vibration level $V$ (g). A softmax regression $z = Wx + b$, $\\hat p_k = e^{z_k} / \\sum_j e^{z_j}$ uses standardized inputs $x = [T', V']$ with $\\mu_T = 40, \\sigma_T = 10$; $\\mu_V = 2.0, \\sigma_V = 0.5$:\n\n$$W = \\begin{bmatrix} 0.4 & -0.2 \\\\ 0.1 & 0.3 \\\\ -0.5 & 0.6 \\end{bmatrix}, \\quad b = \\begin{bmatrix} 0.2 \\\\ 0.0 \\\\ -0.4 \\end{bmatrix}$$\n\n**Q1.** For $T = 55$ °C and $V = 3.0$ g, compute $x$, the logits, the probabilities and the predicted class.",
+     "wants": "- نفس خطوات استجواب 2026/27 (أ).",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "x = [1.5, 2.0]",
+       "l": "ml-04"
+      },
+      {
+       "pts": 1,
+       "t": "z = [0.40, 0.75, 0.05]",
+       "l": "ml-04"
+      },
+      {
+       "pts": 1,
+       "t": "p ≈ [0.320, 0.454, 0.226]",
+       "l": "ml-04"
+      },
+      {
+       "pts": 0.25,
+       "t": "الفئة 1: Warning",
+       "l": "ml-04"
+      }
+     ],
+     "answer": "$T' = (55 - 40)/10 = 1.5$, $V' = (3.0 - 2.0)/0.5 = 2.0$.\n\n$z_0 = 0.4(1.5) - 0.2(2) + 0.2 = 0.40$; $z_1 = 0.1(1.5) + 0.3(2) + 0 = 0.75$; $z_2 = -0.5(1.5) + 0.6(2) - 0.4 = 0.05$.\n\n$e^{0.40} = 1.492$, $e^{0.75} = 2.117$, $e^{0.05} = 1.051$; sum $= 4.660$; $\\hat p = [0.320, 0.454, 0.226]$. Predicted class: **1, Warning**.",
+     "explain": "- الفئة = argmax؛ تحقق أن مجموع الاحتمالات 1.",
+     "official": []
+    },
+    {
+     "id": "e1b",
+     "title": "Exercise 1 – Q2 memory",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-04"
+     ],
+     "statement": "**Q2.** Memory (B) to store all parameters (weights, biases, scaler) in float32.",
+     "wants": "- 6 + 3 + 4.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "13 × 4 = 52 B",
+       "l": "ml-04"
+      }
+     ],
+     "answer": "$W$: 6, $b$: 3, scaler: 4 → 13 values × 4 B = 52 B.",
+     "explain": "- $K(n + 1) + 2n = 3 \\times 3 + 4 = 13$.",
+     "official": []
+    },
+    {
+     "id": "e1c",
+     "title": "Exercise 1 – Q3 Random Forest footprint",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-04"
+     ],
+     "statement": "**Q3.** The model is replaced by a Random Forest of **25** complete binary trees of depth 5 (31 internal nodes, 32 leaves). Internal node = feature index (uint8) + threshold (float32) + two child indices (uint8) = 7 bytes; leaf = class (uint8) = 1 byte. Compute the footprint of one tree and of the forest.",
+     "wants": "- شجرة ← غابة ← KB.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "شجرة: 31 × 7 + 32 = 249 B",
+       "l": "ml-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "25 × 249 = 6,225 B ≈ 6.08 KB",
+       "l": "ml-04"
+      }
+     ],
+     "answer": "One tree: $31 \\times 7 + 32 \\times 1 = 249$ B; forest: $25 \\times 249 = 6{,}225$ B $\\approx 6.08$ KB.",
+     "explain": "- عمق 5: $2^5 - 1 = 31$ داخلية و $2^5 = 32$ ورقة.",
+     "official": []
+    },
+    {
+     "id": "e1d",
+     "title": "Exercise 1 – Q4 fit and optimisation",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-04",
+      "ml-10"
+     ],
+     "statement": "**Q4.** Does the forest fit in 2 KB? If not, evaluate: reducing the depth to 3; quantizing the thresholds to int8 (4-byte internal nodes); both (depth 4 + int8). Recommend one.",
+     "wants": "- حكم ثم جدول الخيارات ثم توصية.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "لا: 6,225 > 2,048 B",
+       "l": "ml-04"
+      },
+      {
+       "pts": 1,
+       "t": "الجدول + توصية مبررة",
+       "l": "ml-04"
+      }
+     ],
+     "answer": "No: 6,225 B > 2,048 B (at most 8 trees would fit).\n\n| Option (per tree) | 25 trees vs 2,048 B |\n|---|---|\n| Depth 3: 7 × 7 + 8 = 57 B | 1,425 B ≈ 1.39 KB ✓ |\n| int8 thresholds (4 B node): 31 × 4 + 32 = 156 B | 3,900 B ≈ 3.81 KB ✗ |\n| Depth 4 + int8 thresholds: 15 × 4 + 16 = 76 B | 1,900 B ≈ 1.86 KB ✓ (little margin) |\n\nQuantization alone is not enough here. Recommended: depth 4 + int8 thresholds (1,900 B), which keeps 25 trees with 16 leaves each; depth 3 (1,425 B) leaves more margin but makes the trees much shallower.",
+     "explain": "- الدرس: أحياناً **تقنية واحدة لا تكفي** ونجمع اثنتين (كما في التقليم + التكميم).",
+     "official": []
+    },
+    {
+     "id": "e2a",
+     "title": "Exercise 2 – Q1 Transformer parameters",
+     "pts": 2.5,
+     "tag": "in",
+     "lessons": [
+      "ml-08"
+     ],
+     "statement": "**Exercise 2: Sizing a small Transformer (8 points)**\n\nAn IoT gateway runs a Transformer encoder for anomaly detection on event sequences: model dimension $d = 256$, $L = 4$ layers, vocabulary $V = 8{,}000$, learned positions with $S_{max} = 128$, tied output head.\n\n**Q1.** Using $P_{layer} = 12d^2 + 13d$, compute the parameters of one layer and of the whole model.",
+     "wants": "- الطبقة ثم L × طبقة + تضمينات V·d + مواضع S·d.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "طبقة: 786,432 + 3,328 = 789,760",
+       "l": "ml-08"
+      },
+      {
+       "pts": 1,
+       "t": "L × طبقة = 3,159,040 + Vd = 2,048,000 + Sd = 32,768",
+       "l": "ml-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "P = 5,239,808 ≈ 5.24M",
+       "l": "ml-08"
+      }
+     ],
+     "answer": "$P_{layer} = 12 \\cdot 256^2 + 13 \\cdot 256 = 786{,}432 + 3{,}328 = 789{,}760$.\n\n$P = 4 \\times 789{,}760 + 8{,}000 \\times 256 + 128 \\times 256 = 3{,}159{,}040 + 2{,}048{,}000 + 32{,}768 = 5{,}239{,}808 \\approx 5.24$M.",
+     "explain": "- $12d^2$ = انتباه $4d^2$ + FFN $8d^2$؛ $13d$ = LayerNorm وانحيازات (الدرس 8).",
+     "official": []
+    },
+    {
+     "id": "e2b",
+     "title": "Exercise 2 – Q2 weight memory",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "ml-08",
+      "ml-10"
+     ],
+     "statement": "**Q2.** Weight memory in FP32 and in INT8 (MB, 1 MB = 10⁶ B).",
+     "wants": "- × 4 و × 1.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "FP32 ≈ 20.96 MB، INT8 ≈ 5.24 MB",
+       "l": "ml-08"
+      }
+     ],
+     "answer": "FP32: $5{,}239{,}808 \\times 4 \\approx 20.96$ MB; INT8: $\\approx 5.24$ MB.",
+     "explain": "- في الفصل 4 تُستعمل MB = 10⁶ (100M × 4 = 400 MB).",
+     "official": []
+    },
+    {
+     "id": "e2c",
+     "title": "Exercise 2 – Q3 training memory",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-08"
+     ],
+     "statement": "**Q3.** Static training memory with FP32 and Adam. Why is it larger than inference?",
+     "wants": "- 4P × 4 B + سبب.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "4P × 4 = 83.84 MB",
+       "l": "ml-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "تدرجات + حالتا Adam + تنشيطات",
+       "l": "ml-08"
+      }
+     ],
+     "answer": "$4P \\times 4 = 4 \\times 5{,}239{,}808 \\times 4 \\approx 83.84$ MB (weights + gradients + 2 Adam moments), plus activations that grow with batch size and $S^2$; inference keeps only the weights ($\\approx 1P$).",
+     "explain": "- نفس سؤال النهائي Q2 بالأرقام.",
+     "official": []
+    },
+    {
+     "id": "e2d",
+     "title": "Exercise 2 – Q4 KV cache",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-08"
+     ],
+     "statement": "**Q4.** If the model is used for autoregressive decoding, compute the KV cache for batch $B = 1$ and $S = 128$ in FP16 (2 bytes): $M_{KV} = 2 \\cdot B \\cdot L \\cdot S \\cdot d \\cdot \\text{bytes}$.",
+     "wants": "- تعويض مباشر + تعليق: ينمو خطياً مع S.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "2·1·4·128·256·2 = 524,288 B = 512 KB",
+       "l": "ml-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "ينمو خطياً مع S ويزاحم الأوزان",
+       "l": "ml-08"
+      }
+     ],
+     "answer": "$M_{KV} = 2 \\cdot 1 \\cdot 4 \\cdot 128 \\cdot 256 \\cdot 2 = 524{,}288$ B $= 512$ KB. It grows linearly with $S$ (and $B$) and competes with the weights for memory, but avoids recomputing past keys and values.",
+     "explain": "- 2 لأن هناك K و V.",
+     "official": []
+    },
+    {
+     "id": "e2e",
+     "title": "Exercise 2 – Q5 training compute",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "ml-08"
+     ],
+     "statement": "**Q5.** Using $C = 6PD$, estimate the training compute for $D = 2 \\times 10^9$ tokens and the time on a GPU of 100 TFLOP/s used at 50%.",
+     "wants": "- 6PD ثم ÷ الإنتاجية الفعلية.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "C ≈ 6.29 × 10¹⁶ FLOPs",
+       "l": "ml-08"
+      },
+      {
+       "pts": 0.75,
+       "t": "÷ 50 × 10¹² ≈ 1,258 s ≈ 21 دقيقة",
+       "l": "ml-08"
+      }
+     ],
+     "answer": "$C = 6 \\times 5{,}239{,}808 \\times 2 \\times 10^9 \\approx 6.29 \\times 10^{16}$ FLOPs; effective throughput $50 \\times 10^{12}$ FLOP/s gives $\\approx 1{,}258$ s $\\approx 21$ minutes.",
+     "explain": "- 6 = 2 (forward) + 4 (backward) لكل معامل ولكل token.",
+     "official": []
+    }
+   ]
+  }
+ ]
+}

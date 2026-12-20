@@ -1,0 +1,594 @@
+{
+ "id": "bc-01",
+ "module": "bc",
+ "n": 1,
+ "title": "ما هو البلوكشين؟ المبادئ الخمسة، التاريخ، الإنفاق المزدوج و Merkle tree",
+ "titleSrc": "Session 1 of 12 — Introduction to Blockchain I",
+ "source": {
+  "file": "session01_Intro_Blockchain_I.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 1"
+ },
+ "scope": "out",
+ "kinds": [
+  "concepts"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**خارج امتحان الأستاذ الحالي**، لكن امتحان 2025/26 (الأستاذ السابق) سأل QCM عن **Merkle tree** (السؤال 3) و**integrity** (السؤال 9) و**استعمالات hash** (السؤال 4). Merkle مشروح أيضاً في الدرس 5 (داخل الامتحان).",
+ "idea": "**البلوكشين** = سجل من **كتل مربوطة بالـ hash**، محفوظ على **شبكة P2P** بلا سلطة مركزية. يقوم على **5 مبادئ** (اللامركزية، الثبات، الشفافية، الأمن بالتشفير، الإجماع)، وجاء لحل **الإنفاق المزدوج**. الـ **Merkle tree** يلخص كل معاملات الكتلة في **hash واحد**.",
+ "quick": [
+  "Blockchain (تعريف)",
+  "Hash chain",
+  "Genesis block",
+  "5 مبادئ",
+  "Decentralization",
+  "Immutability (51%، DAO fork)",
+  "Transparency ≠ anonymity",
+  "Consensus",
+  "1976 · 1991 · 1997 · 1998",
+  "Blockchain 1.0 / 2.0 / 3.0",
+  "Double-spend",
+  "6 confirmations",
+  "Full node / Miner / Validator / SPV",
+  "Merkle tree + proof",
+  "Wallet = private key",
+  "Bitcoin address",
+  "Seed phrase",
+  "Blockchain vs database"
+ ],
+ "analogy": "**دفتر حسابات مشترك** نسخته عند كل سكان الحي. كل صفحة جديدة تبدأ بـ **بصمة الصفحة السابقة**. إذا مزّق أحدهم صفحة قديمة وكتب غيرها، **تتغير بصمتها** فلا تطابق ما كُتب في الصفحة التالية، والجيران يرفضون دفتره.\n\n**Merkle tree:** بدل قراءة كل الفواتير، تقرأ **ختماً واحداً** يلخصها. ولإثبات أن فاتورة موجودة، تكفيك **بضع بصمات** على طريقها إلى الختم.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 0) خريطة المقرر (12 درساً)\n| الدروس | الموضوع |\n|---|---|\n| 1–2 | مقدمة: المبادئ، التاريخ، الأنواع، التطبيقات |\n| 3–4 | التشفير للبلوكشين: hash، توقيعات، **إجماع** |\n| 5–6 | بنية البلوكشين: المعمارية، التحقق، التوسّع |\n| 7 | العقود الذكية و dApps (1) |\n| 8–9 | dApps، الأمن، الخصوصية |\n| 10–11 | التشغيل البيني + MPC (1) |\n| 12 | MPC (2): IBE، ABE، Broadcast، البروتوكولات |\n\n### 1) ما هو البلوكشين؟\n- **قائمة تكبر باستمرار** من سجلات تسمى **كتلاً (blocks)**، مربوطة ومحمية **تشفيرياً** لتكوّن **سلسلة**.\n- كل كتلة فيها **3 أشياء**: **hash الكتلة السابقة** («بصمتها»)، **timestamp**، و**بيانات المعاملات**.\n- السلسلة محفوظة **في نفس الوقت** على شبكة **peer-to-peer** من العقد (nodes)، **بلا سلطة مركزية**.\n- **رسمياً:** $B_i = \\left(H(B_{i-1}),\\ t_i,\\ data_i,\\ nonce_i\\right)$ و في Bitcoin: $H(B_i) = SHA256(SHA256(B_i))$. الـ **nonce** يُستعمل في التعدين (الدرسان 3–4).\n\n**الفكرة المفتاحية:** hash كل كتلة **مضمّن في التالية**. تعديل كتلة قديمة ← يتغير hash‑ها ← ينكسر الرابط مع التالية ← ثم **كل الكتل بعدها**. الشبكة ترفض هذه السلسلة لأنها لا تطابق نسخة **الأغلبية**.\n\n**لماذا يجعل هذا السلسلة مقاومة للتلاعب؟ (سؤال الدرس)** دوال hash **أحادية الاتجاه** و**مقاومة للتصادم**: تغيير **بايت واحد** يغير الـ hash كلياً، فلا يطابق «Prev Hash» في الكتلة التالية. على المهاجم إعادة حساب **كل الكتل التالية أسرع من الشبكة الأمينة كلها**: مستحيل حسابياً في شبكة كبيرة.\n\n### 2) المبادئ الخمسة\n1. **Decentralization:** لا كيان واحد يتحكم في البيانات أو القواعد. كل **full node** يحمل **نسخة كاملة** ويشارك في التحقق.\n   - **Figure 2، 3 نماذج:** **مركزي** (خادم واحد = نقطة تحكم وفشل واحدة)، **لامركزي** (عدة مراكز)، **موزع** (كل العقد متساوية): **البلوكشين موزع**.\n   - **مثال Bitcoin:** عشرات الآلاف من العقد؛ لا حكومة ولا شركة تملكه. إذا أغلقت دولة عقدها، **الشبكة تستمر**. البنك: قاعدة مركزية **يمكن تجميدها**.\n2. **Immutability:** بعد إضافة الكتلة وتأكيدها بكتل لاحقة، بياناتها **لا تُعدَّل عملياً**.\n3. **Transparency:** في أغلب السلاسل العامة كل معاملة **مرئية للجميع**، وأي مشارك يتحقق من التاريخ كله **بنفسه** (blockchain.com، etherscan.io) ← حاجة أقل للمدققين والوسطاء.\n4. **Security through cryptography:** **hash** يحمي سلامة الكتل، **التوقيعات الرقمية** تصادق المعاملات، و**الإجماع** يضمن الاتفاق. ملكية Bitcoin = **مفتاح خاص**، لا اسم مستخدم وكلمة سر.\n5. **Consensus:** بروتوكول تتفق به كل العقد على **نسخة واحدة** من السلسلة، **حتى مع عقد معطوبة أو خبيثة**. يجيب: «**أي كتلة تُضاف، ومن يقرر؟**». يحل محل **السلطة المركزية** (PoW، PoS، BFT، Proof of Chance في الدرس 4).\n\n**هل البلوكشين ثابت 100%؟ (سؤال الدرس)** **لا، ليس بتكلفة صفر.** في PoW تعديل الماضي يحتاج إعادة حساب PoW لكل الكتل التالية + **أكثر من 50% من قوة الحساب** (**51% attack**): مكلف جداً في Bitcoin، لكن السلاسل الصغيرة **أضعف**. وقد يقرر المجتمع **fork** لعكس معاملة (Ethereum بعد **اختراق The DAO 2016**). الثبات **عملي لا مطلق**.\n\n**هل يحمي الخصوصية؟ (سؤال الدرس)** يعطي **pseudonymity لا anonymity**: العناوين مرئية لكن غير مربوطة مباشرة بالهوية. **تحليل البلوكشين** (تتبع التدفقات) قد يكشف المستخدم، خاصة مع منصات تطلب الهوية. **Monero و Zcash** تخفي المبالغ والعناوين.\n\n### 3) التاريخ\n**قبل Bitcoin:**\n| السنة | الحدث |\n|---|---|\n| **1976** | Diffie و Hellman: **التشفير بالمفتاح العام** |\n| **1991** | Haber و Stornetta: **ختم زمني للوثائق بسلسلة hash** (سلف مباشر للبلوكشين) |\n| **1997** | Adam Back: **Hashcash** (proof-of-work ضد الـ spam، تبناه Bitcoin) |\n| **1998** | Nick Szabo: **Bit Gold** (عملة لامركزية بـ PoW) |\n\n**3 أجيال:**\n1. **Blockchain 1.0 (2008–2014): Bitcoin.** أكتوبر 2008 (الأزمة المالية): **Satoshi Nakamoto** ينشر «Bitcoin: A Peer-to-Peer Electronic Cash System». يناير 2009: **Genesis Block** برسالة «The Times 03/Jan/2009 Chancellor on brink of second bailout for banks». البلوكشين = **سجل للعملة**.\n2. **Blockchain 2.0 (2015–2018): Ethereum والعقود الذكية.** Vitalik Buterin: لماذا لا يشغّل البلوكشين **برامج**؟ 2015: Ethereum و**smart contracts**.\n3. **Blockchain 3.0 (2018–الآن):** حل حدود الجيلين: **البطء**، **الطاقة**، **عدم تواصل السلاسل**، والحاجة لبيانات حقيقية (**oracles**). مشاريع: Polkadot، Cosmos، Cardano، Solana.\n\n### 4) مشكلة الإنفاق المزدوج (Double-Spend)\n- الملف الرقمي **يُنسخ بلا حدود**: ما الذي يمنع **إنفاق نفس المال مرتين**؟\n- في البنوك: **خادم مركزي** يحفظ السجل الرسمي. **بلا خادم موثوق**: لا حل عملي **قبل Bitcoin**.\n- **حل Bitcoin:** Alice ترسل نفس الـ 1 BTC لـ Bob ولـ Carol معاً. المعاملتان تنتشران، لكن **واحدة فقط** تدخل السلسلة (المعدنون يختارون)؛ **الأولى المضمّنة** صحيحة والأخرى **مرفوضة**.\n- **هل يلغيه تماماً؟ (سؤال الدرس)** **تقريباً.** المعاملة «نهائية» بعد عدد من **التأكيدات**: مع **6 تأكيدات** في Bitcoin، العكس يتطلب سبق قوة hash الشبكة كلها: مكلف جداً. الأمن **احتمالي لا مطلق**.\n\n### 5) المشاركون: العقد وأدوارها\n| العقدة | دورها |\n|---|---|\n| **Full node** | يحمّل ويخزن و**يتحقق بنفسه** من كل كتلة ومعاملة منذ البداية؛ يفرض قواعد الإجماع و**لا يثق بأحد**: عمود أمن الشبكة |\n| **Miner (PoW)** | يتنافس على إنتاج الكتلة التالية بحل **لغز حسابي** |\n| **Validator (PoS)** | يُختار **حسب حصته (stake)** المقفلة ليقترح الكتل ويشهد عليها |\n| **SPV (lightweight)** | محافظ الهاتف: تحمّل **رؤوس الكتل فقط** وتستعمل **Merkle proofs**، مع الثقة بأن العقد الكاملة تحققت من التاريخ |\n- المعدن والمدقق **يكسبان مكافآت** على المشاركة الأمينة.\n\n### 6) Merkle Tree\n- **شجرة hash ثنائية:**\n  1. **الأوراق:** $h_i = H(tx_i)$.\n  2. **كل عقدة داخلية:** $h_{AB} = H(h_A \\| h_B)$.\n  3. **الجذر (Merkle Root):** **hash واحد** يلخص **كل** المعاملات.\n- **أي تغيير** في معاملة ← الجذر يتغير **كلياً**.\n- لأربع معاملات (من الأسفل إلى الأعلى):\n\n$$\\begin{aligned} H_{12} &= H\\big(H(tx_1)\\,\\|\\,H(tx_2)\\big)\\\\ H_{34} &= H\\big(H(tx_3)\\,\\|\\,H(tx_4)\\big)\\\\ \\text{MerkleRoot} &= H(H_{12}\\,\\|\\,H_{34}) \\end{aligned}$$\n\n- **لماذا مهم؟** الهاتف لا يخزن مئات الـ GB. للتحقق من أن معاملة في كتلة: **رأس الكتلة + Merkle proof** (الـ hashes الشقيقة على الطريق للجذر) ≈ $\\log_2(n)$ hash، أي **11–12** لكتلة من بضعة آلاف معاملة، **بدل الكتلة كلها**.\n\n### 7) المحافظ والعناوين\n- لا اسم مستخدم ولا كلمة سر: **زوج مفاتيح**.\n- **المحفظة لا «تخزن» العملات:** تخزن **المفتاح الخاص** الذي يثبت ملكية عنوان. العملات **مدخلات في السجل**. المحفظة تدير المفتاح وتنشئ **معاملات موقّعة**.\n- **عنوان Bitcoin** (مثل `1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa`): من المفتاح العام بـ **SHA-256 ثم RIPEMD-160**، ثم **checksum** و**Base58**. هو «رقم الحساب».\n- **ضاع المفتاح الخاص؟** العملات **تبقى في العنوان للأبد** لكن **لا أحد يوقّع** لإنفاقها: **مجمدة**. لذلك: **hardware wallets** ونسخ **seed phrase** (12 أو 24 كلمة تعيد المفاتيح). تقديرات تذكر أن **حوالي 20%** من Bitcoin ضاع هكذا.\n\n### 8) البلوكشين مقابل قاعدة البيانات\n| الخاصية | قاعدة بيانات تقليدية | Blockchain |\n|---|---|---|\n| **التحكم** | مالك مركزي | موزع على كل العقد |\n| **التعديل** | المسؤول يعدل أي سجل | سلسلة hash تجعل الماضي **غير قابل للتعديل عملياً** |\n| **نموذج الثقة** | تثق بمالك القاعدة | تثق بـ **البروتوكول والرياضيات** |\n| **الشفافية** | المالك يقرر ما يُرى | كل المعاملات قابلة للتحقق علناً (السلاسل العامة) |\n| **تحمل الأعطال** | نقطة فشل واحدة | تصمد رغم فقدان عقد كثيرة |\n| **الإجماع** | معاملات ACID يقررها نظام واحد | بروتوكول إجماع على مستوى الشبكة |\n\n**هل البلوكشين دائماً أفضل؟ (سؤال الدرس)** **لا.** أبطأ، أغلى تشغيلاً، وأصعب تعديلاً. إذا **وثقت بسلطة مركزية** (قاعدة داخلية في شركة)، القاعدة التقليدية **أسرع وأبسط**. البلوكشين يفيد عندما **أطراف لا يثق بعضها ببعض** تتشارك بيانات **بلا وسيط مشترك**.\n\n**الخلاصة (من الدرس):** البلوكشين **يستبدل الثقة بسلطة مركزية** بـ **الثقة بالرياضيات والإجماع**.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 0) خريطة المقرر (12 درساً)\n| الدروس | الموضوع |\n|---|---|\n| 1–2 | مقدمة: المبادئ، التاريخ، الأنواع، التطبيقات |\n| 3–4 | التشفير للبلوكشين: hash، توقيعات، **إجماع** |\n| 5–6 | بنية البلوكشين: المعمارية، التحقق، التوسّع |\n| 7 | العقود الذكية و dApps (1) |\n| 8–9 | dApps، الأمن، الخصوصية |\n| 10–11 | التشغيل البيني + MPC (1) |\n| 12 | MPC (2): IBE، ABE، Broadcast، البروتوكولات |\n\n### 1) ما هو البلوكشين؟\n- **قائمة تكبر باستمرار** من سجلات تسمى **كتلاً (blocks)**، مربوطة ومحمية **تشفيرياً** لتكوّن **سلسلة**.\n- كل كتلة فيها **3 أشياء**: **hash الكتلة السابقة** («بصمتها»)، **timestamp**، و**بيانات المعاملات**.\n- السلسلة محفوظة **في نفس الوقت** على شبكة **peer-to-peer** من العقد (nodes)، **بلا سلطة مركزية**.\n- **رسمياً:** $B_i = \\left(H(B_{i-1}),\\ t_i,\\ data_i,\\ nonce_i\\right)$ و في Bitcoin: $H(B_i) = SHA256(SHA256(B_i))$. الـ **nonce** يُستعمل في التعدين (الدرسان 3–4).\n\n**الفكرة المفتاحية:** hash كل كتلة **مضمّن في التالية**. تعديل كتلة قديمة ← يتغير hash‑ها ← ينكسر الرابط مع التالية ← ثم **كل الكتل بعدها**. الشبكة ترفض هذه السلسلة لأنها لا تطابق نسخة **الأغلبية**.\n\n**لماذا يجعل هذا السلسلة مقاومة للتلاعب؟ (سؤال الدرس)** دوال hash **أحادية الاتجاه** و**مقاومة للتصادم**: تغيير **بايت واحد** يغير الـ hash كلياً، فلا يطابق «Prev Hash» في الكتلة التالية. على المهاجم إعادة حساب **كل الكتل التالية أسرع من الشبكة الأمينة كلها**: مستحيل حسابياً في شبكة كبيرة.\n\n### 2) المبادئ الخمسة\n1. **Decentralization:** لا كيان واحد يتحكم في البيانات أو القواعد. كل **full node** يحمل **نسخة كاملة** ويشارك في التحقق.\n   - **Figure 2، 3 نماذج:** **مركزي** (خادم واحد = نقطة تحكم وفشل واحدة)، **لامركزي** (عدة مراكز)، **موزع** (كل العقد متساوية): **البلوكشين موزع**.\n   - **مثال Bitcoin:** عشرات الآلاف من العقد؛ لا حكومة ولا شركة تملكه. إذا أغلقت دولة عقدها، **الشبكة تستمر**. البنك: قاعدة مركزية **يمكن تجميدها**.\n2. **Immutability:** بعد إضافة الكتلة وتأكيدها بكتل لاحقة، بياناتها **لا تُعدَّل عملياً**.\n3. **Transparency:** في أغلب السلاسل العامة كل معاملة **مرئية للجميع**، وأي مشارك يتحقق من التاريخ كله **بنفسه** (blockchain.com، etherscan.io) ← حاجة أقل للمدققين والوسطاء.\n4. **Security through cryptography:** **hash** يحمي سلامة الكتل، **التوقيعات الرقمية** تصادق المعاملات، و**الإجماع** يضمن الاتفاق. ملكية Bitcoin = **مفتاح خاص**، لا اسم مستخدم وكلمة سر.\n5. **Consensus:** بروتوكول تتفق به كل العقد على **نسخة واحدة** من السلسلة، **حتى مع عقد معطوبة أو خبيثة**. يجيب: «**أي كتلة تُضاف، ومن يقرر؟**». يحل محل **السلطة المركزية** (PoW، PoS، BFT، Proof of Chance في الدرس 4).\n\n**هل البلوكشين ثابت 100%؟ (سؤال الدرس)** **لا، ليس بتكلفة صفر.** في PoW تعديل الماضي يحتاج إعادة حساب PoW لكل الكتل التالية + **أكثر من 50% من قوة الحساب** (**51% attack**): مكلف جداً في Bitcoin، لكن السلاسل الصغيرة **أضعف**. وقد يقرر المجتمع **fork** لعكس معاملة (Ethereum بعد **اختراق The DAO 2016**). الثبات **عملي لا مطلق**.\n\n**هل يحمي الخصوصية؟ (سؤال الدرس)** يعطي **pseudonymity لا anonymity**: العناوين مرئية لكن غير مربوطة مباشرة بالهوية. **تحليل البلوكشين** (تتبع التدفقات) قد يكشف المستخدم، خاصة مع منصات تطلب الهوية. **Monero و Zcash** تخفي المبالغ والعناوين.\n\n### 3) التاريخ\n**قبل Bitcoin:**\n| السنة | الحدث |\n|---|---|\n| **1976** | Diffie و Hellman: **التشفير بالمفتاح العام** |\n| **1991** | Haber و Stornetta: **ختم زمني للوثائق بسلسلة hash** (سلف مباشر للبلوكشين) |\n| **1997** | Adam Back: **Hashcash** (proof-of-work ضد الـ spam، تبناه Bitcoin) |\n| **1998** | Nick Szabo: **Bit Gold** (عملة لامركزية بـ PoW) |\n\n**3 أجيال:**\n1. **Blockchain 1.0 (2008–2014): Bitcoin.** أكتوبر 2008 (الأزمة المالية): **Satoshi Nakamoto** ينشر «Bitcoin: A Peer-to-Peer Electronic Cash System». يناير 2009: **Genesis Block** برسالة «The Times 03/Jan/2009 Chancellor on brink of second bailout for banks». البلوكشين = **سجل للعملة**.\n2. **Blockchain 2.0 (2015–2018): Ethereum والعقود الذكية.** Vitalik Buterin: لماذا لا يشغّل البلوكشين **برامج**؟ 2015: Ethereum و**smart contracts**.\n3. **Blockchain 3.0 (2018–الآن):** حل حدود الجيلين: **البطء**، **الطاقة**، **عدم تواصل السلاسل**، والحاجة لبيانات حقيقية (**oracles**). مشاريع: Polkadot، Cosmos، Cardano، Solana.\n\n### 4) مشكلة الإنفاق المزدوج (Double-Spend)\n- الملف الرقمي **يُنسخ بلا حدود**: ما الذي يمنع **إنفاق نفس المال مرتين**؟\n- في البنوك: **خادم مركزي** يحفظ السجل الرسمي. **بلا خادم موثوق**: لا حل عملي **قبل Bitcoin**.\n- **حل Bitcoin:** Alice ترسل نفس الـ 1 BTC لـ Bob ولـ Carol معاً. المعاملتان تنتشران، لكن **واحدة فقط** تدخل السلسلة (المعدنون يختارون)؛ **الأولى المضمّنة** صحيحة والأخرى **مرفوضة**.\n- **هل يلغيه تماماً؟ (سؤال الدرس)** **تقريباً.** المعاملة «نهائية» بعد عدد من **التأكيدات**: مع **6 تأكيدات** في Bitcoin، العكس يتطلب سبق قوة hash الشبكة كلها: مكلف جداً. الأمن **احتمالي لا مطلق**.\n\n### 5) المشاركون: العقد وأدوارها\n| العقدة | دورها |\n|---|---|\n| **Full node** | يحمّل ويخزن و**يتحقق بنفسه** من كل كتلة ومعاملة منذ البداية؛ يفرض قواعد الإجماع و**لا يثق بأحد**: عمود أمن الشبكة |\n| **Miner (PoW)** | يتنافس على إنتاج الكتلة التالية بحل **لغز حسابي** |\n| **Validator (PoS)** | يُختار **حسب حصته (stake)** المقفلة ليقترح الكتل ويشهد عليها |\n| **SPV (lightweight)** | محافظ الهاتف: تحمّل **رؤوس الكتل فقط** وتستعمل **Merkle proofs**، مع الثقة بأن العقد الكاملة تحققت من التاريخ |\n- المعدن والمدقق **يكسبان مكافآت** على المشاركة الأمينة.\n\n### 6) Merkle Tree\n- **شجرة hash ثنائية:**\n  1. **الأوراق:** $h_i = H(tx_i)$.\n  2. **كل عقدة داخلية:** $h_{AB} = H(h_A \\| h_B)$.\n  3. **الجذر (Merkle Root):** **hash واحد** يلخص **كل** المعاملات.\n- **أي تغيير** في معاملة ← الجذر يتغير **كلياً**.\n- لأربع معاملات (من الأسفل إلى الأعلى):\n\n$$\\begin{aligned} H_{12} &= H\\big(H(tx_1)\\,\\|\\,H(tx_2)\\big)\\\\ H_{34} &= H\\big(H(tx_3)\\,\\|\\,H(tx_4)\\big)\\\\ \\text{MerkleRoot} &= H(H_{12}\\,\\|\\,H_{34}) \\end{aligned}$$\n\n- **لماذا مهم؟** الهاتف لا يخزن مئات الـ GB. للتحقق من أن معاملة في كتلة: **رأس الكتلة + Merkle proof** (الـ hashes الشقيقة على الطريق للجذر) ≈ $\\log_2(n)$ hash، أي **11–12** لكتلة من بضعة آلاف معاملة، **بدل الكتلة كلها**.\n\n### 7) المحافظ والعناوين\n- لا اسم مستخدم ولا كلمة سر: **زوج مفاتيح**.\n- **المحفظة لا «تخزن» العملات:** تخزن **المفتاح الخاص** الذي يثبت ملكية عنوان. العملات **مدخلات في السجل**. المحفظة تدير المفتاح وتنشئ **معاملات موقّعة**.\n- **عنوان Bitcoin** (مثل `1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa`): من المفتاح العام بـ **SHA-256 ثم RIPEMD-160**، ثم **checksum** و**Base58**. هو «رقم الحساب».\n- **ضاع المفتاح الخاص؟** العملات **تبقى في العنوان للأبد** لكن **لا أحد يوقّع** لإنفاقها: **مجمدة**. لذلك: **hardware wallets** ونسخ **seed phrase** (12 أو 24 كلمة تعيد المفاتيح). تقديرات تذكر أن **حوالي 20%** من Bitcoin ضاع هكذا.\n\n### 8) البلوكشين مقابل قاعدة البيانات\n| الخاصية | قاعدة بيانات تقليدية | Blockchain |\n|---|---|---|\n| **التحكم** | مالك مركزي | موزع على كل العقد |\n| **التعديل** | المسؤول يعدل أي سجل | سلسلة hash تجعل الماضي **غير قابل للتعديل عملياً** |\n| **نموذج الثقة** | تثق بمالك القاعدة | تثق بـ **البروتوكول والرياضيات** |\n| **الشفافية** | المالك يقرر ما يُرى | كل المعاملات قابلة للتحقق علناً (السلاسل العامة) |\n| **تحمل الأعطال** | نقطة فشل واحدة | تصمد رغم فقدان عقد كثيرة |\n| **الإجماع** | معاملات ACID يقررها نظام واحد | بروتوكول إجماع على مستوى الشبكة |\n\n**هل البلوكشين دائماً أفضل؟ (سؤال الدرس)** **لا.** أبطأ، أغلى تشغيلاً، وأصعب تعديلاً. إذا **وثقت بسلطة مركزية** (قاعدة داخلية في شركة)، القاعدة التقليدية **أسرع وأبسط**. البلوكشين يفيد عندما **أطراف لا يثق بعضها ببعض** تتشارك بيانات **بلا وسيط مشترك**.\n\n**الخلاصة (من الدرس):** البلوكشين **يستبدل الثقة بسلطة مركزية** بـ **الثقة بالرياضيات والإجماع**.\n\n### 9) لماذا SHA256 مرتين في Bitcoin؟\n<span class=\"label-extra\">توضيح إضافي</span> الدرس يكتب الصيغة فقط. تطبيق SHA-256 مرتين اختيار تصميم في Bitcoin؛ المهم للامتحان أن **hash الكتلة يتغير كلياً مع أي تغيير** (الدرس 3، خارج الامتحان).\n\n### 10) حساب حجم Merkle proof\n<span class=\"label-extra\">توضيح إضافي</span>\n- كل مستوى في الشجرة يقسم العدد على 2، فعدد المستويات $\\approx \\log_2(n)$.\n- $n = 2000$: $\\log_2(2000) \\approx 10.97$ ← **11** hash. $n = 4000$ ← **12** hash. هذا ما يقصده الدرس بـ «11–12».\n- إذا كان عدد المعاملات **فردياً** في مستوى ما، Bitcoin **يكرر آخر hash** ليكمل الزوج (تفصيل تقني ليس في الدرس).\n\n### 11) ربط بالدروس داخل الامتحان\n- **Merkle root** في **رأس الكتلة** و **SPV**: الدرس 5.\n- **51% attack** و **finality**: الدرس 6.\n- **The DAO 2016** و **re-entrancy**: الدرسان 7 و 8–9.\n- **oracles**: الدرس 5.\n"
+ },
+ "reminders": [],
+ "example": {
+  "title": "مثال محلول: ماذا يحدث لو عدّل مهاجم كتلة قديمة؟",
+  "src": "course",
+  "md": "**المسألة:** سلسلة من 4 كتل: Block 0 (Genesis)، 1، 2، N. مهاجم يغير معاملة في **Block 1**.\n1. ماذا يتغير داخل Block 1؟\n2. لماذا يُكشف التعديل؟\n3. ماذا يجب على المهاجم فعله لينجح؟\n\n**الحل:**\n1. المعاملة تتغير ← **hash‑ها** يتغير ← **Merkle root** في رأس Block 1 يتغير ← **hash Block 1** يتغير (مثلاً لم يعد `00b9c7...44`).\n2. Block 2 يحفظ **Prev = 00b9c7...44** (القيمة القديمة). الآن لا تطابق ← **الرابط ينكسر**، وكذلك كل ما بعده. أي عقدة تلاحظ ذلك، والشبكة تتبع **نسخة الأغلبية**.\n3. عليه **إعادة حساب** Block 1 و2 و N (مع PoW لكل واحدة) **أسرع من الشبكة الأمينة** التي تضيف كتلاً جديدة، أي أن يملك **أكثر من 50%** من قوة الحساب (**51% attack**). في شبكة كبيرة: **مستحيل عملياً**.\n\n<span class=\"label-extra\">توضيح إضافي</span> قيم الـ hash (`00a3f2...c1` إلخ) **توضيحية** كما في Figure 1، لا حسابات حقيقية."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "الشكل 1 من الدرس، سلسلة الكتل: كل كتلة تحمل hash السابقة، وتعديل كتلة يكسر كل الروابط بعدها",
+   "nodes": [
+    {
+     "t": "Block 0",
+     "d": "Genesis · Prev = 000…0"
+    },
+    {
+     "t": "Block 1",
+     "d": "Prev = 00a3f2…c1"
+    },
+    {
+     "t": "Block 2",
+     "d": "Prev = 00b9c7…44"
+    },
+    {
+     "t": "Block N",
+     "d": "Prev = 00e1f8…0d"
+    }
+   ]
+  },
+  {
+   "kind": "svg",
+   "caption": "رسم توضيحي لمعادلة الدرس، شجرة Merkle لأربع معاملات: الجذر hash واحد يلخص الكل",
+   "svg": "<svg viewBox=\"0 0 360 198\" role=\"img\" aria-label=\"Merkle tree of four transactions: leaves are hashes of transactions, each parent hashes its two children, the root summarizes all\" style=\"width:100%;max-width:440px;direction:ltr\"><g font-family=\"JetBrains Mono, monospace\" fill=\"currentColor\"><line x1=\"180\" y1=\"22\" x2=\"95\" y2=\"78\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"180\" y1=\"22\" x2=\"265\" y2=\"78\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"95\" y1=\"78\" x2=\"50\" y2=\"134\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"95\" y1=\"78\" x2=\"140\" y2=\"134\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"265\" y1=\"78\" x2=\"220\" y2=\"134\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"265\" y1=\"78\" x2=\"310\" y2=\"134\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"50\" y1=\"134\" x2=\"50\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"140\" y1=\"134\" x2=\"140\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"220\" y1=\"134\" x2=\"220\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"310\" y1=\"134\" x2=\"310\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><rect x=\"120.0\" y=\"8\" width=\"120\" height=\"28\" rx=\"9\" fill=\"var(--primary)\"/><text x=\"180\" y=\"26\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">Merkle Root</text><rect x=\"50.0\" y=\"64\" width=\"90\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"95\" y=\"82\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">H(h1‖h2)</text><rect x=\"220.0\" y=\"64\" width=\"90\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"265\" y=\"82\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">H(h3‖h4)</text><rect x=\"15.0\" y=\"120\" width=\"70\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"50\" y=\"138\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">h1=H(tx1)</text><rect x=\"105.0\" y=\"120\" width=\"70\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"140\" y=\"138\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">h2=H(tx2)</text><rect x=\"185.0\" y=\"120\" width=\"70\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"220\" y=\"138\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">h3=H(tx3)</text><rect x=\"275.0\" y=\"120\" width=\"70\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"310\" y=\"138\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">h4=H(tx4)</text><text x=\"50\" y=\"190\" font-size=\"10\" text-anchor=\"middle\">tx1</text><text x=\"140\" y=\"190\" font-size=\"10\" text-anchor=\"middle\">tx2</text><text x=\"220\" y=\"190\" font-size=\"10\" text-anchor=\"middle\">tx3</text><text x=\"310\" y=\"190\" font-size=\"10\" text-anchor=\"middle\">tx4</text></g></svg>"
+  }
+ ],
+ "keywords": [
+  {
+   "t": "Blockchain",
+   "d": "كتل مربوطة بالـ hash على شبكة P2P بلا سلطة مركزية"
+  },
+  {
+   "t": "Block",
+   "d": "hash السابقة + timestamp + معاملات (+ nonce)"
+  },
+  {
+   "t": "Genesis block",
+   "d": "الكتلة الأولى (Bitcoin: يناير 2009)"
+  },
+  {
+   "t": "Node / Full node",
+   "d": "حاسوب في الشبكة / يتحقق من كل شيء بنفسه"
+  },
+  {
+   "t": "Decentralization",
+   "d": "لا كيان واحد يتحكم"
+  },
+  {
+   "t": "Immutability",
+   "d": "الماضي لا يُعدَّل عملياً"
+  },
+  {
+   "t": "Transparency",
+   "d": "كل معاملة مرئية وقابلة للتحقق"
+  },
+  {
+   "t": "Pseudonymity",
+   "d": "عنوان مرئي غير مربوط مباشرة بالهوية"
+  },
+  {
+   "t": "Consensus",
+   "d": "اتفاق العقد على نسخة واحدة"
+  },
+  {
+   "t": "51% attack",
+   "d": "التحكم في أكثر من نصف قوة الحساب"
+  },
+  {
+   "t": "Double-spend",
+   "d": "إنفاق نفس العملة الرقمية مرتين"
+  },
+  {
+   "t": "Confirmation",
+   "d": "كتلة لاحقة فوق المعاملة (6 في Bitcoin)"
+  },
+  {
+   "t": "Miner / Validator",
+   "d": "ينتج الكتل بـ PoW / يُختار حسب الحصة في PoS"
+  },
+  {
+   "t": "SPV",
+   "d": "عقدة خفيفة: رؤوس الكتل + Merkle proofs"
+  },
+  {
+   "t": "Merkle tree / root",
+   "d": "شجرة hash ثنائية / hash واحد للكل"
+  },
+  {
+   "t": "Merkle proof",
+   "d": "الـ hashes الشقيقة على الطريق للجذر (≈ log₂ n)"
+  },
+  {
+   "t": "Wallet",
+   "d": "يخزن المفتاح الخاص لا العملات"
+  },
+  {
+   "t": "Bitcoin address",
+   "d": "SHA-256 ← RIPEMD-160 ← checksum ← Base58"
+  },
+  {
+   "t": "Seed phrase",
+   "d": "12 أو 24 كلمة تعيد المفاتيح"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "تعريف البلوكشين",
+   "count": "3 مكونات للكتلة",
+   "remember": "- قائمة كتل **مربوطة ومحمية تشفيرياً**، على شبكة **P2P**، **بلا سلطة مركزية**.\n- الكتلة: 1) **hash السابقة**، 2) **timestamp**، 3) **المعاملات** (+ nonce).\n- $B_i = (H(B_{i-1}), t_i, data_i, nonce_i)$؛ Bitcoin: $SHA256(SHA256(B_i))$.",
+   "exam": "A blockchain is a continuously growing list of blocks linked and secured by cryptography. Each block contains the hash of the previous block, a timestamp and transaction data (plus a nonce used in mining). The chain is replicated across a peer-to-peer network with no central authority.",
+   "hook": "**«بصمة السابقة، الوقت، البيانات».**",
+   "one": "كتل مربوطة بالبصمات على شبكة بلا رئيس."
+  },
+  {
+   "id": "m2",
+   "star": true,
+   "title": "لماذا تكشف السلسلة التلاعب؟",
+   "count": "4 خطوات",
+   "remember": "1. تعديل كتلة ← **hash‑ها يتغير**.\n2. لا يطابق **Prev Hash** في التالية ← الرابط ينكسر.\n3. ينكسر **كل ما بعدها**.\n4. المهاجم يحتاج إعادة حساب كل الكتل **أسرع من الشبكة** (51%).",
+   "exam": "Because hash functions are one-way and collision-resistant, changing one byte of a block completely changes its hash, which no longer matches the Prev Hash stored in the next block; the break cascades through all later blocks. An attacker would have to recompute every later block faster than the honest network, which is infeasible in a large network.",
+   "hook": "**صفحة ممزقة لا تطابق بصمتها الصفحة التالية.**",
+   "one": "التعديل ممكن، لكن كشفه فوري."
+  },
+  {
+   "id": "m3",
+   "title": "المبادئ الخمسة",
+   "count": "5 مبادئ",
+   "remember": "1. **Decentralization** (لا كيان واحد؛ نموذج **موزع**).\n2. **Immutability** (عملي لا مطلق: 51%، DAO fork).\n3. **Transparency** (pseudonymity لا anonymity).\n4. **Security through cryptography** (hash، توقيع، إجماع).\n5. **Consensus** («أي كتلة، ومن يقرر؟»).",
+   "exam": "Blockchain rests on five principles: decentralization (no single entity controls data or rules), immutability (confirmed data cannot practically be altered), transparency (transactions are publicly verifiable), security through cryptography (hashes, digital signatures, consensus) and consensus (all nodes agree on a single version of the chain even with faulty or malicious participants).",
+   "hook": "**«لا رئيس، لا تعديل، لا أسرار، رياضيات، اتفاق».**",
+   "one": "خمسة مبادئ تستبدل الثقة بالوسيط."
+  },
+  {
+   "id": "m4",
+   "title": "التاريخ والأجيال",
+   "count": "4 سوابق + 3 أجيال",
+   "remember": "- **1976** Diffie-Hellman، **1991** Haber-Stornetta، **1997** Hashcash، **1998** Bit Gold.\n- **1.0 (2008–2014):** Bitcoin، Satoshi، Genesis يناير 2009.\n- **2.0 (2015–2018):** Ethereum، smart contracts (Vitalik Buterin).\n- **3.0 (2018–):** التوسّع، التشغيل البيني، oracles (Polkadot، Cosmos، Cardano، Solana).",
+   "exam": "Pre-Bitcoin foundations: public-key cryptography (Diffie-Hellman, 1976), hash-chain timestamping (Haber and Stornetta, 1991), Hashcash proof-of-work (Adam Back, 1997) and Bit Gold (Nick Szabo, 1998). Blockchain 1.0 is Bitcoin (white paper 2008, genesis block January 2009); Blockchain 2.0 is Ethereum and smart contracts (2015); Blockchain 3.0 addresses scalability, energy, interoperability and real-world data.",
+   "hook": "**«عملة، ثم برامج، ثم سلاسل تتكلم».**",
+   "one": "1.0 نقود، 2.0 عقود، 3.0 توسّع."
+  },
+  {
+   "id": "m5",
+   "title": "الإنفاق المزدوج",
+   "count": "مشكلة + حل + حد",
+   "remember": "- الملف الرقمي **يُنسخ** ← ما يمنع الإنفاق مرتين؟ البنك: **خادم مركزي**.\n- **Bitcoin:** معاملتان متعارضتان، **واحدة فقط** تدخل السلسلة.\n- **6 تأكيدات** ← العكس مكلف جداً؛ الأمن **احتمالي**.",
+   "exam": "The double-spend problem: digital money can be copied, so without a central ledger someone could spend it twice. Bitcoin solves it because only one of two conflicting transactions can be included in the agreed chain. After about 6 confirmations, reversing a transaction requires outpacing the network's hash power, so finality is probabilistic but practically secure.",
+   "hook": "**نفس العملة لشخصين؟ السلسلة تقبل واحداً فقط.**",
+   "one": "البلوكشين وُلد لحل الإنفاق المزدوج."
+  },
+  {
+   "id": "m6",
+   "title": "أنواع العقد",
+   "count": "4 أدوار",
+   "remember": "1. **Full node:** يتحقق من **كل شيء بنفسه**؛ عمود الأمن.\n2. **Miner (PoW):** يحل اللغز.\n3. **Validator (PoS):** يُختار **حسب الحصة**.\n4. **SPV:** رؤوس + **Merkle proofs** (يثق بالعقد الكاملة).",
+   "exam": "A full node downloads, stores and independently validates every block and transaction and enforces the consensus rules. In Proof of Work, miners compete to produce the next block by solving a puzzle; in Proof of Stake, validators are chosen in proportion to their stake. Lightweight (SPV) clients download only block headers and use Merkle proofs.",
+   "hook": "**«يتحقق، يعدّن، يراهن، يكتفي بالرؤوس».**",
+   "one": "الأمن من العقد الكاملة."
+  },
+  {
+   "id": "m7",
+   "star": true,
+   "title": "Merkle tree",
+   "count": "3 مستويات + فائدة",
+   "remember": "1. أوراق: $h_i = H(tx_i)$.\n2. داخلية: $H(h_A \\| h_B)$.\n3. **الجذر:** hash واحد للكل؛ أي تغيير يغيره.\n- **Merkle proof:** ≈ $\\log_2 n$ hash (11–12 لبضعة آلاف) ← تحقق **فعال** من **السلامة** والإدراج بلا الكتلة كاملة، **بلا طرف ثالث**.",
+   "exam": "A Merkle tree is a binary hash tree: leaves are transaction hashes, each internal node is the hash of its two children, and the root is a single hash summarizing all transactions; any change alters the root. A light client proves a transaction is included using the block header and a Merkle proof of about log2(n) sibling hashes, which allows efficient integrity verification without a trusted third party.",
+   "hook": "**ختم واحد يلخص كل الفواتير.**",
+   "one": "Merkle root = hash واحد يمثل كل البيانات."
+  },
+  {
+   "id": "m8",
+   "title": "المحفظة والعنوان",
+   "count": "تعريف + 4 خطوات للعنوان",
+   "remember": "- المحفظة تخزن **المفتاح الخاص**، لا العملات.\n- العنوان: **SHA-256 ← RIPEMD-160 ← checksum ← Base58**.\n- المفتاح ضاع = العملات **مجمدة للأبد** ← hardware wallet + **seed phrase** (12/24 كلمة). ~20% من BTC ضاع.",
+   "exam": "A wallet does not store coins; it stores the private key that proves ownership of an address and creates signed transactions. A Bitcoin address is derived from the public key with SHA-256 then RIPEMD-160, plus a checksum and Base58 encoding. If the private key is lost, the coins stay on-chain but can never be spent, hence hardware wallets and seed-phrase backups.",
+   "hook": "**المحفظة سلسلة مفاتيح، لا جيب نقود.**",
+   "one": "لا مفتاح = لا مال."
+  },
+  {
+   "id": "m9",
+   "title": "البلوكشين مقابل قاعدة البيانات",
+   "count": "6 خصائص + متى",
+   "remember": "- التحكم، التعديل، الثقة، الشفافية، تحمل الأعطال، الإجماع.\n- **ليس دائماً أفضل:** أبطأ، أغلى، أصعب تعديلاً.\n- **مفيد** عندما أطراف **لا تثق ببعضها** تتشارك بيانات **بلا وسيط**.",
+   "exam": "Compared with a traditional database, a blockchain has distributed control, practically immutable history, trust in protocol and mathematics, public verifiability, fault tolerance and network-wide consensus. It is slower, more expensive and harder to modify, so it adds value only when mutually distrustful parties must share data without a common trusted intermediary.",
+   "hook": "**تثق بمدير؟ استعمل قاعدة بيانات.**",
+   "one": "البلوكشين للأطراف التي لا تثق ببعضها."
+  }
+ ],
+ "mistakes": [
+  "القول إن البلوكشين **ثابت 100%**: الثبات **عملي** (51% attack، fork بعد The DAO).",
+  "القول إن البلوكشين **مجهول الهوية**: هو **pseudonymous** وقد يُكشف بالتحليل.",
+  "القول إن المحفظة **تخزن العملات**: تخزن **المفتاح الخاص**.",
+  "الظن أن Merkle tree **يخزن المعاملات نصاً واضحاً** أو يحتاج **طرفاً ثالثاً**: يخزن hashes ولا يحتاج وسيطاً.",
+  "الظن أن الـ hash **تشفير**: لا مفتاح ولا عكس.",
+  "اعتبار البلوكشين **أفضل دائماً** من قاعدة البيانات."
+ ],
+ "think": [
+  {
+   "q": "لماذا يجعل تضمين hash الكتلة السابقة السلسلة مقاومة للتلاعب؟",
+   "a": "تغيير بايت واحد يغير الـ hash، فلا يطابق Prev Hash في التالية وتنكسر كل الروابط بعدها؛ إعادة الحساب أسرع من الشبكة مستحيلة عملياً."
+  },
+  {
+   "q": "هل البلوكشين ثابت 100%؟",
+   "a": "لا بتكلفة صفر: 51% attack في PoW، والسلاسل الصغيرة أضعف، و fork مجتمعي ممكن (The DAO 2016). الثبات عملي لا مطلق."
+  },
+  {
+   "q": "إذا كانت كل المعاملات مرئية، هل البلوكشين يحمي الخصوصية؟",
+   "a": "pseudonymity فقط؛ التحليل قد يكشف الهوية خاصة مع المنصات التي تطلب KYC. Monero و Zcash تخفي المبالغ والعناوين."
+  },
+  {
+   "q": "هل يلغي البلوكشين الإنفاق المزدوج تماماً؟",
+   "a": "تقريباً: بعد 6 تأكيدات العكس مكلف جداً، لكن الأمن احتمالي لا مطلق."
+  },
+  {
+   "q": "مستخدم أضاع مفتاحه الخاص وتعطل حاسوبه. ماذا يحدث لعملاته؟",
+   "a": "تبقى في العنوان للأبد ولا يمكن إنفاقها (لا توقيع). لذلك hardware wallets و seed phrase."
+  },
+  {
+   "q": "هل البلوكشين دائماً أفضل من قاعدة بيانات تقليدية؟",
+   "a": "لا. أبطأ وأغلى وأصعب تعديلاً؛ مفيد فقط عندما أطراف لا تثق ببعضها تتشارك بيانات بلا وسيط."
+  }
+ ],
+ "check": [
+  {
+   "id": "bc-01-q1",
+   "type": "mcq",
+   "q": "Which statements correctly describe a Merkle tree?",
+   "options": [
+    "It stores transactions in plain text",
+    "It requires a trusted third party",
+    "It allows efficient verification of data integrity",
+    "Each leaf is the hash of two blocks"
+   ],
+   "answer": 2,
+   "explain": "⭐ مثل السؤال 3 في امتحان 2025/26 (هناك جوابان: C و «hash واحد يمثل الكل»)."
+  },
+  {
+   "id": "bc-01-q2",
+   "type": "mcq",
+   "q": "Which property ensures that transaction data has not been modified?",
+   "options": [
+    "Integrity",
+    "Confidentiality",
+    "Scalability",
+    "Availability"
+   ],
+   "answer": 0,
+   "explain": "⭐ السؤال 9 في امتحان 2025/26."
+  },
+  {
+   "id": "bc-01-q3",
+   "type": "mcq",
+   "q": "What does each block store to link it to the chain?",
+   "options": [
+    "The hash of the previous block",
+    "The private key of the miner",
+    "The full previous block",
+    "The IP address of the previous node"
+   ],
+   "answer": 0,
+   "explain": "Prev Hash."
+  },
+  {
+   "id": "bc-01-q4",
+   "type": "tf",
+   "q": "Blockchain provides full anonymity to its users.",
+   "answer": false,
+   "explain": "pseudonymity فقط."
+  },
+  {
+   "id": "bc-01-q5",
+   "type": "mcq",
+   "q": "A Bitcoin wallet stores:",
+   "options": [
+    "The user's coins",
+    "The user's private key",
+    "A copy of the whole blockchain",
+    "The miner's reward"
+   ],
+   "answer": 1,
+   "explain": "العملات في السجل."
+  },
+  {
+   "id": "bc-01-q6",
+   "type": "mcq",
+   "q": "About how many hashes does a Merkle proof need for a block of n transactions?",
+   "options": [
+    "n",
+    "n/2",
+    "about log2(n)",
+    "1"
+   ],
+   "answer": 2,
+   "explain": "11–12 لبضعة آلاف معاملة."
+  },
+  {
+   "id": "bc-01-q7",
+   "type": "short",
+   "q": "What is the double-spend problem, and how does Bitcoin solve it?",
+   "model": "Digital money can be copied, so it could be spent twice without a central ledger. In Bitcoin, only one of the conflicting transactions is included in the agreed chain; after confirmations (e.g., 6) a reversal is prohibitively expensive.",
+   "explain": "الأمن احتمالي."
+  },
+  {
+   "id": "bc-01-q8",
+   "type": "mcq",
+   "q": "Which proposal (1997) introduced the proof-of-work idea later adopted by Bitcoin?",
+   "options": [
+    "Bit Gold",
+    "Hashcash",
+    "Diffie-Hellman",
+    "Ethereum"
+   ],
+   "answer": 1,
+   "explain": "Adam Back، ضد الـ spam."
+  },
+  {
+   "id": "bc-01-q9",
+   "type": "short",
+   "q": "Name the five fundamental principles of blockchain.",
+   "model": "Decentralization, immutability, transparency, security through cryptography, consensus.",
+   "explain": "«لا رئيس، لا تعديل، لا أسرار، رياضيات، اتفاق»."
+  },
+  {
+   "id": "bc-01-q10",
+   "type": "tf",
+   "q": "A blockchain is always a better choice than a traditional database.",
+   "answer": false,
+   "explain": "فقط مع أطراف لا تثق ببعضها."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "مكونات الكتلة (3)",
+   "back": "Prev hash · timestamp · data (+ nonce)"
+  },
+  {
+   "front": "Hash Bitcoin",
+   "back": "SHA256(SHA256(B))"
+  },
+  {
+   "front": "5 مبادئ",
+   "back": "Decentralization · Immutability · Transparency · Crypto security · Consensus"
+  },
+  {
+   "front": "3 نماذج شبكة",
+   "back": "مركزي · لامركزي · موزع (البلوكشين)"
+  },
+  {
+   "front": "ثابت 100%؟",
+   "back": "لا: 51% attack، DAO fork"
+  },
+  {
+   "front": "خصوصية",
+   "back": "pseudonymity لا anonymity"
+  },
+  {
+   "front": "1976 / 1991 / 1997 / 1998",
+   "back": "Diffie-Hellman / Haber-Stornetta / Hashcash / Bit Gold"
+  },
+  {
+   "front": "Blockchain 1.0 / 2.0 / 3.0",
+   "back": "Bitcoin / Ethereum + contracts / توسّع، تشغيل بيني، oracles"
+  },
+  {
+   "front": "Genesis block",
+   "back": "يناير 2009، رسالة The Times"
+  },
+  {
+   "front": "Double-spend",
+   "back": "معاملة واحدة تدخل السلسلة؛ 6 تأكيدات"
+  },
+  {
+   "front": "SPV",
+   "back": "رؤوس الكتل + Merkle proofs"
+  },
+  {
+   "front": "Merkle root",
+   "back": "hash واحد لكل المعاملات"
+  },
+  {
+   "front": "Merkle proof",
+   "back": "≈ log₂(n) hash (11–12)"
+  },
+  {
+   "front": "عنوان Bitcoin",
+   "back": "SHA-256 → RIPEMD-160 → checksum → Base58"
+  },
+  {
+   "front": "Seed phrase",
+   "back": "12 أو 24 كلمة"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Course roadmap (sessions 1–12)",
+   "where": "الشرح 0",
+   "ok": true
+  },
+  {
+   "src": "§1 Definition + formula + key insight + Think: tamper-resistance",
+   "where": "الشرح 1، المخطط 1، المثال، للحفظ 1–2",
+   "ok": true
+  },
+  {
+   "src": "Figure 1 anatomy of a blockchain",
+   "where": "المخطط 1، المثال المحلول",
+   "ok": true
+  },
+  {
+   "src": "§2.1 Decentralization + Figure 2 (3 models) + Bitcoin example",
+   "where": "الشرح 2، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "§2.2 Immutability + Think: 100% immutable?",
+   "where": "الشرح 2، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "§2.3 Transparency + Think: privacy",
+   "where": "الشرح 2، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "§2.4 Security through cryptography",
+   "where": "الشرح 2",
+   "ok": true
+  },
+  {
+   "src": "§2.5 Consensus definition",
+   "where": "الشرح 2",
+   "ok": true
+  },
+  {
+   "src": "§3 History: pre-Bitcoin, 1.0, 2.0, 3.0",
+   "where": "الشرح 3، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "§4 Double-spend + Bitcoin example + Think: eliminate?",
+   "where": "الشرح 4، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "§5 Full node, miner/validator, SPV",
+   "where": "الشرح 5، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "§6 Merkle tree definition + formula + light clients",
+   "where": "الشرح 6، المخطط 2، ← أعمق 10، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "§7 Wallets, Bitcoin address, Think: lost key",
+   "where": "الشرح 7، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "§8 Table blockchain vs database + Think: always better?",
+   "where": "الشرح 8، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "Session summary",
+   "where": "الشرح 8 (الخلاصة)",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "قيم الـ hash في Figure 1 (`00a3f2...c1`، `9b7e...44`...) **توضيحية**، لا حسابات حقيقية.",
+  "هذا الدرس **خارج امتحان** الأستاذ الحالي (الدروس 1–4)، شرحناه **للفهم**. ما يحتاجه الامتحان منه (Merkle، hash، integrity) موجود أيضاً في الدرس 5."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "البلوكشين سجل من **كتل مربوطة بالـ hash** على شبكة P2P بلا سلطة مركزية. جاء ليحل **الإنفاق المزدوج**، ويقوم على 5 مبادئ.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "الشكل 1 من الدرس، سلسلة الكتل: كل كتلة تحمل hash السابقة، وتعديل كتلة يكسر كل الروابط بعدها",
+    "items": [
+     {
+      "t": "Block 0",
+      "d": "Genesis · Prev = 000…0"
+     },
+     {
+      "t": "Block 1",
+      "d": "Prev = 00a3f2…c1"
+     },
+     {
+      "t": "Block 2",
+      "d": "Prev = 00b9c7…44"
+     },
+     {
+      "t": "Block N",
+      "d": "Prev = 00e1f8…0d"
+     }
+    ]
+   },
+   {
+    "kind": "svg",
+    "caption": "رسم توضيحي لمعادلة الدرس، شجرة Merkle لأربع معاملات: الجذر hash واحد يلخص الكل",
+    "svg": "<svg viewBox=\"0 0 360 198\" role=\"img\" aria-label=\"Merkle tree of four transactions: leaves are hashes of transactions, each parent hashes its two children, the root summarizes all\" style=\"width:100%;max-width:440px;direction:ltr\"><g font-family=\"JetBrains Mono, monospace\" fill=\"currentColor\"><line x1=\"180\" y1=\"22\" x2=\"95\" y2=\"78\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"180\" y1=\"22\" x2=\"265\" y2=\"78\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"95\" y1=\"78\" x2=\"50\" y2=\"134\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"95\" y1=\"78\" x2=\"140\" y2=\"134\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"265\" y1=\"78\" x2=\"220\" y2=\"134\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"265\" y1=\"78\" x2=\"310\" y2=\"134\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"50\" y1=\"134\" x2=\"50\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"140\" y1=\"134\" x2=\"140\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"220\" y1=\"134\" x2=\"220\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"310\" y1=\"134\" x2=\"310\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><rect x=\"120.0\" y=\"8\" width=\"120\" height=\"28\" rx=\"9\" fill=\"var(--primary)\"/><text x=\"180\" y=\"26\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">Merkle Root</text><rect x=\"50.0\" y=\"64\" width=\"90\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"95\" y=\"82\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">H(h1‖h2)</text><rect x=\"220.0\" y=\"64\" width=\"90\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"265\" y=\"82\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">H(h3‖h4)</text><rect x=\"15.0\" y=\"120\" width=\"70\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"50\" y=\"138\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">h1=H(tx1)</text><rect x=\"105.0\" y=\"120\" width=\"70\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"140\" y=\"138\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">h2=H(tx2)</text><rect x=\"185.0\" y=\"120\" width=\"70\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"220\" y=\"138\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">h3=H(tx3)</text><rect x=\"275.0\" y=\"120\" width=\"70\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"310\" y=\"138\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">h4=H(tx4)</text><text x=\"50\" y=\"190\" font-size=\"10\" text-anchor=\"middle\">tx1</text><text x=\"140\" y=\"190\" font-size=\"10\" text-anchor=\"middle\">tx2</text><text x=\"220\" y=\"190\" font-size=\"10\" text-anchor=\"middle\">tx3</text><text x=\"310\" y=\"190\" font-size=\"10\" text-anchor=\"middle\">tx4</text></g></svg>"
+   }
+  ],
+  "traps": [
+   "القول إن البلوكشين **ثابت 100%**: الثبات **عملي** (51% attack، fork بعد The DAO).",
+   "القول إن البلوكشين **مجهول الهوية**: هو **pseudonymous** وقد يُكشف بالتحليل.",
+   "القول إن المحفظة **تخزن العملات**: تخزن **المفتاح الخاص**."
+  ],
+  "lesson": [
+   {
+    "h": "ما هي الكتلة؟",
+    "md": "كل كتلة فيها **hash الكتلة السابقة**، ووقت، والمعاملات، و nonce. وهكذا تصير الكتل سلسلة، وأول كتلة اسمها Genesis.",
+    "v": 0
+   },
+   {
+    "h": "لماذا يُكشف التلاعب؟",
+    "md": "لو عدّلت كتلة يتغير الـ hash تبعها، فلا يطابق ما في الكتلة التالية، وينكسر **كل ما بعدها**. ولكي ينجح المهاجم عليه أن يعيد حساب كل الكتل **أسرع من الشبكة**، أي يملك 51%."
+   },
+   {
+    "h": "المبادئ الخمسة",
+    "md": "اللامركزية، والثبات وهو عملي لا مطلق، والشفافية وهي اسم مستعار لا إخفاء هوية، والأمن بالتشفير، والإجماع. وهذه المبادئ تستبدل الثقة بالوسيط."
+   },
+   {
+    "h": "الإنفاق المزدوج",
+    "md": "الملف الرقمي يُنسخ، فما يمنع إنفاق نفس المال مرتين؟ البنك يستعمل خادماً مركزياً. أما Bitcoin فمن معاملتين متعارضتين تدخل **واحدة فقط** السلسلة، وبعد **6 تأكيدات** يصير العكس مكلفاً جداً."
+   },
+   {
+    "h": "شجرة Merkle",
+    "md": "نحسب hash كل معاملة، ثم نجمعها زوجاً زوجاً حتى نصل إلى **جذر واحد** يمثل كل المعاملات. وأي تغيير يغيّر الجذر. والبرهان يحتاج تقريباً $\\log_2 n$ من الـ hash فقط.",
+    "v": 1
+   },
+   {
+    "h": "العقد والمحفظة",
+    "md": "العقدة الكاملة تتحقق من كل شيء بنفسها، وعقدة SPV تكتفي بالرؤوس وبراهين Merkle. والمحفظة تحفظ **المفتاح الخاص** لا العملات: لا مفتاح يعني لا مال."
+   }
+  ]
+ }
+}

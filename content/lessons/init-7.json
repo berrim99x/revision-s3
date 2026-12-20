@@ -1,0 +1,627 @@
+{
+ "id": "init-7",
+ "module": "init",
+ "n": 7,
+ "title": "الذكاء الاصطناعي في الكتابة العلمية: الاستعمال المسؤول والإفصاح",
+ "titleSrc": "Responsible Use and Disclosure of Generative AI in Academic Publishing (Cleland et al., 2026, AMEE Guide No. 192)",
+ "source": {
+  "file": "AI.pdf + TP_AI3",
+  "pages": 12,
+  "teacher": "current",
+  "label": "AI"
+ },
+ "scope": "in",
+ "kinds": [
+  "concepts",
+  "comparison",
+  "cases"
+ ],
+ "hasPastExam": false,
+ "pastExamNote": "لم يأتِ سؤال من هذا الدرس في الأوراق التي لدينا. لكنه درس محاضرة جديد (مرجعه نُشر في ديسمبر 2025)، وأسئلته القصيرة سهلة الطرح.",
+ "idea": "السؤال ليس فقط **«هل استعملتُ AI؟»** بل: **كيف ساهم؟ بأي حجم؟ وكيف تحققتُ** من مساهمته؟ الإنسان يبقى **المسؤول**، والإفصاح **تقرير منهجي عادي** لا اعتراف بذنب.",
+ "quick": [
+  "AI-assisted vs AI-generated",
+  "Transparency / Integrity / Accountability",
+  "Materially shapes",
+  "Epistemic contribution",
+  "Internal disclosure",
+  "WHO / WHAT / WHY / HOW MUCH / HOW VERIFIED",
+  "Hallucinated references",
+  "Confidentiality",
+  "Peer review"
+ ],
+ "analogy": "فكّر في **مساعد في المخبر**:\n\n- إذا **نظّف الأدوات** فقط (تصحيح إملاء)، لا تذكره في المقال غالباً.\n- إذا **أجرى جزءاً من التجربة** أو **اقترح تفسير النتائج**، يجب أن تذكر ماذا فعل بالضبط، وكيف تحققتَ من عمله.\n- وفي كل الحالات **أنت** من يوقّع المقال ويتحمل الأخطاء، **لا المساعد**.",
+ "explain": {
+  "simple": "### 1) المرجع والفكرة المركزية\n<span class=\"label-src\">من الدرس</span>\n\n- **المرجع:** Cleland, Driessen, Masters, Lingard & Maggio (2026). *When and how to disclose AI use in academic publishing: AMEE Guide No. 192.* **Medical Teacher, 48(4), 542–553.** نُشر على الخط **30 ديسمبر 2025**.\n- الدليل من مجال **تعليم المهن الصحية**، لكن مبادئه تنطبق على الماستر والدكتوراه: **الشفافية، المسؤولية البشرية، التحقق، السرية، متطلبات المجلة، التصريح الصريح**.\n- **الفكرة المركزية:** ليس فقط «هل استُعمل AI؟» بل **كيف ساهم، بأي حجم، وكيف تُحقِّق منه**.\n- الدليل **ليس مع ولا ضد** AI: يركّز على **الاستعمال والتصريح المسؤولين**.\n\n### 2) لماذا الاستعمال المسؤول ضروري؟ 5 أسباب\n1. **Authorship and responsibility:** AI **لا يمكن أن يكون مؤلفاً**. المؤلفون البشر مسؤولون عن **الدقة والأصالة والنزاهة**.\n2. **Verification:** مخرجات AI **تُفحص نقدياً** مقابل الأدلة والمصادر الأصلية والبيانات والحسابات.\n3. **Plagiarism and bias:** قد يعيد **نصاً بلا نسبة**، أو **محتوى منحازاً**، أو **مراجع مختلقة**.\n4. **Privacy and confidentiality:** المواد **الحساسة أو غير المنشورة أو السرية** لا تُدخل في AI دون أساس مناسب.\n5. **Journal requirements:** السياسات **تختلف وتتغير**: تحقق من تعليمات المجلة **الحالية**.\n\n### 3) AI-assisted مقابل AI-generated\n| البُعد | AI-assisted | AI-generated |\n|---|---|---|\n| **نقطة البداية** | نص **بشري** حسّنه AI | محتوى أولي **ولّده AI** |\n| **أمثلة** | نحو، إملاء، وضوح، صياغة | نص كبير، أقسام، جداول، أشكال، تفسيرات، شيفرة |\n| **دور الإنسان** | المؤلف **متحكم بوضوح** | يجب **تقييم حجم** إسهام AI **والتحقق** منه |\n| **الإفصاح** | قد يكون تحريراً روتينياً حسب السياسة | **أكثر احتمالاً** أن يتطلب إفصاحاً إذا كان جوهرياً |\n\n**الحد بينهما قد يكون غامضاً** (نص مولَّد أعيدت كتابته كثيراً، أو أوامر متتالية على نصك). لذلك المهم **طبيعة وحجم** التدخل، لا تصنيف نعم/لا.\n\n### 4) لماذا نُفصح؟ 3 قيم\n1. **Transparency:** يفهم القرّاء **كيف أثّر** AI في البحث والكتابة.\n2. **Integrity:** الإفصاح يساعد على معالجة **الانتحال، المراجع المُهلوَسة، التحيز، والاستعمال غير المناسب**.\n3. **Accountability:** المؤلفون **يبقون مسؤولين**، والإفصاح يساعد المحررين والقرّاء على تقييم العمل.\n\n**السؤال المركزي:** «**How much assistance did it provide, what did it influence, and how was it verified?**»\n\n### 5) متى نُفصح؟\nالإفصاح الخارجي واجب **كلما شكّل AI البحث أو المخطوط بشكل جوهري (materially shapes)**، تقنياً **ومعرفياً (epistemically)**: قد يؤثر في **الأسئلة، المناهج، الادعاءات، التفسير، أو العرض**.\n\n| الاستعمال | التفسير المعتاد | الإجراء |\n|---|---|---|\n| إملاء/نحو نص بشري | تحرير **روتيني** غالباً | تحقق من السياسة |\n| تحسين الجمل | **روتيني** غالباً | تحقق من السياسة |\n| توليد نص كبير | **جوهري** | أفصح حسب السياسة |\n| تلخيص الأدبيات | **جوهري محتمل** | تحقق من الأصول؛ فكّر في الإفصاح |\n| إحصاء/تحليل صور | **جوهري** | تحقق مستقل وأفصح عند الطلب |\n| توليد أشكال/جداول/شيفرة | **جوهري** | تحقق من السياسة وأفصح عند الطلب |\n| تفسير النتائج | **جوهري ومعرفي محتمل** | تحقق مستقل وإفصاح |\n\n**القاعدة العملية:** أفصح عندما يتجاوز الاستعمال **تصحيحات نحوية بسيطة**؛ وعند الشك، تحقق من سياسة المجلة **وأفصح عن الاستعمال الجوهري**.\n\n### 6) سلّم التدخل: 5 درجات\n**تصحيح الشكل ← تحسين التعبير ← إنتاج المحتوى ← المساهمة في التحليل ← المساهمة في الاستدلال العلمي.**\n- «**Substantive**» = AI يساهم **أبعد من التحرير السطحي** ويلعب دوراً معتبراً في **إنتاج أو تحليل أو عرض أو تفسير** المحتوى العلمي.\n- السؤال الصحيح للطالب: ليس «هل استعملتُ ChatGPT؟» بل «**ما الدور الذي لعبته الأداة في عملي العلمي، وكم ساهمت في المحتوى النهائي؟**»\n- **المبدأ:** يُقيَّم استعمال AI **حسب دوره ودرجة مساهمته**، لا حسب مجرد استعماله.\n\n### 7) الإفصاح الداخلي ثم الخارجي\n- **Internal disclosure:** النقاش يبدأ **داخل الفريق قبل الإرسال**: كيف ومتى وإلى أي حد سنستعمل AI. **مهم خاصة لطلبة الماستر والدكتوراه** بدعم **المشرف**.\n- **External disclosure:** في المقال المرسل للمجلة.\n\n### 8) كيف نُفصح؟\nالإفصاح = **تقرير منهجي روتيني، لا اعتراف**. يذكر: **الأداة والإصدار**، **كيف** استُعملت، **حجم/أهمية** الاستعمال، **التحقق**، و**تأكيد المسؤولية البشرية**.\n- **WHO?** من استعمل الأداة وبأي دور؟ **WHAT?** ماذا فعلت؟ **WHY?** لماذا؟ **HOW MUCH?** ما حجم إسهامها؟ **HOW VERIFIED?** كيف فُحصت المخرجات؟\n- **ضعيف:** *We used ChatGPT for research and writing.* (غامض: لا مهام، لا حجم، لا تحقق).\n- **نموذج معلوماتي:** *During manuscript preparation, [tool/version] was used for [specific tasks]. Outputs that materially contributed to the work were independently checked against [sources/data], revised where necessary, and the authors retained full responsibility for the final content.*\n",
+  "deep": "### 1) المرجع والفكرة المركزية\n<span class=\"label-src\">من الدرس</span>\n\n- **المرجع:** Cleland, Driessen, Masters, Lingard & Maggio (2026). *When and how to disclose AI use in academic publishing: AMEE Guide No. 192.* **Medical Teacher, 48(4), 542–553.** نُشر على الخط **30 ديسمبر 2025**.\n- الدليل من مجال **تعليم المهن الصحية**، لكن مبادئه تنطبق على الماستر والدكتوراه: **الشفافية، المسؤولية البشرية، التحقق، السرية، متطلبات المجلة، التصريح الصريح**.\n- **الفكرة المركزية:** ليس فقط «هل استُعمل AI؟» بل **كيف ساهم، بأي حجم، وكيف تُحقِّق منه**.\n- الدليل **ليس مع ولا ضد** AI: يركّز على **الاستعمال والتصريح المسؤولين**.\n\n### 2) لماذا الاستعمال المسؤول ضروري؟ 5 أسباب\n1. **Authorship and responsibility:** AI **لا يمكن أن يكون مؤلفاً**. المؤلفون البشر مسؤولون عن **الدقة والأصالة والنزاهة**.\n2. **Verification:** مخرجات AI **تُفحص نقدياً** مقابل الأدلة والمصادر الأصلية والبيانات والحسابات.\n3. **Plagiarism and bias:** قد يعيد **نصاً بلا نسبة**، أو **محتوى منحازاً**، أو **مراجع مختلقة**.\n4. **Privacy and confidentiality:** المواد **الحساسة أو غير المنشورة أو السرية** لا تُدخل في AI دون أساس مناسب.\n5. **Journal requirements:** السياسات **تختلف وتتغير**: تحقق من تعليمات المجلة **الحالية**.\n\n### 3) AI-assisted مقابل AI-generated\n| البُعد | AI-assisted | AI-generated |\n|---|---|---|\n| **نقطة البداية** | نص **بشري** حسّنه AI | محتوى أولي **ولّده AI** |\n| **أمثلة** | نحو، إملاء، وضوح، صياغة | نص كبير، أقسام، جداول، أشكال، تفسيرات، شيفرة |\n| **دور الإنسان** | المؤلف **متحكم بوضوح** | يجب **تقييم حجم** إسهام AI **والتحقق** منه |\n| **الإفصاح** | قد يكون تحريراً روتينياً حسب السياسة | **أكثر احتمالاً** أن يتطلب إفصاحاً إذا كان جوهرياً |\n\n**الحد بينهما قد يكون غامضاً** (نص مولَّد أعيدت كتابته كثيراً، أو أوامر متتالية على نصك). لذلك المهم **طبيعة وحجم** التدخل، لا تصنيف نعم/لا.\n\n### 4) لماذا نُفصح؟ 3 قيم\n1. **Transparency:** يفهم القرّاء **كيف أثّر** AI في البحث والكتابة.\n2. **Integrity:** الإفصاح يساعد على معالجة **الانتحال، المراجع المُهلوَسة، التحيز، والاستعمال غير المناسب**.\n3. **Accountability:** المؤلفون **يبقون مسؤولين**، والإفصاح يساعد المحررين والقرّاء على تقييم العمل.\n\n**السؤال المركزي:** «**How much assistance did it provide, what did it influence, and how was it verified?**»\n\n### 5) متى نُفصح؟\nالإفصاح الخارجي واجب **كلما شكّل AI البحث أو المخطوط بشكل جوهري (materially shapes)**، تقنياً **ومعرفياً (epistemically)**: قد يؤثر في **الأسئلة، المناهج، الادعاءات، التفسير، أو العرض**.\n\n| الاستعمال | التفسير المعتاد | الإجراء |\n|---|---|---|\n| إملاء/نحو نص بشري | تحرير **روتيني** غالباً | تحقق من السياسة |\n| تحسين الجمل | **روتيني** غالباً | تحقق من السياسة |\n| توليد نص كبير | **جوهري** | أفصح حسب السياسة |\n| تلخيص الأدبيات | **جوهري محتمل** | تحقق من الأصول؛ فكّر في الإفصاح |\n| إحصاء/تحليل صور | **جوهري** | تحقق مستقل وأفصح عند الطلب |\n| توليد أشكال/جداول/شيفرة | **جوهري** | تحقق من السياسة وأفصح عند الطلب |\n| تفسير النتائج | **جوهري ومعرفي محتمل** | تحقق مستقل وإفصاح |\n\n**القاعدة العملية:** أفصح عندما يتجاوز الاستعمال **تصحيحات نحوية بسيطة**؛ وعند الشك، تحقق من سياسة المجلة **وأفصح عن الاستعمال الجوهري**.\n\n### 6) سلّم التدخل: 5 درجات\n**تصحيح الشكل ← تحسين التعبير ← إنتاج المحتوى ← المساهمة في التحليل ← المساهمة في الاستدلال العلمي.**\n- «**Substantive**» = AI يساهم **أبعد من التحرير السطحي** ويلعب دوراً معتبراً في **إنتاج أو تحليل أو عرض أو تفسير** المحتوى العلمي.\n- السؤال الصحيح للطالب: ليس «هل استعملتُ ChatGPT؟» بل «**ما الدور الذي لعبته الأداة في عملي العلمي، وكم ساهمت في المحتوى النهائي؟**»\n- **المبدأ:** يُقيَّم استعمال AI **حسب دوره ودرجة مساهمته**، لا حسب مجرد استعماله.\n\n### 7) الإفصاح الداخلي ثم الخارجي\n- **Internal disclosure:** النقاش يبدأ **داخل الفريق قبل الإرسال**: كيف ومتى وإلى أي حد سنستعمل AI. **مهم خاصة لطلبة الماستر والدكتوراه** بدعم **المشرف**.\n- **External disclosure:** في المقال المرسل للمجلة.\n\n### 8) كيف نُفصح؟\nالإفصاح = **تقرير منهجي روتيني، لا اعتراف**. يذكر: **الأداة والإصدار**، **كيف** استُعملت، **حجم/أهمية** الاستعمال، **التحقق**، و**تأكيد المسؤولية البشرية**.\n- **WHO?** من استعمل الأداة وبأي دور؟ **WHAT?** ماذا فعلت؟ **WHY?** لماذا؟ **HOW MUCH?** ما حجم إسهامها؟ **HOW VERIFIED?** كيف فُحصت المخرجات؟\n- **ضعيف:** *We used ChatGPT for research and writing.* (غامض: لا مهام، لا حجم، لا تحقق).\n- **نموذج معلوماتي:** *During manuscript preparation, [tool/version] was used for [specific tasks]. Outputs that materially contributed to the work were independently checked against [sources/data], revised where necessary, and the authors retained full responsibility for the final content.*\n\n### 9) ما يجب تجنبه: 5\n<span class=\"label-src\">من الدرس</span>\n\n1. عبارات **جاهزة غامضة** (boilerplate).\n2. **الاعتذار** عن استعمال AI.\n3. **إخفاء** تدخل جوهري خلف «**language improvement**».\n4. **ادعاء التحقق** دون تحقق فعلي.\n5. افتراض أن **سياسة مجلة واحدة** تنطبق على الكل.\n\n### 10) التحكيم (Peer review) والسرية\n- إذا استعمل المحكّمون AI **بطريقة تسمح بها سياسة السرية** للمجلة، **يُفصَح** عنه: على الأقل **اسم الأداة ودورها**.\n- **الحكم البشري ضروري** لتقييم **الأهمية، الجِدّة، الملاءمة، الأثر**.\n- **السرية:** المخطوط قيد التحكيم فيه معلومات **غير منشورة**: **لا يرفعه المحكّم إلى AI** إلا إذا سمحت السياسة **صراحة**.\n\n### 11) سير العمل العملي لطالب الماستر: 8 خطوات\n1. حدّد **مهمة البحث**. 2. تحقق من متطلبات **المؤسسة والمشرف**. 3. تحقق من **المجلة المستهدفة** (إن كنت تحضّر مقالاً). 4. **سجّل** الأداة، الإصدار، وطبيعة الاستعمال. 5. **تحقق مستقلاً** من كل مخرج جوهري. 6. ناقش الاستعمال مع **المشرف/المؤلفين المشاركين**. 7. حضّر **إفصاحاً دقيقاً**. 8. **أعد فحص السياسة** قبل الإرسال مباشرة.\n\n### 12) تمارين الدرس (4) وحلولها\n- **تمرين 1 (تصنيف):** A تصحيح إملاء، B مقدمة كاملة من AI، C تحسين وضوح فقرة بشرية، D تفسير النتائج، E جدول من البيانات. **الحل:** A وC أقرب إلى **التحرير الروتيني**؛ B وD وE **جوهرية** يُنظر في الإفصاح عنها حسب سياسة المجلة.\n- **تمرين 2 (تحسين إفصاح):** «We used AI to improve the paper.» **الحل:** *[Tool/version] was used to improve clarity and transitions in author-generated text. The revised text was reviewed and verified by the authors, who retain responsibility for the final manuscript.*\n- **تمرين 3 (بروتوكول تحقق):** AI أعطى 5 مراجع وملخص أدبيات. **الحل:** ابحث عن كل مرجع **مستقلاً**؛ أكّد بياناته الببليوغرافية؛ **اقرأ الأصل**؛ قارن كل ادعاء بالمصدر؛ صحّح غير المدعوم؛ استشهد **بالأصل**؛ سجّل استعمال AI إن كان جوهرياً.\n- **تمرين 4 (حالة مذكرة):** نحو + مخطط المذكرة + ملخصات أدبيات + تفسير نتائج غير متوقعة + شيفرة Python. **الحل:** وثّق الاستعمالات، ناقشها مع المشرف، تحقق من المخرجات الجوهرية، تحقق من قواعد المؤسسة، ومن سياسة المجلة إن صارت المذكرة مقالاً. **النحو قد يكون روتينياً؛ الباقي قد يؤثر جوهرياً.**\n\n### 13) قائمة التحقق النهائية (8) والمبدأ\n☐ قواعد المؤسسة؟ ☐ ناقشت الاستعمال الجوهري مع المشرف؟ ☐ تحققت من الادعاءات والمراجع المولّدة؟ ☐ حميت المعلومات السرية؟ ☐ سجّلت الأداة واستعمالها؟ ☐ تحققت من سياسة المجلة **الحالية**؟ ☐ الإفصاح يشرح **المساهمة الفعلية**؟ ☐ أتحمّل **المسؤولية الكاملة**؟\n\n**المبدأ الأخير:** الاستعمال المسؤول يُعرَّف بـ **تحكم الباحث، التحقق النقدي، الشفافية، السرية، النزاهة الأكاديمية، والتصريح الدقيق** بمساهمة AI.\n\n### 14) من TP3 (تدريب): حالات إضافية\n<span class=\"label-src\">من أوراق TP (تدريب)</span>\n\n- **مبدأ الـ TP:** AI مسموح عموماً **حسب السياسات**. المساعدة اللغوية الروتينية **مقبولة عادة**. المساعدة **الجوهرية** (كتابة النتائج، **تحديد الثغرة**، تلخيص الأدبيات، **شيفرة التحليل الإحصائي**) تحتاج **إشرافاً وتقييماً نقدياً وتحققاً مستقلاً** وإفصاحاً عند الطلب.\n- **ادعاء غير موثوق من chatbot:** «A 2024 study by Smith et al. **proved** that our model is **the best for all medical images**». **3 مشاكل:** (1) المرجع قد يكون **مختلقاً أو محرّفاً**؛ (2) «proved» و«best for all» **تعميم غير مبرَّر**؛ (3) **لا معلومات** عن البيانات والمقاييس والحدود. **التحقق:** اقرأ الأصل، تحقق من بياناته، هل الأدلة تدعم القول؟ ثم أعد الصياغة **بحذر**.\n- **أمر (prompt) مسؤول:** *Edit the paragraph below for grammar, clarity, and conciseness only. Do not add claims, references, results, or interpretations. Preserve technical terms, numerical values, and the original meaning. If a sentence is unclear, flag it instead of guessing. Return the revised paragraph and briefly list the changes made.*\n- **السرية:** لا ترفع بيانات مشاركين **قابلة للتعرف** أو سجلات سريرية إلى chatbot عام؛ استعمل أداة **معتمدة وآمنة**، **أزل الهوية**، استشر المشرف.\n- **إفصاح نموذجي:** *A generative AI tool (ChatGPT, OpenAI) was used to assist with language editing and to suggest an initial outline for the Discussion section. All suggestions were critically reviewed and revised by the author. The author verified the scientific content and takes full responsibility for the final manuscript.*\n- **«كتبت الفقرة بنفسي فلا حاجة للإفصاح»؟** **ليس بالضرورة**: إذا اقترح AI **تفسيرات** لتفوق نموذج A على B، فقد أثّر في **التفسير العلمي** (مساهمة **معرفية**). كتابة الفقرة بنفسك **لا تحدد وحدها** هل يجب الإفصاح.\n"
+ },
+ "reminders": [],
+ "example": {
+  "title": "مثال محلول: حالة مذكرة الماستر (تمرين 4 من الدرس)",
+  "md": "**المسألة (من الدرس):** طالب استعمل AI في: (1) تصحيح النحو، (2) توليد مخطط المذكرة، (3) تلخيص الأدبيات، (4) تفسير نتائج غير متوقعة، (5) شيفرة Python. ماذا يفعل؟\n\n**الخطوة 1: صنّف كل استعمال بجدول «متى نُفصح؟»**\n\n| الاستعمال | التصنيف | الإجراء |\n|---|---|---|\n| تصحيح النحو | **روتيني** غالباً | تحقق من السياسة |\n| مخطط المذكرة | **جوهري** (يشكّل البنية) | ناقشه مع المشرف، أفصح حسب السياسة |\n| تلخيص الأدبيات | **جوهري محتمل** | اقرأ المقالات الأصلية |\n| تفسير النتائج | **جوهري ومعرفي** | تقييم بشري مستقل + إفصاح |\n| شيفرة Python | **جوهري** (تقني) | اختبر الشيفرة وتحقق من النتائج |\n\n**الخطوة 2: حل الدرس:** وثّق الاستعمالات، ناقشها مع المشرف، تحقق من المخرجات الجوهرية، تحقق من قواعد المؤسسة، ومن سياسة المجلة إن صارت المذكرة مقالاً.\n\n**الخطوة 3: الإفصاح** <span class=\"label-extra\">صياغتنا على «النموذج المعلوماتي» في الدرس</span>\n\n*During thesis preparation, [tool/version] was used to correct grammar, to suggest an initial thesis outline, to summarize selected papers, to propose possible explanations for unexpected results, and to draft Python code for data analysis. All summaries were checked against the original papers, the code was tested and its outputs independently verified, and the proposed explanations were assessed against the experimental evidence. The author revised all outputs and retains full responsibility for the final content.*\n\n**لاحظ:** الإفصاح يجيب عن **WHAT** (المهام)، **HOW MUCH** (المهام الخمس بالتحديد)، **HOW VERIFIED** (المراجعة والاختبار)، ويؤكد **المسؤولية**."
+ },
+ "diagrams": [
+  {
+   "kind": "svg",
+   "caption": "سلّم تدخل AI: 5 درجات من الشكل إلى الاستدلال العلمي. الدرجات الداكنة جوهرية، يُفصَح عنها حسب السياسة.",
+   "svg": "<svg viewBox=\"0 0 360 170\" role=\"img\" aria-label=\"Progression of AI involvement in 5 steps, from routine correction of form to substantive contribution to scientific reasoning\" style=\"width:100%;max-width:560px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><rect x=\"6\" y=\"106\" width=\"68\" height=\"34\" rx=\"6\" fill=\"var(--primary-soft)\"/><text x=\"40.0\" y=\"120\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"currentColor\">Correction of</text><text x=\"40.0\" y=\"130\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"currentColor\">form</text><text x=\"40.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"currentColor\">1</text><rect x=\"76\" y=\"84\" width=\"68\" height=\"56\" rx=\"6\" fill=\"var(--primary-soft)\"/><text x=\"110.0\" y=\"98\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"currentColor\">Improvement of</text><text x=\"110.0\" y=\"108\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"currentColor\">expression</text><text x=\"110.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"currentColor\">2</text><rect x=\"146\" y=\"62\" width=\"68\" height=\"78\" rx=\"6\" fill=\"var(--primary)\"/><text x=\"180.0\" y=\"76\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">Production of</text><text x=\"180.0\" y=\"86\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">content</text><text x=\"180.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">3</text><rect x=\"216\" y=\"40\" width=\"68\" height=\"100\" rx=\"6\" fill=\"var(--primary)\"/><text x=\"250.0\" y=\"54\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">Contribution to</text><text x=\"250.0\" y=\"64\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">analysis</text><text x=\"250.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">4</text><rect x=\"286\" y=\"18\" width=\"68\" height=\"122\" rx=\"6\" fill=\"var(--primary)\"/><text x=\"320.0\" y=\"32\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">Contribution to</text><text x=\"320.0\" y=\"42\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">scientific reasoning</text><text x=\"320.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">5</text><text x=\"40\" y=\"156\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"700\" fill=\"var(--primary)\">routine</text><text x=\"300\" y=\"156\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"700\" fill=\"var(--primary)\">substantive / epistemic → disclose</text><path d=\"M8 162 H352\" stroke=\"var(--line)\" stroke-width=\"1\"/></g></svg>"
+  },
+  {
+   "kind": "cycle",
+   "caption": "ما يجب أن يجيب عنه الإفصاح: 5 أسئلة (How to disclose)",
+   "nodes": [
+    {
+     "t": "WHO?",
+     "d": "من استعمل الأداة وبأي دور؟"
+    },
+    {
+     "t": "WHAT?",
+     "d": "ماذا فعلت؟"
+    },
+    {
+     "t": "WHY?",
+     "d": "لماذا استُعملت؟"
+    },
+    {
+     "t": "HOW MUCH?",
+     "d": "ما حجم إسهامها؟"
+    },
+    {
+     "t": "HOW VERIFIED?",
+     "d": "كيف تحققنا من مخرجاتها؟"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Generative AI (GenAI)",
+   "ar": "الذكاء الاصطناعي التوليدي"
+  },
+  {
+   "term": "AI-assisted content",
+   "ar": "نص بشري حسّنه AI"
+  },
+  {
+   "term": "AI-generated content",
+   "ar": "محتوى أولي ولّده AI"
+  },
+  {
+   "term": "Disclosure",
+   "ar": "الإفصاح عن الاستعمال"
+  },
+  {
+   "term": "Internal / external disclosure",
+   "ar": "داخل الفريق / في المقال"
+  },
+  {
+   "term": "Materially shapes",
+   "ar": "يشكّل العمل بشكل جوهري"
+  },
+  {
+   "term": "Substantive",
+   "ar": "جوهري: أبعد من التحرير السطحي"
+  },
+  {
+   "term": "Epistemic contribution",
+   "ar": "مساهمة معرفية: تؤثر في الاستدلال والتفسير"
+  },
+  {
+   "term": "Routine copy editing",
+   "ar": "تحرير لغوي روتيني"
+  },
+  {
+   "term": "Hallucinated / fabricated references",
+   "ar": "مراجع مختلقة"
+  },
+  {
+   "term": "Transparency / Integrity / Accountability",
+   "ar": "الشفافية / النزاهة / المساءلة"
+  },
+  {
+   "term": "Confidentiality",
+   "ar": "السرية (بيانات غير منشورة أو شخصية)"
+  },
+  {
+   "term": "Boilerplate",
+   "ar": "عبارة جاهزة عامة بلا معلومة"
+  },
+  {
+   "term": "AMEE Guide No. 192",
+   "ar": "مرجع الدرس (Cleland et al., 2026)"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "الفكرة المركزية والمرجع",
+   "count": "سؤال من 3 أجزاء",
+   "remember": "- ليس فقط **هل استُعمل AI؟** بل: **كيف ساهم؟ بأي حجم؟ كيف تُحقِّق منه؟**\n- المرجع: **Cleland et al. (2026), AMEE Guide No. 192, Medical Teacher 48(4)**.\n- الدليل **ليس مع ولا ضد** AI.",
+   "exam": "The key question is not only whether AI was used, but how it contributed, how substantially, and how its contribution was verified (Cleland et al., 2026, AMEE Guide No. 192). The Guide does not argue for or against AI; it focuses on responsible use and reporting.",
+   "hook": "**كيف؟ كم؟ تحقّق؟**",
+   "one": "المهم دور AI، لا مجرد استعماله."
+  },
+  {
+   "id": "m2",
+   "title": "لماذا الاستعمال المسؤول؟",
+   "count": "5 أسباب",
+   "remember": "1. **Authorship:** AI **ليس مؤلفاً**؛ البشر مسؤولون.\n2. **Verification:** فحص المخرجات مقابل المصادر.\n3. **Plagiarism and bias:** نص بلا نسبة، تحيز، **مراجع مختلقة**.\n4. **Privacy:** لا بيانات سرية دون أساس.\n5. **Journal requirements:** سياسات **تختلف وتتغير**.",
+   "exam": "Responsible AI use matters because: (1) AI cannot take authorship responsibility, human authors remain responsible; (2) AI outputs must be verified against original sources, data or calculations; (3) AI may reproduce unattributed material, bias or fabricated references; (4) confidential or unpublished material must not be entered without an appropriate basis; (5) journal policies differ and change.",
+   "hook": "**مؤلف، تحقق، انتحال، سرية، مجلة** (م ت ا س م).",
+   "one": "AI لا يوقّع المقال، أنت توقّع."
+  },
+  {
+   "id": "m3",
+   "title": "AI-assisted مقابل AI-generated",
+   "count": "4 أبعاد",
+   "remember": "| | assisted | generated |\n|---|---|---|\n| البداية | نص **بشري** | محتوى من **AI** |\n| أمثلة | نحو، وضوح | أقسام، جداول، تفسيرات، شيفرة |\n| الإنسان | **متحكم** | يقيّم ويتحقق |\n| الإفصاح | روتيني حسب السياسة | **غالباً مطلوب** |\n- الحد **غامض** ← المهم **الطبيعة والحجم**.",
+   "exam": "AI-assisted content starts from human-written material improved by AI (grammar, clarity, wording); the author stays in control and it may be routine copy editing. AI-generated content is initially produced by AI (text, sections, tables, figures, interpretations, code); its extent must be assessed and verified and it is more likely to require disclosure. The boundary can be blurred, so the nature and extent of AI involvement matter more than a yes/no classification.",
+   "hook": "**assisted = أنت تكتب وهو يصحح. generated = هو يكتب وأنت تتحقق.**",
+   "one": "من بدأ النص؟ هذا هو الفرق."
+  },
+  {
+   "id": "m4",
+   "title": "لماذا نُفصح؟",
+   "count": "3 قيم",
+   "remember": "1. **Transparency:** يفهم القرّاء كيف أثّر AI.\n2. **Integrity:** معالجة الانتحال، **المراجع المهلوسة**، التحيز.\n3. **Accountability:** البشر مسؤولون، والإفصاح يساعد المحررين والقرّاء.",
+   "exam": "Disclosure supports transparency (readers understand how AI influenced the work), integrity (it helps address plagiarism, hallucinated references, bias and inappropriate use) and accountability (human authors remain responsible and editors and readers can evaluate the work).",
+   "hook": "**ش ن م:** شفافية، نزاهة، مساءلة.",
+   "one": "الإفصاح يجعل العمل قابلاً للتقييم."
+  },
+  {
+   "id": "m5",
+   "title": "متى نُفصح؟",
+   "count": "قاعدة + 7 استعمالات",
+   "remember": "- عندما **يشكّل AI العمل جوهرياً** (تقنياً **ومعرفياً**).\n- **روتيني:** إملاء/نحو، تحسين جمل ← تحقق من السياسة.\n- **جوهري:** نص كبير، تلخيص أدبيات، إحصاء/صور، أشكال/جداول/شيفرة، **تفسير النتائج** ← تحقق مستقل + إفصاح.\n- **القاعدة:** أبعد من النحو البسيط ← أفصح؛ عند الشك ← السياسة + أفصح.",
+   "exam": "External disclosure is warranted whenever an AI tool materially shapes the research or manuscript, technically or epistemically (questions, methods, claims, interpretation, presentation). Grammar/spelling and sentence refinement are often routine (check policy); generating substantial prose, summarizing literature, statistics or image analysis, generating figures, tables or code, and interpreting findings are substantive and require verification and disclosure according to policy. Practical rule: disclose when use goes beyond trivial grammar fixes.",
+   "hook": "**شكل = روتيني؛ محتوى وتفسير = إفصاح.**",
+   "one": "عند الشك: أفصح عن الجوهري."
+  },
+  {
+   "id": "m6",
+   "title": "سلّم التدخل",
+   "count": "5 درجات",
+   "remember": "1. **تصحيح الشكل**.\n2. **تحسين التعبير**.\n3. **إنتاج المحتوى**.\n4. **المساهمة في التحليل**.\n5. **المساهمة في الاستدلال العلمي**.\n- **Substantive** = أبعد من التحرير السطحي.",
+   "exam": "Progression of AI involvement: correction of form → improvement of expression → production of content → contribution to analysis → contribution to scientific reasoning. 'Substantive' means that AI goes beyond surface-level editing and plays a meaningful role in producing, analyzing, presenting or interpreting scientific content.",
+   "hook": "**شكل، تعبير، محتوى، تحليل، استدلال**: كلما صعدت، زادت ضرورة الإفصاح.",
+   "one": "قيّم AI بدوره ودرجة مساهمته."
+  },
+  {
+   "id": "m7",
+   "title": "الإفصاح الداخلي",
+   "count": "تعريف",
+   "remember": "- يبدأ **داخل الفريق قبل الإرسال**: كيف، متى، إلى أي حد.\n- **مهم لطلبة الماستر والدكتوراه** بدعم **المشرف**.",
+   "exam": "Internal disclosure: AI-use discussions should begin within the research team before submission (how, when and to what extent GenAI will be used), especially for Master's and PhD students, supported by supervisors.",
+   "hook": "**أخبر مشرفك قبل أن تخبر المجلة.**",
+   "one": "الإفصاح يبدأ في الفريق."
+  },
+  {
+   "id": "m8",
+   "title": "كيف نُفصح؟",
+   "count": "5 أسئلة",
+   "remember": "- **تقرير منهجي، لا اعتراف**.\n- **WHO?** من وبأي دور؟ **WHAT?** ماذا فعل؟ **WHY?** لماذا؟ **HOW MUCH?** حجمه؟ **HOW VERIFIED?** كيف تحققنا؟\n- + **الأداة والإصدار** + **المسؤولية البشرية**.",
+   "exam": "Disclosure is routine methodological reporting, not a confession. It names the tool and version and answers: WHO used it and in what role? WHAT did it do? WHY was it used? HOW MUCH did it contribute? HOW were outputs VERIFIED? It ends by affirming human responsibility.",
+   "hook": "**من؟ ماذا؟ لماذا؟ كم؟ كيف تحققت؟**",
+   "one": "إفصاح جيد = تقرير منهجي قصير."
+  },
+  {
+   "id": "m9",
+   "title": "إفصاح ضعيف مقابل معلوماتي",
+   "count": "مثالان",
+   "remember": "- **ضعيف:** *We used ChatGPT for research and writing.* (لا مهام، لا حجم، لا تحقق).\n- **معلوماتي:** الأداة/الإصدار + **مهام محددة** + **تحقق مستقل** مقابل مصادر/بيانات + **مسؤولية كاملة**.",
+   "exam": "Weak: 'We used ChatGPT for research and writing.' (too vague). Informative: 'During manuscript preparation, [tool/version] was used for [specific tasks]. Outputs that materially contributed to the work were independently checked against [sources/data], revised where necessary, and the authors retained full responsibility for the final content.'",
+   "hook": "**أداة، مهمة، تحقق، مسؤولية.**",
+   "one": "الغموض في الإفصاح كعدم الإفصاح."
+  },
+  {
+   "id": "m10",
+   "title": "ما يجب تجنبه",
+   "count": "5",
+   "remember": "1. عبارات **جاهزة غامضة**.\n2. **الاعتذار** عن AI.\n3. **إخفاء** الجوهري خلف «language improvement».\n4. **ادعاء تحقق** لم يحدث.\n5. سياسة مجلة واحدة **لكل المجلات**.",
+   "exam": "Avoid: vague boilerplate; apologizing for using AI; hiding substantive AI involvement behind 'language improvement'; claiming verification without verifying; assuming one journal's policy applies everywhere.",
+   "hook": "**لا غموض، لا اعتذار، لا إخفاء، لا كذب، لا تعميم.**",
+   "one": "الإفصاح الصادق أبسط من الإخفاء."
+  },
+  {
+   "id": "m11",
+   "title": "التحكيم والسرية",
+   "count": "3 قواعد",
+   "remember": "1. المحكّم الذي يستعمل AI **بإذن السياسة** ← يذكر **الأداة ودورها**.\n2. **الحكم البشري** للأهمية والجِدّة والملاءمة والأثر.\n3. **لا رفع لمخطوط سري** إلى AI إلا بإذن **صريح**.",
+   "exam": "In peer review, if reviewers use AI in a way permitted by the journal's confidentiality policy, they must disclose it (at least the tool and its role). Human judgment remains essential for significance, novelty, relevance and impact. A manuscript under review may contain unpublished information: reviewers must not upload it to AI systems unless explicitly permitted.",
+   "hook": "**المخطوط تحت التحكيم سرّ.**",
+   "one": "لا ترفع عمل غيرك غير المنشور."
+  },
+  {
+   "id": "m12",
+   "title": "سير العمل للطالب",
+   "count": "8 خطوات",
+   "remember": "1. **المهمة**. 2. قواعد **المؤسسة والمشرف**. 3. **المجلة**. 4. **سجّل** الأداة والإصدار والاستعمال. 5. **تحقق** من كل مخرج جوهري. 6. **ناقش** مع المشرف. 7. **إفصاح دقيق**. 8. **أعد فحص السياسة** قبل الإرسال.",
+   "exam": "Practical workflow: (1) define the research task; (2) check institutional and supervisor requirements; (3) check the target journal; (4) record the tool, version and nature of use; (5) verify every substantive output independently; (6) discuss AI use with the supervisor/co-authors; (7) prepare a precise disclosure; (8) recheck the policy immediately before submission.",
+   "hook": "**مهمة، قواعد، مجلة، سجّل، تحقق، ناقش، أفصح، أعد الفحص.**",
+   "one": "سجّل من اليوم الأول، لا في الآخر."
+  },
+  {
+   "id": "m13",
+   "title": "بروتوكول التحقق من مراجع AI",
+   "count": "7 خطوات",
+   "remember": "1. ابحث عن كل مرجع **مستقلاً**.\n2. أكّد **البيانات الببليوغرافية**.\n3. **اقرأ الأصل**.\n4. قارن **كل ادعاء** بالمصدر.\n5. **صحّح** غير المدعوم.\n6. استشهد **بالأصل**.\n7. **سجّل** الاستعمال إن كان جوهرياً.",
+   "exam": "Verification protocol for AI-provided references and summaries: locate each reference independently; confirm bibliographic details; read the original sources; compare each AI claim with the source; correct unsupported statements; cite the original sources; record the AI use when substantive.",
+   "hook": "**ابحث، أكّد، اقرأ، قارن، صحّح، استشهد، سجّل.**",
+   "one": "مرجع لم تقرأه لا تستشهد به."
+  },
+  {
+   "id": "m14",
+   "title": "المبدأ الأخير وقائمة التحقق",
+   "count": "6 عناصر + 8 أسئلة",
+   "remember": "- **المسؤول =** تحكم الباحث، تحقق نقدي، شفافية، سرية، نزاهة، تصريح دقيق.\n- **قائمة (8):** قواعد المؤسسة؛ المشرف؛ التحقق من الادعاءات والمراجع؛ السرية؛ تسجيل الأداة؛ سياسة المجلة الحالية؛ إفصاح يشرح المساهمة الفعلية؛ المسؤولية الكاملة.",
+   "exam": "Responsible AI use is defined by researcher control, critical verification, transparency, confidentiality, academic integrity, and accurate reporting of AI contribution.",
+   "hook": "**تحكم، تحقق، شفافية، سرية، نزاهة، تصريح.**",
+   "one": "AI يساعد، لكنه لا يعوّض التفكير النقدي."
+  }
+ ],
+ "mistakes": [
+  "الظن أن السؤال الوحيد هو «هل استعملتُ AI؟».",
+  "إخفاء تلخيص الأدبيات أو تفسير النتائج تحت عبارة «language improvement».",
+  "إفصاح غامض: *We used ChatGPT for research and writing.*",
+  "الاعتذار في الإفصاح أو كتابته كاعتراف.",
+  "قبول مراجع من AI دون البحث عنها وقراءتها.",
+  "رفع بيانات مشاركين أو مخطوط قيد التحكيم إلى chatbot عام.",
+  "الظن أن كتابة الفقرة بيدك تُلغي الحاجة للإفصاح إذا جاء التفسير من AI.",
+  "تطبيق سياسة مجلة على مجلة أخرى."
+ ],
+ "think": [
+  {
+   "q": "لماذا يُعدّ «تفسير النتائج» بـ AI أخطر من «توليد جدول»؟",
+   "a": "لأن التفسير قد يؤثر في **الاستدلال العلمي** نفسه (مساهمة **معرفية epistemic**)، أي في الادعاءات التي يقوم عليها المقال. لذلك يحتاج **تقييماً بشرياً مستقلاً** وإفصاحاً."
+  },
+  {
+   "q": "حسّن هذا الإفصاح: «We used AI to improve the paper.»",
+   "a": "*[Tool/version] was used to improve clarity and transitions in author-generated text. The revised text was reviewed and verified by the authors, who retain responsibility for the final manuscript.* (أداة + مهمة + تحقق + مسؤولية)."
+  },
+  {
+   "q": "ما الفرق بين الإفصاح الداخلي والخارجي؟",
+   "a": "**الداخلي** داخل الفريق ومع المشرف **قبل الإرسال** (كيف ومتى وإلى أي حد). **الخارجي** في المقال المرسل للمجلة، حسب سياستها."
+  }
+ ],
+ "check": [
+  {
+   "id": "init-7-q1",
+   "type": "mcq",
+   "q": "According to the Guide, the key question about AI is:",
+   "options": [
+    "Was AI used? (yes/no)",
+    "How did AI contribute, how substantially, and how was it verified?",
+    "Which AI is the best?",
+    "Is AI forbidden?"
+   ],
+   "answer": 1,
+   "explain": "الفكرة المركزية للدرس."
+  },
+  {
+   "id": "init-7-q2",
+   "type": "mcq",
+   "q": "Can an AI tool be listed as an author?",
+   "options": [
+    "Yes, if it wrote most of the text",
+    "No: AI cannot take authorship responsibility",
+    "Yes, as a co-author",
+    "Only in reviews"
+   ],
+   "answer": 1,
+   "explain": "المؤلفون البشر مسؤولون عن الدقة والأصالة والنزاهة."
+  },
+  {
+   "id": "init-7-q3",
+   "type": "short",
+   "q": "Distinguish AI-assisted from AI-generated content.",
+   "model": "AI-assisted: human-written material improved by AI (grammar, clarity, wording); the author remains in control; may be routine copy editing. AI-generated: initial content produced by AI (text, sections, tables, figures, interpretations, code); its extent must be assessed and verified; more likely to require disclosure.",
+   "explain": "جدول الأبعاد الأربعة."
+  },
+  {
+   "id": "init-7-q4",
+   "type": "short",
+   "q": "Why should AI use be disclosed? Give the three values.",
+   "model": "Transparency (readers understand how AI influenced the work), integrity (addresses plagiarism, hallucinated references, bias, inappropriate use), accountability (humans remain responsible; editors and readers can evaluate the work).",
+   "explain": "القسم 5."
+  },
+  {
+   "id": "init-7-q5",
+   "type": "mcq",
+   "q": "Which use is generally routine copy editing?",
+   "options": [
+    "Interpretation of findings",
+    "Generating code",
+    "Spelling correction of a human-written paragraph",
+    "Literature summarization"
+   ],
+   "answer": 2,
+   "explain": "الإملاء والنحو لنص بشري روتيني غالباً (مع التحقق من السياسة)."
+  },
+  {
+   "id": "init-7-q6",
+   "type": "mcq",
+   "q": "'Materially shapes' is interpreted:",
+   "options": [
+    "Only technically",
+    "Technically and epistemically",
+    "Only for images",
+    "Only for code"
+   ],
+   "answer": 1,
+   "explain": "قد يؤثر AI في الأسئلة والمناهج والادعاءات والتفسير والعرض."
+  },
+  {
+   "id": "init-7-q7",
+   "type": "short",
+   "q": "Give the five questions a disclosure should answer.",
+   "model": "WHO used the tool and in what role? WHAT did it do? WHY was it used? HOW MUCH did it contribute? HOW were outputs VERIFIED?",
+   "explain": "ويذكر الأداة والإصدار ويؤكد المسؤولية البشرية."
+  },
+  {
+   "id": "init-7-q8",
+   "type": "short",
+   "q": "Give the five-step progression of AI involvement.",
+   "model": "Correction of form → improvement of expression → production of content → contribution to analysis → contribution to scientific reasoning.",
+   "explain": "كلما صعدنا زاد الطابع الجوهري."
+  },
+  {
+   "id": "init-7-q9",
+   "type": "mcq",
+   "q": "A reviewer wants to upload a confidential manuscript to a public chatbot. According to the course:",
+   "options": [
+    "Allowed if they disclose it",
+    "Not allowed unless explicitly permitted by the applicable policy",
+    "Always allowed",
+    "Allowed for short papers"
+   ],
+   "answer": 1,
+   "explain": "المخطوط قيد التحكيم سري."
+  },
+  {
+   "id": "init-7-q10",
+   "type": "short",
+   "q": "Name three things to avoid in an AI disclosure.",
+   "model": "Any three of: vague boilerplate; apologizing for using AI; hiding substantive use behind 'language improvement'; claiming verification without verifying; assuming one journal's policy applies everywhere.",
+   "explain": "القسم 9."
+  },
+  {
+   "id": "init-7-q11",
+   "type": "short",
+   "q": "A chatbot says: 'A 2024 study by Smith et al. proved that our model is the best method for all medical images.' Give three problems (TP).",
+   "model": "(1) The reference may be fabricated or misrepresented; (2) 'proved' and 'best for all medical images' are unjustified generalizations; (3) no information on datasets, metrics or limitations. Check by reading the original paper and rewriting the claim cautiously.",
+   "explain": "من TP3، تمرين 2."
+  },
+  {
+   "id": "init-7-q12",
+   "type": "mcq",
+   "q": "A student wrote the final paragraph but AI suggested why Model A outperformed Model B. Must the student consider disclosure?",
+   "options": [
+    "No, they wrote the paragraph",
+    "Yes, AI may have made an epistemic contribution to the interpretation",
+    "Only if the paragraph is long",
+    "Never"
+   ],
+   "answer": 1,
+   "explain": "من TP3، تمرين 6: كتابة الفقرة وحدها لا تحدد الحاجة للإفصاح."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "مرجع الدرس",
+   "back": "Cleland et al. (2026), AMEE Guide No. 192, Medical Teacher 48(4) 542–553"
+  },
+  {
+   "front": "السؤال المركزي",
+   "back": "كيف ساهم AI؟ بأي حجم؟ كيف تُحقِّق منه؟"
+  },
+  {
+   "front": "لماذا مسؤول؟ (5)",
+   "back": "Authorship · Verification · Plagiarism/bias · Privacy · Journal requirements"
+  },
+  {
+   "front": "AI-assisted",
+   "back": "نص بشري حسّنه AI؛ المؤلف متحكم"
+  },
+  {
+   "front": "AI-generated",
+   "back": "محتوى أولي من AI؛ يقيَّم ويُتحقق ويُفصح غالباً"
+  },
+  {
+   "front": "لماذا نُفصح؟ (3)",
+   "back": "Transparency · Integrity · Accountability"
+  },
+  {
+   "front": "Materially shapes",
+   "back": "تقنياً ومعرفياً: أسئلة، مناهج، ادعاءات، تفسير، عرض"
+  },
+  {
+   "front": "سلّم التدخل (5)",
+   "back": "شكل · تعبير · محتوى · تحليل · استدلال"
+  },
+  {
+   "front": "الإفصاح (5 أسئلة)",
+   "back": "WHO · WHAT · WHY · HOW MUCH · HOW VERIFIED"
+  },
+  {
+   "front": "إفصاح ضعيف",
+   "back": "We used ChatGPT for research and writing."
+  },
+  {
+   "front": "تجنّب (5)",
+   "back": "boilerplate · اعتذار · إخفاء · تحقق مزعوم · تعميم سياسة"
+  },
+  {
+   "front": "الإفصاح الداخلي",
+   "back": "داخل الفريق ومع المشرف قبل الإرسال"
+  },
+  {
+   "front": "التحكيم",
+   "back": "لا رفع لمخطوط سري إلى AI إلا بإذن صريح"
+  },
+  {
+   "front": "سير العمل (8)",
+   "back": "مهمة · قواعد · مجلة · سجّل · تحقق · ناقش · أفصح · أعد الفحص"
+  },
+  {
+   "front": "المبدأ الأخير",
+   "back": "تحكم، تحقق، شفافية، سرية، نزاهة، تصريح دقيق"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "§1 Reference and scope + central idea",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "§2 Learning objectives",
+   "where": "الشرح 1–8 (كل هدف له قسم)",
+   "ok": true
+  },
+  {
+   "src": "§3 Why responsible AI use matters (5)",
+   "where": "الشرح 2، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "§4 AI-assisted vs AI-generated (4 أبعاد + الحد الغامض)",
+   "where": "الشرح 3، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "§5 Why disclose (3 قيم + السؤال المركزي)",
+   "where": "الشرح 4، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "§6 When to disclose (جدول 7 + القاعدة + شرح كل سطر)",
+   "where": "الشرح 5، للحفظ 5، مثال محلول",
+   "ok": true
+  },
+  {
+   "src": "§6 Progression (5) + substantive + المبدأ",
+   "where": "الشرح 6، للحفظ 6، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "§7 Internal disclosure",
+   "where": "الشرح 7، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "§8 How to disclose (WHO…HOW VERIFIED، ضعيف/معلوماتي)",
+   "where": "الشرح 8، للحفظ 8–9، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "§9 What to avoid (5)",
+   "where": "← أعمق 9، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "§10 Peer review + confidentiality",
+   "where": "← أعمق 10، للحفظ 11",
+   "ok": true
+  },
+  {
+   "src": "§11 Practical workflow (8)",
+   "where": "← أعمق 11، للحفظ 12",
+   "ok": true
+  },
+  {
+   "src": "§12 Exercises 1–4 + solutions",
+   "where": "← أعمق 12، للحفظ 13، مثال محلول",
+   "ok": true
+  },
+  {
+   "src": "§13 Final checklist (8)",
+   "where": "← أعمق 13، للحفظ 14",
+   "ok": true
+  },
+  {
+   "src": "§14 Final principle + §15 reference",
+   "where": "← أعمق 13، للحفظ 14",
+   "ok": true
+  },
+  {
+   "src": "TP3: المبدأ + 6 تمارين + قائمة التحقق",
+   "where": "← أعمق 14، أسئلة 11–12",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الدرس ثنائي اللغة ومبني على مرجع واحد: Cleland et al. (2026), AMEE Guide No. 192. كتبنا جمل «اكتبها في الامتحان» بالإنجليزية.",
+  "تمارين TP3 (TP_AI3) للتدريب فقط، وعليها شارة «من أوراق TP». القاعدة: أسئلة الامتحان لا تأتي من TP، لكن هذه التمارين تطبّق نفس مفاهيم الدرس.",
+  "الإفصاح في المثال المحلول صياغتنا على «النموذج المعلوماتي» في الدرس، وليس نصاً منقولاً."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "المهم ليس أنك استعملت الذكاء الاصطناعي، بل **دوره ودرجة مساهمته**، وأن تُفصح عن ذلك بوضوح.",
+  "visuals": [
+   {
+    "kind": "svg",
+    "caption": "سلّم تدخل AI: 5 درجات من الشكل إلى الاستدلال العلمي. الدرجات الداكنة جوهرية، يُفصَح عنها حسب السياسة.",
+    "svg": "<svg viewBox=\"0 0 360 170\" role=\"img\" aria-label=\"Progression of AI involvement in 5 steps, from routine correction of form to substantive contribution to scientific reasoning\" style=\"width:100%;max-width:560px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><rect x=\"6\" y=\"106\" width=\"68\" height=\"34\" rx=\"6\" fill=\"var(--primary-soft)\"/><text x=\"40.0\" y=\"120\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"currentColor\">Correction of</text><text x=\"40.0\" y=\"130\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"currentColor\">form</text><text x=\"40.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"currentColor\">1</text><rect x=\"76\" y=\"84\" width=\"68\" height=\"56\" rx=\"6\" fill=\"var(--primary-soft)\"/><text x=\"110.0\" y=\"98\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"currentColor\">Improvement of</text><text x=\"110.0\" y=\"108\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"currentColor\">expression</text><text x=\"110.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"currentColor\">2</text><rect x=\"146\" y=\"62\" width=\"68\" height=\"78\" rx=\"6\" fill=\"var(--primary)\"/><text x=\"180.0\" y=\"76\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">Production of</text><text x=\"180.0\" y=\"86\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">content</text><text x=\"180.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">3</text><rect x=\"216\" y=\"40\" width=\"68\" height=\"100\" rx=\"6\" fill=\"var(--primary)\"/><text x=\"250.0\" y=\"54\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">Contribution to</text><text x=\"250.0\" y=\"64\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">analysis</text><text x=\"250.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">4</text><rect x=\"286\" y=\"18\" width=\"68\" height=\"122\" rx=\"6\" fill=\"var(--primary)\"/><text x=\"320.0\" y=\"32\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">Contribution to</text><text x=\"320.0\" y=\"42\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">scientific reasoning</text><text x=\"320.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">5</text><text x=\"40\" y=\"156\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"700\" fill=\"var(--primary)\">routine</text><text x=\"300\" y=\"156\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"700\" fill=\"var(--primary)\">substantive / epistemic → disclose</text><path d=\"M8 162 H352\" stroke=\"var(--line)\" stroke-width=\"1\"/></g></svg>"
+   },
+   {
+    "kind": "flow",
+    "title": "ما يجب أن يجيب عنه الإفصاح: 5 أسئلة (How to disclose)",
+    "items": [
+     {
+      "t": "WHO?",
+      "d": "من استعمل الأداة وبأي دور؟"
+     },
+     {
+      "t": "WHAT?",
+      "d": "ماذا فعلت؟"
+     },
+     {
+      "t": "WHY?",
+      "d": "لماذا استُعملت؟"
+     },
+     {
+      "t": "HOW MUCH?",
+      "d": "ما حجم إسهامها؟"
+     },
+     {
+      "t": "HOW VERIFIED?",
+      "d": "كيف تحققنا من مخرجاتها؟"
+     },
+     {
+      "t": "↺ WHO?",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "الظن أن السؤال الوحيد هو «هل استعملتُ AI؟».",
+   "إخفاء تلخيص الأدبيات أو تفسير النتائج تحت عبارة «language improvement».",
+   "إفصاح غامض: *We used ChatGPT for research and writing.*"
+  ],
+  "lesson": [
+   {
+    "h": "مساعد أم مولِّد؟",
+    "md": "النص **بمساعدة** AI بدأه الباحث، و AI صحّح أو حسّن. والنص **المولَّد** بدأه AI. السؤال الفاصل: من بدأ النص؟ و AI لا يوقّع المقال، أنت توقّع وأنت المسؤول."
+   },
+   {
+    "h": "سلّم التدخل",
+    "md": "خمس درجات: من تصحيح الشكل واللغة، إلى المساهمة في المحتوى والأفكار. كلما صعدنا في السلّم صار الإفصاح ضرورياً أكثر. وعند الشك: أفصح عن الجوهري.",
+    "v": 0
+   },
+   {
+    "h": "كيف نُفصح؟",
+    "md": "الإفصاح الجيد تقرير منهجي قصير يجيب: أي أداة؟ لأي مهمة؟ في أي مرحلة؟ كيف تحققت؟ ومن المسؤول؟ والإفصاح الغامض مثل عدم الإفصاح.",
+    "v": 1
+   },
+   {
+    "h": "التحكيم والسرية",
+    "md": "المحكّم لا يرفع مخطوطاً غير منشور لغيره إلى أداة AI، فهذا يخرق السرية."
+   },
+   {
+    "h": "المراجع التي يقترحها AI",
+    "md": "تحقق من كل مرجع: هل هو موجود؟ هل يقول فعلاً ما نُسب إليه؟ ومرجع لم تقرأه لا تستشهد به. وسجّل استعمالك من اليوم الأول."
+   }
+  ]
+ }
+}

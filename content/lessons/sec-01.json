@@ -1,0 +1,634 @@
+{
+ "id": "sec-01",
+ "module": "sec",
+ "n": 1,
+ "title": "أسس أمن IoT: مشهد التهديدات وأمن الشبكة",
+ "titleSrc": "Foundations: The IoT Security Landscape (attack surface, 4 layers, vulnerability/threat/risk, CIA, threat taxonomy, TLS/DTLS, MQTT/CoAP, VPN, gateway, standards, smart-camera case, wireless, defense in depth)",
+ "source": {
+  "file": "session01_IoT_Security_Landscape.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 1 of 12"
+ },
+ "scope": "out",
+ "kinds": [
+  "definitions",
+  "comparisons"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**خارج امتحان هذه السنة:** هذه الجلسة **دخلت في الفرض**، لذلك لن تأتي في الامتحان النهائي. شرحناها لأن الجلسات 5–11 تبني عليها، ولكي تفهم المقياس كاملاً. **لكن** امتحان 2025/26 (الأستاذ السابق) أخذ منها الكثير: QCM 1 (**botnet**)، 3، 5 (**Middleware layer**)، 6، 8؛ الأسئلة القصيرة 1 (تعريف أمن IoT) و 2 (**MQTT/CoAP/HTTP**)؛ والتمرينان C2 (كود MQTT على المنفذ **1883**) و C4 (هجمات **البيت الذكي**). احفظ المفردات لأن الجلسات 5–11 تستعملها.",
+ "idea": "IoT **لا يخترع تهديدات جديدة** بقدر ما **يزيل الدفاعات** التي كان الأمن التقليدي يعتمد عليها: لا مكان لتشفير ثقيل على متحكم 8-bit، لا مدير يرقّع حساساً مدفوناً في الإسمنت، لا محيط فيزيائي حول عداد على جدار البيت.\n- مفردات أساسية: **attack surface**، **4 طبقات**، **vulnerability / threat / risk**، **CIA**.\n- أمن الشبكة: **TLS/DTLS**، **MQTT/CoAP**، **VPN**، **البوابة**، **المعايير** (ETSI EN 303 645)، و**defense in depth**.",
+ "quick": [
+  "Attack surface A(S) = ∪ Ii",
+  "4 layers: Perception · Network · Middleware/Cloud · Application",
+  "Perception = hardest to patch",
+  "Vulnerability · Threat · Risk = Likelihood × Impact",
+  "CIA in IoT (integrity → physical harm)",
+  "Threat taxonomy (tampering, firmware, eavesdropping, DoS, botnet/Mirai, supply chain)",
+  "TLS handshake goal · DTLS over UDP · ECC",
+  "MQTT · CoAP · Zigbee/Z-Wave",
+  "VPN: IPsec vs WireGuard",
+  "Sensor & gateway hardening",
+  "ETSI EN 303 645 · NIST IR 8259 · IEC 62443 · OWASP IoT Top 10",
+  "No default passwords (5.1-1)",
+  "Smart-camera compromise chain (5 steps)",
+  "BLE · Zigbee join key · LoRaWAN · Wi-Fi KRACK",
+  "Defense in depth: Pr = ∏ ≤ min"
+ ],
+ "analogy": "**بيت كبير فيه 100 نافذة صغيرة:**\n- كل جهاز IoT = **نوافذ إضافية** (Wi-Fi، Bluetooth، تطبيق، API، زر reset) ← **attack surface** يكبر مع كل جهاز.\n- **Vulnerability** = نافذة قفلها مكسور. **Threat** = لص يتجول في الحي. **Risk** = احتمال أن يجدها × قيمة ما في الغرفة.\n- **Defense in depth** = قفل الباب + كلب + إنذار: اللص يجب أن يهزم **الثلاثة** معاً.\n- **كلمة سر افتراضية واحدة لكل البيوت** = نفس المفتاح لكل أبواب المدينة: هذا ما استغله **Mirai**.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) لماذا IoT يغير مشكلة الأمن؟\n- الأمن التقليدي بُني لأجهزة **قوية** بذاكرة كبيرة و**مدير بشري قريب**. IoT يقلب ذلك: **مليارات** الأجهزة **المقيدة**، غالباً **بلا مراقبة**، في أماكن **معادية أو بعيدة**، تتواصل **آلياً**.\n- **Attack surface (سطح الهجوم):** مجموع كل النقاط التي يمكن لطرف غير مخوّل أن يُدخل منها بيانات أو يستخرجها. لنظام $S$ من مكونات $c_1..c_n$ لكل منها واجهات $I_i$: $A(S)=\\bigcup_{i=1}^{n} I_i$.\n- **مثال:** منظم حرارة ذكي واحد يكشف: **Wi-Fi**، **Bluetooth pairing**، **cloud API**، **تطبيق هاتف**، **زر reset فيزيائي**. اضرب ذلك في كل أجهزة مبنى ذكي، و**التفاعلات** بين الواجهات تجعل التعرض الحقيقي **أكبر** من الاتحاد البسيط.\n\n### 2) المعمارية بأربع طبقات (الشكل 1)\n| الطبقة | المكونات | التهديدات |\n|---|---|---|\n| **Perception** | حساسات، مشغلات، RFID، firmware مدمج | **عبث فيزيائي**، **side-channel**، استخراج firmware، **أسر العقدة** |\n| **Network** | بوابات، توجيه، روابط لاسلكية (Zigbee، LoRa، Wi-Fi، BLE) | **تنصت**، **MITM**، هجمات توجيه، **تشويش (jamming)**، **إعادة إرسال (replay)** |\n| **Middleware / Cloud** | تخزين ومعالجة البيانات، تنسيق الخدمات، **APIs** | **SQL injection**، APIs غير آمنة، تسريب بيانات، سوء استعمال داخلي |\n| **Application** | تطبيقات المستخدم، لوحات، واجهات تحكم | **phishing**، مصادقة ضعيفة، تسرب الخصوصية، تطبيقات خبيثة |\n\n- **أصعب طبقة للترقيع بعد النشر؟ Perception:** حساسات **مغلقة** في أماكن صعبة، غالباً **بلا تحديث آمن عن بعد** ← ثغرة مكتشفة قد لا تُصلح إلا **باستبدال الجهاز**.\n\n### 3) Vulnerability / Threat / Risk\n- **Vulnerability:** **ضعف** في النظام يمكن استغلاله.\n- **Threat:** **سبب محتمل** لحادث غير مرغوب، قد يستغل ثغرة.\n- **Risk** $=$ **Likelihood × Impact** (الاحتمال × الأثر).\n- **مثال:** buffer overflow غير مرقّع في firmware موجّه = **ثغرة**؛ مهاجم يمسح الإنترنت عن هذا الإصدار = **تهديد**؛ إن كان الموجّه يربط **أجهزة أكسجين في مستشفى** ← الأثر شديد ← **الخطر عالٍ** حتى لو كان الاحتمال لكل جهاز منخفضاً.\n\n### 4) CIA في IoT\n- **Confidentiality:** صعبة لأن الأجهزة **لا تتحمل تشفيراً مكلفاً**، ولحساسية البيانات المحيطة (إشارات **صحية**).\n- **Integrity:** حرجة لأن الأجهزة **تتصرف في العالم الفيزيائي**: قراءة مزورة قد تشغّل مشغلاً **بشكل خطير**.\n- **Availability:** **حرجة للسلامة** (تحكم صناعي، أجهزة طبية): التوقف **خطر** لا إزعاج.\n- **مثال محطة المياه:** حساس جرعة **الكلور** مخترق يُظهر دائماً «طبيعي» بينما يتلاعب المهاجم بالمستوى الحقيقي ← **Integrity** (لا سر كُشف، والحساس ما زال يرسل).\n\n### 5) تصنيف التهديدات\n| الفئة | الوصف |\n|---|---|\n| **Physical tampering** | وصول مباشر للعتاد: probing، **chip decapping**، استخراج عبر **JTAG** |\n| **Firmware attacks** | هندسة عكسية أو **استبدال firmware** لزرع أبواب خلفية |\n| **Network eavesdropping** | **التقاط سلبي** لحركة غير مشفرة أو ضعيفة التشفير |\n| **Denial of Service** | **إغراق** الأجهزة المقيدة أو بواباتها |\n| **Botnet recruitment** | اختراق أجهزة **بالجملة** لهجمات منسقة (**Mirai**) |\n| **Supply-chain compromise** | مكونات أو firmware **خبيث قبل النشر** |\n\n### 6) بروتوكولات أمن الشبكة\n- **هدف مصافحة TLS:** إنشاء **سر مشترك $K$** بين عميل وخادم عبر قناة غير آمنة بحيث لا يستطيع أي خصم **سلبي أو نشط** استرجاعه. تجمع عادة **تبادل مفاتيح غير متماثل** (**Diffie–Hellman** أو نسخته البيضاوية) مع **مصادقة بالشهادات** للخادم على الأقل.\n- **DTLS** = TLS فوق **UDP** (أقل كلفة)، والأجهزة المقيدة تفضل **ECC** على RSA (أمان مماثل **بمفاتيح أصغر بكثير**).\n- **MQTT:** نشر/اشتراك (**publish/subscribe**)، غالباً فوق **TLS**. **CoAP:** بروتوكول خفيف **شبيه بـ HTTP** للأجهزة المقيدة، يُؤمَّن عادة بـ **DTLS**. **Zigbee/Z-Wave:** طبقة الربط، بنموذج أمان **أضعف تاريخياً**.\n- **لماذا يشحن المورّد MQTT بلا مصادقة ولا تشفير؟** **ضغط الوصول للسوق** و**ميزانية أداء** الجهاز: TLS يزيد وقت الاتصال و**RAM** واستهلاك **البطارية**.\n- **VPN:** نفق **منطقي مشفر** فوق شبكة عامة: كل حزمة $P$ تُغلف في $E_K(P)$ لا تُفك إلا عند الطرف الآخر. **IPsec** = المعيار التقليدي لكن **كود كبير ومعقد**؛ **WireGuard** = حديث، مجموعة تشفير صغيرة (**Curve25519، ChaCha20-Poly1305**) وكود أصغر ← **أسهل للتدقيق**.\n\n### 7) أمن الحساس والبوابة (الشكل 2)\n- **البوابة نقطة الإنفاذ الأساسية:** تجمع حركة حساسات لا تدافع عن نفسها ← مكان **المصادقة والتصفية وترجمة البروتوكولات**.\n- **تقوية الحساس:** تعطيل الواجهات غير المستعملة (**UART/JTAG**)، **secure boot** للتحقق من firmware عند الإقلاع، تخزين المفاتيح في **عنصر أمن عتادي**.\n- **تقوية البوابة:** **مصادقة متبادلة** مع كل حساس، **تقسيم الشبكة (segmentation)** حتى لا يقفز حساس مخترق إلى شبكة المؤسسة، و**ترجمة البروتوكول** (Zigbee ← MQTT) **بعد التحقق من السلامة**.\n\n### 8) المعايير\n| المعيار | المجال |\n|---|---|\n| **ETSI EN 303 645** | أساس أمن IoT **الاستهلاكي**: لا كلمات سر افتراضية عامة، سياسة إفصاح عن الثغرات، آلية تحديث آمنة |\n| **NIST IR 8259 (8259A)** | قدرات يجب أن يبنيها **المصنّعون**: تعريف الجهاز، إعداده، حماية البيانات، الوصول المنطقي للواجهات، التحديث، الوعي بحالة الأمن |\n| **IEC 62443** | أمن أنظمة **التحكم الصناعي (ICS/SCADA)**: مستويات أمن و **zones/conduits** |\n| **OWASP IoT Top 10** | قائمة عملية لأشهر نقاط ضعف IoT |\n\n- **قاعدة «لا كلمات سر افتراضية»** (ETSI، البند **5.1-1**): كلمة سر **فريدة لكل جهاز** أو يحددها المستخدم ← تستهدف **ناقل العدوى الأساسي لـ Mirai**. المعيار **طوعي**، لكن تنظيمات تشير إليه (**UK PSTI**، **EU Cyber Resilience Act**) تفرضه عبر **الوصول للسوق**.\n\n### 9) دراسة حالة: سلسلة اختراق كاميرا ذكية\n1. **Reconnaissance:** مسح نطاقات IP عن منفذ واجهة كاميرا معروف.\n2. **Initial access:** قاموس قصير من **اعتمادات المصنع الافتراضية**.\n3. **Foothold:** shell عبر **telnet/SSH** مكشوف وتثبيت برنامج خبيث.\n4. **Lateral movement:** الكاميرا على **شبكة مسطحة** مع الموجّه ← القفز إلى **واجهة إدارة الموجّه**.\n5. **Aggregation:** ضم الكاميرا إلى **botnet** لهجمات **DDoS**، غير مرئي للمالك (ربما اتصال أبطأ قليلاً فقط).\n- قاعدة ETSI «لا كلمات سر افتراضية» **تكسر السلسلة كلها عند الخطوة 2**، لأن كل ما بعدها يعتمد عليها.\n\n### 10) أمن الطبقة اللاسلكية\n| البروتوكول | المدى | التشفير الأصلي | نقطة الضعف |\n|---|---|---|---|\n| **Bluetooth LE** | 10–100 m | AES-CCM (بعد الاقتران) | أنماط الاقتران القديمة عرضة لـ **MITM** |\n| **Zigbee** | 10–100 m | AES-128 | مفتاح الشبكة عند **الانضمام** محمي بـ **link key افتراضي معروف** |\n| **LoRaWAN** | 2–15 km | AES-128 (طبقتان: شبكة وتطبيق) | مفاتيح التخصيص إن أُعدت بسوء **تُستخرج من firmware** |\n| **Wi-Fi (IoT)** | 30–100 m | WPA2/WPA3 | أجهزة كثيرة **WPA2 فقط**، وغير المرقّعة عرضة لهجمات **KRACK** |\n\n- **مشكلة مفتاح انضمام Zigbee:** المنسق يرسل **مفتاح الشبكة** للجهاز الجديد محمياً بمفتاح افتراضي **عام** ← مهاجم بـ **SDR** رخيص ينتظر إضافة مصباح جديد ويلتقط المفتاح، فتصبح كل حركة Zigbee مقروءة.\n\n### 11) Defense in depth\n- النظام فيه دفاع بالعمق إذا كان على المهاجم هزيمة $n>1$ ضوابط **مستقلة**. مع الاستقلال: $\\Pr[\\text{compromise}]=\\prod_{i=1}^{n}\\Pr[\\text{defeat } c_i]\\le\\min_i \\Pr[\\text{defeat } c_i]$.\n- **على حالة الكاميرا:** اعتمادات **فريدة** (تكسر الخطوة 2) + **تقسيم الشبكة** (تكسر 4) + **مراقبة الحركة الخارجة** عند البوابة (تكشف 5).\n- **أين التشفير؟** معظم الضعف (اعتمادات افتراضية، نقل مفاتيح ضعيف، معايير لاسلكية ضعيفة) يرجع إلى **فشل تصميم أو تنفيذ تشفيري**: مصادقة ناقصة، مفتاح سيئ الحماية، تحقق سلامة غائب.\n- **مبدأ واحد يمنع معظم الحوادث:** **تقسيم الشبكة بأقل صلاحية** + **مصادقة قوية فريدة لكل جهاز**.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) لماذا IoT يغير مشكلة الأمن؟\n- الأمن التقليدي بُني لأجهزة **قوية** بذاكرة كبيرة و**مدير بشري قريب**. IoT يقلب ذلك: **مليارات** الأجهزة **المقيدة**، غالباً **بلا مراقبة**، في أماكن **معادية أو بعيدة**، تتواصل **آلياً**.\n- **Attack surface (سطح الهجوم):** مجموع كل النقاط التي يمكن لطرف غير مخوّل أن يُدخل منها بيانات أو يستخرجها. لنظام $S$ من مكونات $c_1..c_n$ لكل منها واجهات $I_i$: $A(S)=\\bigcup_{i=1}^{n} I_i$.\n- **مثال:** منظم حرارة ذكي واحد يكشف: **Wi-Fi**، **Bluetooth pairing**، **cloud API**، **تطبيق هاتف**، **زر reset فيزيائي**. اضرب ذلك في كل أجهزة مبنى ذكي، و**التفاعلات** بين الواجهات تجعل التعرض الحقيقي **أكبر** من الاتحاد البسيط.\n\n### 2) المعمارية بأربع طبقات (الشكل 1)\n| الطبقة | المكونات | التهديدات |\n|---|---|---|\n| **Perception** | حساسات، مشغلات، RFID، firmware مدمج | **عبث فيزيائي**، **side-channel**، استخراج firmware، **أسر العقدة** |\n| **Network** | بوابات، توجيه، روابط لاسلكية (Zigbee، LoRa، Wi-Fi، BLE) | **تنصت**، **MITM**، هجمات توجيه، **تشويش (jamming)**، **إعادة إرسال (replay)** |\n| **Middleware / Cloud** | تخزين ومعالجة البيانات، تنسيق الخدمات، **APIs** | **SQL injection**، APIs غير آمنة، تسريب بيانات، سوء استعمال داخلي |\n| **Application** | تطبيقات المستخدم، لوحات، واجهات تحكم | **phishing**، مصادقة ضعيفة، تسرب الخصوصية، تطبيقات خبيثة |\n\n- **أصعب طبقة للترقيع بعد النشر؟ Perception:** حساسات **مغلقة** في أماكن صعبة، غالباً **بلا تحديث آمن عن بعد** ← ثغرة مكتشفة قد لا تُصلح إلا **باستبدال الجهاز**.\n\n### 3) Vulnerability / Threat / Risk\n- **Vulnerability:** **ضعف** في النظام يمكن استغلاله.\n- **Threat:** **سبب محتمل** لحادث غير مرغوب، قد يستغل ثغرة.\n- **Risk** $=$ **Likelihood × Impact** (الاحتمال × الأثر).\n- **مثال:** buffer overflow غير مرقّع في firmware موجّه = **ثغرة**؛ مهاجم يمسح الإنترنت عن هذا الإصدار = **تهديد**؛ إن كان الموجّه يربط **أجهزة أكسجين في مستشفى** ← الأثر شديد ← **الخطر عالٍ** حتى لو كان الاحتمال لكل جهاز منخفضاً.\n\n### 4) CIA في IoT\n- **Confidentiality:** صعبة لأن الأجهزة **لا تتحمل تشفيراً مكلفاً**، ولحساسية البيانات المحيطة (إشارات **صحية**).\n- **Integrity:** حرجة لأن الأجهزة **تتصرف في العالم الفيزيائي**: قراءة مزورة قد تشغّل مشغلاً **بشكل خطير**.\n- **Availability:** **حرجة للسلامة** (تحكم صناعي، أجهزة طبية): التوقف **خطر** لا إزعاج.\n- **مثال محطة المياه:** حساس جرعة **الكلور** مخترق يُظهر دائماً «طبيعي» بينما يتلاعب المهاجم بالمستوى الحقيقي ← **Integrity** (لا سر كُشف، والحساس ما زال يرسل).\n\n### 5) تصنيف التهديدات\n| الفئة | الوصف |\n|---|---|\n| **Physical tampering** | وصول مباشر للعتاد: probing، **chip decapping**، استخراج عبر **JTAG** |\n| **Firmware attacks** | هندسة عكسية أو **استبدال firmware** لزرع أبواب خلفية |\n| **Network eavesdropping** | **التقاط سلبي** لحركة غير مشفرة أو ضعيفة التشفير |\n| **Denial of Service** | **إغراق** الأجهزة المقيدة أو بواباتها |\n| **Botnet recruitment** | اختراق أجهزة **بالجملة** لهجمات منسقة (**Mirai**) |\n| **Supply-chain compromise** | مكونات أو firmware **خبيث قبل النشر** |\n\n### 6) بروتوكولات أمن الشبكة\n- **هدف مصافحة TLS:** إنشاء **سر مشترك $K$** بين عميل وخادم عبر قناة غير آمنة بحيث لا يستطيع أي خصم **سلبي أو نشط** استرجاعه. تجمع عادة **تبادل مفاتيح غير متماثل** (**Diffie–Hellman** أو نسخته البيضاوية) مع **مصادقة بالشهادات** للخادم على الأقل.\n- **DTLS** = TLS فوق **UDP** (أقل كلفة)، والأجهزة المقيدة تفضل **ECC** على RSA (أمان مماثل **بمفاتيح أصغر بكثير**).\n- **MQTT:** نشر/اشتراك (**publish/subscribe**)، غالباً فوق **TLS**. **CoAP:** بروتوكول خفيف **شبيه بـ HTTP** للأجهزة المقيدة، يُؤمَّن عادة بـ **DTLS**. **Zigbee/Z-Wave:** طبقة الربط، بنموذج أمان **أضعف تاريخياً**.\n- **لماذا يشحن المورّد MQTT بلا مصادقة ولا تشفير؟** **ضغط الوصول للسوق** و**ميزانية أداء** الجهاز: TLS يزيد وقت الاتصال و**RAM** واستهلاك **البطارية**.\n- **VPN:** نفق **منطقي مشفر** فوق شبكة عامة: كل حزمة $P$ تُغلف في $E_K(P)$ لا تُفك إلا عند الطرف الآخر. **IPsec** = المعيار التقليدي لكن **كود كبير ومعقد**؛ **WireGuard** = حديث، مجموعة تشفير صغيرة (**Curve25519، ChaCha20-Poly1305**) وكود أصغر ← **أسهل للتدقيق**.\n\n### 7) أمن الحساس والبوابة (الشكل 2)\n- **البوابة نقطة الإنفاذ الأساسية:** تجمع حركة حساسات لا تدافع عن نفسها ← مكان **المصادقة والتصفية وترجمة البروتوكولات**.\n- **تقوية الحساس:** تعطيل الواجهات غير المستعملة (**UART/JTAG**)، **secure boot** للتحقق من firmware عند الإقلاع، تخزين المفاتيح في **عنصر أمن عتادي**.\n- **تقوية البوابة:** **مصادقة متبادلة** مع كل حساس، **تقسيم الشبكة (segmentation)** حتى لا يقفز حساس مخترق إلى شبكة المؤسسة، و**ترجمة البروتوكول** (Zigbee ← MQTT) **بعد التحقق من السلامة**.\n\n### 8) المعايير\n| المعيار | المجال |\n|---|---|\n| **ETSI EN 303 645** | أساس أمن IoT **الاستهلاكي**: لا كلمات سر افتراضية عامة، سياسة إفصاح عن الثغرات، آلية تحديث آمنة |\n| **NIST IR 8259 (8259A)** | قدرات يجب أن يبنيها **المصنّعون**: تعريف الجهاز، إعداده، حماية البيانات، الوصول المنطقي للواجهات، التحديث، الوعي بحالة الأمن |\n| **IEC 62443** | أمن أنظمة **التحكم الصناعي (ICS/SCADA)**: مستويات أمن و **zones/conduits** |\n| **OWASP IoT Top 10** | قائمة عملية لأشهر نقاط ضعف IoT |\n\n- **قاعدة «لا كلمات سر افتراضية»** (ETSI، البند **5.1-1**): كلمة سر **فريدة لكل جهاز** أو يحددها المستخدم ← تستهدف **ناقل العدوى الأساسي لـ Mirai**. المعيار **طوعي**، لكن تنظيمات تشير إليه (**UK PSTI**، **EU Cyber Resilience Act**) تفرضه عبر **الوصول للسوق**.\n\n### 9) دراسة حالة: سلسلة اختراق كاميرا ذكية\n1. **Reconnaissance:** مسح نطاقات IP عن منفذ واجهة كاميرا معروف.\n2. **Initial access:** قاموس قصير من **اعتمادات المصنع الافتراضية**.\n3. **Foothold:** shell عبر **telnet/SSH** مكشوف وتثبيت برنامج خبيث.\n4. **Lateral movement:** الكاميرا على **شبكة مسطحة** مع الموجّه ← القفز إلى **واجهة إدارة الموجّه**.\n5. **Aggregation:** ضم الكاميرا إلى **botnet** لهجمات **DDoS**، غير مرئي للمالك (ربما اتصال أبطأ قليلاً فقط).\n- قاعدة ETSI «لا كلمات سر افتراضية» **تكسر السلسلة كلها عند الخطوة 2**، لأن كل ما بعدها يعتمد عليها.\n\n### 10) أمن الطبقة اللاسلكية\n| البروتوكول | المدى | التشفير الأصلي | نقطة الضعف |\n|---|---|---|---|\n| **Bluetooth LE** | 10–100 m | AES-CCM (بعد الاقتران) | أنماط الاقتران القديمة عرضة لـ **MITM** |\n| **Zigbee** | 10–100 m | AES-128 | مفتاح الشبكة عند **الانضمام** محمي بـ **link key افتراضي معروف** |\n| **LoRaWAN** | 2–15 km | AES-128 (طبقتان: شبكة وتطبيق) | مفاتيح التخصيص إن أُعدت بسوء **تُستخرج من firmware** |\n| **Wi-Fi (IoT)** | 30–100 m | WPA2/WPA3 | أجهزة كثيرة **WPA2 فقط**، وغير المرقّعة عرضة لهجمات **KRACK** |\n\n- **مشكلة مفتاح انضمام Zigbee:** المنسق يرسل **مفتاح الشبكة** للجهاز الجديد محمياً بمفتاح افتراضي **عام** ← مهاجم بـ **SDR** رخيص ينتظر إضافة مصباح جديد ويلتقط المفتاح، فتصبح كل حركة Zigbee مقروءة.\n\n### 11) Defense in depth\n- النظام فيه دفاع بالعمق إذا كان على المهاجم هزيمة $n>1$ ضوابط **مستقلة**. مع الاستقلال: $\\Pr[\\text{compromise}]=\\prod_{i=1}^{n}\\Pr[\\text{defeat } c_i]\\le\\min_i \\Pr[\\text{defeat } c_i]$.\n- **على حالة الكاميرا:** اعتمادات **فريدة** (تكسر الخطوة 2) + **تقسيم الشبكة** (تكسر 4) + **مراقبة الحركة الخارجة** عند البوابة (تكشف 5).\n- **أين التشفير؟** معظم الضعف (اعتمادات افتراضية، نقل مفاتيح ضعيف، معايير لاسلكية ضعيفة) يرجع إلى **فشل تصميم أو تنفيذ تشفيري**: مصادقة ناقصة، مفتاح سيئ الحماية، تحقق سلامة غائب.\n- **مبدأ واحد يمنع معظم الحوادث:** **تقسيم الشبكة بأقل صلاحية** + **مصادقة قوية فريدة لكل جهاز**.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 12) مثال عددي على defense in depth\n- 3 ضوابط مستقلة: احتمال هزيمة كل منها $0.3$ و $0.2$ و $0.5$.\n- $\\Pr[\\text{compromise}] = 0.3\\times0.2\\times0.5 = 0.03$ ← **3%** فقط، أقل من أضعف ضابط وحده (**50%**).\n- **الشرط المهم:** **الاستقلال**. إذا كانت الضوابط الثلاثة تعتمد على **نفس كلمة السر**، فهزيمة واحدة تهزم الكل ولا يصح الضرب.\n\n### 13) ربط أسئلة امتحان 2025/26 (الأستاذ السابق) بهذا الدرس\n- **Botnet** = «مجموعة أجهزة مخترقة تحت تحكم عن بعد» (Mirai).\n- **Middleware layer** = الطبقة التي فيها **التخزين والمعالجة و APIs**.\n- **تحديث firmware بإجراءات أمان محسنة** = علاج **firmware attacks**؛ و**تحديث firmware غير مصرح** = تهديد على الجهاز.\n- **MQTT** بلا مصادقة ولا تحديد معدل ← **DoS**؛ **CoAP** بلا DTLS ← **replay و spoofing**؛ **HTTP** بلا TLS ← **تنصت** وكلفة عالية.\n- **MQTT على 1883** = بلا تشفير؛ **8883** = MQTT فوق **TLS**.\n- **البيت الذكي:** **MITM على الوسيط المحلي** ← TLS + التحقق من الشهادة؛ **مصادقة ضعيفة للحساسات** ← اعتمادات قوية + **مصادقة متبادلة**.\n"
+ },
+ "example": {
+  "title": "مثال محلول: تأمين بيت ذكي فيه كاميرا ومصابيح Zigbee",
+  "src": "course",
+  "md": "**المسألة (مبنية على أمثلة الدرس):** بيت فيه كاميرا IP بكلمة سر المصنع، مصابيح Zigbee، ووسيط MQTT محلي على المنفذ 1883. حدد: (1) سلسلة الهجوم المحتملة، (2) التهديد حسب الطبقة، (3) ثلاث طبقات دفاع.\n\n**الحل:**\n1. **السلسلة (حالة الكاميرا):** مسح ← **اعتمادات افتراضية** ← shell ← قفز إلى **الموجّه** (شبكة مسطحة) ← **botnet**.\n2. **حسب الطبقة:**\n   - **Perception:** firmware الكاميرا، عبث فيزيائي.\n   - **Network:** التقاط مفتاح شبكة **Zigbee** عند الانضمام؛ **MITM/تنصت** على MQTT 1883.\n   - **Middleware/Cloud:** API الكاميرا السحابي.\n   - **Application:** تطبيق الهاتف بمصادقة ضعيفة.\n3. **Defense in depth:**\n   - كلمة سر **فريدة** (ETSI 5.1-1) ← تكسر الخطوة 2.\n   - **Segmentation:** الكاميرا في شبكة منفصلة عن واجهة الموجّه ← تكسر الخطوة 4.\n   - **MQTT على 8883 (TLS)** + **مصادقة العملاء** + **مراقبة الحركة الخارجة** عند البوابة ← تكشف الخطوة 5.\n\n**الدرس:** معظم الحوادث تنكسر بـ **مصادقة فريدة** + **تقسيم الشبكة**."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "سلسلة اختراق الكاميرا الذكية (القسم 2.5)",
+   "nodes": [
+    {
+     "t": "1. Reconnaissance",
+     "d": "scan for camera web port"
+    },
+    {
+     "t": "2. Initial access",
+     "d": "factory-default credentials"
+    },
+    {
+     "t": "3. Foothold",
+     "d": "telnet/SSH shell, malware"
+    },
+    {
+     "t": "4. Lateral movement",
+     "d": "flat network → router admin"
+    },
+    {
+     "t": "5. Aggregation",
+     "d": "botnet, DDoS"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "الطبقات الأربع لـ IoT (الشكل 1)",
+   "nodes": [
+    {
+     "t": "Perception",
+     "d": "tampering, side-channel, firmware extraction"
+    },
+    {
+     "t": "Network",
+     "d": "eavesdropping, MITM, jamming, replay"
+    },
+    {
+     "t": "Middleware / Cloud",
+     "d": "SQL injection, insecure APIs, breaches"
+    },
+    {
+     "t": "Application",
+     "d": "phishing, weak auth, privacy leakage"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Attack surface",
+   "ar": "كل نقاط الإدخال والإخراج الممكنة لطرف غير مخوّل"
+  },
+  {
+   "term": "Perception layer",
+   "ar": "طبقة الحساسات والمشغلات والـ firmware"
+  },
+  {
+   "term": "Middleware / Cloud layer",
+   "ar": "طبقة التخزين والمعالجة والـ APIs"
+  },
+  {
+   "term": "Vulnerability",
+   "ar": "ضعف يمكن استغلاله"
+  },
+  {
+   "term": "Threat",
+   "ar": "سبب محتمل لحادث غير مرغوب"
+  },
+  {
+   "term": "Risk",
+   "ar": "الاحتمال × الأثر"
+  },
+  {
+   "term": "CIA triad",
+   "ar": "السرية، السلامة، التوفر"
+  },
+  {
+   "term": "Botnet",
+   "ar": "مجموعة أجهزة مخترقة تحت تحكم عن بعد (Mirai)"
+  },
+  {
+   "term": "Supply-chain compromise",
+   "ar": "مكون أو firmware خبيث قبل النشر"
+  },
+  {
+   "term": "TLS / DTLS",
+   "ar": "قناة مشفرة فوق TCP / فوق UDP"
+  },
+  {
+   "term": "MQTT",
+   "ar": "بروتوكول نشر/اشتراك خفيف (1883 بلا تشفير، 8883 مع TLS)"
+  },
+  {
+   "term": "CoAP",
+   "ar": "بروتوكول خفيف شبيه بـ HTTP (REST) يُؤمّن بـ DTLS"
+  },
+  {
+   "term": "VPN",
+   "ar": "نفق مشفر فوق شبكة عامة (IPsec، WireGuard)"
+  },
+  {
+   "term": "Secure boot",
+   "ar": "التحقق من سلامة الـ firmware عند الإقلاع"
+  },
+  {
+   "term": "Network segmentation",
+   "ar": "تقسيم الشبكة لمنع القفز الجانبي"
+  },
+  {
+   "term": "ETSI EN 303 645",
+   "ar": "معيار أمن IoT الاستهلاكي (لا كلمات سر افتراضية)"
+  },
+  {
+   "term": "IEC 62443",
+   "ar": "معيار أمن التحكم الصناعي (zones/conduits)"
+  },
+  {
+   "term": "Lateral movement",
+   "ar": "القفز من جهاز مخترق إلى آخر داخل الشبكة"
+  },
+  {
+   "term": "KRACK",
+   "ar": "هجمات على WPA2 غير المرقّع"
+  },
+  {
+   "term": "Defense in depth",
+   "ar": "طبقات ضوابط مستقلة يجب هزيمتها كلها"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "Attack surface والطبقات الأربع",
+   "count": "تعريف + 4 طبقات",
+   "remember": "- **Attack surface** = كل نقاط الإدخال/الإخراج: $A(S)=\\bigcup I_i$.\n- **Perception** (tampering، side-channel، firmware) · **Network** (eavesdropping، MITM، jamming، replay) · **Middleware/Cloud** (SQLi، APIs، breaches) · **Application** (phishing، weak auth).\n- أصعب ترقيعاً: **Perception**.",
+   "exam": "The attack surface of a system is the sum of all points at which an unauthorized actor could enter data into or extract data from it; formally the union of all exposed interface sets. The IoT architecture has four layers: perception (sensors, actuators, firmware; tampering, side-channel, firmware extraction), network (gateways and wireless links; eavesdropping, MITM, jamming, replay), middleware/cloud (storage, processing, APIs; injection, insecure APIs, breaches) and application (user apps; phishing, weak authentication). The perception layer is the hardest to patch after deployment.",
+   "hook": "**أحسّ، أنقل، أخزّن، أعرض**.",
+   "one": "كل جهاز يضيف نوافذ، وكل طبقة لها تهديداتها."
+  },
+  {
+   "id": "m2",
+   "title": "Vulnerability / Threat / Risk + CIA",
+   "count": "3 تعريفات + CIA",
+   "remember": "- **Vulnerability** = ضعف · **Threat** = سبب محتمل · **Risk = Likelihood × Impact**.\n- IoT: **Integrity** ← خطر فيزيائي؛ **Availability** ← حرجة للسلامة؛ **Confidentiality** ← أجهزة لا تتحمل تشفيراً مكلفاً.",
+   "exam": "A vulnerability is a weakness that could be exploited; a threat is a potential cause of an unwanted incident that may exploit a vulnerability; risk is the likelihood of a threat exploiting a vulnerability multiplied by the impact. In IoT, confidentiality is hard on constrained devices, integrity is critical because falsified readings can trigger dangerous physical actions, and availability is safety-critical in industrial and medical deployments.",
+   "hook": "**القفل المكسور، اللص، والخسارة المتوقعة**.",
+   "one": "الخطر = احتمال × أثر، وفي IoT السلامة الفيزيائية على المحك."
+  },
+  {
+   "id": "m3",
+   "title": "تصنيف تهديدات IoT",
+   "count": "6",
+   "remember": "**Physical tampering** (JTAG، decapping) · **Firmware attacks** · **Eavesdropping** · **DoS** · **Botnet recruitment** (**Mirai**) · **Supply-chain compromise**.",
+   "exam": "IoT threat classes are physical tampering (probing, chip decapping, JTAG extraction), firmware attacks (reverse-engineering or replacing firmware to insert backdoors), network eavesdropping on unencrypted or weakly encrypted traffic, denial of service against constrained devices or gateways, botnet recruitment of devices en masse (Mirai), and supply-chain compromise before deployment. A botnet is a group of compromised devices under remote control.",
+   "hook": "**عتاد، برنامج، تنصت، إغراق، جيش، مصنع**.",
+   "one": "ستة أنواع من التهديدات تغطي جسم الجهاز وشبكته وأصله."
+  },
+  {
+   "id": "m4",
+   "title": "بروتوكولات الشبكة وأمنها",
+   "count": "TLS + 3 بروتوكولات + VPN",
+   "remember": "- **TLS:** سر مشترك $K$ (DH/ECDH + شهادة الخادم). **DTLS** = فوق UDP؛ **ECC** أفضل من RSA للأجهزة المقيدة.\n- **MQTT** pub/sub (1883 / **8883 TLS**) · **CoAP** شبيه HTTP (REST) + **DTLS** · Zigbee/Z-Wave أضعف.\n- **VPN:** IPsec (كبير) مقابل **WireGuard** (صغير، Curve25519، ChaCha20-Poly1305).",
+   "exam": "The TLS handshake establishes a shared secret between client and server over an insecure channel, combining Diffie-Hellman or elliptic-curve key exchange with certificate-based authentication of at least the server. DTLS adapts TLS to UDP, and constrained devices favour ECC for its smaller keys. MQTT is a publish/subscribe protocol usually layered over TLS, CoAP is a lightweight HTTP-like protocol secured with DTLS, and a VPN wraps packets in an authenticated encrypted tunnel; WireGuard uses a small modern suite that is easier to audit than IPsec.",
+   "hook": "**TLS للـ TCP، DTLS للـ UDP، و 8883 هي MQTT الآمن**.",
+   "one": "نؤمّن البروتوكولات الخفيفة بـ TLS/DTLS والأنفاق."
+  },
+  {
+   "id": "m5",
+   "title": "تقوية الحساس والبوابة + المعايير",
+   "count": "2 + 4 معايير",
+   "remember": "- **حساس:** تعطيل **UART/JTAG**، **secure boot**، مفاتيح في **عنصر أمن**.\n- **بوابة:** **مصادقة متبادلة**، **segmentation**، ترجمة البروتوكول بعد التحقق.\n- **ETSI EN 303 645** (لا كلمات سر افتراضية 5.1-1) · **NIST IR 8259** · **IEC 62443** · **OWASP IoT Top 10**.",
+   "exam": "Sensor hardening disables unused debug interfaces such as UART and JTAG, uses secure boot to verify firmware integrity and stores keys in a hardware security element. Gateway hardening enforces mutual authentication with each sensor, applies network segmentation and translates protocols only after validating message integrity. Key standards are ETSI EN 303 645 (consumer IoT baseline; provision 5.1-1 bans universal default passwords), NIST IR 8259, IEC 62443 for industrial control systems, and the OWASP IoT Top 10.",
+   "hook": "**أغلق المنافذ، تحقق من الإقلاع، قسّم الشبكة**.",
+   "one": "نقوي الجهاز والبوابة ونتبع المعايير المعروفة."
+  },
+  {
+   "id": "m6",
+   "title": "سلسلة اختراق الكاميرا",
+   "count": "5 خطوات",
+   "remember": "1. **Recon** 2. **Initial access** (اعتمادات افتراضية) 3. **Foothold** (shell) 4. **Lateral movement** (شبكة مسطحة) 5. **Aggregation** (botnet)\n- «لا كلمات سر افتراضية» تكسرها عند **الخطوة 2**.",
+   "exam": "A typical smart-camera compromise chain is: reconnaissance by scanning public IP ranges for a camera web port; initial access with factory-default credentials; a foothold through an exposed telnet or SSH shell and malware installation; lateral movement across a flat network to the router's admin interface; and aggregation into a botnet for DDoS. Enforcing ETSI EN 303 645's no-default-passwords rule breaks the whole chain at the initial-access step.",
+   "hook": "**مسح، مفتاح المصنع، صدفة، قفزة، جيش**.",
+   "one": "كلمة سر المصنع هي الحلقة التي تكسر السلسلة."
+  },
+  {
+   "id": "m7",
+   "title": "الأمن اللاسلكي",
+   "count": "4 بروتوكولات",
+   "remember": "- **BLE:** AES-CCM؛ اقتران قديم ← **MITM**.\n- **Zigbee:** AES-128؛ **مفتاح الانضمام الافتراضي** ← التقاط مفتاح الشبكة.\n- **LoRaWAN:** AES-128 طبقتان؛ مفاتيح **من firmware**.\n- **Wi-Fi:** WPA2 فقط ← **KRACK**.",
+   "exam": "Bluetooth LE uses AES-CCM after pairing but legacy pairing modes are vulnerable to MITM. Zigbee uses AES-128, but the network key sent to a joining device is often protected only by a well-known default link key, so an attacker with a software-defined radio can capture it. LoRaWAN uses two AES-128 layers, yet poorly provisioned personalization keys can be extracted from firmware. Many IoT Wi-Fi devices still use WPA2 only and unpatched ones remain exposed to KRACK-style attacks.",
+   "hook": "**كل بروتوكول قوي التشفير وضعيف في توزيع المفتاح**.",
+   "one": "الثغرة اللاسلكية غالباً في المفتاح لا في AES."
+  },
+  {
+   "id": "m8",
+   "title": "Defense in depth",
+   "count": "تعريف + صيغة + مبدأ",
+   "remember": "- $n>1$ ضوابط **مستقلة**: $\\Pr=\\prod \\Pr[\\text{defeat } c_i]\\le\\min$.\n- كاميرا: **اعتمادات فريدة** + **segmentation** + **مراقبة الخارج**.\n- المبدأ الواحد: **segmentation بأقل صلاحية + مصادقة فريدة قوية**.",
+   "exam": "A system exhibits defense in depth if an attacker must defeat more than one independent security control; with independence, the probability of compromise is the product of the individual defeat probabilities, which is no larger than the weakest one. Applied to the smart-camera case, unique per-device credentials, network segmentation and outbound traffic monitoring at the gateway each stop or detect a different step. Least-privilege segmentation combined with strong unique per-device authentication would have prevented most incidents.",
+   "hook": "**قفل + كلب + إنذار**.",
+   "one": "طبقات مستقلة تجعل الاختراق احتمالاً مضروباً."
+  }
+ ],
+ "mistakes": [
+  "خلط **vulnerability** (ضعف) مع **threat** (سبب محتمل/مهاجم).",
+  "حساب الخطر كمجموع: الصحيح **Likelihood × Impact**.",
+  "اعتبار حساس الكلور المزوّر خرقاً **للسرية**: هو خرق **للسلامة (integrity)**.",
+  "قول إن **Network layer** هي الأصعب ترقيعاً: الأصعب **Perception**.",
+  "نسيان أن **CoAP** يُؤمَّن بـ **DTLS** (UDP) لا بـ TLS.",
+  "قول إن الضرب في defense in depth صحيح دائماً: يتطلب **استقلال** الضوابط."
+ ],
+ "think": [
+  {
+   "q": "أي طبقة من الطبقات الأربع هي الأصعب ترقيعاً بعد النشر؟ ولماذا؟",
+   "a": "**Perception:** حساسات مغلقة في أماكن صعبة أو معادية، غالباً **بلا آلية تحديث آمنة عن بعد** ← ثغرة مكتشفة قد لا تُصلح إلا **باستبدال الجهاز**."
+  },
+  {
+   "q": "حساس جرعة الكلور في محطة مياه يُظهر دائماً «طبيعي» بينما يتلاعب المهاجم بالمستوى الحقيقي. أي ضلع من CIA خُرق؟",
+   "a": "**Integrity:** لا سر كُشف (السرية سليمة)، والحساس ما زال يرسل (التوفر سليم)، لكن **صحة البيانات** دُمّرت، وفي نظام سلامة هذا قد يسبب **ضرراً فيزيائياً مباشراً**."
+  },
+  {
+   "q": "لماذا قد يشحن مورّد MQTT بلا مصادقة ولا تشفير رغم معرفته؟",
+   "a": "**ضغط السوق** و**ميزانية الأداء**: TLS يزيد وقت الاتصال و**RAM** واستهلاك **البطارية**، وهي كلفة فورية في نظر المورّد أكبر من حادث قد لا يُنسب إليه علناً."
+  },
+  {
+   "q": "عند أي خطوة من سلسلة الكاميرا الخمس تكسر قاعدة «لا كلمات سر افتراضية» السلسلة كلها؟",
+   "a": "**الخطوة 2 (Initial access):** كل ما بعدها يعتمد سببياً على الدخول الأول، والاعتمادات الافتراضية هي ما جعله سهلاً."
+  },
+  {
+   "q": "ما المبدأ الواحد الذي لو طُبّق باستمرار لمنع معظم حوادث الجلسة؟",
+   "a": "**تقسيم الشبكة بأقل صلاحية** + **مصادقة قوية فريدة لكل جهاز**. معظم السلاسل احتاجت إما اعتمادات ضعيفة/مشتركة أو جهازاً مخترقاً بوصول غير محدود للشبكة."
+  }
+ ],
+ "check": [
+  {
+   "id": "sec-01-q1",
+   "type": "mcq",
+   "q": "A botnet is best described as:",
+   "options": [
+    "A single compromised server",
+    "A group of compromised devices under remote control",
+    "A firewall rule set",
+    "An encrypted tunnel"
+   ],
+   "answer": 1,
+   "explain": "سؤال امتحان 2025/26 (QCM 1)."
+  },
+  {
+   "id": "sec-01-q2",
+   "type": "mcq",
+   "q": "In the four-layer IoT architecture, data storage, processing and APIs belong to the:",
+   "options": [
+    "Perception layer",
+    "Network layer",
+    "Middleware/Cloud layer",
+    "Application layer"
+   ],
+   "answer": 2,
+   "explain": "قريب من QCM 5 في 2025/26."
+  },
+  {
+   "id": "sec-01-q3",
+   "type": "mcq",
+   "q": "Which layer is hardest to patch after deployment?",
+   "options": [
+    "Perception",
+    "Network",
+    "Middleware",
+    "Application"
+   ],
+   "answer": 0,
+   "explain": "حساسات مغلقة بلا تحديث آمن عن بعد."
+  },
+  {
+   "id": "sec-01-q4",
+   "type": "mcq",
+   "q": "Risk is commonly expressed as:",
+   "options": [
+    "Threat + Vulnerability",
+    "Likelihood × Impact",
+    "Impact − Likelihood",
+    "Vulnerabilities / Assets"
+   ],
+   "answer": 1,
+   "explain": "Risk = Likelihood × Impact."
+  },
+  {
+   "id": "sec-01-q5",
+   "type": "tf",
+   "q": "A chlorine sensor that always reports 'normal' while real levels are manipulated mainly violates confidentiality.",
+   "answer": false,
+   "explain": "خطأ: integrity."
+  },
+  {
+   "id": "sec-01-q6",
+   "type": "mcq",
+   "q": "CoAP is typically secured with:",
+   "options": [
+    "TLS over TCP",
+    "DTLS",
+    "WPA3",
+    "IPsec only"
+   ],
+   "answer": 1,
+   "explain": "CoAP فوق UDP ← DTLS."
+  },
+  {
+   "id": "sec-01-q7",
+   "type": "mcq",
+   "q": "An MQTT client publishes to port 1883 with no credentials. The best improvement is:",
+   "options": [
+    "Move to port 80",
+    "Use TLS on port 8883 with client authentication",
+    "Use QoS 2 only",
+    "Disable the broker"
+   ],
+   "answer": 1,
+   "explain": "مثل تمرين C2 في 2025/26."
+  },
+  {
+   "id": "sec-01-q8",
+   "type": "mcq",
+   "q": "ETSI EN 303 645 provision 5.1-1 requires:",
+   "options": [
+    "WPA3 on all devices",
+    "No universal default passwords",
+    "IEC 62443 zones",
+    "Mandatory IDS"
+   ],
+   "answer": 1,
+   "explain": "كلمة سر فريدة لكل جهاز أو يحددها المستخدم."
+  },
+  {
+   "id": "sec-01-q9",
+   "type": "mcq",
+   "q": "In the Zigbee join-key problem, the network key is exposed because:",
+   "options": [
+    "Zigbee uses no encryption",
+    "It is protected by a publicly known default link key during joining",
+    "AES-128 is broken",
+    "Zigbee uses RSA"
+   ],
+   "answer": 1,
+   "explain": "التقاطه بـ SDR أثناء الانضمام."
+  },
+  {
+   "id": "sec-01-q10",
+   "type": "short",
+   "q": "Three independent controls can be defeated with probabilities 0.3, 0.2 and 0.5. What is the probability of compromise, and why is it at most the weakest control's?",
+   "model": "0.3 × 0.2 × 0.5 = 0.03. With independent controls the attacker must defeat all of them, and multiplying by further factors that are each ≤ 1 can only lower the result, so the product cannot exceed the smallest factor (min = 0.2); here 0.03 < 0.2."
+  },
+  {
+   "id": "sec-01-q11",
+   "type": "mcq",
+   "q": "Which VPN uses Curve25519 and ChaCha20-Poly1305 with a small, auditable codebase?",
+   "options": [
+    "IPsec",
+    "WireGuard",
+    "PPTP",
+    "DTLS"
+   ],
+   "answer": 1,
+   "explain": "WireGuard."
+  },
+  {
+   "id": "sec-01-q12",
+   "type": "short",
+   "q": "Give two attack vectors in a smart home and their mitigations.",
+   "model": "1) Man-in-the-middle on the local MQTT broker: enforce TLS and certificate validation. 2) Weak authentication on sensors: strong unique credentials and mutual authentication. (Also: default passwords → unique per-device passwords; flat network → segmentation.)"
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Attack surface",
+   "back": "كل نقاط الإدخال/الإخراج: A(S) = ∪ Ii"
+  },
+  {
+   "front": "الطبقات الأربع",
+   "back": "Perception · Network · Middleware/Cloud · Application"
+  },
+  {
+   "front": "Risk",
+   "back": "Likelihood × Impact"
+  },
+  {
+   "front": "CIA في IoT",
+   "back": "Integrity ← خطر فيزيائي؛ Availability ← حرجة للسلامة"
+  },
+  {
+   "front": "Botnet",
+   "back": "أجهزة مخترقة تحت تحكم عن بعد (Mirai، اعتمادات افتراضية)"
+  },
+  {
+   "front": "TLS / DTLS",
+   "back": "سر مشترك بـ DH + شهادة الخادم / نفس الشيء فوق UDP"
+  },
+  {
+   "front": "MQTT 1883 / 8883",
+   "back": "بلا تشفير / فوق TLS"
+  },
+  {
+   "front": "CoAP",
+   "back": "خفيف شبيه HTTP (REST)، يؤمّن بـ DTLS"
+  },
+  {
+   "front": "ETSI EN 303 645",
+   "back": "لا كلمات سر افتراضية، إفصاح عن الثغرات، تحديث آمن"
+  },
+  {
+   "front": "IEC 62443",
+   "back": "أمن ICS/SCADA: security levels، zones/conduits"
+  },
+  {
+   "front": "Zigbee join key",
+   "back": "مفتاح الشبكة محمي بـ link key افتراضي عام"
+  },
+  {
+   "front": "Defense in depth",
+   "back": "Pr = ∏ Pr[defeat ci] ≤ min (ضوابط مستقلة)"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Course roadmap",
+   "where": "الفكرة",
+   "ok": true
+  },
+  {
+   "src": "1.1 Why IoT changes the problem + attack surface + thermostat example",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Figure 1: four layers + Think about it (hardest to patch)",
+   "where": "الشرح 2، المخطط 2، فكّر 1، تأكد 2، 3",
+   "ok": true
+  },
+  {
+   "src": "1.2 Vulnerability, threat, risk + hospital example",
+   "where": "الشرح 3، للحفظ 2، تأكد 4",
+   "ok": true
+  },
+  {
+   "src": "1.3 CIA in IoT + Think about it (chlorine)",
+   "where": "الشرح 4، فكّر 2، تأكد 5",
+   "ok": true
+  },
+  {
+   "src": "1.4 Threat taxonomy",
+   "where": "الشرح 5، للحفظ 3، تأكد 1",
+   "ok": true
+  },
+  {
+   "src": "2.1 TLS, DTLS/ECC, MQTT, CoAP, Zigbee + Think about it",
+   "where": "الشرح 6، للحفظ 4، فكّر 3، تأكد 6، 7",
+   "ok": true
+  },
+  {
+   "src": "2.2 VPN + Think about it (IPsec, WireGuard)",
+   "where": "الشرح 6، تأكد 11",
+   "ok": true
+  },
+  {
+   "src": "2.3 Sensor and gateway security + Figure 2",
+   "where": "الشرح 7، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "2.4 Standards + no default passwords",
+   "where": "الشرح 8، للحفظ 5، تأكد 8",
+   "ok": true
+  },
+  {
+   "src": "2.5 Smart camera case + Think about it",
+   "where": "الشرح 9، المخطط 1، للحفظ 6، فكّر 4",
+   "ok": true
+  },
+  {
+   "src": "2.6 Wireless comparison + Zigbee join key",
+   "where": "الشرح 10، للحفظ 7، تأكد 9",
+   "ok": true
+  },
+  {
+   "src": "2.7 Defense in depth + camera layering",
+   "where": "الشرح 11، للحفظ 8، أعمق 12، تأكد 10",
+   "ok": true
+  },
+  {
+   "src": "2.8 Where cryptography fits + Think about it",
+   "where": "الشرح 11، فكّر 5",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "أسئلة QCM في حل امتحان 2025/26 غير مكتوبة في الملف (فقط الأجوبة الصحيحة)؛ ربطها بهذا الدرس في «أعمق 13» **استنتاج** من نص الجواب."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "الـ IoT لا يخترع تهديدات جديدة بقدر ما **يزيل الدفاعات** المعتادة: متحكم ضعيف، وجهاز لا يُرقَّع، وشبكة بلا محيط واضح. والحل دفاع في العمق.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "سلسلة اختراق الكاميرا الذكية (القسم 2.5)",
+    "items": [
+     {
+      "t": "1. Reconnaissance",
+      "d": "scan for camera web port"
+     },
+     {
+      "t": "2. Initial access",
+      "d": "factory-default credentials"
+     },
+     {
+      "t": "3. Foothold",
+      "d": "telnet/SSH shell, malware"
+     },
+     {
+      "t": "4. Lateral movement",
+      "d": "flat network → router admin"
+     },
+     {
+      "t": "5. Aggregation",
+      "d": "botnet, DDoS"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "الطبقات الأربع لـ IoT (الشكل 1)",
+    "items": [
+     {
+      "t": "Perception",
+      "d": "tampering, side-channel, firmware extraction"
+     },
+     {
+      "t": "Network",
+      "d": "eavesdropping, MITM, jamming, replay"
+     },
+     {
+      "t": "Middleware / Cloud",
+      "d": "SQL injection, insecure APIs, breaches"
+     },
+     {
+      "t": "Application",
+      "d": "phishing, weak auth, privacy leakage"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "خلط **vulnerability** (ضعف) مع **threat** (سبب محتمل/مهاجم).",
+   "حساب الخطر كمجموع: الصحيح **Likelihood × Impact**.",
+   "اعتبار حساس الكلور المزوّر خرقاً **للسرية**: هو خرق **للسلامة (integrity)**."
+  ],
+  "lesson": [
+   {
+    "h": "سطح الهجوم والطبقات",
+    "md": "سطح الهجوم هو كل نقاط الإدخال والإخراج. وفي الطبقات الأربع: الإدراك فيه العبث المادي و firmware، والشبكة فيها التنصت و MITM والتشويش، ثم الدعم، ثم التطبيق.",
+    "v": 1
+   },
+   {
+    "h": "الضعف والتهديد والخطر",
+    "md": "الضعف ثغرة، والتهديد سبب محتمل، و**الخطر = الاحتمال × الأثر**. وفي IoT السلامة **Integrity** قد تسبب خطراً فيزيائياً، والتوفر حرج للسلامة."
+   },
+   {
+    "h": "أنواع التهديدات",
+    "md": "العبث المادي مثل منفذ JTAG، وهجمات firmware، والتنصت، وحجب الخدمة، وتجنيد الأجهزة في botnet مثل **Mirai**، واختراق سلسلة التوريد."
+   },
+   {
+    "h": "اختراق الكاميرا",
+    "md": "استطلاع، ثم دخول بكلمة سر افتراضية، ثم موطئ قدم، ثم تنقّل في شبكة مسطحة، ثم تجميع في botnet. وقاعدة «لا كلمات سر افتراضية» تكسر السلسلة من بدايتها.",
+    "v": 0
+   },
+   {
+    "h": "البروتوكولات واللاسلكي",
+    "md": "الـ TLS يعطي سراً مشتركاً، و DTLS هو نفسه فوق UDP، و ECC أنسب للأجهزة الضعيفة. والـ MQTT الآمن على المنفذ 8883. وفي Zigbee مفتاح الانضمام الافتراضي يكشف مفتاح الشبكة."
+   },
+   {
+    "h": "التقوية والدفاع في العمق",
+    "md": "في الحساس: عطّل UART و JTAG، وفعّل الإقلاع الآمن، وضع المفاتيح في عنصر أمن. وفي البوابة: مصادقة متبادلة وتقسيم الشبكة. وعدة ضوابط **مستقلة** أقوى من ضابط واحد."
+   }
+  ]
+ }
+}

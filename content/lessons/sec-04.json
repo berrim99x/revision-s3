@@ -1,0 +1,592 @@
+{
+ "id": "sec-04",
+ "module": "sec",
+ "n": 4,
+ "title": "التشفير 3: التشفير المتماثل الشكل (HE) وإثباتات المعرفة الصفرية (ZKP)",
+ "titleSrc": "Cryptography III: Homomorphic Encryption & Zero-Knowledge Proofs (RSA multiplicative, Paillier additive, FHE noise and bootstrapping, SHE/leveled, ZKP properties, Schnorr identification, Fiat–Shamir, range proofs, ZK authentication, verifiable computation)",
+ "source": {
+  "file": "session04_Cryptography_III_HE_ZKP.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 4 of 12"
+ },
+ "scope": "out",
+ "kinds": [
+  "definitions",
+  "calculation",
+  "comparisons"
+ ],
+ "hasPastExam": false,
+ "pastExamNote": "**خارج امتحان هذه السنة:** هذه الجلسة **دخلت في الفرض**، لذلك لن تأتي في الامتحان النهائي. شرحناها لأن الجلسات 5–11 تبني عليها، ولكي تفهم المقياس كاملاً. لم يأتِ منها سؤال في امتحان 2025/26. لكن **HE** و **ZKP** تُستعمل في الجلسة 7 (التحقق التشفيري) والجلسة 8 (حماية البيانات)، لذلك افهم الفكرة جيداً.",
+ "idea": "حتى الآن: التشفير يحمي البيانات **في النقل**، والتوقيع يثبت **المؤلف**. لكن ماذا لو أردنا:\n- أن **يحسب** الخادم على بيانات **لا يراها**؟ ← **Homomorphic encryption**: RSA (ضرب)، Paillier (جمع)، FHE (الاثنان، مع مشكلة **الضجيج**).\n- أن **نثبت** حقيقة **دون كشف السر**؟ ← **Zero-knowledge proofs**: Schnorr، **Fiat–Shamir**، **range proofs**، مصادقة دون إرسال السر.",
+ "quick": [
+  "Homomorphic: Dec(Enc(m1) ⊕ Enc(m2)) = m1 ⋆ m2",
+  "Partial vs fully (FHE)",
+  "RSA: multiplicative (3086 · 1387 → 20 = 5 × 4)",
+  "Malleability → OAEP",
+  "Paillier: additive, randomized, smart-grid sum",
+  "FHE noise · Gentry 2009 · bootstrapping",
+  "Somewhat / leveled (depth L)",
+  "FHE runs on the server, not the sensor",
+  "ZKP: completeness · soundness · zero-knowledge",
+  "Schnorr ID: R = g^r, c, s = r + cx, g^s = R·pk^c",
+  "Two transcripts → extract x",
+  "Challenge random and after R",
+  "Fiat–Shamir: c = H(R‖pk‖statement) · Zcash",
+  "Range proofs · Bulletproofs (no trusted setup)",
+  "ZK authentication: server stores only pk",
+  "Verifiable computation = integrity",
+  "SEAL · HElib · OpenFHE · arkworks"
+ ],
+ "analogy": "**HE** = **صندوق قفازات** في مختبر: الفني يعمل على المادة **داخل الصندوق المغلق** بالقفازات، ولا يلمسها ولا يراها مباشرة؛ وأنت وحدك تملك مفتاح فتح الصندوق.\n- **الضجيج في FHE** = كل عملية تترك **بصمات على زجاج الصندوق**؛ بعد عمليات كثيرة لا ترى شيئاً ← **bootstrapping** = تنظيف الزجاج (مكلف).\n\n**ZKP** = **مغارة لها مدخلان وباب سحري في الوسط**: تقول إنك تعرف كلمة السر. أنا أنتظر في الخارج، تدخل من مدخل عشوائي، ثم **أنادي** أي مخرج تخرج منه. إن خرجت دائماً من المخرج الذي ناديت، فأنت تعرف كلمة السر، **ولم تخبرني بها أبداً**.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) التشفير المتماثل الشكل (Homomorphic encryption)\n- مخطط **homomorphic** بالنسبة لعملية $\\star$ على النصوص إذا وُجدت عملية $\\oplus$ على النصوص المشفرة بحيث: $Dec(sk, Enc(pk,m_1)\\oplus Enc(pk,m_2)) = m_1\\star m_2$.\n- **Partially homomorphic:** عملية **واحدة** (جمع **أو** ضرب) عدداً غير محدود من المرات. **Fully homomorphic (FHE):** **الجمع والضرب** معاً بلا حدود على دارات اعتباطية.\n- **الشكل 1:** الجهاز يشفّر $a, b$ محلياً؛ الخادم غير الموثوق يحسب $Enc(a)\\oplus Enc(b)=Enc(a+b)$ **على النصوص المشفرة فقط**؛ الجهاز وحده يفك النتيجة. **الخادم لا يرى $a$ ولا $b$ ولا $a+b$**.\n- **لماذا يهم IoT؟** الأجهزة **تحيل الحساب للسحابة** لضعفها؛ بدون HE يجب أن ترى السحابة النص الواضح ← **هدف مركزي للتسريب** (الجلسة 1).\n\n### 2) RSA: تماثل ضربي (مجاناً)\n- $c_1\\cdot c_2 \\bmod n = m_1^e m_2^e = (m_1m_2)^e = Enc(m_1m_2)$ ← textbook RSA **جزئي التماثل بالنسبة للضرب فقط**.\n- **مثال الدرس** ($n=3233, e=17, d=2753$): $m_1=5$ ← $c_1=5^{17}\\bmod3233=3086$؛ $m_2=4$ ← $c_2=4^{17}\\bmod3233=1387$؛ $c_1c_2\\bmod3233=3023$؛ $3023^{2753}\\bmod3233=20=5\\times4$.\n- **نفس الخاصية = ضعف:** مهاجم يريد فك $c$ يقدّم $c'=c\\cdot r^e$ لصاحب المفتاح ليفكه ← $m\\cdot r$ ← يضرب في $r^{-1}$ فيحصل على $m$. هذا **multiplicative malleability** ← لذلك RSA الحقيقي يضيف **padding عشوائي (OAEP)** يدمر العلاقة الجبرية.\n\n### 3) Paillier: تماثل جمعي (بالتصميم)\n- **المفاتيح:** $n=pq$، $g=n+1$ (اختيار مبسط شائع)؛ العام $n$، الخاص $\\lambda=\\mathrm{lcm}(p-1,q-1)$.\n- **التشفير:** $r\\in\\mathbb{Z}_n^*$ **جديد عشوائي**: $c=g^m\\cdot r^n \\bmod n^2$. فك التشفير يسترجع $m$ من $c^\\lambda \\bmod n^2$ بـ $\\lambda$ (ومعكوس mod $n$).\n- **الأهم:** $Enc(m_1)\\cdot Enc(m_2) \\bmod n^2 = Enc(m_1+m_2 \\bmod n)$ ← **الضرب في المشفر = الجمع في الواضح**.\n- **تشفير عشوائي:** نفس النص ← نصوص مشفرة **مختلفة** ← المراقب لا يعرف متى تتساوى قراءتان، والعوامل العشوائية تندمج بالضرب دون أن تؤثر في المجموع.\n- **مثال الشبكة الذكية:** 500 منزل، كل عداد يشفّر قراءته الشهرية بنفس المفتاح العام؛ **المجمّع** يضرب الـ 500 نص مشفر؛ الناتج يُفك **مرة واحدة** إلى **المجموع**. شرط: صاحب المفتاح الخاص **مختلف عن المجمّع** ويفك **المجموع فقط** ← لا يعرف أي استهلاك فردي.\n\n### 4) FHE: مشكلة الضجيج\n- معظم مخططات FHE (بعد اختراق **Gentry 2009**) تخفي الرسالة تحت **خطأ صغير عشوائي (noise)**؛ الفك يصح فقط إذا بقي الضجيج **تحت عتبة**. كل عملية، **خصوصاً الضرب**، **تزيد الضجيج**؛ إن تجاوز العتبة ← **فشل الفك نهائياً**.\n- **Bootstrapping:** تقييم **دارة فك التشفير نفسها** تماثلياً على النص المشفر الضجيجي، باستعمال **نسخة مشفرة من المفتاح السري** ← نص مشفر جديد لنفس الرسالة بـ**ضجيج منخفض**. يسمح نظرياً بحساب **غير محدود**، لكنه **مكلف جداً** (غالباً الكلفة الأكبر) ← FHE **بطيء** لمعظم تطبيقات IoT اللحظية.\n- **Somewhat (SHE) / Leveled:** جمع وضرب لكن حتى **عمق دارة $L$ محدد مسبقاً**، دون bootstrapping. **Leveled FHE** يُعطى $L$ عند توليد المفاتيح ليناسب حساباً **معروفاً** (مثلاً متوسط موزون). أسرع بكثير، لكن إضافة خطوة حساب تحتاج **معاملات جديدة** ($L$ أكبر) و**إعادة تشفير**.\n\n| المخطط | العمليات | العدد | الكلفة |\n|---|---|---|---|\n| **RSA** | ضرب (عرضي) | غير محدود | رخيص، غير مصمم لهذا |\n| **Paillier** | جمع (بالتصميم) | غير محدود | رخيص، شائع لـ **التجميع الآمن** |\n| **Somewhat/Leveled** | جمع + ضرب | محدود بـ $L$ | متوسط، **بلا bootstrapping** |\n| **FHE** | جمع + ضرب | غير محدود | **مكلف**، يهيمن عليه bootstrapping |\n\n- **أين يُنشر FHE اليوم؟** **لا على الحساس** بل في **الخادم/السحابة**: الجهاز يشفّر ويفك فقط، والخادم القوي يتحمل الضجيج والـ bootstrapping. (حتى التشفير ليس مجانياً على الأجهزة الصغيرة جداً: مجال بحث.)\n\n### 5) إثباتات المعرفة الصفرية (ZKP)\n- بروتوكول تفاعلي بين **مُثبِت P** (يعرف **شاهداً سرياً $w$** لعبارة عامة) و**متحقق V**، بثلاث خصائص:\n  1. **Completeness:** العبارة صحيحة و P صادق ← V يقبل باحتمال ساحق.\n  2. **Soundness:** العبارة خاطئة ← لا مُثبِت غشاش يقنع V إلا باحتمال **مهمل**.\n  3. **Zero-knowledge:** V **لا يتعلم شيئاً** عن $w$ سوى أن العبارة صحيحة.\n- **الشكل 2 (3 حركات):** **التزام** $R$ ← **تحدٍّ عشوائي** $c$ ← **رد** $s=f(x,R,c)$ ← V يتحقق.\n\n**Schnorr identification:**\n- عام: $g$ من رتبة أولية $q$، $pk=g^x$ (السر $x$). (1) P يختار $r$، يرسل $R=g^r$؛ (2) V يرسل $c$ عشوائياً؛ (3) P يرسل $s=r+cx \\bmod q$؛ (4) V يقبل إذا $g^s=R\\cdot pk^c$.\n- **نفس بنية توقيع Schnorr** (الجلسة 3)؛ التوقيع = هذا الإثبات **غير تفاعلي** عبر **Fiat–Shamir**. (بدقة: ZK ضد **متحقق صادق**.)\n- **لماذا الـ soundness؟** لو أجاب P تحديين $c_1\\neq c_2$ لنفس $R$: $s_1-s_2=(c_1-c_2)x$ ← $x=(s_1-s_2)(c_1-c_2)^{-1} \\bmod q$ ← من يستطيع ذلك **يعرف $x$**. من لا يعرف $x$ يستعد لتحدٍّ **واحد** فقط ← ينجح باحتمال **≈ $1/q$**.\n- **لماذا $c$ عشوائي و بعد $R$؟** إن كان متوقعاً أو يختاره P، يغش P: يختار $s$ و $c$ أولاً ثم يبني $R=g^s\\cdot pk^{-c}$ فينجح **دون $x$**.\n\n### 6) Fiat–Shamir (غير تفاعلي)\n- التفاعل الحي غير عملي في IoT (رسائل غير متزامنة، تحقق offline، بث لمتحققين كثر). الحل: $c=H(R\\|pk\\|statement)$. بما أن $H$ **غير متوقع** (random oracle)، P لا يعرف $c$ قبل الالتزام بـ $R$ ← **soundness محفوظة**، والإثبات $(R,s)$ يحسبه P وحده ويتحقق منه أي أحد لاحقاً.\n- **مثال حقيقي: Zcash** يستعمل **zk-SNARKs** لإثبات صحة معاملة محمية (رصيد كافٍ، لا إنفاق مزدوج) **دون كشف المرسل أو المستقبل أو المبلغ**.\n\n### 7) Range proofs و تطبيقات IoT\n- **Range proof:** لالتزام $Com(v)$ يخفي $v$، يُثبت أن $v\\in[0,2^k)$ (أو أي مجال) **دون كشف $v$**.\n- **Bulletproofs:** **بلا trusted setup** (بخلاف بعض zk-SNARKs التي تحتاج **مراسم** لتوليد المعاملات)، وحجم الإثبات **لوغاريتمي** في عدد البتات. التحقق ليس رخيصاً ← غالباً على **البوابة أو الخادم**.\n- **مثال طبي:** حساس يثبت لشركة التأمين أن مؤشراً حيوياً كان في **المجال الطبيعي** طوال الشهر دون كشف القراءات اليومية. **حد:** الإثبات يضمن أن القيم **الملتزم بها** في المجال؛ أن الحساس **قاسها بصدق** يبقى **ثقة في الجهاز**.\n- **مصادقة ZK:** الجهاز يثبت معرفة سر **دون إرساله** ولو مشفراً. **مقارنة بكلمة السر المجزأة:** تسريب قاعدة الخادم يعطي hashes لهجمات **قاموس offline**؛ في ZK الخادم يخزن **مفتاحاً عاماً فقط** ← التسريب **لا يسمح بانتحال** الجهاز.\n- **الكلفة:** Schnorr يحتاج **أُسّاً معيارياً** (أو ضرباً بيضاوياً) في كل محاولة ← قد يكون أغلى من **challenge-response متماثل** على أضعف العتاد: مقايضة بين **ضمانات أقوى** و**كلفة أقل**.\n\n### 8) الجمع بين الأداتين: الحساب القابل للتحقق\n- خادم يحسب تماثلياً قد يعيد **نتيجة خاطئة** (خطأ برمجي أو خبث) والجهاز **لا يرى** الحساب. HE + **إثبات تنفيذ صحيح** ← الجهاز يتحقق دون الثقة بالخادم ودون إعادة الحساب (ممكن نظرياً، مكلف، مجال بحث).\n- **ماذا يضيف من CIA؟** **سلامة الحساب (integrity)**؛ HE وحده يحمي **السرية**.\n- **التوحيد القياسي:** HE و ZKP **حديثان** ولم يستقرا كـ AES. مكتبات: **Microsoft SEAL، HElib، OpenFHE** (HE) و **arkworks** (ZKP). المهندس الحذر يختار مكتبات **محدثة بتحليل أمني موثق** ويترك **مسار ترقية للمعاملات**.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) التشفير المتماثل الشكل (Homomorphic encryption)\n- مخطط **homomorphic** بالنسبة لعملية $\\star$ على النصوص إذا وُجدت عملية $\\oplus$ على النصوص المشفرة بحيث: $Dec(sk, Enc(pk,m_1)\\oplus Enc(pk,m_2)) = m_1\\star m_2$.\n- **Partially homomorphic:** عملية **واحدة** (جمع **أو** ضرب) عدداً غير محدود من المرات. **Fully homomorphic (FHE):** **الجمع والضرب** معاً بلا حدود على دارات اعتباطية.\n- **الشكل 1:** الجهاز يشفّر $a, b$ محلياً؛ الخادم غير الموثوق يحسب $Enc(a)\\oplus Enc(b)=Enc(a+b)$ **على النصوص المشفرة فقط**؛ الجهاز وحده يفك النتيجة. **الخادم لا يرى $a$ ولا $b$ ولا $a+b$**.\n- **لماذا يهم IoT؟** الأجهزة **تحيل الحساب للسحابة** لضعفها؛ بدون HE يجب أن ترى السحابة النص الواضح ← **هدف مركزي للتسريب** (الجلسة 1).\n\n### 2) RSA: تماثل ضربي (مجاناً)\n- $c_1\\cdot c_2 \\bmod n = m_1^e m_2^e = (m_1m_2)^e = Enc(m_1m_2)$ ← textbook RSA **جزئي التماثل بالنسبة للضرب فقط**.\n- **مثال الدرس** ($n=3233, e=17, d=2753$): $m_1=5$ ← $c_1=5^{17}\\bmod3233=3086$؛ $m_2=4$ ← $c_2=4^{17}\\bmod3233=1387$؛ $c_1c_2\\bmod3233=3023$؛ $3023^{2753}\\bmod3233=20=5\\times4$.\n- **نفس الخاصية = ضعف:** مهاجم يريد فك $c$ يقدّم $c'=c\\cdot r^e$ لصاحب المفتاح ليفكه ← $m\\cdot r$ ← يضرب في $r^{-1}$ فيحصل على $m$. هذا **multiplicative malleability** ← لذلك RSA الحقيقي يضيف **padding عشوائي (OAEP)** يدمر العلاقة الجبرية.\n\n### 3) Paillier: تماثل جمعي (بالتصميم)\n- **المفاتيح:** $n=pq$، $g=n+1$ (اختيار مبسط شائع)؛ العام $n$، الخاص $\\lambda=\\mathrm{lcm}(p-1,q-1)$.\n- **التشفير:** $r\\in\\mathbb{Z}_n^*$ **جديد عشوائي**: $c=g^m\\cdot r^n \\bmod n^2$. فك التشفير يسترجع $m$ من $c^\\lambda \\bmod n^2$ بـ $\\lambda$ (ومعكوس mod $n$).\n- **الأهم:** $Enc(m_1)\\cdot Enc(m_2) \\bmod n^2 = Enc(m_1+m_2 \\bmod n)$ ← **الضرب في المشفر = الجمع في الواضح**.\n- **تشفير عشوائي:** نفس النص ← نصوص مشفرة **مختلفة** ← المراقب لا يعرف متى تتساوى قراءتان، والعوامل العشوائية تندمج بالضرب دون أن تؤثر في المجموع.\n- **مثال الشبكة الذكية:** 500 منزل، كل عداد يشفّر قراءته الشهرية بنفس المفتاح العام؛ **المجمّع** يضرب الـ 500 نص مشفر؛ الناتج يُفك **مرة واحدة** إلى **المجموع**. شرط: صاحب المفتاح الخاص **مختلف عن المجمّع** ويفك **المجموع فقط** ← لا يعرف أي استهلاك فردي.\n\n### 4) FHE: مشكلة الضجيج\n- معظم مخططات FHE (بعد اختراق **Gentry 2009**) تخفي الرسالة تحت **خطأ صغير عشوائي (noise)**؛ الفك يصح فقط إذا بقي الضجيج **تحت عتبة**. كل عملية، **خصوصاً الضرب**، **تزيد الضجيج**؛ إن تجاوز العتبة ← **فشل الفك نهائياً**.\n- **Bootstrapping:** تقييم **دارة فك التشفير نفسها** تماثلياً على النص المشفر الضجيجي، باستعمال **نسخة مشفرة من المفتاح السري** ← نص مشفر جديد لنفس الرسالة بـ**ضجيج منخفض**. يسمح نظرياً بحساب **غير محدود**، لكنه **مكلف جداً** (غالباً الكلفة الأكبر) ← FHE **بطيء** لمعظم تطبيقات IoT اللحظية.\n- **Somewhat (SHE) / Leveled:** جمع وضرب لكن حتى **عمق دارة $L$ محدد مسبقاً**، دون bootstrapping. **Leveled FHE** يُعطى $L$ عند توليد المفاتيح ليناسب حساباً **معروفاً** (مثلاً متوسط موزون). أسرع بكثير، لكن إضافة خطوة حساب تحتاج **معاملات جديدة** ($L$ أكبر) و**إعادة تشفير**.\n\n| المخطط | العمليات | العدد | الكلفة |\n|---|---|---|---|\n| **RSA** | ضرب (عرضي) | غير محدود | رخيص، غير مصمم لهذا |\n| **Paillier** | جمع (بالتصميم) | غير محدود | رخيص، شائع لـ **التجميع الآمن** |\n| **Somewhat/Leveled** | جمع + ضرب | محدود بـ $L$ | متوسط، **بلا bootstrapping** |\n| **FHE** | جمع + ضرب | غير محدود | **مكلف**، يهيمن عليه bootstrapping |\n\n- **أين يُنشر FHE اليوم؟** **لا على الحساس** بل في **الخادم/السحابة**: الجهاز يشفّر ويفك فقط، والخادم القوي يتحمل الضجيج والـ bootstrapping. (حتى التشفير ليس مجانياً على الأجهزة الصغيرة جداً: مجال بحث.)\n\n### 5) إثباتات المعرفة الصفرية (ZKP)\n- بروتوكول تفاعلي بين **مُثبِت P** (يعرف **شاهداً سرياً $w$** لعبارة عامة) و**متحقق V**، بثلاث خصائص:\n  1. **Completeness:** العبارة صحيحة و P صادق ← V يقبل باحتمال ساحق.\n  2. **Soundness:** العبارة خاطئة ← لا مُثبِت غشاش يقنع V إلا باحتمال **مهمل**.\n  3. **Zero-knowledge:** V **لا يتعلم شيئاً** عن $w$ سوى أن العبارة صحيحة.\n- **الشكل 2 (3 حركات):** **التزام** $R$ ← **تحدٍّ عشوائي** $c$ ← **رد** $s=f(x,R,c)$ ← V يتحقق.\n\n**Schnorr identification:**\n- عام: $g$ من رتبة أولية $q$، $pk=g^x$ (السر $x$). (1) P يختار $r$، يرسل $R=g^r$؛ (2) V يرسل $c$ عشوائياً؛ (3) P يرسل $s=r+cx \\bmod q$؛ (4) V يقبل إذا $g^s=R\\cdot pk^c$.\n- **نفس بنية توقيع Schnorr** (الجلسة 3)؛ التوقيع = هذا الإثبات **غير تفاعلي** عبر **Fiat–Shamir**. (بدقة: ZK ضد **متحقق صادق**.)\n- **لماذا الـ soundness؟** لو أجاب P تحديين $c_1\\neq c_2$ لنفس $R$: $s_1-s_2=(c_1-c_2)x$ ← $x=(s_1-s_2)(c_1-c_2)^{-1} \\bmod q$ ← من يستطيع ذلك **يعرف $x$**. من لا يعرف $x$ يستعد لتحدٍّ **واحد** فقط ← ينجح باحتمال **≈ $1/q$**.\n- **لماذا $c$ عشوائي و بعد $R$؟** إن كان متوقعاً أو يختاره P، يغش P: يختار $s$ و $c$ أولاً ثم يبني $R=g^s\\cdot pk^{-c}$ فينجح **دون $x$**.\n\n### 6) Fiat–Shamir (غير تفاعلي)\n- التفاعل الحي غير عملي في IoT (رسائل غير متزامنة، تحقق offline، بث لمتحققين كثر). الحل: $c=H(R\\|pk\\|statement)$. بما أن $H$ **غير متوقع** (random oracle)، P لا يعرف $c$ قبل الالتزام بـ $R$ ← **soundness محفوظة**، والإثبات $(R,s)$ يحسبه P وحده ويتحقق منه أي أحد لاحقاً.\n- **مثال حقيقي: Zcash** يستعمل **zk-SNARKs** لإثبات صحة معاملة محمية (رصيد كافٍ، لا إنفاق مزدوج) **دون كشف المرسل أو المستقبل أو المبلغ**.\n\n### 7) Range proofs و تطبيقات IoT\n- **Range proof:** لالتزام $Com(v)$ يخفي $v$، يُثبت أن $v\\in[0,2^k)$ (أو أي مجال) **دون كشف $v$**.\n- **Bulletproofs:** **بلا trusted setup** (بخلاف بعض zk-SNARKs التي تحتاج **مراسم** لتوليد المعاملات)، وحجم الإثبات **لوغاريتمي** في عدد البتات. التحقق ليس رخيصاً ← غالباً على **البوابة أو الخادم**.\n- **مثال طبي:** حساس يثبت لشركة التأمين أن مؤشراً حيوياً كان في **المجال الطبيعي** طوال الشهر دون كشف القراءات اليومية. **حد:** الإثبات يضمن أن القيم **الملتزم بها** في المجال؛ أن الحساس **قاسها بصدق** يبقى **ثقة في الجهاز**.\n- **مصادقة ZK:** الجهاز يثبت معرفة سر **دون إرساله** ولو مشفراً. **مقارنة بكلمة السر المجزأة:** تسريب قاعدة الخادم يعطي hashes لهجمات **قاموس offline**؛ في ZK الخادم يخزن **مفتاحاً عاماً فقط** ← التسريب **لا يسمح بانتحال** الجهاز.\n- **الكلفة:** Schnorr يحتاج **أُسّاً معيارياً** (أو ضرباً بيضاوياً) في كل محاولة ← قد يكون أغلى من **challenge-response متماثل** على أضعف العتاد: مقايضة بين **ضمانات أقوى** و**كلفة أقل**.\n\n### 8) الجمع بين الأداتين: الحساب القابل للتحقق\n- خادم يحسب تماثلياً قد يعيد **نتيجة خاطئة** (خطأ برمجي أو خبث) والجهاز **لا يرى** الحساب. HE + **إثبات تنفيذ صحيح** ← الجهاز يتحقق دون الثقة بالخادم ودون إعادة الحساب (ممكن نظرياً، مكلف، مجال بحث).\n- **ماذا يضيف من CIA؟** **سلامة الحساب (integrity)**؛ HE وحده يحمي **السرية**.\n- **التوحيد القياسي:** HE و ZKP **حديثان** ولم يستقرا كـ AES. مكتبات: **Microsoft SEAL، HElib، OpenFHE** (HE) و **arkworks** (ZKP). المهندس الحذر يختار مكتبات **محدثة بتحليل أمني موثق** ويترك **مسار ترقية للمعاملات**.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 9) مثال محسوب: Paillier صغير\n- $p=5$، $q=7$ ← $n=35$، $n^2=1225$، $g=36$، $\\lambda=\\mathrm{lcm}(4,6)=12$.\n- $Enc(3, r=2) = 36^3\\cdot2^{35} \\bmod 1225 = 683$؛ $Enc(4, r=3) = 1062$.\n- **الضرب:** $683\\times1062 \\bmod 1225 = 146$ ← فك التشفير = **7 = 3 + 4** ✓.\n- **عشوائية:** $Enc(3, r=4) = 44 \\neq 683$ رغم أن النص نفسه 3 ← المراقب لا يعرف أن القراءتين متساويتان.\n\n### 10) مثال محسوب: Schnorr identification صغير\n- مجموعة جزئية من رتبة $q=11$ داخل mod 23، $g=2$ ($2^{11}\\equiv1$). السر $x=3$ ← $pk=2^3=8$.\n- **التزام:** $r=5$ ← $R=2^5 \\bmod 23=9$. **تحدٍّ:** $c=4$. **رد:** $s=5+4\\cdot3=17\\equiv6 \\pmod{11}$.\n- **تحقق:** $g^s=2^6 \\bmod 23=18$؛ $R\\cdot pk^c=9\\cdot8^4 \\bmod 23=9\\cdot2=18$ ✓.\n- **استخراج $x$ من نسختين (soundness):** نفس $R$ مع $c_2=7$ ← $s_2=5+21=26\\equiv4$. $x=(6-4)(4-7)^{-1}=2\\cdot8^{-1}=2\\cdot7=14\\equiv3 \\pmod{11}$ ✓. لذلك **لا تُعِد استعمال $r$** أبداً.\n"
+ },
+ "example": {
+  "title": "مثال محلول: RSA متماثل ضربياً (من الدرس)",
+  "src": "course",
+  "md": "**المسألة:** بمفتاح الجلسة 2 ($n=3233, e=17, d=2753$)، شفّر $m_1=5$ و $m_2=4$، اضرب النصين المشفرين، وفك النتيجة. ثم اشرح لماذا هذه الخاصية خطيرة.\n\n**الحل:**\n1. $c_1 = 5^{17} \\bmod 3233 = 3086$.\n2. $c_2 = 4^{17} \\bmod 3233 = 1387$.\n3. $c_1\\cdot c_2 \\bmod 3233 = 3086\\times1387 \\bmod 3233 = 3023$.\n4. $3023^{2753} \\bmod 3233 = 20 = 5\\times4$ ✓ ← حُسب الضرب **دون رؤية 5 أو 4**.\n\n**لماذا خطيرة؟** مهاجم عنده $c$ يقدّم $c'=c\\cdot r^e$ لصاحب المفتاح؛ الفك يعطي $m\\cdot r$؛ يضرب في $r^{-1}$ ← **$m$**. هذا **malleability** ← RSA الحقيقي يستعمل **OAEP**.\n\n**ملاحظة:** RSA **ضربي فقط**؛ للجمع (مثل جمع قراءات 500 عداد) نستعمل **Paillier**."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "الحساب على بيانات مشفرة (الشكل 1)",
+   "nodes": [
+    {
+     "t": "Device",
+     "d": "Enc(a), Enc(b) locally"
+    },
+    {
+     "t": "Untrusted cloud",
+     "d": "Enc(a) ⊕ Enc(b) = Enc(a+b)"
+    },
+    {
+     "t": "Server never sees",
+     "d": "a, b, or a+b"
+    },
+    {
+     "t": "Device decrypts",
+     "d": "Dec(sk, Enc(a+b)) = a+b"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "إثبات المعرفة الصفرية بثلاث حركات (الشكل 2)",
+   "nodes": [
+    {
+     "t": "1. Commitment",
+     "d": "P → V: R = g^r"
+    },
+    {
+     "t": "2. Random challenge",
+     "d": "V → P: c (after R)"
+    },
+    {
+     "t": "3. Response",
+     "d": "P → V: s = r + cx"
+    },
+    {
+     "t": "Check",
+     "d": "g^s = R · pk^c, learns nothing about x"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Homomorphic encryption",
+   "ar": "الحساب مباشرة على النصوص المشفرة"
+  },
+  {
+   "term": "Partially homomorphic",
+   "ar": "عملية واحدة فقط (جمع أو ضرب)"
+  },
+  {
+   "term": "FHE",
+   "ar": "جمع وضرب بلا حدود على دارات اعتباطية"
+  },
+  {
+   "term": "Malleability",
+   "ar": "إمكانية تعديل النص المشفر بعلاقة معروفة"
+  },
+  {
+   "term": "Paillier",
+   "ar": "تشفير عشوائي متماثل جمعياً"
+  },
+  {
+   "term": "Noise",
+   "ar": "خطأ عشوائي يكبر مع العمليات في FHE"
+  },
+  {
+   "term": "Bootstrapping",
+   "ar": "تقييم دارة الفك تماثلياً لتصفير الضجيج"
+  },
+  {
+   "term": "Somewhat / Leveled HE",
+   "ar": "جمع وضرب حتى عمق L محدد مسبقاً"
+  },
+  {
+   "term": "Zero-knowledge proof",
+   "ar": "إثبات صحة عبارة دون كشف السر"
+  },
+  {
+   "term": "Completeness / Soundness",
+   "ar": "الصادق يُقبل / الغشاش يُرفض"
+  },
+  {
+   "term": "Witness",
+   "ar": "الشاهد السري الذي يعرفه المثبِت"
+  },
+  {
+   "term": "Commitment",
+   "ar": "التزام: قيمة تُرسل وتُثبَّت قبل التحدي"
+  },
+  {
+   "term": "Schnorr identification",
+   "ar": "R = g^r، c، s = r + cx؛ g^s = R·pk^c"
+  },
+  {
+   "term": "Fiat–Shamir",
+   "ar": "c = H(R‖pk‖statement) لجعل الإثبات غير تفاعلي"
+  },
+  {
+   "term": "zk-SNARK",
+   "ar": "إثبات صفري غير تفاعلي قصير (Zcash)"
+  },
+  {
+   "term": "Range proof",
+   "ar": "إثبات أن قيمة ملتزم بها في مجال دون كشفها"
+  },
+  {
+   "term": "Bulletproofs",
+   "ar": "range proofs بلا trusted setup وحجم لوغاريتمي"
+  },
+  {
+   "term": "Trusted setup",
+   "ar": "مراسم لمرة واحدة لتوليد معاملات عامة"
+  },
+  {
+   "term": "Verifiable computation",
+   "ar": "إثبات أن الخادم حسب بشكل صحيح"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "تعريف HE + أنواعه",
+   "count": "تعريف + جزئي/كامل",
+   "remember": "- $Dec(Enc(m_1)\\oplus Enc(m_2))=m_1\\star m_2$.\n- **Partial:** عملية واحدة بلا حدود. **FHE:** جمع + ضرب بلا حدود.\n- IoT: السحابة تحسب **دون رؤية** البيانات ولا النتيجة.",
+   "exam": "An encryption scheme is homomorphic with respect to a plaintext operation if a corresponding ciphertext operation exists such that decrypting the combined ciphertexts gives the result of the plaintext operation. A scheme supporting only addition or only multiplication an unlimited number of times is partially homomorphic; one supporting both on arbitrary circuits is fully homomorphic (FHE). It lets IoT devices offload computation to an untrusted cloud that never sees the data or the result.",
+   "hook": "**صندوق قفازات: تعمل دون أن ترى**.",
+   "one": "نحسب على المشفر ونفك النتيجة وحدنا."
+  },
+  {
+   "id": "m2",
+   "title": "RSA ضربي و Paillier جمعي",
+   "count": "2 + مثال",
+   "remember": "- **RSA:** $c_1c_2=Enc(m_1m_2)$؛ مثال $3086\\cdot1387\\to3023\\to20$؛ **malleability** ← OAEP.\n- **Paillier:** $c=g^m r^n \\bmod n^2$، $Enc(m_1)Enc(m_2)=Enc(m_1+m_2)$؛ **عشوائي**؛ جمع 500 عداد، والمفكك ≠ المجمّع.",
+   "exam": "Textbook RSA is multiplicatively homomorphic: multiplying two ciphertexts gives an encryption of the product; with n = 3233, encrypting 5 and 4 gives 3086 and 1387, whose product 3023 decrypts to 20. The same property makes textbook RSA malleable, so OAEP padding is used. Paillier encryption, c = g^m * r^n mod n^2 with fresh random r, is additively homomorphic and randomized: multiplying ciphertexts encrypts the sum, letting an aggregator total 500 smart-meter readings while only the aggregate is decrypted.",
+   "hook": "**RSA يضرب، Paillier يجمع**.",
+   "one": "RSA تماثل ضربي عرضي، و Paillier تماثل جمعي مقصود."
+  },
+  {
+   "id": "m3",
+   "title": "FHE: الضجيج و bootstrapping و leveled",
+   "count": "3",
+   "remember": "- الرسالة تحت **noise**؛ كل عملية (خاصة **الضرب**) تزيده؛ فوق العتبة ← **فشل الفك**.\n- **Bootstrapping** (Gentry 2009): تقييم دارة الفك بمفتاح مشفر ← ضجيج منخفض؛ **مكلف جداً**.\n- **SHE/Leveled:** عمق $L$ ثابت، **بلا bootstrapping**، أسرع.\n- FHE على **الخادم** لا الحساس.",
+   "exam": "Lattice-based FHE hides the message under small random noise, and each homomorphic operation, especially multiplication, increases it until decryption fails. Gentry's 2009 bootstrapping homomorphically evaluates the decryption circuit with an encrypted secret key to produce a fresh low-noise ciphertext, allowing unlimited computation but at a dominant cost. Somewhat or leveled schemes support additions and multiplications up to a fixed depth L without bootstrapping and are much faster. Today FHE runs on servers, not on constrained sensors.",
+   "hook": "**كل عملية تلطخ الزجاج، و bootstrapping ينظفه بثمن غالٍ**.",
+   "one": "الضجيج يحد FHE، والتنظيف مكلف، والمستوى الثابت أسرع."
+  },
+  {
+   "id": "m4",
+   "title": "خصائص ZKP الثلاث",
+   "count": "3",
+   "remember": "- **Completeness:** الصادق يُقبل.\n- **Soundness:** الغشاش يُرفض إلا باحتمال مهمل.\n- **Zero-knowledge:** V لا يتعلم شيئاً عن $w$.\n- 3 حركات: **commitment ← challenge ← response**.",
+   "exam": "A zero-knowledge proof is an interactive protocol between a prover who knows a secret witness for a public statement and a verifier, satisfying completeness (an honest prover of a true statement is accepted with overwhelming probability), soundness (no cheating prover can make the verifier accept a false statement except with negligible probability) and zero-knowledge (the verifier learns nothing about the witness beyond the truth of the statement). The standard form has three moves: commitment, random challenge, response.",
+   "hook": "**الصادق ينجح، الكاذب يفشل، والسر لا يخرج**.",
+   "one": "تثبت أنك تعرف دون أن تقول ما تعرف."
+  },
+  {
+   "id": "m5",
+   "title": "Schnorr identification",
+   "count": "4 خطوات + soundness",
+   "remember": "1. $R=g^r$ 2. $c$ عشوائي 3. $s=r+cx$ 4. $g^s=R\\cdot pk^c$\n- تحديان لنفس $R$ ← $x=(s_1-s_2)(c_1-c_2)^{-1}$.\n- غشاش ينجح باحتمال **≈ 1/q**.\n- $c$ **عشوائي وبعد $R$**، وإلا $R=g^s pk^{-c}$.",
+   "exam": "In Schnorr identification, the prover with secret x and public key pk = g^x sends a commitment R = g^r, the verifier sends a random challenge c, the prover replies s = r + cx mod q, and the verifier accepts if g^s = R * pk^c. Soundness holds because answering two different challenges for the same R reveals x = (s1 - s2)/(c1 - c2) mod q, so a prover without x passes with probability about 1/q. The challenge must be random and chosen after R; otherwise a cheater could set R = g^s * pk^-c.",
+   "hook": "**التزم، تحدَّ، رُدّ، تحقّق**.",
+   "one": "التحدي العشوائي بعد الالتزام يمنع الغش."
+  },
+  {
+   "id": "m6",
+   "title": "Fiat–Shamir و range proofs",
+   "count": "2 + أمثلة",
+   "remember": "- **Fiat–Shamir:** $c=H(R\\|pk\\|statement)$ ← إثبات **غير تفاعلي** $(R,s)$؛ مثال **Zcash (zk-SNARKs)**.\n- **Range proof:** $v\\in[0,2^k)$ دون كشف $v$؛ **Bulletproofs**: بلا trusted setup، حجم **لوغاريتمي**.",
+   "exam": "The Fiat-Shamir heuristic replaces the verifier's random challenge with a hash of the commitment, public key and statement, so the prover alone computes a proof (R, s) that anyone can verify later without interaction; Zcash uses non-interactive zk-SNARKs to validate shielded transactions without revealing sender, receiver or amount. A range proof shows that a committed value lies in an interval without revealing it; Bulletproofs need no trusted setup and have proof size logarithmic in the bit length.",
+   "hook": "**الـ hash يلعب دور المتحقق**.",
+   "one": "نجعل الإثبات غير تفاعلي، ونثبت أن قيمة في مجال دون كشفها."
+  },
+  {
+   "id": "m7",
+   "title": "مصادقة ZK والحساب القابل للتحقق",
+   "count": "2",
+   "remember": "- **ZK auth:** الخادم يخزن **pk فقط** ← تسريب القاعدة **لا يسمح بانتحال** (بخلاف hash كلمة السر: قاموس offline). الثمن: **أُسّ** لكل محاولة.\n- **Verifiable computation:** HE + إثبات ← **سلامة الحساب**.\n- مكتبات: **SEAL، HElib، OpenFHE، arkworks**.",
+   "exam": "With zero-knowledge authentication a device proves knowledge of a secret without transmitting it, and the server stores only a derived public key, so a database breach does not allow impersonation, unlike hashed passwords that enable offline dictionary attacks; the cost is a modular exponentiation per attempt. Combining homomorphic encryption with a proof of correct execution gives verifiable computation, adding integrity of computation on top of confidentiality. Libraries include Microsoft SEAL, HElib, OpenFHE and arkworks.",
+   "hook": "**لا سر عند الخادم، فلا سر يُسرق**.",
+   "one": "ZK يحمي من تسريب الخادم، والإثبات يحمي صحة الحساب."
+  }
+ ],
+ "mistakes": [
+  "قول إن RSA **جمعي**: RSA **ضربي**، و Paillier **جمعي**.",
+  "قول إن Paillier **حتمي**: هو **عشوائي** ($r$ جديد).",
+  "قول إن الجمع يزيد الضجيج أكثر من الضرب: **الضرب** هو الأسوأ.",
+  "تشغيل FHE **على الحساس**: يُنشر على **الخادم/السحابة**.",
+  "خلط **soundness** (الغشاش يُرفض) مع **zero-knowledge** (لا تسرب للسر).",
+  "السماح للمثبت باختيار التحدي أو معرفته قبل $R$: يسمح بالغش."
+ ],
+ "think": [
+  {
+   "q": "لماذا الخاصية الضربية لـ RSA هي نفسها سبب عدم أمان textbook RSA؟",
+   "a": "مهاجم يقدّم $c'=c\\cdot r^e$ لصاحب المفتاح ليفكه فيحصل على $m\\cdot r$، ثم يضرب في $r^{-1}$ ← $m$. هذه **malleability** ← لذلك يُضاف **OAEP** الذي يدمر العلاقة الجبرية."
+  },
+  {
+   "q": "مشغل شبكة يريد جمع استهلاك 500 منزل دون رؤية أي استهلاك فردي. كيف يحل Paillier ذلك؟",
+   "a": "كل عداد يشفّر قراءته بنفس المفتاح العام؛ المجمّع **يضرب** الـ 500 نص مشفر (= **الجمع** في الواضح)؛ يُفك **مرة واحدة** إلى المجموع. صاحب المفتاح الخاص **مختلف عن المجمّع** ويفك **المجموع فقط**."
+  },
+  {
+   "q": "FHE بطيء جداً على حساس مقيد. أين يُنشر واقعياً في معمارية IoT اليوم؟",
+   "a": "في **الخادم/السحابة:** الجهاز يشفّر ويفك فقط، والخادم القوي يتحمل **الضجيج و bootstrapping**. (التشفير نفسه ليس مجانياً على الأجهزة الصغيرة جداً.)"
+  },
+  {
+   "q": "لماذا يجب أن يكون التحدي c عشوائياً ويُختار بعد إرسال R؟",
+   "a": "إن كان متوقعاً أو يختاره المثبت، يغش: يختار $s$ و $c$ أولاً ثم يبني $R=g^s\\cdot pk^{-c}$ فينجح التحقق **دون معرفة $x$**."
+  },
+  {
+   "q": "قارن مصادقة ZK مع تسجيل دخول بكلمة سر (أو hash لها). أي هجوم تلغيه ZK؟",
+   "a": "**كشف الاعتمادات من جهة الخادم:** hash كلمة السر المسرّب هدف ثابت لهجمات **قاموس وقوة غاشمة offline**؛ في ZK يخزن الخادم **مفتاحاً عاماً فقط** فلا يسمح التسريب بانتحال الجهاز."
+  },
+  {
+   "q": "أي خاصية من CIA يضيفها الحساب القابل للتحقق فوق HE؟",
+   "a": "**سلامة الحساب (integrity):** HE يحمي **السرية** فقط، ولا يقول هل نفذ الخادم الحساب المطلوب بشكل صحيح."
+  }
+ ],
+ "check": [
+  {
+   "id": "sec-04-q1",
+   "type": "mcq",
+   "q": "Textbook RSA is homomorphic with respect to:",
+   "options": [
+    "Addition",
+    "Multiplication",
+    "Both",
+    "Neither"
+   ],
+   "answer": 1,
+   "explain": "c1·c2 = Enc(m1·m2)."
+  },
+  {
+   "id": "sec-04-q2",
+   "type": "mcq",
+   "q": "Which scheme is designed for additive homomorphism and secure aggregation?",
+   "options": [
+    "RSA",
+    "Paillier",
+    "AES-GCM",
+    "Schnorr"
+   ],
+   "answer": 1,
+   "explain": "Paillier."
+  },
+  {
+   "id": "sec-04-q3",
+   "type": "short",
+   "q": "With n = 3233, e = 17: c1 = 3086 (m1 = 5) and c2 = 1387 (m2 = 4). What does c1·c2 mod 3233 decrypt to, and why?",
+   "model": "c1·c2 mod 3233 = 3023, which decrypts to 20 = 5 × 4, because (m1^e)(m2^e) = (m1·m2)^e mod n: textbook RSA is multiplicatively homomorphic."
+  },
+  {
+   "id": "sec-04-q4",
+   "type": "tf",
+   "q": "In lattice-based FHE, each homomorphic multiplication increases the noise.",
+   "answer": true,
+   "explain": "صحيح، والضرب أسوأ من الجمع."
+  },
+  {
+   "id": "sec-04-q5",
+   "type": "mcq",
+   "q": "Bootstrapping in FHE:",
+   "options": [
+    "Generates the key pair",
+    "Homomorphically evaluates decryption to reset noise",
+    "Compresses ciphertexts",
+    "Removes randomness"
+   ],
+   "answer": 1,
+   "explain": "يعيد الضجيج لمستوى منخفض، وهو مكلف."
+  },
+  {
+   "id": "sec-04-q6",
+   "type": "mcq",
+   "q": "A leveled FHE scheme:",
+   "options": [
+    "Supports unlimited depth with bootstrapping",
+    "Supports additions and multiplications up to a depth L fixed in advance",
+    "Supports only addition",
+    "Needs no keys"
+   ],
+   "answer": 1,
+   "explain": "بلا bootstrapping."
+  },
+  {
+   "id": "sec-04-q7",
+   "type": "mcq",
+   "q": "Which ZKP property guarantees that a cheating prover cannot convince the verifier of a false statement?",
+   "options": [
+    "Completeness",
+    "Soundness",
+    "Zero-knowledge",
+    "Correctness of decryption"
+   ],
+   "answer": 1,
+   "explain": "Soundness."
+  },
+  {
+   "id": "sec-04-q8",
+   "type": "mcq",
+   "q": "In Schnorr identification the verifier accepts if:",
+   "options": [
+    "s = r + cx",
+    "g^s = R · pk^c",
+    "R = H(m)",
+    "c = s − r"
+   ],
+   "answer": 1,
+   "explain": "التحقق."
+  },
+  {
+   "id": "sec-04-q9",
+   "type": "mcq",
+   "q": "The Fiat–Shamir transform replaces the verifier's challenge with:",
+   "options": [
+    "A fixed constant",
+    "A hash of the commitment, public key and statement",
+    "The prover's choice",
+    "A timestamp"
+   ],
+   "answer": 1,
+   "explain": "c = H(R‖pk‖statement)."
+  },
+  {
+   "id": "sec-04-q10",
+   "type": "tf",
+   "q": "Bulletproofs require a trusted setup ceremony.",
+   "answer": false,
+   "explain": "خطأ: بلا trusted setup."
+  },
+  {
+   "id": "sec-04-q11",
+   "type": "short",
+   "q": "What does zero-knowledge authentication protect against that password hashing does not?",
+   "model": "Server-side credential exposure: a breached database of password hashes allows offline dictionary or brute-force attacks, whereas in ZK authentication the server stores only a public key derived from the secret, so a breach does not let an attacker impersonate the device."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Homomorphic encryption",
+   "back": "Dec(Enc(m1) ⊕ Enc(m2)) = m1 ⋆ m2"
+  },
+  {
+   "front": "RSA homomorphism",
+   "back": "ضربي: 3086·1387 → 3023 → 20 = 5 × 4"
+  },
+  {
+   "front": "Paillier",
+   "back": "c = g^m r^n mod n²؛ جمعي، عشوائي؛ تجميع العدادات"
+  },
+  {
+   "front": "FHE noise",
+   "back": "يزيد مع العمليات (خاصة الضرب)؛ فوق العتبة ← فشل"
+  },
+  {
+   "front": "Bootstrapping",
+   "back": "تقييم دارة الفك تماثلياً ← ضجيج منخفض؛ مكلف"
+  },
+  {
+   "front": "SHE / Leveled",
+   "back": "جمع + ضرب حتى عمق L ثابت، بلا bootstrapping"
+  },
+  {
+   "front": "ZKP properties",
+   "back": "Completeness، Soundness، Zero-knowledge"
+  },
+  {
+   "front": "Schnorr ID",
+   "back": "R = g^r، c، s = r + cx؛ g^s = R·pk^c"
+  },
+  {
+   "front": "Soundness proof",
+   "back": "تحديان لنفس R ← x = (s1−s2)/(c1−c2)"
+  },
+  {
+   "front": "Fiat–Shamir",
+   "back": "c = H(R‖pk‖statement)؛ Zcash"
+  },
+  {
+   "front": "Bulletproofs",
+   "back": "range proofs، بلا trusted setup، حجم لوغاريتمي"
+  },
+  {
+   "front": "Verifiable computation",
+   "back": "HE + إثبات ← سلامة الحساب"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Where We Are",
+   "where": "الفكرة",
+   "ok": true
+  },
+  {
+   "src": "1 Homomorphic encryption definition + Figure 1 + IoT example",
+   "where": "الشرح 1، المخطط 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "1.1 RSA multiplicative + worked example + Think about it (malleability)",
+   "where": "الشرح 2، المثال المحلول، للحفظ 2، فكّر 1، تأكد 1، 3",
+   "ok": true
+  },
+  {
+   "src": "1.2 Paillier + Think about it (smart grid)",
+   "where": "الشرح 3، للحفظ 2، أعمق 9، فكّر 2، تأكد 2",
+   "ok": true
+  },
+  {
+   "src": "1.3 FHE noise, bootstrapping, SHE/leveled + table + Think about it",
+   "where": "الشرح 4، للحفظ 3، فكّر 3، تأكد 4–6",
+   "ok": true
+  },
+  {
+   "src": "2 ZKP definition + Figure 2",
+   "where": "الشرح 5، المخطط 2، للحفظ 4، تأكد 7",
+   "ok": true
+  },
+  {
+   "src": "2.1 Schnorr identification + soundness + Think about it",
+   "where": "الشرح 5، للحفظ 5، أعمق 10، فكّر 4، تأكد 8",
+   "ok": true
+  },
+  {
+   "src": "2.2 Fiat–Shamir + Zcash",
+   "where": "الشرح 6، للحفظ 6، تأكد 9",
+   "ok": true
+  },
+  {
+   "src": "2.3 Range proofs + Bulletproofs + Think about it (medical)",
+   "where": "الشرح 7، للحفظ 6، تأكد 10",
+   "ok": true
+  },
+  {
+   "src": "2.4 ZK authentication + Think about it + cost note",
+   "where": "الشرح 7، للحفظ 7، فكّر 5، تأكد 11",
+   "ok": true
+  },
+  {
+   "src": "2.5 Verifiable computation + Think about it",
+   "where": "الشرح 8، للحفظ 7، فكّر 6",
+   "ok": true
+  },
+  {
+   "src": "2.6 Standardization (libraries)",
+   "where": "الشرح 8، للحفظ 7",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "تم التحقق من مثال الدرس بالحاسوب: $5^{17}\\bmod3233=3086$، $4^{17}\\bmod3233=1387$، $3086\\cdot1387\\bmod3233=3023$، $3023^{2753}\\bmod3233=20$.",
+  "مثالا Paillier و Schnorr العدديان في «أعمق» **توضيح إضافي** بأرقام صغيرة جداً للفهم فقط."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "سؤالان جديدان: كيف **يحسب** الخادم على بيانات لا يراها؟ الجواب التشفير المتماثل الشكل HE. وكيف **تثبت** أنك تعرف سراً دون كشفه؟ الجواب ZKP.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "الحساب على بيانات مشفرة (الشكل 1)",
+    "items": [
+     {
+      "t": "Device",
+      "d": "Enc(a), Enc(b) locally"
+     },
+     {
+      "t": "Untrusted cloud",
+      "d": "Enc(a) ⊕ Enc(b) = Enc(a+b)"
+     },
+     {
+      "t": "Server never sees",
+      "d": "a, b, or a+b"
+     },
+     {
+      "t": "Device decrypts",
+      "d": "Dec(sk, Enc(a+b)) = a+b"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "إثبات المعرفة الصفرية بثلاث حركات (الشكل 2)",
+    "items": [
+     {
+      "t": "1. Commitment",
+      "d": "P → V: R = g^r"
+     },
+     {
+      "t": "2. Random challenge",
+      "d": "V → P: c (after R)"
+     },
+     {
+      "t": "3. Response",
+      "d": "P → V: s = r + cx"
+     },
+     {
+      "t": "Check",
+      "d": "g^s = R · pk^c, learns nothing about x"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قول إن RSA **جمعي**: RSA **ضربي**، و Paillier **جمعي**.",
+   "قول إن Paillier **حتمي**: هو **عشوائي** ($r$ جديد).",
+   "قول إن الجمع يزيد الضجيج أكثر من الضرب: **الضرب** هو الأسوأ."
+  ],
+  "lesson": [
+   {
+    "h": "التشفير المتماثل الشكل",
+    "md": "نحسب على النصوص المشفرة، ثم نفك فنجد نتيجة الحساب على الأصل. والجزئي يدعم عملية واحدة بلا حدود، والكامل FHE يدعم الجمع والضرب.",
+    "v": 0
+   },
+   {
+    "h": "الـ RSA و Paillier",
+    "md": "الـ RSA ضربي: ضرب نصين مشفرين يعطي تشفير الضرب. والـ Paillier **جمعي** وعشوائي: ضرب النصين المشفرين يعطي تشفير المجموع."
+   },
+   {
+    "h": "الضجيج في FHE",
+    "md": "الرسالة تحت ضجيج، وكل عملية خاصة الضرب تزيده، وفوق العتبة يفشل الفك. والـ bootstrapping يخفض الضجيج لكنه مكلف جداً."
+   },
+   {
+    "h": "خصائص ZKP الثلاث",
+    "md": "الاكتمال: الصادق يُقبل. والسلامة: الغشاش يُرفض إلا باحتمال مهمل. والمعرفة الصفرية: المتحقق لا يتعلم شيئاً عن السر. وثلاث حركات: التزام، ثم تحدٍّ، ثم رد.",
+    "v": 1
+   },
+   {
+    "h": "بروتوكول Schnorr",
+    "md": "المثبت يرسل $R = g^r$، والمتحقق تحدياً عشوائياً $c$، والمثبت $s = r + cx$، ويتحقق أن $g^s = R \\cdot pk^c$. والتحدي يجب أن يكون عشوائياً **وبعد** الالتزام."
+   },
+   {
+    "h": "التطبيقات",
+    "md": "طريقة Fiat–Shamir تجعل الإثبات غير تفاعلي بالـ hash، مثل Zcash. وإثبات المجال يثبت أن القيمة في مجال دون كشفها. والمصادقة بـ ZK: الخادم يخزن المفتاح العام فقط، فتسريبه لا يسمح بالانتحال."
+   }
+  ]
+ }
+}

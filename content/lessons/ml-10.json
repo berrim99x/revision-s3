@@ -1,0 +1,582 @@
+{
+ "id": "ml-10",
+ "module": "ml",
+ "n": 10,
+ "title": "تحسين النماذج للنشر (2): Quantization و PTQ/QAT، الترتيب prune ← distill ← quantize، الكفاءة المعمارية، وتمرين الميزانيات",
+ "titleSrc": "Chapter 5: Quantization and Precision Optimization · Multi-Technique Strategies · Architectural Efficiency · Implementation and Evaluation (sections 11–14; slides 24–41) + 2025/26 exercise parts 2–3",
+ "source": {
+  "file": "Chapter5.pdf + Chapter5-slides.pdf · 2025/26 final solution key",
+  "pages": 41,
+  "teacher": "current",
+  "label": "Chapter 5 (part 2) + exam pattern"
+ },
+ "scope": "in",
+ "kinds": [
+  "formulas",
+  "comparisons",
+  "calculations"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**كل** تمارين الامتحان تنتهي بـ **INT8**: second_exam (Part 2 Q2)، نهائي 2025/26 (Part 2: pruning + INT8، Part 3: latency FP32/INT8 وميزانيات الزبائن)، واستجواب 2026/27 (Q4: INT8 للأوزان والتفعيلات، الـ arena، FPS). القاعدة الذهبية: **INT8 يقسم الذاكرة على 4** والسرعة حسب **ما يعطيه السؤال للجهاز**.",
+ "idea": "**Quantization** = تمثيل الأعداد ببتات أقل: $q = clip(round(r/s), q_{min}, q_{max})$.\n- **الربح:** FP32 ← INT8 = **ذاكرة أقل 4×**، استدلال أسرع (حتى **4×**)، **طاقة أقل** للحساب ولنقل البيانات.\n- **الثمن:** **خطأ التكميم** (تقريب مجال واسع إلى 256 مستوى).\n- **3 استراتيجيات:** **PTQ** (بعد التدريب، رخيص) · **QAT** (أثناء التدريب، أدق) · **Extreme** (1–2 بت).\n- **الترتيب في الإنتاج:** **Prune ← Distill ← Quantize**، ثم **الكفاءة المعمارية** (sparsity، fusion، dynamic) لتحويل توفير FLOPs إلى سرعة حقيقية.",
+ "quick": [
+  "q = clip(round(r/s), q_min, q_max)",
+  "r ≈ s·q",
+  "Quantization error = rounding",
+  "INT8 add ≪ FP32 energy",
+  "Memory access costs more than arithmetic",
+  "FP32 → INT8: up to 4× faster, 4× smaller",
+  "FP32 1× · FP16/BF16 2× · INT8 4× · INT4 8× · binary 32×",
+  "BF16 keeps FP32 range",
+  "Mixed precision for sensitive layers",
+  "PTQ: after training, calibration, very low cost",
+  "QAT: simulate in training, STE, high accuracy",
+  "Extreme: 1–2 bit, −5 to −20%",
+  "Prune → distill → quantize",
+  "Pruning + quantization > either alone",
+  "FLOPs are not enough",
+  "Sparsity · fusion · dynamic · scheduling",
+  "Profile → measure → integrate → validate",
+  "TF MOT, TensorRT, XLA",
+  "Comparison table: goal, accuracy, cost, HW"
+ ],
+ "analogy": "**Quantization = تحويل صور الهاتف من RAW إلى JPEG:**\n- RAW (FP32) دقيق جداً لكنه ضخم؛ JPEG (INT8) أصغر **4 مرات** وتبدو الصورة نفسها تقريباً (الشبكات **تتحمل** فقدان الدقة).\n- **PTQ** = تحويل الصور بعد التصوير بإعدادات محسوبة من بضع صور نموذجية (calibration).\n- **QAT** = التصوير **وأنت تعرف** أنها ستُحفظ JPEG، فتعدّل الإضاءة مسبقاً لتقليل التشوه.\n- **Binary** = صورة بالأبيض والأسود فقط: صغيرة جداً لكن تضيع التفاصيل.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ما الذي يتغير؟ (الشريحة 24)\n$$q = clip\\left(round\\left(\\frac{r}{s}\\right), q_{min}, q_{max}\\right), \\qquad r \\approx s\\, q$$\n- $r$ = القيمة الحقيقية (float)، $s$ = **المقياس (scale)**، $q$ = العدد الصحيح المخزن (INT8: من −128 إلى 127)، و $clip$ يقص ما يخرج عن المجال.\n- FP32 ← FP16 / INT8 يقلل **التخزين وعرض النطاق والحساب**.\n- **الصعوبة الأساسية:** **خطأ التكميم** من تقريب مجال واسع إلى مستويات منفصلة؛ و**المعايرة (calibration)** و**تكييف النموذج** يبقيانه مقبولاً.\n\n### 2) الدقة والطاقة والأداء (الشرائح 25–26)\n- جمع **أعداد صحيحة 8 بت** يكلف طاقة **أقل بكثير** من حساب float 32 بت.\n- **الوصول إلى الذاكرة** (خاصة DRAM خارج الشريحة) يكلف طاقة **أكثر من الحساب** ← بتات أقل = **بيانات منقولة أقل**.\n- التوفير **يتراكم** على مليارات العمليات: **حساسات TinyML تكسب سنوات من البطارية**، والسحابة تقلل كلفة التشغيل والتبريد.\n- **FP32 ← INT8:** **حتى 4× أسرع** و **4× أصغر**، بفضل **وحدات الأعداد الصحيحة المخصصة** و**عرض نطاق أقل**.\n\n### 3) مقارنة الصيغ العددية (الشريحتان 27–28)\n\n| الصيغة | بتات | تقليص التخزين | الاستعمال |\n|---|---|---|---|\n| FP32 | 32 | 1× | تدريب، استدلال دقيق |\n| FP16 | 16 | 2× | تدريب mixed-precision |\n| **BF16** | 16 | 2× | تدريب، **يحافظ على مجال FP32** (نفس الأس) |\n| **INT8** | 8 | **4×** | **معيار الاستدلال** على المسرّعات |\n| INT4 | 4 | 8× | استدلال فائق الانخفاض في الطاقة |\n| Binary | 1 | 32× | بحث، الطرف الأقصى |\n\n- **المكاسب:** ذاكرة أقل، throughput أعلى، طاقة أقل. **الكلفة:** **ضجيج التكميم** واحتمال **عدم الاستقرار**.\n- **الطبقات الحساسة** (normalization، attention) قد تحتاج دقة أعلى ← **mixed precision**.\n- **حسب النموذج:** النماذج **الكبيرة** تتحمل INT8 جيداً؛ **الصغيرة** و attention الدقيق قد تتدهور بوضوح.\n\n### 4) ثلاث استراتيجيات (الشرائح 29–32)\n\n| الاستراتيجية | متى | الكلفة | الدقة |\n|---|---|---|---|\n| **PTQ** | **بعد** التدريب | **منخفضة جداً** | متوسطة |\n| **QAT** | **أثناء** التدريب | عالية | **عالية** |\n| **Extreme** | 1–2 بت | عالية | متغيرة |\n\nالاختيار يتبع **الخسارة المقبولة، ميزانية الحساب، والعتاد**.\n- **PTQ:** تحويل نموذج مدرب إلى INT8 **دون إعادة تدريب** ودون بيانات التدريب الأصلية. **Calibration:** تمرير **مجموعة صغيرة ممثِّلة** لتحديد **مجال القص / المقياس**. **الأرخص والأسرع**، مثالي للنشر السريع. **الحد:** يعتمد كثيراً على النموذج: **transformers** قد تحتاج طرقاً متقدمة.\n- **QAT:** **محاكاة** الحساب منخفض الدقة **داخل حلقة التدريب**، فيعوّض المُحسِّن خطأ التكميم المستقبلي. دالة التكميم **غير قابلة للاشتقاق** ← **Straight-Through Estimator (STE)** يقرّب تدرجها. كلفة تدريب أعلى، دقة **أفضل بكثير** من PTQ. **متى:** النماذج الحساسة (**NLP**) والأنظمة التي تحتاج دقة INT8 عالية.\n- **Extreme:** **1 بت** (binarization: {−1, +1}) أو **2 بت** (ternarization). حتى **32×** أقل ذاكرة من FP32 وطاقة منخفضة جداً على عتاد متخصص. **الدقة قد تنخفض 5–20%**؛ يحتاج عادة QAT و STE. **مكانه:** AI فائق الانخفاض في الطاقة حيث الحجم والطاقة فوق كل اعتبار.\n\n### 5) الجمع بين التقنيات (الشريحتان 33–34)\n1. **Prune أولاً:** إزالة التكرار البنيوي وتركيز الأوزان المهمة.\n2. **Distill:** استرجاع خسارة الدقة الصغيرة بمعلم.\n3. **Quantize أخيراً:** التوفير النهائي في الذاكرة والحساب.\n**لماذا الترتيب؟** البنية **تُثبت قبل** تقليل الدقة، فتتعاضد التقنيات بدل أن تتعارض. و**Pruning + quantization** معاً يعطيان تقليصاً وحفاظاً على الدقة **أفضل من كل واحدة وحدها**.\n\n### 6) الكفاءة المعمارية (الشريحتان 35–36)\n- **FLOPs لا تكفي:** تقليل FLOPs النظري غالباً **لا يظهر كتسريع** بسبب جدولة سيئة، وصول غير منتظم للذاكرة، واستغلال ضعيف للعتاد. تُطبق **بعد** pruning و quantization.\n- **صندوق الأدوات:** 1. **استغلال sparsity** (تخطي الأصفار الناتجة عن pruning) · 2. **دمج العمليات (fusion)** في kernel واحد لتقليل حركة الذاكرة · 3. **حساب ديناميكي** (العمل حسب المدخل) · 4. **جدولة البيانات** (التزامن وتدفق التنفيذ للمسرّع). **النتيجة:** المكاسب الخوارزمية والعددية تصبح **تسريعاً حقيقياً**.\n\n### 7) التنفيذ والتقييم (الشرائح 37–39)\n- **سير عمل تكراري:** 1. **Profile** (حدد عنق الزجاجة الحقيقي وقِسه) · 2. **Measure** (الدقة، latency، الحجم بعد كل تغيير) · 3. **Integrate** (اجمع التقنيات عبر الأبعاد الثلاثة) · 4. **Validate** (تأكد أن مكاسب النموذج أصبحت **مكاسب نظام**). **التحسين حلقة متعددة المراحل، لا خطوة واحدة.**\n- **الأدوات:** TensorFlow / PyTorch (APIs جاهزة للـ pruning والتكميم) · **TensorFlow Model Optimization Toolkit** (quantization، pruning، **clustering**) · **TensorRT** و **XLA** (كود محسن للعتاد). التنفيذ اليدوي **معرض للخطأ وغير عملي** على نطاق واسع.\n\n| التقنية | الهدف | أثر الدقة | كلفة التدريب | اعتماد العتاد |\n|---|---|---|---|---|\n| **Pruning** | الحجم / FLOPs | متوسط (قابل للاسترجاع) | منخفضة (fine-tune) | **عالٍ إذا unstructured** |\n| **Quantization** | الذاكرة / السرعة | منخفض–متوسط | PTQ منخفضة جداً، QAT عالية | منخفض–متوسط |\n| **Distillation** | نموذج مدمج | **منخفض** | **عالية** (تدريب الطالب) | منخفض |\n| **NAS** | أفضل تصميم | منخفض جداً | **عالية جداً** (البحث) | يمكن أن يكون واعياً بالعتاد |\n\nالإنتاج يجمعها **بالتتابع** لمكاسب مركبة.",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ما الذي يتغير؟ (الشريحة 24)\n$$q = clip\\left(round\\left(\\frac{r}{s}\\right), q_{min}, q_{max}\\right), \\qquad r \\approx s\\, q$$\n- $r$ = القيمة الحقيقية (float)، $s$ = **المقياس (scale)**، $q$ = العدد الصحيح المخزن (INT8: من −128 إلى 127)، و $clip$ يقص ما يخرج عن المجال.\n- FP32 ← FP16 / INT8 يقلل **التخزين وعرض النطاق والحساب**.\n- **الصعوبة الأساسية:** **خطأ التكميم** من تقريب مجال واسع إلى مستويات منفصلة؛ و**المعايرة (calibration)** و**تكييف النموذج** يبقيانه مقبولاً.\n\n### 2) الدقة والطاقة والأداء (الشرائح 25–26)\n- جمع **أعداد صحيحة 8 بت** يكلف طاقة **أقل بكثير** من حساب float 32 بت.\n- **الوصول إلى الذاكرة** (خاصة DRAM خارج الشريحة) يكلف طاقة **أكثر من الحساب** ← بتات أقل = **بيانات منقولة أقل**.\n- التوفير **يتراكم** على مليارات العمليات: **حساسات TinyML تكسب سنوات من البطارية**، والسحابة تقلل كلفة التشغيل والتبريد.\n- **FP32 ← INT8:** **حتى 4× أسرع** و **4× أصغر**، بفضل **وحدات الأعداد الصحيحة المخصصة** و**عرض نطاق أقل**.\n\n### 3) مقارنة الصيغ العددية (الشريحتان 27–28)\n\n| الصيغة | بتات | تقليص التخزين | الاستعمال |\n|---|---|---|---|\n| FP32 | 32 | 1× | تدريب، استدلال دقيق |\n| FP16 | 16 | 2× | تدريب mixed-precision |\n| **BF16** | 16 | 2× | تدريب، **يحافظ على مجال FP32** (نفس الأس) |\n| **INT8** | 8 | **4×** | **معيار الاستدلال** على المسرّعات |\n| INT4 | 4 | 8× | استدلال فائق الانخفاض في الطاقة |\n| Binary | 1 | 32× | بحث، الطرف الأقصى |\n\n- **المكاسب:** ذاكرة أقل، throughput أعلى، طاقة أقل. **الكلفة:** **ضجيج التكميم** واحتمال **عدم الاستقرار**.\n- **الطبقات الحساسة** (normalization، attention) قد تحتاج دقة أعلى ← **mixed precision**.\n- **حسب النموذج:** النماذج **الكبيرة** تتحمل INT8 جيداً؛ **الصغيرة** و attention الدقيق قد تتدهور بوضوح.\n\n### 4) ثلاث استراتيجيات (الشرائح 29–32)\n\n| الاستراتيجية | متى | الكلفة | الدقة |\n|---|---|---|---|\n| **PTQ** | **بعد** التدريب | **منخفضة جداً** | متوسطة |\n| **QAT** | **أثناء** التدريب | عالية | **عالية** |\n| **Extreme** | 1–2 بت | عالية | متغيرة |\n\nالاختيار يتبع **الخسارة المقبولة، ميزانية الحساب، والعتاد**.\n- **PTQ:** تحويل نموذج مدرب إلى INT8 **دون إعادة تدريب** ودون بيانات التدريب الأصلية. **Calibration:** تمرير **مجموعة صغيرة ممثِّلة** لتحديد **مجال القص / المقياس**. **الأرخص والأسرع**، مثالي للنشر السريع. **الحد:** يعتمد كثيراً على النموذج: **transformers** قد تحتاج طرقاً متقدمة.\n- **QAT:** **محاكاة** الحساب منخفض الدقة **داخل حلقة التدريب**، فيعوّض المُحسِّن خطأ التكميم المستقبلي. دالة التكميم **غير قابلة للاشتقاق** ← **Straight-Through Estimator (STE)** يقرّب تدرجها. كلفة تدريب أعلى، دقة **أفضل بكثير** من PTQ. **متى:** النماذج الحساسة (**NLP**) والأنظمة التي تحتاج دقة INT8 عالية.\n- **Extreme:** **1 بت** (binarization: {−1, +1}) أو **2 بت** (ternarization). حتى **32×** أقل ذاكرة من FP32 وطاقة منخفضة جداً على عتاد متخصص. **الدقة قد تنخفض 5–20%**؛ يحتاج عادة QAT و STE. **مكانه:** AI فائق الانخفاض في الطاقة حيث الحجم والطاقة فوق كل اعتبار.\n\n### 5) الجمع بين التقنيات (الشريحتان 33–34)\n1. **Prune أولاً:** إزالة التكرار البنيوي وتركيز الأوزان المهمة.\n2. **Distill:** استرجاع خسارة الدقة الصغيرة بمعلم.\n3. **Quantize أخيراً:** التوفير النهائي في الذاكرة والحساب.\n**لماذا الترتيب؟** البنية **تُثبت قبل** تقليل الدقة، فتتعاضد التقنيات بدل أن تتعارض. و**Pruning + quantization** معاً يعطيان تقليصاً وحفاظاً على الدقة **أفضل من كل واحدة وحدها**.\n\n### 6) الكفاءة المعمارية (الشريحتان 35–36)\n- **FLOPs لا تكفي:** تقليل FLOPs النظري غالباً **لا يظهر كتسريع** بسبب جدولة سيئة، وصول غير منتظم للذاكرة، واستغلال ضعيف للعتاد. تُطبق **بعد** pruning و quantization.\n- **صندوق الأدوات:** 1. **استغلال sparsity** (تخطي الأصفار الناتجة عن pruning) · 2. **دمج العمليات (fusion)** في kernel واحد لتقليل حركة الذاكرة · 3. **حساب ديناميكي** (العمل حسب المدخل) · 4. **جدولة البيانات** (التزامن وتدفق التنفيذ للمسرّع). **النتيجة:** المكاسب الخوارزمية والعددية تصبح **تسريعاً حقيقياً**.\n\n### 7) التنفيذ والتقييم (الشرائح 37–39)\n- **سير عمل تكراري:** 1. **Profile** (حدد عنق الزجاجة الحقيقي وقِسه) · 2. **Measure** (الدقة، latency، الحجم بعد كل تغيير) · 3. **Integrate** (اجمع التقنيات عبر الأبعاد الثلاثة) · 4. **Validate** (تأكد أن مكاسب النموذج أصبحت **مكاسب نظام**). **التحسين حلقة متعددة المراحل، لا خطوة واحدة.**\n- **الأدوات:** TensorFlow / PyTorch (APIs جاهزة للـ pruning والتكميم) · **TensorFlow Model Optimization Toolkit** (quantization، pruning، **clustering**) · **TensorRT** و **XLA** (كود محسن للعتاد). التنفيذ اليدوي **معرض للخطأ وغير عملي** على نطاق واسع.\n\n| التقنية | الهدف | أثر الدقة | كلفة التدريب | اعتماد العتاد |\n|---|---|---|---|---|\n| **Pruning** | الحجم / FLOPs | متوسط (قابل للاسترجاع) | منخفضة (fine-tune) | **عالٍ إذا unstructured** |\n| **Quantization** | الذاكرة / السرعة | منخفض–متوسط | PTQ منخفضة جداً، QAT عالية | منخفض–متوسط |\n| **Distillation** | نموذج مدمج | **منخفض** | **عالية** (تدريب الطالب) | منخفض |\n| **NAS** | أفضل تصميم | منخفض جداً | **عالية جداً** (البحث) | يمكن أن يكون واعياً بالعتاد |\n\nالإنتاج يجمعها **بالتتابع** لمكاسب مركبة.\n\n<span class=\"label-src\">من الاستجوابات</span>\n\n### 8) نمط تمرين الامتحان: pruning + INT8 + ميزانيات\n**القواعد (نهائي 2025/26 و 2026/27):**\n- **INT8 للأوزان والتفعيلات** ← كل ذاكرة ÷ **4** (مثلاً 1,348.51 ← **337.13 KB**؛ pruned 583.11 ← **145.78 KB**).\n- **السرعة** حسب ما يعطيه السؤال للجهاز: 2025/26: FP32 = **10 MFLOPS**، INT8 = **80 MOPS** (8×)؛ 2026/27: FP32 ≈ **0.5 GFLOP/s**، INT8 ≈ **2 GFLOP/s** (4×). عدد العمليات **لا يتغير** بالتكميم.\n- **الدقة:** تُطرح خسائر كل تقنية من دقة الأساس (93% − 5% pruning − 3% INT8 = **85%**).\n- **اختيار الإعداد لزبون:** اختر الإعداد **الأدق** الذي يحقق **كل** القيود (latency والذاكرة)، لا الأسرع.\n\n| النموذج | FP32 (10 MFLOPS) | INT8 (80 MOPS) |\n|---|---|---|\n| Base (39.04M) | 3.904 s | 0.488 s |\n| Pruned (6.62M) | 0.662 s | 0.083 s |\n\n- زبون < 0.2 s ← **Pruned + INT8** (الوحيد) ← **85%** · زبون < 0.5 s ← **Base + INT8** (0.488 s) ← **90%** (أدق من 85%).\n- **2026/27:** arena بـ INT8 = 864/4 = **216 KB < 512 KB** ✓، والأوزان 451.25/4 = **112.81 KB** في Flash، و FPS = 2×10⁹ / 34,754,560 ≈ **57.5**.\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 9) أعمق: التكميم بالأرقام\nمجال الأوزان $[-2, 2]$، INT8 متماثل: $s = 2/127 \\approx 0.015748$.\n- $r = 0.5$ ← $r/s = 31.75$ ← $q = 32$ ← $\\hat r = 32 s \\approx 0.5039$ ← خطأ ≈ **0.0039**.\n- $r = -1.3$ ← $q = -83$ ← $\\hat r \\approx -1.3071$.\n- $r = 3.0$ (خارج المجال) ← $r/s \\approx 190$ ← **clip** إلى 127 ← $\\hat r = 2.0$: خطأ **1.0** كامل! لذلك **calibration** مهمة: مجال ضيق جداً يقص القيم الكبيرة، ومجال واسع جداً يضيع الدقة في القيم الصغيرة.\n\n### 10) أعمق: لماذا ÷ 4 بالضبط في التمارين؟\nلأن السؤال يقول «**كل** المعاملات **والتفعيلات** إلى INT8»: كل قيمة من 4 بايت إلى 1. في الواقع تبقى بعض القيم أكبر (المقياس $s$ لكل طبقة، أو bias بـ INT32)، لكنها مهملة أمام الآلاف من الأوزان."
+ },
+ "example": {
+  "title": "مثال محلول على نمط الامتحان (أرقام من عندنا): أي إعداد لكل زبون؟",
+  "src": "توضيح إضافي على نمط الجزء 3 من نهائي 2025/26",
+  "md": "**المعطى:** نموذج أساس: **12 MFLOPs**، ذاكرة كلية FP32 **300 KB**، دقة **92%**. بعد structured pruning: **5 MFLOPs**، **140 KB**، و pruning يكلف **−4%**؛ INT8 يكلف **−2%** ويقسم الذاكرة على 4. الجهاز: **10 MFLOPS** بـ FP32 و **40 MOPS** بـ INT8، والذاكرة المتاحة **100 KB**.\n\n**1) الزمن = FLOPs ÷ السرعة:**\n\n| النموذج | FP32 | INT8 |\n|---|---|---|\n| Base (12M) | 1.2 s | 0.3 s |\n| Pruned (5M) | 0.5 s | 0.125 s |\n\n**2) الذاكرة:** Base FP32 = 300 ✗ · Base INT8 = **75 KB** ✓ · Pruned FP32 = 140 ✗ · Pruned INT8 = **35 KB** ✓.\n\n**3) الدقة:** Base INT8 = 92 − 2 = **90%** · Pruned INT8 = 92 − 4 − 2 = **86%**.\n\n**4) الزبائن:**\n- زبون A (< **0.4 s**، ≤ 100 KB): Base INT8 (0.3 s، 75 KB) ✓ ← **90%** (أدق من Pruned INT8).\n- زبون B (< **0.2 s**): Base INT8 = 0.3 s ✗ ← الوحيد: **Pruned + INT8** (0.125 s) ← **86%**.\n- زبون C (< 1 s، بلا قيد ذاكرة): Pruned FP32 (0.5 s) ← 88%، لكن Base INT8 (0.3 s) ← **90%** أفضل.\n\n**القاعدة:** ابدأ بالأدق، وانزل إلى التقنية التالية **فقط** إذا لم يتحقق قيد."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "الترتيب في الإنتاج (الشريحة 33) ثم المعمارية (الشريحة 36)",
+   "nodes": [
+    {
+     "t": "1. Prune",
+     "d": "remove redundancy"
+    },
+    {
+     "t": "2. Distill",
+     "d": "recover accuracy"
+    },
+    {
+     "t": "3. Quantize",
+     "d": "FP32 → INT8"
+    },
+    {
+     "t": "4. Architecture",
+     "d": "sparsity, fusion, dynamic"
+    }
+   ]
+  },
+  {
+   "kind": "cycle",
+   "caption": "سير عمل التحسين (الشريحة 37)",
+   "nodes": [
+    {
+     "t": "Profile",
+     "d": "find the real bottleneck"
+    },
+    {
+     "t": "Measure",
+     "d": "accuracy, latency, size"
+    },
+    {
+     "t": "Integrate",
+     "d": "combine dimensions"
+    },
+    {
+     "t": "Validate",
+     "d": "system-level gains"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Quantization",
+   "ar": "تمثيل الأوزان والتفعيلات ببتات أقل."
+  },
+  {
+   "term": "Scale s",
+   "ar": "المقياس: r ≈ s·q."
+  },
+  {
+   "term": "Clipping range",
+   "ar": "مجال القيم الممثلة؛ ما يخرج عنه يُقص."
+  },
+  {
+   "term": "Quantization error",
+   "ar": "خطأ التقريب إلى مستويات منفصلة."
+  },
+  {
+   "term": "Calibration",
+   "ar": "تمرير بيانات ممثلة قليلة لتحديد المجال/المقياس."
+  },
+  {
+   "term": "BF16",
+   "ar": "16 بت بنفس مجال FP32 (نفس الأس): للتدريب."
+  },
+  {
+   "term": "Mixed precision",
+   "ar": "دقة أعلى للطبقات الحساسة فقط."
+  },
+  {
+   "term": "PTQ",
+   "ar": "تكميم بعد التدريب: رخيص، دون إعادة تدريب."
+  },
+  {
+   "term": "QAT",
+   "ar": "محاكاة التكميم أثناء التدريب: أدق، أغلى."
+  },
+  {
+   "term": "STE",
+   "ar": "يقرّب تدرج دالة التكميم غير القابلة للاشتقاق."
+  },
+  {
+   "term": "Binarization / ternarization",
+   "ar": "1 بت {−1, +1} / 2 بت."
+  },
+  {
+   "term": "Operator fusion",
+   "ar": "دمج عمليات متتالية في kernel واحد."
+  },
+  {
+   "term": "Sparsity exploitation",
+   "ar": "تخطي العمليات على الأوزان الصفرية."
+  },
+  {
+   "term": "Dynamic computation",
+   "ar": "تكييف العمل حسب صعوبة المدخل."
+  },
+  {
+   "term": "Profiling",
+   "ar": "قياس أين يُستهلك الوقت والذاكرة قبل التحسين."
+  },
+  {
+   "term": "TF Model Optimization Toolkit",
+   "ar": "quantization، pruning، clustering."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "صيغة التكميم والربح",
+   "count": "صيغة + 3 مكاسب",
+   "remember": "- $q = clip(round(r/s), q_{min}, q_{max})$، $r \\approx sq$.\n- FP32 ← INT8: **4× أصغر**، **حتى 4× أسرع**، **طاقة أقل** (الحساب والوصول للذاكرة).\n- الصعوبة: **خطأ التكميم** ← calibration.",
+   "exam": "Quantization maps floating-point values to low-bit integers: q = clip(round(r / s), q_min, q_max), with r approximately s x q, where s is the scale. Going from FP32 to INT8 makes the model 4x smaller and up to 4x faster thanks to dedicated integer units and lower memory bandwidth, and reduces energy, since 8-bit integer arithmetic and fewer bytes moved cost much less than 32-bit floating point and off-chip memory accesses. The core difficulty is the quantization error caused by rounding a wide range onto discrete levels, kept acceptable by calibration and model adaptation.",
+   "hook": "**قسّم، قرّب، قص**.",
+   "one": "نخزن عدداً صحيحاً صغيراً ومقياساً، ونقبل خطأ تقريب صغيراً."
+  },
+  {
+   "id": "m2",
+   "title": "جدول الصيغ العددية",
+   "count": "6 صيغ",
+   "remember": "FP32 1× · FP16 2× · **BF16** 2× (مجال FP32) · **INT8 4×** (معيار الاستدلال) · INT4 8× · Binary 32×.\n- الطبقات الحساسة ← **mixed precision**.",
+   "exam": "FP32 (32 bits, 1x) for training and accurate inference; FP16 (16 bits, 2x) for mixed-precision training; BF16 (16 bits, 2x) for training because it keeps the FP32 exponent range; INT8 (8 bits, 4x) is the inference standard on accelerators; INT4 (4 bits, 8x) for ultra-low-power inference; binary (1 bit, 32x) for research and the extreme edge. Sensitive layers such as normalization and attention may need higher precision, hence mixed precision.",
+   "hook": "**32، 16، 8، 4، 1 ← 1×، 2×، 4×، 8×، 32×**.",
+   "one": "كل نصف في البتات يضاعف التوفير في الذاكرة."
+  },
+  {
+   "id": "m3",
+   "title": "PTQ و QAT و Extreme",
+   "count": "3 استراتيجيات",
+   "remember": "- **PTQ:** بعد التدريب، **calibration**، كلفة منخفضة جداً، دقة متوسطة (transformers قد تتدهور).\n- **QAT:** محاكاة أثناء التدريب + **STE**، كلفة عالية، **دقة عالية** (NLP).\n- **Extreme:** 1–2 بت، حتى 32×، **−5 إلى −20%**.",
+   "exam": "Post-training quantization (PTQ) converts a fully trained model to INT8 without retraining or the original training set; calibration passes a small representative dataset to set the clipping range and scale; it is the cheapest and fastest route but highly model-dependent. Quantization-aware training (QAT) simulates low-precision arithmetic inside the training loop so the optimizer compensates for the quantization error, using the straight-through estimator for the non-differentiable quantizer; it costs more training but retains much higher accuracy, needed for sensitive models such as NLP. Extreme quantization uses 1-bit (binarization, -1/+1) or 2-bit (ternarization) values, up to 32x smaller than FP32, but accuracy can drop by 5-20%.",
+   "hook": "**بعد (رخيص) · أثناء (دقيق) · أقصى (صغير جداً)**.",
+   "one": "كلما كمّمنا أبكر في التدريب، حافظنا على دقة أكثر."
+  },
+  {
+   "id": "m4",
+   "title": "الترتيب والكفاءة المعمارية",
+   "count": "3 خطوات + 4 أدوات",
+   "remember": "- **Prune ← Distill ← Quantize** (البنية قبل الدقة).\n- Pruning + quantization > كل واحدة وحدها.\n- FLOPs لا تكفي ← **sparsity، fusion، dynamic، scheduling**.",
+   "exam": "A common production sequence is: prune first to remove structural redundancy, then distill to recover the minor accuracy loss with a teacher, and quantize last for the final memory and compute saving; the structure is fixed before the precision is reduced, so the techniques reinforce each other, and pruning plus quantization beats either alone. Because a theoretical FLOP reduction often does not appear as a speedup (poor scheduling, irregular memory access, low utilization), architectural efficiency is then applied: exploit sparsity, fuse operators to reduce memory traffic, use dynamic computation and schedule data for the accelerator.",
+   "hook": "**قص، علّم، صغّر، ثم رتّب التنفيذ**.",
+   "one": "نثبت الشكل أولاً، ثم نقلل البتات، ثم نجعل العتاد يستفيد فعلاً."
+  },
+  {
+   "id": "m5",
+   "title": "جدول مقارنة التقنيات",
+   "count": "4 تقنيات × 4 معايير",
+   "remember": "- **Pruning:** الحجم/FLOPs · دقة متوسطة · تدريب منخفض · عتاد **عالٍ إذا unstructured**.\n- **Quantization:** الذاكرة/السرعة · منخفض–متوسط · PTQ منخفض، QAT عالٍ · عتاد منخفض–متوسط.\n- **KD:** نموذج مدمج · **منخفض** · **عالٍ** · منخفض.\n- **NAS:** أفضل تصميم · منخفض جداً · **عالٍ جداً** · واعٍ بالعتاد.",
+   "exam": "Pruning reduces size and FLOPs, with moderate (recoverable) accuracy impact, low training cost (fine-tuning) and high hardware dependency when unstructured. Quantization reduces memory and increases speed, with low to moderate accuracy impact, very low (PTQ) to high (QAT) training cost and broad hardware compatibility. Knowledge distillation creates a compact model with low accuracy impact but high training cost (training the student). NAS discovers an optimal architecture with very low accuracy impact but very high search cost, and can be hardware-aware.",
+   "hook": "**Quantization الأكثر مرونة، KD الأدق، NAS الأغلى**.",
+   "one": "كل تقنية تدفع ثمناً مختلفاً: دقة، تدريب، أو عتاد."
+  },
+  {
+   "id": "m6",
+   "title": "تمرين الميزانيات (نمط الامتحان)",
+   "count": "4 قواعد",
+   "remember": "1. INT8 (أوزان + تفعيلات) ← الذاكرة **÷ 4**.\n2. Latency = FLOPs ÷ سرعة الجهاز **المعطاة** لكل دقة.\n3. الدقة = الأساس − خسارة كل تقنية.\n4. اختر **الأدق** الذي يحقق كل القيود.",
+   "exam": "With full INT8 quantization of weights and activations, every memory term is divided by 4 (e.g. 1,348.51 KB to 337.13 KB; pruned 583.11 KB to 145.78 KB). Latency = FLOPs / device throughput for the precision used (e.g. 39.04 MFLOPs: 3.904 s at 10 MFLOPS in FP32, 0.488 s at 80 MOPS in INT8). Accuracy = base accuracy minus the loss of each technique (93% - 5% pruning - 3% INT8 = 85%). For each client, choose the most accurate configuration that satisfies all constraints: below 0.2 s only pruned + INT8 (0.083 s, 85%); below 0.5 s base + INT8 (0.488 s, 90%).",
+   "hook": "**÷4 للذاكرة، ÷ السرعة للزمن، − للدقة، ثم الأدق المقبول**.",
+   "one": "القرار = أعلى دقة تحت كل القيود."
+  }
+ ],
+ "mistakes": [
+  "تقسيم **FLOPs** على 4 بعد التكميم: عدد العمليات **لا يتغير**؛ الذي يتغير هو **السرعة** (OPS) التي يعطيها السؤال.",
+  "اختيار الإعداد **الأسرع** للزبون بدل **الأدق الذي يحقق القيد** (Base + INT8 بـ 90% أفضل من Pruned + INT8 بـ 85% تحت 0.5 s).",
+  "قول إن PTQ يحتاج إعادة تدريب: PTQ **دون** إعادة تدريب؛ QAT هو الذي يدرب.",
+  "قول إن BF16 أدق من FP16: BF16 يحافظ على **المجال** (الأس)، لا على الدقة (المانتيسا أقصر).",
+  "الترتيب Quantize ← Prune: الدرس يقول **Prune ← Distill ← Quantize**.",
+  "نسيان clip: قيمة خارج المجال تُقص إلى $q_{max}$، وخطأها قد يكون كبيراً."
+ ],
+ "think": [
+  {
+   "q": "لماذا ننصح بـ QAT بدل PTQ لنموذج صغير جداً على ESP32؟",
+   "a": "لأن الدرس يقول إن النماذج **الصغيرة** تتدهور أكثر مع INT8 (لا تملك تكراراً يعوض الخطأ)، و PTQ لا يعطيها فرصة للتكيف. QAT يحاكي التكميم أثناء التدريب، فتتعلم الأوزان قيماً «متينة» أمام التقريب، والكلفة الإضافية (التدريب) تُدفع **مرة** في الحاسوب لا على الجهاز."
+  },
+  {
+   "q": "لماذا «FLOPs are not enough»؟ أعط مثالاً من المتحكم.",
+   "a": "لأن الزمن الحقيقي يتأثر **بحركة البيانات** والجدولة. مثال: unstructured pruning يجعل 50% من الأوزان صفراً (FLOPs نظرياً ÷ 2)، لكن المتحكم يضرب الأصفار أيضاً إن لم يكن هناك kernel متفرق، فلا يتغير الزمن. و fusion (مثلاً Conv + BatchNorm + ReLU في kernel واحد، كما في MicroFaceNet حيث BatchNorm «folded») يوفر قراءة وكتابة الخريطة مرتين دون تغيير FLOPs."
+  }
+ ],
+ "check": [
+  {
+   "id": "ml-10-q1",
+   "type": "mcq",
+   "q": "With s = 0.05, quantize r = 0.62 to INT8 (q = round(r/s)).",
+   "options": [
+    "12",
+    "13",
+    "31",
+    "62"
+   ],
+   "answer": 0,
+   "explain": "0.62/0.05 = 12.4 ← 12."
+  },
+  {
+   "id": "ml-10-q2",
+   "type": "mcq",
+   "q": "FP32 → INT8 reduces the storage of weights by:",
+   "options": [
+    "2×",
+    "4×",
+    "8×",
+    "32×"
+   ],
+   "answer": 1,
+   "explain": "32/8 = 4."
+  },
+  {
+   "id": "ml-10-q3",
+   "type": "mcq",
+   "q": "Which 16-bit format keeps the dynamic range of FP32?",
+   "options": [
+    "FP16",
+    "BF16",
+    "INT16",
+    "INT8"
+   ],
+   "answer": 1,
+   "explain": "نفس حجم الأس."
+  },
+  {
+   "id": "ml-10-q4",
+   "type": "mcq",
+   "q": "Which strategy converts a trained model without retraining, using a small calibration set?",
+   "options": [
+    "QAT",
+    "PTQ",
+    "Binarization",
+    "Knowledge distillation"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 30."
+  },
+  {
+   "id": "ml-10-q5",
+   "type": "tf",
+   "q": "QAT uses the straight-through estimator to approximate the gradient of the quantizer.",
+   "answer": true,
+   "explain": "الشريحة 31."
+  },
+  {
+   "id": "ml-10-q6",
+   "type": "mcq",
+   "q": "The recommended sequence of techniques is:",
+   "options": [
+    "Quantize → prune → distill",
+    "Distill → quantize → prune",
+    "Prune → distill → quantize",
+    "Prune → quantize → NAS"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 33."
+  },
+  {
+   "id": "ml-10-q7",
+   "type": "mcq",
+   "q": "Merging Conv + BatchNorm + ReLU into one kernel to reduce memory traffic is:",
+   "options": [
+    "Sparsity exploitation",
+    "Operator fusion",
+    "Dynamic computation",
+    "Calibration"
+   ],
+   "answer": 1,
+   "explain": "fusion."
+  },
+  {
+   "id": "ml-10-q8",
+   "type": "mcq",
+   "q": "A model needs 6.62 MFLOPs; INT8 throughput is 80 MOPS. Latency:",
+   "options": [
+    "0.083 s",
+    "0.662 s",
+    "0.0165 s",
+    "0.53 s"
+   ],
+   "answer": 0,
+   "explain": "6.62/80 ≈ 0.083 s."
+  },
+  {
+   "id": "ml-10-q9",
+   "type": "tf",
+   "q": "After INT8 quantization the number of operations (FLOPs/OPs) of the model is divided by 4.",
+   "answer": false,
+   "explain": "خطأ: العدد نفسه؛ الذاكرة ÷ 4 والسرعة حسب الجهاز."
+  },
+  {
+   "id": "ml-10-q10",
+   "type": "mcq",
+   "q": "Extreme (1–2 bit) quantization typically costs:",
+   "options": [
+    "No accuracy",
+    "0.1–1% accuracy",
+    "5–20% accuracy",
+    "Always more than 50%"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 32."
+  },
+  {
+   "id": "ml-10-q11",
+   "type": "short",
+   "q": "Compare PTQ and QAT (when applied, cost, accuracy, typical use).",
+   "model": "PTQ is applied after training: the trained FP32 model is converted to INT8 without retraining, using a small calibration set to set the clipping range and scale; it is very cheap and fast but its accuracy is moderate and model-dependent (transformers may degrade). QAT simulates quantization during training so the optimizer compensates for the quantization error, with the straight-through estimator for the gradient of the quantizer; it has a high training cost but much better accuracy, and is used for sensitive models such as NLP and for production systems that need high INT8 accuracy."
+  },
+  {
+   "id": "ml-10-q12",
+   "type": "short",
+   "q": "Base model 93% accurate; pruning costs 5% and INT8 3%. Latencies: base INT8 0.488 s, pruned INT8 0.083 s. Choose the configuration for a client needing < 0.2 s and for one needing < 0.5 s.",
+   "model": "Client < 0.2 s: base INT8 (0.488 s) is too slow, so the only valid configuration is pruned + INT8 (0.083 s), with accuracy 93 - 5 - 3 = 85%. Client < 0.5 s: base + INT8 (0.488 s) satisfies the constraint with 93 - 3 = 90%, which is more accurate than pruned + INT8 (85%), so base + INT8 is chosen."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "صيغة التكميم",
+   "back": "q = clip(round(r/s), q_min, q_max) · r ≈ s·q"
+  },
+  {
+   "front": "FP32 ← INT8",
+   "back": "4× أصغر، حتى 4× أسرع، طاقة أقل"
+  },
+  {
+   "front": "لماذا طاقة أقل؟",
+   "back": "حساب صحيح 8 بت أرخص + بيانات منقولة أقل (DRAM أغلى من الحساب)"
+  },
+  {
+   "front": "تقليص الصيغ",
+   "back": "FP16/BF16 2× · INT8 4× · INT4 8× · Binary 32×"
+  },
+  {
+   "front": "BF16",
+   "back": "16 بت بمجال FP32: للتدريب"
+  },
+  {
+   "front": "PTQ",
+   "back": "بعد التدريب، calibration، رخيص، دقة متوسطة"
+  },
+  {
+   "front": "QAT",
+   "back": "أثناء التدريب، STE، غالٍ، دقة عالية (NLP)"
+  },
+  {
+   "front": "Extreme",
+   "back": "1–2 بت، 32×، −5 إلى −20%"
+  },
+  {
+   "front": "الترتيب",
+   "back": "Prune ← Distill ← Quantize"
+  },
+  {
+   "front": "أدوات المعمارية",
+   "back": "sparsity، fusion، dynamic، scheduling"
+  },
+  {
+   "front": "سير العمل",
+   "back": "Profile ← Measure ← Integrate ← Validate"
+  },
+  {
+   "front": "قاعدة اختيار الإعداد",
+   "back": "الأدق الذي يحقق كل القيود"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Quantization formula and error (slide 24, §11)",
+   "where": "الشرح 1، للحفظ 1، أعمق 9",
+   "ok": true
+  },
+  {
+   "src": "Precision and energy (slide 25, §11.1–11.1.1)",
+   "where": "الشرح 2، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Performance gains FP32 → INT8 (slide 26, §11.1.2)",
+   "where": "الشرح 2",
+   "ok": true
+  },
+  {
+   "src": "Numerical format comparison (slide 27, §11.2)",
+   "where": "الشرح 3، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Precision trade-offs, mixed precision (slide 28, §11.2.2)",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "Three strategies table (slide 29, §11.3)",
+   "where": "الشرح 4، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "PTQ, QAT/STE, extreme (slides 30–32, §11.3.1–11.3.3)",
+   "where": "الشرح 4، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Multi-technique sequence + compression trade-offs (slides 33–34, §12)",
+   "where": "الشرح 5، للحفظ 4، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "Architectural efficiency: FLOPs not enough, toolbox (slides 35–36, §13)",
+   "where": "الشرح 6، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Iterative workflow (slide 37, §14)",
+   "where": "الشرح 7، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "Tools and frameworks (slide 38, §14.1)",
+   "where": "الشرح 7",
+   "ok": true
+  },
+  {
+   "src": "Technique comparison table (slide 39, §14.2)",
+   "where": "الشرح 7، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Key takeaways + next chapter (slides 40–41)",
+   "where": "الشرح 5–7",
+   "ok": true
+  },
+  {
+   "src": "Exam pattern: pruning + INT8, latency, client budgets (2025/26), INT8 arena/FPS (2026/27)",
+   "where": "أعمق 8، للحفظ 6، المثال",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "§11.1.2 يقول إن المسرّعات تنفذ العمليات منخفضة الدقة «at higher clock speeds»: غير دقيق. التسريع يأتي من **وحدات متوازية أكثر** للأعداد الصحيحة في نفس الدورة (SIMD) و**بيانات أقل** تُنقل، لا من تردد ساعة أعلى.",
+  "نهائي 2025/26 يعطي سرعة INT8 = 80 MOPS أي 8× من FP32 (10 MFLOPS)، بينما الدرس يقول «حتى 4×». في التمارين استعمل دائماً **السرعة المعطاة في السؤال**.",
+  "الحل الرسمي 2025/26 فيه أخطاء تقريب: Conv2 = 34.26M (الصحيح **34.29M**)، Pruned conv2 = 4.27M (الصحيح **4.29M**)، Pruned total = 6.59M (الصحيح **6.62M**)؛ الزمن 0.659 s (الصحيح **0.662 s**). القرارات النهائية لا تتغير.",
+  "**[ناقص: الفصل 6 غير موجود في الملفات]** (الشريحة 41 تعلن «Next: Chapter 6: From optimization to the deployed system»)."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "التكميم يحوّل الأعداد من FP32 إلى INT8 فيصغر النموذج **4 مرات** ويسرع. والترتيب في الإنتاج: **تقليم، ثم تقطير، ثم تكميم**.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "الترتيب في الإنتاج (الشريحة 33) ثم المعمارية (الشريحة 36)",
+    "items": [
+     {
+      "t": "1. Prune",
+      "d": "remove redundancy"
+     },
+     {
+      "t": "2. Distill",
+      "d": "recover accuracy"
+     },
+     {
+      "t": "3. Quantize",
+      "d": "FP32 → INT8"
+     },
+     {
+      "t": "4. Architecture",
+      "d": "sparsity, fusion, dynamic"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "سير عمل التحسين (الشريحة 37)",
+    "items": [
+     {
+      "t": "Profile",
+      "d": "find the real bottleneck"
+     },
+     {
+      "t": "Measure",
+      "d": "accuracy, latency, size"
+     },
+     {
+      "t": "Integrate",
+      "d": "combine dimensions"
+     },
+     {
+      "t": "Validate",
+      "d": "system-level gains"
+     },
+     {
+      "t": "↺ Profile",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "تقسيم **FLOPs** على 4 بعد التكميم: عدد العمليات **لا يتغير**؛ الذي يتغير هو **السرعة** (OPS) التي يعطيها السؤال.",
+   "اختيار الإعداد **الأسرع** للزبون بدل **الأدق الذي يحقق القيد** (Base + INT8 بـ 90% أفضل من Pruned + INT8 بـ 85% تحت 0.5 s).",
+   "قول إن PTQ يحتاج إعادة تدريب: PTQ **دون** إعادة تدريب؛ QAT هو الذي يدرب."
+  ],
+  "lesson": [
+   {
+    "h": "صيغة التكميم",
+    "md": "نحسب $q = clip(round(r/s), q_{min}, q_{max})$، ونرجع بـ $r \\approx sq$. ومن FP32 إلى INT8: أصغر 4 مرات، وحتى 4 مرات أسرع، وطاقة أقل."
+   },
+   {
+    "h": "الصيغ العددية",
+    "md": "نسبة الضغط مقارنة بـ FP32: FP16 و BF16 ضعفان، و INT8 أربعة أضعاف وهو معيار الاستدلال، و INT4 ثمانية. والطبقات الحساسة نتركها بدقة أعلى."
+   },
+   {
+    "h": "التكميم PTQ أم QAT؟",
+    "md": "الطريقة PTQ بعد التدريب مع معايرة: رخيصة جداً لكن الدقة قد تنزل. والطريقة QAT تحاكي التكميم أثناء التدريب: مكلفة لكنها تحفظ الدقة أكثر."
+   },
+   {
+    "h": "الترتيب",
+    "md": "نقلّم ثم نقطّر ثم نكمّم: **البنية قبل الدقة**. والتقليم مع التكميم أفضل من كل واحد وحده. و FLOPs وحدها لا تكفي، فالعتاد مهم أيضاً.",
+    "v": 0
+   },
+   {
+    "h": "تمرين الميزانيات",
+    "md": "مع INT8 تقسم الذاكرة على 4. ثم الزمن = FLOPs ÷ سرعة الجهاز **المعطاة** لكل دقة. ثم الدقة = الأساس ناقص خسارة كل تقنية. ثم نقارن كل رقم بحدّ الزبون.",
+    "v": 1
+   }
+  ]
+ }
+}

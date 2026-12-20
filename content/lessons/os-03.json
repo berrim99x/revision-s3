@@ -1,0 +1,582 @@
+{
+ "id": "os-03",
+ "module": "os",
+ "n": 3,
+ "title": "تشغيل الأوامر والتحكم في العمليات: الواجهة والخلفية، at و batch و cron، الأمر ps، الأمر kill والإشارات، التحكم في المهام",
+ "titleSrc": "Chapter 2 – 2.2 Executing a command, 2.3 The ps command, 2.4 The kill command, 2.5 Job control",
+ "source": {
+  "file": "Chapter_2_Process_Management.pdf",
+  "pages": "5–7",
+  "teacher": "current",
+  "label": "Chapter 2 (2.2–2.5)"
+ },
+ "scope": "in",
+ "kinds": [
+  "commands",
+  "tables"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "امتحان 2025/26 سأل عن حالة job **عُلّق بـ Ctrl+Z** (Exercice 3، الجواب **T**). Ctrl+Z و SIGSTOP و SIGCONT من هذا الدرس. الإشارات والأوامر هنا هي «اليد» التي تغيّر حالات الدرس 2.",
+ "idea": "الدرس عملي: **كيف تشغّل أمراً، وكيف تراقبه، وكيف ترسل له إشارة.**\n1. خمس طرق للتشغيل: **واجهة**، **خلفية &**، **مؤجل at**، **عند خفة الحمل batch**، **دوري cron**.\n2. `ps` للمراقبة.\n3. `kill` **يرسل إشارة** (ليس بالضرورة قتلاً)، والافتراضي **SIGTERM**.\n4. **Job control** في الـ shell: `jobs`، Ctrl+Z، `bg`، `fg`، `kill %1`.",
+ "quick": [
+  "Premier plan : le shell attend la fin",
+  "& : arrière-plan, le shell rend le prompt",
+  "at 23:30 : exécution différée (service at)",
+  "batch : quand la charge le permet",
+  "cron : périodique ; crontab -e",
+  "0 2 * * * = chaque jour à 02:00",
+  "ps -e, -f, -u user, aux",
+  "kill envoie un signal (SIGTERM par défaut)",
+  "1 SIGHUP, 2 SIGINT, 9 SIGKILL, 15 SIGTERM",
+  "SIGSTOP / SIGCONT : numéros dépendants de l’architecture",
+  "SIGTERM avant SIGKILL",
+  "Ctrl+Z, jobs, bg %1, fg %1, kill %1"
+ ],
+ "analogy": "**مدير ورشة:**\n- **واجهة:** تقف بجانب العامل حتى ينهي. **خلفية &:** تعطيه العمل وتذهب لعمل آخر.\n- **at:** «اعمل هذا الساعة 23:30». **batch:** «اعمله عندما تفرغ الورشة». **cron:** «اعمله كل يوم الساعة 2».\n- **kill = رسالة،** ليس رصاصة: SIGTERM «من فضلك أنهِ عملك ونظّف»، SIGKILL «اخرج فوراً» (لا يمكن رفضها)، SIGSTOP «تجمّد»، SIGCONT «أكمل».",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) خمس طرق لتشغيل أمر (2.2)\n\n| الطريقة | الأمر | ماذا يحدث |\n|---|---|---|\n| **واجهة (foreground)** | `gedit` | الـ shell **ينتظر** انتهاء الأمر (الافتراضي) |\n| **خلفية (background)** | `gedit &` | الـ shell **يعيد المحث فوراً** والعمل يستمر؛ يعرض `[1] 2350` = رقم المهمة و PID |\n| **مؤجل (deferred)** | `at 23:30` | ينفّذ الأمر **في وقت محدد** (يجب أن تكون خدمة at مثبتة ومفعّلة) |\n| **دفعي (batch)** | `batch` | يضع الأوامر في طابور وينفّذها **عندما يسمح حمل النظام**؛ يستعمل غالباً خادم at |\n| **دوري (periodic)** | `crontab -e` | **cron** ينفّذ مهاماً متكررة |\n\n- في `at` و `batch` تكتب الأوامر بعد المحث `at>` ثم تنهي بـ **Ctrl+D**.\n- مثال الدرس: `0 2 * * * /home/user/backup.sh` = تشغيل سكربت النسخ الاحتياطي **كل يوم الساعة 02:00**.\n\n### 2) الأمر ps (2.3)\n`ps` = **process status**: يعرض معلومات العمليات، وخياراته تختار **مجموعة العمليات** و**شكل العرض**.\n\n| الخيار | يعرض |\n|---|---|\n| `ps` | عمليات الطرفية الحالية |\n| `ps -e` | **كل** العمليات |\n| `ps -f` | **الشكل الكامل** |\n| `ps -u user` | عمليات مستخدم معيّن |\n| `ps aux` | قائمة مفصلة بأسلوب BSD (USER، PID، %CPU، %MEM، COMMAND) |\n\n### 3) الأمر kill والإشارات (2.4)\n- رغم اسمه، `kill` **يرسل إشارة** إلى عملية، **ولا ينهيها دائماً**.\n- **بدون إشارة صريحة يرسل SIGTERM** = طلب إنهاء **منظم**.\n- الصيغ: `kill -SIGNAL PID`، `kill PID`، `kill -9 2456`.\n\n| الرقم | الاسم | الأثر المعتاد |\n|---|---|---|\n| 1 | **SIGHUP** | قطع الاتصال؛ كثير من الخدمات تفهمه كطلب **إعادة تحميل الإعدادات** |\n| 2 | **SIGINT** | مقاطعة، يولّدها غالباً **Ctrl+C** |\n| 9 | **SIGKILL** | إنهاء **إجباري لا يمكن التقاطه** |\n| 15 | **SIGTERM** | طلب إنهاء عادي (**الافتراضي**) |\n| 19* | **SIGSTOP** | إيقاف التنفيذ |\n| 18* | **SIGCONT** | متابعة التنفيذ |\n\n- (*) **أرقام SIGSTOP و SIGCONT تعتمد على المعمارية**؛ الأسماء أكثر قابلية للنقل.\n- القاعدة: **استعمل SIGTERM قبل SIGKILL** متى أمكن.\n\n### 4) التحكم في المهام (2.5)\n- **Job control** = ميزة في **الـ shell** لإدارة المهام المرتبطة **بطرفية**: إيقافها، استئنافها، ونقلها بين الواجهة والخلفية.\n1. **مهام الخلفية:** `sleep 100 &` ثم `jobs`. الـ shell يطبع **رقم المهمة**. المهمة قد تكون **عملية واحدة أو pipeline** من عدة عمليات.\n2. **المهام الموقوفة:** **Ctrl+Z** يرسل **إشارة إيقاف الطرفية** للمهمة في الواجهة. ثم `bg %1` يستأنفها **في الخلفية**، أو `fg %1` يعيدها **للواجهة**.\n3. **مهام الواجهة:** تستقبل **إدخال الطرفية**، وتخضع للإشارات التي تولّدها الطرفية مثل **Ctrl+C** و **Ctrl+Z**.\n4. **kill والمهام:** `kill %1` (برقم المهمة) أو `kill 2456` (بـ PID). المهمة مرتبطة عادة **بمجموعة عمليات (process group)**، وإشارات الطرفية تُسلَّم عادة **لمجموعة عمليات الواجهة**.",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) خمس طرق لتشغيل أمر (2.2)\n\n| الطريقة | الأمر | ماذا يحدث |\n|---|---|---|\n| **واجهة (foreground)** | `gedit` | الـ shell **ينتظر** انتهاء الأمر (الافتراضي) |\n| **خلفية (background)** | `gedit &` | الـ shell **يعيد المحث فوراً** والعمل يستمر؛ يعرض `[1] 2350` = رقم المهمة و PID |\n| **مؤجل (deferred)** | `at 23:30` | ينفّذ الأمر **في وقت محدد** (يجب أن تكون خدمة at مثبتة ومفعّلة) |\n| **دفعي (batch)** | `batch` | يضع الأوامر في طابور وينفّذها **عندما يسمح حمل النظام**؛ يستعمل غالباً خادم at |\n| **دوري (periodic)** | `crontab -e` | **cron** ينفّذ مهاماً متكررة |\n\n- في `at` و `batch` تكتب الأوامر بعد المحث `at>` ثم تنهي بـ **Ctrl+D**.\n- مثال الدرس: `0 2 * * * /home/user/backup.sh` = تشغيل سكربت النسخ الاحتياطي **كل يوم الساعة 02:00**.\n\n### 2) الأمر ps (2.3)\n`ps` = **process status**: يعرض معلومات العمليات، وخياراته تختار **مجموعة العمليات** و**شكل العرض**.\n\n| الخيار | يعرض |\n|---|---|\n| `ps` | عمليات الطرفية الحالية |\n| `ps -e` | **كل** العمليات |\n| `ps -f` | **الشكل الكامل** |\n| `ps -u user` | عمليات مستخدم معيّن |\n| `ps aux` | قائمة مفصلة بأسلوب BSD (USER، PID، %CPU، %MEM، COMMAND) |\n\n### 3) الأمر kill والإشارات (2.4)\n- رغم اسمه، `kill` **يرسل إشارة** إلى عملية، **ولا ينهيها دائماً**.\n- **بدون إشارة صريحة يرسل SIGTERM** = طلب إنهاء **منظم**.\n- الصيغ: `kill -SIGNAL PID`، `kill PID`، `kill -9 2456`.\n\n| الرقم | الاسم | الأثر المعتاد |\n|---|---|---|\n| 1 | **SIGHUP** | قطع الاتصال؛ كثير من الخدمات تفهمه كطلب **إعادة تحميل الإعدادات** |\n| 2 | **SIGINT** | مقاطعة، يولّدها غالباً **Ctrl+C** |\n| 9 | **SIGKILL** | إنهاء **إجباري لا يمكن التقاطه** |\n| 15 | **SIGTERM** | طلب إنهاء عادي (**الافتراضي**) |\n| 19* | **SIGSTOP** | إيقاف التنفيذ |\n| 18* | **SIGCONT** | متابعة التنفيذ |\n\n- (*) **أرقام SIGSTOP و SIGCONT تعتمد على المعمارية**؛ الأسماء أكثر قابلية للنقل.\n- القاعدة: **استعمل SIGTERM قبل SIGKILL** متى أمكن.\n\n### 4) التحكم في المهام (2.5)\n- **Job control** = ميزة في **الـ shell** لإدارة المهام المرتبطة **بطرفية**: إيقافها، استئنافها، ونقلها بين الواجهة والخلفية.\n1. **مهام الخلفية:** `sleep 100 &` ثم `jobs`. الـ shell يطبع **رقم المهمة**. المهمة قد تكون **عملية واحدة أو pipeline** من عدة عمليات.\n2. **المهام الموقوفة:** **Ctrl+Z** يرسل **إشارة إيقاف الطرفية** للمهمة في الواجهة. ثم `bg %1` يستأنفها **في الخلفية**، أو `fg %1` يعيدها **للواجهة**.\n3. **مهام الواجهة:** تستقبل **إدخال الطرفية**، وتخضع للإشارات التي تولّدها الطرفية مثل **Ctrl+C** و **Ctrl+Z**.\n4. **kill والمهام:** `kill %1` (برقم المهمة) أو `kill 2456` (بـ PID). المهمة مرتبطة عادة **بمجموعة عمليات (process group)**، وإشارات الطرفية تُسلَّم عادة **لمجموعة عمليات الواجهة**.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 5) قراءة سطر cron (الحقول الخمسة)\n\n| الحقل | المعنى في `0 2 * * *` |\n|---|---|\n| 1 الدقيقة | 0 |\n| 2 الساعة | 2 |\n| 3 يوم الشهر | كل يوم (`*`) |\n| 4 الشهر | كل شهر (`*`) |\n| 5 يوم الأسبوع | كل أيام الأسبوع (`*`) |\n\n- أمثلة للتدريب: `*/5 * * * *` = كل 5 دقائق؛ `30 8 * * 1` = كل اثنين 08:30؛ `0 0 1 * *` = أول كل شهر منتصف الليل.\n\n### 6) ربط الإشارات بحالات الدرس 2\n\n| الحدث | الحالة بعده |\n|---|---|\n| SIGSTOP أو Ctrl+Z | **T** |\n| SIGCONT أو `bg %1` | **R** (ثم S إن كانت تنتظر) |\n| SIGTERM أو SIGKILL | انتهاء، ثم **Z** حتى `wait()` |\n\n- **SIGKILL و SIGSTOP لا يمكن التقاطهما ولا تجاهلهما**؛ لهذا يمكن دائماً إيقاف أو قتل عملية عادية (إلا إذا كانت في **D**: تُسلَّم الإشارة بعد خروجها من الانتظار).\n\n### 7) لماذا SIGTERM قبل SIGKILL؟\n- SIGTERM يمكن **التقاطه**: البرنامج يغلق ملفاته، يحفظ بياناته، ينهي الاتصال بالـ broker في IoT.\n- SIGKILL يقتل فوراً **بلا تنظيف**: ملفات ناقصة، أقفال عالقة. استعمله **فقط** إذا لم يستجب للأول."
+ },
+ "example": {
+  "title": "مثال محلول: جلسة كاملة بالتحكم في المهام",
+  "src": "توضيح إضافي يجمع أوامر 2.5",
+  "md": "```bash\nsleep 300            # في الواجهة: الـ shell ينتظر\n# Ctrl+Z  ->  [1]+ Stopped  sleep 300      (الحالة T)\nbg %1                # [1]+ sleep 300 &   (تكمل في الخلفية)\njobs                 # [1]+ Running  sleep 300 &\nfg %1                # تعود للواجهة\n# Ctrl+C  ->  SIGINT: تنتهي المهمة\n```\n1. **Ctrl+Z** يرسل إشارة إيقاف الطرفية (SIGTSTP) ← الحالة **T**.\n2. `bg %1` يرسل SIGCONT ويتركها في **الخلفية**.\n3. `fg %1` يعيدها للواجهة فتستقبل إدخال الطرفية من جديد.\n4. **Ctrl+C** = **SIGINT** للمجموعة في الواجهة."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "طرق التشغيل (2.2)",
+   "nodes": [
+    {
+     "t": "Foreground",
+     "d": "shell waits"
+    },
+    {
+     "t": "Background &",
+     "d": "prompt returns"
+    },
+    {
+     "t": "at",
+     "d": "at a given time"
+    },
+    {
+     "t": "batch",
+     "d": "when load permits"
+    },
+    {
+     "t": "cron",
+     "d": "periodic"
+    }
+   ]
+  },
+  {
+   "kind": "cycle",
+   "caption": "التحكم في المهام (2.5)",
+   "nodes": [
+    {
+     "t": "Foreground",
+     "d": "terminal input"
+    },
+    {
+     "t": "Ctrl+Z",
+     "d": "stopped (T)"
+    },
+    {
+     "t": "bg %1",
+     "d": "runs in background"
+    },
+    {
+     "t": "fg %1",
+     "d": "back to foreground"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Foreground",
+   "ar": "الواجهة: الـ shell ينتظر انتهاء الأمر."
+  },
+  {
+   "term": "Background (&)",
+   "ar": "الخلفية: الـ shell يعيد المحث والأمر يستمر."
+  },
+  {
+   "term": "at",
+   "ar": "تنفيذ مؤجل في وقت محدد (خدمة at)."
+  },
+  {
+   "term": "batch",
+   "ar": "تنفيذ عندما يسمح حمل النظام."
+  },
+  {
+   "term": "cron / crontab",
+   "ar": "مهام دورية؛ crontab -e لتعديلها."
+  },
+  {
+   "term": "ps",
+   "ar": "process status: عرض معلومات العمليات."
+  },
+  {
+   "term": "kill",
+   "ar": "يرسل إشارة إلى عملية (SIGTERM افتراضياً)."
+  },
+  {
+   "term": "Signal",
+   "ar": "إعلام غير متزامن يرسل إلى عملية (TERM، KILL، STOP، CONT…)."
+  },
+  {
+   "term": "SIGHUP",
+   "ar": "1: قطع الاتصال، وكثير من الخدمات تعيد تحميل إعداداتها."
+  },
+  {
+   "term": "SIGINT",
+   "ar": "2: مقاطعة من Ctrl+C."
+  },
+  {
+   "term": "SIGKILL",
+   "ar": "9: إنهاء إجباري لا يمكن التقاطه."
+  },
+  {
+   "term": "SIGTERM",
+   "ar": "15: طلب إنهاء منظم (الافتراضي)."
+  },
+  {
+   "term": "Job control",
+   "ar": "ميزة الـ shell لإيقاف واستئناف ونقل المهام."
+  },
+  {
+   "term": "Job",
+   "ar": "عملية أو pipeline مرتبطة بطرفية، لها رقم %n."
+  },
+  {
+   "term": "Process group",
+   "ar": "مجموعة العمليات التي تشكّل مهمة؛ تتلقى إشارات الطرفية معاً."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "طرق تشغيل الأوامر الخمس",
+   "count": "5",
+   "remember": "- **واجهة** (ينتظر)، **&** (خلفية)، **at** (وقت محدد)، **batch** (حسب الحمل)، **cron** (دوري).\n- `0 2 * * *` = كل يوم 02:00.",
+   "exam": "Une commande peut s’exécuter au premier plan (le shell attend sa fin), en arrière-plan avec & (le shell rend la main), de façon différée avec at à une heure donnée, en mode batch lorsque la charge du système le permet, ou périodiquement avec cron (crontab -e). Exemple : 0 2 * * * /home/user/backup.sh exécute le script chaque jour à 02:00.",
+   "hook": "«و خ م د د»: واجهة، خلفية، مؤجل، دفعي، دوري.",
+   "one": "5 طرق + سطر cron."
+  },
+  {
+   "id": "m2",
+   "title": "kill يرسل إشارة",
+   "count": "قاعدة + الافتراضي",
+   "remember": "- `kill` **يرسل إشارة**، لا يقتل دائماً.\n- الافتراضي **SIGTERM** (إنهاء منظم).\n- **SIGTERM قبل SIGKILL**.",
+   "exam": "Malgré son nom, kill envoie un signal à un processus et ne le termine pas toujours. Sans signal explicite, il envoie SIGTERM, qui demande une terminaison ordonnée. Il est préférable d’utiliser SIGTERM avant SIGKILL, car SIGKILL termine le processus de force sans qu’il puisse l’intercepter.",
+   "hook": "kill = ساعي بريد، لا قاتل.",
+   "one": "إشارة، SIGTERM افتراضياً."
+  },
+  {
+   "id": "m3",
+   "title": "جدول الإشارات الستة",
+   "count": "6 إشارات",
+   "remember": "- 1 **HUP** (إعادة تحميل)، 2 **INT** (Ctrl+C)، 9 **KILL** (لا يُلتقط)، 15 **TERM** (منظم).\n- **STOP** (19*) و **CONT** (18*): أرقامهما تعتمد على المعمارية.",
+   "exam": "SIGHUP (1) : déconnexion, souvent interprété comme une demande de rechargement de la configuration. SIGINT (2) : interruption, générée par Ctrl+C. SIGKILL (9) : terminaison forcée, impossible à intercepter. SIGTERM (15) : demande de terminaison normale. SIGSTOP (19*) : arrêt de l’exécution. SIGCONT (18*) : reprise de l’exécution. (*) Ces numéros dépendent de l’architecture ; les noms sont plus portables.",
+   "hook": "«1-2-9-15»: هاتف مقطوع، Ctrl+C، رصاصة، طلب مهذب.",
+   "one": "1 2 9 15 + STOP/CONT."
+  },
+  {
+   "id": "m4",
+   "title": "التحكم في المهام",
+   "count": "5 أوامر",
+   "remember": "- `jobs` يعرض المهام؛ **Ctrl+Z** يوقف مهمة الواجهة.\n- `bg %1` استئناف في الخلفية؛ `fg %1` إلى الواجهة؛ `kill %1`.\n- المهمة = **process group**؛ إشارات الطرفية تذهب **لمجموعة الواجهة**.",
+   "exam": "Le contrôle des tâches (job control) est une fonctionnalité du shell : jobs liste les tâches ; Ctrl+Z envoie un signal d’arrêt du terminal à la tâche de premier plan ; bg %1 la reprend en arrière-plan et fg %1 la ramène au premier plan ; kill %1 lui envoie un signal. Une tâche est associée à un groupe de processus, et les signaux générés par le terminal (Ctrl+C, Ctrl+Z) sont délivrés au groupe de premier plan.",
+   "hook": "Z = Zzz (نوم/إيقاف)، bg = back-ground، fg = front.",
+   "one": "jobs، Ctrl+Z، bg، fg، kill %.",
+   "star": true
+  },
+  {
+   "id": "m5",
+   "title": "خيارات ps",
+   "count": "5",
+   "remember": "- `ps` الطرفية الحالية؛ `-e` الكل؛ `-f` كامل؛ `-u user`؛ `aux` تفصيلي BSD.\n- `-o` يختار الأعمدة (pid، ppid، stat، ni، cls، psr…).",
+   "exam": "La commande ps (process status) affiche les informations sur les processus : ps (terminal courant), ps -e (tous les processus), ps -f (format complet), ps -u user (processus d’un utilisateur), ps aux (liste détaillée de style BSD avec USER, PID, %CPU, %MEM, COMMAND). L’option -o permet de choisir les colonnes, par exemple ps -e -o pid,stat,comm.",
+   "hook": "e = everything، f = full، u = user.",
+   "one": "-e، -f، -u، aux، -o."
+  }
+ ],
+ "mistakes": [
+  "القول إن `kill` **يقتل دائماً**: يرسل إشارة، و SIGSTOP مثلاً يوقف فقط.",
+  "القول إن الافتراضي **SIGKILL**: الافتراضي **SIGTERM (15)**.",
+  "حفظ 19/18 كأرقام ثابتة لـ STOP/CONT: الدرس يقول إنها **تعتمد على المعمارية**.",
+  "الخلط بين **at** (وقت محدد مرة واحدة) و **cron** (دوري) و **batch** (حسب الحمل).",
+  "القول إن Job control ميزة **النواة**: هي ميزة **الـ shell** (تعتمد على مجموعات العمليات).",
+  "استعمال `kill -9` أولاً: يمنع البرنامج من التنظيف."
+ ],
+ "think": [
+  {
+   "q": "سكربت جمع بيانات مستشعرات يجب أن يعمل كل 10 دقائق، وسكربت ضغط سجلات ثقيل يجب أن يعمل فقط عندما يكون الجهاز غير مشغول. ماذا تستعمل لكل منهما؟",
+   "a": "الأول **cron** بالسطر `*/10 * * * * /path/collect.sh`. الثاني **batch** لأنه ينفّذ عندما يسمح الحمل."
+  },
+  {
+   "q": "لماذا تعيد خدمات كثيرة تحميل إعداداتها عند SIGHUP بدل أن تنتهي؟",
+   "a": "لأن الخدمات (daemons) لا طرفية لها أصلاً، فمعنى «قطع الاتصال» لا ينطبق عليها؛ فاستُعملت الإشارة اصطلاحاً لإعادة قراءة ملف الإعداد **دون إيقاف الخدمة**."
+  }
+ ],
+ "check": [
+  {
+   "id": "os-03-q1",
+   "type": "mcq",
+   "q": "Sans signal explicite, la commande kill envoie :",
+   "options": [
+    "SIGKILL",
+    "SIGTERM",
+    "SIGSTOP",
+    "SIGHUP"
+   ],
+   "answer": 1,
+   "explain": "الافتراضي SIGTERM."
+  },
+  {
+   "id": "os-03-q2",
+   "type": "mcq",
+   "q": "Quel signal ne peut pas être intercepté et termine le processus de force ?",
+   "options": [
+    "SIGINT",
+    "SIGHUP",
+    "SIGTERM",
+    "SIGKILL"
+   ],
+   "answer": 3,
+   "explain": "SIGKILL (9)."
+  },
+  {
+   "id": "os-03-q3",
+   "type": "mcq",
+   "q": "La ligne cron « 0 2 * * * » signifie :",
+   "options": [
+    "toutes les 2 minutes",
+    "chaque jour à 02:00",
+    "le 2 de chaque mois",
+    "chaque lundi à 00:02"
+   ],
+   "answer": 1,
+   "explain": "دقيقة 0، ساعة 2، كل يوم."
+  },
+  {
+   "id": "os-03-q4",
+   "type": "mcq",
+   "q": "Quelle commande exécute des tâches lorsque la charge du système le permet ?",
+   "options": [
+    "at",
+    "cron",
+    "batch",
+    "nice"
+   ],
+   "answer": 2,
+   "explain": "batch."
+  },
+  {
+   "id": "os-03-q5",
+   "type": "tf",
+   "q": "Ctrl+C envoie SIGINT au job de premier plan.",
+   "answer": true,
+   "explain": "صحيح (2.4 و 2.5.3)."
+  },
+  {
+   "id": "os-03-q6",
+   "type": "tf",
+   "q": "Les numéros de SIGSTOP et SIGCONT sont identiques sur toutes les architectures.",
+   "answer": false,
+   "explain": "خطأ: تعتمد على المعمارية."
+  },
+  {
+   "id": "os-03-q7",
+   "type": "mcq",
+   "q": "Après Ctrl+Z, quelle commande reprend le job en arrière-plan ?",
+   "options": [
+    "fg %1",
+    "bg %1",
+    "jobs",
+    "kill %1"
+   ],
+   "answer": 1,
+   "explain": "bg = background."
+  },
+  {
+   "id": "os-03-q8",
+   "type": "mcq",
+   "q": "ps -e affiche :",
+   "options": [
+    "les processus de l’utilisateur courant uniquement",
+    "tous les processus",
+    "le format complet",
+    "les jobs du shell"
+   ],
+   "answer": 1,
+   "explain": "-e = كل العمليات."
+  },
+  {
+   "id": "os-03-q9",
+   "type": "tf",
+   "q": "Le contrôle des tâches (job control) est une fonctionnalité du shell.",
+   "answer": true,
+   "explain": "صحيح (2.5)."
+  },
+  {
+   "id": "os-03-q10",
+   "type": "mcq",
+   "q": "Beaucoup de démons interprètent SIGHUP comme :",
+   "options": [
+    "un arrêt forcé",
+    "une demande de rechargement",
+    "une mise en pause",
+    "une demande de priorité"
+   ],
+   "answer": 1,
+   "explain": "إعادة تحميل الإعدادات."
+  },
+  {
+   "id": "os-03-q11",
+   "type": "short",
+   "q": "Pourquoi préférer SIGTERM à SIGKILL ?",
+   "model": "SIGTERM demande une terminaison ordonnée : le processus peut l’intercepter pour fermer ses fichiers, sauvegarder ses données et libérer ses ressources. SIGKILL ne peut pas être intercepté et termine le processus de force, sans nettoyage. On utilise donc SIGTERM d’abord, et SIGKILL seulement si le processus ne répond pas."
+  },
+  {
+   "id": "os-03-q12",
+   "type": "short",
+   "q": "Citer et expliquer les cinq modes d’exécution d’une commande.",
+   "model": "Premier plan (le shell attend la fin), arrière-plan avec & (le shell rend le prompt), différé avec at (à une heure donnée), batch (lorsque la charge le permet), périodique avec cron (crontab)."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "&",
+   "back": "تشغيل في الخلفية، الـ shell يعيد المحث"
+  },
+  {
+   "front": "at 23:30",
+   "back": "تنفيذ مؤجل لمرة واحدة"
+  },
+  {
+   "front": "batch",
+   "back": "تنفيذ عندما يسمح الحمل"
+  },
+  {
+   "front": "0 2 * * *",
+   "back": "كل يوم الساعة 02:00"
+  },
+  {
+   "front": "ps aux",
+   "back": "قائمة مفصلة BSD: USER PID %CPU %MEM"
+  },
+  {
+   "front": "kill sans option",
+   "back": "SIGTERM (15)"
+  },
+  {
+   "front": "SIGHUP (1)",
+   "back": "قطع الاتصال / إعادة تحميل"
+  },
+  {
+   "front": "SIGINT (2)",
+   "back": "Ctrl+C"
+  },
+  {
+   "front": "SIGKILL (9)",
+   "back": "إجباري، لا يُلتقط"
+  },
+  {
+   "front": "SIGSTOP / SIGCONT",
+   "back": "إيقاف / متابعة؛ الأرقام حسب المعمارية"
+  },
+  {
+   "front": "bg %1 / fg %1",
+   "back": "استئناف في الخلفية / إعادة للواجهة"
+  },
+  {
+   "front": "Job",
+   "back": "process group؛ إشارات الطرفية للواجهة"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "2.2.1–2.2.2 Foreground, background &",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "2.2.3 at, 2.2.4 batch",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "2.2.5 cron, crontab -e, 0 2 * * *",
+   "where": "الشرح 1 و 5",
+   "ok": true
+  },
+  {
+   "src": "2.3 ps options and output",
+   "where": "الشرح 2، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "2.4 kill, SIGTERM default, signals table, footnote",
+   "where": "الشرح 3، للحفظ 2 و 3",
+   "ok": true
+  },
+  {
+   "src": "2.5.1–2.5.4 Job control (jobs, Ctrl+Z, bg, fg, kill %1, process group)",
+   "where": "الشرح 4، للحفظ 4، المثال",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الدرس لا يشرح حقول سطر cron الخمسة؛ أضفنا شرحها في «توضيح إضافي» (الشرح 5)."
+ ],
+ "brief": {
+  "minutes": 5,
+  "idea": "الأمر kill **يرسل إشارة**، والافتراضية هي SIGTERM. والـ shell يتحكم في المهام بـ Ctrl+Z و bg و fg.",
+  "visuals": [
+   {
+    "kind": "chips",
+    "title": "خمس طرق لتشغيل أمر (2.2)",
+    "items": [
+     {
+      "k": "cmd",
+      "t": "الواجهة",
+      "d": "الطرفية تنتظر"
+     },
+     {
+      "k": "&",
+      "t": "الخلفية",
+      "d": "الطرفية حرة"
+     },
+     {
+      "k": "at",
+      "t": "وقت محدد",
+      "d": "مرة واحدة",
+      "tone": "purple"
+     },
+     {
+      "k": "batch",
+      "t": "حسب الحمل",
+      "d": "حين يخف الحمل",
+      "tone": "amber"
+     },
+     {
+      "k": "cron",
+      "t": "دوري",
+      "d": "مثلاً كل يوم 02:00",
+      "tone": "green"
+     }
+    ]
+   },
+   {
+    "kind": "chips",
+    "title": "الإشارات الست (2.4)",
+    "items": [
+     {
+      "k": "1",
+      "t": "SIGHUP",
+      "d": "إعادة تحميل"
+     },
+     {
+      "k": "2",
+      "t": "SIGINT",
+      "d": "Ctrl+C"
+     },
+     {
+      "k": "9",
+      "t": "SIGKILL",
+      "d": "لا يُلتقط، بلا تنظيف",
+      "tone": "red"
+     },
+     {
+      "k": "15",
+      "t": "SIGTERM",
+      "d": "إنهاء منظم، الافتراضي",
+      "tone": "green"
+     },
+     {
+      "k": "19*",
+      "t": "SIGSTOP",
+      "d": "إيقاف",
+      "tone": "purple"
+     },
+     {
+      "k": "18*",
+      "t": "SIGCONT",
+      "d": "استئناف",
+      "tone": "purple"
+     }
+    ],
+    "caption": "* رقما STOP و CONT **يعتمدان على المعمارية**"
+   },
+   {
+    "kind": "flow",
+    "title": "التحكم في المهام (2.5)",
+    "items": [
+     {
+      "t": "`./long_task` في الواجهة",
+      "d": "يشغل الطرفية"
+     },
+     {
+      "t": "Ctrl+Z",
+      "d": "المهمة موقوفة، حالتها T",
+      "tone": "purple"
+     },
+     {
+      "t": "`bg %1`",
+      "d": "تكمل في الخلفية",
+      "tone": "green"
+     },
+     {
+      "t": "`fg %1`",
+      "d": "تعود إلى الواجهة"
+     },
+     {
+      "t": "`jobs` يعرضها، `kill %1` يرسل لها إشارة"
+     }
+    ]
+   }
+  ],
+  "points": [
+   {
+    "t": "التحكم في المهام ميزة **الـ shell** لا النواة: `jobs` يعرض، Ctrl+Z يوقف، `bg %1` للخلفية، `fg %1` للواجهة، `kill %1` إشارة.",
+    "star": true
+   },
+   {
+    "t": "الأمر `kill PID` وحده يرسل **SIGTERM** رقم 15. جرّبه **قبل** SIGKILL رقم 9."
+   },
+   {
+    "t": "الفرق: **at** مرة واحدة في وقت محدد، **batch** حين يخف الحمل، **cron** دوري، مثل `0 2 * * *` كل يوم 02:00."
+   },
+   {
+    "t": "خيارات ps: `-e` الكل، `-f` كامل، `-u user` مستخدم معيّن، `aux` تفصيلي، `-o` اختيار الأعمدة."
+   }
+  ],
+  "traps": [
+   "القول إن `kill` **يقتل دائماً**: يرسل إشارة، و SIGSTOP مثلاً يوقف فقط.",
+   "القول إن الإشارة الافتراضية **SIGKILL**: الافتراضي **SIGTERM (15)**."
+  ],
+  "lesson": [
+   {
+    "h": "خمس طرق لتشغيل أمر",
+    "md": "في **الواجهة** تنتظر الطرفية حتى ينتهي الأمر. ومع `&` يعمل في **الخلفية** وتبقى الطرفية حرة. والأمر at يشغّله مرة في وقت محدد، و batch حين يخف الحمل، و cron بشكل دوري، مثلاً `0 2 * * *` كل يوم 02:00.",
+    "v": 0
+   },
+   {
+    "h": "مراقبة العمليات",
+    "md": "الأمر ps وحده يعرض عمليات الطرفية الحالية. أضف `-e` لكل العمليات، و `-f` للتفاصيل الكاملة، و `-u user` لمستخدم معيّن، أو اكتب `ps aux`. والخيار `-o` يختار الأعمدة مثل pid و ppid و stat."
+   },
+   {
+    "h": "الأمر kill يرسل إشارة",
+    "md": "رغم اسمه، الأمر kill **لا يقتل دائماً**: هو يرسل إشارة. بدون رقم يرسل **SIGTERM** رقم 15، أي «انتهِ بنظام». إن لم يستجب البرنامج نستعمل SIGKILL رقم 9، لا يمكن التقاطه لكنه يمنع التنظيف.",
+    "v": 1
+   },
+   {
+    "h": "التحكم في المهام",
+    "md": "هذه ميزة **الـ shell**: تشغّل أمراً طويلاً، تضغط Ctrl+Z فيتوقف، ثم `bg %1` ليكمل في الخلفية أو `fg %1` ليعود إلى الواجهة. والأمر `jobs` يعرض المهام. جاء في امتحان 2025/26.",
+    "v": 2
+   }
+  ]
+ }
+}

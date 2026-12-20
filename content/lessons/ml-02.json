@@ -1,0 +1,645 @@
+{
+ "id": "ml-02",
+ "module": "ml",
+ "n": 2,
+ "title": "أساسيات التعلم الآلي (1): البيانات، تقسيم المجموعة، التعلم، والتعميم",
+ "titleSrc": "Chapter 2: Fundamentals of Machine Learning — Overview and Core Concepts (slides 1–17, 26)",
+ "source": {
+  "file": "Chapter2-slides.pdf",
+  "pages": 46,
+  "teacher": "current",
+  "label": "Chapter 2 (part 1)"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "process",
+  "comparisons"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**التقييس (standard scaler)** في هذا الدرس جاء في **كل الاستجوابات**: $x' = (x - \\mu)/\\sigma$ قبل النموذج (الاستجواب الأول 2025/26 والاستجواب الثاني 2026/27). والمفاهيم (overfitting، تقسيم البيانات، bias–variance) مرشحة لأسئلة قصيرة مثل أسئلة امتحان 2025/26.",
+ "idea": "التعلم الآلي = **سلوك مستخرج من البيانات** بدل أن يُكتب يدوياً. الدرس يبني **4 مفاهيم** يستعملها كل المقياس:\n1. **البيانات**: features (المدخلات) و labels (ما نتنبأ به).\n2. **المجموعة**: تقسيم train / validation / test.\n3. **التعلم**: حلقة forward ← loss ← backward ← update.\n4. **التعميم**: أداء جيد على بيانات **لم يرها** النموذج؛ وعدوّاه underfitting و overfitting.",
+ "quick": [
+  "ML = learn from data, minimal human intervention",
+  "1957 Perceptron · 1986 Backprop · 2012+ DL",
+  "Features = inputs",
+  "Labels = targets",
+  "Numerical · categorical · time-series",
+  "Feature engineering",
+  "Train 60–80% · Val 10–20% · Test 10–20%",
+  "Test set: use once",
+  "Cross-validation",
+  "Forward → loss → backward → update",
+  "Loss: MSE / cross-entropy",
+  "Optimizer: GD, SGD, Adam",
+  "Learning rate",
+  "Generalization",
+  "Underfitting vs overfitting",
+  "Regularization L1/L2, early stopping, augmentation",
+  "Bias–variance trade-off",
+  "Noise · missing · outliers",
+  "Normalization (0–1)",
+  "Standardization (μ = 0, σ = 1)"
+ ],
+ "analogy": "تعلم النموذج يشبه **طالباً يحضّر للامتحان**:\n- **Features** = معطيات التمرين، **Label** = الجواب الصحيح في الحل.\n- **Training set** = التمارين التي يحلها ويصحح نفسه منها، **Validation** = اختبار تجريبي يعدّل به طريقة مراجعته، **Test** = الامتحان الحقيقي: مرة **واحدة** في النهاية.\n- **Overfitting** = طالب **حفظ** حلول التمارين حرفياً، فيسقط أمام تمرين جديد. **Underfitting** = طالب لم يفهم حتى التمارين التي حلها.\n- **التعميم** = النجاح في تمارين **لم يرها**: وهذا هو الهدف الحقيقي.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ما هو التعلم الآلي؟\n- **التعريف:** فرع من AI يجعل الأنظمة **تتعلم من البيانات**، **تكتشف الأنماط**، و**تتخذ القرارات** بأقل تدخل بشري.\n- **الهدف:** خوارزميات تأخذ بيانات، تستعمل **التحليل الإحصائي** لتتنبأ بمخرج، و**تحدّث** المخرج مع وصول بيانات جديدة. الكلمة المفتاح: **تتعلم** (السلوك من البيانات لا من كود مكتوب).\n- **محطات (الشريحة 4):** 1957 **Perceptron** (Rosenblatt، أول شبكة عصبية) · 1967 خوارزمية **أقرب جار** · 1986 **Backpropagation** · 1997 Deep Blue يهزم Kasparov · 2011 Watson يفوز في Jeopardy! · 2016 **AlphaGo** يهزم Lee Sedol. كل قفزة جاءت من **بيانات أكثر + حساب أكثر**.\n- **مستقبل ML و IoT:** **Edge computing** (ML على الجهاز)، **Federated learning** (التدريب مع بقاء البيانات على الأجهزة)، **Explainable AI**، تكامل **5G/6G**، **Quantum ML**. والدرس يربط: edge و federated هما الرد على قيود الفصلين 4 و 5 (نموذج يجب أن يدخل في بضع مئات KB).\n\n### 2) المفهوم 1: البيانات (features و labels)\n- **Features (السمات):** خصائص قابلة للقياس = **مدخلات** النموذج. في IoT: حرارة، رطوبة، ضغط، اهتزاز، صوت. **جودتها** تؤثر مباشرة على الأداء.\n  - **رقمية:** مستمرة (الحرارة) أو منفصلة (عدد الأحداث).\n  - **فئوية:** اسمية (لون) أو ترتيبية (منخفض/متوسط/عالٍ).\n  - **سلسلة زمنية:** نقاط مرتبة بالزمن.\n  - **Feature engineering:** استعمال معرفة المجال **لصنع سمات جديدة** تساعد الخوارزمية.\n- **Labels (التسميات):** **المتغير الهدف**. مثال الصيانة التنبؤية: «عطل» أو «لا عطل».\n  - **Labeled** (سمات + تسميات) ← **supervised**. **Unlabeled** (سمات فقط) ← **unsupervised**.\n  - في **regression** التسمية قيمة **مستمرة**، وفي **classification** **فئة منفصلة**.\n\n### 3) المفهوم 2: تقسيم المجموعة\n\n| المجموعة | النسبة | الدور |\n|---|---|---|\n| **Training** | 60–80% (الأكبر) | تعلم العلاقة بين السمات والتسميات بتعديل المعاملات |\n| **Validation** | 10–20% | ضبط **hyperparameters**، اختيار النموذج، **early stopping** ← منع overfitting |\n| **Test** | 10–20% | محاكاة بيانات **غير مرئية**؛ تقييم نهائي غير متحيز. **يُستعمل مرة واحدة** |\n\n- **لماذا التقسيم؟** تقييم موثوق قابل للتعميم، وكشف overfitting.\n- **Cross-validation:** تدوير مجموعتي التدريب والتحقق للحصول على تقدير أقوى، مفيد خاصة مع **بيانات قليلة** (شائع في IoT).\n- **القاعدة:** إعادة استعمال test تحوّله إلى validation و**تدمر** تقدير التعميم.\n\n### 4) المفهوم 3: عملية التعلم (دورة واحدة = 5 خطوات)\n1. **تهيئة النموذج** (model initialization)\n2. **Forward pass**: حساب المخرج\n3. **حساب الخسارة (loss)**\n4. **Backward pass**: حساب التدرجات\n5. **تحديث المعاملات**\nثم نكرر 2–5 حتى **التقارب** (convergence).\n- **Loss function:** تقيس جودة الأداء: **MSE** (regression)، **Cross-Entropy** (classification).\n- **Optimizer:** يعدل المعاملات لتقليل الخسارة: **Gradient Descent**، **SGD**، **Adam**.\n- **Learning rate:** مقدار التغيير في كل تحديث. **كبير جداً ← تدريب غير مستقر**؛ **صغير جداً ← تقارب بطيء**.\n\n### 5) المفهوم 4: التعميم\n- **التعريف:** قدرة النموذج على الأداء الجيد على بيانات **لم يرها**. **المؤشر:** أداء **متقارب** على train و test.\n\n| | **Underfitting** | **Overfitting** |\n|---|---|---|\n| الوصف | نموذج **بسيط جداً** لا يلتقط النمط | يتعلم train **أكثر من اللازم** بما فيها **الضجيج** والقيم الشاذة |\n| الأداء | **ضعيف** على train و test | **عالٍ** على train، **ضعيف** على test |\n| الأسباب | نموذج بسيط، سمات فقيرة، تدريب قصير | نموذج معقد مقابل بيانات قليلة، بيانات غير كافية، تدريب طويل |\n| العلاج | زيادة السعة، إثراء السمات، تدريب أطول | **Regularization (L1، L2)**، **early stopping**، **data augmentation**، **ensembles** |\n\n### 6) Bias–variance trade-off\n- **Bias:** خطأ من **فرضيات مبسطة جداً**. **Variance:** خطأ من **تعقيد زائد** (حساسية لتفاصيل train).\n- تقليل bias **يزيد** variance غالباً. الهدف: **النقطة الحلوة** التي تقلل الخطأ الكلي.\n- بسيط جداً ← **bias عالٍ، variance منخفض** (underfitting). معقد جداً ← **bias منخفض، variance عالٍ** (overfitting).\n\n### 7) دور البيانات والمعالجة المسبقة\n- **الجودة:** بيانات نظيفة، مناسبة، **ممثِّلة**. **الكمية:** الأكثر يساعد لكن بعائد **متناقص**.\n- **مشاكل البيانات الحقيقية:** **noise** (تذبذب عشوائي)، **missing values**، **outliers** (قيم بعيدة).\n- **تقنيات:** **Cleaning** (الناقص، المكرر)، **Transformation** (normalization، standardization)، **Feature selection**، **Feature engineering**.\n- **Normalization** (الشريحة 26) إلى مجال ثابت (عادة 0–1): $X_{norm} = \\dfrac{X - X_{min}}{X_{max} - X_{min}}$\n- **Standardization:** متوسط **صفر** وتباين **واحد**: $X' = \\dfrac{X - \\mu}{\\sigma}$",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ما هو التعلم الآلي؟\n- **التعريف:** فرع من AI يجعل الأنظمة **تتعلم من البيانات**، **تكتشف الأنماط**، و**تتخذ القرارات** بأقل تدخل بشري.\n- **الهدف:** خوارزميات تأخذ بيانات، تستعمل **التحليل الإحصائي** لتتنبأ بمخرج، و**تحدّث** المخرج مع وصول بيانات جديدة. الكلمة المفتاح: **تتعلم** (السلوك من البيانات لا من كود مكتوب).\n- **محطات (الشريحة 4):** 1957 **Perceptron** (Rosenblatt، أول شبكة عصبية) · 1967 خوارزمية **أقرب جار** · 1986 **Backpropagation** · 1997 Deep Blue يهزم Kasparov · 2011 Watson يفوز في Jeopardy! · 2016 **AlphaGo** يهزم Lee Sedol. كل قفزة جاءت من **بيانات أكثر + حساب أكثر**.\n- **مستقبل ML و IoT:** **Edge computing** (ML على الجهاز)، **Federated learning** (التدريب مع بقاء البيانات على الأجهزة)، **Explainable AI**، تكامل **5G/6G**، **Quantum ML**. والدرس يربط: edge و federated هما الرد على قيود الفصلين 4 و 5 (نموذج يجب أن يدخل في بضع مئات KB).\n\n### 2) المفهوم 1: البيانات (features و labels)\n- **Features (السمات):** خصائص قابلة للقياس = **مدخلات** النموذج. في IoT: حرارة، رطوبة، ضغط، اهتزاز، صوت. **جودتها** تؤثر مباشرة على الأداء.\n  - **رقمية:** مستمرة (الحرارة) أو منفصلة (عدد الأحداث).\n  - **فئوية:** اسمية (لون) أو ترتيبية (منخفض/متوسط/عالٍ).\n  - **سلسلة زمنية:** نقاط مرتبة بالزمن.\n  - **Feature engineering:** استعمال معرفة المجال **لصنع سمات جديدة** تساعد الخوارزمية.\n- **Labels (التسميات):** **المتغير الهدف**. مثال الصيانة التنبؤية: «عطل» أو «لا عطل».\n  - **Labeled** (سمات + تسميات) ← **supervised**. **Unlabeled** (سمات فقط) ← **unsupervised**.\n  - في **regression** التسمية قيمة **مستمرة**، وفي **classification** **فئة منفصلة**.\n\n### 3) المفهوم 2: تقسيم المجموعة\n\n| المجموعة | النسبة | الدور |\n|---|---|---|\n| **Training** | 60–80% (الأكبر) | تعلم العلاقة بين السمات والتسميات بتعديل المعاملات |\n| **Validation** | 10–20% | ضبط **hyperparameters**، اختيار النموذج، **early stopping** ← منع overfitting |\n| **Test** | 10–20% | محاكاة بيانات **غير مرئية**؛ تقييم نهائي غير متحيز. **يُستعمل مرة واحدة** |\n\n- **لماذا التقسيم؟** تقييم موثوق قابل للتعميم، وكشف overfitting.\n- **Cross-validation:** تدوير مجموعتي التدريب والتحقق للحصول على تقدير أقوى، مفيد خاصة مع **بيانات قليلة** (شائع في IoT).\n- **القاعدة:** إعادة استعمال test تحوّله إلى validation و**تدمر** تقدير التعميم.\n\n### 4) المفهوم 3: عملية التعلم (دورة واحدة = 5 خطوات)\n1. **تهيئة النموذج** (model initialization)\n2. **Forward pass**: حساب المخرج\n3. **حساب الخسارة (loss)**\n4. **Backward pass**: حساب التدرجات\n5. **تحديث المعاملات**\nثم نكرر 2–5 حتى **التقارب** (convergence).\n- **Loss function:** تقيس جودة الأداء: **MSE** (regression)، **Cross-Entropy** (classification).\n- **Optimizer:** يعدل المعاملات لتقليل الخسارة: **Gradient Descent**، **SGD**، **Adam**.\n- **Learning rate:** مقدار التغيير في كل تحديث. **كبير جداً ← تدريب غير مستقر**؛ **صغير جداً ← تقارب بطيء**.\n\n### 5) المفهوم 4: التعميم\n- **التعريف:** قدرة النموذج على الأداء الجيد على بيانات **لم يرها**. **المؤشر:** أداء **متقارب** على train و test.\n\n| | **Underfitting** | **Overfitting** |\n|---|---|---|\n| الوصف | نموذج **بسيط جداً** لا يلتقط النمط | يتعلم train **أكثر من اللازم** بما فيها **الضجيج** والقيم الشاذة |\n| الأداء | **ضعيف** على train و test | **عالٍ** على train، **ضعيف** على test |\n| الأسباب | نموذج بسيط، سمات فقيرة، تدريب قصير | نموذج معقد مقابل بيانات قليلة، بيانات غير كافية، تدريب طويل |\n| العلاج | زيادة السعة، إثراء السمات، تدريب أطول | **Regularization (L1، L2)**، **early stopping**، **data augmentation**، **ensembles** |\n\n### 6) Bias–variance trade-off\n- **Bias:** خطأ من **فرضيات مبسطة جداً**. **Variance:** خطأ من **تعقيد زائد** (حساسية لتفاصيل train).\n- تقليل bias **يزيد** variance غالباً. الهدف: **النقطة الحلوة** التي تقلل الخطأ الكلي.\n- بسيط جداً ← **bias عالٍ، variance منخفض** (underfitting). معقد جداً ← **bias منخفض، variance عالٍ** (overfitting).\n\n### 7) دور البيانات والمعالجة المسبقة\n- **الجودة:** بيانات نظيفة، مناسبة، **ممثِّلة**. **الكمية:** الأكثر يساعد لكن بعائد **متناقص**.\n- **مشاكل البيانات الحقيقية:** **noise** (تذبذب عشوائي)، **missing values**، **outliers** (قيم بعيدة).\n- **تقنيات:** **Cleaning** (الناقص، المكرر)، **Transformation** (normalization، standardization)، **Feature selection**، **Feature engineering**.\n- **Normalization** (الشريحة 26) إلى مجال ثابت (عادة 0–1): $X_{norm} = \\dfrac{X - X_{min}}{X_{max} - X_{min}}$\n- **Standardization:** متوسط **صفر** وتباين **واحد**: $X' = \\dfrac{X - \\mu}{\\sigma}$\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 8) أعمق: التقييس كما يأتي في الاستجوابات\n**القاعدة:** النموذج تدرّب على قيم **مقيّسة**، فيجب تطبيق **نفس** $\\mu$ و $\\sigma$ (المحسوبين على **training set**) على كل قراءة جديدة **قبل** النموذج. هذه خطوة من خطوات pipeline الاستدلال على ESP32، وقيم $\\mu, \\sigma$ **تُخزن في الذاكرة** وتُحسب في ميزانية الذاكرة (الدرس 4).\n\n**مثال الاستجواب الأول 2025/26:** $\\mu_T = 25, \\sigma_T = 5$ · $\\mu_H = 50, \\sigma_H = 10$ · $\\mu_L = 300, \\sigma_L = 100$، والمدخل $T = 30, H = 60, L = 500$:\n- $T' = (30 - 25)/5 = 1$ · $H' = (60 - 50)/10 = 1$ · $L' = (500 - 300)/100 = 2$.\n- المعنى: الحرارة أعلى من المتوسط بانحراف معياري **واحد**، والإضاءة بانحرافين.\n\n**لماذا التقييس مهم؟** الإضاءة بالمئات (Lux) والرطوبة بالعشرات (%). دون تقييس، السمة ذات **الأرقام الكبيرة** تسيطر على المجموع الموزون وعلى التدرجات، والتدريب يصبح بطيئاً وغير متوازن.\n\n**Normalization أم standardization؟**\n\n| | Min-max (0–1) | Standardization |\n|---|---|---|\n| يحتاج | $X_{min}, X_{max}$ | $\\mu, \\sigma$ |\n| مجال الناتج | [0, 1] | غير محدود، حول 0 |\n| حساسية للقيم الشاذة | **عالية** (قيمة شاذة واحدة تضغط الباقي) | أقل |\n\n**أخطاء التقسيم الخفية (data leakage):** حساب $\\mu, \\sigma$ على **كل** البيانات قبل التقسيم يُدخل معلومات من test إلى التدريب؛ الصحيح: احسبها على train فقط. وفي السلاسل الزمنية (بيانات IoT مترابطة زمنياً) لا نخلط عشوائياً: نتدرب على **الماضي** ونختبر على **المستقبل**."
+ },
+ "example": {
+  "title": "مثال محلول: تقسيم 10,000 قراءة وتقييس قراءة جديدة",
+  "src": "توضيح إضافي (أرقام من عندنا) مبني على الشرائح 10–11 و 26",
+  "md": "**المعطى:** 10,000 قراءة حرارة ورطوبة مع تسمية «عطل / لا عطل».\n\n**1) التقسيم 70 / 15 / 15:**\n- train = 0.70 × 10,000 = **7,000** · validation = **1,500** · test = **1,500**.\n- مع **5-fold cross-validation** على مجموعة صغيرة: كل fold = 10,000 / 5 = **2,000** قراءة، وكل قراءة تُستعمل مرة للتحقق و 4 مرات للتدريب.\n\n**2) Normalization لقراءة حرارة 30°C** إذا كانت القيم في train بين 10 و 40:\n$X_{norm} = (30 - 10)/(40 - 10) = 20/30 \\approx 0.667$.\n\n**3) Standardization** بـ $\\mu = 25, \\sigma = 5$: $X' = (30 - 25)/5 = 1$.\n\n**4) القراءة:** النموذج حصل على 99% في train و 71% في test ← **overfitting**. العلاج: regularization (L2)، early stopping على validation، أو بيانات أكثر (augmentation)."
+ },
+ "diagrams": [
+  {
+   "kind": "cycle",
+   "caption": "دورة التدريب (الشريحة 12): كرر 2–5 حتى التقارب",
+   "nodes": [
+    {
+     "t": "1. Init",
+     "d": "random parameters"
+    },
+    {
+     "t": "2. Forward",
+     "d": "compute output"
+    },
+    {
+     "t": "3. Loss",
+     "d": "MSE / cross-entropy"
+    },
+    {
+     "t": "4. Backward",
+     "d": "gradients"
+    },
+    {
+     "t": "5. Update",
+     "d": "optimizer step (η)"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "تقسيم المجموعة (الشريحة 10)",
+   "nodes": [
+    {
+     "t": "Train 60–80%",
+     "d": "fit parameters"
+    },
+    {
+     "t": "Validation 10–20%",
+     "d": "tune, early stop"
+    },
+    {
+     "t": "Test 10–20%",
+     "d": "final, use once"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "Bias–variance مع زيادة التعقيد",
+   "nodes": [
+    {
+     "t": "Too simple",
+     "d": "high bias: underfit"
+    },
+    {
+     "t": "Sweet spot",
+     "d": "lowest total error"
+    },
+    {
+     "t": "Too complex",
+     "d": "high variance: overfit"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Machine Learning",
+   "ar": "تعلم الأنماط من البيانات واتخاذ القرار بأقل تدخل بشري."
+  },
+  {
+   "term": "Feature",
+   "ar": "سمة قابلة للقياس = مدخل النموذج (حرارة، اهتزاز…)."
+  },
+  {
+   "term": "Label",
+   "ar": "المتغير الهدف الذي نتنبأ به."
+  },
+  {
+   "term": "Feature engineering",
+   "ar": "صنع سمات جديدة بمعرفة المجال."
+  },
+  {
+   "term": "Training set",
+   "ar": "الجزء الأكبر (60–80%) لتعلم المعاملات."
+  },
+  {
+   "term": "Validation set",
+   "ar": "لضبط hyperparameters واختيار النموذج و early stopping."
+  },
+  {
+   "term": "Test set",
+   "ar": "تقييم نهائي على بيانات غير مرئية، مرة واحدة."
+  },
+  {
+   "term": "Cross-validation",
+   "ar": "تدوير train/validation لتقدير أقوى، خاصة مع بيانات قليلة."
+  },
+  {
+   "term": "Loss function",
+   "ar": "تقيس الخطأ: MSE للانحدار، cross-entropy للتصنيف."
+  },
+  {
+   "term": "Learning rate",
+   "ar": "حجم خطوة التحديث: كبير = غير مستقر، صغير = بطيء."
+  },
+  {
+   "term": "Generalization",
+   "ar": "الأداء الجيد على بيانات جديدة."
+  },
+  {
+   "term": "Overfitting",
+   "ar": "حفظ train مع ضجيجه: عالٍ على train، ضعيف على test."
+  },
+  {
+   "term": "Underfitting",
+   "ar": "نموذج بسيط جداً: ضعيف على train و test."
+  },
+  {
+   "term": "Regularization (L1/L2)",
+   "ar": "عقوبة على كبر الأوزان تحد من overfitting."
+  },
+  {
+   "term": "Bias / Variance",
+   "ar": "خطأ التبسيط مقابل خطأ الحساسية للتعقيد."
+  },
+  {
+   "term": "Standardization",
+   "ar": "x' = (x − μ)/σ: متوسط 0 وتباين 1."
+  },
+  {
+   "term": "Normalization",
+   "ar": "(x − min)/(max − min): مجال 0–1."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "تعريف ML وهدفه",
+   "count": "تعريف + هدف",
+   "remember": "- فرع من AI: **يتعلم من البيانات**، **يكتشف الأنماط**، **يقرر** بأقل تدخل بشري.\n- يستعمل **التحليل الإحصائي** ليتنبأ، ويحدّث المخرج مع البيانات الجديدة.",
+   "exam": "Machine learning is a subset of artificial intelligence that enables systems to learn from data, identify patterns and make decisions with minimal human intervention. Its algorithms take input data and use statistical analysis to predict an output, updating that output as new data becomes available; the behaviour is derived from data, not hand-written.",
+   "hook": "**تعلّم، اكتشف، قرّر**.",
+   "one": "ML يستخرج السلوك من البيانات بدل كتابته يدوياً."
+  },
+  {
+   "id": "m2",
+   "title": "Features و Labels",
+   "count": "تعريفان + أنواع",
+   "remember": "- **Feature** = مدخل قابل للقياس (رقمي، فئوي، سلسلة زمنية).\n- **Label** = الهدف؛ مستمر في regression، فئة في classification.\n- labeled ← supervised · unlabeled ← unsupervised.",
+   "exam": "Features are the individual measurable properties of the observed phenomenon and are the model inputs (numerical, categorical or time-series, e.g. temperature, vibration). Labels are the target variables the model predicts: a continuous value in regression and a discrete category in classification. Labeled data is used by supervised learning, unlabeled data by unsupervised learning.",
+   "hook": "**Feature = سؤال، Label = جواب**.",
+   "one": "السمات تدخل، والتسمية هي ما نريد أن يخرج."
+  },
+  {
+   "id": "m3",
+   "title": "تقسيم train / validation / test",
+   "count": "3 مجموعات + قاعدة",
+   "remember": "- Train **60–80%**: تعلم المعاملات.\n- Validation **10–20%**: hyperparameters، اختيار النموذج، early stopping.\n- Test **10–20%**: تقييم نهائي **مرة واحدة**.\n- Cross-validation: تدوير، مفيد مع بيانات قليلة.",
+   "exam": "The dataset is split into a training set (60-80%, used to learn the parameters), a validation set (10-20%, used to tune hyperparameters, select the model and apply early stopping, which prevents overfitting) and a test set (10-20%, an unbiased evaluation on unseen data, used only once after training). Cross-validation rotates training and validation sets to obtain a more robust estimate, which is valuable for small IoT datasets.",
+   "hook": "**تمارين، اختبار تجريبي، امتحان واحد**.",
+   "one": "ندرّب على الأكبر، نضبط على الوسط، ونحكم مرة واحدة على test."
+  },
+  {
+   "id": "m4",
+   "title": "دورة التعلم",
+   "count": "5 خطوات + 3 مفاهيم",
+   "remember": "Init ← Forward ← Loss ← Backward ← Update (كرر حتى التقارب).\n- Loss: MSE / cross-entropy · Optimizer: GD، SGD، Adam · Learning rate: كبير = غير مستقر، صغير = بطيء.",
+   "exam": "One training iteration: initialize the model, forward pass to compute the output, compute the loss, backward pass to compute gradients, update the parameters; repeat steps 2-5 until convergence. The loss function measures performance (MSE for regression, cross-entropy for classification); the optimizer (gradient descent, SGD, Adam) adjusts parameters to minimize it; the learning rate controls the update size: too high is unstable, too low converges slowly.",
+   "hook": "**أمام، خطأ، خلف، صحّح**.",
+   "one": "نحسب، نقيس الخطأ، نرجع بالتدرج، ونعدّل، ثم نكرر."
+  },
+  {
+   "id": "m5",
+   "title": "Underfitting مقابل Overfitting",
+   "count": "جدول + علاج",
+   "remember": "- **Under:** بسيط، ضعيف على train و test ← سعة أكبر، سمات أغنى، تدريب أطول.\n- **Over:** يحفظ الضجيج، عالٍ على train ضعيف على test ← **L1/L2، early stopping، augmentation، ensembles**.",
+   "exam": "Generalization is the ability to perform well on unseen data, indicated by similar training and test performance. Underfitting: the model is too simple, performing poorly on both sets; fix by increasing capacity, enriching features or training longer. Overfitting: the model learns the training data too well, including noise and outliers, giving high training accuracy but poor test accuracy; it is caused by excessive complexity, insufficient data or overly long training, and prevented by L1/L2 regularization, early stopping, data augmentation and ensemble methods.",
+   "hook": "**Under = لم يفهم، Over = حفظ**.",
+   "one": "النموذج الجيد ينجح في الجديد، لا في المحفوظ فقط."
+  },
+  {
+   "id": "m6",
+   "title": "Bias–variance trade-off",
+   "count": "تعريفان + القاعدة",
+   "remember": "- **Bias** = خطأ التبسيط ← underfitting.\n- **Variance** = خطأ التعقيد ← overfitting.\n- تقليل أحدهما يزيد الآخر غالباً ← النقطة الحلوة.",
+   "exam": "Bias is the error from overly simplistic assumptions; variance is the error from too much complexity. Decreasing bias often increases variance. A too simple model has high bias and low variance (underfitting); a too complex model has low bias and high variance (overfitting). The goal is the sweet spot that minimizes total error, using feature engineering, regularization, ensembles and cross-validation.",
+   "hook": "**أرجوحة**: انزل بطرف يصعد الآخر.",
+   "one": "نبحث عن تعقيد متوسط يقلل مجموع الخطأين."
+  },
+  {
+   "id": "m7",
+   "title": "المعالجة المسبقة: normalization و standardization",
+   "count": "صيغتان + 4 تقنيات",
+   "remember": "- $X_{norm} = (X - X_{min})/(X_{max} - X_{min})$ ← [0, 1].\n- $X' = (X - \\mu)/\\sigma$ ← متوسط 0، تباين 1.\n- Cleaning، Transformation، Feature selection، Feature engineering.\n- مشاكل: noise، missing، outliers.",
+   "exam": "Real-world data contains noise, missing values and outliers, so it is preprocessed: cleaning (missing values, duplicates), transformation, feature selection and feature engineering. Normalization rescales to a fixed range, usually 0-1: Xnorm = (X - Xmin) / (Xmax - Xmin). Standardization gives zero mean and unit variance: X' = (X - mu) / sigma, using the mean and standard deviation of the training data.",
+   "hook": "**Norm = مسطرة 0–1، Stand = كم انحرافاً عن المتوسط**.",
+   "one": "نجعل السمات متقاربة المقياس قبل النموذج."
+  },
+  {
+   "id": "m8",
+   "title": "مستقبل ML و IoT",
+   "count": "5 اتجاهات",
+   "remember": "Edge computing · Federated learning · Explainable AI · 5G/6G · Quantum ML.\n- edge و federated = رد على قيود الذاكرة (الفصلان 4–5).",
+   "exam": "Future directions of ML and IoT: edge computing (ML directly on IoT devices), federated learning (training while data stays on local devices), explainable AI (transparent decisions), 5G/6G integration (faster, more reliable communications) and quantum machine learning. Edge computing and federated learning respond to device constraints: a model must fit in a few hundred KB of SRAM.",
+   "hook": "**E-F-X-5G-Q**.",
+   "one": "الذكاء ينتقل إلى الجهاز، والبيانات تبقى عنده."
+  }
+ ],
+ "mistakes": [
+  "استعمال test أثناء الضبط: يصبح validation ويضيع التقدير النزيه. **test مرة واحدة** في النهاية.",
+  "قول إن overfitting = أداء ضعيف على train: العكس، **عالٍ على train** وضعيف على test.",
+  "علاج underfitting بـ regularization: هذا يزيده سوءاً؛ underfitting يحتاج **سعة أكبر** أو سمات أفضل.",
+  "قلب bias و variance: النموذج **البسيط** = bias عالٍ؛ النموذج **المعقد** = variance عالٍ.",
+  "حساب $\\mu$ و $\\sigma$ لكل قراءة جديدة: نستعمل قيم **التدريب** المخزنة، لا قيم القراءة نفسها.",
+  "الخلط بين normalization (0–1 بـ min و max) و standardization (μ و σ)."
+ ],
+ "think": [
+  {
+   "q": "لماذا يقول الدرس إن cross-validation «قيّم خاصة في IoT»؟",
+   "a": "لأن بيانات IoT **المسمّاة** قليلة غالباً (الأعطال نادرة، والتسمية مكلفة). مع بيانات قليلة، validation set ثابتة صغيرة تعطي تقديراً متقلباً؛ التدوير يجعل كل عينة تُستعمل للتحقق مرة، فيصبح التقدير أقوى."
+  },
+  {
+   "q": "نموذج على ESP32 يعطي نتائج غريبة رغم دقة 95% في الحاسوب. أول شيء تتحقق منه؟",
+   "a": "أن الجهاز يطبق **نفس التقييس** بنفس $\\mu, \\sigma$ قبل النموذج. نسيان التقييس أو استعمال قيم مختلفة يعطي مدخلات خارج ما تدرب عليه النموذج تماماً."
+  }
+ ],
+ "check": [
+  {
+   "id": "ml-02-q1",
+   "type": "mcq",
+   "q": "What is the role of the validation set?",
+   "options": [
+    "Learn the model parameters",
+    "Tune hyperparameters, select the model and apply early stopping",
+    "Give the final unbiased evaluation",
+    "Store the labels"
+   ],
+   "answer": 1,
+   "explain": "train للمعاملات، validation للضبط، test للتقييم النهائي."
+  },
+  {
+   "id": "ml-02-q2",
+   "type": "tf",
+   "q": "The test set may be reused several times during hyperparameter tuning.",
+   "answer": false,
+   "explain": "خطأ: إعادة استعماله تحوله إلى validation وتدمر تقدير التعميم."
+  },
+  {
+   "id": "ml-02-q3",
+   "type": "mcq",
+   "q": "A model reaches 99% on training data and 70% on test data. This is:",
+   "options": [
+    "Underfitting",
+    "Overfitting",
+    "Good generalization",
+    "Data normalization"
+   ],
+   "answer": 1,
+   "explain": "فرق كبير بين train و test = overfitting."
+  },
+  {
+   "id": "ml-02-q4",
+   "type": "mcq",
+   "q": "Which technique does NOT help against overfitting?",
+   "options": [
+    "L2 regularization",
+    "Early stopping",
+    "Data augmentation",
+    "Training much longer on the same data"
+   ],
+   "answer": 3,
+   "explain": "التدريب الطويل من **أسباب** overfitting."
+  },
+  {
+   "id": "ml-02-q5",
+   "type": "mcq",
+   "q": "A very simple model typically has:",
+   "options": [
+    "High bias, low variance",
+    "Low bias, high variance",
+    "Low bias, low variance",
+    "High bias, high variance"
+   ],
+   "answer": 0,
+   "explain": "بسيط = bias عالٍ = underfitting."
+  },
+  {
+   "id": "ml-02-q6",
+   "type": "mcq",
+   "q": "Standardize T = 40 °C with μ = 25 and σ = 5.",
+   "options": [
+    "1",
+    "3",
+    "15",
+    "0.6"
+   ],
+   "answer": 1,
+   "explain": "(40 − 25)/5 = 3."
+  },
+  {
+   "id": "ml-02-q7",
+   "type": "mcq",
+   "q": "Normalize 75 to [0, 1] when Xmin = 50 and Xmax = 150.",
+   "options": [
+    "0.25",
+    "0.5",
+    "0.75",
+    "1.5"
+   ],
+   "answer": 0,
+   "explain": "(75 − 50)/(150 − 50) = 25/100 = 0.25."
+  },
+  {
+   "id": "ml-02-q8",
+   "type": "tf",
+   "q": "A learning rate that is too high can make training unstable.",
+   "answer": true,
+   "explain": "صحيح: كبير = غير مستقر، صغير = بطيء."
+  },
+  {
+   "id": "ml-02-q9",
+   "type": "mcq",
+   "q": "In predictive maintenance, \"failure / no failure\" is:",
+   "options": [
+    "A feature",
+    "A label",
+    "A hyperparameter",
+    "A loss function"
+   ],
+   "answer": 1,
+   "explain": "الهدف = label."
+  },
+  {
+   "id": "ml-02-q10",
+   "type": "mcq",
+   "q": "Which loss is typically used for classification?",
+   "options": [
+    "MSE",
+    "Cross-entropy",
+    "MAE",
+    "R²"
+   ],
+   "answer": 1,
+   "explain": "MSE للانحدار، cross-entropy للتصنيف."
+  },
+  {
+   "id": "ml-02-q11",
+   "type": "short",
+   "q": "Define overfitting and underfitting and give two remedies for each.",
+   "model": "Overfitting: the model learns the training data too well, including noise and outliers, so it performs well on training data but poorly on test data; remedies: L1/L2 regularization, early stopping, data augmentation, ensembles, more data. Underfitting: the model is too simple to capture the patterns and performs poorly on both sets; remedies: increase model capacity, enrich features (feature engineering), train longer."
+  },
+  {
+   "id": "ml-02-q12",
+   "type": "short",
+   "q": "Why must the same standard-scaler parameters be stored on the IoT device?",
+   "model": "The model was trained on standardized inputs x' = (x - mu)/sigma computed with the training-set mean and standard deviation. Every new reading must be transformed with exactly the same mu and sigma before inference, otherwise the inputs fall outside the distribution the model learned. Therefore mu and sigma of each feature are stored on the device and count in its memory budget."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "تعريف ML",
+   "back": "تعلم من البيانات، اكتشاف أنماط، قرار بأقل تدخل بشري"
+  },
+  {
+   "front": "المفاهيم الأربعة",
+   "back": "Data، Dataset، Learning، Generalization"
+  },
+  {
+   "front": "نسب التقسيم",
+   "back": "Train 60–80% · Validation 10–20% · Test 10–20%"
+  },
+  {
+   "front": "دور validation",
+   "back": "hyperparameters، اختيار النموذج، early stopping"
+  },
+  {
+   "front": "خطوات دورة التعلم",
+   "back": "Init، Forward، Loss، Backward، Update"
+  },
+  {
+   "front": "Learning rate",
+   "back": "كبير = غير مستقر · صغير = بطيء"
+  },
+  {
+   "front": "Overfitting",
+   "back": "عالٍ على train، ضعيف على test · L1/L2، early stopping، augmentation، ensembles"
+  },
+  {
+   "front": "Underfitting",
+   "back": "ضعيف على الاثنين · سعة أكبر، سمات أغنى، تدريب أطول"
+  },
+  {
+   "front": "Bias عالٍ يعني؟",
+   "back": "نموذج بسيط جداً ← underfitting"
+  },
+  {
+   "front": "Standardization",
+   "back": "x' = (x − μ)/σ"
+  },
+  {
+   "front": "Normalization",
+   "back": "(x − min)/(max − min) ← [0, 1]"
+  },
+  {
+   "front": "مستقبل ML و IoT",
+   "back": "Edge، Federated، Explainable، 5G/6G، Quantum ML"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "What is ML (definition, purpose)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Brief history + key milestones",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Why ML matters today (everyday, industry)",
+   "where": "الشرح 1 (مختصر)",
+   "ok": true
+  },
+  {
+   "src": "Future of ML and IoT",
+   "where": "الشرح 1، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Core concept 1: features (types, feature engineering)",
+   "where": "الشرح 2، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Core concept 1: labels (labeled/unlabeled)",
+   "where": "الشرح 2، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Core concept 2: dataset split + why + cross-validation",
+   "where": "الشرح 3، للحفظ 3، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "Core concept 3: learning process (5 steps)",
+   "where": "الشرح 4، للحفظ 4، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "Loss, optimizer, learning rate",
+   "where": "الشرح 4، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Core concept 4: generalization, under/overfitting",
+   "where": "الشرح 5، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Diagnosing and fixing overfitting",
+   "where": "الشرح 5 (جدول)",
+   "ok": true
+  },
+  {
+   "src": "Bias–variance trade-off (slides 16, 32)",
+   "where": "الشرح 6، للحفظ 6، المخطط 3",
+   "ok": true
+  },
+  {
+   "src": "Role of data + preprocessing techniques",
+   "where": "الشرح 7، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Normalization / standardization (slide 26)",
+   "where": "الشرح 7، أعمق 8، المثال",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الشريحة 7 تقول «Chapters 4–6 assume all four»: الملفات فيها 5 فصول فقط، والشريحة الأخيرة من الفصل 5 تعلن «Chapter 6». [ناقص: الفصل 6 غير موجود في الملفات]",
+  "الشريحة 19 تكتب «Trained on an labeled dataset»: خطأ لغوي (a labeled).",
+  "أمثلة التقسيم والتقييس الرقمية من عندنا؛ قيم الاستجواب الأول من first_exam.pdf."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "الـ ML يتعلم من البيانات ويكتشف الأنماط ويقرر. ونقسم البيانات إلى تدريب وتحقق واختبار، ونبحث عن نموذج **يعمّم**: لا بسيط جداً ولا حافظ للضجيج.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "دورة التدريب (الشريحة 12): كرر 2–5 حتى التقارب",
+    "items": [
+     {
+      "t": "1. Init",
+      "d": "random parameters"
+     },
+     {
+      "t": "2. Forward",
+      "d": "compute output"
+     },
+     {
+      "t": "3. Loss",
+      "d": "MSE / cross-entropy"
+     },
+     {
+      "t": "4. Backward",
+      "d": "gradients"
+     },
+     {
+      "t": "5. Update",
+      "d": "optimizer step (η)"
+     },
+     {
+      "t": "↺ 1. Init",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "تقسيم المجموعة (الشريحة 10)",
+    "items": [
+     {
+      "t": "Train 60–80%",
+      "d": "fit parameters"
+     },
+     {
+      "t": "Validation 10–20%",
+      "d": "tune, early stop"
+     },
+     {
+      "t": "Test 10–20%",
+      "d": "final, use once"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Bias–variance مع زيادة التعقيد",
+    "items": [
+     {
+      "t": "Too simple",
+      "d": "high bias: underfit"
+     },
+     {
+      "t": "Sweet spot",
+      "d": "lowest total error"
+     },
+     {
+      "t": "Too complex",
+      "d": "high variance: overfit"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "استعمال test أثناء الضبط: يصبح validation ويضيع التقدير النزيه. **test مرة واحدة** في النهاية.",
+   "قول إن overfitting = أداء ضعيف على train: العكس، **عالٍ على train** وضعيف على test.",
+   "علاج underfitting بـ regularization: هذا يزيده سوءاً؛ underfitting يحتاج **سعة أكبر** أو سمات أفضل."
+  ],
+  "lesson": [
+   {
+    "h": "السمات والتسميات",
+    "md": "السمة مدخل قابل للقياس، والتسمية هي الهدف: رقم في الانحدار، وفئة في التصنيف. والبيانات المسمّاة للتعلم الموجّه، وغير المسمّاة لغير الموجّه."
+   },
+   {
+    "h": "تقسيم البيانات",
+    "md": "التدريب 60 إلى 80% لتعلّم المعاملات. والتحقق 10 إلى 20% لاختيار الإعدادات والتوقف المبكر. والاختبار 10 إلى 20% للتقييم النهائي **مرة واحدة**.",
+    "v": 1
+   },
+   {
+    "h": "دورة التعلم",
+    "md": "نبدأ بقيم أولية، ثم حساب أمامي، ثم الخسارة، ثم التدرجات للخلف، ثم التحديث، ونكرر حتى التقارب. ومعدل التعلم الكبير غير مستقر، والصغير بطيء.",
+    "v": 0
+   },
+   {
+    "h": "نقص أم فرط التعلّم؟",
+    "md": "نقص التعلّم: النموذج بسيط، ضعيف على التدريب والاختبار. وفرط التعلّم: يحفظ الضجيج، ممتاز على التدريب وضعيف على الاختبار، وعلاجه L1 أو L2 أو التوقف المبكر أو بيانات أكثر."
+   },
+   {
+    "h": "الانحياز والتباين",
+    "md": "الانحياز خطأ التبسيط ويعطي نقص التعلّم، والتباين خطأ التعقيد ويعطي فرط التعلّم. وتقليل أحدهما يزيد الآخر غالباً، فنبحث عن النقطة الوسط.",
+    "v": 2
+   },
+   {
+    "h": "المعالجة المسبقة",
+    "md": "التطبيع يضع القيم بين 0 و 1: $(X - X_{min}) / (X_{max} - X_{min})$. والتوحيد يجعل المتوسط 0 والتباين 1: $(X - \\mu) / \\sigma$."
+   }
+  ]
+ }
+}

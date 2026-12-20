@@ -1,0 +1,650 @@
+{
+ "id": "ml-01",
+ "module": "ml",
+ "n": 1,
+ "title": "مدخل إلى إنترنت الأشياء: النموذج المرجعي، البيانات الضخمة، والمنصات",
+ "titleSrc": "Chapter 1: Introduction to the Internet of Things (AIoT & TinyML)",
+ "source": {
+  "file": "Chapter1.pdf + Chapter1-slides.pdf",
+  "pages": 36,
+  "teacher": "current",
+  "label": "Chapter 1"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "lists",
+  "comparisons"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "لم يأتِ سؤال تعريفي مباشر من هذا الفصل، لكن **الجزء 3 من الاستجواب الأول 2025/26** (ESP32 + MQTT broker + خدمة استدلال في السحابة) مبني على فكرة هذا الفصل: المنصات السحابية كلها تتواصل بـ **MQTT** وتعالج البيانات في السحابة. الشريحة 24 تقول ذلك صراحة.",
+ "idea": "إنترنت الأشياء يحوّل كل **شيء** إلى **مصدر بيانات**. هذا الفصل يعطي المفردات الأساسية:\n1. **ما هو IoT** (Kevin Ashton 1999، الأشياء المادية والافتراضية، AnyThing).\n2. **النموذج المرجعي**: 4 طبقات أفقية + طبقتان عموديتان (الإدارة والأمن)، والمنصات في **طبقة الخدمة**.\n3. **بيانات IoT = بيانات ضخمة**: مستمرة، مترابطة زمنياً، متغيرة، وتُحوَّل **قبل** إرسالها للسحابة.\n4. **AI ⊃ ML ⊃ DL** و**4 منصات سحابية** (IBM، Azure، Google، AWS).",
+ "quick": [
+  "Kevin Ashton 1999",
+  "Thing: physical / virtual",
+  "AnyTime · AnyWhere · AnyThing",
+  "6 layers: 4 horizontal + 2 vertical",
+  "Management & Security (vertical)",
+  "IoT platform = middleware (Service Layer)",
+  "5 criteria to choose a platform",
+  "Healthcare · Transport · Industry · Building · Agriculture · City",
+  "Challenges: security/privacy, integration, scalability",
+  "Continuous, autocorrelated, dynamic data",
+  "Edge vs cloud analysis",
+  "Transform before the cloud",
+  "AI is the new electricity, data the new coal, IoT the coal-mine",
+  "90% not captured",
+  "AI ⊃ ML ⊃ DL",
+  "IBM Watson · Azure IoT · Google Cloud IoT · AWS IoT",
+  "MQTT everywhere"
+ ],
+ "analogy": "تخيل **مزرعة** فيها مئات الحساسات:\n- كل حساس **شيء مادي** يقيس ويتصل؛ وقراءاته المخزنة في السحابة **أشياء افتراضية**.\n- المنصة (Azure، AWS…) هي **مدير المزرعة** الذي يتكلم لغة كل الأجهزة ويقدم التقارير للتطبيق.\n- الحساسات تنتج **نهراً لا يتوقف** من الأرقام؛ أغلبها يفقد قيمته بعد دقائق. لذلك نلخص وننظف **في المزرعة نفسها** (edge) قبل إرسالها للمدينة (cloud).\n- و**ML** هو المهندس الزراعي الذي يتعلم من هذه الأرقام متى تحتاج النباتات للماء.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ما هو IoT؟\n- **Kevin Ashton** استعمل المصطلح أول مرة سنة **1999**: استبدال البيانات التي يدخلها الإنسان يدوياً بأجهزة (**RFID**، حساسات) تجمع البيانات وترسلها مباشرة للحاسوب.\n- **التعريف:** شبكة من **الأشياء** مزودة بحساسات وبرمجيات وتقنيات أخرى، متصلة لتتبادل البيانات مع أجهزة وأنظمة أخرى **عبر الإنترنت**.\n- **الأشياء نوعان:**\n\n| أشياء مادية (physical) | أشياء افتراضية (virtual) |\n|---|---|\n| تستشعر البيئة (sense) | تحمل البيانات (data) |\n| تؤثر فيها (actuate) | تُخزن وتُعالج |\n| تتصل بالشبكة (connect) | يُوصل إليها من أي مكان |\n\n- كلاهما متصل بالإنترنت ← اتصال **آلي** بين الأجهزة **بدون تدخل بشري**.\n- **من ICT إلى IoT:** ICT أعطت **AnyTime** و**AnyWhere**، و IoT أضاف **AnyThing**.\n- **مثال المنزل الذكي (العودة للبيت):** استشعار (الموقع/geofence، الإضاءة، الحرارة) ← تشغيل (فتح البوابة، الأضواء، التكييف) ← اتصال (كل جهاز يُراقب ويُتحكم فيه عبر الشبكة). السلوك **مبني على البيانات**: أضف جهازاً أو قاعدة فيتكيف المنزل. هذه حلقة **thing ← data ← decision** التي يستعملها كل المقياس.\n\n### 2) النموذج المرجعي لـ IoT\n- **6 طبقات:** **4 أفقية** تقطعها **2 عموديتان**.\n- **الأفقية من الأسفل (الشكل):** **Device Layer** (الأجهزة) ← **Network Layer** (الوسط والتقنية: Wi-Fi، 3G…) ← **Service Layer** (قواعد البيانات والمعالجة) ← **Application Layer** (التطبيقات: صحة، زراعة، مدينة ذكية).\n- الطبقتان العموديتان: **Management** و **Security**، موزعتان على الطبقات الأفقية الأربع.\n- **منصات IoT = IoT middleware** وتقع في **طبقة الخدمة (Service Layer)**: وسيط بين **العتاد** وطبقة **التطبيقات**. تخفي اختلاف الأجهزة والبروتوكولات، وتقدم إدارة الأجهزة والتخزين والتحليل للتطبيق.\n- أمثلة في الدرس: Predix، H2O، Azure IoT، Amazon AWS IoT، Google Cloud Platform.\n\n**معايير اختيار منصة IoT (5):**\n1. **Scalability**: إضافة وحذف الأجهزة بسهولة.\n2. **Ease of Use**: يعمل بأقل تدخل.\n3. **Third-Party Integration**: توافق بين أجهزة وبروتوكولات مختلفة.\n4. **Deployment Options**: يعمل على عتاد وبرمجيات متنوعة.\n5. **Data Security**: أمن البيانات **والأجهزة**.\n\n### 3) أهمية IoT ومجالاته\n- **الأهمية:** الكفاءة والإنتاجية، جمع وتحليل البيانات **في الوقت الحقيقي** ← قرار أفضل، ونماذج عمل وخدمات جديدة.\n\n| المجال | أمثلة الدرس |\n|---|---|\n| الصحة | أجهزة قابلة للارتداء (نبض، حرارة، سكر، نوم)، مراقبة عن بعد |\n| النقل | أنظمة مرور ذكية، سيارات ذاتية القيادة |\n| الصناعة | **صيانة تنبؤية** (predictive maintenance)، مصانع ذكية |\n| المباني | إدارة الموارد، حساسات ذكية، مراقبة عن بعد (طاقة، أمن، HVAC، إضاءة)، أتمتة |\n| الزراعة | استدامة بيئية، خفض التكاليف (ري آلي)، رفع الإنتاجية |\n| المدينة | المرور والمواقف الذكية، السلامة العامة، الطاقة، البنية التحتية |\n\n- **التحديات (3):** الأمن والخصوصية، التكامل مع الأنظمة القديمة (legacy)، **قابلية التوسع**.\n- **الفرص (3):** الابتكار، الكفاءة (أتمتة + تحليل آني)، قرارات أفضل.\n\n### 4) البيانات الضخمة و IoT\n- IoT يربط أجهزة لم تكن متصلة (محركات السيارات، الأجهزة المنزلية) ← **تدفقات بيانات مستمرة** ضخمة ومعقدة ← تحتاج مقاربة **Big Data**. الاثنان **متكاملان**: IoT يعطي الحجم، وأدوات البيانات الضخمة تعطي التحليل.\n- **خصائص بيانات IoT:**\n  - **Continuous data streams**: حالة مستمرة (القرب، الحرارة، التلوث، الموقع).\n  - **Autocorrelated**: مترابطة ذاتياً، على شكل **سلسلة زمنية**.\n  - **Dynamic**: طبيعتها المتغيرة تزيد التعقيد.\n  - **Data examination**: تُحلل في **السحابة** أو على **الحافة** (الحساس أو البوابة).\n- **التحويل قبل السحابة:** تحليل زمني أو مكاني، **تلخيص** على الحافة، **تجميع**، ربط عدة تدفقات، **تنظيف**، ملء القيم الناقصة، **تطبيع (normalization)**، وتحويل الصيغة لما تقبله السحابة.\n- الشريحة 16: التحويل على الجهاز قبل الإرسال هو **أول شكل من TinyML**: يقلل عرض النطاق والتأخير والتكلفة، وهو نفس دافع الفصلين 4 و 5.\n\n### 5) الذكاء الاصطناعي في IoT\n- «**إذا كان AI هو الكهرباء الجديدة، فالبيانات هي الفحم الجديد، و IoT هو منجم الفحم الجديد.**»\n- **90%** من البيانات المولدة **لا تُلتقط** أصلاً، ومن الـ 10% الملتقطة أغلبها **مرتبط بالزمن** ويفقد قيمته بسرعة.\n- **AI ⊃ ML ⊃ DL** (دوائر متداخلة):\n  - **AI**: الهدف العام، آلات تتصرف بذكاء.\n  - **ML**: جزء من AI، النموذج **يُدرَّب على البيانات** بدل أن يُكتب يدوياً.\n  - **DL**: جزء من ML، شبكات عصبية **متعددة الطبقات** تتعلم من التمثيل الخام.\n\n### 6) منصات AI و IoT السحابية\n\n| المنصة | البروتوكولات | اللغات | الميزة |\n|---|---|---|---|\n| **IBM Watson IoT** | MQTT | Python، C#، Java، Node.js | Bluemix PaaS للتحليل والعرض |\n| **Azure IoT Suite** | اتصال ثنائي الاتجاه آمن | Python، Node.js، C، Arduino | **Stream Analytics** (معالجة آنية) |\n| **Google Cloud IoT** | MQTT، HTTP | Go، PHP، Ruby، JS، .NET، Java، Obj-C، Python | **BigQuery** |\n| **AWS IoT** | MQTT، HTTP، WebSockets | Java، Python، Node.js | **Rules engine** و **Lambda** (نماذج مدربة) |\n\n- **القاسم المشترك (الشريحة 24):** كلها توفر اتصال **MQTT**، قناة **ثنائية الاتجاه** جهاز ↔ سحابة، وتحليلاً في الخادم، وتدعم Java و Python و JavaScript. وهذا بالضبط ما تطلبه الاستجوابات (ESP32 + MQTT + خدمة استدلال سحابية).\n- أكثر من **30 منصة** سحابية تخدم قطاعات IoT مختلفة.",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ما هو IoT؟\n- **Kevin Ashton** استعمل المصطلح أول مرة سنة **1999**: استبدال البيانات التي يدخلها الإنسان يدوياً بأجهزة (**RFID**، حساسات) تجمع البيانات وترسلها مباشرة للحاسوب.\n- **التعريف:** شبكة من **الأشياء** مزودة بحساسات وبرمجيات وتقنيات أخرى، متصلة لتتبادل البيانات مع أجهزة وأنظمة أخرى **عبر الإنترنت**.\n- **الأشياء نوعان:**\n\n| أشياء مادية (physical) | أشياء افتراضية (virtual) |\n|---|---|\n| تستشعر البيئة (sense) | تحمل البيانات (data) |\n| تؤثر فيها (actuate) | تُخزن وتُعالج |\n| تتصل بالشبكة (connect) | يُوصل إليها من أي مكان |\n\n- كلاهما متصل بالإنترنت ← اتصال **آلي** بين الأجهزة **بدون تدخل بشري**.\n- **من ICT إلى IoT:** ICT أعطت **AnyTime** و**AnyWhere**، و IoT أضاف **AnyThing**.\n- **مثال المنزل الذكي (العودة للبيت):** استشعار (الموقع/geofence، الإضاءة، الحرارة) ← تشغيل (فتح البوابة، الأضواء، التكييف) ← اتصال (كل جهاز يُراقب ويُتحكم فيه عبر الشبكة). السلوك **مبني على البيانات**: أضف جهازاً أو قاعدة فيتكيف المنزل. هذه حلقة **thing ← data ← decision** التي يستعملها كل المقياس.\n\n### 2) النموذج المرجعي لـ IoT\n- **6 طبقات:** **4 أفقية** تقطعها **2 عموديتان**.\n- **الأفقية من الأسفل (الشكل):** **Device Layer** (الأجهزة) ← **Network Layer** (الوسط والتقنية: Wi-Fi، 3G…) ← **Service Layer** (قواعد البيانات والمعالجة) ← **Application Layer** (التطبيقات: صحة، زراعة، مدينة ذكية).\n- الطبقتان العموديتان: **Management** و **Security**، موزعتان على الطبقات الأفقية الأربع.\n- **منصات IoT = IoT middleware** وتقع في **طبقة الخدمة (Service Layer)**: وسيط بين **العتاد** وطبقة **التطبيقات**. تخفي اختلاف الأجهزة والبروتوكولات، وتقدم إدارة الأجهزة والتخزين والتحليل للتطبيق.\n- أمثلة في الدرس: Predix، H2O، Azure IoT، Amazon AWS IoT، Google Cloud Platform.\n\n**معايير اختيار منصة IoT (5):**\n1. **Scalability**: إضافة وحذف الأجهزة بسهولة.\n2. **Ease of Use**: يعمل بأقل تدخل.\n3. **Third-Party Integration**: توافق بين أجهزة وبروتوكولات مختلفة.\n4. **Deployment Options**: يعمل على عتاد وبرمجيات متنوعة.\n5. **Data Security**: أمن البيانات **والأجهزة**.\n\n### 3) أهمية IoT ومجالاته\n- **الأهمية:** الكفاءة والإنتاجية، جمع وتحليل البيانات **في الوقت الحقيقي** ← قرار أفضل، ونماذج عمل وخدمات جديدة.\n\n| المجال | أمثلة الدرس |\n|---|---|\n| الصحة | أجهزة قابلة للارتداء (نبض، حرارة، سكر، نوم)، مراقبة عن بعد |\n| النقل | أنظمة مرور ذكية، سيارات ذاتية القيادة |\n| الصناعة | **صيانة تنبؤية** (predictive maintenance)، مصانع ذكية |\n| المباني | إدارة الموارد، حساسات ذكية، مراقبة عن بعد (طاقة، أمن، HVAC، إضاءة)، أتمتة |\n| الزراعة | استدامة بيئية، خفض التكاليف (ري آلي)، رفع الإنتاجية |\n| المدينة | المرور والمواقف الذكية، السلامة العامة، الطاقة، البنية التحتية |\n\n- **التحديات (3):** الأمن والخصوصية، التكامل مع الأنظمة القديمة (legacy)، **قابلية التوسع**.\n- **الفرص (3):** الابتكار، الكفاءة (أتمتة + تحليل آني)، قرارات أفضل.\n\n### 4) البيانات الضخمة و IoT\n- IoT يربط أجهزة لم تكن متصلة (محركات السيارات، الأجهزة المنزلية) ← **تدفقات بيانات مستمرة** ضخمة ومعقدة ← تحتاج مقاربة **Big Data**. الاثنان **متكاملان**: IoT يعطي الحجم، وأدوات البيانات الضخمة تعطي التحليل.\n- **خصائص بيانات IoT:**\n  - **Continuous data streams**: حالة مستمرة (القرب، الحرارة، التلوث، الموقع).\n  - **Autocorrelated**: مترابطة ذاتياً، على شكل **سلسلة زمنية**.\n  - **Dynamic**: طبيعتها المتغيرة تزيد التعقيد.\n  - **Data examination**: تُحلل في **السحابة** أو على **الحافة** (الحساس أو البوابة).\n- **التحويل قبل السحابة:** تحليل زمني أو مكاني، **تلخيص** على الحافة، **تجميع**، ربط عدة تدفقات، **تنظيف**، ملء القيم الناقصة، **تطبيع (normalization)**، وتحويل الصيغة لما تقبله السحابة.\n- الشريحة 16: التحويل على الجهاز قبل الإرسال هو **أول شكل من TinyML**: يقلل عرض النطاق والتأخير والتكلفة، وهو نفس دافع الفصلين 4 و 5.\n\n### 5) الذكاء الاصطناعي في IoT\n- «**إذا كان AI هو الكهرباء الجديدة، فالبيانات هي الفحم الجديد، و IoT هو منجم الفحم الجديد.**»\n- **90%** من البيانات المولدة **لا تُلتقط** أصلاً، ومن الـ 10% الملتقطة أغلبها **مرتبط بالزمن** ويفقد قيمته بسرعة.\n- **AI ⊃ ML ⊃ DL** (دوائر متداخلة):\n  - **AI**: الهدف العام، آلات تتصرف بذكاء.\n  - **ML**: جزء من AI، النموذج **يُدرَّب على البيانات** بدل أن يُكتب يدوياً.\n  - **DL**: جزء من ML، شبكات عصبية **متعددة الطبقات** تتعلم من التمثيل الخام.\n\n### 6) منصات AI و IoT السحابية\n\n| المنصة | البروتوكولات | اللغات | الميزة |\n|---|---|---|---|\n| **IBM Watson IoT** | MQTT | Python، C#، Java، Node.js | Bluemix PaaS للتحليل والعرض |\n| **Azure IoT Suite** | اتصال ثنائي الاتجاه آمن | Python، Node.js، C، Arduino | **Stream Analytics** (معالجة آنية) |\n| **Google Cloud IoT** | MQTT، HTTP | Go، PHP، Ruby، JS، .NET، Java، Obj-C، Python | **BigQuery** |\n| **AWS IoT** | MQTT، HTTP، WebSockets | Java، Python، Node.js | **Rules engine** و **Lambda** (نماذج مدربة) |\n\n- **القاسم المشترك (الشريحة 24):** كلها توفر اتصال **MQTT**، قناة **ثنائية الاتجاه** جهاز ↔ سحابة، وتحليلاً في الخادم، وتدعم Java و Python و JavaScript. وهذا بالضبط ما تطلبه الاستجوابات (ESP32 + MQTT + خدمة استدلال سحابية).\n- أكثر من **30 منصة** سحابية تخدم قطاعات IoT مختلفة.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 7) أعمق: كيف تربط هذا الفصل بأسئلة الامتحان؟\n**أ) أين يجري النموذج؟ (edge مقابل cloud)** — هذا سؤال الجزء 3 من الاستجواب الأول.\n\n| | الاستدلال على الجهاز (edge / TinyML) | الاستدلال في السحابة (MQTT) |\n|---|---|---|\n| التأخير | صغير، لا شبكة | يزيد بزمن الذهاب والإياب |\n| العمل دون اتصال | نعم | لا: إذا سقطت الشبكة يتوقف |\n| الخصوصية | البيانات لا تغادر الجهاز | البيانات الخام تنتقل |\n| حجم النموذج | محدود جداً (KB) | غير محدود تقريباً |\n| التحديث | صعب (OTA) | سهل (في الخادم فقط) |\n| الطاقة | حساب على الجهاز | الإرسال اللاسلكي مكلف |\n\n**ب) دور كل مكون في سلسلة MQTT السحابية:**\n- **ESP32 client**: يقرأ الحساسات، (قد يطبع البيانات)، **ينشر** (publish) القياسات على topic، و**يشترك** (subscribe) في topic النتيجة.\n- **MQTT broker**: **يوجّه** الرسائل بين الناشرين والمشتركين حسب الـ topic، ولا يحسب شيئاً.\n- **Cloud inference service**: مشترك في topic البيانات، **يطبق النموذج**، وينشر **التنبؤ** على topic النتائج.\n\n**ج) لماذا «90% لا تُلتقط»؟** لأن الإرسال الدائم مكلف (طاقة، عرض نطاق)، ولأن قيمة القياس **تزول بسرعة**. الحل الذي يبني عليه المقياس: نقل الذكاء **إلى الجهاز** (TinyML) ليأخذ القرار فوراً ويرسل فقط ما يهم.\n\n**د) ملاحظات واقعية (للفهم، لا للحفظ):**\n- **Predix** منصة **GE Digital**، وليست IBM كما تكتب الشريحة 7 («IBM Predix»).\n- **Google Cloud IoT Core** أُوقفت رسمياً في **16 أوت 2023**؛ الدرس يعرضها كما هي، فاحفظها كما في الدرس للامتحان.\n- **Bluemix** هو الاسم القديم لـ **IBM Cloud**."
+ },
+ "example": {
+  "title": "مثال محلول: من حساس الحرارة إلى قرار الري",
+  "src": "توضيح إضافي مبني على الدرس (المنزل الذكي، الزراعة، تحويل البيانات)",
+  "md": "**المعطى:** حساس حرارة ورطوبة في حقل يرسل قراءة كل ثانية. نريد قرار «اسقِ / لا تسقِ».\n\n**التطبيق خطوة بخطوة:**\n1. **شيء مادي:** الحساس (sense) + مضخة الري (actuate) + Wi-Fi (connect).\n2. **بيانات IoT:** تدفق **مستمر**، **مترابط زمنياً** (حرارة الدقيقة تشبه حرارة الدقيقة السابقة)، **متغير** (نهار/ليل).\n3. **تحويل على الحافة قبل السحابة:** تنظيف القراءات الشاذة، ملء القيم الناقصة، **تلخيص** 60 قراءة في متوسط كل دقيقة ← نرسل **1 بدل 60** (توفير 98% من الإرسال).\n4. **القرار:** إما نموذج صغير على الجهاز (edge) يقرر فوراً، أو نرسل المتوسط بـ MQTT إلى منصة سحابية (AWS IoT مثلاً) تطبق النموذج وترد بالأمر.\n5. **المنصة:** تختار حسب المعايير الخمسة: قابلة للتوسع (مئات الحساسات)، سهلة، تتكامل مع أجهزة مختلفة، خيارات نشر، **أمن البيانات والأجهزة**.\n\n**ما تكتبه في الامتحان:** سمِّ الطبقة (المنصة في Service Layer)، خصائص البيانات الثلاث، وأين يجري الاستدلال مع ميزة وعيب."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "حلقة المقياس كله: الشيء ← البيانات ← القرار",
+   "nodes": [
+    {
+     "t": "Thing",
+     "d": "senses, actuates, connects"
+    },
+    {
+     "t": "Data",
+     "d": "continuous, autocorrelated stream"
+    },
+    {
+     "t": "Edge transform",
+     "d": "clean, summarize, normalize"
+    },
+    {
+     "t": "Model",
+     "d": "ML / DL (Ch. 2-3)"
+    },
+    {
+     "t": "Decision",
+     "d": "actuate or alert"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "AI ⊃ ML ⊃ DL (الشريحة 18)",
+   "nodes": [
+    {
+     "t": "AI",
+     "d": "machines act intelligently"
+    },
+    {
+     "t": "ML",
+     "d": "model fitted to data"
+    },
+    {
+     "t": "DL",
+     "d": "multi-layer neural networks"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "الاستدلال السحابي عبر MQTT (الاستجواب الأول، الجزء 3)",
+   "nodes": [
+    {
+     "t": "ESP32 client",
+     "d": "publish sensors/data"
+    },
+    {
+     "t": "MQTT broker",
+     "d": "routes by topic"
+    },
+    {
+     "t": "Cloud inference",
+     "d": "runs the model"
+    },
+    {
+     "t": "MQTT broker",
+     "d": "publish result topic"
+    },
+    {
+     "t": "ESP32 client",
+     "d": "subscribed, acts"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Internet of Things (IoT)",
+   "ar": "شبكة أشياء فيها حساسات وبرمجيات تتبادل البيانات عبر الإنترنت دون تدخل بشري."
+  },
+  {
+   "term": "Physical thing",
+   "ar": "شيء مادي: يستشعر، يؤثر، يتصل."
+  },
+  {
+   "term": "Virtual thing",
+   "ar": "شيء افتراضي: بيانات تُخزن وتُعالج ويُوصل إليها من أي مكان."
+  },
+  {
+   "term": "AnyThing",
+   "ar": "البعد الذي أضافه IoT إلى AnyTime و AnyWhere في ICT."
+  },
+  {
+   "term": "IoT reference model",
+   "ar": "6 طبقات: 4 أفقية + الإدارة والأمن عمودياً."
+  },
+  {
+   "term": "IoT platform / middleware",
+   "ar": "وسيط في طبقة الخدمة بين العتاد والتطبيقات."
+  },
+  {
+   "term": "Scalability",
+   "ar": "قابلية التوسع: إضافة وحذف أجهزة بسهولة، وإدارة حجم البيانات."
+  },
+  {
+   "term": "Predictive maintenance",
+   "ar": "صيانة تنبؤية: توقع العطل قبل وقوعه من بيانات الحساسات."
+  },
+  {
+   "term": "Autocorrelated data",
+   "ar": "بيانات مترابطة ذاتياً، كل قيمة تشبه سابقتها (سلسلة زمنية)."
+  },
+  {
+   "term": "Edge",
+   "ar": "الحافة: التحليل على الحساس أو البوابة بدل السحابة."
+  },
+  {
+   "term": "Normalization",
+   "ar": "تطبيع: تحويل القيم إلى مجال ثابت قبل الإرسال أو النموذج."
+  },
+  {
+   "term": "TinyML",
+   "ar": "تشغيل نماذج ML على متحكمات صغيرة جداً (ذاكرة بالـ KB)."
+  },
+  {
+   "term": "MQTT",
+   "ar": "بروتوكول نشر/اشتراك خفيف عبر broker، تدعمه كل المنصات الأربع."
+  },
+  {
+   "term": "Rules engine (AWS)",
+   "ar": "محرك قواعد يدمج ويحوّل بيانات الأجهزة مع خدمات AWS الأخرى."
+  },
+  {
+   "term": "Stream Analytics (Azure)",
+   "ar": "خدمة Azure لمعالجة البيانات في الوقت الحقيقي."
+  },
+  {
+   "term": "BigQuery (Google)",
+   "ar": "خدمة Google لتحليل البيانات وعرضها."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "تعريف IoT وأصله",
+   "count": "تعريف + تاريخ + نوعا الأشياء",
+   "remember": "- **Kevin Ashton، 1999**: أجهزة (RFID، حساسات) بدل الإدخال اليدوي.\n- شبكة **أشياء** + حساسات + برمجيات تتبادل البيانات **عبر الإنترنت**.\n- **مادية** (sense، actuate، connect) و**افتراضية** (data، stored/processed، accessed).\n- ICT: AnyTime، AnyWhere ← IoT يضيف **AnyThing**.",
+   "exam": "The term Internet of Things was first used by Kevin Ashton in 1999. IoT is a network of objects (things) embedded with sensors, software and other technologies that connect and exchange data with other devices and systems over the internet, without human intervention. Things are physical (sense, actuate, connect) or virtual (data that is stored, processed and accessed). ICT gave AnyTime and AnyWhere communication; IoT adds AnyThing.",
+   "hook": "**1999 + 3A**: AnyTime, AnyWhere, AnyThing.",
+   "one": "IoT = أشياء متصلة تتبادل البيانات وحدها، والجديد فيها AnyThing."
+  },
+  {
+   "id": "m2",
+   "title": "النموذج المرجعي ومكان المنصة",
+   "count": "6 طبقات + مكان المنصة",
+   "remember": "- **4 أفقية**: Device ← Network ← Service ← Application.\n- **2 عموديتان** (Management، Security) على كل الطبقات.\n- المنصة = **middleware** في **Service Layer**: وسيط بين العتاد والتطبيقات.",
+   "exam": "The IoT reference model has six layers: four horizontal layers (Device, Network, Service and Application) crossed by two vertical layers, Management and Security, which span all of them. IoT platforms (IoT middleware) belong to the Service Layer and mediate between the hardware and the application layers, hiding device and protocol heterogeneity.",
+   "hook": "**4 + 2**: أربعة طوابق ومصعدان (الإدارة والأمن).",
+   "one": "المنصة وسيط في طبقة الخدمة، والإدارة والأمن يقطعان الكل."
+  },
+  {
+   "id": "m3",
+   "title": "معايير اختيار منصة IoT",
+   "count": "5 معايير",
+   "remember": "1. Scalability\n2. Ease of Use\n3. Third-Party Integration\n4. Deployment Options\n5. Data Security (البيانات والأجهزة)",
+   "exam": "Five criteria for choosing an IoT platform: scalability (easy addition and removal of devices), ease of use (works with minimal intervention), third-party integration (interoperability between devices and protocols), deployment options (wide range of hardware and software) and data security (security of both data and devices).",
+   "hook": "**S-E-T-D-S**: Scale, Easy, Third-party, Deploy, Security.",
+   "one": "منصة جيدة: تتوسع، سهلة، متوافقة، تنتشر في كل مكان، وآمنة."
+  },
+  {
+   "id": "m4",
+   "title": "التحديات والفرص",
+   "count": "3 + 3",
+   "remember": "- **تحديات:** الأمن والخصوصية، التكامل مع الأنظمة القديمة، قابلية التوسع.\n- **فرص:** الابتكار، الكفاءة، قرارات أفضل.",
+   "exam": "Challenges of IoT: security and privacy (protect data from cyber-attacks, guarantee privacy), integration with existing legacy systems (compatibility and interoperability) and scalability (managing many devices and their data). Opportunities: innovation (new products and services), efficiency (automation and real-time analysis reduce costs) and improved, data-driven decision-making.",
+   "hook": "**أمن، قديم، كثير** ضد **جديد، أسرع، أذكى**.",
+   "one": "IoT يواجه الأمن والتكامل والتوسع، ويفتح الابتكار والكفاءة والقرار."
+  },
+  {
+   "id": "m5",
+   "title": "خصائص بيانات IoT",
+   "count": "4 خصائص",
+   "remember": "- **Continuous streams** (قرب، حرارة، تلوث، موقع).\n- **Autocorrelated** (سلسلة زمنية).\n- **Dynamic** (متغيرة).\n- **Examination** في السحابة أو على الحافة.",
+   "exam": "IoT data forms continuous data streams of status information (proximity, temperature, pollution, geolocation); it is autocorrelated and presented as time series; it is dynamic, which adds complexity; and it can be examined either in the cloud or at the edge (sensor or gateway). Its volume and complexity require a big-data approach.",
+   "hook": "**م-ت-م-أ**: مستمرة، مترابطة، متغيرة، أين نحللها.",
+   "one": "بيانات IoT نهر زمني لا يتوقف ويتغير، نحلله في السحابة أو على الحافة."
+  },
+  {
+   "id": "m6",
+   "title": "تحويل البيانات قبل السحابة",
+   "count": "8 عمليات + الفائدة",
+   "remember": "تحليل زمني/مكاني، تلخيص على الحافة، تجميع، ربط تدفقات، تنظيف، ملء الناقص، تطبيع، تحويل الصيغة.\n- الفائدة: أقل **عرض نطاق، تأخير، تكلفة** = أول شكل من **TinyML**.",
+   "exam": "Before reaching the cloud, IoT data is transformed: temporal or spatial analysis, summarizing at the edge, aggregation, correlating multiple streams, cleaning, filling missing values, normalizing and converting to formats the cloud accepts. Doing this on the device reduces bandwidth, latency and cost; it is the first form of TinyML.",
+   "hook": "**نظّف، لخّص، طبّع، ثم أرسل**.",
+   "one": "المعالجة على الجهاز قبل الإرسال توفر الشبكة والوقت والمال."
+  },
+  {
+   "id": "m7",
+   "title": "AI و ML و DL، وجملة الفحم",
+   "count": "3 تعاريف + جملة + رقم",
+   "remember": "- AI ⊃ ML ⊃ DL.\n- «AI = الكهرباء الجديدة، البيانات = الفحم، IoT = منجم الفحم».\n- **90%** لا تُلتقط، وأغلب الـ 10% تفقد قيمتها مع الزمن.",
+   "exam": "AI is the broad goal of making machines act intelligently; ML is the subset of AI in which a model is fitted to data instead of being hand-written; DL is the subset of ML that uses multi-layer neural networks learned from raw representations. If AI is the new electricity, data is the new coal and IoT the new coal-mine: about 90% of generated data is not captured, and most of the captured 10% is time-dependent and quickly loses its value.",
+   "hook": "**دوائر داخل دوائر**: DL داخل ML داخل AI.",
+   "one": "IoT ينتج البيانات، و ML/DL يحولانها إلى قرارات."
+  },
+  {
+   "id": "m8",
+   "title": "المنصات السحابية الأربع",
+   "count": "4 منصات × ميزة",
+   "remember": "- **IBM Watson**: MQTT، Bluemix PaaS.\n- **Azure**: Stream Analytics.\n- **Google Cloud IoT**: MQTT + HTTP، BigQuery.\n- **AWS IoT**: MQTT، HTTP، WebSockets، Rules engine، Lambda.\n- المشترك: **MQTT** + اتصال **ثنائي الاتجاه** + تحليل في الخادم.",
+   "exam": "IBM Watson IoT offers device management, MQTT connectivity and Bluemix PaaS analytics; Azure IoT Suite offers secure bidirectional communication and Azure Stream Analytics for real-time processing; Google Cloud IoT supports MQTT and HTTP with BigQuery analytics; AWS IoT communicates via MQTT, HTTP and WebSockets with a rules engine and AWS Lambda for custom-trained models. All four provide MQTT connectivity, bidirectional device-cloud channels and server-side analytics.",
+   "hook": "**كلهم يتكلمون MQTT**.",
+   "one": "أربع منصات، لكل واحدة أداة تحليل، وكلها تتصل بـ MQTT."
+  }
+ ],
+ "mistakes": [
+  "نسبة المصطلح إلى سنة أخرى أو شخص آخر: **Kevin Ashton، 1999**.",
+  "قول إن الطبقات الست كلها أفقية: **4 أفقية + 2 عموديتان** (الإدارة والأمن).",
+  "وضع المنصة في طبقة التطبيقات: المنصة **middleware** في **طبقة الخدمة**.",
+  "قول إن بيانات IoT **مستقلة** بين القياسات: هي **مترابطة ذاتياً** (سلسلة زمنية).",
+  "الخلط بين التحويل على الحافة والتحليل في السحابة: التنظيف والتلخيص والتطبيع **قبل** الإرسال.",
+  "قلب الاحتواء: DL **داخل** ML، و ML **داخل** AI، وليس العكس.",
+  "قول إن الـ broker يشغل النموذج: الـ broker **يوجّه الرسائل فقط**؛ خدمة الاستدلال هي التي تحسب."
+ ],
+ "think": [
+  {
+   "q": "لماذا يقول الدرس إن تحويل البيانات على الجهاز قبل الإرسال هو «أول شكل من TinyML»؟",
+   "a": "لأنه نفس الفكرة: نقل جزء من **الحساب إلى الجهاز** لتقليل ما يُرسل. التلخيص والتنظيف على الحافة يقللان عرض النطاق والتأخير والتكلفة، وTinyML يذهب أبعد فيشغل **النموذج نفسه** على الجهاز. لذلك الفصلان 4 و 5 يقيسان حجم النموذج ويصغرانه."
+  },
+  {
+   "q": "شركة تريد مراقبة 10 آلاف عداد كهرباء. أي معيار لاختيار المنصة هو الأهم، ولماذا؟",
+   "a": "**Scalability** أولاً: إضافة وحذف آلاف الأجهزة وإدارة حجم بياناتها؛ ثم **Data Security** لأن بيانات الاستهلاك تكشف عادات السكان. المعايير الأخرى مهمة لكنها لا تنقذ منصة لا تتوسع."
+  },
+  {
+   "q": "إذا كان 90% من بيانات IoT لا يُلتقط، أليس هذا مشكلة؟",
+   "a": "هو مشكلة وفرصة: البيانات تفقد قيمتها بسرعة، فإرسالها كلها للسحابة مكلف وغير مفيد. الحل أن **يقرر الجهاز** محلياً (edge AI) ويرسل ما يهم فقط، وهذا هدف المقياس."
+  }
+ ],
+ "check": [
+  {
+   "id": "ml-01-q1",
+   "type": "mcq",
+   "q": "Who first used the term \"Internet of Things\", and when?",
+   "options": [
+    "Tim Berners-Lee, 1989",
+    "Kevin Ashton, 1999",
+    "Vint Cerf, 1974",
+    "Mark Weiser, 1991"
+   ],
+   "answer": 1,
+   "explain": "Kevin Ashton، 1999، في سياق RFID."
+  },
+  {
+   "id": "ml-01-q2",
+   "type": "mcq",
+   "q": "Which dimension did IoT add to ICT's AnyTime and AnyWhere?",
+   "options": [
+    "AnyOne",
+    "AnyThing",
+    "AnyNetwork",
+    "AnyCloud"
+   ],
+   "answer": 1,
+   "explain": "IoT أضاف **AnyThing**."
+  },
+  {
+   "id": "ml-01-q3",
+   "type": "tf",
+   "q": "In the IoT reference model, Management and Security are vertical layers that span the four horizontal layers.",
+   "answer": true,
+   "explain": "صحيح: 4 أفقية + 2 عموديتان."
+  },
+  {
+   "id": "ml-01-q4",
+   "type": "mcq",
+   "q": "IoT platforms (middleware) belong to which layer of the reference model?",
+   "options": [
+    "Application layer",
+    "Service layer",
+    "Physical layer",
+    "Security layer"
+   ],
+   "answer": 1,
+   "explain": "طبقة الخدمة، وسيط بين العتاد والتطبيقات."
+  },
+  {
+   "id": "ml-01-q5",
+   "type": "mcq",
+   "q": "Which is NOT one of the five criteria for choosing an IoT platform?",
+   "options": [
+    "Scalability",
+    "Third-party integration",
+    "Lowest number of supported languages",
+    "Data security"
+   ],
+   "answer": 2,
+   "explain": "المعايير: Scalability، Ease of Use، Third-Party Integration، Deployment Options، Data Security."
+  },
+  {
+   "id": "ml-01-q6",
+   "type": "tf",
+   "q": "IoT data is typically independent from one reading to the next.",
+   "answer": false,
+   "explain": "خطأ: هي **autocorrelated** على شكل سلسلة زمنية."
+  },
+  {
+   "id": "ml-01-q7",
+   "type": "mcq",
+   "q": "Which operation is part of IoT data transformation before the cloud?",
+   "options": [
+    "Training a transformer",
+    "Filling in missing values",
+    "Deleting the device firmware",
+    "Buying more bandwidth"
+   ],
+   "answer": 1,
+   "explain": "التنظيف، ملء الناقص، التلخيص، التطبيع، التجميع… كلها قبل السحابة."
+  },
+  {
+   "id": "ml-01-q8",
+   "type": "mcq",
+   "q": "Which statement about AI, ML and DL is correct?",
+   "options": [
+    "AI is a subset of DL",
+    "ML is a subset of DL",
+    "DL is a subset of ML, which is a subset of AI",
+    "They are unrelated fields"
+   ],
+   "answer": 2,
+   "explain": "دوائر متداخلة: DL ⊂ ML ⊂ AI."
+  },
+  {
+   "id": "ml-01-q9",
+   "type": "mcq",
+   "q": "Which AWS IoT service runs custom-trained models?",
+   "options": [
+    "BigQuery",
+    "AWS Lambda",
+    "Stream Analytics",
+    "Bluemix"
+   ],
+   "answer": 1,
+   "explain": "Lambda في AWS؛ BigQuery لـ Google؛ Stream Analytics لـ Azure؛ Bluemix لـ IBM."
+  },
+  {
+   "id": "ml-01-q10",
+   "type": "tf",
+   "q": "According to the chapter, all four cloud platforms provide MQTT connectivity and bidirectional device–cloud communication.",
+   "answer": true,
+   "explain": "صحيح حسب الشريحة 24 (القاسم المشترك)."
+  },
+  {
+   "id": "ml-01-q11",
+   "type": "short",
+   "q": "In a cloud-inference system, explain the role of the ESP32 client, the MQTT broker and the cloud inference service.",
+   "model": "The ESP32 client reads the sensors, optionally preprocesses the readings and publishes them to a data topic, then subscribes to a result topic and acts on the prediction. The MQTT broker only routes messages between publishers and subscribers according to topics. The cloud inference service subscribes to the data topic, runs the ML model on each message and publishes the prediction back on the result topic."
+  },
+  {
+   "id": "ml-01-q12",
+   "type": "short",
+   "q": "Give the four characteristics of IoT data and say why they call for a big-data approach.",
+   "model": "IoT data consists of continuous data streams (status such as temperature, proximity, pollution, geolocation), is autocorrelated time series, is dynamic (its nature changes over time) and can be examined in the cloud or at the edge. Because many previously unconnected devices produce this data continuously, its volume and complexity require big-data tools for storage and analysis."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "من استعمل مصطلح IoT أولاً؟",
+   "back": "Kevin Ashton، 1999 (RFID والحساسات بدل الإدخال اليدوي)"
+  },
+  {
+   "front": "الأشياء المادية مقابل الافتراضية",
+   "back": "مادية: sense، actuate، connect · افتراضية: data، stored/processed، accessed"
+  },
+  {
+   "front": "ماذا أضاف IoT إلى ICT؟",
+   "back": "AnyThing (مع AnyTime و AnyWhere)"
+  },
+  {
+   "front": "طبقات النموذج المرجعي",
+   "back": "6: Device، Network، Service، Application أفقياً + Management و Security عموديتان"
+  },
+  {
+   "front": "أين تقع منصة IoT؟",
+   "back": "Service Layer (middleware بين العتاد والتطبيقات)"
+  },
+  {
+   "front": "معايير اختيار المنصة",
+   "back": "Scalability، Ease of use، Third-party integration، Deployment options، Data security"
+  },
+  {
+   "front": "تحديات IoT",
+   "back": "الأمن والخصوصية، التكامل مع legacy، قابلية التوسع"
+  },
+  {
+   "front": "خصائص بيانات IoT",
+   "back": "مستمرة، autocorrelated (سلسلة زمنية)، dynamic، تُحلل في cloud أو edge"
+  },
+  {
+   "front": "AI / ML / DL",
+   "back": "AI ⊃ ML ⊃ DL"
+  },
+  {
+   "front": "ميزة AWS IoT",
+   "back": "MQTT/HTTP/WebSockets + Rules engine + Lambda"
+  },
+  {
+   "front": "ميزة Azure IoT",
+   "back": "Stream Analytics للمعالجة الآنية"
+  },
+  {
+   "front": "ميزة Google Cloud IoT",
+   "back": "MQTT و HTTP + BigQuery"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "1.1 What is IoT (Ashton, definition, physical/virtual, AnyThing)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Example: Smart Home returning-home scenario",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "2 IoT reference model (6 layers)",
+   "where": "الشرح 2، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "IoT platforms as middleware + well-known systems",
+   "where": "الشرح 2",
+   "ok": true
+  },
+  {
+   "src": "Criteria for choosing an IoT platform (5)",
+   "where": "الشرح 2، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "3 Importance of IoT",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "4 Applications (healthcare, transport, industry, building, agriculture, city)",
+   "where": "الشرح 3 (جدول)",
+   "ok": true
+  },
+  {
+   "src": "5 Challenges and opportunities",
+   "where": "الشرح 3، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "6 Big data and IoT + characteristics",
+   "where": "الشرح 4، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Data transformation before the cloud (slide 16, TinyML note)",
+   "where": "الشرح 4، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "7 Infusion of AI (coal-mine quote, 90%)",
+   "where": "الشرح 5، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Figure 4: AI, ML, DL",
+   "where": "الشرح 5، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "8 AI & IoT platforms (IBM, Azure, Google, AWS) + comparison table",
+   "where": "الشرح 6، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Conclusion + terminology for assessments",
+   "where": "الفكرة، الكلمات",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الشريحة 7 تكتب «IBM Predix»: منصة Predix من **GE Digital**، و IBM منصتها Watson IoT. الملف Chapter1.pdf يكتب «Predix» فقط.",
+  "Google Cloud IoT Core أُوقفت في أوت 2023؛ الدرس يعرضها. احفظ ما في الدرس للامتحان، واعرف أنها معلومة قديمة.",
+  "أسماء الطبقات الأفقية الأربع (Device، Network، Service، Application) مأخوذة من الشكل في الشريحة 6، لأن النص لا يكتبها.",
+  "جدول edge مقابل cloud ودور مكونات MQTT في «أعمق» من عندنا (توضيح إضافي)، مبني على الجزء 3 من الاستجواب الأول."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "المقياس كله حلقة واحدة: **الشيء** يقيس، ثم **البيانات** تُنقل وتُنظّف، ثم **القرار** بنموذج ML في السحابة أو على الجهاز.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "حلقة المقياس كله: الشيء ← البيانات ← القرار",
+    "items": [
+     {
+      "t": "Thing",
+      "d": "senses, actuates, connects"
+     },
+     {
+      "t": "Data",
+      "d": "continuous, autocorrelated stream"
+     },
+     {
+      "t": "Edge transform",
+      "d": "clean, summarize, normalize"
+     },
+     {
+      "t": "Model",
+      "d": "ML / DL (Ch. 2-3)"
+     },
+     {
+      "t": "Decision",
+      "d": "actuate or alert"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "AI ⊃ ML ⊃ DL (الشريحة 18)",
+    "items": [
+     {
+      "t": "AI",
+      "d": "machines act intelligently"
+     },
+     {
+      "t": "ML",
+      "d": "model fitted to data"
+     },
+     {
+      "t": "DL",
+      "d": "multi-layer neural networks"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "الاستدلال السحابي عبر MQTT (الاستجواب الأول، الجزء 3)",
+    "items": [
+     {
+      "t": "ESP32 client",
+      "d": "publish sensors/data"
+     },
+     {
+      "t": "MQTT broker",
+      "d": "routes by topic"
+     },
+     {
+      "t": "Cloud inference",
+      "d": "runs the model"
+     },
+     {
+      "t": "MQTT broker",
+      "d": "publish result topic"
+     },
+     {
+      "t": "ESP32 client",
+      "d": "subscribed, acts"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "نسبة المصطلح إلى سنة أخرى أو شخص آخر: **Kevin Ashton، 1999**.",
+   "قول إن الطبقات الست كلها أفقية: **4 أفقية + 2 عموديتان** (الإدارة والأمن).",
+   "وضع المنصة في طبقة التطبيقات: المنصة **middleware** في **طبقة الخدمة**."
+  ],
+  "lesson": [
+   {
+    "h": "التعريف والأصل",
+    "md": "المصطلح من Kevin Ashton سنة 1999: أجهزة مثل RFID والحساسات بدل الإدخال اليدوي. والـ IoT شبكة أشياء وحساسات وبرمجيات تتبادل البيانات عبر الإنترنت.",
+    "v": 0
+   },
+   {
+    "h": "النموذج المرجعي",
+    "md": "أربع طبقات أفقية: الجهاز، ثم الشبكة، ثم الخدمة، ثم التطبيق. وطبقتان عموديتان: الإدارة والأمن. والمنصة middleware في طبقة الخدمة."
+   },
+   {
+    "h": "اختيار المنصة",
+    "md": "خمسة معايير: قابلية التوسع، وسهولة الاستعمال، والتكامل مع أطراف أخرى، وخيارات النشر، وأمن البيانات والأجهزة. والمنصات: IBM Watson و Azure و Google Cloud و AWS IoT."
+   },
+   {
+    "h": "بيانات IoT",
+    "md": "تدفقات مستمرة، مترابطة زمنياً، ومتغيرة. ونحوّلها قبل السحابة: تلخيص وتجميع وتنظيف وملء الناقص وتطبيع، فيقل عرض النطاق والتخزين."
+   },
+   {
+    "h": "جملة الفحم",
+    "md": "الـ AI يحتوي ML، و ML يحتوي DL. و«AI هو الكهرباء الجديدة، والبيانات هي الفحم، و IoT منجم الفحم». و 90% من البيانات لا تُلتقط أصلاً.",
+    "v": 1
+   },
+   {
+    "h": "الاستدلال السحابي",
+    "md": "الجهاز يقرأ وينشر عبر MQTT، والـ broker يوجّه، والخدمة السحابية تشغّل النموذج وتنشر النتيجة، والجهاز يشترك فيها وينفّذ.",
+    "v": 2
+   }
+  ]
+ }
+}

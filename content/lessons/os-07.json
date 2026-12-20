@@ -1,0 +1,675 @@
+{
+ "id": "os-07",
+ "module": "os",
+ "n": 7,
+ "title": "درس تكميلي: مواضيع امتحان 2025/26 غير الموجودة في فصول هذه السنة (المقاطعات، DMA، الأجهزة و /dev، الإدخال/الإخراج، التزامن، الذاكرة الافتراضية)",
+ "titleSrc": "Complément : sujets du Contrôle semestriel 2025/26 absents des chapitres 1–3 (E/S, interruptions, DMA, synchronisation, mémoire virtuelle)",
+ "source": {
+  "file": "pzIIJyVv3QbSEODncbD2mP8SmHtQmnR26D16koDus1.pdf (Contrôle semestriel 25/01/2026 + Corrigé-Type)",
+  "pages": 2,
+  "teacher": "current",
+  "label": "Contrôle 2025/26 + توضيح إضافي"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "comparisons"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**لماذا هذا الدرس؟** الأستاذ نفسه (لم يتغير) سأل في 2025/26 **5 أسئلة QCM من 8** و**التمرين 2 كاملاً** عن مواضيع **غير موجودة** في الفصول 1–3 التي أرسلتها هذه السنة. ربما درّسها في فصل لم يصلنا، أو حذفها هذه السنة: `[ناقص: يحتاج المصدر]`. الشرح هنا **توضيح إضافي** بقدر ما يلزم لتجيب على هذا النوع من الأسئلة.",
+ "idea": "النواة **وسيط** بين التطبيقات والعتاد (الدرس 1). هذا الدرس يكمل **الطريق إلى العتاد**:\n1. **كيف يعرف المعالج أن الجهاز انتهى؟** مقاطعة (interrupt) بدل السؤال المتكرر (polling).\n2. **من ينقل البيانات؟** DMA ينقلها بين الجهاز والذاكرة **دون المعالج**.\n3. **كيف تظهر الأجهزة؟** ملفات خاصة في **/dev**، من نوع **block** أو **character**.\n4. **كيف نمنع الفوضى؟** مُجدول I/O يرتّب الطلبات، وأقفال (spinlock، mutex، semaphore) تحمي الأقسام الحرجة.\n5. **من يقرر أي صفحة تخرج من الذاكرة؟** مدير الذاكرة الافتراضية (VMM).",
+ "quick": [
+  "Mode noyau : protège le matériel",
+  "Pages à évincer : Virtual Memory Manager",
+  "Fichiers de périphériques : /dev",
+  "Section critique longue : mutex",
+  "Interruption → le CPU change temporairement de contexte",
+  "Pilote = interface matériel–noyau",
+  "Appel système → passage en mode noyau",
+  "E/S asynchrone → continuer pendant l’opération",
+  "Bloc : accès par blocs adressables (disque, SSD)",
+  "Caractère : flux d’octets (tty, série)",
+  "I/O scheduler ordonne les requêtes disque",
+  "DMA : périphérique ↔ mémoire sans CPU"
+ ],
+ "analogy": "**مطبخ مطعم:**\n- **Polling:** الطباخ يفتح الفرن كل ثانية ليرى هل نضج الخبز: يضيّع وقته. **Interrupt:** الفرن **يرنّ** عند النضج، والطباخ يعمل شيئاً آخر.\n- **DMA:** عامل توصيل ينقل الصناديق من الشاحنة إلى المخزن مباشرة **دون أن يحملها الطباخ**.\n- **I/O scheduler:** رئيس الطلبات يرتّب الطلبات حتى لا يركض العامل ذهاباً وإياباً.\n- **Mutex:** مفتاح واحد لغرفة التبريد؛ من لا يملكه **ينام** حتى يعود. **Spinlock:** باب دوّار سريع؛ تنتظر **واقفاً** لثانية.\n- **VMM:** مدير المخزن يقرر أي صندوق يخرج إلى المستودع البعيد (swap) عندما يمتلئ المخزن.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من امتحان 2025/26</span>\n\n### 1) أسئلة 2025/26 من خارج فصول هذه السنة (مع الحل النموذجي)\n\n| السؤال | جواب الحل النموذجي |\n|---|---|\n| QCM 2: من يقرر أي الصفحات **تُطرد**؟ | **C. Virtual Memory Manager** |\n| QCM 3: ملفات الأجهزة الخاصة في لينكس | **C. /dev** |\n| QCM 4: آلية تضمن أن **خيط نواة واحداً** ينفّذ **قسماً حرجاً طويلاً** | **B. mutex** |\n| QCM 5: مقاطعة أثناء تنفيذ عملية مستخدم | **B. le CPU change temporairement de contexte** |\n| QCM 8: الإدخال/الإخراج **غير المتزامن** يسمح بـ | **C. continuer l’exécution pendant l’opération** |\n| Ex2-1: الفرق بين **bloc** و **caractère** | Bloc: وصول **بكتل قابلة للعنونة** (قرص/SSD). Caractère: **تدفق متواصل من البايتات** (tty، منفذ تسلسلي) |\n| Ex2-2: من **يرتّب** طلبات القرص؟ | **Ordonnanceur d’E/S (I/O scheduler)**: ينظّم ويحسّن |\n| Ex2-3: لماذا المقاطعات أفضل من **polling**؟ | Polling = المعالج يتحقق **في حلقة** ← تبذير. المقاطعات = المعالج يعمل شيئاً آخر **ويُنبَّه في النهاية** |\n| Ex2-4: دور **DMA** | نقل **مباشر جهاز ↔ ذاكرة دون المعالج**، يحسّن الأداء |\n| Ex2-5: كيف يمنع لينكس **الفساد** عند كتابة عدة عمليات؟ | **طوابير داخلية + آليات تزامن** (spinlock / mutex / sémaphores) للأقسام الحرجة |\n\n- سياق التمرين 2: «Un disque SSD reçoit de nombreuses requêtes concurrentes».\n- الأسئلة الثلاثة الأخرى (1، 6، 7) والتمرين 3 **موجودة** في دروس هذه السنة (الدروس 1 و 2 و 6).\n- `[ناقص: يحتاج المصدر]`: هذه المواضيع **ليست في Chapter 1 و 2 و 3**، ولا نعرف هل ستُطرح هذه السنة.",
+  "deep": "<span class=\"label-src\">من امتحان 2025/26</span>\n\n### 1) أسئلة 2025/26 من خارج فصول هذه السنة (مع الحل النموذجي)\n\n| السؤال | جواب الحل النموذجي |\n|---|---|\n| QCM 2: من يقرر أي الصفحات **تُطرد**؟ | **C. Virtual Memory Manager** |\n| QCM 3: ملفات الأجهزة الخاصة في لينكس | **C. /dev** |\n| QCM 4: آلية تضمن أن **خيط نواة واحداً** ينفّذ **قسماً حرجاً طويلاً** | **B. mutex** |\n| QCM 5: مقاطعة أثناء تنفيذ عملية مستخدم | **B. le CPU change temporairement de contexte** |\n| QCM 8: الإدخال/الإخراج **غير المتزامن** يسمح بـ | **C. continuer l’exécution pendant l’opération** |\n| Ex2-1: الفرق بين **bloc** و **caractère** | Bloc: وصول **بكتل قابلة للعنونة** (قرص/SSD). Caractère: **تدفق متواصل من البايتات** (tty، منفذ تسلسلي) |\n| Ex2-2: من **يرتّب** طلبات القرص؟ | **Ordonnanceur d’E/S (I/O scheduler)**: ينظّم ويحسّن |\n| Ex2-3: لماذا المقاطعات أفضل من **polling**؟ | Polling = المعالج يتحقق **في حلقة** ← تبذير. المقاطعات = المعالج يعمل شيئاً آخر **ويُنبَّه في النهاية** |\n| Ex2-4: دور **DMA** | نقل **مباشر جهاز ↔ ذاكرة دون المعالج**، يحسّن الأداء |\n| Ex2-5: كيف يمنع لينكس **الفساد** عند كتابة عدة عمليات؟ | **طوابير داخلية + آليات تزامن** (spinlock / mutex / sémaphores) للأقسام الحرجة |\n\n- سياق التمرين 2: «Un disque SSD reçoit de nombreuses requêtes concurrentes».\n- الأسئلة الثلاثة الأخرى (1، 6، 7) والتمرين 3 **موجودة** في دروس هذه السنة (الدروس 1 و 2 و 6).\n- `[ناقص: يحتاج المصدر]`: هذه المواضيع **ليست في Chapter 1 و 2 و 3**، ولا نعرف هل ستُطرح هذه السنة.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 2) المقاطعات مقابل الاستطلاع (polling)\n- **Polling:** المعالج يقرأ سجل حالة الجهاز **في حلقة** («هل انتهيت؟»). بسيط، لكنه **يحرق وقت المعالج** وهو ينتظر جهازاً بطيئاً.\n- **Interrupt (مقاطعة عتادية):** الجهاز يرسل **إشارة** إلى المعالج عند انتهاء العملية أو وصول بيانات. المعالج **يعمل على مهام أخرى** حتى يُنبَّه.\n- **ماذا يحدث عند المقاطعة أثناء عملية مستخدم؟** (QCM 5)\n  1. المعالج **يحفظ سياق** العملية (السجلات، PC) ويدخل **kernel mode**.\n  2. ينفّذ **معالج المقاطعة (ISR / interrupt handler)** في النواة.\n  3. **يسترجع السياق** وتكمل العملية (أو يقرر المجدول تشغيل مهمة أخرى). العملية **لا تُدمَّر** ولا تصبح زومبي.\n- **النصف العلوي والنصف السفلي:** المعالج السريع (top half) يعمل أقل ما يمكن، ويؤجَّل العمل الطويل إلى **bottom half**: **softirq**، **tasklet**، أو **workqueue**. خيط النواة **ksoftirqd** (المذكور في الدرس 2) يعالج الـ softirq المتراكمة.\n- **متى يكون polling أفضل؟** أجهزة سريعة جداً بحمل كبير (شبكات 10 Gb/s، NVMe): لينكس يستعمل **NAPI** للشبكة (مقاطعة ثم polling مؤقت) لتجنب «عاصفة مقاطعات».\n\n### 3) الوصول المباشر للذاكرة DMA\n- **بدون DMA (PIO):** المعالج ينسخ كل بايت من سجل الجهاز إلى الذاكرة ← مشغول طول النقل.\n- **مع DMA:** المعالج (عبر المشغّل) **يبرمج** متحكم DMA: العنوان في الذاكرة، الحجم، الاتجاه. ثم **الجهاز ينقل البيانات مباشرة** إلى الذاكرة أو منها، ويرسل **مقاطعة** عند الانتهاء.\n- **الفائدة:** المعالج حر أثناء النقل، والإنتاجية أعلى (أساسي لـ SSD وبطاقات الشبكة).\n- **في IoT:** وحدات DMA في المتحكمات (مثل ESP32) لنقل بيانات ADC أو SPI دون إيقاف المعالج.\n\n### 4) ملفات الأجهزة: /dev و /proc و /sys\n\n| المجلد | ما فيه |\n|---|---|\n| **/dev** | **ملفات الأجهزة الخاصة** (مثل `/dev/sda`، `/dev/ttyS0`، `/dev/null`)؛ تنشئها النواة (devtmpfs) و **udev** |\n| **/proc** | نظام ملفات افتراضي (procfs): معلومات **العمليات والنواة** (`/proc/<PID>/`، `/proc/cpuinfo`، **`/proc/modules`** من الدرس 6) |\n| **/sys** | نظام ملفات افتراضي (sysfs): **كائنات النواة**: الأجهزة، المشغّلات، الوحدات (**`/sys/module/.../parameters`** من الدرس 6) |\n| **/boot** | النواة وملفات الإقلاع (ليست أجهزة) |\n\n- `/dev` و `/proc` و `/sys` **لا تحتوي بيانات على القرص**: تولّدها النواة في الذاكرة.\n\n### 5) جهاز كتلي مقابل جهاز محرفي\n\n| | **Bloc (block)** | **Caractère (character)** |\n|---|---|---|\n| الوصول | **بكتل** ثابتة الحجم، **عشوائي** (قابل للعنونة) | **تدفق** بايتات **تسلسلي** |\n| الذاكرة المخبئية | يمر عبر **page cache** و **مجدول I/O** | غالباً **مباشرة** إلى المشغّل |\n| أمثلة | قرص HDD، **SSD**، `/dev/sda`، `/dev/nvme0n1`، بطاقة SD | طرفية **tty**، **منفذ تسلسلي** `/dev/ttyUSB0`، لوحة المفاتيح، `/dev/null` |\n| في `ls -l` | الحرف **b** (`brw-rw----`) | الحرف **c** (`crw-rw-rw-`) |\n\n- كل ملف جهاز له **رقم رئيسي (major)** يحدد المشغّل و**رقم ثانوي (minor)** يحدد الجهاز.\n\n### 6) مُجدول الإدخال/الإخراج (I/O scheduler)\n- طلبات القراءة/الكتابة لا تُرسل للقرص بترتيب وصولها كيفما كان: **مجدول I/O** في طبقة الكتل **يدمج** الطلبات المتجاورة و**يرتّبها** ويوزّع العدل بين العمليات.\n- مجدولات لينكس الحالية (blk-mq): **mq-deadline**، **bfq**، **kyber**، و **none**.\n- مع **SSD/NVMe** (لا رأس قراءة ميكانيكي) يكفي غالباً **none** أو **mq-deadline**؛ و **bfq** مفيد للعدل والتفاعلية على أقراص أبطأ.\n- العرض: `cat /sys/block/sda/queue/scheduler`.\n- **لا تخلطه** بمجدول العمليات (الدرسان 4 و 5): هذا يرتّب **طلبات القرص**، وذاك يوزّع **المعالج**.\n\n### 7) الإدخال/الإخراج المتزامن وغير المتزامن\n- **متزامن (bloquant):** `read()` العادي: العملية **تنتظر** (حالة **S** أو **D**) حتى تصل البيانات.\n- **غير متزامن (asynchrone):** العملية **تطلق** العملية ثم **تكمل تنفيذها**، وتُخطَر عند الانتهاء (مثال حديث في لينكس: **io_uring**). هذا جواب QCM 8.\n- **الخيارات الخاطئة في QCM 8:** «يحجز المعالج» (العكس)، «يستعمل polling» (ليس تعريفه)، «يوقف المجدول» (مستحيل).\n\n### 8) التزامن: حماية الأقسام الحرجة\n- **القسم الحرج (critical section):** كود يصل إلى بيانات **مشتركة**؛ إذا نفّذه خيطان معاً ← **فساد البيانات (race condition)**.\n\n| الآلية | متى تُستعمل |\n|---|---|\n| **atomic** (`atomic_t`) | عمليات بسيطة غير قابلة للتجزئة على **عدّاد** (زيادة، نقصان) |\n| **spinlock** | قسم **قصير جداً**؛ المنتظر **يدور** (busy-wait) ولا ينام؛ **ممنوع النوم** وأنت تحمله؛ يصلح في **سياق المقاطعة** |\n| **mutex** | قسم **طويل** قد **ينام** (I/O، حجز ذاكرة)؛ **مالك واحد**؛ المنتظر **ينام** فلا يضيّع المعالج؛ في **سياق العملية** فقط |\n| **semaphore** | عدّاد يسمح لـ **N** حائزين معاً (أو 1 كقفل) |\n| **tasklet** | **ليس قفلاً**: آلية **bottom half** لتأجيل عمل المقاطعة |\n\n- **لماذا mutex في QCM 4؟** «قسم حرج **طويل**» + «خيط نواة **واحد**»: الـ spinlock يجعل الآخرين **يدورون** طوال قسم طويل (تبذير)، والـ mutex يجعلهم **ينامون**. atomic لعدّاد فقط، و tasklet ليس آلية إقصاء.\n- **SSD والكتابات المتزامنة (Ex2-5):** الطلبات تدخل **طوابير** طبقة الكتل، وبنى النواة المشتركة (page cache، الـ inodes، طوابير المشغّل) محمية **بأقفال**؛ والتطبيقات تستعمل أيضاً أقفال الملفات (`flock`) عند الحاجة.\n\n### 9) الذاكرة الافتراضية وطرد الصفحات\n- كل عملية ترى **فضاء عناوين افتراضياً** خاصاً بها (هذا ما يحقق **حماية الذاكرة**، الدرس 1).\n- الذاكرة مقسمة إلى **صفحات** (غالباً 4 KiB). **جداول الصفحات** تربط العنوان الافتراضي بإطار فعلي، و **MMU** في المعالج يترجم كل وصول.\n- **Page fault:** الوصول إلى صفحة غير موجودة في RAM ← استثناء ← النواة تجلبها (من القرص أو swap) أو تقتل العملية إن كان الوصول غير شرعي.\n- **عند امتلاء الذاكرة:** **مدير الذاكرة الافتراضية (VMM)** يختار **الصفحات التي تُطرد** (الأقل استعمالاً، خوارزميات تقريبية لـ **LRU**)؛ الصفحات المعدّلة تُكتب في **swap** أو في ملفها. خيط النواة **kswapd** (الدرس 2) يقوم بهذا الاسترجاع في الخلفية.\n- **لماذا ليس الخيارات الأخرى في QCM 2؟** Scheduler CPU يوزّع المعالج، **VFS** طبقة أنظمة الملفات (الدرس 6)، **BIOS** برنامج الإقلاع.\n\n### 10) ربط كل شيء: قراءة من SSD\n1. التطبيق `read()` ← **استدعاء نظام** (الدرس 1) ← النواة ← VFS ← نظام الملفات.\n2. طلب كتلة ← **طابور + مجدول I/O** ← مشغّل NVMe (وحدة **LKM**، الدرس 6).\n3. المشغّل يبرمج **DMA** ← الـ SSD ينقل البيانات إلى الذاكرة.\n4. العملية **تنام** (S/D، الدرس 2) والمعالج **يجدول** غيرها (الدرسان 4–5).\n5. **مقاطعة** عند الانتهاء ← معالج المقاطعة ← إيقاظ العملية (`try_to_wake_up()`) ← R."
+ },
+ "example": {
+  "title": "مثال محلول: إجابة كاملة لتمرين 2 (SSD) بالفرنسية",
+  "src": "مبني على الحل النموذجي 2025/26 مع توسيع (توضيح إضافي)",
+  "md": "1. **Bloc vs caractère :** un périphérique bloc (disque, SSD) est accédé par blocs de taille fixe, adressables et en accès aléatoire, via le cache de pages et l’ordonnanceur d’E/S ; un périphérique caractère (tty, port série) fournit un flux continu d’octets, en accès séquentiel.\n2. **Ordonnancement des requêtes :** l’ordonnanceur d’E/S (I/O scheduler, par exemple mq-deadline, bfq ou none) fusionne, trie et répartit les requêtes disque.\n3. **Interruptions vs polling :** avec le polling, le CPU vérifie l’état du périphérique en boucle et gaspille du temps ; avec les interruptions, le CPU exécute d’autres tâches et il est averti par le périphérique à la fin de l’opération.\n4. **DMA :** le contrôleur DMA transfère directement les données entre le périphérique et la mémoire sans passer par le CPU, puis signale la fin par une interruption ; cela libère le CPU et améliore les performances.\n5. **Écritures concurrentes :** Linux place les requêtes dans des files internes et protège les sections critiques par des mécanismes de synchronisation (spinlock pour les sections courtes, mutex pour les sections longues pouvant dormir, sémaphores)."
+ },
+ "diagrams": [
+  {
+   "kind": "cycle",
+   "caption": "مقاطعة أثناء عملية مستخدم (QCM 5)",
+   "nodes": [
+    {
+     "t": "User process",
+     "d": "running"
+    },
+    {
+     "t": "IRQ",
+     "d": "device signals"
+    },
+    {
+     "t": "Save context",
+     "d": "enter kernel mode"
+    },
+    {
+     "t": "Interrupt handler",
+     "d": "top half"
+    },
+    {
+     "t": "Restore context",
+     "d": "process resumes"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "قراءة من SSD مع DMA",
+   "nodes": [
+    {
+     "t": "read()",
+     "d": "system call"
+    },
+    {
+     "t": "I/O scheduler",
+     "d": "queue, merge, sort"
+    },
+    {
+     "t": "Driver programs DMA",
+     "d": "address, size"
+    },
+    {
+     "t": "SSD → RAM",
+     "d": "no CPU copy"
+    },
+    {
+     "t": "Interrupt",
+     "d": "wake the process"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Interrupt",
+   "ar": "إشارة من الجهاز تجعل المعالج يترك عمله مؤقتاً لمعالجتها."
+  },
+  {
+   "term": "Polling",
+   "ar": "المعالج يسأل الجهاز في حلقة؛ يبذر الوقت."
+  },
+  {
+   "term": "Interrupt handler (ISR)",
+   "ar": "دالة النواة التي تعالج المقاطعة (top half)."
+  },
+  {
+   "term": "Bottom half (softirq, tasklet, workqueue)",
+   "ar": "تأجيل العمل الطويل للمقاطعة."
+  },
+  {
+   "term": "DMA",
+   "ar": "نقل مباشر بين الجهاز والذاكرة دون المعالج."
+  },
+  {
+   "term": "/dev",
+   "ar": "ملفات الأجهزة الخاصة."
+  },
+  {
+   "term": "/proc / /sys",
+   "ar": "أنظمة ملفات افتراضية: معلومات العمليات والنواة / كائنات النواة."
+  },
+  {
+   "term": "Block device",
+   "ar": "جهاز كتلي: كتل قابلة للعنونة (قرص، SSD)."
+  },
+  {
+   "term": "Character device",
+   "ar": "جهاز محرفي: تدفق بايتات (tty، تسلسلي)."
+  },
+  {
+   "term": "Major / minor number",
+   "ar": "رقم المشغّل / رقم الجهاز لملف الجهاز."
+  },
+  {
+   "term": "I/O scheduler",
+   "ar": "يرتّب ويدمج طلبات القرص (mq-deadline، bfq، kyber، none)."
+  },
+  {
+   "term": "Asynchronous I/O",
+   "ar": "العملية تكمل تنفيذها أثناء العملية (مثل io_uring)."
+  },
+  {
+   "term": "Critical section / race condition",
+   "ar": "كود على بيانات مشتركة / فساد عند التنفيذ المتزامن."
+  },
+  {
+   "term": "Spinlock",
+   "ar": "قفل انتظار بالدوران، لأقسام قصيرة، دون نوم."
+  },
+  {
+   "term": "Mutex",
+   "ar": "قفل بمالك واحد، المنتظر ينام؛ للأقسام الطويلة."
+  },
+  {
+   "term": "Semaphore",
+   "ar": "عدّاد يسمح بـ N حائزين."
+  },
+  {
+   "term": "Virtual Memory Manager",
+   "ar": "يدير الصفحات ويقرر أي صفحة تُطرد."
+  },
+  {
+   "term": "Page fault",
+   "ar": "استثناء عند الوصول إلى صفحة غير موجودة في RAM."
+  },
+  {
+   "term": "Swap / kswapd",
+   "ar": "مساحة القرص للصفحات المطرودة / خيط النواة الذي يسترجع الذاكرة."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "أجوبة QCM الخمسة من خارج الفصول",
+   "count": "5",
+   "remember": "- طرد الصفحات ← **VMM**.\n- ملفات الأجهزة ← **/dev**.\n- قسم حرج طويل، خيط واحد ← **mutex**.\n- مقاطعة ← **المعالج يغيّر سياقه مؤقتاً**.\n- I/O غير متزامن ← **يكمل التنفيذ أثناء العملية**.",
+   "exam": "Le composant qui décide quelles pages évincer est le gestionnaire de mémoire virtuelle (Virtual Memory Manager). Les fichiers spéciaux de périphériques se trouvent dans /dev. Pour qu’un seul thread noyau exécute une section critique longue, on utilise un mutex. Lorsqu’une interruption survient pendant l’exécution d’un processus utilisateur, le CPU change temporairement de contexte. Une E/S asynchrone permet de continuer l’exécution pendant l’opération.",
+   "hook": "«V D M C C»: VMM، Dev، Mutex، Contexte، Continuer.",
+   "one": "VMM، /dev، mutex، contexte، continuer.",
+   "star": true
+  },
+  {
+   "id": "m2",
+   "title": "Bloc مقابل caractère",
+   "count": "فرق + أمثلة",
+   "remember": "- **Bloc:** كتل **قابلة للعنونة**، وصول عشوائي (قرص، SSD) ← `b` في `ls -l`.\n- **Caractère:** **تدفق بايتات** (tty، منفذ تسلسلي) ← `c`.",
+   "exam": "Un périphérique bloc est accédé par blocs de taille fixe, adressables, en accès aléatoire (disque dur, SSD) ; il passe par le cache de pages et l’ordonnanceur d’E/S. Un périphérique caractère fournit un flux continu d’octets, en accès séquentiel (terminal tty, port série).",
+   "hook": "Bloc = «كتاب بصفحات مرقّمة»، Caractère = «شريط يمر».",
+   "one": "كتل قابلة للعنونة / تدفق بايتات.",
+   "star": true
+  },
+  {
+   "id": "m3",
+   "title": "مقاطعات مقابل polling + DMA",
+   "count": "2",
+   "remember": "- Polling: المعالج يسأل **في حلقة** ← تبذير.\n- Interrupt: المعالج يعمل غيره **ويُنبَّه** في النهاية.\n- **DMA:** جهاز ↔ ذاكرة **دون المعالج**، ثم مقاطعة.",
+   "exam": "Avec le polling, le CPU vérifie en boucle l’état du périphérique, ce qui gaspille du temps processeur. Avec les interruptions, le CPU exécute d’autres tâches et il est averti par le périphérique à la fin de l’opération ; c’est pourquoi les interruptions sont préférées. Le DMA (Direct Memory Access) transfère directement les données entre le périphérique et la mémoire sans le CPU, puis signale la fin par une interruption, ce qui améliore les performances.",
+   "hook": "Polling = «وصلنا؟ وصلنا؟»، Interrupt = «سأتصل بك»، DMA = «عامل التوصيل».",
+   "one": "تبذير / تنبيه / بدون CPU.",
+   "star": true
+  },
+  {
+   "id": "m4",
+   "title": "مجدول I/O ومنع الفساد",
+   "count": "2",
+   "remember": "- **I/O scheduler** يرتّب ويدمج طلبات القرص (mq-deadline، bfq، kyber، none).\n- منع الفساد: **طوابير داخلية + تزامن** (spinlock / mutex / sémaphores).",
+   "exam": "Les requêtes disque sont ordonnées par l’ordonnanceur d’E/S (I/O scheduler, par exemple mq-deadline, bfq, kyber ou none), qui les fusionne et les trie pour optimiser l’accès. Pour éviter la corruption lorsque plusieurs processus écrivent, Linux utilise des files internes et des mécanismes de synchronisation (spinlock, mutex, sémaphores) qui protègent les sections critiques.",
+   "hook": "شرطي مرور للقرص + أقفال للأبواب.",
+   "one": "I/O scheduler + files + verrous.",
+   "star": true
+  },
+  {
+   "id": "m5",
+   "title": "atomic / spinlock / mutex / semaphore",
+   "count": "4",
+   "remember": "- **atomic:** عدّاد بسيط.\n- **spinlock:** قصير، **يدور**، لا نوم، يصلح في المقاطعة.\n- **mutex:** طويل، **ينام**، مالك واحد.\n- **semaphore:** N حائزين. (tasklet ليس قفلاً.)",
+   "exam": "Les opérations atomiques protègent une variable simple comme un compteur. Le spinlock protège une section critique très courte : l’attente est active, on ne doit pas dormir en le détenant, et il est utilisable en contexte d’interruption. Le mutex protège une section critique longue qui peut dormir : un seul propriétaire, et les autres threads dorment au lieu de consommer le CPU. Le sémaphore est un compteur autorisant N détenteurs. Le tasklet n’est pas un verrou mais un mécanisme de bottom half.",
+   "hook": "قصير = spin (تدور)، طويل = mutex (تنام).",
+   "one": "قصير يدور، طويل ينام.",
+   "star": true
+  },
+  {
+   "id": "m6",
+   "title": "الذاكرة الافتراضية وطرد الصفحات",
+   "count": "تعريف + 3",
+   "remember": "- فضاء عناوين افتراضي لكل عملية؛ **صفحات** + جداول صفحات + **MMU**.\n- **Page fault** ← النواة تجلب الصفحة.\n- الذاكرة ممتلئة ← **VMM** يطرد الأقل استعمالاً (≈ LRU) إلى **swap**؛ **kswapd** في الخلفية.",
+   "exam": "La mémoire virtuelle donne à chaque processus son propre espace d’adressage, découpé en pages traduites par la MMU à l’aide des tables de pages ; elle assure la protection mémoire. Un défaut de page se produit lorsqu’une page n’est pas en mémoire physique : le noyau la charge. Lorsque la mémoire est pleine, le gestionnaire de mémoire virtuelle choisit les pages à évincer (approximation de LRU) et les écrit dans le swap si elles sont modifiées ; le thread noyau kswapd effectue cette récupération en arrière-plan.",
+   "hook": "VMM = «أمين المخزن» الذي يقرر ماذا يخرج.",
+   "one": "صفحات، page fault، VMM يطرد.",
+   "star": true
+  }
+ ],
+ "mistakes": [
+  "اختيار **spinlock** لقسم حرج **طويل**: الصحيح **mutex** (الدوران الطويل يبذر المعالج).",
+  "اختيار **tasklet** كآلية إقصاء: tasklet آلية **bottom half**، ليس قفلاً.",
+  "اختيار **/proc** أو **/sys** لملفات الأجهزة: الصحيح **/dev**.",
+  "اختيار **Scheduler CPU** أو **VFS** لطرد الصفحات: الصحيح **VMM**.",
+  "القول إن المقاطعة **تدمّر** العملية أو تجعلها زومبي: تغيير سياق **مؤقت**.",
+  "خلط **مجدول I/O** (طلبات القرص) مع **مجدول العمليات** (المعالج).",
+  "القول إن I/O غير المتزامن **يستعمل polling**: معناه **الاستمرار في التنفيذ** أثناء العملية."
+ ],
+ "think": [
+  {
+   "q": "بوابة IoT تقرأ مستشعراً كل ميلي ثانية عبر منفذ تسلسلي. polling أم مقاطعات؟ ونوع الجهاز؟",
+   "a": "المنفذ التسلسلي جهاز **محرفي** (`/dev/ttyS0` أو `/dev/ttyUSB0`). الأفضل **مقاطعات** (مع DMA إن وُجد) حتى لا يبقى المعالج يدور؛ polling يُقبل فقط إن كانت البيانات تصل بسرعة كبيرة جداً ومستمرة."
+  },
+  {
+   "q": "لماذا لا يجوز النوم وأنت تحمل spinlock؟",
+   "a": "لأن الآخرين ينتظرون **بالدوران** على المعالج؛ لو نام الحائز (وقد يُجدوَل غيره على نفس المعالج) يبقون يدورون طويلاً، وقد يحدث **deadlock** إن كان المنتظر معالج مقاطعة على نفس المعالج. للأقسام التي قد تنام: **mutex**."
+  }
+ ],
+ "check": [
+  {
+   "id": "os-07-q1",
+   "type": "mcq",
+   "q": "Quel composant décide quelles pages doivent être évincées (éliminées) ?",
+   "options": [
+    "Scheduler CPU",
+    "VFS",
+    "Virtual Memory Manager",
+    "BIOS"
+   ],
+   "answer": 2,
+   "explain": "QCM 2 لعام 2025/26: VMM."
+  },
+  {
+   "id": "os-07-q2",
+   "type": "mcq",
+   "q": "Dans Linux, les fichiers spéciaux de périphériques se trouvent dans :",
+   "options": [
+    "/proc",
+    "/sys",
+    "/dev",
+    "/boot"
+   ],
+   "answer": 2,
+   "explain": "QCM 3 لعام 2025/26: /dev."
+  },
+  {
+   "id": "os-07-q3",
+   "type": "mcq",
+   "q": "Quel mécanisme garantit qu’un seul thread noyau exécute une section critique longue ?",
+   "options": [
+    "spinlock",
+    "mutex",
+    "atomic",
+    "tasklet"
+   ],
+   "answer": 1,
+   "explain": "QCM 4 لعام 2025/26: mutex."
+  },
+  {
+   "id": "os-07-q4",
+   "type": "mcq",
+   "q": "Une E/S asynchrone permet :",
+   "options": [
+    "Bloquer le CPU",
+    "Utiliser polling",
+    "Continuer l’exécution pendant l’opération",
+    "Arrêter le scheduler"
+   ],
+   "answer": 2,
+   "explain": "QCM 8 لعام 2025/26."
+  },
+  {
+   "id": "os-07-q5",
+   "type": "mcq",
+   "q": "Quel périphérique est de type caractère ?",
+   "options": [
+    "/dev/sda",
+    "/dev/nvme0n1",
+    "/dev/ttyS0",
+    "/dev/mmcblk0"
+   ],
+   "answer": 2,
+   "explain": "المنفذ التسلسلي محرفي؛ الباقي كتلية."
+  },
+  {
+   "id": "os-07-q6",
+   "type": "tf",
+   "q": "Le DMA transfère les données entre périphérique et mémoire sans que le CPU copie chaque octet.",
+   "answer": true,
+   "explain": "صحيح."
+  },
+  {
+   "id": "os-07-q7",
+   "type": "tf",
+   "q": "Le polling est préféré aux interruptions car il économise le CPU.",
+   "answer": false,
+   "explain": "خطأ: polling يبذر المعالج."
+  },
+  {
+   "id": "os-07-q8",
+   "type": "mcq",
+   "q": "Quel mécanisme convient à une section critique très courte en contexte d’interruption ?",
+   "options": [
+    "mutex",
+    "spinlock",
+    "sémaphore de comptage",
+    "workqueue"
+   ],
+   "answer": 1,
+   "explain": "spinlock: قصير ولا ينام."
+  },
+  {
+   "id": "os-07-q9",
+   "type": "mcq",
+   "q": "Quel composant ordonne les requêtes disque ?",
+   "options": [
+    "l’ordonnanceur CPU (CFS)",
+    "l’ordonnanceur d’E/S",
+    "le VFS",
+    "le DMA"
+   ],
+   "answer": 1,
+   "explain": "Ex2-2: I/O scheduler."
+  },
+  {
+   "id": "os-07-q10",
+   "type": "tf",
+   "q": "Un tasklet est un verrou d’exclusion mutuelle.",
+   "answer": false,
+   "explain": "خطأ: آلية bottom half."
+  },
+  {
+   "id": "os-07-q11",
+   "type": "short",
+   "q": "Pourquoi les interruptions sont-elles préférées au polling ?",
+   "model": "Avec le polling, le CPU vérifie en boucle l’état du périphérique et gaspille du temps processeur. Avec les interruptions, le CPU exécute d’autres tâches et il est averti par le périphérique à la fin de l’opération."
+  },
+  {
+   "id": "os-07-q12",
+   "type": "short",
+   "q": "Comment Linux évite-t-il la corruption quand plusieurs processus écrivent sur un SSD ?",
+   "model": "Les requêtes passent par des files internes de la couche bloc (ordonnanceur d’E/S), et les structures partagées du noyau sont protégées par des mécanismes de synchronisation (spinlock, mutex, sémaphores) qui garantissent l’accès exclusif aux sections critiques."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Pages évincées par…",
+   "back": "Virtual Memory Manager"
+  },
+  {
+   "front": "Fichiers de périphériques",
+   "back": "/dev"
+  },
+  {
+   "front": "Section critique longue",
+   "back": "mutex"
+  },
+  {
+   "front": "Section très courte / IRQ",
+   "back": "spinlock"
+  },
+  {
+   "front": "Interruption pendant un processus",
+   "back": "المعالج يغيّر سياقه مؤقتاً"
+  },
+  {
+   "front": "E/S asynchrone",
+   "back": "يكمل التنفيذ أثناء العملية"
+  },
+  {
+   "front": "Bloc",
+   "back": "كتل قابلة للعنونة: قرص، SSD"
+  },
+  {
+   "front": "Caractère",
+   "back": "تدفق بايتات: tty، تسلسلي"
+  },
+  {
+   "front": "I/O scheduler",
+   "back": "يرتّب طلبات القرص: mq-deadline، bfq، none"
+  },
+  {
+   "front": "Polling vs interruption",
+   "back": "حلقة تبذر / تنبيه في النهاية"
+  },
+  {
+   "front": "DMA",
+   "back": "جهاز ↔ ذاكرة دون المعالج"
+  },
+  {
+   "front": "/proc vs /sys",
+   "back": "العمليات والنواة / كائنات النواة والوحدات"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Exam 2025/26 QCM 2 (page eviction, VMM)",
+   "where": "الشرح 1 و 9، للحفظ 1 و 6",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 QCM 3 (/dev)",
+   "where": "الشرح 1 و 4",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 QCM 4 (mutex)",
+   "where": "الشرح 1 و 8، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 QCM 5 (interrupt, context)",
+   "where": "الشرح 1 و 2، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 QCM 8 (asynchronous I/O)",
+   "where": "الشرح 1 و 7",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 Ex2-1 block vs character",
+   "where": "الشرح 5، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 Ex2-2 I/O scheduler",
+   "where": "الشرح 6، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 Ex2-3 interrupts vs polling",
+   "where": "الشرح 2، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 Ex2-4 DMA",
+   "where": "الشرح 3، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 Ex2-5 avoiding corruption",
+   "where": "الشرح 8، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Chapters 1–3 of 2026/27: these topics",
+   "where": "غير موجودة في الفصول `[ناقص: يحتاج المصدر]`",
+   "ok": false
+  }
+ ],
+ "sourceNotes": [
+  "كل هذه المواضيع **غير موجودة** في Chapter 1 و Chapter 2 و Chapitre 3 لهذه السنة، رغم أن الأستاذ نفسه سأل عنها في 2025/26. إن كان عندك فصل آخر (الإدخال/الإخراج، الذاكرة، التزامن) فأرسله: `[ناقص: يحتاج المصدر]`.",
+  "الحل النموذجي 2025/26 **مختصر جداً** (سطر لكل سؤال) وبدون سلم تنقيط؛ أجوبة الشرح هنا موسّعة قليلاً لتكون كاملة.",
+  "ملف «كورس_OS_Architecture_بالعربية.pdf» في المجلد **ليس من الأستاذ**: يبدو كورساً مولَّداً آلياً من نفس الملفات (يقول «الملفات التي أرسلتها»)، ولم نعتمد عليه كمصدر."
+ ],
+ "brief": {
+  "minutes": 6,
+  "idea": "أسئلة من امتحان 2025/26 **ليست في فصول هذه السنة**: الطريق من النواة إلى العتاد: مقاطعة، DMA، `/dev`، أقفال، ذاكرة افتراضية.",
+  "note": "الأجوبة من التصحيح النموذجي 2025/26. الشرح حولها توضيح إضافي، ليس من فصول هذه السنة.",
+  "visuals": [
+   {
+    "kind": "compare",
+    "title": "كيف يعرف المعالج أن الجهاز انتهى؟",
+    "cols": [
+     {
+      "t": "Polling",
+      "tone": "red",
+      "items": [
+       "المعالج يسأل **في حلقة**",
+       "تبذير للمعالج"
+      ]
+     },
+     {
+      "t": "Interrupt",
+      "tone": "green",
+      "items": [
+       "المعالج يعمل غيره",
+       "الجهاز **ينبّهه** في النهاية"
+      ]
+     },
+     {
+      "t": "DMA",
+      "tone": "blue",
+      "items": [
+       "جهاز ↔ ذاكرة **دون المعالج**",
+       "ثم مقاطعة"
+      ]
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "مقاطعة أثناء عملية مستخدم",
+    "items": [
+     {
+      "t": "العملية تعمل في user mode"
+     },
+     {
+      "t": "الجهاز يرسل IRQ",
+      "tone": "amber"
+     },
+     {
+      "t": "حفظ السياق والدخول إلى kernel mode",
+      "d": "تغيير سياق **مؤقت**"
+     },
+     {
+      "t": "معالج المقاطعة (top half)",
+      "tone": "blue"
+     },
+     {
+      "t": "استرجاع السياق، العملية تكمل",
+      "tone": "green"
+     }
+    ]
+   },
+   {
+    "kind": "compare",
+    "title": "أدوات التزامن",
+    "cols": [
+     {
+      "t": "atomic",
+      "items": [
+       "عدّاد بسيط"
+      ]
+     },
+     {
+      "t": "spinlock",
+      "tone": "amber",
+      "items": [
+       "قسم **قصير**",
+       "يدور ولا ينام",
+       "يصلح في المقاطعة"
+      ]
+     },
+     {
+      "t": "mutex",
+      "tone": "blue",
+      "items": [
+       "قسم **طويل**",
+       "ينام",
+       "مالك واحد"
+      ]
+     },
+     {
+      "t": "semaphore",
+      "tone": "purple",
+      "items": [
+       "N حائزين"
+      ]
+     }
+    ]
+   },
+   {
+    "kind": "compare",
+    "title": "نوعا الأجهزة في `/dev`",
+    "cols": [
+     {
+      "t": "Bloc (b)",
+      "tone": "blue",
+      "items": [
+       "كتل **قابلة للعنونة**",
+       "وصول عشوائي",
+       "قرص، SSD"
+      ]
+     },
+     {
+      "t": "Caractère (c)",
+      "tone": "green",
+      "items": [
+       "**تدفق بايتات**",
+       "tty، منفذ تسلسلي"
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   {
+    "t": "طرد الصفحات حين تمتلئ الذاكرة: **VMM** يرسلها إلى swap، و kswapd يعمل في الخلفية.",
+    "star": true
+   },
+   {
+    "t": "ملفات الأجهزة في `/dev`، وليس `/proc` ولا `/sys`.",
+    "star": true
+   },
+   {
+    "t": "قسم حرج **طويل** لخيط واحد ← **mutex**.",
+    "star": true
+   },
+   {
+    "t": "مقاطعة أثناء عملية مستخدم ← المعالج **يغيّر سياقه مؤقتاً**.",
+    "star": true
+   },
+   {
+    "t": "في الإدخال/الإخراج غير المتزامن، العملية **تكمل التنفيذ** ولا تنتظر انتهاء العملية.",
+    "star": true
+   },
+   {
+    "t": "منع فساد طلبات القرص: **مجدول I/O** يرتّب الطلبات ويدمجها، مع طوابير وأقفال.",
+    "star": true
+   }
+  ],
+  "traps": [
+   "اختيار **spinlock** لقسم حرج طويل: الصحيح **mutex**.",
+   "اختيار **tasklet** كقفل: tasklet آلية bottom half، ليس قفلاً.",
+   "خلط **مجدول I/O** (طلبات القرص) مع مجدول العمليات (المعالج)."
+  ],
+  "lesson": [
+   {
+    "h": "كيف يعرف المعالج أن الجهاز انتهى؟",
+    "md": "بطريقتين: إما أن يسأل الجهاز في حلقة متكررة، وهذا هو polling ويبذّر المعالج، أو أن يعمل شيئاً آخر وينبّهه الجهاز **بمقاطعة** عند الانتهاء. ومع DMA ينقل الجهاز البيانات إلى الذاكرة **دون المعالج**، ثم يرسل مقاطعة.",
+    "v": 0
+   },
+   {
+    "h": "مقاطعة أثناء عملية",
+    "md": "إذا جاءت مقاطعة والعملية تعمل، يحفظ المعالج سياقها، وينفّذ معالج المقاطعة في وضع النواة، ثم يسترجع السياق فتكمل العملية. أي: **تغيير سياق مؤقت**، والعملية لا تموت. هذا سؤال QCM 5.",
+    "v": 1
+   },
+   {
+    "h": "ملفات الأجهزة",
+    "md": "كل جهاز يظهر كملف خاص في `/dev`. وهو نوعان: **كتلة** مثل القرص، بكتل يمكن الوصول إليها بأي ترتيب، و**حرفي** مثل الطرفية، تدفق بايتات بالترتيب.",
+    "v": 3
+   },
+   {
+    "h": "منع الفوضى",
+    "md": "حين تطلب عدة عمليات القرص معاً، **مجدول I/O** يرتّب الطلبات ويدمجها، والنواة تحمي بياناتها بالأقفال: spinlock لقسم قصير لأنه يدور ولا ينام، و mutex لقسم طويل لأنه ينام. وفي الإدخال/الإخراج غير المتزامن تكمل العملية عملها ولا تنتظر.",
+    "v": 2
+   },
+   {
+    "h": "الذاكرة الافتراضية",
+    "md": "كل عملية ترى ذاكرة افتراضية خاصة بها، مقسّمة إلى **صفحات**. إذا طلبت صفحة غير موجودة في الذاكرة يحدث page fault فتجلبها النواة. وإذا امتلأت الذاكرة يطرد **VMM** الصفحات الأقل استعمالاً إلى swap، ويساعده kswapd في الخلفية."
+   }
+  ]
+ }
+}

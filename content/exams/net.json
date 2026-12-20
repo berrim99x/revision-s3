@@ -1,0 +1,1994 @@
+{
+ "module": "net",
+ "paperHeader": {
+  "lines": [
+   "University of El-Oued",
+   "Faculty of Exact Sciences",
+   "Department of Computer Science",
+   "2nd Year Master's (IoT&CS)"
+  ],
+  "course": "Module: Networks for IoT · Exam 18/01/2026",
+  "duration": "Duration: 90 minutes"
+ },
+ "style": {
+  "title": "أسلوب امتحان Réseaux pour l'IoT",
+  "sub": "ورقة واحدة (18/01/2026، Dr. KHEBBACHE) مع حلها. الأستاذ في الجدول تغيّر، والملفات هي دروس هذه السنة.",
+  "basis": "حللنا **ورقة واحدة**: امتحان 18/01/2026 (ملفان متطابقان، 6 صفحات) مع حل مكتوب داخل الورقة. الأستاذ في جدول هذه السنة **نديوي عبد الحميد**، بينما الدروس والورقة من **Dr. KHEBBACHE Mohib Eddine (2025/26)**؛ وقد أكدتَ أن هذه الملفات هي دروس هذه السنة. لذلك كل استنتاج عن الشكل **توقّع**.",
+  "facts": [
+   "**90 دقيقة، بالإنجليزية، 4 تمارين على 20:** Q1 اختيار متعدد **4**، Q2 صح/خطأ **3**، Q3 أسئلة وحسابات **8**، Q5 حالة **5**. الترقيم يقفز من Q3 إلى Q5.",
+   "**Q1:** 8 أسئلة «Select the correct answer(s)»: **4 منها لها جوابان أو ثلاثة** (beacon، البوابة، D2C/D2D، LLN، أجهزة IoT). بعض الأسئلة بخيارين فقط.",
+   "**Q2:** 6 عبارات T/F **شبه حرفية من الشرائح**؛ اثنتان خاطئتان بكلمة **مقلوبة** (long-distance، addressing ↔ identifying).",
+   "**Q3:** مقارنة **MAC و IPv6** (جدول + مثال)، **EUI-64** لعنوان MAC، ثم حساب **أحجام UDP/IPv6**، **نوع الضغط** (27 B ← IPHC + NHC)، و**التجزئة** على 118 B (116 / 117 / 108).",
+   "**Q5:** **نفس شكل الشرائح 42–45** في Cours_04 (النواة 2001:10::/64، الخادم 2001:10::2105، الوصول 2001:11::/64): التقنية، الطوبولوجيا والنموذج، **IID من PAN ID 1 وعنوان قصير 2**، خطة العناوين، و**سكربت NS-3** (من الـ TP).",
+   "**التغطية:** Cours_00 (LLN، LPWAN، البوابة، D2D، الأجهزة، IPv6)، Cours_01 (RFID، كشف القرب، EPC)، Cours_03 (beacon، FFD/RFD)، Cours_04 (6LoWPAN، العناوين، Trickle). **LAB (الفصل 5) لم يأتِ** إلا عبر NS-3.",
+   "**الحل الرسمي** مكتوب بأسلوب آلي وفيه أخطاء: بادئة مكان عنوان (Q5.2)، الجهاز 2 «RFD» مع أنه يمرر، «mesh or star»، وسكربت NS-3 ببادئة لا تطابق Q5.2 وبلا PAN ID."
+  ],
+  "inferences": [
+   "الأستاذ الجديد **قد يغيّر الشكل**؛ لكن أكثر ما يصلح للامتحان في هذه الدروس هو **الحسابات**: EUI-64، IID من العنوان القصير، أحجام UDP/IPv6، والتجزئة. احفظ طريقتها خطوة بخطوة.",
+   "توقّع **اختياراً متعدداً بأكثر من جواب** و**صح/خطأ من تعاريف الشرائح** (LLN، LPWAN، FFD/RFD، D2D، RFID، DIO/DAO).",
+   "سؤال الحالة قد يتغير موضوعه: **RPL (DODAG، DIO/DAO)**، **mesh-under/route-over**، أو **LoRaWAN**. الامتحانات المقترحة A و B و C تغطي هذه الاحتمالات.",
+   "سؤال **NS-3** يعود فقط إذا كانت الأعمال التطبيقية هذه السنة على NS-3؛ احفظ **الهيكل من 8 خطوات** (الدرس 10) فهو يكفي للنقطة.",
+   "**الفصل 5 (LAB)** فصل كامل لم يُمتحن في 2025/26: QoS/QoE، PDR، RSSI، المحاكيات، الحدود. مرشح لـ QCM و T/F."
+  ],
+  "table": {
+   "title": "ماذا جاء في امتحان 18/01/2026؟",
+   "head": [
+    "السؤال",
+    "النوع",
+    "النقاط",
+    "الدرس"
+   ],
+   "rows": [
+    [
+     "Q1.1 RFID نشط/سلبي",
+     "QCM",
+     "0.5",
+     "4"
+    ],
+    [
+     "Q1.2 beacon-enabled",
+     "QCM (3 أجوبة)",
+     "0.5",
+     "6"
+    ],
+    [
+     "Q1.3 وظائف البوابة",
+     "QCM (3 أجوبة)",
+     "0.5",
+     "2"
+    ],
+    [
+     "Q1.4 CoAP",
+     "QCM",
+     "0.5",
+     "3"
+    ],
+    [
+     "Q1.5 D2C و D2D",
+     "QCM (جوابان)",
+     "0.5",
+     "3"
+    ],
+    [
+     "Q1.6 تعريف LLN",
+     "QCM (جوابان)",
+     "0.5",
+     "2"
+    ],
+    [
+     "Q1.7 أجهزة IoT",
+     "QCM (3 أجوبة)",
+     "0.5",
+     "1، 2"
+    ],
+    [
+     "Q1.8 Trickle",
+     "QCM",
+     "0.5",
+     "9"
+    ],
+    [
+     "Q2 (6 عبارات)",
+     "T/F (4 صح، 2 خطأ)",
+     "3",
+     "2، 3، 4، 6"
+    ],
+    [
+     "Q3.1 MAC مقابل IPv6 + EUI-64",
+     "مقارنة + حساب",
+     "4 (مقترح)",
+     "7"
+    ],
+    [
+     "Q3.2 الأحجام، الضغط، التجزئة",
+     "حساب",
+     "4 (مقترح)",
+     "8"
+    ],
+    [
+     "Q5.1 التقنية، الطوبولوجيا، IID",
+     "حالة",
+     "2.5 (مقترح)",
+     "2، 3، 6، 7، 8"
+    ],
+    [
+     "Q5.2 خطة العناوين",
+     "حالة",
+     "1 (مقترح)",
+     "7"
+    ],
+    [
+     "Q5.3 سكربت NS-3",
+     "حالة (TP)",
+     "1.5 (مقترح)",
+     "10"
+    ]
+   ]
+  },
+  "methodTitle": "طريقة الإجابة في هذا المقياس",
+  "method": [
+   "**اكتب بالإنجليزية** وبجمل قصيرة؛ الجداول مقبولة جداً في المقارنات (الحل الرسمي استعمل جدولاً).",
+   "**QCM:** قد يكون **أكثر من جواب**. اختبر كل خيار وحده، وانتبه للكلمات المطلقة (mandatory، always، high-cost).",
+   "**T/F:** ابحث عن **الكلمة المقلوبة** في تعريف الشريحة.",
+   "**EUI-64:** اكتب الخطوات الثلاث (FFFE، قلب U/L مع التحويل الثنائي، التجميع)، ثم link-local و global، واذكر أن البادئة العامة **مثال** إذا لم تُعطَ.",
+   "**IID من عنوان قصير:** PAN ID : 00FF : FE00 : short، و bit U/L = 0.",
+   "**التجزئة:** السعة − 4 / − 5 ← **مضاعف 8** ← العدد ← الأحجام ← offset = المرسل ÷ 8. استعمل **حمولة MAC المعطاة** في السؤال.",
+   "**الحالة:** أجب كل جزء في سطور مرقمة، واكتب **عناوين واجهات** (2001:11::1) لا بادئات فقط.",
+   "**NS-3:** 8 خطوات بالترتيب مع اسم المساعد؛ اجعل البادئة و PAN ID **مطابقين** للسؤال.",
+   "**الوقت (90 د):** Q1 + Q2 نحو 20 دقيقة، Q3 نحو 35، Q5 نحو 25، والباقي للمراجعة."
+  ]
+ },
+ "papers": [
+  {
+   "id": "net-past-2526",
+   "kind": "past",
+   "year": "2025/2026",
+   "lang": "EN",
+   "minutes": 90,
+   "wantsLabel": "ماذا يُطلب بالضبط؟",
+   "paperHeader": {
+    "lines": [
+     "University of El-Oued",
+     "Faculty of Exact Sciences",
+     "Department of Computer Science",
+     "2nd Year Master's (IoT&CS)"
+    ],
+    "course": "Module: Networks for IoT · Exam 18/01/2026",
+    "duration": "Duration: 90 minutes"
+   },
+   "title": "امتحان 18/01/2026 محلولاً (Dr. KHEBBACHE)",
+   "titleSrc": "Exam – Networks for IoT – 18/01/2026 (answer document)",
+   "source": "ملف الامتحان مع الحل (نسختان متطابقتان، 6 صفحات): الخيارات الخاطئة في Q1 مخفية بلون أبيض، والصحيحة ظاهرة. الشكل في الصفحة 3 مأخوذ من الورقة.",
+   "official": "الورقة تعطي نقاط كل تمرين (4، 3، 8، 5) لكن لا تقسمها على الأسئلة الفرعية: التوزيع داخل Q3 و Q5 مقترح منا. الحل الرسمي مكتوب بأسلوب آلي وفيه أخطاء صغيرة نبهنا عليها في كل سؤال. الترقيم يقفز من Q3 إلى Q5 (لا يوجد Q4).",
+   "summary": "Q1: 8 أسئلة اختيار متعدد بأكثر من جواب أحياناً (4). Q2: 6 صح/خطأ (3). Q3: مقارنة MAC و IPv6، EUI-64، ثم أحجام UDP/IPv6 والضغط والتجزئة (8). Q5: حالة 6LoWPAN بشكل: التقنية، الطوبولوجيا، IID من PAN ID، العناوين، وسكربت NS-3 (5).",
+   "questions": [
+    {
+     "id": "q1-1",
+     "title": "Q1 – 1",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-04"
+     ],
+     "statement": "**Q1: Select the correct answer(s)? (4 points)**\n\n**1.** What is the primary difference between Active and Passive RFID tags?\n\n- a) Active tags use lasers to communicate, while passive tags use radio waves.\n- b) Active tags are battery-powered and can initiate communication, while passive tags lack an internal power source and rely on the reader's energy.",
+     "wants": "- جواب **واحد**.\n- الورقة لا تقول كم جواباً صحيحاً، ولا كيف تُنقَّط الإجابة الجزئية.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "b) Active tags are battery-powered and can initiate communication, while passive tags lack an internal power source and rely on the reader's energy.",
+       "l": "net-04"
+      }
+     ],
+     "answer": "**b**\n\nActive tags have their own battery and can initiate communication; passive tags have no internal power source and are powered by the reader's field (backscatter).",
+     "explain": "- الفرق الأساسي = **مصدر الطاقة** و**من يبدأ الاتصال** (الدرس 4، بطاقة «للحفظ» 1).\n- **a خطأ:** RFID كله **موجات راديو**؛ لا ليزر.",
+     "official": []
+    },
+    {
+     "id": "q1-2",
+     "title": "Q1 – 2",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-06"
+     ],
+     "statement": "**2.** Which of the following are true about beacon-enabled mode?\n\n- a) Superframe structure defines active and inactive periods\n- b) Nodes sleep during inactive periods to save energy\n- c) Beacon-enabled mode is mandatory for all IEEE 802.15.4 networks\n- d) PAN coordinator transmits periodic beacons for synchronization",
+     "wants": "- **أكثر من جواب** صحيح هنا (3): اختر كل الصحيح.\n- الورقة لا تقول كم جواباً صحيحاً، ولا كيف تُنقَّط الإجابة الجزئية.",
+     "rubric": [
+      {
+       "pts": 0.16666666666666666,
+       "t": "a) Superframe structure defines active and inactive periods",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.16666666666666666,
+       "t": "b) Nodes sleep during inactive periods to save energy",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.16666666666666666,
+       "t": "d) PAN coordinator transmits periodic beacons for synchronization",
+       "l": "net-06"
+      }
+     ],
+     "answer": "**a, b, d**\n\nIn beacon-enabled mode the PAN coordinator sends periodic beacons that delimit a superframe with an active period (CAP and CFP) and an inactive period in which nodes sleep; it is optional, since non-beacon mode also exists.",
+     "explain": "- الـ superframe: **active** (CAP + CFP) ثم **inactive** للنوم؛ والـ PAN coordinator يرسل **beacons** للتزامن (الدرس 6).\n- **c فخ:** يوجد وضع **non-beacon** (unslotted CSMA/CA)، فالـ beacon **ليس إلزامياً**.\n- **تنقيط مقترح:** 0.5 تُقسم على الخيارات الصحيحة، وصفر إذا اخترت خياراً خاطئاً.",
+     "official": []
+    },
+    {
+     "id": "q1-3",
+     "title": "Q1 – 3",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-02"
+     ],
+     "statement": "**3.** What are the functions of the IoT gateway in a network?\n\n- a) To manage communication between IoT devices and external networks\n- b) Protocol translation\n- c) Controlling device power usage\n- d) handle raw sensor data from devices",
+     "wants": "- **أكثر من جواب** صحيح هنا (3): اختر كل الصحيح.\n- الورقة لا تقول كم جواباً صحيحاً، ولا كيف تُنقَّط الإجابة الجزئية.",
+     "rubric": [
+      {
+       "pts": 0.16666666666666666,
+       "t": "a) To manage communication between IoT devices and external networks",
+       "l": "net-02"
+      },
+      {
+       "pts": 0.16666666666666666,
+       "t": "b) Protocol translation",
+       "l": "net-02"
+      },
+      {
+       "pts": 0.16666666666666666,
+       "t": "d) handle raw sensor data from devices",
+       "l": "net-02"
+      }
+     ],
+     "answer": "**a, b, d**\n\nThe gateway connects IoT devices to external networks, translates protocols and pre-processes/manages raw sensor data; it does not control the devices' power usage.",
+     "explain": "- البوابة **وسيط** بين الأجهزة والشبكات الخارجية، **تترجم البروتوكولات** (802.15.4 ↔ Ethernet، CoAP ↔ HTTP)، و**تعالج/تدير البيانات** (fog) (الدرس 2).\n- **c ليست وظيفتها:** التحكم في طاقة الأجهزة.\n- **تنقيط مقترح:** 0.5 تُقسم على الخيارات الصحيحة، وصفر إذا اخترت خياراً خاطئاً.",
+     "official": []
+    },
+    {
+     "id": "q1-4",
+     "title": "Q1 – 4",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-03"
+     ],
+     "statement": "**4.** In the context of IoT network protocols, which is considered a lightweight protocol for constrained devices?\n\n- a) IP\n- b) CoAP",
+     "wants": "- جواب **واحد**.\n- الورقة لا تقول كم جواباً صحيحاً، ولا كيف تُنقَّط الإجابة الجزئية.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "b) CoAP",
+       "l": "net-03"
+      }
+     ],
+     "answer": "**b**\n\nCoAP is the lightweight (compact, binary, UDP-based) protocol for constrained devices; IP is a general-purpose protocol.",
+     "explain": "- الدرس 3 يقسم البروتوكولات: **general-purpose** (IP، SNMP)، **lightweight** (**CoAP**)، vendor-specific.",
+     "official": []
+    },
+    {
+     "id": "q1-5",
+     "title": "Q1 – 5",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-03"
+     ],
+     "statement": "**5.** An IoT Communication model can be\n\n- a) Device-to-Cloud (D2C)\n- b) Device-to-Device (D2D)",
+     "wants": "- **أكثر من جواب** صحيح هنا (2): اختر كل الصحيح.\n- الورقة لا تقول كم جواباً صحيحاً، ولا كيف تُنقَّط الإجابة الجزئية.",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "a) Device-to-Cloud (D2C)",
+       "l": "net-03"
+      },
+      {
+       "pts": 0.25,
+       "t": "b) Device-to-Device (D2D)",
+       "l": "net-03"
+      }
+     ],
+     "answer": "**a, b**\n\nBoth are IoT communication models (with device-to-gateway): D2D connects devices directly and D2C sends data to cloud services.",
+     "explain": "- النماذج في الدرس 3: **D2D، D2G، D2C** ← الاثنان صحيحان.\n- **تنقيط مقترح:** 0.5 تُقسم على الخيارات الصحيحة، وصفر إذا اخترت خياراً خاطئاً.",
+     "official": []
+    },
+    {
+     "id": "q1-6",
+     "title": "Q1 – 6",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-02"
+     ],
+     "statement": "**6.** The IETF defines \"Low-Power and Lossy Networks (LLNs)\" as networks with resource-constrained nodes using communication technologies that are\n\n- a) high-cost,\n- b) short-range,\n- c) low-data-rate",
+     "wants": "- **أكثر من جواب** صحيح هنا (2): اختر كل الصحيح.\n- الورقة لا تقول كم جواباً صحيحاً، ولا كيف تُنقَّط الإجابة الجزئية.",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "b) short-range,",
+       "l": "net-02"
+      },
+      {
+       "pts": 0.25,
+       "t": "c) low-data-rate",
+       "l": "net-02"
+      }
+     ],
+     "answer": "**b, c**\n\nThe IETF defines LLNs as networks of constrained nodes using low-cost, short-range, low-data-rate technologies such as IEEE 802.15.4.",
+     "explain": "- تعريف IETF في الدرس 2: تقنيات **low-cost، short-range، low-data-rate** ← **a** فخ (high-cost عكس low-cost).\n- **تنقيط مقترح:** 0.5 تُقسم على الخيارات الصحيحة، وصفر إذا اخترت خياراً خاطئاً.",
+     "official": []
+    },
+    {
+     "id": "q1-7",
+     "title": "Q1 – 7",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-01",
+      "net-02"
+     ],
+     "statement": "**7.** IoT devices can be\n\n- a) Controllers and actuators\n- b) Sensors\n- c) switches\n- d) gateways",
+     "wants": "- **أكثر من جواب** صحيح هنا (3): اختر كل الصحيح.\n- الورقة لا تقول كم جواباً صحيحاً، ولا كيف تُنقَّط الإجابة الجزئية.",
+     "rubric": [
+      {
+       "pts": 0.16666666666666666,
+       "t": "a) Controllers and actuators",
+       "l": "net-01"
+      },
+      {
+       "pts": 0.16666666666666666,
+       "t": "b) Sensors",
+       "l": "net-01"
+      },
+      {
+       "pts": 0.16666666666666666,
+       "t": "d) gateways",
+       "l": "net-01"
+      }
+     ],
+     "answer": "**a, b, d**\n\nIoT devices include sensors, actuators/controllers and gateways; network switches are not listed as IoT device categories.",
+     "explain": "- في الحل النموذجي: **a، b، d** (الحساسات، المشغلات/المتحكمات، والبوابات أجهزة IoT). الدرس 1 (التصميم المادي) والدرس 2 (البوابة).\n- **c** غير معلّم في الحل: «switches» (مبدّل شبكة) ليس من فئات أجهزة IoT في الدرس.\n- **تنقيط مقترح:** 0.5 تُقسم على الخيارات الصحيحة، وصفر إذا اخترت خياراً خاطئاً.",
+     "official": []
+    },
+    {
+     "id": "q1-8",
+     "title": "Q1 – 8",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-09"
+     ],
+     "statement": "**8.** In the RPL routing protocol, which algorithm is used to control the timing and frequency of control message transmissions?\n\n- a) Dijkstra's Algorithm\n- b) Trickle Timer Algorithm",
+     "wants": "- جواب **واحد**.\n- الورقة لا تقول كم جواباً صحيحاً، ولا كيف تُنقَّط الإجابة الجزئية.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "b) Trickle Timer Algorithm",
+       "l": "net-09"
+      }
+     ],
+     "answer": "**b**\n\nRPL uses the Trickle timer (RFC 6206) to adapt the DIO transmission interval; Dijkstra is a shortest-path algorithm.",
+     "explain": "- الدرس 9 (الشريحة 119): DIO تُرسل دورياً بـ **Trickle timer**. Dijkstra خوارزمية أقصر مسار.",
+     "official": []
+    },
+    {
+     "id": "q2-1",
+     "title": "Q2 – 1",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-02"
+     ],
+     "statement": "**Q2: Answer with True or False? (3 points)**\n\n**1.** Low Power Wide-Area Networks (LPWAN) encompasses wireless technologies built for large-scale IoT deployments, enabling long-distance connections with minimal power use.",
+     "wants": "- **T** أو **F** فقط. ابحث عن الكلمة المقلوبة أو المبالغ فيها (long-distance، addressing ↔ identifying).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "True",
+       "l": "net-02"
+      }
+     ],
+     "answer": "**True**. LPWANs are wireless technologies for large-scale IoT deployments with long-range, low-power connections.",
+     "explain": "- تعريف LPWAN **حرفياً** من الدرس 2 (الشريحة 94).",
+     "official": []
+    },
+    {
+     "id": "q2-2",
+     "title": "Q2 – 2",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-03"
+     ],
+     "statement": "**2.** Device-to-Device (D2D) is the IoT Communication model that enabling direct interaction between IoT devices",
+     "wants": "- **T** أو **F** فقط. ابحث عن الكلمة المقلوبة أو المبالغ فيها (long-distance، addressing ↔ identifying).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "True",
+       "l": "net-03"
+      }
+     ],
+     "answer": "**True**. D2D lets devices communicate directly without a central controller.",
+     "explain": "- D2D = اتصال **مباشر** بلا متحكم مركزي (الدرس 3).",
+     "official": []
+    },
+    {
+     "id": "q2-3",
+     "title": "Q2 – 3",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-06"
+     ],
+     "statement": "**3.** In an IEEE 802.15.4 network, a Full Function Device (FFD) is capable of acting as a coordinator, a router, or an end device, whereas a Reduced Function Device (RFD) is limited to being an end device.",
+     "wants": "- **T** أو **F** فقط. ابحث عن الكلمة المقلوبة أو المبالغ فيها (long-distance، addressing ↔ identifying).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "True",
+       "l": "net-06"
+      }
+     ],
+     "answer": "**True**. An FFD can be a PAN coordinator, coordinator/router or end device; an RFD can only be an end device talking to an FFD.",
+     "explain": "- الدرس 6، بطاقة FFD/RFD.",
+     "official": []
+    },
+    {
+     "id": "q2-4",
+     "title": "Q2 – 4",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-04"
+     ],
+     "statement": "**4.** Proximity detection systems are primarily concerned with establishing a precise, long-distance communication link between two devices.",
+     "wants": "- **T** أو **F** فقط. ابحث عن الكلمة المقلوبة أو المبالغ فيها (long-distance، addressing ↔ identifying).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "False",
+       "l": "net-04"
+      }
+     ],
+     "answer": "**False**. Proximity detection identifies nearby devices (neighbour discovery and ranging); it is not about long-distance links.",
+     "explain": "- كشف القرب = التعرف على الأجهزة **القريبة** (neighbour discovery + ranging)، **لا** «رابط بعيد المدى» (الدرس 4).",
+     "official": []
+    },
+    {
+     "id": "q2-5",
+     "title": "Q2 – 5",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-04"
+     ],
+     "statement": "**5.** EPC code is used for addressing IoT devices while IPv6 is used for identifying them in an IoT network.",
+     "wants": "- **T** أو **F** فقط. ابحث عن الكلمة المقلوبة أو المبالغ فيها (long-distance، addressing ↔ identifying).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "False",
+       "l": "net-04"
+      }
+     ],
+     "answer": "**False**. It is the reverse: EPC identifies objects, IPv6 addresses (locates) devices for communication.",
+     "explain": "- **مقلوبة:** EPC = **تعريف** (object ID)، و IPv6 = **عنونة** (communication ID) (الدرسان 4 و 7).",
+     "official": []
+    },
+    {
+     "id": "q2-6",
+     "title": "Q2 – 6",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-02"
+     ],
+     "statement": "**6.** IoT Networking focuses on how devices are organized, connected, and the physical range they cover. It establishes the infrastructure that allows devices to exist on a shared system.",
+     "wants": "- **T** أو **F** فقط. ابحث عن الكلمة المقلوبة أو المبالغ فيها (long-distance، addressing ↔ identifying).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "True",
+       "l": "net-02"
+      }
+     ],
+     "answer": "**True**. IoT networking organizes and connects devices over a given range, providing the shared infrastructure.",
+     "explain": "- تعريف IoT networking من الدرس 2.",
+     "official": []
+    },
+    {
+     "id": "q3-1",
+     "title": "Q3 – 1) MAC vs IPv6",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-07"
+     ],
+     "statement": "**Q3: Answer the following questions? (8 points)**\n\n**1)** Compare MAC addresses and IPv6 addresses. Give an example of a MAC address.",
+     "wants": "- **جدول مقارنة** (4 أو 5 معايير) + **مثال MAC** واحد.\n- النقاط داخل Q3 غير مكتوبة في الورقة: التوزيع مقترح.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "مقارنة: الطبقة، الطول، النطاق، من يعطيه، قابلية التوجيه",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "مثال MAC صحيح (6 بايت ست عشري)",
+       "l": "net-07"
+      }
+     ],
+     "answer": "| Feature | MAC address | IPv6 address |\n|---|---|---|\n| OSI layer | Data link (2) | Network (3) |\n| Length | 48 bits (64 in IEEE 802.15.4) | 128 bits |\n| Scope | Local network only | Global (Internet) |\n| Assigned by | Manufacturer | ISP / administrator / SLAAC |\n| Routable | No | Yes |\n\nExample of a MAC address: **00:1A:2B:3C:4D:5E**.",
+     "explain": "- نفس جدول الحل النموذجي. أضف إن شئت «**الكتابة**»: 6 بايت ست عشري مقابل 8 مجموعات.\n- الدرس 7، بطاقة «للحفظ» 1.",
+     "official": []
+    },
+    {
+     "id": "q3-2",
+     "title": "Q3 – 1) bis: EUI-64",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-07"
+     ],
+     "statement": "**1)** Determine the Link-Local and Global IPv6 addresses (using the EUI-64 format) for the following MAC address: **39:A7:94:07:CB:D0**",
+     "wants": "- **الخطوات الثلاث** مكتوبة (FFFE، قلب البت، التجميع).\n- البادئة العامة **غير معطاة**: اكتب أنها مثال يعطيه الموجه.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "إدخال FFFE: 39A7:94FF:FE07:CBD0",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "قلب bit U/L: 39 ← 3B",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Link-local FE80::3BA7:94FF:FE07:CBD0",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Global (بادئة مثال) 2001:DB8::3BA7:94FF:FE07:CBD0",
+       "l": "net-07"
+      }
+     ],
+     "answer": "1. Split and insert FFFE: 39:A7:94 | FF:FE | 07:CB:D0 → 39A7:94FF:FE07:CBD0.\n2. Invert the universal/local bit (7th bit from the left of the first byte): 0x39 = 0011 1001 → 0011 1011 = 0x3B.\n3. IID = **3BA7:94FF:FE07:CBD0**.\n\n- Link-local (FE80::/64): **FE80::3BA7:94FF:FE07:CBD0**\n- Global: prefix advertised by the router + IID, e.g. with 2001:DB8::/64: **2001:DB8::3BA7:94FF:FE07:CBD0** (with the access prefix of Q5, 2001:11::/64, it would be 2001:11::3BA7:94FF:FE07:CBD0).",
+     "explain": "- الدرس 7، المثال المحلول نفسه.\n- **ملاحظة دقيقة:** 0x39 آخر بت فيها (I/G) = 1، أي MAC **جماعي** نظرياً. الحساب صحيح كما طُلب.",
+     "official": []
+    },
+    {
+     "id": "q3-3",
+     "title": "Q3 – 2.1) uncompressed size",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-08"
+     ],
+     "statement": "**2)** A sensor node wants to send **300 bytes** of application data using UDP over IPv6 in a 6LoWPAN network.\n\n**2.1)** Total size of the uncompressed UDP/IPv6 datagram?",
+     "wants": "- الجمع **خطوة بخطوة**: UDP ثم IPv6.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "UDP = 300 + 8 = 308 B",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "IPv6 = 308 + 40 = 348 B",
+       "l": "net-08"
+      }
+     ],
+     "answer": "UDP message = 300 + 8 = **308 B**; IPv6 datagram = 308 + 40 = **348 B**.",
+     "explain": "- الدرس 8، القسم 17. ترويسة IPv6 = **40** (ثابتة)، UDP = **8**.",
+     "official": []
+    },
+    {
+     "id": "q3-4",
+     "title": "Q3 – 2.2) compression",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-08"
+     ],
+     "statement": "**2.2)** After 6LoWPAN compression, the header size is **27 bytes**.\n\n**a)** Which 6LoWPAN header compression scheme is used?\n\n**b)** Total size of the compressed datagram?",
+     "wants": "- **اسم الطريقة** (IPHC + NHC، stateful) + **الحجم** بعد الضغط.\n- انتبه: 27 تحل محل **48** (40 + 8)، فلا تضف 48 مرة أخرى.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Stateful: IPHC (IPv6) + NHC (UDP)، RFC 6282",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "300 + 27 = 327 B",
+       "l": "net-08"
+      }
+     ],
+     "answer": "**a)** Stateful (context-based) 6LoWPAN compression: **IPHC** for the IPv6 header + **NHC** for the UDP header (RFC 6282).\n\n**b)** 300 B payload + 27 B compressed headers = **327 B**.",
+     "explain": "- الدرس 8، بطاقة «للحفظ» 6.\n- نفس رقم مثال الشرائح 98: 358 ← 337 بايت، أي ترويسة **27** بايت.",
+     "official": []
+    },
+    {
+     "id": "q3-5",
+     "title": "Q3 – 2.3) fragmentation",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-08"
+     ],
+     "statement": "**2.3)** Fragmentation with a **118-byte** IEEE 802.15.4 MAC payload (FRAG1 = 4 bytes, FRAGN = 5 bytes).\n\n**a)** Number of fragments for the 327-byte datagram?\n\n**b)** Size of each fragment (datagram data bytes + fragmentation header)?",
+     "wants": "- **السعة** (مضاعف 8) ← **عدد الأجزاء** ← **حجم كل جزء** ← **offset**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "السعة: 118 − 4 = 114 ← 112، و 118 − 5 = 113 ← 112",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "3 أجزاء",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "116 / 117 / 108 B",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "offset 14 و 28 (بوحدات 8)",
+       "l": "net-08"
+      }
+     ],
+     "answer": "Offsets are in 8-byte units, so non-final fragments carry a multiple of 8 bytes: FRAG1 capacity 118 − 4 = 114 → **112 B**, FRAGN capacity 118 − 5 = 113 → **112 B**. 112 + 112 = 224, remaining 327 − 224 = 103 B → **3 fragments**.\n\n| Fragment | Data | Header | Total | Offset |\n|---|---|---|---|---|\n| 1 | 112 B | FRAG1 4 B | **116 B** | — (0) |\n| 2 | 112 B | FRAGN 5 B | **117 B** | 112/8 = **14** |\n| 3 | 103 B | FRAGN 5 B | **108 B** | 224/8 = **28** |\n\nAll fragments are ≤ 118 B.",
+     "explain": "- الدرس 8، المثال المحلول والرسم.\n- الجزء الأخير **لا يشترط** مضاعف 8.",
+     "official": []
+    },
+    {
+     "id": "q5-1a",
+     "title": "Q5 – 1a) technology",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-06",
+      "net-08"
+     ],
+     "statement": "**Q5: Use case (5 points)**\n\nFigure below shows an end-to-end IP network that combines a traditional IPv6 core with a 6LoWPAN access network.\n\n![Exam figure: remote server 2001:10::2105 in the IPv6 core 2001:10::/64, an edge router, and a 6LoWPAN access network 2001:11::/64 with nodes ::1 to ::6](content/exams/img/net-2526-usecase.png)\n\n**1)** For the IoT access network indicate:\n\n**a)** The suitable technology (PHY and Link layers)?",
+     "wants": "- **PHY/MAC** (IEEE 802.15.4) + طبقة **التكييف** (6LoWPAN) و**لماذا** + أدوار الأجهزة.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "IEEE 802.15.4 (LR-WPAN, 2.4 GHz O-QPSK)؛ و edge router = FFD/PAN coordinator",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "6LoWPAN بسبب MTU 1280 مقابل 127: ضغط + تجزئة",
+       "l": "net-08"
+      }
+     ],
+     "answer": "PHY and MAC: **IEEE 802.15.4** (LR-WPAN), e.g. 2.4 GHz band with O-QPSK at 250 kbps. The edge router is an FFD acting as PAN coordinator; nodes ::2 and ::3 relay traffic for ::4, ::5 and ::6, so they must be FFDs (routers), while ::4, ::5, ::6 can be RFDs (leaves). On top of it, the **6LoWPAN** adaptation layer is required because the IPv6 minimum MTU (1280 B) does not fit in a 127-byte 802.15.4 frame: it provides header compression (IPHC/NHC) and fragmentation.",
+     "explain": "- الدرس 6 (FFD/RFD، 2.4 GHz) والدرس 8 (لماذا 6LoWPAN).",
+     "official": [
+      "الحل الرسمي يقول إن الجهاز 2 «RFD أو leaf»، لكن في الشكل **::4 يمر عبر ::2**: الجهاز 2 يمرر حركة غيره فهو **FFD (موجه)**، لأن RFD لا يوجه."
+     ]
+    },
+    {
+     "id": "q5-1b",
+     "title": "Q5 – 1b) topology and model",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-02",
+      "net-03"
+     ],
+     "statement": "**b)** The network topology and communication model.",
+     "wants": "- **طوبولوجيا** واحدة تطابق الشكل + **نموذج اتصال**.",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "Mesh متعدد القفزات (شجرة نحو edge router)",
+       "l": "net-02"
+      },
+      {
+       "pts": 0.25,
+       "t": "D2G (الأجهزة ← edge router) ثم الخادم",
+       "l": "net-03"
+      }
+     ],
+     "answer": "Topology: **multi-hop mesh** (a tree towards the edge router: ::4 via ::2, ::5 and ::6 via ::3). Communication model: **device-to-gateway (D2G)**: sensors send their data to the edge router, which forwards it to the remote server; inside the LoWPAN, hops between nodes are direct device-to-device links.",
+     "explain": "- الدرس 2 (star/mesh) والدرس 3 (D2D/D2G/D2C).",
+     "official": [
+      "الحل الرسمي كتب «Mesh **or** Star»: الشكل فيه قفزات متعددة (::4 عبر ::2)، فهو **mesh** وليس star. اكتب واحداً وبرره."
+     ]
+    },
+    {
+     "id": "q5-1c",
+     "title": "Q5 – 1c) IID",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-07"
+     ],
+     "statement": "**c)** Calculate the 64-bit EUI-64 Interface Identifier (IID) for the device \"2\" considering 16-bit short addresses and a 16-bit PAN ID (1).",
+     "wants": "- **الصيغة** (RFC 4944) + **التعويض** + النتيجة.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "الصيغة PAN ID : 00FF : FE00 : short",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "النتيجة 0001:00FF:FE00:0002",
+       "l": "net-07"
+      }
+     ],
+     "answer": "RFC 4944: with a 16-bit short address, IID = PAN ID : 00FF : FE00 : short address (U/L bit = 0). PAN ID = 1 = 0x0001, short address = 2 = 0x0002 → IID = **0001:00FF:FE00:0002** (global address 2001:11::1:FF:FE00:2).",
+     "explain": "- الدرس 7، بطاقة «للحفظ» 3.\n- مع IPHC (RFC 6282) يُشتق IID **بلا PAN ID** (0000:00FF:FE00:0002)، لكن السؤال يذكر PAN ID صراحة: اتبعه.",
+     "official": []
+    },
+    {
+     "id": "q5-2",
+     "title": "Q5 – 2) addressing",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-07"
+     ],
+     "statement": "**2)** Assign a global unicast IPv6 addresses to: remote server, IPv6 core and access networks?",
+     "wants": "- **عناوين** للواجهات (ليس بادئات فقط) + **البادئات** للشبكتين.",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "الخادم 2001:10::2105",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.25,
+       "t": "النواة 2001:10::/64 وواجهة edge router 2001:10::1",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.25,
+       "t": "الوصول 2001:11::/64 وواجهة edge router 2001:11::1",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.25,
+       "t": "الأجهزة 2001:11::2 … ::6",
+       "l": "net-07"
+      }
+     ],
+     "answer": "| Element | Address / prefix |\n|---|---|\n| Remote server | **2001:10::2105** |\n| IPv6 core network | prefix **2001:10::/64** |\n| Edge router, core interface | **2001:10::1** (example) |\n| 6LoWPAN access network | prefix **2001:11::/64** |\n| Edge router, access interface | **2001:11::1** |\n| Devices ::2 … ::6 | **2001:11::2** … **2001:11::6** |",
+     "explain": "- الدرس 7 (الشرائح 42–45: نفس الشكل).",
+     "official": [
+      "الحل الرسمي كتب لواجهة النواة «an address could be **2001:10::/64**»: هذه **بادئة** وليست عنوان واجهة. اكتب مثلاً **2001:10::1**."
+     ]
+    },
+    {
+     "id": "q5-3",
+     "title": "Q5 – 3) NS-3 script",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "net-10"
+     ],
+     "statement": "**3)** Develop an NS3 script to simulate the access network.",
+     "wants": "- **هيكل السكربت** بالترتيب: nodes ← mobility ← LrWpan + PAN ← IPv6 stack ← 6LoWPAN ← العناوين (2001:11::/64) ← التطبيقات ← Run.\n- ⚠️ **متعلق بالـ TP** (TP3)، ليس في الشرائح.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "الخطوات: Nodes، Mobility، LrWpanHelper، InternetStackHelper، SixLowPanHelper، Ipv6AddressHelper، تطبيقات UDP، Simulator::Run",
+       "l": "net-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "معاملات متسقة مع السؤال: PAN ID 1، البادئة 2001:11::/64، الخادم على edge router",
+       "l": "net-10"
+      }
+     ],
+     "answer": "Simplified NS-3 (C++) script: node 0 = edge router/PAN coordinator, nodes 1–5 = sensors, IEEE 802.15.4 + 6LoWPAN, prefix 2001:11::/64, UDP echo from the sensors to node 0. The full corrected script is in lesson 10 (section 16); its core is:\n\n```cpp\nNodeContainer nodes; nodes.Create(6);\nMobilityHelper mobility;\nmobility.SetMobilityModel(\"ns3::ConstantPositionMobilityModel\");\nmobility.Install(nodes);\n\nLrWpanHelper lrWpan;\nNetDeviceContainer lrDevices = lrWpan.Install(nodes);\nlrWpan.CreateAssociatedPan(lrDevices, 1);      // PAN ID 1, short addresses\n\nInternetStackHelper stack; stack.Install(nodes);\nSixLowPanHelper sixlowpan;\nNetDeviceContainer sixDevices = sixlowpan.Install(lrDevices);\n\nIpv6AddressHelper ipv6;\nipv6.SetBase(Ipv6Address(\"2001:11::\"), Ipv6Prefix(64));\nIpv6InterfaceContainer ifaces = ipv6.Assign(sixDevices);\n\nUdpEchoServerHelper server(9);\nserver.Install(nodes.Get(0)).Start(Seconds(1.0));\nUdpEchoClientHelper client(ifaces.GetAddress(0, 1), 9);   // global address of node 0\nclient.SetAttribute(\"MaxPackets\", UintegerValue(5));\nclient.SetAttribute(\"PacketSize\", UintegerValue(50));\nfor (uint32_t i = 1; i < nodes.GetN(); ++i)\n    client.Install(nodes.Get(i)).Start(Seconds(2.0 + 0.1 * i));\n\nSimulator::Stop(Seconds(20.0));\nSimulator::Run();\nSimulator::Destroy();\n```",
+     "explain": "- السكربت الكامل المصحح وشرح كل خطوة: **الدرس 10، القسم 16** («متعلق بالـ TP»).\n- في الامتحان يكفي **هيكل صحيح بالترتيب** مع تعليق قصير لكل خطوة؛ لا أحد يطلب تشغيله.\n- `GetAddress(0, 1)`: الفهرس 1 = **العنوان العام** للعقدة 0 (0 = link-local).",
+     "official": [
+      "الحل الرسمي يضمّن `csma-module` **دون استعماله**.",
+      "يكتب البادئة **2001:db8:2000::** «as defined in Q2» بينما Q5.2 عرّف شبكة الوصول **2001:11::/64**.",
+      "لا يربط الأجهزة بـ **PAN ID 1** (المطلوب في Q5.1c): يلزم `CreateAssociatedPan(devices, 1)` في ns-3.40 وما بعده، أو `AssociateToPan` في ns-3.37 وما قبله.",
+      "عقدتان فقط بينما الشكل فيه edge router و 5 أجهزة: مقبول كتبسيط، و 6 عقد أفضل."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "net-mock-a",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "paperHeader": {
+    "lines": [
+     "University of El-Oued",
+     "Faculty of Exact Sciences",
+     "Department of Computer Science",
+     "2nd Year Master's (IoT&CS)"
+    ],
+    "course": "Module: Networks for IoT · Proposed exam (unofficial)",
+    "duration": "Duration: 90 minutes · /20"
+   },
+   "title": "امتحان مقترح A: نفس شكل 18/01/2026",
+   "titleSrc": "Proposed Exam A – Networks for IoT",
+   "level": "نفس شكل امتحان 2025/26 بالضبط",
+   "summary": "Q1 اختيار متعدد 8 × 0.5 (4)، Q2 صح/خطأ 6 × 0.5 (3)، Q3 حسابات: مقارنة الضغط، EUI-64، الأحجام والتجزئة (8)، Q4 حالة 6LoWPAN مع RPL بدل NS-3 (5).",
+   "intro": "Answer all questions on your paper. In Q1 a question may have more than one correct answer.",
+   "questions": [
+    {
+     "id": "q1",
+     "title": "Q1: MCQ",
+     "pts": 4,
+     "tag": "in",
+     "lessons": [
+      "net-03",
+      "net-04",
+      "net-06",
+      "net-07",
+      "net-08",
+      "net-09"
+     ],
+     "statement": "**Q1: Select the correct answer(s)? (4 points)**\n\n**1.** Which statements about passive RFID tags are correct?\n\n- a) They have no internal battery and are powered by the reader's field\n- b) They communicate by backscatter\n- c) They always have a longer range than active tags\n- d) They are usually cheaper and smaller than active tags\n\n**2.** Which statements about IEEE 802.15.4 non-beacon mode are correct?\n\n- a) Unslotted CSMA/CA is used\n- b) GTS slots are available\n- c) No periodic beacons are sent\n- d) It is simpler and suits small networks\n\n**3.** Which are lightweight application protocols for constrained IoT devices?\n\n- a) CoAP\n- b) MQTT\n- c) HTTP over TCP\n- d) MQTT-SN\n\n**4.** Which technologies are LPWAN technologies?\n\n- a) LoRaWAN\n- b) Sigfox\n- c) NB-IoT\n- d) Bluetooth Classic\n\n**5.** Which RPL message does a node send to request DODAG information from its neighbours?\n\n- a) DAO\n- b) DIS\n- c) DIO\n- d) NA\n\n**6.** A 6LoWPAN datagram is mesh-forwarded, fragmented and compressed. The header order is:\n\n- a) Mesh, Fragmentation, IPHC\n- b) IPHC, Fragmentation, Mesh\n- c) Fragmentation, Mesh, IPHC\n- d) Mesh, IPHC, Fragmentation\n\n**7.** Which IPv6 prefixes are correctly matched?\n\n- a) FE80::/10: link-local\n- b) FF00::/8: multicast\n- c) 2000::/3: global unicast\n- d) FC00::/7: loopback\n\n**8.** Which statements about the RPL DODAG are correct?\n\n- a) It contains no cycles\n- b) All paths lead towards the root\n- c) The root has the highest rank\n- d) Leaf nodes do not send DIO messages",
+     "wants": "- 8 أسئلة × 0.5. **بعضها له أكثر من جواب**.\n- اقرأ كل الخيارات؛ الكلمات المطلقة (always، mandatory، highest) غالباً فخ.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "1: a, b, d",
+       "l": "net-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "2: a, c, d",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "3: a, b, d",
+       "l": "net-03"
+      },
+      {
+       "pts": 0.5,
+       "t": "4: a, b, c",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "5: b",
+       "l": "net-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "6: a",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "7: a, b, c",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "8: a, b, d",
+       "l": "net-09"
+      }
+     ],
+     "answer": "1. **a, b, d**: passive tags harvest the reader's energy and reflect a modulated signal; active tags have the longer range.\n2. **a, c, d**: GTS exist only inside the superframe of beacon-enabled mode.\n3. **a, b, d**: HTTP over TCP is considered heavy for constrained devices.\n4. **a, b, c**: LoRaWAN and Sigfox are non-cellular LPWANs, NB-IoT is a cellular LPWAN; Bluetooth is a short-range PAN.\n5. **b**: DIS (DODAG Information Solicitation) triggers DIOs from the neighbours.\n6. **a**: the mesh header comes first and the fragmentation header precedes the compression header.\n7. **a, b, c**: FC00::/7 is the unique local range; the loopback address is ::1.\n8. **a, b, d**: the root has the lowest rank and the rank grows with the distance from it.",
+     "explain": "- 1: الدرس 4. 2: الدرس 6 (فخ GTS). 3: الدرس 3. 4: الدرسان 2 و 6. 5 و 8: الدرس 9. 6: الدرس 8. 7: الدرس 7 (فخ loopback).",
+     "official": []
+    },
+    {
+     "id": "q2",
+     "title": "Q2: True / False",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "net-04",
+      "net-06",
+      "net-07",
+      "net-08",
+      "net-09"
+     ],
+     "statement": "**Q2: Answer with True or False? (3 points)**\n\n**1.** An RFD can act as the PAN coordinator of an IEEE 802.15.4 network.\n\n**2.** In mesh-under forwarding, the routing decisions are taken at the IPv6 layer.\n\n**3.** IPHC compression relies on contexts shared between the sender and the receiver.\n\n**4.** In RPL, DAO messages are used to build downward routes.\n\n**5.** The IPv6 header has a fixed size of 40 bytes.\n\n**6.** Proximity detection relies on neighbour discovery and ranging.",
+     "wants": "- 6 عبارات × 0.5. ابحث عن **التعريف المقلوب** (hidden ↔ exposed، addressing ↔ identifying، up ↔ down).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "1: False",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "2: False",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "3: True",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "4: True",
+       "l": "net-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "5: True",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "6: True",
+       "l": "net-04"
+      }
+     ],
+     "answer": "1. **False**: only an FFD can be PAN coordinator; an RFD is an end device.\n2. **False**: that is route-over; mesh-under forwards in the 6LoWPAN layer using the mesh header.\n3. **True**: IPHC is stateful (context-based), unlike HC1/HC2.\n4. **True**: a child sends DAO towards its parent/root to advertise its prefixes.\n5. **True**: eight fields, 40 bytes, of which 32 are the two addresses.\n6. **True**: these are its two functions.",
+     "explain": "- 1: الدرس 6. 2 و 3: الدرس 8. 4: الدرس 9. 5: الدرس 7. 6: الدرس 4.",
+     "official": []
+    },
+    {
+     "id": "q3-1",
+     "title": "Q3 – 1) compression schemes",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-08"
+     ],
+     "statement": "**Q3: Answer the following questions? (8 points)**\n\n**1)** Compare stateless (HC1/HC2) and stateful (IPHC/NHC) 6LoWPAN header compression.",
+     "wants": "- **جدول**: المعيار، ما يعتمد عليه، العناوين المناسبة، الترويسات، الحجم الناتج، RFC.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "stateless: تكرار داخل الحزمة، link-local، HC1 + HC2، ≈ 7 B، RFC 4944",
+       "l": "net-08"
+      },
+      {
+       "pts": 1,
+       "t": "stateful: سياق مشترك (context ID 4 بت)، عناوين عامة، IPHC + NHC، ≈ 6 B (4 بلا checksum)، RFC 6282",
+       "l": "net-08"
+      }
+     ],
+     "answer": "| | Stateless (HC1/HC2) | Stateful (IPHC/NHC) |\n|---|---|---|\n| Standard | RFC 4944 | RFC 6282 |\n| Redundancy used | Intra-datagram only | Intra- and inter-datagram (shared contexts) |\n| Addresses | Link-local, derived from MAC | Also global: prefix replaced by a 4-bit context ID |\n| Headers | HC1 (IPv6) + optional HC2 (UDP) | IPHC (IPv6) + optional NHC (UDP, extensions) |\n| UDP/IPv6 header (48 B) becomes | ≈ 7 B | ≈ 6 B (4 B without checksum) |\n| Requirement | None | Context synchronization (via ND) |",
+     "explain": "- الدرس 8، بطاقة «للحفظ» 6 والقسم 21.",
+     "official": []
+    },
+    {
+     "id": "q3-2",
+     "title": "Q3 – 2) EUI-64",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-07"
+     ],
+     "statement": "**2)** A node has the MAC address **00:1A:2B:3C:4D:5E**. The router advertises the prefix **2001:db8:abcd:12::/64**. Give its modified EUI-64 IID, its link-local address and its global address.",
+     "wants": "- 3 خطوات EUI-64 + عنوانان مختصران بشكل صحيح.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "IID 021A:2BFF:FE3C:4D5E (FFFE + قلب 00 ← 02)",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Link-local FE80::21A:2BFF:FE3C:4D5E",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Global 2001:DB8:ABCD:12:21A:2BFF:FE3C:4D5E",
+       "l": "net-07"
+      }
+     ],
+     "answer": "Split 00:1A:2B | 3C:4D:5E, insert FFFE → 001A:2BFF:FE3C:4D5E, invert the U/L bit (0x00 → 0x02) → IID **021A:2BFF:FE3C:4D5E**.\n\n- Link-local: **FE80::21A:2BFF:FE3C:4D5E**\n- Global: **2001:DB8:ABCD:12:21A:2BFF:FE3C:4D5E**",
+     "explain": "- الدرس 7، المثال المحلول. الصفر البادئ في 021A يُحذف عند الاختصار.",
+     "official": []
+    },
+    {
+     "id": "q3-3",
+     "title": "Q3 – 3) sizes",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-08"
+     ],
+     "statement": "**3)** A sensor sends **200 bytes** of application data using UDP over IPv6. What is the size of the uncompressed UDP message and of the IPv6 datagram?",
+     "wants": "- جمعان مكتوبان.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "200 + 8 = 208 B",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "208 + 40 = 248 B",
+       "l": "net-08"
+      }
+     ],
+     "answer": "UDP = 200 + 8 = **208 B**; IPv6 = 208 + 40 = **248 B**.",
+     "explain": "- الدرس 8، القسم 19.",
+     "official": []
+    },
+    {
+     "id": "q3-4",
+     "title": "Q3 – 4) compression",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-08"
+     ],
+     "statement": "**4)** Using link-local addresses, the compressed 6LoWPAN headers are **6 bytes**. Which scheme gives this size, and what is the compressed datagram size?",
+     "wants": "- اسم الطريقة + الحجم.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "IPHC + NHC (RFC 6282)",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "200 + 6 = 206 B",
+       "l": "net-08"
+      }
+     ],
+     "answer": "About 6 bytes is the result of **IPHC + NHC** (stateful, RFC 6282) with link-local addresses and the UDP checksum kept (HC1/HC2 would give about 7 bytes). Compressed datagram = 200 + 6 = **206 B**.",
+     "explain": "- الدرس 8، الشريحة 93.",
+     "official": []
+    },
+    {
+     "id": "q3-5",
+     "title": "Q3 – 5) fragmentation",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-08"
+     ],
+     "statement": "**5)** The IEEE 802.15.4 MAC payload is **102 bytes** (127 − 25). Fragment the 206-byte datagram (FRAG1 = 4 B, FRAGN = 5 B): number of fragments, size of each fragment and offsets.",
+     "wants": "- السعتان ← العدد ← الأحجام ← offset.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "السعتان 96 و 96",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "3 أجزاء",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "100 / 101 / 19 B",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "offset 12 و 24",
+       "l": "net-08"
+      }
+     ],
+     "answer": "FRAG1 capacity 102 − 4 = 98 → **96 B**; FRAGN capacity 102 − 5 = 97 → **96 B**. 206 − 192 = 14 B left → **3 fragments**.\n\n| Fragment | Data | Header | Total | Offset |\n|---|---|---|---|---|\n| 1 | 96 B | FRAG1 4 B | **100 B** | — (0) |\n| 2 | 96 B | FRAGN 5 B | **101 B** | 96/8 = **12** |\n| 3 | 14 B | FRAGN 5 B | **19 B** | 192/8 = **24** |\n\nWithout compression (248 B) the third fragment would carry 56 B (61 B frame): still 3 fragments but much more airtime.",
+     "explain": "- الدرس 8، القسم 19 (نفس التمرين).",
+     "official": []
+    },
+    {
+     "id": "q4-1a",
+     "title": "Q4 – 1a) technology",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-06",
+      "net-08"
+     ],
+     "statement": "**Q4: Use case (5 points)**\n\nA smart building uses a 6LoWPAN access network connected to an IPv6 core through one edge router. The core network uses the prefix **2001:db8:10::/64** and a cloud server has the address **2001:db8:10::50**. The access network uses the prefix **2001:db8:20::/64** and **PAN ID 5**. The edge router is **::1**; sensors **::2** and **::3** are one hop from it; sensors **::4** and **::5** reach the edge router through **::2**.\n\n**1)** **a)** Give the suitable PHY/MAC technology, the adaptation layer, and the IEEE 802.15.4 role of the edge router, of ::2 and of ::5.",
+     "wants": "- 802.15.4 + 6LoWPAN (ولماذا) + 3 أدوار.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "802.15.4 + 6LoWPAN بسبب 1280/127",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "edge router = FFD PAN coordinator، ::2 = FFD (يمرر)، ::5 = RFD ممكن",
+       "l": "net-06"
+      }
+     ],
+     "answer": "IEEE 802.15.4 PHY/MAC (e.g. 2.4 GHz, 250 kbps) with the 6LoWPAN adaptation layer (compression + fragmentation, because 1280 B IPv6 MTU ≫ 127 B frame). The edge router is an FFD acting as PAN coordinator; ::2 relays traffic for ::4 and ::5, so it is an FFD (router); ::5 only sends its own data, so it can be an RFD.",
+     "explain": "- الدرسان 6 و 8.",
+     "official": []
+    },
+    {
+     "id": "q4-1b",
+     "title": "Q4 – 1b) topology",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "net-02",
+      "net-03"
+     ],
+     "statement": "**b)** Give the topology and the communication model.",
+     "wants": "- طوبولوجيا + نموذج.",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "mesh متعدد القفزات (شجرة)",
+       "l": "net-02"
+      },
+      {
+       "pts": 0.25,
+       "t": "D2G نحو edge router ثم السحابة",
+       "l": "net-03"
+      }
+     ],
+     "answer": "A multi-hop **mesh** (tree towards the edge router), with a **device-to-gateway** model: sensors send to the edge router, which forwards to the cloud server.",
+     "explain": "- الدرسان 2 و 3.",
+     "official": []
+    },
+    {
+     "id": "q4-1c",
+     "title": "Q4 – 1c) IID",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-07"
+     ],
+     "statement": "**c)** Sensor ::3 has the 16-bit short address **3**. Compute its IID (RFC 4944) and its global address.",
+     "wants": "- الصيغة + IID + العنوان.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "IID 0005:00FF:FE00:0003",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Global 2001:DB8:20:0:5:FF:FE00:3",
+       "l": "net-07"
+      }
+     ],
+     "answer": "IID = PAN ID : 00FF : FE00 : short = **0005:00FF:FE00:0003**; global address = **2001:DB8:20:0:5:FF:FE00:3**.",
+     "explain": "- الدرس 7، بطاقة «للحفظ» 3.",
+     "official": []
+    },
+    {
+     "id": "q4-2",
+     "title": "Q4 – 2) addressing",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-07"
+     ],
+     "statement": "**2)** Propose a global addressing plan: server, core interface of the edge router, access interface of the edge router, sensors.",
+     "wants": "- عناوين واجهات لا بادئات فقط.",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "الخادم 2001:db8:10::50",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.25,
+       "t": "edge router في النواة 2001:db8:10::1",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.25,
+       "t": "edge router في الوصول 2001:db8:20::1",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.25,
+       "t": "الحساسات 2001:db8:20::2 … ::5",
+       "l": "net-07"
+      }
+     ],
+     "answer": "| Element | Address |\n|---|---|\n| Cloud server | 2001:db8:10::50 |\n| Edge router (core) | 2001:db8:10::1 |\n| Edge router (access) | 2001:db8:20::1 |\n| Sensors | 2001:db8:20::2 … 2001:db8:20::5 |",
+     "explain": "- الدرس 7، القسم 13.",
+     "official": []
+    },
+    {
+     "id": "q4-3",
+     "title": "Q4 – 3) RPL",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "net-09"
+     ],
+     "statement": "**3)** RPL is used in the access network. Which node is the DODAG root? Which messages let ::4 join the DODAG and receive downward traffic? Compare the rank of ::4 with that of ::2.",
+     "wants": "- الجذر + الرسائل بالترتيب + مقارنة الرتبة.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "الجذر = edge router (LBR)",
+       "l": "net-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "DIS (اختياري) ثم DIO من ::2 ← يختار ::2 أباً (OF)",
+       "l": "net-09"
+      },
+      {
+       "pts": 0.25,
+       "t": "DAO للطريق النازل",
+       "l": "net-09"
+      },
+      {
+       "pts": 0.25,
+       "t": "rank(::4) > rank(::2)",
+       "l": "net-09"
+      }
+     ],
+     "answer": "The DODAG root is the edge router (LBR). ::4 may send a **DIS** to ask for DODAG information; ::2 answers with a **DIO**; using the objective function, ::4 selects ::2 as preferred parent and computes its rank. To receive downward traffic, ::4 sends a **DAO** towards its parent and the root. The rank of ::4 is **greater** than the rank of ::2 (rank increases with the distance from the root, which prevents loops).",
+     "explain": "- الدرس 9، المثال المحلول.",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "net-mock-b",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "paperHeader": {
+    "lines": [
+     "University of El-Oued",
+     "Faculty of Exact Sciences",
+     "Department of Computer Science",
+     "2nd Year Master's (IoT&CS)"
+    ],
+    "course": "Module: Networks for IoT · Proposed exam (unofficial)",
+    "duration": "Duration: 90 minutes · /20"
+   },
+   "title": "امتحان مقترح B: RPL، تجزئة أكبر، و mesh-under",
+   "titleSrc": "Proposed Exam B – Networks for IoT",
+   "level": "نفس الشكل، بحسابات أطول",
+   "summary": "Q1 (4) و Q2 (3) من RFID والوصول للقناة و LoRaWAN و RPL. Q3 (8): بناء DODAG، IID من عنوان قصير، أحجام وتجزئة 5 أجزاء. Q4 (5): مستشفى بـ 6LoWPAN mesh-under وسكربت NS-3 (متعلق بالـ TP).",
+   "intro": "Answer all questions on your paper. In Q1 a question may have more than one correct answer.",
+   "questions": [
+    {
+     "id": "q1",
+     "title": "Q1: MCQ",
+     "pts": 4,
+     "tag": "in",
+     "lessons": [
+      "net-04",
+      "net-05",
+      "net-06",
+      "net-07",
+      "net-08",
+      "net-09"
+     ],
+     "statement": "**Q1: Select the correct answer(s)? (4 points)**\n\n**1.** Which RFID frequency bands are correctly matched?\n\n- a) LF: 125/134 kHz\n- b) HF: 13.56 MHz\n- c) UHF: 860–960 MHz\n- d) HF: 2.4 GHz\n\n**2.** Which mechanisms are used by CSMA/CA?\n\n- a) Listening to the channel before transmitting\n- b) A random backoff in a contention window\n- c) ACK frames\n- d) Collision detection while transmitting\n\n**3.** Which statements about LoRaWAN Class A devices are correct?\n\n- a) Two receive windows open after each uplink\n- b) The receive window is always open\n- c) It is the most energy-efficient class\n- d) Class A is mandatory for all devices\n\n**4.** Which are channelization (contention-free) access methods?\n\n- a) FDMA\n- b) TDMA\n- c) Pure ALOHA\n- d) CDMA\n\n**5.** According to RFC 4944, the IID for PAN ID 0x0001 and short address 0x0007 is:\n\n- a) 0001:00FF:FE00:0007\n- b) 0001:FFFE:0000:0007\n- c) FE80:0001:0000:0007\n- d) 0007:00FF:FE00:0001\n\n**6.** Which statements about route-over forwarding are correct?\n\n- a) Each radio hop is an IPv6 hop\n- b) Intermediate nodes decompress the IPv6 addresses\n- c) It requires the 6LoWPAN mesh header\n- d) RPL is typically used\n\n**7.** Which are RPL routing metrics (RFC 6551)?\n\n- a) ETX\n- b) Hop count\n- c) Node energy\n- d) MOS\n\n**8.** The offset field of a 6LoWPAN FRAGN header is expressed in units of:\n\n- a) 1 byte\n- b) 4 bytes\n- c) 8 bytes\n- d) 16 bytes",
+     "wants": "- 8 أسئلة × 0.5. **بعضها له أكثر من جواب**.\n- اقرأ كل الخيارات؛ الكلمات المطلقة (always، mandatory، highest) غالباً فخ.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "1: a, b, c",
+       "l": "net-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "2: a, b, c",
+       "l": "net-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "3: a, c, d",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "4: a, b, d",
+       "l": "net-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "5: a",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "6: a, b, d",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "7: a, b, c",
+       "l": "net-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "8: c",
+       "l": "net-08"
+      }
+     ],
+     "answer": "1. **a, b, c**: 2.4 GHz belongs to the microwave/UHF side, not HF.\n2. **a, b, c**: collision detection is CSMA/CD (wired); wireless nodes avoid collisions instead.\n3. **a, c, d**: an always-open receive window is Class C.\n4. **a, b, d**: ALOHA is contention-based.\n5. **a**: PAN ID : 00FF : FE00 : short address.\n6. **a, b, d**: the mesh header is needed by mesh-under.\n7. **a, b, c**: MOS is a QoE metric.\n8. **c**: units of 8 bytes, which saves 3 bits.",
+     "explain": "- 1: الدرس 4. 2 و 4: الدرس 5 (فخ CSMA/CD و ALOHA). 3: الدرس 6. 5: الدرس 7. 6 و 8: الدرس 8. 7: الدرس 9 (فخ MOS).",
+     "official": []
+    },
+    {
+     "id": "q2",
+     "title": "Q2: True / False",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "net-04",
+      "net-05",
+      "net-06",
+      "net-09"
+     ],
+     "statement": "**Q2: Answer with True or False? (3 points)**\n\n**1.** In slotted ALOHA, a node may transmit only at the beginning of a time slot.\n\n**2.** The hidden node problem causes a node to defer its transmission unnecessarily.\n\n**3.** In beacon-enabled mode, the active part of the superframe contains a CAP and an optional CFP with GTS.\n\n**4.** EPC is a communication identifier, like an IP address.\n\n**5.** In RPL, leaf nodes forward DIO messages to extend the DODAG.\n\n**6.** LoRa defines the physical layer and LoRaWAN defines the MAC layer.",
+     "wants": "- 6 عبارات × 0.5. ابحث عن **التعريف المقلوب** (hidden ↔ exposed، addressing ↔ identifying، up ↔ down).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "1: True",
+       "l": "net-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "2: False",
+       "l": "net-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "3: True",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "4: False",
+       "l": "net-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "5: False",
+       "l": "net-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "6: True",
+       "l": "net-06"
+      }
+     ],
+     "answer": "1. **True**: this halves the vulnerable period compared to pure ALOHA.\n2. **False**: that is the exposed node problem; hidden nodes cause collisions.\n3. **True**: up to 7 GTS in the CFP.\n4. **False**: EPC is an object identifier; IP/MAC are communication identifiers.\n5. **False**: leaves join but do not send DIOs.\n6. **True**: LoRa (Semtech, CSS) is the PHY; LoRaWAN (LoRa Alliance) is the MAC/network protocol.",
+     "explain": "- 1 و 2: الدرس 5. 3 و 6: الدرس 6. 4: الدرس 4. 5: الدرس 9.",
+     "official": []
+    },
+    {
+     "id": "q3-1",
+     "title": "Q3 – 1) DODAG construction",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-09"
+     ],
+     "statement": "**Q3: Answer the following questions? (8 points)**\n\n**1)** Explain how RPL builds and maintains a DODAG. Name the role of DIO, DIS and DAO, the rank and the objective function.",
+     "wants": "- الخطوات بالترتيب + دور كل رسالة + rank + OF (+ Trickle).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "LBR يبث DIO؛ OF تقرر الانضمام واختيار الأب",
+       "l": "net-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "Rank أكبر من الأب، يمنع الحلقات؛ الموجه يعيد DIO والورقة لا",
+       "l": "net-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "DIS لطلب DIO؛ DAO للطرق النازلة",
+       "l": "net-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "Trickle للصيانة (DIO دورية متكيفة)",
+       "l": "net-09"
+      }
+     ],
+     "answer": "The root (LBR) periodically broadcasts **DIO** messages (rank, MOP, metrics, DODAG ID). A neighbour applies the **objective function** to decide whether to join and which preferred parent to choose, then computes its **rank**, which must be greater than its parent's (distance to the root, prevents loops). Routers re-broadcast DIOs, leaves do not, so the DODAG grows and upward (many-to-one) routes exist. A new node can send a **DIS** to request a DIO. Each node sends a **DAO** towards its parent/root to build **downward** routes. DIOs are repeated using the **Trickle timer** for maintenance.",
+     "explain": "- الدرس 9، بطاقة «للحفظ» 5 والمخططات.",
+     "official": []
+    },
+    {
+     "id": "q3-2",
+     "title": "Q3 – 2) short-address IID",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-07"
+     ],
+     "statement": "**2)** An IEEE 802.15.4 node has PAN ID **0xABCD** and short address **0x0005**. Compute its IID according to RFC 4944, its link-local address and its global address with the prefix **2001:db8:1::/64**.",
+     "wants": "- الصيغة + **bit U/L = 0** + عنوانان.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "IID A9CD:00FF:FE00:0005 (ABCD ← A9CD)",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Link-local FE80::A9CD:FF:FE00:5",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Global 2001:DB8:1:0:A9CD:FF:FE00:5",
+       "l": "net-07"
+      }
+     ],
+     "answer": "IID = PAN ID : 00FF : FE00 : short, with the U/L bit (0x0200 in the PAN ID) cleared: 0xABCD = 1010 1011 1100 1101 → 1010 1001 1100 1101 = 0xA9CD. IID = **A9CD:00FF:FE00:0005**.\n\n- Link-local: **FE80::A9CD:FF:FE00:5**\n- Global: **2001:DB8:1:0:A9CD:FF:FE00:5**",
+     "explain": "- الدرس 7، المثال المحلول (الجزء 2).",
+     "official": []
+    },
+    {
+     "id": "q3-3",
+     "title": "Q3 – 3) sizes",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-08"
+     ],
+     "statement": "**3)** A node sends **400 bytes** of application data over UDP/IPv6. Give the size of the UDP message and of the uncompressed IPv6 datagram.",
+     "wants": "- جمعان.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "408 B",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "448 B",
+       "l": "net-08"
+      }
+     ],
+     "answer": "UDP = 400 + 8 = **408 B**; IPv6 = 408 + 40 = **448 B**.",
+     "explain": "- الدرس 8.",
+     "official": []
+    },
+    {
+     "id": "q3-4",
+     "title": "Q3 – 4) compressed size",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-08"
+     ],
+     "statement": "**4)** The compressed 6LoWPAN headers (IPHC + NHC) total **12 bytes**. Give the compressed datagram size and explain why compression reduces the number of fragments.",
+     "wants": "- الحجم + سبب.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "400 + 12 = 412 B",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "أقل بايتات ← أجزاء أقل (448 B تحتاج 6 أجزاء، 412 B تحتاج 5)",
+       "l": "net-08"
+      }
+     ],
+     "answer": "Compressed datagram = 400 + 12 = **412 B**. Fewer bytes need fewer fragments: with a 96-byte MAC payload the uncompressed 448-byte datagram needs 6 fragments, the compressed one 5. Fewer fragments mean less overhead and a lower risk of losing the whole datagram when one fragment is lost.",
+     "explain": "- الدرس 8، القسم 12 (الهدف) والقسم 19.",
+     "official": []
+    },
+    {
+     "id": "q3-5",
+     "title": "Q3 – 5) fragmentation",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-08"
+     ],
+     "statement": "**5)** Fragment the 412-byte datagram with a **96-byte** MAC payload (FRAG1 = 4 B, FRAGN = 5 B): number of fragments, sizes and offsets.",
+     "wants": "- السعتان ← العدد ← الأحجام ← offset.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "السعتان 88 و 88",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "5 أجزاء",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "92 / 93 / 93 / 93 / 65 B",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "offset 11، 22، 33، 44",
+       "l": "net-08"
+      }
+     ],
+     "answer": "FRAG1: 96 − 4 = 92 → **88 B**; FRAGN: 96 − 5 = 91 → **88 B**. 4 × 88 = 352, 412 − 352 = 60 B → **5 fragments**.\n\n| Fragment | Data | Header | Total | Offset |\n|---|---|---|---|---|\n| 1 | 88 B | FRAG1 4 B | **92 B** | — (0) |\n| 2 | 88 B | FRAGN 5 B | **93 B** | 88/8 = **11** |\n| 3 | 88 B | FRAGN 5 B | **93 B** | 176/8 = **22** |\n| 4 | 88 B | FRAGN 5 B | **93 B** | 264/8 = **33** |\n| 5 | 60 B | FRAGN 5 B | **65 B** | 352/8 = **44** |",
+     "explain": "- الدرس 8، طريقة الخطوات الخمس.",
+     "official": []
+    },
+    {
+     "id": "q4-1",
+     "title": "Q4 – 1) technology and devices",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-06"
+     ],
+     "statement": "**Q4: Use case (5 points)**\n\nA hospital ward deploys 10 battery-powered patient sensors and one coordinator connected to the hospital IPv6 network. The designers want all sensors to appear **one hop away** from the IPv6 layer. The PAN ID is **3** and the access prefix is **2001:db8:30::/64**.\n\n**1)** Give the PHY/MAC technology and the IEEE 802.15.4 device type of the coordinator and of a sensor that never relays traffic.",
+     "wants": "- التقنية + نوعا الجهاز.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "IEEE 802.15.4 + 6LoWPAN",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "المنسق FFD (PAN coordinator)، الحساس الذي لا يمرر RFD",
+       "l": "net-06"
+      }
+     ],
+     "answer": "IEEE 802.15.4 PHY/MAC with 6LoWPAN on top. The coordinator is an **FFD** acting as PAN coordinator; a sensor that never relays traffic can be an **RFD** (end device only).",
+     "explain": "- الدرس 6، بطاقة FFD/RFD.",
+     "official": []
+    },
+    {
+     "id": "q4-2",
+     "title": "Q4 – 2) mesh-under",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-08"
+     ],
+     "statement": "**2)** Which 6LoWPAN forwarding approach makes all sensors appear one hop away? Which header does it need and what are its main fields?",
+     "wants": "- الاسم + الترويسة + حقولها.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "mesh-under (single broadcast domain)",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "mesh header: O/F، hops left، originator، final",
+       "l": "net-08"
+      }
+     ],
+     "answer": "**Mesh-under**: forwarding is done in the 6LoWPAN adaptation layer, so the multi-hop topology is hidden from IPv6 and the LoWPAN behaves as a single broadcast domain. It needs the **mesh header** (first 6LoWPAN header) with the O and F bits (16- or 64-bit addresses), the **hops left** counter, and the **originator** and **final** link-layer addresses.",
+     "explain": "- الدرس 8، بطاقة «للحفظ» 5.",
+     "official": []
+    },
+    {
+     "id": "q4-3",
+     "title": "Q4 – 3) beacon mode",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-06"
+     ],
+     "statement": "**3)** Should the coordinator use beacon-enabled or non-beacon mode for these battery-powered sensors? Justify.",
+     "wants": "- اختيار + تبرير بالطاقة و GTS.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "beacon-enabled",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "نوم في inactive period + GTS للإنذارات الحرجة + تزامن",
+       "l": "net-06"
+      }
+     ],
+     "answer": "**Beacon-enabled** mode: the superframe gives an inactive period in which the sensors sleep (saving battery), beacons keep them synchronized, and GTS in the CFP can be reserved for critical patient alarms (guaranteed access).",
+     "explain": "- الدرس 6، بطاقة «للحفظ» 5 و 6.",
+     "official": []
+    },
+    {
+     "id": "q4-4",
+     "title": "Q4 – 4) NS-3 (TP)",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-10"
+     ],
+     "statement": "**4)** Write the main steps (with the NS-3 helpers) of a script that simulates this access network: 1 coordinator + 10 sensors, PAN ID 3, prefix 2001:db8:30::/64, UDP traffic to the coordinator.",
+     "wants": "- 8 خطوات بالترتيب مع اسم المساعد في كل خطوة. ⚠️ متعلق بالـ TP.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "الخطوات بالترتيب: NodeContainer(11)، Mobility، LrWpanHelper + CreateAssociatedPan(…, 3)، InternetStackHelper، SixLowPanHelper، Ipv6AddressHelper (2001:db8:30::)، UdpEchoServer/Client، Run/Destroy",
+       "l": "net-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "المعاملات متسقة: 11 عقدة، PAN 3، البادئة، الخادم على المنسق",
+       "l": "net-10"
+      }
+     ],
+     "answer": "1. `NodeContainer nodes; nodes.Create(11);` (node 0 = coordinator).\n2. `MobilityHelper` with `ConstantPositionMobilityModel`.\n3. `LrWpanHelper lrWpan; auto dev = lrWpan.Install(nodes); lrWpan.CreateAssociatedPan(dev, 3);`\n4. `InternetStackHelper().Install(nodes);`\n5. `SixLowPanHelper six; auto sixDev = six.Install(dev);` (attribute `UseMeshUnder` = true for mesh-under)\n6. `Ipv6AddressHelper ipv6; ipv6.SetBase(Ipv6Address(\"2001:db8:30::\"), Ipv6Prefix(64)); auto ifs = ipv6.Assign(sixDev);`\n7. `UdpEchoServerHelper` on node 0, `UdpEchoClientHelper(ifs.GetAddress(0, 1), port)` on nodes 1–10.\n8. `Simulator::Run(); Simulator::Destroy();`",
+     "explain": "- الدرس 10، القسم 16 (السكربت الكامل).\n- خاصية `UseMeshUnder` في SixLowPanHelper موجودة في ns-3 للتمرير mesh-under (إضافة، ليست مطلوبة للنقطة).",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "net-mock-c",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "paperHeader": {
+    "lines": [
+     "University of El-Oued",
+     "Faculty of Exact Sciences",
+     "Department of Computer Science",
+     "2nd Year Master's (IoT&CS)"
+    ],
+    "course": "Module: Networks for IoT · Proposed exam (unofficial)",
+    "duration": "Duration: 90 minutes · /20"
+   },
+   "title": "امتحان مقترح C: الأداء و LPWAN",
+   "titleSrc": "Proposed Exam C – Networks for IoT",
+   "level": "نفس الشكل، مع فصل تقييم الأداء (لم يأتِ في 2025/26)",
+   "summary": "Q1 (4) و Q2 (3) من QoS/QoE والمحاكاة و LPWAN و Trickle. Q3 (8): ميزانية إطار 802.15.4، EUI-64، PDR/التأخير/RSSI، ومثال الشرائح 98–100 مصححاً. Q4 (5): مزرعة ذكية بـ LoRaWAN و 6LoWPAN وتقييمها بالمحاكاة.",
+   "intro": "Answer all questions on your paper. In Q1 a question may have more than one correct answer.",
+   "questions": [
+    {
+     "id": "q1",
+     "title": "Q1: MCQ",
+     "pts": 4,
+     "tag": "in",
+     "lessons": [
+      "net-03",
+      "net-06",
+      "net-08",
+      "net-09",
+      "net-10"
+     ],
+     "statement": "**Q1: Select the correct answer(s)? (4 points)**\n\n**1.** Which are QoE metrics?\n\n- a) Mean Opinion Score (MOS)\n- b) Time-to-content\n- c) Throughput\n- d) User satisfaction\n\n**2.** Which statements about discrete-event simulation are correct?\n\n- a) Events are kept in a time-ordered event list\n- b) It can stop when the list is empty or a maximum time is reached\n- c) Trace-driven simulation uses real-world data\n- d) The state is computed continuously at every instant\n\n**3.** Which are IoT emulators or test-beds?\n\n- a) Cooja\n- b) FIT IoT-LAB\n- c) Contiki\n- d) MAMMotH\n\n**4.** Which statements about NB-IoT are correct?\n\n- a) It uses licensed spectrum\n- b) It can be deployed standalone, in-band or in a guard band\n- c) It uses the unlicensed ISM band\n- d) It is a 3GPP standard\n\n**5.** A LoRaWAN DevAddr (32 bits) is made of:\n\n- a) NwkID (7 bits) + NwkAddr (25 bits)\n- b) PAN ID (16 bits) + short address (16 bits)\n- c) A 64-bit EUI\n- d) Header (8 bits) + serial (24 bits)\n\n**6.** Which statements about the Trickle timer are correct?\n\n- a) The interval doubles while the network is consistent\n- b) The interval is reset to Imin on inconsistency\n- c) A node suppresses its DIO after hearing k consistent DIOs\n- d) It is based on Dijkstra's algorithm\n\n**7.** The 6LoWPAN mesh header contains:\n\n- a) A hops-left field\n- b) The originator address\n- c) The final address\n- d) The fragment offset\n\n**8.** Which techniques reduce collisions at the MAC layer?\n\n- a) Carrier sensing\n- b) Adaptive contention windows\n- c) Time slot and frequency allocation\n- d) Larger payloads",
+     "wants": "- 8 أسئلة × 0.5. **بعضها له أكثر من جواب**.\n- اقرأ كل الخيارات؛ الكلمات المطلقة (always، mandatory، highest) غالباً فخ.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "1: a, b, d",
+       "l": "net-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "2: a, b, c",
+       "l": "net-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "3: a, b, d",
+       "l": "net-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "4: a, b, d",
+       "l": "net-03"
+      },
+      {
+       "pts": 0.5,
+       "t": "5: a",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "6: a, b, c",
+       "l": "net-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "7: a, b, c",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "8: a, b, c",
+       "l": "net-10"
+      }
+     ],
+     "answer": "1. **a, b, d**: throughput is an objective QoS metric.\n2. **a, b, c**: the simulator jumps from one event to the next.\n3. **a, b, d**: Contiki is an IoT operating system; Cooja is its emulator.\n4. **a, b, d**: NB-IoT is a cellular (licensed) 3GPP LPWAN.\n5. **a**: DevEUI and AppEUI are the 64-bit identifiers.\n6. **a, b, c**: Trickle is a timing algorithm, not a shortest-path algorithm.\n7. **a, b, c**: the offset belongs to the FRAGN header.\n8. **a, b, c**: larger payloads increase airtime and collision probability.",
+     "explain": "- 1، 2، 3، 8: الدرس 10. 4: الدرس 3. 5: الدرس 6. 6: الدرس 9. 7: الدرس 8.",
+     "official": []
+    },
+    {
+     "id": "q2",
+     "title": "Q2: True / False",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "net-06",
+      "net-09",
+      "net-10"
+     ],
+     "statement": "**Q2: Answer with True or False? (3 points)**\n\n**1.** QoS is a subjective measure based on user ratings.\n\n**2.** The packet delivery ratio is PDR = Nrx / Ntx × 100 %.\n\n**3.** Energy holes appear when nodes close to the sink run out of energy.\n\n**4.** LoRaWAN uses a star-of-stars topology.\n\n**5.** In RPL, DIO messages are propagated upward from the leaves to the root.\n\n**6.** Wireless networks generally consume less power than wired networks.",
+     "wants": "- 6 عبارات × 0.5. ابحث عن **التعريف المقلوب** (hidden ↔ exposed، addressing ↔ identifying، up ↔ down).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "1: False",
+       "l": "net-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "2: True",
+       "l": "net-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "3: True",
+       "l": "net-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "4: True",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "5: False",
+       "l": "net-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "6: False",
+       "l": "net-10"
+      }
+     ],
+     "answer": "1. **False**: QoS is objective; QoE is subjective (MOS).\n2. **True**: received over transmitted.\n3. **True**: they relay all the traffic and die first.\n4. **True**: devices → gateways → network server.\n5. **False**: DIOs go downward from the root; DAOs go upward.\n6. **False**: wireless devices usually consume more power.",
+     "explain": "- 1، 2، 3، 6: الدرس 10. 4: الدرس 6. 5: الدرس 9.",
+     "official": []
+    },
+    {
+     "id": "q3-1",
+     "title": "Q3 – 1) frame budget",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-08"
+     ],
+     "statement": "**Q3: Answer the following questions? (8 points)**\n\n**1)** An IEEE 802.15.4 frame is 127 bytes. With the maximum MAC overhead (25 B) and security overhead (21 B), how many bytes remain for application data with uncompressed IPv6/UDP headers? And if IPHC + NHC reduce them to 6 bytes?",
+     "wants": "- الطرح خطوة بخطوة، ثم المقارنة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "127 − 46 = 81 ← − 40 = 41 ← − 8 = 33 B",
+       "l": "net-08"
+      },
+      {
+       "pts": 1,
+       "t": "81 − 6 = 75 B",
+       "l": "net-08"
+      }
+     ],
+     "answer": "127 − (25 + 21) = **81 B**; 81 − 40 (IPv6) = 41 B; 41 − 8 (UDP) = **33 B** of application data. With IPHC + NHC (6 B): 81 − 6 = **75 B**, more than twice as much.",
+     "explain": "- الدرس 8، الشريحة 20 والقسم 21.",
+     "official": []
+    },
+    {
+     "id": "q3-2",
+     "title": "Q3 – 2) EUI-64",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-07"
+     ],
+     "statement": "**2)** Give the modified EUI-64 IID, the link-local address and the global address (prefix **2001:db8:5::/64**) of MAC **02:00:5E:10:00:01**.",
+     "wants": "- انتبه: البت U/L = **1** هنا، فقلبه يعطي **0**.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "IID 0000:5EFF:FE10:0001 (02 ← 00)",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Link-local FE80::5EFF:FE10:1",
+       "l": "net-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Global 2001:DB8:5::5EFF:FE10:1",
+       "l": "net-07"
+      }
+     ],
+     "answer": "Insert FFFE: 0200:5EFF:FE10:0001; invert the U/L bit: 0x02 = 0000 0010 → 0000 0000 = 0x00 → IID **0000:5EFF:FE10:0001**.\n\n- Link-local: **FE80::5EFF:FE10:1**\n- Global: **2001:DB8:5::5EFF:FE10:1**",
+     "explain": "- الدرس 7، القسم 14 (مثال الشريحة 38 المصحح): «نقلب» البت، لا «نجعله 1».",
+     "official": []
+    },
+    {
+     "id": "q3-3",
+     "title": "Q3 – 3) metrics",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-10"
+     ],
+     "statement": "**3)** In a simulation, a sensor sends **500** packets and the gateway receives **470**. One packet is sent at TS = 10.200 s and received at TR = 10.245 s. The LoRa link has Pt = 14 dBm, an antenna gain of 3 dBi and a path loss of 128 dB. Compute the PDR, the latency of that packet and the RSSI.",
+     "wants": "- 3 صيغ + 3 نتائج بالوحدات.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "PDR = 470/500 × 100 = 94%",
+       "l": "net-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "Latency = TR − TS = 45 ms",
+       "l": "net-10"
+      },
+      {
+       "pts": 0.75,
+       "t": "RSSI = 14 + 3 − 128 = −111 dBm",
+       "l": "net-10"
+      }
+     ],
+     "answer": "PDR = Nrx / Ntx × 100 = 470 / 500 × 100 = **94 %**. Latency = TR − TS = 10.245 − 10.200 = **45 ms**. RSSI = Pt + G − PL = 14 + 3 − 128 = **−111 dBm**.",
+     "explain": "- الدرس 10، القسم 15 والمثال المحلول.",
+     "official": []
+    },
+    {
+     "id": "q3-4",
+     "title": "Q3 – 4) slide example",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "net-08"
+     ],
+     "statement": "**4)** 310 bytes of application data are sent over UDP/IPv6; IPHC + NHC reduce the 48-byte headers to 27 bytes. Give the compressed size and fragment it with a **127-byte** limit (FRAG1 = 4 B, FRAGN = 5 B).",
+     "wants": "- الحجم ← السعتان ← الأجزاء ← offset.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "310 + 27 = 337 B",
+       "l": "net-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "السعتان 120 و 120",
+       "l": "net-08"
+      },
+      {
+       "pts": 1,
+       "t": "124 / 125 / 102 B مع offset 15 و 30",
+       "l": "net-08"
+      }
+     ],
+     "answer": "Uncompressed: 310 + 8 + 40 = 358 B; compressed: 310 + 27 = **337 B**. FRAG1: 127 − 4 = 123 → **120 B**; FRAGN: 127 − 5 = 122 → **120 B**; 337 − 240 = 97 B.\n\n| Fragment | Data | Header | Total | Offset |\n|---|---|---|---|---|\n| 1 | 120 B | FRAG1 4 B | **124 B** | — (0) |\n| 2 | 120 B | FRAGN 5 B | **125 B** | 120/8 = **15** |\n| 3 | 97 B | FRAGN 5 B | **102 B** | 240/8 = **30** |",
+     "explain": "- مثال الشرائح 98–100 **مصححاً**: الشريحة 100 كتبت 77 بايت للجزء الثالث، والصحيح **97**.",
+     "official": []
+    },
+    {
+     "id": "q4-1",
+     "title": "Q4 – 1) technology choice",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "net-06",
+      "net-02"
+     ],
+     "statement": "**Q4: Use case (5 points)**\n\nA smart farm has soil sensors spread over fields of about **5 km**, sending a few bytes every 30 minutes on battery, irrigation valves powered from the mains, and a greenhouse with 20 sensors near one gateway.\n\n**1)** Which technology fits the fields and which fits the greenhouse? Describe the LoRaWAN architecture.",
+     "wants": "- اختياران مبرران + مكونات LoRaWAN.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "الحقول: LoRaWAN (بعيد، طاقة قليلة، بيانات قليلة)",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "البيت الزجاجي: 802.15.4/6LoWPAN (قصير، IPv6، mesh)",
+       "l": "net-02"
+      },
+      {
+       "pts": 0.5,
+       "t": "end devices ← gateways ← network server ← application server (star-of-stars)",
+       "l": "net-06"
+      }
+     ],
+     "answer": "Fields: **LoRaWAN** (LPWAN: kilometres of range, very low power, low data rate, unlicensed sub-GHz). Greenhouse: **IEEE 802.15.4 + 6LoWPAN** (short range, IPv6 end-to-end, mesh through the gateway). LoRaWAN architecture: end devices → **gateways** (transparent bridges) → **network server** (authentication, encryption, duplicate removal) → **application server**, in a **star-of-stars** topology.",
+     "explain": "- الدرس 6 (LoRaWAN) والدرس 2 (LPWAN).",
+     "official": []
+    },
+    {
+     "id": "q4-2",
+     "title": "Q4 – 2) LoRaWAN classes",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-06"
+     ],
+     "statement": "**2)** Which LoRaWAN class should a soil sensor use, and which class should an irrigation valve that must receive commands immediately use? Justify.",
+     "wants": "- فئتان + سبب.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "الحساس: Class A (الأكثر توفيراً)",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "الصمام: Class C (RX مفتوح دائماً، موصول بالكهرباء)",
+       "l": "net-06"
+      }
+     ],
+     "answer": "Soil sensor: **Class A** (two short receive windows after each uplink, lowest energy). Valve: **Class C** (receive window almost always open, near-immediate downlink; acceptable because it is mains-powered).",
+     "explain": "- الدرس 6، بطاقة «للحفظ» 9.",
+     "official": []
+    },
+    {
+     "id": "q4-3",
+     "title": "Q4 – 3) DevAddr",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "net-06"
+     ],
+     "statement": "**3)** A device has DevAddr **0x26011BDA**. Give its NwkID and NwkAddr.",
+     "wants": "- 7 بتات عليا + 25 بتاً.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "NwkID = 0x13",
+       "l": "net-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "NwkAddr = 0x011BDA",
+       "l": "net-06"
+      }
+     ],
+     "answer": "DevAddr = NwkID (7 high bits) + NwkAddr (25 low bits). 0x26011BDA = 0010 0110 0000 0001 0001 1011 1101 1010 → NwkID = 0010011 = **0x13**, NwkAddr = **0x011BDA**.",
+     "explain": "- الدرس 6، القسم الإضافي عن DevAddr.",
+     "official": []
+    },
+    {
+     "id": "q4-4",
+     "title": "Q4 – 4) evaluation",
+     "pts": 1.5,
+     "tag": "in",
+     "lessons": [
+      "net-10"
+     ],
+     "statement": "**4)** Before deployment, the farm is evaluated by simulation. Name a suitable simulator, three metrics to measure, and two wireless limitations you expect in the fields.",
+     "wants": "- محاكٍ + 3 مقاييس + حدان.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "NS-3 (وحدة LoRaWAN) أو CupCarbon",
+       "l": "net-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "PDR، latency، RSSI/SNR، ToA، الطاقة (3 منها)",
+       "l": "net-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "المدى والتغطية، التداخل، التلاشي/multipath (2 منها)",
+       "l": "net-10"
+      }
+     ],
+     "answer": "Simulator: **NS-3** with its LoRaWAN module (or **CupCarbon**, which supports LoRa and energy analysis). Metrics: **PDR**, **latency**, **RSSI/SNR**, **time on air**, energy consumption. Expected limitations: limited **range and coverage** (distance, terrain), **interference** in the unlicensed band, and **fading / multipath**.",
+     "explain": "- الدرس 10، بطاقات «للحفظ» 4، 6، 8.",
+     "official": []
+    }
+   ]
+  }
+ ]
+}

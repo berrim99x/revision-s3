@@ -1,0 +1,597 @@
+{
+ "id": "dev-01",
+ "module": "dev",
+ "n": 1,
+ "title": "تطبيقات IoT: التعريف، الخصائص، المعمارية ذات الطبقات والأمثلة",
+ "titleSrc": "Chapter 1 — Introduction to IoT Applications (§1.1, §1.2 layers 2–5, §1.3)",
+ "source": {
+  "file": "Course_s_support.pdf",
+  "pages": "1–2, 9–11",
+  "teacher": "current",
+  "label": "Chapter 1"
+ },
+ "scope": "in",
+ "kinds": [
+  "concepts",
+  "comparison"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**أساس الامتحان.** امتحان 2025/26 (Smart Parking، 20 نقطة) طلب: **قائمة things و sensors و actuators** (2)، **البروتوكولات** (2)، ثم **رسم المعمارية ووصف دور كل طبقة** (5). كلها من هذا الدرس. الحل النموذجي يقبل **3 طبقات** (و«4 طبقات مقبولة أيضاً»)، بينما الدرس يعرض **5 طبقات**: تعلّم الاثنين وجدول الربط بينهما.",
+ "idea": "**تطبيق IoT** = أجهزة متصلة (**sensors** تقيس و**actuators** تنفذ) + **اتصال** + **معالجة بيانات** + **تفاعل مع المستخدم**. قيمته أنه **يغلق الحلقة**: ملاحظة ← فهم ← تدخّل. أغلب التطبيقات تتبع **معمارية من 5 طبقات**: Device، Connectivity، Edge/gateway، Cloud/back-end، Application، مع **اهتمامات عابرة** (الأمن، الموثوقية، المراقبة، السلامة) في كل الطبقات.",
+ "quick": [
+  "IoT (تعريف)",
+  "4 مكونات",
+  "Sensor / Actuator",
+  "ملاحظة ← فهم ← تدخّل",
+  "5 خصائص وتحديات",
+  "3 وظائف أساسية",
+  "5 طبقات",
+  "Perception layer",
+  "Connectivity: local / wide-area",
+  "MQTT · CoAP · HTTP/REST · AMQP",
+  "Edge/gateway: 3 فوائد",
+  "Back-end: 4 خدمات",
+  "OTA",
+  "Application layer",
+  "Cross-cutting (5)",
+  "5 مجالات تطبيق",
+  "Smart parking",
+  "قائمة تحليل حالة (5 أسئلة)",
+  "3 طبقات ↔ 5 طبقات"
+ ],
+ "analogy": "**تطبيق IoT = جسم الإنسان.**\n- **الحساسات** = العين والجلد (تقيس).\n- **المشغلات (actuators)** = اليد والعضلات (تنفذ).\n- **الشبكة** = الأعصاب (تنقل).\n- **الـ gateway** = النخاع الشوكي: ردّ فعل سريع قريب دون انتظار الدماغ.\n- **الـ cloud** = الدماغ: يخزن، يحلل، يتعلم.\n- **التطبيق** = ما يراه صاحب الجسم ويقرر به.\n- **الاهتمامات العابرة** = جهاز المناعة: موجود في كل مكان.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 0) خريطة المقرر وما هو مكتوب فعلاً\n| الفصل | العنوان | المحتوى في ملف الأستاذ |\n|---|---|---|\n| 1 | Introduction to IoT Applications | **مكتوب كاملاً** (الدرسان 1 و2 هنا) |\n| 2 | Development Lifecycle | عناوين فقط |\n| 3 | Application Design (UML) | عناوين فقط (الدرس 3 هنا يعتمد على الامتحان) |\n| 4 | Application Development (MQTT، CoAP، Node-RED) | عناوين فقط (الدرس 4 هنا) |\n| 5–7 | Testing، Deployment، Maintenance | عناوين فقط (الدرس 6 هنا) |\n| 8 | Specific IoT applications | عناوين فقط (أمثلة في 1.3) |\n| 9–10 | DevOps، Ethics & security | عناوين فقط (الدرس 6 هنا) |\n\n- **التقييم (من الملف):** Assignments **20%**، Project **30%**، Final Examination **50%**.\n\n### 1) ما هو IoT؟\n- **IoT** = أنظمة فيها **أشياء مادية** («things») مجهزة بقدرات **استشعار**، **حساب**، و**اتصال**.\n- هذه الأشياء: **تجمع البيانات** من بيئتها، **تتبادل المعلومات** عبر الشبكات، و**تطلق أفعالاً**.\n- مجموعة أجهزة متصلة = **نموذج تطبيق IoT**، ويجمع عادة **4 مكونات**:\n  1. **Connected devices:** **sensors** (لتقيس) و **actuators** (لتنفذ).\n  2. **Communication:** شبكات **قصيرة أو بعيدة المدى** لتبادل البيانات.\n  3. **Data processing:** تصفية، تحليل، **اتخاذ قرار** على الـ **edge** و/أو في الـ **cloud**.\n  4. **User interaction:** لوحات تحكم (dashboards)، تطبيقات هاتف، تنبيهات، قواعد أتمتة.\n- **متى يكون IoT مفيداً؟** عندما **يغلق الحلقة** بين: **الملاحظة** (جمع البيانات) ← **الفهم** (التحليل) ← **التدخّل** (التحكم). النتيجة: خدمات **أأمن**، **أكفأ**، و**أسرع استجابة**.\n\n### 2) الخصائص والتحديات (5)\n1. **Scale:** أعداد **كبيرة** من الأجهزة وحجم بيانات **كبير**.\n2. **Heterogeneity:** عتاد، بروتوكولات، وصيغ بيانات **مختلفة**.\n3. **Constraints:** طاقة، حساب، ذاكرة، وعرض نطاق **محدودة**.\n4. **Security and privacy:** التهديدات تشمل **الأجهزة** و**الشبكات** و**خدمات الـ back-end**.\n5. **Operational lifecycle:** الأجهزة يجب أن **تُجهَّز (provisioned)**، **تُراقب**، **تُحدَّث**، ثم **تُسحب** من الخدمة.\n\n### 3) المعمارية النموذجية لتطبيق IoT\n- نظام IoT = **3 وظائف أساسية**: **استشعار** العالم المادي، **نقل** المعلومة، تقديم **تطبيق مفيد**.\n- التطبيقات تختلف، لكن **أغلبها** يتبع **معمارية بطبقات**:\n\n**الطبقة 1: Device (perception).** تحوّل ظواهر العالم المادي إلى **معلومات رقمية**، والأوامر الرقمية إلى **أفعال مادية**. (مفصّلة في **الدرس 2**.)\n\n**الطبقة 2: Connectivity (network).** تنقل **القياسات (telemetry)** و**الأوامر**.\n- **روابط محلية:** BLE، Zigbee/Thread، Wi-Fi، Ethernet.\n- **روابط واسعة (wide-area):** cellular (LTE/5G)، NB-IoT/LTE-M، **LoRaWAN**، satellite.\n- **بروتوكولات التطبيق:** **MQTT**، **CoAP**، **HTTP/REST**، **AMQP**.\n\n**الطبقة 3: Edge/gateway (اختيارية لكنها شائعة).** الـ gateways **تجمع الأجهزة**، **تترجم البروتوكولات**، وتشغّل **منطقاً قريباً من الجهاز**. **3 فوائد:**\n1. تقلل **التأخير (latency)** واستهلاك **عرض النطاق**.\n2. تسمح بالعمل **دون اتصال (offline)** وبقواعد **سلامة محلية**.\n3. تبسّط **حدود الأمن**: **gateway واحدة محصّنة** بدل أجهزة كثيرة مكشوفة.\n\n**الطبقة 4: Cloud/back-end.** خدمات **قابلة للتوسّع (scalable)**، **4 أنواع**:\n1. **Device management:** الهوية، التجهيز (provisioning)، الإعداد، تحديثات **OTA**.\n2. **Data services:** الاستقبال (ingestion)، التخزين (**time-series** و objects)، معالجة **التدفقات (stream processing)**.\n3. **Analytics/AI:** كشف الشذوذ، التنبؤ، التحسين.\n4. **Integration:** واجهات **APIs** لأنظمة المؤسسة (**ERP / SCADA / CMMS**) ولأطراف خارجية.\n\n**الطبقة 5: Application.** المستخدمون والمشغّلون **يستهلكون البيانات** و**يتحكمون** بالنظام عبر: dashboards، تطبيقات هاتف، تنبيهات، و**سير عمل آلي (automated workflows)**.\n\n### 4) الاهتمامات العابرة (cross-cutting concerns)\nعبر **كل الطبقات**، التصميم الجيد يعالج **صراحةً** 5 أشياء:\n1. **Authentication و authorization** (من أنت؟ وماذا يحق لك؟).\n2. **Encryption** (التشفير).\n3. **Reliability:** **QoS**، **retries** (إعادة المحاولة)، **idempotency**.\n4. **Observability:** **logs / metrics / traces**.\n5. **Safety constraints** (قيود السلامة).\n\n### 5) أمثلة تطبيقات IoT (الدرس 1.3)\n\n| المجال | استعمالات | أجهزة نموذجية | تحديات |\n|---|---|---|---|\n| **Smart home** | توفير الطاقة، مراقبة أمنية، راحة آلية | thermostats، حساسات حركة، كاميرات، smart plugs | الخصوصية، التشغيل البيني، موثوقية شبكة البيت |\n| **Industrial IoT (IIoT)** | صيانة تنبؤية، مراقبة الجودة، تتبع الأصول | حساسات اهتزاز، واجهات PLC، machine gateways | بيئة قاسية، متطلبات السلامة، التكامل مع الأنظمة القديمة |\n| **Healthcare / IoMT** | مراقبة المرضى، الالتزام بالدواء، تشخيص متصل | wearables، أجهزة قياس السكر، مضخات تسريب ذكية | الامتثال للقوانين، حماية البيانات، إتاحة عالية |\n| **Smart city** | حركة المرور، **smart parking**، النفايات، جودة الهواء | (الدرس لا يذكر أجهزة) | التغطية، الصيانة على نطاق واسع، عمر طويل للأجهزة |\n| **Precision agriculture** | تحسين الري، مراقبة التربة، تتبع المواشي | (الدرس لا يذكر أجهزة) | اتصال في مناطق بعيدة، قيود الطاقة، نشر موسمي |\n\n### 6) قائمة سريعة لتحليل حالة IoT (5 أسئلة)\n1. **ماذا** يجب أن نقيس، **كم مرة**، وبأي **دقة**؟\n2. **ما الأفعال** المطلوبة، وما **حدود السلامة**؟\n3. **أين يتم الحساب** (الجهاز، الـ edge، الـ cloud)، و**لماذا**؟\n4. ما **نموذج التهديد** ومتطلبات **الخصوصية**؟\n5. كيف **تُجهَّز** الأجهزة، **تُحدَّث**، و**تُراقب** مع الزمن؟\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 0) خريطة المقرر وما هو مكتوب فعلاً\n| الفصل | العنوان | المحتوى في ملف الأستاذ |\n|---|---|---|\n| 1 | Introduction to IoT Applications | **مكتوب كاملاً** (الدرسان 1 و2 هنا) |\n| 2 | Development Lifecycle | عناوين فقط |\n| 3 | Application Design (UML) | عناوين فقط (الدرس 3 هنا يعتمد على الامتحان) |\n| 4 | Application Development (MQTT، CoAP، Node-RED) | عناوين فقط (الدرس 4 هنا) |\n| 5–7 | Testing، Deployment، Maintenance | عناوين فقط (الدرس 6 هنا) |\n| 8 | Specific IoT applications | عناوين فقط (أمثلة في 1.3) |\n| 9–10 | DevOps، Ethics & security | عناوين فقط (الدرس 6 هنا) |\n\n- **التقييم (من الملف):** Assignments **20%**، Project **30%**، Final Examination **50%**.\n\n### 1) ما هو IoT؟\n- **IoT** = أنظمة فيها **أشياء مادية** («things») مجهزة بقدرات **استشعار**، **حساب**، و**اتصال**.\n- هذه الأشياء: **تجمع البيانات** من بيئتها، **تتبادل المعلومات** عبر الشبكات، و**تطلق أفعالاً**.\n- مجموعة أجهزة متصلة = **نموذج تطبيق IoT**، ويجمع عادة **4 مكونات**:\n  1. **Connected devices:** **sensors** (لتقيس) و **actuators** (لتنفذ).\n  2. **Communication:** شبكات **قصيرة أو بعيدة المدى** لتبادل البيانات.\n  3. **Data processing:** تصفية، تحليل، **اتخاذ قرار** على الـ **edge** و/أو في الـ **cloud**.\n  4. **User interaction:** لوحات تحكم (dashboards)، تطبيقات هاتف، تنبيهات، قواعد أتمتة.\n- **متى يكون IoT مفيداً؟** عندما **يغلق الحلقة** بين: **الملاحظة** (جمع البيانات) ← **الفهم** (التحليل) ← **التدخّل** (التحكم). النتيجة: خدمات **أأمن**، **أكفأ**، و**أسرع استجابة**.\n\n### 2) الخصائص والتحديات (5)\n1. **Scale:** أعداد **كبيرة** من الأجهزة وحجم بيانات **كبير**.\n2. **Heterogeneity:** عتاد، بروتوكولات، وصيغ بيانات **مختلفة**.\n3. **Constraints:** طاقة، حساب، ذاكرة، وعرض نطاق **محدودة**.\n4. **Security and privacy:** التهديدات تشمل **الأجهزة** و**الشبكات** و**خدمات الـ back-end**.\n5. **Operational lifecycle:** الأجهزة يجب أن **تُجهَّز (provisioned)**، **تُراقب**، **تُحدَّث**، ثم **تُسحب** من الخدمة.\n\n### 3) المعمارية النموذجية لتطبيق IoT\n- نظام IoT = **3 وظائف أساسية**: **استشعار** العالم المادي، **نقل** المعلومة، تقديم **تطبيق مفيد**.\n- التطبيقات تختلف، لكن **أغلبها** يتبع **معمارية بطبقات**:\n\n**الطبقة 1: Device (perception).** تحوّل ظواهر العالم المادي إلى **معلومات رقمية**، والأوامر الرقمية إلى **أفعال مادية**. (مفصّلة في **الدرس 2**.)\n\n**الطبقة 2: Connectivity (network).** تنقل **القياسات (telemetry)** و**الأوامر**.\n- **روابط محلية:** BLE، Zigbee/Thread، Wi-Fi، Ethernet.\n- **روابط واسعة (wide-area):** cellular (LTE/5G)، NB-IoT/LTE-M، **LoRaWAN**، satellite.\n- **بروتوكولات التطبيق:** **MQTT**، **CoAP**، **HTTP/REST**، **AMQP**.\n\n**الطبقة 3: Edge/gateway (اختيارية لكنها شائعة).** الـ gateways **تجمع الأجهزة**، **تترجم البروتوكولات**، وتشغّل **منطقاً قريباً من الجهاز**. **3 فوائد:**\n1. تقلل **التأخير (latency)** واستهلاك **عرض النطاق**.\n2. تسمح بالعمل **دون اتصال (offline)** وبقواعد **سلامة محلية**.\n3. تبسّط **حدود الأمن**: **gateway واحدة محصّنة** بدل أجهزة كثيرة مكشوفة.\n\n**الطبقة 4: Cloud/back-end.** خدمات **قابلة للتوسّع (scalable)**، **4 أنواع**:\n1. **Device management:** الهوية، التجهيز (provisioning)، الإعداد، تحديثات **OTA**.\n2. **Data services:** الاستقبال (ingestion)، التخزين (**time-series** و objects)، معالجة **التدفقات (stream processing)**.\n3. **Analytics/AI:** كشف الشذوذ، التنبؤ، التحسين.\n4. **Integration:** واجهات **APIs** لأنظمة المؤسسة (**ERP / SCADA / CMMS**) ولأطراف خارجية.\n\n**الطبقة 5: Application.** المستخدمون والمشغّلون **يستهلكون البيانات** و**يتحكمون** بالنظام عبر: dashboards، تطبيقات هاتف، تنبيهات، و**سير عمل آلي (automated workflows)**.\n\n### 4) الاهتمامات العابرة (cross-cutting concerns)\nعبر **كل الطبقات**، التصميم الجيد يعالج **صراحةً** 5 أشياء:\n1. **Authentication و authorization** (من أنت؟ وماذا يحق لك؟).\n2. **Encryption** (التشفير).\n3. **Reliability:** **QoS**، **retries** (إعادة المحاولة)، **idempotency**.\n4. **Observability:** **logs / metrics / traces**.\n5. **Safety constraints** (قيود السلامة).\n\n### 5) أمثلة تطبيقات IoT (الدرس 1.3)\n\n| المجال | استعمالات | أجهزة نموذجية | تحديات |\n|---|---|---|---|\n| **Smart home** | توفير الطاقة، مراقبة أمنية، راحة آلية | thermostats، حساسات حركة، كاميرات، smart plugs | الخصوصية، التشغيل البيني، موثوقية شبكة البيت |\n| **Industrial IoT (IIoT)** | صيانة تنبؤية، مراقبة الجودة، تتبع الأصول | حساسات اهتزاز، واجهات PLC، machine gateways | بيئة قاسية، متطلبات السلامة، التكامل مع الأنظمة القديمة |\n| **Healthcare / IoMT** | مراقبة المرضى، الالتزام بالدواء، تشخيص متصل | wearables، أجهزة قياس السكر، مضخات تسريب ذكية | الامتثال للقوانين، حماية البيانات، إتاحة عالية |\n| **Smart city** | حركة المرور، **smart parking**، النفايات، جودة الهواء | (الدرس لا يذكر أجهزة) | التغطية، الصيانة على نطاق واسع، عمر طويل للأجهزة |\n| **Precision agriculture** | تحسين الري، مراقبة التربة، تتبع المواشي | (الدرس لا يذكر أجهزة) | اتصال في مناطق بعيدة، قيود الطاقة، نشر موسمي |\n\n### 6) قائمة سريعة لتحليل حالة IoT (5 أسئلة)\n1. **ماذا** يجب أن نقيس، **كم مرة**، وبأي **دقة**؟\n2. **ما الأفعال** المطلوبة، وما **حدود السلامة**؟\n3. **أين يتم الحساب** (الجهاز، الـ edge، الـ cloud)، و**لماذا**؟\n4. ما **نموذج التهديد** ومتطلبات **الخصوصية**؟\n5. كيف **تُجهَّز** الأجهزة، **تُحدَّث**، و**تُراقب** مع الزمن؟\n\n### 7) 3 طبقات أم 5؟ (مهم للامتحان)\n<span class=\"label-extra\">توضيح إضافي</span> الحل النموذجي لامتحان 2025/26 رسم **3 طبقات** (Perception، Network، Application) وكتب «**4 layers is also accepted**». الدرس يعرض **5 طبقات**. هذا جدول الربط:\n\n| معمارية الدرس (5 طبقات) | الحل النموذجي (3 طبقات) | في Smart Parking |\n|---|---|---|\n| 1. Device (perception) | **Perception layer** | 6 حساسات أماكن، حساسا الدخول والخروج، محرك البوابة، LEDs |\n| 2. Connectivity (network) | **Network / transport layer** | Wi-Fi، رسائل MQTT أو HTTP |\n| 3. Edge / gateway | (داخل Application أو Network) | منطق الـ controller (عدّ الأماكن، القرار) |\n| 4. Cloud / back-end | **Application layer** | MQTT broker، تنسيق JSON، التخزين |\n| 5. Application | **Application layer** | لوحة PC: مراقبة، تحكم، تنبيه «FULL»، إحصاءات |\n\n- **في الامتحان:** ارسم **3 طبقات** على الأقل (هذا ما يكفي الحل النموذجي)، ويمكنك ذكر أن الدرس يفصّلها إلى 5 (edge و cloud).\n- **المهم:** لكل طبقة اكتب **ماذا فيها** و**ما دورها** في الحالة المعطاة (جمع ← نقل ← معالجة ← تحكم).\n\n### 8) شرح المختصرات\n<span class=\"label-extra\">توضيح إضافي</span>\n\n| المختصر | المعنى |\n|---|---|\n| **BLE** | Bluetooth Low Energy: قصير المدى، استهلاك منخفض |\n| **Zigbee / Thread** | شبكات mesh منخفضة الطاقة (معيار IEEE 802.15.4) |\n| **NB-IoT / LTE-M** | شبكات خلوية منخفضة الطاقة مخصصة لـ IoT |\n| **LoRaWAN** | مدى طويل (كيلومترات) وطاقة منخفضة وبيانات قليلة |\n| **MQTT** | publish/subscribe عبر **broker** (الدرس 4) |\n| **CoAP** | مثل REST لكن خفيف، فوق **UDP** للأجهزة المقيّدة |\n| **HTTP/REST** | طلب/رد (GET، POST…)، معروف وسهل |\n| **AMQP** | رسائل مؤسسات عبر طوابير (queues) |\n| **OTA** | Over-The-Air: تحديث البرنامج الثابت عن بعد |\n| **ERP / SCADA / CMMS** | تسيير موارد المؤسسة / إشراف وتحكم صناعي / تسيير الصيانة |\n| **Idempotency** | تكرار نفس العملية مرتين = نفس أثر مرة واحدة (إعادة المحاولة آمنة) |\n| **Time-series** | بيانات مرتبة بالزمن (قياس + وقت) |\n\n### 9) مثال: Idempotency في IoT\n<span class=\"label-extra\">توضيح إضافي</span>\n- الأمر «**افتح البوابة**» (حالة مطلوبة) ← إذا وصل مرتين، البوابة **مفتوحة** في الحالتين: **idempotent** ✓.\n- الأمر «**غيّر حالة البوابة (toggle)**» ← إذا وصل مرتين بسبب retry، البوابة **تُغلق**: **ليس idempotent** ✗.\n- **القاعدة:** مع retries، صمّم الأوامر كـ **حالة مطلوبة** (open / close) لا كـ **تبديل**.\n"
+ },
+ "reminders": [],
+ "example": {
+  "title": "مثال محلول: تحليل Smart Parking بقائمة الأسئلة الخمسة ثم بالطبقات",
+  "src": "exam",
+  "md": "**الحالة (امتحان 2025/26):** موقف صغير فيه **6 أماكن**. بوابة لا تُفتح للدخول إذا كان الموقف **ممتلئاً**، وتُفتح دائماً **للخروج**. النظام كله **مراقب ومتحكم فيه من PC**.\n\n**1) قائمة الأسئلة الخمسة (من الدرس):**\n1. **ماذا نقيس؟** حالة كل مكان (**مشغول / فارغ**)، وجود سيارة عند **الدخول** وعند **الخروج**. كلما تغيّر شيء (حدث).\n2. **ما الأفعال؟** فتح/غلق **البوابة**، إشارة **FULL**. **السلامة:** لا تُغلق البوابة على سيارة.\n3. **أين الحساب؟** على **الـ controller (ESP32)** قرب البوابة: القرار فوري ويعمل حتى لو انقطعت الشبكة. الـ PC للمراقبة والإحصاءات.\n4. **التهديدات؟** أوامر مزيفة لفتح البوابة ← **مصادقة** و**تشفير** (TLS) لرسائل MQTT.\n5. **التجهيز والتحديث؟** هوية لكل جهاز، تحديث **OTA** لبرنامج الـ ESP32، مراقبة حالة الحساسات.\n\n**2) الطبقات:**\n- **Perception:** 6 حساسات (IR / ultrasonic / magnetic)، حساسا الدخول والخروج، **servo** البوابة، LEDs.\n- **Network:** **Wi-Fi** إلى الراوتر، **MQTT** (publish/subscribe).\n- **Application:** منطق العدّ والقرار، الـ broker، لوحة الـ PC.\n\n<span class=\"label-extra\">توضيح إضافي</span> الأجوبة مبنية على الحل النموذجي للأستاذ وعلى قائمة الدرس؛ تطبيق القائمة على هذه الحالة من صنعنا."
+ },
+ "diagrams": [
+  {
+   "kind": "svg",
+   "caption": "المعمارية ذات الطبقات من الدرس، 5 طبقات من الجهاز إلى التطبيق، والاهتمامات العابرة تمر بها كلها",
+   "svg": "<svg viewBox=\"0 0 360 250\" role=\"img\" aria-label=\"Layered architecture of an IoT application: device, connectivity, edge or gateway, cloud or back-end, application, with cross-cutting concerns on the side\" style=\"width:100%;max-width:460px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><rect x=\"8\" y=\"8\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--surface-2)\"/><text x=\"143\" y=\"26\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">5 · Application</text><text x=\"143\" y=\"41\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\">dashboards · mobile apps · alerts · workflows</text><rect x=\"8\" y=\"56\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--surface-2)\"/><text x=\"143\" y=\"74\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">4 · Cloud / back-end</text><text x=\"143\" y=\"89\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\">device mgmt · data · analytics/AI · integration</text><rect x=\"8\" y=\"104\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--surface-2)\"/><text x=\"143\" y=\"122\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">3 · Edge / gateway (optional)</text><text x=\"143\" y=\"137\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\">aggregate · translate protocols · local logic</text><rect x=\"8\" y=\"152\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--surface-2)\"/><text x=\"143\" y=\"170\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">2 · Connectivity (network)</text><text x=\"143\" y=\"185\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\">BLE · Wi-Fi · LoRaWAN · LTE · MQTT/CoAP/HTTP</text><rect x=\"8\" y=\"200\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--primary)\"/><text x=\"143\" y=\"218\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">1 · Device (perception)</text><text x=\"143\" y=\"233\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\" fill=\"var(--btn-ink)\">sense · identify · process locally · act</text><rect x=\"288\" y=\"8\" width=\"64\" height=\"234\" rx=\"11\" fill=\"none\" stroke=\"var(--primary)\" stroke-opacity=\".6\" stroke-dasharray=\"5 4\"/><text x=\"304\" y=\"125.0\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"middle\" transform=\"rotate(-90 304 125.0)\">Cross-cutting concerns</text><text x=\"320\" y=\"125.0\" font-size=\"9.5\" font-weight=\"400\" text-anchor=\"middle\" dominant-baseline=\"middle\" transform=\"rotate(-90 320 125.0)\">security · reliability</text><text x=\"335\" y=\"125.0\" font-size=\"9.5\" font-weight=\"400\" text-anchor=\"middle\" dominant-baseline=\"middle\" transform=\"rotate(-90 335 125.0)\">observability · safety</text></g></svg>"
+  },
+  {
+   "kind": "cycle",
+   "caption": "قيمة IoT حسب الدرس: إغلاق الحلقة بين الملاحظة والفهم والتدخّل",
+   "nodes": [
+    {
+     "t": "Observation",
+     "d": "جمع البيانات (sensors)"
+    },
+    {
+     "t": "Understanding",
+     "d": "التحليل (edge / cloud)"
+    },
+    {
+     "t": "Intervention",
+     "d": "التحكم (actuators)"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "t": "IoT",
+   "d": "أشياء مادية تستشعر وتحسب وتتصل"
+  },
+  {
+   "t": "Thing",
+   "d": "شيء مادي متصل"
+  },
+  {
+   "t": "Sensor",
+   "d": "يقيس (to measure)"
+  },
+  {
+   "t": "Actuator",
+   "d": "ينفذ فعلاً مادياً (to act)"
+  },
+  {
+   "t": "Telemetry",
+   "d": "القياسات المرسلة من الأجهزة"
+  },
+  {
+   "t": "Edge",
+   "d": "الحساب قرب الجهاز"
+  },
+  {
+   "t": "Gateway",
+   "d": "يجمع الأجهزة ويترجم البروتوكولات"
+  },
+  {
+   "t": "Back-end / cloud",
+   "d": "خدمات قابلة للتوسّع"
+  },
+  {
+   "t": "Provisioning",
+   "d": "تجهيز الجهاز: هوية وإعداد"
+  },
+  {
+   "t": "OTA update",
+   "d": "تحديث البرنامج عن بعد"
+  },
+  {
+   "t": "Ingestion",
+   "d": "استقبال البيانات في الـ back-end"
+  },
+  {
+   "t": "Time-series storage",
+   "d": "تخزين قياسات مرتبة بالزمن"
+  },
+  {
+   "t": "Dashboard",
+   "d": "لوحة مراقبة وتحكم"
+  },
+  {
+   "t": "Cross-cutting concern",
+   "d": "اهتمام يمر بكل الطبقات"
+  },
+  {
+   "t": "QoS / retries / idempotency",
+   "d": "ضمان التسليم / إعادة / تكرار آمن"
+  },
+  {
+   "t": "Observability",
+   "d": "logs · metrics · traces"
+  },
+  {
+   "t": "Heterogeneity",
+   "d": "عتاد وبروتوكولات وصيغ مختلفة"
+  },
+  {
+   "t": "IIoT / IoMT",
+   "d": "IoT الصناعي / الطبي"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "star": true,
+   "title": "تعريف IoT ومكونات التطبيق",
+   "count": "3 قدرات + 4 مكونات",
+   "remember": "- أشياء مادية بـ **3 قدرات:** **sensing**، **computing**، **communication** ← تجمع، تتبادل، تطلق أفعالاً.\n- **4 مكونات:** 1) **connected devices** (sensors تقيس، actuators تنفذ)، 2) **communication**، 3) **data processing** (edge / cloud)، 4) **user interaction**.\n- **القيمة:** ملاحظة ← فهم ← تدخّل.",
+   "exam": "The Internet of Things refers to systems in which physical objects are equipped with sensing, computing and communication capabilities, so they collect data from their environment, exchange it over networks and trigger actions. An IoT application combines connected devices (sensors to measure, actuators to act), communication, data processing at the edge and/or in the cloud, and user interaction (dashboards, apps, alerts, automation rules). Its value is closing the loop between observation, understanding and intervention.",
+   "hook": "**«يقيس، يتكلم، يفكر، يُظهر»** = devices، communication، processing، interaction.",
+   "one": "IoT يغلق الحلقة من القياس إلى الفعل."
+  },
+  {
+   "id": "m2",
+   "title": "الخصائص والتحديات",
+   "count": "5",
+   "remember": "1. **Scale** (أجهزة وبيانات كثيرة).\n2. **Heterogeneity** (عتاد، بروتوكولات، صيغ).\n3. **Constraints** (طاقة، حساب، ذاكرة، bandwidth).\n4. **Security & privacy** (أجهزة، شبكات، back-end).\n5. **Operational lifecycle** (provision، monitor، update، retire).",
+   "exam": "Key characteristics and challenges of IoT are: scale (large numbers of devices and high data volumes), heterogeneity (different hardware, protocols and data formats), constraints (limited power, compute, memory and bandwidth), security and privacy (threats span devices, networks and back-end services), and the operational lifecycle (devices must be provisioned, monitored, updated and retired).",
+   "hook": "**SHCSO:** «كثير، مختلف، ضعيف، مهدَّد، ويشيخ».",
+   "one": "IoT كثير ومتنوع وضعيف ومكشوف، ويحتاج رعاية طول عمره."
+  },
+  {
+   "id": "m3",
+   "star": true,
+   "title": "المعمارية ذات الطبقات",
+   "count": "5 طبقات (أو 3)",
+   "remember": "1. **Device / perception:** تستشعر وتنفذ.\n2. **Connectivity / network:** تنقل القياسات والأوامر.\n3. **Edge / gateway** (اختيارية): تجمع، تترجم، منطق محلي.\n4. **Cloud / back-end:** إدارة الأجهزة، البيانات، التحليل، التكامل.\n5. **Application:** dashboards، apps، تنبيهات، workflows.\n- **3 طبقات** في الحل النموذجي: Perception، Network، Application.",
+   "exam": "Most IoT applications follow a layered architecture: (1) the device or perception layer senses physical phenomena and performs actions; (2) the connectivity or network layer transports telemetry and commands; (3) the optional edge or gateway layer aggregates devices, translates protocols and runs near-device logic; (4) the cloud or back-end layer provides device management, data services, analytics and integration; (5) the application layer lets users monitor and control the system through dashboards, apps, alerts and workflows.",
+   "hook": "**«أحس، أنقل، أقرر قريباً، أخزن وأحلل، أعرض»**.",
+   "one": "من الحساس إلى الشاشة في 5 طبقات."
+  },
+  {
+   "id": "m4",
+   "star": true,
+   "title": "طبقة الاتصال",
+   "count": "3 مجموعات",
+   "remember": "- **محلية:** BLE، Zigbee/Thread، Wi-Fi، Ethernet.\n- **واسعة:** LTE/5G، NB-IoT/LTE-M، **LoRaWAN**، satellite.\n- **بروتوكولات تطبيق:** **MQTT**، **CoAP**، **HTTP/REST**، **AMQP**.",
+   "exam": "The connectivity layer transports telemetry and commands. It uses local links (BLE, Zigbee/Thread, Wi-Fi, Ethernet), wide-area links (cellular LTE/5G, NB-IoT/LTE-M, LoRaWAN, satellite) and application protocols such as MQTT, CoAP, HTTP/REST and AMQP.",
+   "hook": "**«قريب، بعيد، ولغة الكلام»**.",
+   "one": "الرابط ينقل، والبروتوكول يحدد شكل الكلام."
+  },
+  {
+   "id": "m5",
+   "title": "Edge / gateway",
+   "count": "3 أدوار + 3 فوائد",
+   "remember": "- **أدوار:** تجمع الأجهزة، تترجم البروتوكولات، منطق قرب الجهاز.\n- **فوائد:** 1) latency و bandwidth أقل، 2) عمل **offline** + سلامة محلية، 3) **حد أمني** واحد محصّن.",
+   "exam": "Gateways aggregate devices, translate protocols and run near-device logic. They reduce latency and bandwidth usage, enable offline operation and local safety rules, and simplify security boundaries, since one hardened gateway replaces many exposed devices.",
+   "hook": "**«أسرع، يعمل وحده، باب واحد»**.",
+   "one": "الـ gateway يقرر قريباً ويحمي الباب."
+  },
+  {
+   "id": "m6",
+   "title": "Cloud / back-end",
+   "count": "4 خدمات",
+   "remember": "1. **Device management:** identity، provisioning، configuration، **OTA**.\n2. **Data services:** ingestion، storage (time-series / objects)، stream processing.\n3. **Analytics/AI:** anomaly detection، forecasting، optimization.\n4. **Integration:** APIs لـ ERP / SCADA / CMMS.",
+   "exam": "The cloud or back-end layer provides scalable services: device management (identity, provisioning, configuration, OTA updates), data services (ingestion, time-series and object storage, stream processing), analytics and AI (anomaly detection, forecasting, optimization), and integration through APIs with enterprise systems such as ERP, SCADA and CMMS and with third parties.",
+   "hook": "**«أدير، أخزن، أحلل، أربط»**.",
+   "one": "الـ cloud يدير الأجهزة ويخزن ويحلل ويربط."
+  },
+  {
+   "id": "m7",
+   "title": "الاهتمامات العابرة",
+   "count": "5",
+   "remember": "1. **Authentication & authorization.**\n2. **Encryption.**\n3. **Reliability:** QoS، retries، idempotency.\n4. **Observability:** logs، metrics، traces.\n5. **Safety constraints.**",
+   "exam": "Across all layers, a good IoT design explicitly addresses authentication and authorization, encryption, reliability (QoS, retries, idempotency), observability (logs, metrics, traces) and safety constraints.",
+   "hook": "**«من؟ سرّي؟ يصل؟ نراه؟ آمن؟»**.",
+   "one": "خمسة أسئلة تُطرح في كل طبقة."
+  },
+  {
+   "id": "m8",
+   "title": "مجالات التطبيق",
+   "count": "5 مجالات",
+   "remember": "- **Smart home:** طاقة، أمن، راحة؛ تحدي: **الخصوصية**.\n- **IIoT:** **صيانة تنبؤية**، جودة، تتبع؛ تحدي: بيئة قاسية، أنظمة قديمة.\n- **IoMT:** مراقبة المرضى؛ تحدي: **القوانين** وإتاحة عالية.\n- **Smart city:** مرور، **parking**، نفايات، هواء؛ تحدي: التغطية والصيانة.\n- **Agriculture:** ري، تربة، مواشٍ؛ تحدي: اتصال بعيد وطاقة.",
+   "exam": "Typical IoT domains are: the smart home (energy optimisation, security, comfort; challenges: privacy, interoperability, home network reliability), industrial IoT (predictive maintenance, quality monitoring, asset tracking; challenges: harsh environments, safety, legacy integration), healthcare and IoMT (patient monitoring, connected diagnostics; challenges: regulation, data protection, high availability), the smart city (traffic, smart parking, waste, air quality; challenges: coverage, maintenance at scale, long lifetimes) and precision agriculture (irrigation, soil, livestock; challenges: remote connectivity, power, seasonal deployment).",
+   "hook": "**«بيت، مصنع، مستشفى، مدينة، حقل»**.",
+   "one": "لكل مجال استعمالاته وتحدياته."
+  },
+  {
+   "id": "m9",
+   "title": "قائمة تحليل حالة IoT",
+   "count": "5 أسئلة",
+   "remember": "1. ماذا نقيس، كم مرة، بأي دقة؟\n2. ما الأفعال وحدود السلامة؟\n3. أين الحساب (device / edge / cloud) ولماذا؟\n4. نموذج التهديد والخصوصية؟\n5. التجهيز، التحديث، المراقبة؟",
+   "exam": "To analyse an IoT use case: (1) what must be sensed, how often and with what accuracy; (2) what actions must be taken and what safety limits apply; (3) where computation should happen (device, edge, cloud) and why; (4) what the threat model and privacy requirements are; (5) how devices will be provisioned, updated and monitored over time.",
+   "hook": "**«ماذا، ثم ماذا نفعل، أين نفكر، من يهاجم، كيف نعتني»**.",
+   "one": "خمسة أسئلة قبل أي تصميم."
+  }
+ ],
+ "mistakes": [
+  "الخلط بين **sensor** (يقيس) و **actuator** (ينفذ): المحرك، الـ relay، الـ buzzer، الـ LED = actuators/outputs.",
+  "اعتبار طبقة **edge/gateway إلزامية**: الدرس يقول **اختيارية لكنها شائعة**.",
+  "ذكر MQTT كرابط فيزيائي: MQTT **بروتوكول تطبيق** فوق Wi-Fi/Ethernet/…؛ Wi-Fi و LoRaWAN **روابط**.",
+  "رسم الطبقات دون **شرح دور كل طبقة في الحالة المعطاة**: نصف نقاط سؤال المعمارية على الوصف (3 من 5 في امتحان 2025/26).",
+  "نسيان **الاهتمامات العابرة**: الأمن ليس طبقة منفصلة، بل في كل الطبقات.",
+  "القول إن IoT = أجهزة فقط: بلا **معالجة** و**تفاعل مع المستخدم** لا يوجد تطبيق."
+ ],
+ "think": [
+  {
+   "q": "لماذا يقول الدرس إن IoT مفيد عندما «يغلق الحلقة»؟",
+   "a": "لأن جمع البيانات وحده لا يكفي: القيمة تأتي عندما نفهمها ثم نتدخل (نتحكم) فتصبح الخدمة أأمن وأكفأ وأسرع استجابة."
+  },
+  {
+   "q": "متى تضيف طبقة edge/gateway إلى تصميمك؟",
+   "a": "عندما تحتاج latency منخفضة أو bandwidth أقل، أو العمل دون اتصال بالـ cloud، أو حداً أمنياً واحداً بدل أجهزة كثيرة مكشوفة، أو ترجمة بروتوكولات أجهزة مختلفة."
+  },
+  {
+   "q": "في Smart Parking، لماذا يكون القرار على الـ controller وليس على الـ PC؟",
+   "a": "القرار (فتح البوابة) يجب أن يكون فورياً ويعمل حتى لو انقطعت الشبكة؛ هذه فائدة الحساب القريب من الجهاز."
+  },
+  {
+   "q": "لماذا retries تتطلب idempotency؟",
+   "a": "لأن الرسالة قد تصل مرتين؛ إذا كان الأمر يغير الحالة نسبياً (toggle) فالتكرار يفسدها، أما أمر «حالة مطلوبة» فتكراره آمن."
+  }
+ ],
+ "check": [
+  {
+   "id": "dev-01-q1",
+   "type": "mcq",
+   "q": "Which component of an IoT application performs a physical action?",
+   "options": [
+    "Sensor",
+    "Actuator",
+    "Broker",
+    "Dashboard"
+   ],
+   "answer": 1,
+   "explain": "sensors to measure, actuators to act."
+  },
+  {
+   "id": "dev-01-q2",
+   "type": "mcq",
+   "q": "Which layer transports telemetry and commands?",
+   "options": [
+    "Device (perception)",
+    "Connectivity (network)",
+    "Cloud/back-end",
+    "Application"
+   ],
+   "answer": 1,
+   "explain": "الطبقة 2."
+  },
+  {
+   "id": "dev-01-q3",
+   "type": "mcq",
+   "q": "Which of the following is an application protocol (not a link)?",
+   "options": [
+    "LoRaWAN",
+    "BLE",
+    "MQTT",
+    "NB-IoT"
+   ],
+   "answer": 2,
+   "explain": "MQTT، CoAP، HTTP/REST، AMQP = بروتوكولات تطبيق."
+  },
+  {
+   "id": "dev-01-q4",
+   "type": "tf",
+   "q": "According to the course, the edge/gateway layer is mandatory in every IoT application.",
+   "answer": false,
+   "explain": "optional but common."
+  },
+  {
+   "id": "dev-01-q5",
+   "type": "short",
+   "q": "Give three benefits of using an edge gateway.",
+   "model": "It reduces latency and bandwidth usage, enables offline operation and local safety rules, and simplifies security boundaries (one hardened gateway instead of many exposed devices).",
+   "explain": "«أسرع، يعمل وحده، باب واحد»."
+  },
+  {
+   "id": "dev-01-q6",
+   "type": "mcq",
+   "q": "OTA updates belong to which back-end service?",
+   "options": [
+    "Device management",
+    "Analytics/AI",
+    "Integration",
+    "Stream processing"
+   ],
+   "answer": 0,
+   "explain": "identity، provisioning، configuration، OTA."
+  },
+  {
+   "id": "dev-01-q7",
+   "type": "short",
+   "q": "List the five layers of a typical IoT architecture.",
+   "model": "Device (perception), connectivity (network), edge/gateway (optional), cloud/back-end, application.",
+   "explain": "⭐ سؤال المعمارية في امتحان 2025/26 (5 نقاط)."
+  },
+  {
+   "id": "dev-01-q8",
+   "type": "mcq",
+   "q": "Which is NOT one of the cross-cutting concerns listed in the course?",
+   "options": [
+    "Encryption",
+    "Observability",
+    "Safety constraints",
+    "Screen resolution"
+   ],
+   "answer": 3,
+   "explain": "Auth، encryption، reliability، observability، safety."
+  },
+  {
+   "id": "dev-01-q9",
+   "type": "mcq",
+   "q": "Observability in IoT is achieved through:",
+   "options": [
+    "Logs, metrics and traces",
+    "Only encryption",
+    "Only dashboards",
+    "Firmware signing"
+   ],
+   "answer": 0,
+   "explain": "logs / metrics / traces."
+  },
+  {
+   "id": "dev-01-q10",
+   "type": "mcq",
+   "q": "Smart parking belongs to which application domain in the course?",
+   "options": [
+    "Smart home",
+    "Industrial IoT",
+    "Smart city",
+    "IoMT"
+   ],
+   "answer": 2,
+   "explain": "traffic، smart parking، waste، air quality."
+  },
+  {
+   "id": "dev-01-q11",
+   "type": "short",
+   "q": "Name the five key characteristics and challenges of IoT given in the course.",
+   "model": "Scale, heterogeneity, constraints (power, compute, memory, bandwidth), security and privacy, and the operational lifecycle.",
+   "explain": "«كثير، مختلف، ضعيف، مهدَّد، ويشيخ»."
+  },
+  {
+   "id": "dev-01-q12",
+   "type": "tf",
+   "q": "Predictive maintenance is a typical Industrial IoT use case.",
+   "answer": true,
+   "explain": "IIoT: predictive maintenance، quality monitoring، asset tracking."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "3 قدرات للشيء في IoT",
+   "back": "sensing · computing · communication"
+  },
+  {
+   "front": "4 مكونات تطبيق IoT",
+   "back": "devices · communication · processing · user interaction"
+  },
+  {
+   "front": "قيمة IoT",
+   "back": "observation ← understanding ← intervention"
+  },
+  {
+   "front": "5 تحديات",
+   "back": "scale · heterogeneity · constraints · security · lifecycle"
+  },
+  {
+   "front": "5 طبقات",
+   "back": "device · connectivity · edge · cloud · application"
+  },
+  {
+   "front": "3 طبقات (الحل النموذجي)",
+   "back": "perception · network · application"
+  },
+  {
+   "front": "روابط محلية",
+   "back": "BLE · Zigbee/Thread · Wi-Fi · Ethernet"
+  },
+  {
+   "front": "روابط واسعة",
+   "back": "LTE/5G · NB-IoT/LTE-M · LoRaWAN · satellite"
+  },
+  {
+   "front": "بروتوكولات تطبيق",
+   "back": "MQTT · CoAP · HTTP/REST · AMQP"
+  },
+  {
+   "front": "فوائد الـ gateway",
+   "back": "latency/bandwidth · offline · حد أمني واحد"
+  },
+  {
+   "front": "خدمات الـ back-end",
+   "back": "device mgmt · data · analytics/AI · integration"
+  },
+  {
+   "front": "Cross-cutting",
+   "back": "auth · encryption · reliability · observability · safety"
+  },
+  {
+   "front": "Reliability",
+   "back": "QoS · retries · idempotency"
+  },
+  {
+   "front": "IIoT",
+   "back": "predictive maintenance · quality · asset tracking"
+  },
+  {
+   "front": "IoMT",
+   "back": "patient monitoring · regulation · high availability"
+  },
+  {
+   "front": "التقييم",
+   "back": "Assignments 20% · Project 30% · Final 50%"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Course description, learning outcomes, prerequisites, assessment (20/30/50)",
+   "where": "الشرح 0",
+   "ok": true
+  },
+  {
+   "src": "Table of contents (chapters 1–10)",
+   "where": "الشرح 0 (جدول)",
+   "ok": true
+  },
+  {
+   "src": "§1.1 Definition of IoT + 4 components + closing the loop",
+   "where": "الشرح 1، المخطط 2، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Key characteristics and challenges (5)",
+   "where": "الشرح 2، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "§1.2 intro: 3 fundamental functions + layered architecture",
+   "where": "الشرح 3، المخطط 1، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Layer 1 Device (perception)",
+   "where": "الدرس 2 كاملاً",
+   "ok": true
+  },
+  {
+   "src": "Layer 2 Connectivity (local, wide-area, application protocols)",
+   "where": "الشرح 3، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Layer 3 Edge/gateway (3 benefits)",
+   "where": "الشرح 3، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Layer 4 Cloud/back-end (4 services)",
+   "where": "الشرح 3، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Layer 5 Application",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "Cross-cutting concerns",
+   "where": "الشرح 4، للحفظ 7، ← أعمق 9",
+   "ok": true
+  },
+  {
+   "src": "§1.3 Smart home, IIoT, IoMT, smart city, precision agriculture",
+   "where": "الشرح 5 (جدول)، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Quick checklist for analysing an IoT use case (5 questions)",
+   "where": "الشرح 6، المثال المحلول، للحفظ 9",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "في ملف الأستاذ، فقرتا **Course Description** و **Prerequisites** نص قالب لم يُملأ («Provide a concise description…»، «List the knowledge…»).",
+  "الفصول **2 إلى 10** في الملف **عناوين بلا محتوى**: `[ناقص: يحتاج المصدر]`. ما كتبناه عنها في الدروس 3–6 مبني على الامتحانات ومعلَّم «توضيح إضافي».",
+  "الدرس يعرض **5 طبقات**، والحل النموذجي لامتحان 2025/26 يرسم **3** ويقبل **4**. لا تناقض: هي نفس الوظائف مجمّعة بشكل مختلف (جدول الربط في «أعمق» 7).",
+  "مثال **Smart city** و **Precision agriculture** في الدرس بلا قائمة «Typical devices»، عكس المجالات الثلاثة الأخرى."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "تطبيق IoT = أجهزة متصلة + اتصال + معالجة بيانات + تفاعل مع المستخدم. وقيمته أنه **يغلق الحلقة**: نلاحظ، ثم نفهم، ثم نتدخّل.",
+  "visuals": [
+   {
+    "kind": "svg",
+    "caption": "المعمارية ذات الطبقات من الدرس، 5 طبقات من الجهاز إلى التطبيق، والاهتمامات العابرة تمر بها كلها",
+    "svg": "<svg viewBox=\"0 0 360 250\" role=\"img\" aria-label=\"Layered architecture of an IoT application: device, connectivity, edge or gateway, cloud or back-end, application, with cross-cutting concerns on the side\" style=\"width:100%;max-width:460px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><rect x=\"8\" y=\"8\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--surface-2)\"/><text x=\"143\" y=\"26\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">5 · Application</text><text x=\"143\" y=\"41\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\">dashboards · mobile apps · alerts · workflows</text><rect x=\"8\" y=\"56\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--surface-2)\"/><text x=\"143\" y=\"74\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">4 · Cloud / back-end</text><text x=\"143\" y=\"89\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\">device mgmt · data · analytics/AI · integration</text><rect x=\"8\" y=\"104\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--surface-2)\"/><text x=\"143\" y=\"122\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">3 · Edge / gateway (optional)</text><text x=\"143\" y=\"137\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\">aggregate · translate protocols · local logic</text><rect x=\"8\" y=\"152\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--surface-2)\"/><text x=\"143\" y=\"170\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">2 · Connectivity (network)</text><text x=\"143\" y=\"185\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\">BLE · Wi-Fi · LoRaWAN · LTE · MQTT/CoAP/HTTP</text><rect x=\"8\" y=\"200\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--primary)\"/><text x=\"143\" y=\"218\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">1 · Device (perception)</text><text x=\"143\" y=\"233\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\" fill=\"var(--btn-ink)\">sense · identify · process locally · act</text><rect x=\"288\" y=\"8\" width=\"64\" height=\"234\" rx=\"11\" fill=\"none\" stroke=\"var(--primary)\" stroke-opacity=\".6\" stroke-dasharray=\"5 4\"/><text x=\"304\" y=\"125.0\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"middle\" transform=\"rotate(-90 304 125.0)\">Cross-cutting concerns</text><text x=\"320\" y=\"125.0\" font-size=\"9.5\" font-weight=\"400\" text-anchor=\"middle\" dominant-baseline=\"middle\" transform=\"rotate(-90 320 125.0)\">security · reliability</text><text x=\"335\" y=\"125.0\" font-size=\"9.5\" font-weight=\"400\" text-anchor=\"middle\" dominant-baseline=\"middle\" transform=\"rotate(-90 335 125.0)\">observability · safety</text></g></svg>"
+   },
+   {
+    "kind": "flow",
+    "title": "قيمة IoT حسب الدرس: إغلاق الحلقة بين الملاحظة والفهم والتدخّل",
+    "items": [
+     {
+      "t": "Observation",
+      "d": "جمع البيانات (sensors)"
+     },
+     {
+      "t": "Understanding",
+      "d": "التحليل (edge / cloud)"
+     },
+     {
+      "t": "Intervention",
+      "d": "التحكم (actuators)"
+     },
+     {
+      "t": "↺ Observation",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "الخلط بين **sensor** (يقيس) و **actuator** (ينفذ): المحرك، الـ relay، الـ buzzer، الـ LED = actuators/outputs.",
+   "اعتبار طبقة **edge/gateway إلزامية**: الدرس يقول **اختيارية لكنها شائعة**.",
+   "ذكر MQTT كرابط فيزيائي: MQTT **بروتوكول تطبيق** فوق Wi-Fi/Ethernet/…؛ Wi-Fi و LoRaWAN **روابط**."
+  ],
+  "lesson": [
+   {
+    "h": "التعريف والمكونات",
+    "md": "أشياء مادية لها 3 قدرات: الاستشعار والحساب والاتصال. ومكونات التطبيق 4: أجهزة فيها حساسات تقيس ومشغّلات تنفّذ، والاتصال، ومعالجة البيانات في الحافة أو السحابة، والتفاعل مع المستخدم.",
+    "v": 1
+   },
+   {
+    "h": "الخصائص والتحديات",
+    "md": "العدد الكبير، واختلاف العتاد والبروتوكولات، والقيود في الطاقة والذاكرة، والأمن والخصوصية، وإدارة دورة حياة الأجهزة من التجهيز إلى التحديث."
+   },
+   {
+    "h": "المعمارية بخمس طبقات",
+    "md": "الجهاز يستشعر وينفّذ، ثم الاتصال ينقل، ثم البوابة **اختيارية** تجمع وتترجم، ثم السحابة تدير الأجهزة والبيانات والتحليل، ثم التطبيق يعرض للمستخدم.",
+    "v": 0
+   },
+   {
+    "h": "طبقة الاتصال",
+    "md": "محلياً: BLE و Zigbee و Wi-Fi. وللمسافات البعيدة: LTE و NB-IoT و LoRaWAN. وبروتوكولات التطبيق: MQTT و CoAP و HTTP و AMQP."
+   },
+   {
+    "h": "البوابة والسحابة",
+    "md": "البوابة تقلل التأخير والنطاق، وتعمل دون إنترنت، وهي حد أمني واحد. والسحابة: إدارة الأجهزة مع OTA، وتخزين البيانات، والتحليل، والربط مع أنظمة أخرى."
+   },
+   {
+    "h": "طريقة تحليل حالة",
+    "md": "خمسة أسئلة: ماذا نقيس وكم مرة؟ ما الأفعال وحدود السلامة؟ أين الحساب ولماذا؟ ما التهديدات والخصوصية؟ كيف نجهّز ونحدّث ونراقب؟"
+   }
+  ]
+ }
+}

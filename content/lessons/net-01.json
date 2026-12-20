@@ -1,0 +1,575 @@
+{
+ "id": "net-01",
+ "module": "net",
+ "n": 1,
+ "title": "ما هو IoT: التعريفات، الخصائص، العناصر، والمعماريات",
+ "titleSrc": "Module overview · IoT: An Overview (origin, definitions, things, characteristics, motivations, elements, physical & logical design, architectures, cloud vs fog, enabling technologies) — Cours_00 slides 1–56",
+ "source": {
+  "file": "Cours_00.pptx",
+  "pages": "slides 1–56",
+  "teacher": "files-2025-26",
+  "label": "Cours 00 · 1–56"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "lists",
+  "comparisons"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**صلة بامتحان 2025/26:** سؤال QCM 7 «**IoT devices can be**» (الجواب: controllers and actuators، sensors، gateways، وليس switches) يعتمد على **التصميم المادي** (sensor، actuator، controller، communicator) في هذا الدرس، وعلى البوابة في الدرس 2. والامتحان كله مبني على هذا الأساس: تعرف ما هو «الشيء»، ما هي طبقات IoT، وأين تقع الشبكة.",
+ "idea": "**IoT** = شبكة تربط **أشياء** (حساسات، مشغلات، أجهزة يومية) **لها هوية فريدة** بالإنترنت، فتجمع بيانات وتتبادلها **بأقل تدخل بشري**، ويمكن **معرفة حالة الشيء وتغييرها** من أي مكان وفي أي وقت. أشهر معمارية لها **3 طبقات**: **Perception** (الحساسات وRFID تجمع البيانات) ← **Network** (تنقلها) ← **Application** (تستعملها). والمعالجة إما في **Cloud** (مركزية) أو في **Fog** (قريبة من الأجهزة، تأخير أقل).",
+ "quick": [
+  "Internet of Things",
+  "Smart object",
+  "Smart environment",
+  "Unique identity",
+  "Heterogeneity",
+  "Perception layer",
+  "Network layer",
+  "Application layer",
+  "ITU-T Y.2060",
+  "IEEE P2413",
+  "Sensor",
+  "Actuator",
+  "Controller (MCU)",
+  "Communicator",
+  "Cloud computing",
+  "Fog computing",
+  "RFID",
+  "NFC",
+  "WSN",
+  "Big data (3V)"
+ ],
+ "analogy": "**IoT مثل جسم الإنسان.**\n- **الحواس** (العين، الجلد) = **Perception layer**: الحساسات، RFID، barcode، GPS تجمع ما يحدث في العالم.\n- **الأعصاب** = **Network layer**: تنقل الإشارة (Wi-Fi، ZigBee، Bluetooth، 3G).\n- **الدماغ** = **Application layer** و Cloud: يحلل ويقرر.\n- **العضلات** = **actuators**: تنفذ الأمر (تفتح صماماً، تشغل ضوءاً).\n- **ردة الفعل السريعة** (تسحب يدك من النار قبل أن يفكر الدماغ) = **Fog computing**: قرار قريب من الجهاز بلا انتظار السحابة.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 0) المقياس في صفحة (الشرائح 1–6)\n- المقياس: **Networks for IoT** (UEF5)، **5 أرصدة، معامل 3**، التقييم **CC 40% + امتحان 60%**.\n- **5 فصول** فقط حسب خطة المقياس (الشريحتان 5–6)، وكلها عندك:\n\n| الفصل | الملف | الدروس هنا |\n|---|---|---|\n| Introduction to IoT and Use Cases | Cours_00 | 1، 2، 3، 7 |\n| Introduction to RFID | Cours_01 | 4 |\n| Channel Access Protocols | Cours_03 | 5، 6 |\n| Routing Protocols (6LoWPAN، RPL) | Cours_04 | 7، 8، 9 |\n| Performance Evaluation and Limitations | LAB.pptx | 10 |\n\n### 1) أصل IoT وتطوره (الشرائح 8–9)\nIoT هو تطور الإنترنت إلى **شبكة الجيل القادم (NGN)** تربط «**أي شيء**». أربعة أجيال:\n1. **Pre-Internet**: الهاتف الثابت و SMS؛ ثم ARPANET (السبعينات) و TCP/IP والويب (الثمانينات).\n2. **Internet of Content** (التسعينات): البريد والمعلومات والترفيه (AOL).\n3. **Internet of Services** (2000s) ثم **Internet of People** (Web 3.0، فيسبوك ويوتيوب).\n4. **Internet of Things** (Web 4.0): المصطلح من **Kevin Ashton سنة 1999**؛ أجهزة وحساسات تتبادل البيانات **في الزمن الحقيقي**.\n\n### 2) التعريفات (الشرائح 10–13)\nلا يوجد تعريف واحد. الأهم للحفظ:\n- **Internet Society:** الاتصال والحوسبة تمتد إلى **أشياء ليست حواسيب**، فتنتج البيانات وتتبادلها وتستهلكها **بأقل تدخل بشري**.\n- **Cisco:** شبكات **حساسات** مثبتة على أشياء، تعطي بيانات **تُحلَّل وتطلق أفعالاً آلية**.\n- **ITU (Y.2060):** **بنية تحتية عالمية** لمجتمع المعلومات تربط أشياء **مادية وافتراضية** بتقنيات اتصال **متوافقة (interoperable)**.\n- **IEEE:** شبكة تربط «**أشياء لها هوية فريدة**» بالإنترنت؛ لها قدرة **استشعار/تشغيل**، ويمكن **جمع معلومات عن الشيء وتغيير حالته من أي مكان وفي أي وقت**.\n- **Whitmore وآخرون:** أشياء يومية مجهزة بـ **التعرف، الاستشعار، الشبكة، المعالجة**.\n- الشعار العام: «**anything, anytime, anywhere**»، والشيء قد يكون **حياً أو غير حي** بعد رقمنته.\n\n### 3) الأشياء: smart objects و smart environments (الشرائح 14–16)\n- **Smart object:** شيء مادي فيه **معالجة، حساسات، تخزين، شبكة**، وله **هوية رقمية فريدة**، يتفاعل مع محيطه. أمثلة: إضاءة، أبواب، ثلاجة، وأيضاً **PC، هاتف، حساس، actuator، بطاقة RFID**.\n- **Smart environment** = مكان عادي + تقنية (**sensors + actuators + displays + computing + network**) ← سلوك ذكي. مثال البيت الذكي: حساس حركة، الضوء يشتعل وحده، مرآة تعرض الطقس، مساعد صوتي، و Wi-Fi/ZigBee يربط الكل.\n\n### 4) خصائص IoT (الشرائح 17–22)\n1. **Dynamic & self-adapting**: يتكيف مع تغير الظروف.\n2. **Self-configuring**: يضبط نفسه، يتصل بالشبكة، يحدّث برامجه.\n3. **Interoperable communication protocols**: بروتوكولات متعددة متوافقة.\n4. **Unique identity**: لكل جهاز هوية فريدة.\n5. **Integrated into information network**: الاكتشاف الديناميكي وتبادل البيانات.\n6. **Ubiquitous connectivity**: **accessibility** (الانضمام للشبكة) + **compatibility** (إنتاج واستعمال بيانات مشتركة).\n7. **Interconnectivity**: أي شيء يتصل بالبنية العالمية.\n8. **Thing-related services**: خدمات تحترم قيود الأشياء (الخصوصية، الاتساق بين المادي والافتراضي).\n9. **Heterogeneity**: عتاد وشبكات مختلفة.\n10. **Dynamic changes**: نشط/خامل، يتصل/ينقطع، الموقع والسرعة والعدد يتغيرون.\n11. **Enormous scale**: عدد أجهزة أكبر بكثير من الإنترنت الحالي.\n12. **Next-generation network (NGN)**.\n\n### 5) الدوافع (الشرائح 23–25)\n**خدمات أذكى، دمج المادي بالرقمي، اتصال أفضل، تقدم تقني، الكفاءة، الرفاهية (الصحة)، الابتكار (نماذج أعمال)، الوعي بالسياق (context-awareness)، الأتمتة، خفض التكلفة.**\n\n### 6) عناصر IoT الستة (الشرائح 29–32)\n| العنصر | المعنى | أمثلة |\n|---|---|---|\n| **Identification** | تعريف كل شيء **وعنونته** | ID مقابل عنوان (IPv4، **IPv6** الأنسب للشبكات اللاسلكية منخفضة الطاقة) |\n| **Sensing** | جمع البيانات وإرسالها إلى مخزن/سحابة | حساسات |\n| **Communication** | ربط أشياء غير متجانسة | NFC، Wi-Fi، RFID، UWB، Bluetooth، LTE |\n| **Computation** | العتاد والبرمجيات للمعالجة | MCU، Raspberry Pi، Arduino، **Contiki RTOS**، Cloud |\n| **Services** | 4 أنواع | **identity-related**، **information aggregation**، **collaborative-aware**، **ubiquitous** |\n| **Semantic** | استخراج المعنى وتقديم الخدمة المناسبة | **OWL**، **RDF** |\n\n### 7) التصميم المادي (Physical design، الشرائح 33–35)\nمكونات تجعل الشيء ذكياً ومتصلاً:\n- **Sensor**: يكتشف **مثيراً** ويحوله إلى **إشارة كهربائية** (حرارة، ضغط، رطوبة، طبي، كيميائي…).\n- **Actuator**: **يكمّل الحساس**؛ ينفذ **فعلاً مادياً** حسب إشارة تحكم (يحول الطاقة إلى حركة): كهربائي، مغناطيسي، ميكانيكي، هيدروليكي، هوائي.\n- **Controller (MCU)**: دارة صغيرة فيها **معالج + ذاكرة + منافذ I/O**، مصممة **للأنظمة المدمجة** (Arduino، Raspberry Pi، BeagleBone، Intel Edison للنماذج الأولية).\n- **Communicator**: وحدة اتصال **منخفضة الطاقة** (Wi-Fi، Bluetooth، ZigBee، **LoRaWAN**) تربط الجهاز بشبكات IP **عبر بوابات IoT**.\n\n### 8) التصميم المنطقي والمعماريات (الشرائح 36–43)\n- **Logical design**: تمثيل **مجرد** للمعمارية (تدفق البيانات، البروتوكولات، الوظائف) **دون تفاصيل التنفيذ**.\n- **IEEE P2413 (IEEE 2413‑2019)**: معمارية **من 3 طبقات**، تتبع **ISO/IEC/IEEE 42010**، وتسمح بمشاركة المعلومات **أفقياً وعمودياً**.\n- **ITU (Y.2060)**: 4 طبقات + قدرتان:\n  1. **Application layer** (e-health، e-gov، smart city).\n  2. **Service support & application support layer**.\n  3. **Network layer** (الاتصال، التوجيه، التنقل، النقل، التحكم في الوصول).\n  4. **Device layer** (الربط المادي، شبكات الحساسات، **ترجمة البروتوكولات**).\n  - + **Management capabilities** و **Security capabilities** (عامة وخاصة).\n- لا توجد **معمارية مرجعية واحدة مقبولة عالمياً**. **الأشهر = 3 طبقات**:\n\n| الطبقة | اسمها الآخر | دورها | تقنيات |\n|---|---|---|---|\n| **Perception** | Device layer | تجمع البيانات من العالم المادي («الحواس») | RFID، barcode، GPS، شبكات الحساسات |\n| **Network** | Transmission / Connectivity | تنقل وتعالج بيانات الطبقة الأولى | 3G، Wi-Fi، Bluetooth، ZigBee |\n| **Application** | — | تطبيقات لحاجات الصناعة والمجتمع | المدينة الذكية، الصحة… |\n\n### 9) Cloud مقابل Fog (الشريحة 44)\n| | **Cloud computing** | **Fog computing** |\n|---|---|---|\n| مكان المعالجة | **مركزي** في السحابة | **موزع** على الحافة (حساسات، **بوابات ذكية**) |\n| الميزة | مرونة وقابلية توسع | **تأخير أقل**، كفاءة |\n| طبقات إضافية | — | مراقبة، **معالجة أولية**، تخزين، أمن عند الحافة |\n\n### 10) التقنيات المُمكِّنة (الشرائح 45–56)\n- **Identification**: barcode ← **2D barcode** ← **RFID** (يجيب عن «**What, Which, Where**»)؛ والحساسات تجيب عن «**How**». **NFC**: مبني على RFID، **بضعة سنتيمترات**، آمن (دفع، تذاكر، ملصقات ذكية).\n- **Sensors**: فئات: ميكانيكية، حرارية، كهرومغناطيسية، إشعاعية، كيميائية، بيولوجية، عسكرية.\n- **Big data**: **Volume، Velocity، Variety**؛ خطوات: cleansing، wrangling، processing، visualization.\n- **Embedded systems**: حاسوب **لمهمة محددة** (MCU، ذاكرة، شبكة، I/O، تخزين flash، DSP، **RTOS**). أمثلة: ساعة رقمية، كاميرا، آلة بيع.\n- **Cloud**: on-demand، استقلال عن المنصة، **multi-tenancy**، الدفع حسب الاستعمال؛ نماذج **IaaS** (آلات افتراضية)، **PaaS** (أدوات تطوير ونشر)، **SaaS** (تطبيق كامل عبر الويب).\n- **WSN**: عقد نهائية + **coordinator**، لاسلكي **IEEE 802.15.4/ZigBee**، **تنظيم ذاتي**؛ تحدياتها: **الطاقة**، تقليل البيانات (معالجة محلية + **multihop**)، الموثوقية والأمن.\n- **Communication protocols**: صيغ البيانات، الترميز، **العنونة**، **التوجيه**، + ترتيب الحزم، **التحكم في التدفق**، إعادة الإرسال.\n- **أخرى**: النانو، ذكاء الجهاز، اتصال IP خفيف ذاتي الإعداد، **التنقل (MIPv6)**، طاقة منخفضة، الأقمار الصناعية (M2M في المناطق النائية).\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 0) المقياس في صفحة (الشرائح 1–6)\n- المقياس: **Networks for IoT** (UEF5)، **5 أرصدة، معامل 3**، التقييم **CC 40% + امتحان 60%**.\n- **5 فصول** فقط حسب خطة المقياس (الشريحتان 5–6)، وكلها عندك:\n\n| الفصل | الملف | الدروس هنا |\n|---|---|---|\n| Introduction to IoT and Use Cases | Cours_00 | 1، 2، 3، 7 |\n| Introduction to RFID | Cours_01 | 4 |\n| Channel Access Protocols | Cours_03 | 5، 6 |\n| Routing Protocols (6LoWPAN، RPL) | Cours_04 | 7، 8، 9 |\n| Performance Evaluation and Limitations | LAB.pptx | 10 |\n\n### 1) أصل IoT وتطوره (الشرائح 8–9)\nIoT هو تطور الإنترنت إلى **شبكة الجيل القادم (NGN)** تربط «**أي شيء**». أربعة أجيال:\n1. **Pre-Internet**: الهاتف الثابت و SMS؛ ثم ARPANET (السبعينات) و TCP/IP والويب (الثمانينات).\n2. **Internet of Content** (التسعينات): البريد والمعلومات والترفيه (AOL).\n3. **Internet of Services** (2000s) ثم **Internet of People** (Web 3.0، فيسبوك ويوتيوب).\n4. **Internet of Things** (Web 4.0): المصطلح من **Kevin Ashton سنة 1999**؛ أجهزة وحساسات تتبادل البيانات **في الزمن الحقيقي**.\n\n### 2) التعريفات (الشرائح 10–13)\nلا يوجد تعريف واحد. الأهم للحفظ:\n- **Internet Society:** الاتصال والحوسبة تمتد إلى **أشياء ليست حواسيب**، فتنتج البيانات وتتبادلها وتستهلكها **بأقل تدخل بشري**.\n- **Cisco:** شبكات **حساسات** مثبتة على أشياء، تعطي بيانات **تُحلَّل وتطلق أفعالاً آلية**.\n- **ITU (Y.2060):** **بنية تحتية عالمية** لمجتمع المعلومات تربط أشياء **مادية وافتراضية** بتقنيات اتصال **متوافقة (interoperable)**.\n- **IEEE:** شبكة تربط «**أشياء لها هوية فريدة**» بالإنترنت؛ لها قدرة **استشعار/تشغيل**، ويمكن **جمع معلومات عن الشيء وتغيير حالته من أي مكان وفي أي وقت**.\n- **Whitmore وآخرون:** أشياء يومية مجهزة بـ **التعرف، الاستشعار، الشبكة، المعالجة**.\n- الشعار العام: «**anything, anytime, anywhere**»، والشيء قد يكون **حياً أو غير حي** بعد رقمنته.\n\n### 3) الأشياء: smart objects و smart environments (الشرائح 14–16)\n- **Smart object:** شيء مادي فيه **معالجة، حساسات، تخزين، شبكة**، وله **هوية رقمية فريدة**، يتفاعل مع محيطه. أمثلة: إضاءة، أبواب، ثلاجة، وأيضاً **PC، هاتف، حساس، actuator، بطاقة RFID**.\n- **Smart environment** = مكان عادي + تقنية (**sensors + actuators + displays + computing + network**) ← سلوك ذكي. مثال البيت الذكي: حساس حركة، الضوء يشتعل وحده، مرآة تعرض الطقس، مساعد صوتي، و Wi-Fi/ZigBee يربط الكل.\n\n### 4) خصائص IoT (الشرائح 17–22)\n1. **Dynamic & self-adapting**: يتكيف مع تغير الظروف.\n2. **Self-configuring**: يضبط نفسه، يتصل بالشبكة، يحدّث برامجه.\n3. **Interoperable communication protocols**: بروتوكولات متعددة متوافقة.\n4. **Unique identity**: لكل جهاز هوية فريدة.\n5. **Integrated into information network**: الاكتشاف الديناميكي وتبادل البيانات.\n6. **Ubiquitous connectivity**: **accessibility** (الانضمام للشبكة) + **compatibility** (إنتاج واستعمال بيانات مشتركة).\n7. **Interconnectivity**: أي شيء يتصل بالبنية العالمية.\n8. **Thing-related services**: خدمات تحترم قيود الأشياء (الخصوصية، الاتساق بين المادي والافتراضي).\n9. **Heterogeneity**: عتاد وشبكات مختلفة.\n10. **Dynamic changes**: نشط/خامل، يتصل/ينقطع، الموقع والسرعة والعدد يتغيرون.\n11. **Enormous scale**: عدد أجهزة أكبر بكثير من الإنترنت الحالي.\n12. **Next-generation network (NGN)**.\n\n### 5) الدوافع (الشرائح 23–25)\n**خدمات أذكى، دمج المادي بالرقمي، اتصال أفضل، تقدم تقني، الكفاءة، الرفاهية (الصحة)، الابتكار (نماذج أعمال)، الوعي بالسياق (context-awareness)، الأتمتة، خفض التكلفة.**\n\n### 6) عناصر IoT الستة (الشرائح 29–32)\n| العنصر | المعنى | أمثلة |\n|---|---|---|\n| **Identification** | تعريف كل شيء **وعنونته** | ID مقابل عنوان (IPv4، **IPv6** الأنسب للشبكات اللاسلكية منخفضة الطاقة) |\n| **Sensing** | جمع البيانات وإرسالها إلى مخزن/سحابة | حساسات |\n| **Communication** | ربط أشياء غير متجانسة | NFC، Wi-Fi، RFID، UWB، Bluetooth، LTE |\n| **Computation** | العتاد والبرمجيات للمعالجة | MCU، Raspberry Pi، Arduino، **Contiki RTOS**، Cloud |\n| **Services** | 4 أنواع | **identity-related**، **information aggregation**، **collaborative-aware**، **ubiquitous** |\n| **Semantic** | استخراج المعنى وتقديم الخدمة المناسبة | **OWL**، **RDF** |\n\n### 7) التصميم المادي (Physical design، الشرائح 33–35)\nمكونات تجعل الشيء ذكياً ومتصلاً:\n- **Sensor**: يكتشف **مثيراً** ويحوله إلى **إشارة كهربائية** (حرارة، ضغط، رطوبة، طبي، كيميائي…).\n- **Actuator**: **يكمّل الحساس**؛ ينفذ **فعلاً مادياً** حسب إشارة تحكم (يحول الطاقة إلى حركة): كهربائي، مغناطيسي، ميكانيكي، هيدروليكي، هوائي.\n- **Controller (MCU)**: دارة صغيرة فيها **معالج + ذاكرة + منافذ I/O**، مصممة **للأنظمة المدمجة** (Arduino، Raspberry Pi، BeagleBone، Intel Edison للنماذج الأولية).\n- **Communicator**: وحدة اتصال **منخفضة الطاقة** (Wi-Fi، Bluetooth، ZigBee، **LoRaWAN**) تربط الجهاز بشبكات IP **عبر بوابات IoT**.\n\n### 8) التصميم المنطقي والمعماريات (الشرائح 36–43)\n- **Logical design**: تمثيل **مجرد** للمعمارية (تدفق البيانات، البروتوكولات، الوظائف) **دون تفاصيل التنفيذ**.\n- **IEEE P2413 (IEEE 2413‑2019)**: معمارية **من 3 طبقات**، تتبع **ISO/IEC/IEEE 42010**، وتسمح بمشاركة المعلومات **أفقياً وعمودياً**.\n- **ITU (Y.2060)**: 4 طبقات + قدرتان:\n  1. **Application layer** (e-health، e-gov، smart city).\n  2. **Service support & application support layer**.\n  3. **Network layer** (الاتصال، التوجيه، التنقل، النقل، التحكم في الوصول).\n  4. **Device layer** (الربط المادي، شبكات الحساسات، **ترجمة البروتوكولات**).\n  - + **Management capabilities** و **Security capabilities** (عامة وخاصة).\n- لا توجد **معمارية مرجعية واحدة مقبولة عالمياً**. **الأشهر = 3 طبقات**:\n\n| الطبقة | اسمها الآخر | دورها | تقنيات |\n|---|---|---|---|\n| **Perception** | Device layer | تجمع البيانات من العالم المادي («الحواس») | RFID، barcode، GPS، شبكات الحساسات |\n| **Network** | Transmission / Connectivity | تنقل وتعالج بيانات الطبقة الأولى | 3G، Wi-Fi، Bluetooth، ZigBee |\n| **Application** | — | تطبيقات لحاجات الصناعة والمجتمع | المدينة الذكية، الصحة… |\n\n### 9) Cloud مقابل Fog (الشريحة 44)\n| | **Cloud computing** | **Fog computing** |\n|---|---|---|\n| مكان المعالجة | **مركزي** في السحابة | **موزع** على الحافة (حساسات، **بوابات ذكية**) |\n| الميزة | مرونة وقابلية توسع | **تأخير أقل**، كفاءة |\n| طبقات إضافية | — | مراقبة، **معالجة أولية**، تخزين، أمن عند الحافة |\n\n### 10) التقنيات المُمكِّنة (الشرائح 45–56)\n- **Identification**: barcode ← **2D barcode** ← **RFID** (يجيب عن «**What, Which, Where**»)؛ والحساسات تجيب عن «**How**». **NFC**: مبني على RFID، **بضعة سنتيمترات**، آمن (دفع، تذاكر، ملصقات ذكية).\n- **Sensors**: فئات: ميكانيكية، حرارية، كهرومغناطيسية، إشعاعية، كيميائية، بيولوجية، عسكرية.\n- **Big data**: **Volume، Velocity، Variety**؛ خطوات: cleansing، wrangling، processing، visualization.\n- **Embedded systems**: حاسوب **لمهمة محددة** (MCU، ذاكرة، شبكة، I/O، تخزين flash، DSP، **RTOS**). أمثلة: ساعة رقمية، كاميرا، آلة بيع.\n- **Cloud**: on-demand، استقلال عن المنصة، **multi-tenancy**، الدفع حسب الاستعمال؛ نماذج **IaaS** (آلات افتراضية)، **PaaS** (أدوات تطوير ونشر)، **SaaS** (تطبيق كامل عبر الويب).\n- **WSN**: عقد نهائية + **coordinator**، لاسلكي **IEEE 802.15.4/ZigBee**، **تنظيم ذاتي**؛ تحدياتها: **الطاقة**، تقليل البيانات (معالجة محلية + **multihop**)، الموثوقية والأمن.\n- **Communication protocols**: صيغ البيانات، الترميز، **العنونة**، **التوجيه**، + ترتيب الحزم، **التحكم في التدفق**، إعادة الإرسال.\n- **أخرى**: النانو، ذكاء الجهاز، اتصال IP خفيف ذاتي الإعداد، **التنقل (MIPv6)**، طاقة منخفضة، الأقمار الصناعية (M2M في المناطق النائية).\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 11) M2M و IoT و IoE و WoT (الشرائح 26–28)\n[ناقص: يحتاج المصدر] الشرائح 26–28 **صور فقط** (جداول مقارنة لم تُستخرج نصاً). هذا الشرح العام المعروف، **ليس نص الشرائح**:\n- **M2M**: اتصال **آلة بآلة** مباشرة، غالباً نقطة لنقطة، تطبيق واحد، بلا حاجة للإنترنت بالضرورة (مثل عداد يرسل عبر GSM).\n- **IoT**: M2M **+ IP + السحابة + التحليل**، أجهزة كثيرة ومتنوعة، تطبيقات متعددة.\n- **IoE (Internet of Everything)**، مصطلح Cisco: **ناس + أشياء + بيانات + عمليات**.\n- **WoT (Web of Things)**: جعل الأشياء جزءاً من **الويب** (HTTP/REST، واجهات ويب)، أي طبقة **التطبيق** فوق IoT.\n\n### 12) كيف تجيب عن سؤال «اذكر خصائص IoT» أو «عناصر IoT»؟\n- الخصائص 12، والعناصر 6: لا تخلط بينها. **العناصر** = مكونات النظام (identification… semantic). **الخصائص** = صفات (self-configuring، heterogeneity…).\n- اكتب الكلمة الإنجليزية + جملة قصيرة. 4 خصائص مشروحة أفضل من 12 كلمة بلا شرح.\n\n### 13) لماذا «gateways» من أجهزة IoT في QCM 7؟\n<span class=\"label-src\">من امتحان 2025/26</span>\n- الحل اختار: **Controllers and actuators، Sensors، gateways**، وترك **switches**.\n- السبب: الدرس يعدّ مكونات IoT: **sensor، actuator، controller، communicator** (الشرائح 33–35)، ويعدّ في مكونات الشبكة **IoT gateway** (الدرس 2). أما **switch** فجهاز شبكة تقليدي غير مذكور كجهاز IoT.\n- [ناقص: يحتاج المصدر] نص الدرس **لا يذكر switches صراحة** كجهاز مستبعد؛ الاختيار مبني على قوائم الدرس.\n"
+ },
+ "example": {
+  "title": "مثال محلول: صنّف مكونات بيت ذكي حسب الطبقات والتصميم المادي",
+  "src": "course",
+  "md": "**الوضعية:** بيت ذكي فيه حساس حرارة DHT22، Arduino، وحدة ZigBee، مكيف يُشغَّل بـ relay، بوابة تربط البيت بالإنترنت، وتطبيق هاتف.\n\n**1) التصميم المادي (الشرائح 33–35):**\n| الجهاز | الدور |\n|---|---|\n| DHT22 | **Sensor** (حرارة ← إشارة كهربائية) |\n| Relay + المكيف | **Actuator** (ينفذ الأمر) |\n| Arduino | **Controller (MCU)** |\n| وحدة ZigBee | **Communicator** |\n\n**2) الطبقات الثلاث (الشريحة 43):**\n- **Perception:** DHT22، relay.\n- **Network:** ZigBee + البوابة + الإنترنت.\n- **Application:** تطبيق الهاتف (مراقبة، أوامر).\n\n**3) Cloud أم Fog؟**\n- قرار «شغّل المكيف إذا تجاوزت الحرارة 30°C» يمكن أن يُنفذ **في البوابة (Fog)**: أسرع، ويعمل حتى لو انقطع الإنترنت.\n- تخزين تاريخ الحرارة لسنة وتحليله ← **Cloud**.\n\n**Answer (English, exam style):** *The DHT22 is a sensor and the relay-driven air conditioner is an actuator (perception layer); the Arduino is the controller and the ZigBee module is the communicator; ZigBee, the gateway and the Internet form the network layer; the phone app is the application layer. Threshold control can run on the gateway (fog computing) for low latency, while long-term storage and analytics run in the cloud.*"
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "معمارية IoT ذات الطبقات الثلاث (الشريحة 43)",
+   "nodes": [
+    {
+     "t": "Perception layer",
+     "d": "RFID, barcode, GPS, sensors"
+    },
+    {
+     "t": "Network layer",
+     "d": "3G, Wi-Fi, Bluetooth, ZigBee"
+    },
+    {
+     "t": "Application layer",
+     "d": "smart city, e-health, industry"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "نموذج ITU-T Y.2060 (الشريحتان 38–39) + Management و Security على كل الطبقات",
+   "nodes": [
+    {
+     "t": "Application layer",
+     "d": "e-health, e-governance, smart city"
+    },
+    {
+     "t": "Service & application support",
+     "d": "generic + specific support"
+    },
+    {
+     "t": "Network layer",
+     "d": "connectivity, routing, mobility"
+    },
+    {
+     "t": "Device layer",
+     "d": "devices, gateways, protocol translation"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Internet of Things (IoT)",
+   "ar": "إنترنت الأشياء: أشياء لها هوية فريدة متصلة بالإنترنت، تستشعر وتنفذ"
+  },
+  {
+   "term": "Next-generation network (NGN)",
+   "ar": "شبكة الجيل القادم: IoT تطور للإنترنت"
+  },
+  {
+   "term": "Smart object",
+   "ar": "شيء ذكي: معالجة + حساسات + تخزين + شبكة + هوية رقمية"
+  },
+  {
+   "term": "Smart environment",
+   "ar": "بيئة ذكية: مكان عادي + حساسات + مشغلات + شاشات + حوسبة + شبكة"
+  },
+  {
+   "term": "Heterogeneity",
+   "ar": "عدم التجانس: عتاد وشبكات مختلفة"
+  },
+  {
+   "term": "Self-configuring",
+   "ar": "الإعداد الذاتي"
+  },
+  {
+   "term": "Sensor",
+   "ar": "حساس: يحول المثير إلى إشارة كهربائية"
+  },
+  {
+   "term": "Actuator",
+   "ar": "مشغّل: ينفذ فعلاً مادياً حسب إشارة تحكم"
+  },
+  {
+   "term": "Microcontroller (MCU)",
+   "ar": "متحكم دقيق: معالج + ذاكرة + منافذ I/O لنظام مدمج"
+  },
+  {
+   "term": "Communicator",
+   "ar": "وحدة الاتصال منخفضة الطاقة"
+  },
+  {
+   "term": "Perception layer",
+   "ar": "طبقة الإدراك (الأجهزة): جمع البيانات"
+  },
+  {
+   "term": "ITU-T Y.2060",
+   "ar": "النموذج المرجعي لـ ITU: 4 طبقات + إدارة + أمن"
+  },
+  {
+   "term": "IEEE P2413",
+   "ar": "معيار IEEE لمعمارية IoT من 3 طبقات"
+  },
+  {
+   "term": "Fog computing",
+   "ar": "حوسبة الضباب: معالجة موزعة قرب الأجهزة، تأخير أقل"
+  },
+  {
+   "term": "Multi-tenancy",
+   "ar": "مشاركة عدة مستعملين لنفس الموارد المادية افتراضياً"
+  },
+  {
+   "term": "WSN",
+   "ar": "شبكة حساسات لاسلكية: عقد + coordinator، تنظيم ذاتي"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "تعريف IoT (صيغة امتحان)",
+   "count": "تعريف + 4 أفكار",
+   "remember": "- **أشياء لها هوية فريدة** (IEEE).\n- متصلة **بالإنترنت**، تستشعر/تنفذ.\n- تنتج وتتبادل البيانات **بأقل تدخل بشري** (ISOC).\n- يمكن **معرفة حالة الشيء وتغييرها** من أي مكان وفي أي وقت.",
+   "exam": "The Internet of Things is a network that connects uniquely identifiable things (sensors, actuators and everyday objects not normally considered computers) to the Internet. These things have sensing, actuation and processing capabilities, so they can generate, exchange and consume data with minimal human intervention, and information about a thing can be collected and its state changed from anywhere, at any time.",
+   "hook": "**«هوية + إنترنت + استشعار + بلا إنسان»**.",
+   "one": "أشياء معرَّفة تتكلم وحدها عبر الإنترنت."
+  },
+  {
+   "id": "m2",
+   "title": "خصائص IoT",
+   "count": "12 (اكتب 5–6 مشروحة)",
+   "remember": "dynamic & self-adapting · self-configuring · interoperable protocols · **unique identity** · integrated into information network · ubiquitous connectivity · interconnectivity · thing-related services · **heterogeneity** · dynamic changes · **enormous scale** · NGN.",
+   "exam": "Key characteristics of IoT: dynamic and self-adapting (devices adapt to context), self-configuring (they configure themselves, join the network and update their software), interoperable communication protocols, a unique identity for every device, heterogeneity of hardware and networks, dynamic changes (active/inactive, connected/disconnected, location), ubiquitous connectivity and an enormous scale compared with today's Internet.",
+   "hook": "**«يتكيف، يضبط نفسه، يتكلم لغات كثيرة، له اسم، مختلف، متغير، وكثير جداً»**.",
+   "one": "صفات تجعل شبكة IoT غير شبكة الحواسيب."
+  },
+  {
+   "id": "m3",
+   "title": "عناصر IoT الستة",
+   "count": "6",
+   "remember": "1. **Identification** (ID + عنوان IPv6).\n2. **Sensing**.\n3. **Communication** (NFC، Wi-Fi، RFID، BLE…).\n4. **Computation** (MCU، RTOS، Cloud).\n5. **Services** (identity-related، information aggregation، collaborative-aware، ubiquitous).\n6. **Semantic** (OWL، RDF).",
+   "exam": "The six elements of IoT are: identification (naming each object and addressing it, e.g. with IPv6), sensing (collecting data and sending it to a data warehouse or cloud), communication (protocols such as NFC, Wi-Fi, RFID, Bluetooth and LTE), computation (microcontrollers, platforms such as Arduino or Raspberry Pi, RTOS such as Contiki, and the cloud), services (identity-related, information aggregation, collaborative-aware and ubiquitous services) and semantics (extracting knowledge with OWL and RDF).",
+   "hook": "**«أعرّف، أستشعر، أتصل، أحسب، أخدم، أفهم»**.",
+   "one": "ستة مكونات لأي نظام IoT."
+  },
+  {
+   "id": "m4",
+   "title": "التصميم المادي: sensor، actuator، controller، communicator",
+   "count": "4",
+   "remember": "- **Sensor**: مثير ← إشارة كهربائية.\n- **Actuator**: إشارة تحكم ← فعل مادي (كهربائي، مغناطيسي، ميكانيكي، هيدروليكي، هوائي).\n- **Controller (MCU)**: معالج + ذاكرة + I/O لنظام مدمج.\n- **Communicator**: راديو منخفض الطاقة ← بوابة ← IP.",
+   "exam": "IoT physical design relies on four components: the sensor detects a physical stimulus and converts it into an electrical signal; the actuator complements the sensor by performing a physical action in response to a control signal; the controller is a microcontroller (processor, memory and I/O pins) designed for embedded applications; and the communicator is a low-power radio (Wi-Fi, Bluetooth, ZigBee, LoRaWAN) that connects the device to IP networks through an IoT gateway.",
+   "hook": "**«يحس، يتحرك، يفكر، يتكلم»**.",
+   "one": "أربعة أجزاء تجعل الشيء ذكياً."
+  },
+  {
+   "id": "m5",
+   "title": "المعمارية ذات الطبقات الثلاث",
+   "count": "3 طبقات",
+   "remember": "- **Perception (device)**: جمع البيانات؛ RFID، barcode، GPS، حساسات.\n- **Network (transmission)**: نقل ومعالجة؛ 3G، Wi-Fi، Bluetooth، ZigBee.\n- **Application**: تطبيقات للصناعة والمجتمع.",
+   "exam": "The most widely recognized IoT architecture has three layers. The perception (device) layer gathers data from the physical world with sensors, RFID, barcodes and GPS. The network (transmission) layer transmits and processes the collected data using technologies such as 3G, Wi-Fi, Bluetooth and ZigBee. The application layer delivers services that meet industrial and societal needs, such as smart cities and e-health.",
+   "hook": "**«أحس ← أنقل ← أستعمل»**.",
+   "one": "حواس، أعصاب، دماغ."
+  },
+  {
+   "id": "m6",
+   "title": "نموذج ITU-T Y.2060",
+   "count": "4 طبقات + 2",
+   "remember": "Application ← Service & application support ← **Network** ← **Device**؛ + **Management** و **Security** capabilities.",
+   "exam": "The ITU-T Y.2060 reference model has four layers: the application layer (e-health, e-governance, smart city), the service support and application support layer (generic and specific support capabilities), the network layer (connectivity, routing, mobility, data transport and access control) and the device layer (physical connection of devices, sensor networking, security and protocol translation). It is completed by management capabilities and security capabilities that cover all layers.",
+   "hook": "**«4 طوابق + حارس + مدير»**.",
+   "one": "نموذج ITU = 3 طبقات + طبقة دعم."
+  },
+  {
+   "id": "m7",
+   "title": "Cloud مقابل Fog",
+   "count": "مقارنة 3 نقاط",
+   "remember": "- Cloud: **مركزي**، مرونة وقابلية توسع.\n- Fog: **موزع** على الحافة (بوابات ذكية)، **تأخير أقل**، يضيف مراقبة ومعالجة أولية وتخزين وأمن عند الحافة.",
+   "exam": "In cloud computing, IoT data processing is centralized in remote data centers, which gives flexibility and scalability. In fog computing, processing is distributed to the network edge (sensors and smart gateways), which reduces latency and improves efficiency; fog adds monitoring, pre-processing, storage and security functions close to the devices.",
+   "hook": "**«السحابة بعيدة وكبيرة، الضباب قريب وسريع»**.",
+   "one": "أين نعالج البيانات؟"
+  }
+ ],
+ "mistakes": [
+  "قول إن الحساس «ينفذ أمراً»: الحساس **يقيس**، والـ **actuator** هو الذي **ينفذ**.",
+  "الخلط بين **عناصر IoT** (6 مكونات) و**خصائص IoT** (12 صفة).",
+  "نسيان أن طبقة الإدراك تحوي **RFID و barcode** أيضاً، لا الحساسات فقط.",
+  "قول إن Fog **يعوّض** السحابة: Fog **يكمّلها** بمعالجة قريبة؛ التحليل الكبير يبقى في Cloud.",
+  "كتابة ITU بثلاث طبقات: Y.2060 فيه **4 طبقات** + قدرات الإدارة والأمن."
+ ],
+ "think": [
+  {
+   "q": "لماذا يجيب RFID عن «What, Which, Where» والحساس عن «How»؟",
+   "a": "RFID **يعرّف** الشيء ومكانه (أي منتج؟ أين هو؟). الحساس **يقيس حالته** (كم حرارته؟ كيف حاله؟). معاً يعطيان صورة كاملة."
+  },
+  {
+   "q": "شاحنة تبريد فيها حساس حرارة يرسل للسحابة كل دقيقة. انقطع الاتصال ساعة. ما الحل من الدرس؟",
+   "a": "**Fog computing**: بوابة في الشاحنة تتخذ القرار محلياً (إنذار، تشغيل التبريد) وتخزن البيانات ثم ترسلها لاحقاً."
+  },
+  {
+   "q": "لماذا يقول الدرس إن IPv6 أنسب لـ IoT من IPv4؟",
+   "a": "لأن عدد الأشياء **ضخم** (enormous scale) و IPv4 (32 بت) لا يكفي، و IPv6 (128 بت) **متوافق مع الشبكات اللاسلكية منخفضة الطاقة** عبر 6LoWPAN (الدرس 8)."
+  }
+ ],
+ "check": [
+  {
+   "id": "net-01-q1",
+   "type": "mcq",
+   "q": "Who coined the term “Internet of Things” in 1999?",
+   "options": [
+    "Vinton Cerf",
+    "Kevin Ashton",
+    "Tim Berners-Lee",
+    "Mark Weiser"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 9."
+  },
+  {
+   "id": "net-01-q2",
+   "type": "mcq",
+   "q": "Which layer of the three-layer IoT architecture uses RFID, barcodes and GPS?",
+   "options": [
+    "Application layer",
+    "Network layer",
+    "Perception layer",
+    "Transport layer"
+   ],
+   "answer": 2,
+   "explain": "طبقة الإدراك = «الحواس» (الشريحة 43)."
+  },
+  {
+   "id": "net-01-q3",
+   "type": "mcq",
+   "q": "An actuator:",
+   "options": [
+    "converts a stimulus into an electrical signal",
+    "performs a physical action in response to a control signal",
+    "stores the device identity",
+    "routes packets between IP networks"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 34؛ الخيار الأول هو الحساس."
+  },
+  {
+   "id": "net-01-q4",
+   "type": "tf",
+   "q": "In fog computing, data processing is centralized in remote data centers.",
+   "answer": false,
+   "explain": "هذا Cloud؛ Fog **موزع** على الحافة (الشريحة 44)."
+  },
+  {
+   "id": "net-01-q5",
+   "type": "mcq",
+   "q": "IoT devices can be (choose the best set):",
+   "options": [
+    "Controllers/actuators, sensors and gateways",
+    "Only sensors",
+    "Only switches and routers",
+    "Only smartphones"
+   ],
+   "answer": 0,
+   "explain": "⭐ قريب من QCM 7 في امتحان 2025/26."
+  },
+  {
+   "id": "net-01-q6",
+   "type": "mcq",
+   "q": "The ITU reference model for IoT is defined in:",
+   "options": [
+    "IEEE 802.15.4",
+    "ITU-T Y.2060",
+    "RFC 7228",
+    "ISO 18000"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 38."
+  },
+  {
+   "id": "net-01-q7",
+   "type": "tf",
+   "q": "In the ITU-T Y.2060 model, protocol translation belongs to the device layer.",
+   "answer": true,
+   "explain": "Device layer: الربط المادي، شبكات الحساسات، الأمن، **ترجمة البروتوكولات** (الشريحة 38)."
+  },
+  {
+   "id": "net-01-q8",
+   "type": "mcq",
+   "q": "Which is NOT one of the six elements of IoT?",
+   "options": [
+    "Identification",
+    "Semantic",
+    "Computation",
+    "Fragmentation"
+   ],
+   "answer": 3,
+   "explain": "العناصر: identification، sensing، communication، computation، services، semantic."
+  },
+  {
+   "id": "net-01-q9",
+   "type": "mcq",
+   "q": "The semantic element of IoT is supported by:",
+   "options": [
+    "OWL and RDF",
+    "TCP and UDP",
+    "CSMA/CA",
+    "EPC and ONS"
+   ],
+   "answer": 0,
+   "explain": "الشريحة 32."
+  },
+  {
+   "id": "net-01-q10",
+   "type": "short",
+   "q": "Give the three layers of the most widely recognized IoT architecture with one technology for each.",
+   "model": "Perception layer (RFID, sensors, GPS); network layer (Wi-Fi, ZigBee, 3G, Bluetooth); application layer (smart city, e-health applications).",
+   "explain": "الشريحة 43."
+  },
+  {
+   "id": "net-01-q11",
+   "type": "short",
+   "q": "Define a smart object.",
+   "model": "A physical item equipped with processing, sensors, storage and networking capabilities, with a unique digital identity, that interacts with its environment and exchanges data through IoT systems.",
+   "explain": "الشريحة 15."
+  },
+  {
+   "id": "net-01-q12",
+   "type": "mcq",
+   "q": "The 3V of big data are:",
+   "options": [
+    "Volume, Velocity, Variety",
+    "Value, Vision, Volume",
+    "Velocity, Validity, Virtualization",
+    "Variety, Visibility, Voltage"
+   ],
+   "answer": 0,
+   "explain": "الشريحة 49."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "IoT (IEEE)",
+   "back": "شبكة تربط أشياء لها هوية فريدة بالإنترنت، تستشعر وتُشغَّل"
+  },
+  {
+   "front": "Kevin Ashton",
+   "back": "صاغ مصطلح IoT سنة 1999"
+  },
+  {
+   "front": "3 طبقات IoT",
+   "back": "Perception · Network · Application"
+  },
+  {
+   "front": "ITU-T Y.2060",
+   "back": "Application · Service support · Network · Device + Management + Security"
+  },
+  {
+   "front": "Sensor / Actuator",
+   "back": "يقيس ← إشارة / إشارة ← فعل مادي"
+  },
+  {
+   "front": "Controller / Communicator",
+   "back": "MCU (معالج+ذاكرة+I/O) / راديو منخفض الطاقة"
+  },
+  {
+   "front": "عناصر IoT الست",
+   "back": "Identification · Sensing · Communication · Computation · Services · Semantic"
+  },
+  {
+   "front": "Cloud vs Fog",
+   "back": "مركزي ومرن / موزع على الحافة وتأخير أقل"
+  },
+  {
+   "front": "RFID vs Sensor",
+   "back": "What, Which, Where / How"
+  },
+  {
+   "front": "IaaS · PaaS · SaaS",
+   "back": "آلات افتراضية · أدوات تطوير ونشر · تطبيق كامل"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Slides 1–6: module overview (UEF5, 5 credits, CC 40% / exam 60%, 5 chapters)",
+   "where": "الشرح 0",
+   "ok": true
+  },
+  {
+   "src": "Slides 7–9: origin and evolution (4 generations, Kevin Ashton 1999)",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Slides 10–13: definitions (ISOC, Cisco, ITU, IEEE, Whitmore), anything/anytime/anywhere",
+   "where": "الشرح 2، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Slides 14–16: things, smart objects, smart environments (smart home example)",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "Slides 17–22: characteristics",
+   "where": "الشرح 4، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Slides 23–25: motivations",
+   "where": "الشرح 5",
+   "ok": true
+  },
+  {
+   "src": "Slides 26–28: M2M vs IoT vs IoE, IoT vs WoT (images only)",
+   "where": "أعمق 11 [ناقص: نص الشرائح]",
+   "ok": false
+  },
+  {
+   "src": "Slides 29–32: elements of IoT",
+   "where": "الشرح 6، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Slides 33–35: physical design (actuator, sensor, controller, communicator)",
+   "where": "الشرح 7، المثال، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Slides 36–43: logical design, IEEE P2413, ITU Y.2060, three-layer model",
+   "where": "الشرح 8، المخططان، للحفظ 5–6",
+   "ok": true
+  },
+  {
+   "src": "Slide 44: cloud vs fog computing",
+   "where": "الشرح 9، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Slides 45–56: enabling technologies (identification, NFC, sensors, big data, embedded, cloud, WSN, protocols, others)",
+   "where": "الشرح 10",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 QCM 7 (IoT devices can be…)",
+   "where": "أعمق 13، السؤال 5",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "ملفات المقياس من **Dr. KHEBBACHE Mohib Eddine (2025/2026)**، والأستاذ في جدول الامتحانات تغيّر. أكدتَ أن هذه الملفات هي الدروس الحالية، فاعتمدناها.",
+  "الشرائح 26–28 (M2M/IoT/IoE/WoT) **صور بلا نص**: شرحناها كتوضيح إضافي عام، وعليك مراجعة الصور في الملف الأصلي.",
+  "الشريحة 41 (نماذج طبقات مقترحة) صورة فقط؛ الدرس يقول إنه **لا توجد معمارية مرجعية واحدة**، والأشهر 3 طبقات."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "الـ IoT شبكة تربط **أشياء لها هوية فريدة** بالإنترنت، فتجمع البيانات وتتبادلها **بأقل تدخل بشري**، ونعرف حالة الشيء ونغيّرها من أي مكان.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "معمارية IoT ذات الطبقات الثلاث (الشريحة 43)",
+    "items": [
+     {
+      "t": "Perception layer",
+      "d": "RFID, barcode, GPS, sensors"
+     },
+     {
+      "t": "Network layer",
+      "d": "3G, Wi-Fi, Bluetooth, ZigBee"
+     },
+     {
+      "t": "Application layer",
+      "d": "smart city, e-health, industry"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "نموذج ITU-T Y.2060 (الشريحتان 38–39) + Management و Security على كل الطبقات",
+    "items": [
+     {
+      "t": "Application layer",
+      "d": "e-health, e-governance, smart city"
+     },
+     {
+      "t": "Service & application support",
+      "d": "generic + specific support"
+     },
+     {
+      "t": "Network layer",
+      "d": "connectivity, routing, mobility"
+     },
+     {
+      "t": "Device layer",
+      "d": "devices, gateways, protocol translation"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قول إن الحساس «ينفذ أمراً»: الحساس **يقيس**، والـ **actuator** هو الذي **ينفذ**.",
+   "الخلط بين **عناصر IoT** (6 مكونات) و**خصائص IoT** (12 صفة).",
+   "نسيان أن طبقة الإدراك تحوي **RFID و barcode** أيضاً، لا الحساسات فقط."
+  ],
+  "lesson": [
+   {
+    "h": "التعريف كما في الامتحان",
+    "md": "أشياء لها هوية فريدة، متصلة بالإنترنت، تستشعر أو تنفّذ، وتتبادل البيانات بأقل تدخل بشري. ونستطيع معرفة حالة الشيء وتغييرها من أي مكان وفي أي وقت."
+   },
+   {
+    "h": "العناصر الستة",
+    "md": "التعريف بمعرّف وعنوان IPv6، والاستشعار، والاتصال مثل RFID و BLE، والحساب على المتحكم أو السحابة، والخدمات، والدلالة أي فهم البيانات."
+   },
+   {
+    "h": "التصميم المادي",
+    "md": "الحساس يحوّل المثير إلى إشارة كهربائية، والمشغّل يحوّل إشارة التحكم إلى فعل مادي، والمتحكم معالج مع ذاكرة ومداخل، ووحدة الاتصال ترسل وتستقبل."
+   },
+   {
+    "h": "ثلاث طبقات",
+    "md": "طبقة الإدراك تجمع البيانات بالحساسات و RFID و GPS. وطبقة الشبكة تنقل عبر Wi-Fi و ZigBee و 3G. وطبقة التطبيق تقدّم الخدمات للصناعة والمجتمع.",
+    "v": 0
+   },
+   {
+    "h": "نموذج ITU-T Y.2060",
+    "md": "أربع طبقات: الجهاز، ثم الشبكة، ثم دعم الخدمات والتطبيقات، ثم التطبيق. ومعها قدرات الإدارة والأمن على كل الطبقات.",
+    "v": 1
+   },
+   {
+    "h": "السحابة والضباب",
+    "md": "السحابة مركزية، مرنة، وتتوسع بسهولة. والضباب fog موزّع على الحافة عند البوابات الذكية، فالتأخير أقل، ويضيف معالجة أولية وتخزيناً وأمناً قرب الأجهزة."
+   }
+  ]
+ }
+}

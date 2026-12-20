@@ -1,0 +1,739 @@
+{
+ "id": "sec-05",
+ "module": "sec",
+ "n": 5,
+ "title": "تقنيات تشفير خاصة: One-Time Pad، الإخفاء والعلامة المائية، White-box، وما بعد الكم",
+ "titleSrc": "Cryptography IV: Specialized Cryptographic Techniques (One-Time Pad, watermarking and steganography, white-box cryptography, post-quantum cryptography)",
+ "source": {
+  "file": "session05_Cryptography_IV_Specialized_Techniques.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 5 of 12"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "comparisons",
+  "process"
+ ],
+ "hasPastExam": false,
+ "pastExamNote": "لم يأتِ هذا الدرس في امتحان 2025/26 (الأستاذ السابق). الدرس جديد مع الأستاذ الحالي، وفيه **جدول مقارنة جاهز** (القسم 5) و**تعاريف دقيقة**: مادة مثالية لـ QCM و«عرّف» و«قارن».",
+ "idea": "هذه الجلسة تختم كتلة التشفير بـ **4 تقنيات خاصة**:\n1. **One-Time Pad**: سرية **كاملة** (perfect secrecy) بشرط مفتاح عشوائي حقيقي، بطول الرسالة، يُستعمل **مرة واحدة**.\n2. **Steganography** تُخفي **وجود** الرسالة، و**Watermarking** تُثبت **الملكية** حتى بعد التعديل.\n3. **White-box crypto**: حماية المفتاح حتى لو رأى المهاجم **كل الذاكرة**.\n4. **Post-quantum crypto**: الاستعداد لحاسوب كمي يكسر RSA و ECC.",
+ "quick": [
+  "OTP: c = m ⊕ k",
+  "Perfect secrecy (Shannon)",
+  "Two-time pad: c1 ⊕ c2 = m1 ⊕ m2",
+  "Venona",
+  "Watermarking = ownership",
+  "Steganography = hide existence",
+  "LSB substitution",
+  "Steganalysis",
+  "Spread-spectrum watermarking (DCT)",
+  "Model watermarking (trigger inputs)",
+  "White-box attack model",
+  "Table-based obfuscation",
+  "DFA breaks white-box AES",
+  "Shor: RSA, DH, ECC",
+  "Grover: halves key bits",
+  "Harvest now, decrypt later",
+  "LWE",
+  "ML-KEM (FIPS 203)",
+  "ML-DSA (FIPS 204)",
+  "SLH-DSA (FIPS 205)",
+  "Hybrid key exchange (ECDH + ML-KEM)"
+ ],
+ "analogy": "**4 أدوات لأربع مشاكل مختلفة:**\n- **OTP** = دفتر صفحات عشوائية، صفحة لكل رسالة ثم **تُحرق**. لا أحد يقرأ الرسالة ولو امتلك قوة حساب لا نهائية. لكن عليك أن تسلّم الدفتر **يداً بيد** قبل الاتصال.\n- **Steganography** = رسالة مكتوبة بحبر سري داخل رسالة عادية: لا أحد **يشك** أن هناك سراً. **Watermarking** = ختم المصنع داخل الورق: يبقى ولو قُصّت الورقة، ويثبت **من صنعها**.\n- **White-box** = خزنة شفافة يراها اللص من الداخل، لكن المفتاح **مذاب** في جدرانها فلا يجده بسهولة.\n- **Post-quantum** = لص يسجل رسائلك المقفلة **اليوم**، ويخزنها حتى يملك **مفتاحاً سحرياً** (الحاسوب الكمي) بعد سنوات. الحل: غيّر الأقفال **الآن**.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) One-Time Pad (OTP)\n- **التعريف:** رسالة $m \\in \\{0,1\\}^n$، ومفتاح $k$ **عشوائي حقيقي** بنفس الطول $n$، يُستعمل **مرة واحدة فقط**.\n  - التشفير: $c = m \\oplus k$ · فك التشفير: $m = c \\oplus k$.\n- **Perfect secrecy (Shannon):** $\\Pr[M = m \\mid C = c] = \\Pr[M = m]$. أي رؤية النص المشفر **لا تعطي أي معلومة** عن النص الواضح، حتى لمهاجم **قدرته الحسابية لا نهائية**.\n- **الشروط الأربعة:** المفتاح (1) **عشوائي حقيقي**، (2) **بطول الرسالة**، (3) **يُستعمل مرة واحدة**، (4) **سري**.\n- **لماذا تتحقق؟** لكل نص مشفر $c$ ولكل نص مرشح $m'$ يوجد **مفتاح واحد بالضبط** $k' = c \\oplus m'$ يعطي $c$. فكل النصوص الممكنة **متساوية الاحتمال**: نفس $c$ يمكن أن يكون «أمر إطفاء عاجل» أو «قياس عادي».\n\n**لماذا لا يُستعمل تقريباً في IoT؟** المفتاح بطول الرسالة، عشوائي حقيقي، لمرة واحدة، ويجب توزيعه **مسبقاً عبر قناة آمنة**. لجهاز يرسل قياسات باستمرار، هذا يعني توليد وتوزيع كمية ضخمة من العشوائية لكل جهاز: مشكلة **أسوأ** من مشكلة توزيع المفاتيح التي جاء OTP ليحلها. لذلك نستعمل **AES** (أمان حسابي).\n\n**Two-time pad (إعادة استعمال المفتاح = كارثة):** إذا شُفّرت رسالتان بنفس $k$:\n$c_1 \\oplus c_2 = (m_1 \\oplus k) \\oplus (m_2 \\oplus k) = m_1 \\oplus m_2$ ← المفتاح يختفي، والمتنصت يحصل على XOR الرسالتين. هذه نفس ثغرة stream ciphers (الجلسة 2): OTP **هيكلياً** stream cipher بمفتاح عشوائي حقيقي لمرة واحدة.\n- **مثال تاريخي:** في الأربعينات أُعيد استعمال بعض مفاتيح OTP السوفيتية، فاستطاع مشروع **Venona** الأمريكي فك جزء من الرسائل بعد سنوات.\n\n**استعمال محدود في IoT:** أسرار **لمرة واحدة** تُحقن أثناء **التصنيع**، تُستعمل فقط لإقلاع أول جلسة آمنة (bootstrapping)، ثم ننتقل لمفاتيح طويلة الأمد متفق عليها بـ key exchange (الجلسة 3).\n\n### 2) Watermarking و Steganography\n| | **Watermarking** (العلامة المائية) | **Steganography** (الإخفاء) |\n|---|---|---|\n| **الهدف** | إثبات **الأصل/الملكية** | إخفاء **وجود** الرسالة نفسه |\n| **وجود العلامة** | قد يكون **معروفاً للجميع** | **غير قابل للكشف** لمن لا يبحث عنه |\n| **المطلوب** | **المتانة (robustness)**: تبقى بعد التعديل | **الإخفاء (concealment)**، لا المتانة |\n| **الغطاء (cover)** | صورة، صوت، **firmware**، **نموذج ML مدرب** | صورة غالباً |\n\n**Steganography بـ LSB:** نستبدل **البت الأقل أهمية (LSB)** في كل بكسل مختار ببت من الرسالة السرية. القيمة تتغير **بـ 1 على الأكثر** من 256 ← لا تراه العين.\n- **خطر في IoT:** المهاجم يستعمله **لتهريب بيانات** مسروقة عبر جدران الحماية: يفحص الجدار التواقيع المعروفة، لا البكسلات المعدلة قليلاً في صورة تبدو عادية. فهو **سلاح ذو حدين**: أداة وتهديد.\n- **لماذا يفلت من IDS؟** الحجم والنوع لا يتغيران تقريباً (PNG صالح بنفس الحجم)، ولا يوجد **توقيع malware** لأن الحمولة بيانات عشوائية داخل البكسلات. كشفه يحتاج **steganalysis إحصائي** (توزيع قيم LSB)، وهي قدرة نادرة.\n\n**ضعف LSB:** هش (fragile). **إعادة الضغط أو تغيير الحجم** تدمره، لأن الضغط مع فقدان (lossy) يحذف هذه التفاصيل **أولاً**.\n\n**Spread-spectrum watermarking:** بدل تعديل بتات البكسلات، نضيف إشارة **عشوائية ضعيفة** $w$ على **معاملات كثيرة في مجال التردد** (مثل معاملات **DCT** المستعملة في JPEG نفسه):\n$C'_i = C_i + \\alpha \\cdot w_i$ ، مع $w_i \\in \\{-1, +1\\}$ و $\\alpha$ قوة إدخال صغيرة.\n- **الكشف:** نحسب **الارتباط (correlation)** بين معاملات الملف المشبوه والتسلسل $w$ المعروف.\n- لأنها **موزعة** على معاملات كثيرة، تبقى بعد **ضغط متوسط، قص، وضجيج**.\n\n**أمثلة من الدرس:**\n- **بث تلفزيوني:** علامة غير مسموعة/مرئية تحدد المذيع والوقت لتتبع **القرصنة**.\n- **نموذج ML على كاميرات IoT:** ندربه ليعطي **مخرجاً غريباً** لمجموعة سرية من **مدخلات الزناد (trigger inputs)**. إذا سرق منافس النموذج، نسأله بالزناد: إعادة نفس الردود = **دليل نسخ** (يبقى بعد fine-tuning متوسط، لكن تعديلاً قوياً قد يزيله).\n- **صورة الإقلاع (boot-splash) في firmware:** نفضل **spread-spectrum** لأن الهدف إثبات الملكية **بعد** إعادة الترميز وتغيير الحجم. ميزة LSB (إخفاء شبه كامل، سعة كبيرة) تهم الإخفاء لا المتانة.\n\n### 3) White-box cryptography\n- كل ما سبق يفترض نموذج **black-box**: المهاجم يرى المدخلات والمخرجات فقط. أجهزة IoT **تكسر** هذا الافتراض.\n- **White-box attack model:** المهاجم **يرى ويتحكم** في بيئة التنفيذ كاملة: يقرأ الذاكرة، ينفذ خطوة بخطوة، يعدل القيم الوسيطة. والهدف رغم ذلك: **ألا يستخرج المفتاح**.\n- **لماذا IoT؟** جهاز **بلا HSM** (secure element أو TEE) يخزن المفاتيح في ذاكرة برمجية عادية. من يملك الجهاز فعلياً (قفل ذكي مسروق، حساس صناعي خارج الخدمة) **يفرغ الذاكرة** ويأخذ المفتاح.\n- **التنفيذ (table-based obfuscation):** بدل حساب AES بالمفتاح مباشرة في كل جولة، نحسب مسبقاً **جداول بحث كبيرة** تدمج المفتاح في تحويلات الشيفرة، مع **ترميزات عشوائية قابلة للعكس** بين الجولات. المفتاح **لا يظهر أبداً** كقيمة صريحة؛ هو **موزع ضمنياً** في الجداول.\n- **ليس غير قابل للكسر:** عكس OTP، لا يوجد إثبات أمان؛ فقط **رفع صعوبة**. تصاميم white-box AES المنشورة كُسرت مراراً بهجمات **جبرية** و**حقن أخطاء** (مثل **Differential Fault Analysis**).\n- **لماذا نستعمله إذن؟** يصفي المهاجمين **الهواة**، **يكسب وقتاً** قبل اختراق نموذج الجهاز على نطاق واسع، ويُدمج مع طبقات أخرى (**defense in depth**: remote attestation، تدوير المفاتيح). والبديل (مفتاح واضح في الذاكرة) **لا يقاوم أبداً**.\n\n### 4) التشفير ما بعد الكم (Post-Quantum Cryptography)\n- **Shor:** على حاسوب كمي كبير ومتحمل للأخطاء، يحل **التحليل إلى عوامل** (يكسر **RSA**) و**اللوغاريتم المتقطع** (يكسر **Diffie–Hellman** و **ECC**) في زمن **كثير حدود** ← ينهار تقريباً **كل التشفير بالمفتاح العام** المستعمل اليوم.\n- **Grover:** يؤثر أقل على التشفير المتماثل: **ينصّف** طول المفتاح الفعلي (بالبت). الحل: مفاتيح أكبر (**AES-256** بدل AES-128).\n- **Harvest now, decrypt later (الشكل 2):** المهاجم **يسجل اليوم** حركة مشفرة بـ RSA/ECC، ويفكها **بأثر رجعي** حين يتوفر الحاسوب الكمي. فالبيانات المسجلة اليوم في خطر طوال هذه الفترة.\n  - **النتيجة:** أجهزة IoT **طويلة العمر (10 سنوات +)** يجب أن تنتقل لخوارزميات ما بعد الكم **قبل النشر**، لا بعد ظهور الحاسوب الكمي. وعجلة الانتقال **لا تتعلق** بموعد وصوله بالضبط.\n\n**LWE (Learning With Errors):** سر $s \\in \\mathbb{Z}_q^n$، مصفوفة عامة $A$، وعينات $b_i = \\langle A_i, s\\rangle + e_i \\bmod q$ مع **أخطاء صغيرة عشوائية** $e_i$. المطلوب: استرجاع $s$ (أو تمييز العينات عن العشوائي) من $A$ و $b_i$ فقط. **لا توجد خوارزمية كمية فعالة معروفة** ← أساس المخططات الشبكية (lattice) ونسخها **Ring-LWE** و **Module-LWE**.\n\n**معايير NIST (أغسطس 2024):**\n| المعيار | أصله | الدور | الأساس |\n|---|---|---|---|\n| **ML-KEM** (FIPS 203) | CRYSTALS-**Kyber** | **تغليف المفاتيح** (key encapsulation) | شبكات (LWE مُهيكل) |\n| **ML-DSA** (FIPS 204) | CRYSTALS-**Dilithium** | **توقيع رقمي** | شبكات |\n| **SLH-DSA** (FIPS 205) | **SPHINCS+** | **توقيع رقمي** (بديل محافظ) | **hash** |\n\n- **مشكلة IoT:** مفاتيح وتواقيع ما بعد الكم **أكبر بعدة مرات** من RSA/ECC. الخادم يتحمل كيلوبايتات إضافية، أما الجهاز المقيد فميزانيته **ثابتة** (RAM، flash، **طاقة الإرسال**: الراديو غالباً أغلى عملية في جهاز بالبطارية).\n- **الانتقال الهجين (hybrid key exchange):** خوارزميات ما بعد الكم **جديدة** ودُرست أقل. التوصية: نجمع **ECDH كلاسيكي + KEM ما بعد الكم (ML-KEM)** في نفس المصافحة، ونشتق مفتاح الجلسة **من الاثنين** ← الأمان باقٍ **ما دام أحدهما** غير مكسور.\n\n### 5) مقارنة التقنيات (جدول الدرس)\n| التقنية | الهدف | سياق IoT |\n|---|---|---|\n| **One-Time Pad** | سرية كاملة نظرية المعلومات | نادر: قنوات عالية الأمان قليلة الحجم فقط |\n| **Steganography** | إخفاء **وجود** الرسالة | قنوات خفية (وأيضاً خطر **تهريب** يجب مراقبته) |\n| **Watermarking** | إثبات **الملكية** بعد الحدث | حماية firmware أو نماذج ML من السرقة |\n| **White-box** | حماية المفاتيح رغم **رؤية المهاجم الكاملة** | أجهزة **بلا secure element** ومعرضة فعلياً |\n| **Post-quantum** | مقاومة التحليل الكمي المستقبلي | نشر **طويل العمر** حيث خطر harvest-now كبير |\n\n**قائمة الانتقال لما بعد الكم (4 خطوات):** (1) **جرد** الخوارزميات وأطوال المفاتيح في الأسطول؛ (2) تحديد الأجهزة **القابلة للتحديث** (جهاز لا يُحدَّث لن يصير مقاوماً للكم)؛ (3) **أولوية hybrid** لكل تصميم جديد؛ (4) **ميزانية** flash و RAM و bandwidth الإضافية.\n\n**أي تقنية لأي جهاز؟** جهاز منزلي (دورة 3 سنوات، تكلفة ضيقة) يحتاج فقط تشفير الجلسات 2–3 العادي + حماية بسيطة ضد العبث. أما OTP والعلامة المائية و white-box وما بعد الكم فتناسب ما **ترتفع قيمته وخطورته وعمره** (نظام تحكم صناعي 20 سنة، جهاز طبي مزروع): **الأداة تُختار حسب سياق النشر**.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) One-Time Pad (OTP)\n- **التعريف:** رسالة $m \\in \\{0,1\\}^n$، ومفتاح $k$ **عشوائي حقيقي** بنفس الطول $n$، يُستعمل **مرة واحدة فقط**.\n  - التشفير: $c = m \\oplus k$ · فك التشفير: $m = c \\oplus k$.\n- **Perfect secrecy (Shannon):** $\\Pr[M = m \\mid C = c] = \\Pr[M = m]$. أي رؤية النص المشفر **لا تعطي أي معلومة** عن النص الواضح، حتى لمهاجم **قدرته الحسابية لا نهائية**.\n- **الشروط الأربعة:** المفتاح (1) **عشوائي حقيقي**، (2) **بطول الرسالة**، (3) **يُستعمل مرة واحدة**، (4) **سري**.\n- **لماذا تتحقق؟** لكل نص مشفر $c$ ولكل نص مرشح $m'$ يوجد **مفتاح واحد بالضبط** $k' = c \\oplus m'$ يعطي $c$. فكل النصوص الممكنة **متساوية الاحتمال**: نفس $c$ يمكن أن يكون «أمر إطفاء عاجل» أو «قياس عادي».\n\n**لماذا لا يُستعمل تقريباً في IoT؟** المفتاح بطول الرسالة، عشوائي حقيقي، لمرة واحدة، ويجب توزيعه **مسبقاً عبر قناة آمنة**. لجهاز يرسل قياسات باستمرار، هذا يعني توليد وتوزيع كمية ضخمة من العشوائية لكل جهاز: مشكلة **أسوأ** من مشكلة توزيع المفاتيح التي جاء OTP ليحلها. لذلك نستعمل **AES** (أمان حسابي).\n\n**Two-time pad (إعادة استعمال المفتاح = كارثة):** إذا شُفّرت رسالتان بنفس $k$:\n$c_1 \\oplus c_2 = (m_1 \\oplus k) \\oplus (m_2 \\oplus k) = m_1 \\oplus m_2$ ← المفتاح يختفي، والمتنصت يحصل على XOR الرسالتين. هذه نفس ثغرة stream ciphers (الجلسة 2): OTP **هيكلياً** stream cipher بمفتاح عشوائي حقيقي لمرة واحدة.\n- **مثال تاريخي:** في الأربعينات أُعيد استعمال بعض مفاتيح OTP السوفيتية، فاستطاع مشروع **Venona** الأمريكي فك جزء من الرسائل بعد سنوات.\n\n**استعمال محدود في IoT:** أسرار **لمرة واحدة** تُحقن أثناء **التصنيع**، تُستعمل فقط لإقلاع أول جلسة آمنة (bootstrapping)، ثم ننتقل لمفاتيح طويلة الأمد متفق عليها بـ key exchange (الجلسة 3).\n\n### 2) Watermarking و Steganography\n| | **Watermarking** (العلامة المائية) | **Steganography** (الإخفاء) |\n|---|---|---|\n| **الهدف** | إثبات **الأصل/الملكية** | إخفاء **وجود** الرسالة نفسه |\n| **وجود العلامة** | قد يكون **معروفاً للجميع** | **غير قابل للكشف** لمن لا يبحث عنه |\n| **المطلوب** | **المتانة (robustness)**: تبقى بعد التعديل | **الإخفاء (concealment)**، لا المتانة |\n| **الغطاء (cover)** | صورة، صوت، **firmware**، **نموذج ML مدرب** | صورة غالباً |\n\n**Steganography بـ LSB:** نستبدل **البت الأقل أهمية (LSB)** في كل بكسل مختار ببت من الرسالة السرية. القيمة تتغير **بـ 1 على الأكثر** من 256 ← لا تراه العين.\n- **خطر في IoT:** المهاجم يستعمله **لتهريب بيانات** مسروقة عبر جدران الحماية: يفحص الجدار التواقيع المعروفة، لا البكسلات المعدلة قليلاً في صورة تبدو عادية. فهو **سلاح ذو حدين**: أداة وتهديد.\n- **لماذا يفلت من IDS؟** الحجم والنوع لا يتغيران تقريباً (PNG صالح بنفس الحجم)، ولا يوجد **توقيع malware** لأن الحمولة بيانات عشوائية داخل البكسلات. كشفه يحتاج **steganalysis إحصائي** (توزيع قيم LSB)، وهي قدرة نادرة.\n\n**ضعف LSB:** هش (fragile). **إعادة الضغط أو تغيير الحجم** تدمره، لأن الضغط مع فقدان (lossy) يحذف هذه التفاصيل **أولاً**.\n\n**Spread-spectrum watermarking:** بدل تعديل بتات البكسلات، نضيف إشارة **عشوائية ضعيفة** $w$ على **معاملات كثيرة في مجال التردد** (مثل معاملات **DCT** المستعملة في JPEG نفسه):\n$C'_i = C_i + \\alpha \\cdot w_i$ ، مع $w_i \\in \\{-1, +1\\}$ و $\\alpha$ قوة إدخال صغيرة.\n- **الكشف:** نحسب **الارتباط (correlation)** بين معاملات الملف المشبوه والتسلسل $w$ المعروف.\n- لأنها **موزعة** على معاملات كثيرة، تبقى بعد **ضغط متوسط، قص، وضجيج**.\n\n**أمثلة من الدرس:**\n- **بث تلفزيوني:** علامة غير مسموعة/مرئية تحدد المذيع والوقت لتتبع **القرصنة**.\n- **نموذج ML على كاميرات IoT:** ندربه ليعطي **مخرجاً غريباً** لمجموعة سرية من **مدخلات الزناد (trigger inputs)**. إذا سرق منافس النموذج، نسأله بالزناد: إعادة نفس الردود = **دليل نسخ** (يبقى بعد fine-tuning متوسط، لكن تعديلاً قوياً قد يزيله).\n- **صورة الإقلاع (boot-splash) في firmware:** نفضل **spread-spectrum** لأن الهدف إثبات الملكية **بعد** إعادة الترميز وتغيير الحجم. ميزة LSB (إخفاء شبه كامل، سعة كبيرة) تهم الإخفاء لا المتانة.\n\n### 3) White-box cryptography\n- كل ما سبق يفترض نموذج **black-box**: المهاجم يرى المدخلات والمخرجات فقط. أجهزة IoT **تكسر** هذا الافتراض.\n- **White-box attack model:** المهاجم **يرى ويتحكم** في بيئة التنفيذ كاملة: يقرأ الذاكرة، ينفذ خطوة بخطوة، يعدل القيم الوسيطة. والهدف رغم ذلك: **ألا يستخرج المفتاح**.\n- **لماذا IoT؟** جهاز **بلا HSM** (secure element أو TEE) يخزن المفاتيح في ذاكرة برمجية عادية. من يملك الجهاز فعلياً (قفل ذكي مسروق، حساس صناعي خارج الخدمة) **يفرغ الذاكرة** ويأخذ المفتاح.\n- **التنفيذ (table-based obfuscation):** بدل حساب AES بالمفتاح مباشرة في كل جولة، نحسب مسبقاً **جداول بحث كبيرة** تدمج المفتاح في تحويلات الشيفرة، مع **ترميزات عشوائية قابلة للعكس** بين الجولات. المفتاح **لا يظهر أبداً** كقيمة صريحة؛ هو **موزع ضمنياً** في الجداول.\n- **ليس غير قابل للكسر:** عكس OTP، لا يوجد إثبات أمان؛ فقط **رفع صعوبة**. تصاميم white-box AES المنشورة كُسرت مراراً بهجمات **جبرية** و**حقن أخطاء** (مثل **Differential Fault Analysis**).\n- **لماذا نستعمله إذن؟** يصفي المهاجمين **الهواة**، **يكسب وقتاً** قبل اختراق نموذج الجهاز على نطاق واسع، ويُدمج مع طبقات أخرى (**defense in depth**: remote attestation، تدوير المفاتيح). والبديل (مفتاح واضح في الذاكرة) **لا يقاوم أبداً**.\n\n### 4) التشفير ما بعد الكم (Post-Quantum Cryptography)\n- **Shor:** على حاسوب كمي كبير ومتحمل للأخطاء، يحل **التحليل إلى عوامل** (يكسر **RSA**) و**اللوغاريتم المتقطع** (يكسر **Diffie–Hellman** و **ECC**) في زمن **كثير حدود** ← ينهار تقريباً **كل التشفير بالمفتاح العام** المستعمل اليوم.\n- **Grover:** يؤثر أقل على التشفير المتماثل: **ينصّف** طول المفتاح الفعلي (بالبت). الحل: مفاتيح أكبر (**AES-256** بدل AES-128).\n- **Harvest now, decrypt later (الشكل 2):** المهاجم **يسجل اليوم** حركة مشفرة بـ RSA/ECC، ويفكها **بأثر رجعي** حين يتوفر الحاسوب الكمي. فالبيانات المسجلة اليوم في خطر طوال هذه الفترة.\n  - **النتيجة:** أجهزة IoT **طويلة العمر (10 سنوات +)** يجب أن تنتقل لخوارزميات ما بعد الكم **قبل النشر**، لا بعد ظهور الحاسوب الكمي. وعجلة الانتقال **لا تتعلق** بموعد وصوله بالضبط.\n\n**LWE (Learning With Errors):** سر $s \\in \\mathbb{Z}_q^n$، مصفوفة عامة $A$، وعينات $b_i = \\langle A_i, s\\rangle + e_i \\bmod q$ مع **أخطاء صغيرة عشوائية** $e_i$. المطلوب: استرجاع $s$ (أو تمييز العينات عن العشوائي) من $A$ و $b_i$ فقط. **لا توجد خوارزمية كمية فعالة معروفة** ← أساس المخططات الشبكية (lattice) ونسخها **Ring-LWE** و **Module-LWE**.\n\n**معايير NIST (أغسطس 2024):**\n| المعيار | أصله | الدور | الأساس |\n|---|---|---|---|\n| **ML-KEM** (FIPS 203) | CRYSTALS-**Kyber** | **تغليف المفاتيح** (key encapsulation) | شبكات (LWE مُهيكل) |\n| **ML-DSA** (FIPS 204) | CRYSTALS-**Dilithium** | **توقيع رقمي** | شبكات |\n| **SLH-DSA** (FIPS 205) | **SPHINCS+** | **توقيع رقمي** (بديل محافظ) | **hash** |\n\n- **مشكلة IoT:** مفاتيح وتواقيع ما بعد الكم **أكبر بعدة مرات** من RSA/ECC. الخادم يتحمل كيلوبايتات إضافية، أما الجهاز المقيد فميزانيته **ثابتة** (RAM، flash، **طاقة الإرسال**: الراديو غالباً أغلى عملية في جهاز بالبطارية).\n- **الانتقال الهجين (hybrid key exchange):** خوارزميات ما بعد الكم **جديدة** ودُرست أقل. التوصية: نجمع **ECDH كلاسيكي + KEM ما بعد الكم (ML-KEM)** في نفس المصافحة، ونشتق مفتاح الجلسة **من الاثنين** ← الأمان باقٍ **ما دام أحدهما** غير مكسور.\n\n### 5) مقارنة التقنيات (جدول الدرس)\n| التقنية | الهدف | سياق IoT |\n|---|---|---|\n| **One-Time Pad** | سرية كاملة نظرية المعلومات | نادر: قنوات عالية الأمان قليلة الحجم فقط |\n| **Steganography** | إخفاء **وجود** الرسالة | قنوات خفية (وأيضاً خطر **تهريب** يجب مراقبته) |\n| **Watermarking** | إثبات **الملكية** بعد الحدث | حماية firmware أو نماذج ML من السرقة |\n| **White-box** | حماية المفاتيح رغم **رؤية المهاجم الكاملة** | أجهزة **بلا secure element** ومعرضة فعلياً |\n| **Post-quantum** | مقاومة التحليل الكمي المستقبلي | نشر **طويل العمر** حيث خطر harvest-now كبير |\n\n**قائمة الانتقال لما بعد الكم (4 خطوات):** (1) **جرد** الخوارزميات وأطوال المفاتيح في الأسطول؛ (2) تحديد الأجهزة **القابلة للتحديث** (جهاز لا يُحدَّث لن يصير مقاوماً للكم)؛ (3) **أولوية hybrid** لكل تصميم جديد؛ (4) **ميزانية** flash و RAM و bandwidth الإضافية.\n\n**أي تقنية لأي جهاز؟** جهاز منزلي (دورة 3 سنوات، تكلفة ضيقة) يحتاج فقط تشفير الجلسات 2–3 العادي + حماية بسيطة ضد العبث. أما OTP والعلامة المائية و white-box وما بعد الكم فتناسب ما **ترتفع قيمته وخطورته وعمره** (نظام تحكم صناعي 20 سنة، جهاز طبي مزروع): **الأداة تُختار حسب سياق النشر**.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 6) أمثلة رقمية صغيرة للفهم\n**OTP على بايت واحد:** $m$ = 'H' = `0100 1000` (0x48)، $k$ = `0011 1100` (0x3C).\n- $c = m \\oplus k$ = `0111 0100` (0x74). فك التشفير: `0111 0100` ⊕ `0011 1100` = `0100 1000` ✓.\n- **Two-time pad:** رسالة ثانية 'O' = 0x4F بنفس المفتاح ← $c_2$ = 0x73. المتنصت يحسب $c_1 \\oplus c_2$ = 0x74 ⊕ 0x73 = **0x07** = 'H' ⊕ 'O' دون أن يعرف $k$.\n\n**LSB:** بكسل قيمته **178** = `1011 0010`. نخفي البت **1** ← `1011 0011` = **179**. فرق 1 من 256 لا يُرى. لإخفاء حرف 'A' = `0100 0001` نحتاج **8 بكسلات** (بت لكل بكسل).\n\n**Spread spectrum:** معاملات $C = (120, 45, -30, 80)$، $w = (+1, -1, -1, +1)$، $\\alpha = 2$ ← $C' = (122, 43, -32, 82)$. الكشف: $\\sum (C'_i - C_i)\\, w_i = 2+2+2+2 = 8 = n\\alpha > 0$ ← العلامة موجودة. (هنا نستعمل الأصل للتوضيح فقط؛ في الواقع يُحسب الارتباط مباشرة مع $w$ على معاملات كثيرة جداً.)\n\n**LWE صغير جداً:** $q = 13$، $s = (2, 5)$، $A_1 = (3, 7)$، $e_1 = 1$ ← $b_1 = 3\\cdot2 + 7\\cdot5 + 1 = 42 \\equiv 3 \\pmod{13}$. بدون الخطأ $e$ تكون معادلات خطية تُحل بسهولة (Gauss)؛ **الخطأ الصغير** هو ما يجعلها صعبة.\n\n**Grover بالأرقام:** AES-128 ← أمان فعلي ≈ **64 بت** أمام الكم؛ AES-256 ← ≈ **128 بت** (كافٍ). لذلك الحل للمتماثل = **مضاعفة طول المفتاح**، أما RSA/ECC فلا يكفي تكبيرهما: يجب **تغيير المسألة الرياضية**.\n\n### 7) لماذا لا يُستبدل white-box بـ OTP أو العكس؟\n- OTP يحمي **الرسالة في الطريق** بإثبات رياضي، لكنه لا يحل مشكلة **المفتاح داخل جهاز مسروق**.\n- White-box يحمي **المفتاح أثناء التنفيذ** على جهاز يملكه المهاجم، لكنه بلا إثبات.\n- **Secure element / TEE** (الجلسة 8) أقوى من white-box حين يتوفر؛ white-box حل **برمجي** حين يغيب العتاد الآمن أو يكون مكلفاً.\n"
+ },
+ "example": {
+  "title": "مثال محلول: اختر التقنية المناسبة لكل حالة",
+  "src": "course",
+  "md": "**المسألة (مبنية على جدول القسم 5 وأسئلة «Think about it»):** لكل حالة، اختر التقنية وبرر:\n1. شركة تخاف أن يسرق منافس **نموذج كشف الشذوذ** المنشور على آلاف الكاميرات.\n2. قفل ذكي **بلا secure element**، ومن السهل سرقته وتفريغ ذاكرته.\n3. عدادات ذكية للكهرباء ستعمل **20 سنة**، وتتصل بالسحابة بـ TLS مع ECDH.\n4. فريق الأمن يرى **صوراً PNG عادية** ترفعها كاميرا مخترقة إلى خادم خارجي.\n\n**الحل خطوة بخطوة:**\n1. **Watermarking للنموذج:** ندرب النموذج على **مدخلات زناد سرية** تعطي مخرجاً غريباً. إن أعاد نموذج المنافس نفس الردود ← دليل نسخ. (الهدف **إثبات الملكية**، لا الإخفاء.)\n2. **White-box cryptography:** نذيب المفتاح في **جداول بحث** مع ترميزات عشوائية، فلا يظهر صريحاً في الذاكرة. نقول بوضوح: **يرفع الصعوبة فقط** (DFA كسر تصاميم سابقة)، ونضيف طبقات: تدوير المفاتيح، remote attestation.\n3. **Post-quantum + hybrid:** خطر **harvest now, decrypt later**: ما يُسجل اليوم يُفك بعد سنوات بـ Shor. نستعمل **ECDH + ML-KEM** معاً، ونتأكد أن العداد **قابل للتحديث**، ونحسب الحجم الإضافي للمفاتيح.\n4. **Steganography كتهديد:** قد تكون البيانات المسروقة مخفية في **LSB** البكسلات. الحجم والنوع عاديان ولا يوجد توقيع، فنحتاج **steganalysis إحصائي** (توزيع قيم LSB غير طبيعي).\n\n**الدرس:** نفس الكلمة «إخفاء» لها معنيان: إخفاء **المحتوى** (التشفير) وإخفاء **الوجود** (steganography). وفي الامتحان اربط كل تقنية **بهدفها** كما في جدول القسم 5."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "LSB steganography (الشكل 1): بت واحد في كل بكسل",
+   "nodes": [
+    {
+     "t": "Cover pixel",
+     "d": "1011 0010 (178)"
+    },
+    {
+     "t": "Secret bit",
+     "d": "1"
+    },
+    {
+     "t": "Replace LSB",
+     "d": "1011 0011 (179)"
+    },
+    {
+     "t": "Result",
+     "d": "visually identical, ±1 at most"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "Harvest now, decrypt later (الشكل 2)",
+   "nodes": [
+    {
+     "t": "Today",
+     "d": "attacker records RSA/ECC traffic"
+    },
+    {
+     "t": "Years pass",
+     "d": "data stays at risk"
+    },
+    {
+     "t": "Quantum computer",
+     "d": "Shor breaks RSA/ECC"
+    },
+    {
+     "t": "Retroactive",
+     "d": "old traffic decrypted"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "الانتقال الهجين: الأمان باقٍ ما دام أحد المكونين سليماً",
+   "nodes": [
+    {
+     "t": "ECDH",
+     "d": "classical shared secret"
+    },
+    {
+     "t": "ML-KEM",
+     "d": "post-quantum shared secret"
+    },
+    {
+     "t": "KDF",
+     "d": "session key from both"
+    },
+    {
+     "t": "Secure if",
+     "d": "either one unbroken"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "One-Time Pad (OTP)",
+   "ar": "تشفير بمفتاح عشوائي بطول الرسالة يُستعمل مرة واحدة: c = m ⊕ k"
+  },
+  {
+   "term": "Perfect secrecy",
+   "ar": "النص المشفر لا يعطي أي معلومة عن الواضح (Shannon)"
+  },
+  {
+   "term": "Two-time pad",
+   "ar": "إعادة استعمال مفتاح OTP: c1 ⊕ c2 = m1 ⊕ m2"
+  },
+  {
+   "term": "Information-theoretic security",
+   "ar": "أمان لا يعتمد على صعوبة حسابية؛ يصمد أمام قدرة لا نهائية"
+  },
+  {
+   "term": "Steganography",
+   "ar": "إخفاء وجود الرسالة داخل غطاء"
+  },
+  {
+   "term": "Watermarking",
+   "ar": "علامة داخل الغطاء تثبت الملكية وتصمد أمام التعديل"
+  },
+  {
+   "term": "LSB substitution",
+   "ar": "استبدال البت الأقل أهمية في البكسل ببت سري"
+  },
+  {
+   "term": "Steganalysis",
+   "ar": "كشف الإخفاء بتحليل إحصائي (توزيع LSB)"
+  },
+  {
+   "term": "Spread-spectrum watermarking",
+   "ar": "إشارة ضعيفة موزعة على معاملات التردد (DCT)"
+  },
+  {
+   "term": "Cover object",
+   "ar": "الغطاء: صورة أو صوت أو firmware أو نموذج"
+  },
+  {
+   "term": "White-box attack model",
+   "ar": "المهاجم يرى ويتحكم في بيئة التنفيذ كاملة"
+  },
+  {
+   "term": "Table-based obfuscation",
+   "ar": "دمج المفتاح في جداول بحث مع ترميزات عشوائية"
+  },
+  {
+   "term": "Differential Fault Analysis (DFA)",
+   "ar": "هجوم بحقن أخطاء لاستخراج المفتاح"
+  },
+  {
+   "term": "Shor's algorithm",
+   "ar": "خوارزمية كمية تكسر التحليل إلى عوامل واللوغاريتم المتقطع"
+  },
+  {
+   "term": "Grover's algorithm",
+   "ar": "خوارزمية كمية تنصف الطول الفعلي للمفتاح المتماثل"
+  },
+  {
+   "term": "Harvest now, decrypt later",
+   "ar": "سجّل اليوم وفك التشفير لاحقاً بالحاسوب الكمي"
+  },
+  {
+   "term": "LWE",
+   "ar": "Learning With Errors: معادلات خطية مع أخطاء صغيرة، أساس الشبكات"
+  },
+  {
+   "term": "ML-KEM / ML-DSA / SLH-DSA",
+   "ar": "معايير NIST لما بعد الكم: تغليف مفاتيح، توقيع شبكي، توقيع hash"
+  },
+  {
+   "term": "Hybrid key exchange",
+   "ar": "ECDH + KEM ما بعد الكم في نفس المصافحة"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "One-Time Pad وشروطه",
+   "count": "معادلتان + 4 شروط",
+   "remember": "- $c = m \\oplus k$ · $m = c \\oplus k$.\n- المفتاح: **عشوائي حقيقي**، **بطول الرسالة**، **مرة واحدة**، **سري**.\n- النتيجة: **perfect secrecy** (Shannon).",
+   "exam": "The One-Time Pad encrypts c = m XOR k and decrypts m = c XOR k, where the key is truly random, as long as the message, used only once and kept secret. Under these conditions it achieves Shannon's perfect secrecy: Pr[M = m | C = c] = Pr[M = m], so the ciphertext reveals nothing about the plaintext, even to an adversary with unlimited computing power.",
+   "hook": "**ع-ط-م-س**: عشوائي، طويل، مرة، سري.",
+   "one": "XOR بمفتاح عشوائي بطول الرسالة ولمرة واحدة = سرية كاملة."
+  },
+  {
+   "id": "m2",
+   "title": "لماذا OTP غير عملي، وخطر إعادة المفتاح",
+   "count": "سبب + هجوم",
+   "remember": "- مفتاح ضخم لكل جهاز يُوزع **مسبقاً بقناة آمنة** ← أسوأ من مشكلة توزيع المفاتيح.\n- **Two-time pad:** $c_1 \\oplus c_2 = m_1 \\oplus m_2$ (مثال **Venona**).\n- استعمال محدود: سر **لمرة واحدة** للإقلاع الأول (bootstrapping).",
+   "exam": "OTP is rarely used in IoT because the key must be as long as the message, truly random, used once and pre-distributed over an already secure channel, which is worse than the key-distribution problem it solves; AES is used instead. Reusing the key is catastrophic: c1 XOR c2 = m1 XOR m2, so the key cancels out (as in the Venona project).",
+   "hook": "**مفتاحان متساويان يلغيان بعضهما**: k ⊕ k = 0.",
+   "one": "OTP مكلف جداً في التوزيع، وإعادة المفتاح تكشف XOR الرسالتين."
+  },
+  {
+   "id": "m3",
+   "title": "Watermarking مقابل Steganography",
+   "count": "هدفان مختلفان",
+   "remember": "- **Watermarking:** إثبات **الملكية**، قد يكون وجودها **معروفاً**، يجب أن **تصمد** أمام التعديل.\n- **Steganography:** إخفاء **وجود** الرسالة، **لا يُكشف**، الهدف الإخفاء لا المتانة.",
+   "exam": "Watermarking embeds identifying or ownership information in a cover object (image, audio, firmware, trained model) so that it survives reasonable modification and proves origin, even if its presence is publicly known. Steganography embeds a secret message so that its very existence is undetectable; the goal is concealment, not robustness.",
+   "hook": "**Water = ملكية تصمد** · **Stego = سر لا يُرى**.",
+   "one": "العلامة المائية تثبت من يملك، والإخفاء يخفي أن هناك رسالة."
+  },
+  {
+   "id": "m4",
+   "title": "LSB: الطريقة، الخطر، الضعف",
+   "count": "3 نقاط",
+   "remember": "- استبدال **LSB** ببت سري ← تغير **±1** من 256، لا يُرى.\n- **خطر:** تهريب بيانات يفلت من IDS (الحجم، النوع، التواقيع لا تتغير) ← يحتاج **steganalysis إحصائي**.\n- **ضعف:** **هش**؛ الضغط أو تغيير الحجم يدمره.",
+   "exam": "LSB steganography replaces the least significant bit of selected pixels with message bits, changing each value by at most 1 out of 256, which is invisible. Attackers can use it to exfiltrate data past firewalls and IDS because size, type and signatures stay normal; detection needs statistical steganalysis. LSB is fragile: lossy recompression or resizing destroys it.",
+   "hook": "**آخر بت = آخر من يُرى، وأول من يُحذف**.",
+   "one": "LSB خفي لكنه هش، وهو أداة تهريب يجب مراقبتها."
+  },
+  {
+   "id": "m5",
+   "title": "Spread-spectrum watermarking",
+   "count": "معادلة + كشف + ميزة",
+   "remember": "- $C'_i = C_i + \\alpha \\cdot w_i$، $w_i \\in \\{-1,+1\\}$ على معاملات **DCT** كثيرة.\n- **الكشف:** ارتباط مع $w$ المعروف.\n- **يصمد** أمام ضغط متوسط، قص، ضجيج (لأنه موزع).",
+   "exam": "Spread-spectrum watermarking adds a low-amplitude pseudorandom sequence w (values -1 or +1) to many frequency-domain coefficients such as DCT coefficients: C'i = Ci + alpha * wi. Detection correlates the suspect coefficients with the known w. Because the mark is spread over many coefficients, it survives moderate compression, cropping and noise.",
+   "hook": "**وزّع الختم على الصفحة كلها** فلا يمحوه قص زاوية.",
+   "one": "علامة ضعيفة موزعة على التردد تصمد أمام التعديل."
+  },
+  {
+   "id": "m6",
+   "title": "White-box cryptography",
+   "count": "نموذج + تنفيذ + حد",
+   "remember": "- **النموذج:** المهاجم **يرى ويتحكم** في التنفيذ (ذاكرة، خطوة بخطوة) والهدف ألا يستخرج المفتاح.\n- **التنفيذ:** **جداول بحث** تدمج المفتاح + **ترميزات عشوائية** بين الجولات ← المفتاح لا يظهر صريحاً.\n- **الحد:** لا إثبات؛ كُسر بـ **DFA** وهجمات جبرية ← **يرفع التكلفة فقط**.",
+   "exam": "In the white-box attack model the adversary fully sees and controls the execution environment (memory, single-stepping, intermediate values), yet must not extract the key. Implementations precompute large lookup tables that fuse the key into the cipher's transformations, protected by random invertible encodings between rounds, so the key never appears explicitly. It only raises attacker cost: published white-box AES designs were broken by algebraic and fault attacks such as DFA.",
+   "hook": "**مفتاح مذاب في الجدران** لا مفتاح في الدرج.",
+   "one": "حماية برمجية للمفتاح على جهاز يملكه المهاجم، بلا إثبات أمان."
+  },
+  {
+   "id": "m7",
+   "title": "التهديد الكمي",
+   "count": "Shor + Grover + harvest",
+   "remember": "- **Shor:** يكسر **RSA** (عوامل) و **DH/ECC** (لوغاريتم متقطع) في زمن كثير حدود.\n- **Grover:** ينصف بتات المفتاح المتماثل ← **AES-256**.\n- **Harvest now, decrypt later** ← الأجهزة طويلة العمر تنتقل **قبل النشر**.",
+   "exam": "Shor's algorithm on a large fault-tolerant quantum computer solves integer factorization and discrete logarithms in polynomial time, breaking RSA, Diffie-Hellman and ECC. Grover's algorithm only halves the effective key length of symmetric ciphers, fixed with larger keys such as AES-256. Because of harvest now, decrypt later, long-lifetime IoT devices must migrate to post-quantum algorithms before deployment.",
+   "hook": "**Shor يكسر العام، Grover يقصّر المتماثل**.",
+   "one": "الكم يكسر RSA/ECC وينصف قوة AES، فالانتقال يبدأ الآن."
+  },
+  {
+   "id": "m8",
+   "title": "LWE ومعايير NIST",
+   "count": "تعريف + 3 معايير",
+   "remember": "- **LWE:** $b_i = \\langle A_i, s\\rangle + e_i \\bmod q$؛ استرجاع $s$ صعب حتى للكم.\n- **ML-KEM** (FIPS 203، Kyber): تغليف مفاتيح.\n- **ML-DSA** (FIPS 204، Dilithium): توقيع شبكي.\n- **SLH-DSA** (FIPS 205، SPHINCS+): توقيع **hash** محافظ. (أغسطس 2024)",
+   "exam": "Learning With Errors: given a public matrix A and samples bi = <Ai, s> + ei mod q with small random errors ei, recover the secret s; no efficient quantum algorithm is known. NIST published in August 2024 ML-KEM (FIPS 203, from CRYSTALS-Kyber) for key encapsulation, ML-DSA (FIPS 204, from CRYSTALS-Dilithium) for signatures, both lattice-based, and SLH-DSA (FIPS 205, from SPHINCS+), a hash-based signature.",
+   "hook": "**K = Key، D = Digital signature، SLH = Hash**.",
+   "one": "الشبكات (LWE) هي البديل الرئيسي، وNIST وحّد 3 معايير."
+  },
+  {
+   "id": "m9",
+   "title": "مشكلة الحجم والانتقال الهجين",
+   "count": "مشكلة + حل + 4 خطوات",
+   "remember": "- مفاتيح/تواقيع PQ **أكبر بعدة مرات** ← RAM، flash، **طاقة الراديو** للجهاز المقيد.\n- **Hybrid:** ECDH + ML-KEM، المفتاح من **الاثنين** ← آمن ما دام **أحدهما** سليماً.\n- **الانتقال:** جرد ← أجهزة قابلة للتحديث ← hybrid للجديد ← ميزانية الحجم.",
+   "exam": "Post-quantum keys and signatures are several times larger than RSA/ECC ones, which hurts constrained devices with fixed RAM, flash and transmission-energy budgets. Migration guidelines recommend hybrid key exchange: combine classical ECDH with a post-quantum KEM such as ML-KEM and derive the session key from both, so security holds as long as either component is unbroken. Steps: inventory algorithms, identify updatable devices, prioritize hybrid for new designs, budget extra flash, RAM and bandwidth.",
+   "hook": "**حزام وحمالات**: إن انقطع أحدهما بقي الآخر.",
+   "one": "ما بعد الكم أثقل على IoT، والهجين يحمي أثناء الانتقال."
+  },
+  {
+   "id": "m10",
+   "title": "جدول المقارنة (القسم 5)",
+   "count": "5 تقنيات",
+   "remember": "- **OTP** ← سرية كاملة ← نادر.\n- **Stego** ← إخفاء الوجود ← قنوات خفية / خطر تهريب.\n- **Watermark** ← إثبات الملكية ← firmware ونماذج ML.\n- **White-box** ← مفتاح رغم الرؤية الكاملة ← أجهزة بلا secure element.\n- **PQC** ← مقاومة الكم ← نشر طويل العمر.",
+   "exam": "One-Time Pad: perfect secrecy, rare, only for high-security low-volume channels. Steganography: hide that a message exists; covert channels or an exfiltration risk. Watermarking: prove ownership after the fact; proprietary firmware or on-device ML models. White-box cryptography: protect keys under full attacker visibility; devices without a secure element. Post-quantum cryptography: resist future quantum cryptanalysis; long-lifetime deployments.",
+   "hook": "**سر، وجود، ملكية، مفتاح، مستقبل**.",
+   "one": "كل تقنية = هدف واحد وسياق نشر واحد."
+  }
+ ],
+ "mistakes": [
+  "قول إن OTP آمن **حسابياً** مثل AES: لا، أمانه **نظري معلوماتي** (لا يعتمد على صعوبة أي مسألة).",
+  "نسيان شرط «**مرة واحدة**»: إعادة المفتاح تعطي $c_1 \\oplus c_2 = m_1 \\oplus m_2$ وتلغي السرية الكاملة.",
+  "الخلط بين watermarking و steganography: العلامة المائية للـ**ملكية** والمتانة، والإخفاء لإخفاء **الوجود**.",
+  "قول إن LSB يصمد أمام ضغط JPEG: العكس، الضغط مع الفقدان **يحذف** LSB أولاً؛ spread-spectrum هو الذي يصمد.",
+  "قول إن white-box **غير قابل للكسر**: الدرس واضح، كُسر بـ **DFA** وهجمات جبرية؛ هو رفع للتكلفة فقط.",
+  "قول إن الحاسوب الكمي يكسر **AES** كما يكسر RSA: Grover **ينصف** فقط، والحل AES-256؛ Shor هو الذي يكسر RSA/ECC.",
+  "الخلط بين المعايير: **ML-KEM = تغليف مفاتيح**، أما ML-DSA و SLH-DSA فـ**توقيع**؛ و SLH-DSA مبني على **hash** لا الشبكات."
+ ],
+ "think": [
+  {
+   "q": "لماذا يفلت LSB البسيط من IDS يفحص الحجم ونوع الملف والتواقيع معاً؟",
+   "a": "الحجم والنوع لا يتغيران تقريباً (PNG صالح بنفس الحجم)، ولا يوجد توقيع لأن الحمولة **بيانات عشوائية** لا كود تنفيذي معروف. الكشف يحتاج **steganalysis إحصائي** لتوزيع قيم LSB، وهي قدرة أندر بكثير من فحص التواقيع."
+  },
+  {
+   "q": "إذا كانت تصاميم white-box كُسرت مراراً، لماذا يختارها المصنع بدل ترك المفتاح في الذاكرة؟",
+   "a": "لأنها **ترفع المهارة والجهد المطلوبين**: تصفي المهاجمين الهواة، **تكسب وقتاً** قبل اختراق النموذج على نطاق واسع، وتُدمج مع طبقات أخرى (remote attestation، تدوير المفاتيح). أما المفتاح الواضح في الذاكرة فلا يقاوم **أبداً**."
+  },
+  {
+   "q": "لماذا لا ننتقل فوراً وحصرياً إلى خوارزميات ما بعد الكم؟",
+   "a": "لأنها **أحدث** وتلقت **تحليلاً أقل** من RSA و ECC اللذين صمدا عقوداً. لذلك نستعمل **الهجين**: ECDH + ML-KEM ونشتق المفتاح من الاثنين، فيبقى الأمان ما دام **أحدهما** غير مكسور."
+  }
+ ],
+ "check": [
+  {
+   "id": "sec-05-q1",
+   "type": "mcq",
+   "q": "Which condition is NOT required for the One-Time Pad to achieve perfect secrecy?",
+   "options": [
+    "The key is truly random",
+    "The key is as long as the message",
+    "The key is used only once",
+    "The key is derived from a password with a KDF"
+   ],
+   "answer": 3,
+   "explain": "الشروط: عشوائي حقيقي، بطول الرسالة، مرة واحدة، سري. مفتاح مشتق من كلمة مرور **ليس عشوائياً حقيقياً**."
+  },
+  {
+   "id": "sec-05-q2",
+   "type": "mcq",
+   "q": "If the same OTP key encrypts m1 and m2, an eavesdropper directly obtains:",
+   "options": [
+    "The key k",
+    "m1 XOR m2",
+    "m1 only",
+    "Nothing useful"
+   ],
+   "answer": 1,
+   "explain": "$c_1 \\oplus c_2 = m_1 \\oplus m_2$: المفتاح يختفي."
+  },
+  {
+   "id": "sec-05-q3",
+   "type": "tf",
+   "q": "Steganography aims to make the hidden message survive compression and resizing.",
+   "answer": false,
+   "explain": "خطأ: هدف الإخفاء هو **عدم كشف الوجود**. المتانة هدف **العلامة المائية**."
+  },
+  {
+   "id": "sec-05-q4",
+   "type": "mcq",
+   "q": "Changing the LSB of an 8-bit pixel changes its value by at most:",
+   "options": [
+    "1",
+    "2",
+    "128",
+    "255"
+   ],
+   "answer": 0,
+   "explain": "البت الأقل أهمية وزنه 1."
+  },
+  {
+   "id": "sec-05-q5",
+   "type": "mcq",
+   "q": "Which technique best proves ownership of a boot-splash image after it was re-encoded and resized?",
+   "options": [
+    "LSB steganography",
+    "Spread-spectrum watermarking",
+    "One-Time Pad",
+    "ECB encryption"
+   ],
+   "answer": 1,
+   "explain": "موزع على معاملات DCT فيصمد أمام إعادة الترميز."
+  },
+  {
+   "id": "sec-05-q6",
+   "type": "tf",
+   "q": "In the white-box attack model, the attacker can only observe inputs and outputs.",
+   "answer": false,
+   "explain": "خطأ: هذا نموذج **black-box**. في white-box يرى ويتحكم في **كل** التنفيذ."
+  },
+  {
+   "id": "sec-05-q7",
+   "type": "mcq",
+   "q": "White-box AES implementations hide the key by:",
+   "options": [
+    "Storing it in a secure element",
+    "Fusing it into precomputed lookup tables with random encodings",
+    "Encrypting it with the One-Time Pad",
+    "Sending it to the cloud"
+   ],
+   "answer": 1,
+   "explain": "table-based obfuscation: المفتاح موزع ضمنياً في الجداول."
+  },
+  {
+   "id": "sec-05-q8",
+   "type": "mcq",
+   "q": "Shor's algorithm threatens which of the following?",
+   "options": [
+    "AES only",
+    "RSA, Diffie-Hellman and ECC",
+    "SHA-256 only",
+    "One-Time Pad"
+   ],
+   "answer": 1,
+   "explain": "يحل التحليل إلى عوامل واللوغاريتم المتقطع."
+  },
+  {
+   "id": "sec-05-q9",
+   "type": "tf",
+   "q": "Grover's algorithm roughly halves the effective key length of symmetric ciphers, so AES-256 is recommended.",
+   "answer": true,
+   "explain": "صحيح: AES-256 يبقى بحوالي 128 بت فعلي."
+  },
+  {
+   "id": "sec-05-q10",
+   "type": "mcq",
+   "q": "ML-KEM (FIPS 203) is used for:",
+   "options": [
+    "Digital signatures",
+    "Key encapsulation",
+    "Hashing",
+    "Watermarking"
+   ],
+   "answer": 1,
+   "explain": "ML-KEM من Kyber للتغليف؛ ML-DSA و SLH-DSA للتوقيع."
+  },
+  {
+   "id": "sec-05-q11",
+   "type": "mcq",
+   "q": "SLH-DSA (FIPS 205) is based on:",
+   "options": [
+    "Lattices (LWE)",
+    "Hash functions",
+    "Elliptic curves",
+    "Integer factorization"
+   ],
+   "answer": 1,
+   "explain": "مشتق من SPHINCS+، توقيع مبني على hash، بديل محافظ."
+  },
+  {
+   "id": "sec-05-q12",
+   "type": "tf",
+   "q": "Hybrid key exchange stays secure as long as either the classical or the post-quantum component is unbroken.",
+   "answer": true,
+   "explain": "صحيح: المفتاح مشتق من الاثنين."
+  },
+  {
+   "id": "sec-05-q13",
+   "type": "short",
+   "q": "Explain the harvest now, decrypt later threat and its consequence for long-lifetime IoT devices.",
+   "model": "An attacker records RSA/ECC-encrypted IoT traffic today and stores it; once a sufficiently powerful quantum computer exists, Shor's algorithm breaks RSA/ECC and the recorded traffic is decrypted retroactively. Data recorded today is at risk for the whole window, so devices with 10+ year lifetimes must migrate to post-quantum (preferably hybrid) algorithms before deployment, regardless of exactly when the quantum computer arrives."
+  },
+  {
+   "id": "sec-05-q14",
+   "type": "short",
+   "q": "Why is the One-Time Pad almost never used for continuous IoT telemetry?",
+   "model": "Its key must be truly random, as long as the message, used once and pre-distributed through an already secure channel. For continuous telemetry this means generating and securely pre-distributing huge amounts of true randomness per device, a worse problem than the key-distribution problem OTP solves, so computationally secure ciphers like AES are used instead."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "OTP: المعادلة والشروط",
+   "back": "c = m ⊕ k · مفتاح عشوائي حقيقي، بطول الرسالة، مرة واحدة، سري"
+  },
+  {
+   "front": "Perfect secrecy",
+   "back": "Pr[M = m | C = c] = Pr[M = m] (Shannon)"
+  },
+  {
+   "front": "Two-time pad",
+   "back": "c1 ⊕ c2 = m1 ⊕ m2 · مثال Venona"
+  },
+  {
+   "front": "Watermarking vs Steganography",
+   "back": "ملكية + متانة · إخفاء الوجود"
+  },
+  {
+   "front": "LSB",
+   "back": "±1 من 256 · خطر تهريب · هش أمام الضغط"
+  },
+  {
+   "front": "Spread spectrum",
+   "back": "C'ᵢ = Cᵢ + α·wᵢ على DCT · كشف بالارتباط · يصمد"
+  },
+  {
+   "front": "White-box",
+   "back": "المهاجم يرى كل شيء · جداول + ترميزات · كُسر بـ DFA"
+  },
+  {
+   "front": "Shor / Grover",
+   "back": "يكسر RSA, DH, ECC / ينصف بتات AES ← AES-256"
+  },
+  {
+   "front": "Harvest now, decrypt later",
+   "back": "سجّل اليوم، فك بعد الكم ← انتقل قبل النشر"
+  },
+  {
+   "front": "LWE",
+   "back": "bᵢ = ⟨Aᵢ, s⟩ + eᵢ mod q · أساس الشبكات"
+  },
+  {
+   "front": "FIPS 203 / 204 / 205",
+   "back": "ML-KEM (Kyber) · ML-DSA (Dilithium) · SLH-DSA (SPHINCS+, hash)"
+  },
+  {
+   "front": "Hybrid key exchange",
+   "back": "ECDH + ML-KEM · آمن ما دام أحدهما سليماً"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Where We Are (مقدمة الجلسة)",
+   "where": "الفكرة",
+   "ok": true
+  },
+  {
+   "src": "1 Definition: One-Time Pad",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Definition: Perfect Secrecy (Shannon)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Example: Why perfect secrecy holds",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Think about it: why OTP is almost never used",
+   "where": "الشرح 1، للحفظ 2، تأكد 14",
+   "ok": true
+  },
+  {
+   "src": "Example: two-time pad + Venona",
+   "where": "الشرح 1، للحفظ 2، أعمق 6",
+   "ok": true
+  },
+  {
+   "src": "Example: narrow IoT use (bootstrapping)",
+   "where": "الشرح 1، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "2 Definition: Watermarking vs Steganography",
+   "where": "الشرح 2، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "2.1 LSB substitution + Figure 1",
+   "where": "الشرح 2، المخطط 1، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Example: steganography as exfiltration risk + Think about it (IDS)",
+   "where": "الشرح 2، للحفظ 4، فكّر 1",
+   "ok": true
+  },
+  {
+   "src": "Think about it: real-world watermarking (broadcast)",
+   "where": "الشرح 2",
+   "ok": true
+  },
+  {
+   "src": "2.2 Spread-spectrum watermarking",
+   "where": "الشرح 2، للحفظ 5، أعمق 6",
+   "ok": true
+  },
+  {
+   "src": "Example: watermarking a trained ML model",
+   "where": "الشرح 2، المثال المحلول",
+   "ok": true
+  },
+  {
+   "src": "Think about it: boot-splash image",
+   "where": "الشرح 2، تأكد 5",
+   "ok": true
+  },
+  {
+   "src": "3 White-box attack model + why IoT needs it",
+   "where": "الشرح 3، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Definition: table-based obfuscation",
+   "where": "الشرح 3، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Example: white-box is not unbreakable + Think about it",
+   "where": "الشرح 3، فكّر 2",
+   "ok": true
+  },
+  {
+   "src": "4 Quantum threat (Shor, Grover) + Figure 2",
+   "where": "الشرح 4، المخطط 2، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "4.1 LWE + NIST standards",
+   "where": "الشرح 4، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Think about it: PQ key size problem for IoT",
+   "where": "الشرح 4، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "4.2 Hybrid schemes",
+   "where": "الشرح 4، المخطط 3، للحفظ 9، فكّر 3",
+   "ok": true
+  },
+  {
+   "src": "5 Comparing the techniques (table) + migration checklist + Think about it",
+   "where": "الشرح 5، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "Session Summary",
+   "where": "الفكرة",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "رأس الصفحة 1 في الملف مكتوب «1 THE ONE-TIME PAD» قبل عنوان الجلسة: مجرد ترويسة آلية.",
+  "الأمثلة الرقمية (OTP على بايت، LSB = 178، spread spectrum، LWE صغير) من عندنا للفهم، وموسومة «توضيح إضافي»."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "أربع تقنيات خاصة: **One-Time Pad** سرية كاملة بشروط صعبة، و**الإخفاء والعلامة المائية**، و**White-box** حماية المفتاح رغم الرؤية، و**ما بعد الكم**.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "LSB steganography (الشكل 1): بت واحد في كل بكسل",
+    "items": [
+     {
+      "t": "Cover pixel",
+      "d": "1011 0010 (178)"
+     },
+     {
+      "t": "Secret bit",
+      "d": "1"
+     },
+     {
+      "t": "Replace LSB",
+      "d": "1011 0011 (179)"
+     },
+     {
+      "t": "Result",
+      "d": "visually identical, ±1 at most"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Harvest now, decrypt later (الشكل 2)",
+    "items": [
+     {
+      "t": "Today",
+      "d": "attacker records RSA/ECC traffic"
+     },
+     {
+      "t": "Years pass",
+      "d": "data stays at risk"
+     },
+     {
+      "t": "Quantum computer",
+      "d": "Shor breaks RSA/ECC"
+     },
+     {
+      "t": "Retroactive",
+      "d": "old traffic decrypted"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "الانتقال الهجين: الأمان باقٍ ما دام أحد المكونين سليماً",
+    "items": [
+     {
+      "t": "ECDH",
+      "d": "classical shared secret"
+     },
+     {
+      "t": "ML-KEM",
+      "d": "post-quantum shared secret"
+     },
+     {
+      "t": "KDF",
+      "d": "session key from both"
+     },
+     {
+      "t": "Secure if",
+      "d": "either one unbroken"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قول إن OTP آمن **حسابياً** مثل AES: لا، أمانه **نظري معلوماتي** (لا يعتمد على صعوبة أي مسألة).",
+   "نسيان شرط «**مرة واحدة**»: إعادة المفتاح تعطي $c_1 \\oplus c_2 = m_1 \\oplus m_2$ وتلغي السرية الكاملة.",
+   "الخلط بين watermarking و steganography: العلامة المائية للـ**ملكية** والمتانة، والإخفاء لإخفاء **الوجود**."
+  ],
+  "lesson": [
+   {
+    "h": "لوحة المرة الواحدة",
+    "md": "نعمل XOR بين الرسالة والمفتاح. والشروط: مفتاح عشوائي حقيقي، بطول الرسالة، يُستعمل مرة واحدة، وسري. والنتيجة سرية **كاملة**. لكنه غير عملي، وإعادة المفتاح تكشف XOR الرسالتين."
+   },
+   {
+    "h": "الإخفاء والعلامة المائية",
+    "md": "الإخفاء يخفي **وجود** الرسالة ولا يُكشف. والعلامة المائية تثبت **الملكية**، وقد يكون وجودها معروفاً، ويجب أن تصمد أمام التعديل."
+   },
+   {
+    "h": "طريقة LSB",
+    "md": "نستبدل آخر بت في كل بكسل ببت سري، فيتغير اللون بواحد من 256 ولا يُرى. والخطر: تهريب بيانات يفلت من IDS. والضعف: الضغط يمحوها.",
+    "v": 0
+   },
+   {
+    "h": "الصندوق الأبيض",
+    "md": "المهاجم **يرى ويتحكم** في التنفيذ، والهدف ألا يستخرج المفتاح. فنخفي المفتاح داخل جداول بحث مع ترميزات عشوائية بين الجولات."
+   },
+   {
+    "h": "التهديد الكمي",
+    "md": "خوارزمية Shor تكسر RSA و DH و ECC. وخوارزمية Grover تنصّف قوة المفتاح المتماثل، فنستعمل AES-256. وخطر اليوم: **احصد الآن وفك لاحقاً**.",
+    "v": 1
+   },
+   {
+    "h": "ما بعد الكم",
+    "md": "المعايير: ML-KEM لتغليف المفاتيح، و ML-DSA للتوقيع، وأساسهما مسألة LWE. ومفاتيحها أكبر بعدة مرات، فالانتقال **هجين**: ECDH مع ML-KEM، آمن ما دام أحدهما سليماً.",
+    "v": 2
+   }
+  ]
+ }
+}

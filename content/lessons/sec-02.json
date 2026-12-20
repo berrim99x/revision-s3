@@ -1,0 +1,611 @@
+{
+ "id": "sec-02",
+ "module": "sec",
+ "n": 2,
+ "title": "التشفير 1: التشفير المتماثل وغير المتماثل",
+ "titleSrc": "Cryptography I: Core Encryption (cryptosystem, Kerckhoffs, AES/SPN, lightweight ciphers, stream ciphers, modes ECB/CBC/CTR/GCM, RSA, ECC, hybrid, padding oracle, signatures)",
+ "source": {
+  "file": "session02_Cryptography_I_Core_Encryption.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 2 of 12"
+ },
+ "scope": "out",
+ "kinds": [
+  "definitions",
+  "calculation",
+  "comparisons"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**خارج امتحان هذه السنة:** هذه الجلسة **دخلت في الفرض**، لذلك لن تأتي في الامتحان النهائي. شرحناها لأن الجلسات 5–11 تبني عليها، ولكي تفهم المقياس كاملاً. **لكن** امتحان 2025/26 (الأستاذ السابق) سأل: سؤال قصير 3 (**متماثل مقابل غير متماثل**) و QCM 4 (هدف التشفير: **حماية السرية والسلامة**). وهذا الدرس أساس الجلسات 5، 6، 8 و 11 (الـ hash، التوقيع، TLS).",
+ "idea": "معظم فشل أمن IoT يرجع إلى **ثغرة تشفيرية**. هذه الجلسة تضع الأساس:\n- **Cryptosystem** و **Kerckhoffs** (الأمان في المفتاح لا في سرية الخوارزمية).\n- **متماثل** (مفتاح واحد، سريع: AES، ChaCha20، أنماط التشغيل) مقابل **غير متماثل** (زوج مفاتيح: RSA، ECC).\n- عملياً: **Hybrid** (TLS)، الحذر من **padding**، و**التوقيع الرقمي** لإثبات المصدر والسلامة.",
+ "quick": [
+  "Cryptosystem (M, C, K, Enc, Dec)",
+  "Kerckhoffs's principle · Mifare Classic CRYPTO1",
+  "Confidentiality · integrity · authentication",
+  "Symmetric: same key",
+  "Block cipher · AES SPN (10 rounds for AES-128)",
+  "Lightweight: PRESENT, SPECK",
+  "Stream cipher: c = m ⊕ z · never reuse (key, nonce)",
+  "ChaCha20 (fast in software)",
+  "ECB · CBC · CTR · GCM",
+  "Asymmetric: (pk, sk)",
+  "RSA toy: n = 3233, e = 17, d = 2753, 65 → 2790",
+  "Factorization problem",
+  "ECC: ECDLP, 256-bit ≈ 3072-bit RSA",
+  "Hybrid encryption = TLS",
+  "Padding oracle · POODLE · OAEP",
+  "Signatures: KeyGen, Sign, Verify · hash-then-sign",
+  "Signed firmware · public key in OTP fuses"
+ ],
+ "analogy": "**أقفال وصناديق:**\n- **متماثل** = صندوق بقفل له **مفتاح واحد** منسوخ عند الطرفين: سريع، لكن كيف ترسل نسخة المفتاح بأمان؟\n- **غير متماثل** = **صندوق بريد**: أي شخص يرمي رسالة من الفتحة (**المفتاح العام**)، ووحدك تفتح الصندوق (**المفتاح الخاص**).\n- **Hybrid** = ترسل **المفتاح الصغير** في صندوق البريد، ثم تستعمل الصندوق السريع للرسائل الكبيرة.\n- **ECB** = تلوين كل مربع في صورة بلون مشفر **ثابت**: يبقى **شكل الصورة** ظاهراً.\n- **Kerckhoffs** = قفل جيد يبقى آمناً **حتى لو نشرت تصميمه**؛ الأمان في **المفتاح** فقط.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) مبادئ التشفير\n- **Cryptosystem:** خماسية $(M, C, K, Enc, Dec)$ مع $Enc: K\\times M\\to C$ و $Dec: K\\times C\\to M$ بحيث $Dec(k, Enc(k,m)) = m$ (**الصحة correctness**).\n- **مبدأ Kerckhoffs:** يجب أن يبقى النظام آمناً **حتى لو كان كل شيء عنه عاماً إلا المفتاح**. الأمان في **سرية $k$** لا في سرية الخوارزمية.\n- **مثال مخالف:** بطاقة **Mifare Classic** (نقل، تحكم بالدخول) اعتمدت شيفرة خاصة سرية (**CRYPTO1**)؛ بعد الهندسة العكسية حوالي **2007–2008** ظهر أنها **ضعيفة** وأمكن **استنساخ** البطاقات. الهندسة العكسية لـ firmware أمر روتيني في IoT؛ أما **AES و RSA** فمصممة لتبقى آمنة رغم أن الخصم يعرفها.\n- **الأهداف بدقة:** **Confidentiality** = من يرى $Enc(k,m)$ لا يتعلم شيئاً عن $m$ إلا **طولها**؛ **Integrity** = أي تعديل على النص المشفر **يُكتشف**؛ **Authentication** = المستقبل يتحقق من **المصدر**. التشفير وحده = **السرية**؛ **التوقيعات** = السلامة والمصادقة.\n\n### 2) التشفير المتماثل (الشكل 1 يسار)\n- **نفس المفتاح** للتشفير وفك التشفير: $k_{enc}=k_{dec}=k$. يجب أن يتقاسمه الطرفان **عبر قناة سرية قبل** أي اتصال مشفر.\n- **Block cipher:** عائلة **تباديل** $E_k:\\{0,1\\}^n\\to\\{0,1\\}^n$؛ لكل $k$، $E_k$ **تقابل (bijection)** قابل للعكس $D_k=E_k^{-1}$. تعمل على **كتل ثابتة** (مثلاً 128 bit).\n- **AES** = **SPN (substitution–permutation network)**: في كل جولة **S-box غير خطي** (**confusion**، مقاومة التحليل الخطي والتفاضلي) ثم **خلط خطي وتبديل** (**diffusion**: كل بت دخل يؤثر في الخرج). **AES-128 = 10 جولات**.\n- **IoT:** AES-128 يحتاج بضعة KB من الكود: ممكن لكن ضيق على أصغر الحساسات 8-bit ← **التشفير الخفيف**: **PRESENT** (SPN بـ S-box من 4 bit) و **SPECK** (**ARX**: add/rotate/xor) يقايضان هامش أمان بحجم أصغر.\n- **مشكلة الرسائل القصيرة:** قراءة حرارة من بضع بايتات داخل كتلة 128 bit ← **هدر** (padding كبير نسبياً) و**تسرب أنماط** إذا شُفّرت كتلة كتلة. الحل = **mode of operation** (مثل **CTR** أو **GCM**) يحول الـ block cipher إلى شيء **شبيه بالتدفق**، غالباً مع **tag مصادقة** (AES-GCM).\n\n### 3) Stream ciphers\n- يولّد **keystream** عشوائي ظاهرياً $Z=z_1z_2\\dots$ من مفتاح $k$ و(اختيارياً) **nonce**: $c_i=m_i\\oplus z_i$، وفك التشفير نفسه لأن $m_i\\oplus z_i\\oplus z_i=m_i$. الأمان: $Z$ **لا يُميز** عن العشوائي الحقيقي لمن لا يملك $k$.\n- **ChaCha20** (ARX): **سريع في البرمجيات**، بينما AES سريع أساساً **بتعليمات عتادية (AES-NI)** نادرة في المتحكمات الصغيرة. **ChaCha20-Poly1305** مجموعة معيارية في **TLS 1.3**.\n- **إعادة استعمال (key, nonce):** $c_1\\oplus c_2=m_1\\oplus m_2$ ← **الـ keystream يُلغى**، فيحصل المهاجم على XOR النصين، وهو غالباً كافٍ لاسترجاعهما **دون معرفة المفتاح**.\n\n### 4) أنماط التشغيل (Modes of operation)\n| النمط | الآلية | الملاحظة |\n|---|---|---|\n| **ECB** | كل كتلة **مستقلة** | **غير آمن**: كتل نص متطابقة ← كتل مشفرة **متطابقة**؛ لا يُستعمل أبداً |\n| **CBC** | كل كتلة **XOR مع المشفرة السابقة** قبل التشفير | يحتاج **IV غير متوقع**؛ تشفير **تسلسلي**؛ **بلا سلامة** مدمجة |\n| **CTR** | الـ block cipher **مولد keystream** على **عداد** | **متوازي** وفعال؛ **بلا سلامة**؛ الـ nonce **لا يتكرر أبداً** |\n| **GCM** | **CTR + tag مصادقة** في حقل Galois | **سرية + سلامة** في مرور واحد؛ في **TLS 1.2/1.3**؛ الـ nonce لا يتكرر تحت نفس المفتاح |\n\n- **لماذا يفشل ECB بصرياً؟** صورة bitmap مشفرة بـ ECB **يظهر شكلها**؛ و**حساس باب** يرسل «closed» مراراً ينتج **كتلاً متكررة** ← المهاجم يستنتج نمط الفتح/الإغلاق **دون المفتاح**.\n\n### 5) التشفير غير المتماثل (الشكل 1 يمين)\n- **زوج مفاتيح** مختلف ومرتبط رياضياً $(pk, sk)$: التشفير بـ **العام** وفك التشفير بـ **الخاص**، و**استنتاج $sk$ من $pk$ غير ممكن حسابياً**.\n- يحل **مشكلة توزيع المفاتيح**: طرفان لم يلتقيا يتواصلان بسرية ما دام **المفتاح العام للمستقبل معروفاً بأصالة**.\n\n**RSA:**\n- اختر أوليين $p, q$؛ $n=pq$؛ $\\varphi(n)=(p-1)(q-1)$؛ $e$ أولي مع $\\varphi(n)$؛ $d$ بحيث $ed\\equiv1 \\pmod{\\varphi(n)}$. العام $(n,e)$، الخاص $(n,d)$.\n- **التشفير** $c=m^e \\bmod n$، **فك التشفير** $m=c^d \\bmod n$ (الصحة من **مبرهنة أويلر** و CRT).\n- **مثال الدرس:** $p=61, q=53$ ← $n=3233$، $\\varphi=60\\times52=3120$، $e=17$ ← $d=2753$. تشفير $m=65$: $c=65^{17}\\bmod 3233=2790$؛ فك: $2790^{2753}\\bmod 3233=65$.\n- **Textbook RSA حتمي (deterministic)** ← في الواقع يُضاف **padding عشوائي (OAEP)**. والمعامل الحقيقي **≥ 2048 bit**.\n- **الأمان:** صعوبة **تحليل الأعداد (factorization)**: بدون $p, q$ لا نحسب $\\varphi(n)$ ← لا نحسب $d$. كسر RSA **ليس أصعب** من تحليل $n$ (هل هو بنفس الصعوبة؟ سؤال **مفتوح**).\n\n**ECC: لماذا يفضلها IoT؟**\n- **ECDLP:** لنقطة أساس عامة $G$ و $Q=dG$، استرجاع $d$. أفضل الهجمات الكلاسيكية على ECDLP **أسية كاملة**، وعلى التحليل **تحت أسية** ← مفاتيح ECC **أصغر بكثير**.\n- **256-bit ECC ≈ 3072-bit RSA**: **32 بايت مقابل 384 بايت** للمفتاح وحساب أسرع ← ملفات DTLS للأجهزة المقيدة **تفضل ECC**.\n- **المعادلة:** على حقل أولي $y^2\\equiv x^3+ax+b \\pmod p$ مع $4a^3+27b^2\\not\\equiv0$؛ على حقل ثنائي $y^2+xy=x^3+ax^2+b$ مع $b\\neq0$. **مثال:** **BLE Secure Connections** يستعمل **ECDH** لأن RSA يستهلك طاقة بطارية الزر.\n\n### 6) Hybrid encryption\n1. ولّد **مفتاح جلسة** متماثل عشوائي $k$.\n2. شفّر الرسالة الكبيرة **بالمتماثل السريع**: $c_1=Enc_{sym}(k,m)$.\n3. شفّر **المفتاح القصير فقط** بغير المتماثل البطيء: $c_2=Enc_{asym}(pk,k)$.\n4. أرسل $(c_1,c_2)$. المستقبل يسترجع $k$ بـ $sk$ ثم $m$ بـ $k$.\n- **TLS/DTLS = hybrid:** المصافحة (ECDHE + شهادات) فقط لإنشاء **مفتاح جلسة**، ثم البيانات بـ **AES-GCM** أو **ChaCha20-Poly1305**. المصافحة هي الجزء **المكلف**.\n\n### 7) Padding: قصة تحذيرية\n- **Padding oracle:** إذا كشف النظام (ولو **بفرق توقيت** أو **رسالة خطأ مختلفة**) هل الـ padding صحيح، يستغل المهاجم هذا التسرب عبر **استعلامات كثيرة** ليفك التشفير **دون المفتاح**.\n- **العلاج:** **التشفير الموثّق** (AES-GCM بدل CBC) و **OAEP** بدل PKCS#1 v1.5 ← النص المعدّل **يُرفض** فوراً. **مثال حقيقي: POODLE (2014)** استغل padding وضع CBC في **SSL 3.0** لفك أجزاء من حركة الويب **بايتاً بايتاً**.\n\n### 8) التوقيعات الرقمية: نظرة أولى (الشكل 2)\n- **ثلاث خوارزميات:** $KeyGen\\to(pk,sk)$، $Sign(sk,m)\\to\\sigma$، $Verify(pk,m,\\sigma)\\to\\{0,1\\}$. **الصحة**: التوقيع الصحيح يُقبل؛ **عدم القابلية للتزوير (unforgeability)**: تزوير $\\sigma$ لرسالة جديدة دون $sk$ غير ممكن.\n- **نوقّع hash الرسالة** لا الرسالة: **كفاءة** (حجم ثابت) ولأن textbook RSA على الرسائل **قابل للتشكيل والتزوير** ← hash + padding (**RSA-PSS**).\n- **توقيع RSA:** $\\sigma=H(m)^d \\bmod n$؛ تحقق: $\\sigma^e \\bmod n = H(m)$. فقط صاحب $d$ يوقّع، وكل من له $(n,e)$ يتحقق.\n- **تحديثات firmware موقعة:** المصنّع يوقّع، والجهاز فيه **المفتاح العام في ROM** ويتحقق قبل التثبيت ← firmware مزور **يُرفض**.\n- **ثغرة:** إن خُزن المفتاح العام في **فلاش قابل للكتابة**، يستبدله المهاجم بمفتاحه ويوقّع firmware خبيثاً ← التحقق «ينجح». الحل: المفتاح (أو hash له) في ذاكرة **غير قابلة للتعديل** (**OTP fuses**).\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) مبادئ التشفير\n- **Cryptosystem:** خماسية $(M, C, K, Enc, Dec)$ مع $Enc: K\\times M\\to C$ و $Dec: K\\times C\\to M$ بحيث $Dec(k, Enc(k,m)) = m$ (**الصحة correctness**).\n- **مبدأ Kerckhoffs:** يجب أن يبقى النظام آمناً **حتى لو كان كل شيء عنه عاماً إلا المفتاح**. الأمان في **سرية $k$** لا في سرية الخوارزمية.\n- **مثال مخالف:** بطاقة **Mifare Classic** (نقل، تحكم بالدخول) اعتمدت شيفرة خاصة سرية (**CRYPTO1**)؛ بعد الهندسة العكسية حوالي **2007–2008** ظهر أنها **ضعيفة** وأمكن **استنساخ** البطاقات. الهندسة العكسية لـ firmware أمر روتيني في IoT؛ أما **AES و RSA** فمصممة لتبقى آمنة رغم أن الخصم يعرفها.\n- **الأهداف بدقة:** **Confidentiality** = من يرى $Enc(k,m)$ لا يتعلم شيئاً عن $m$ إلا **طولها**؛ **Integrity** = أي تعديل على النص المشفر **يُكتشف**؛ **Authentication** = المستقبل يتحقق من **المصدر**. التشفير وحده = **السرية**؛ **التوقيعات** = السلامة والمصادقة.\n\n### 2) التشفير المتماثل (الشكل 1 يسار)\n- **نفس المفتاح** للتشفير وفك التشفير: $k_{enc}=k_{dec}=k$. يجب أن يتقاسمه الطرفان **عبر قناة سرية قبل** أي اتصال مشفر.\n- **Block cipher:** عائلة **تباديل** $E_k:\\{0,1\\}^n\\to\\{0,1\\}^n$؛ لكل $k$، $E_k$ **تقابل (bijection)** قابل للعكس $D_k=E_k^{-1}$. تعمل على **كتل ثابتة** (مثلاً 128 bit).\n- **AES** = **SPN (substitution–permutation network)**: في كل جولة **S-box غير خطي** (**confusion**، مقاومة التحليل الخطي والتفاضلي) ثم **خلط خطي وتبديل** (**diffusion**: كل بت دخل يؤثر في الخرج). **AES-128 = 10 جولات**.\n- **IoT:** AES-128 يحتاج بضعة KB من الكود: ممكن لكن ضيق على أصغر الحساسات 8-bit ← **التشفير الخفيف**: **PRESENT** (SPN بـ S-box من 4 bit) و **SPECK** (**ARX**: add/rotate/xor) يقايضان هامش أمان بحجم أصغر.\n- **مشكلة الرسائل القصيرة:** قراءة حرارة من بضع بايتات داخل كتلة 128 bit ← **هدر** (padding كبير نسبياً) و**تسرب أنماط** إذا شُفّرت كتلة كتلة. الحل = **mode of operation** (مثل **CTR** أو **GCM**) يحول الـ block cipher إلى شيء **شبيه بالتدفق**، غالباً مع **tag مصادقة** (AES-GCM).\n\n### 3) Stream ciphers\n- يولّد **keystream** عشوائي ظاهرياً $Z=z_1z_2\\dots$ من مفتاح $k$ و(اختيارياً) **nonce**: $c_i=m_i\\oplus z_i$، وفك التشفير نفسه لأن $m_i\\oplus z_i\\oplus z_i=m_i$. الأمان: $Z$ **لا يُميز** عن العشوائي الحقيقي لمن لا يملك $k$.\n- **ChaCha20** (ARX): **سريع في البرمجيات**، بينما AES سريع أساساً **بتعليمات عتادية (AES-NI)** نادرة في المتحكمات الصغيرة. **ChaCha20-Poly1305** مجموعة معيارية في **TLS 1.3**.\n- **إعادة استعمال (key, nonce):** $c_1\\oplus c_2=m_1\\oplus m_2$ ← **الـ keystream يُلغى**، فيحصل المهاجم على XOR النصين، وهو غالباً كافٍ لاسترجاعهما **دون معرفة المفتاح**.\n\n### 4) أنماط التشغيل (Modes of operation)\n| النمط | الآلية | الملاحظة |\n|---|---|---|\n| **ECB** | كل كتلة **مستقلة** | **غير آمن**: كتل نص متطابقة ← كتل مشفرة **متطابقة**؛ لا يُستعمل أبداً |\n| **CBC** | كل كتلة **XOR مع المشفرة السابقة** قبل التشفير | يحتاج **IV غير متوقع**؛ تشفير **تسلسلي**؛ **بلا سلامة** مدمجة |\n| **CTR** | الـ block cipher **مولد keystream** على **عداد** | **متوازي** وفعال؛ **بلا سلامة**؛ الـ nonce **لا يتكرر أبداً** |\n| **GCM** | **CTR + tag مصادقة** في حقل Galois | **سرية + سلامة** في مرور واحد؛ في **TLS 1.2/1.3**؛ الـ nonce لا يتكرر تحت نفس المفتاح |\n\n- **لماذا يفشل ECB بصرياً؟** صورة bitmap مشفرة بـ ECB **يظهر شكلها**؛ و**حساس باب** يرسل «closed» مراراً ينتج **كتلاً متكررة** ← المهاجم يستنتج نمط الفتح/الإغلاق **دون المفتاح**.\n\n### 5) التشفير غير المتماثل (الشكل 1 يمين)\n- **زوج مفاتيح** مختلف ومرتبط رياضياً $(pk, sk)$: التشفير بـ **العام** وفك التشفير بـ **الخاص**، و**استنتاج $sk$ من $pk$ غير ممكن حسابياً**.\n- يحل **مشكلة توزيع المفاتيح**: طرفان لم يلتقيا يتواصلان بسرية ما دام **المفتاح العام للمستقبل معروفاً بأصالة**.\n\n**RSA:**\n- اختر أوليين $p, q$؛ $n=pq$؛ $\\varphi(n)=(p-1)(q-1)$؛ $e$ أولي مع $\\varphi(n)$؛ $d$ بحيث $ed\\equiv1 \\pmod{\\varphi(n)}$. العام $(n,e)$، الخاص $(n,d)$.\n- **التشفير** $c=m^e \\bmod n$، **فك التشفير** $m=c^d \\bmod n$ (الصحة من **مبرهنة أويلر** و CRT).\n- **مثال الدرس:** $p=61, q=53$ ← $n=3233$، $\\varphi=60\\times52=3120$، $e=17$ ← $d=2753$. تشفير $m=65$: $c=65^{17}\\bmod 3233=2790$؛ فك: $2790^{2753}\\bmod 3233=65$.\n- **Textbook RSA حتمي (deterministic)** ← في الواقع يُضاف **padding عشوائي (OAEP)**. والمعامل الحقيقي **≥ 2048 bit**.\n- **الأمان:** صعوبة **تحليل الأعداد (factorization)**: بدون $p, q$ لا نحسب $\\varphi(n)$ ← لا نحسب $d$. كسر RSA **ليس أصعب** من تحليل $n$ (هل هو بنفس الصعوبة؟ سؤال **مفتوح**).\n\n**ECC: لماذا يفضلها IoT؟**\n- **ECDLP:** لنقطة أساس عامة $G$ و $Q=dG$، استرجاع $d$. أفضل الهجمات الكلاسيكية على ECDLP **أسية كاملة**، وعلى التحليل **تحت أسية** ← مفاتيح ECC **أصغر بكثير**.\n- **256-bit ECC ≈ 3072-bit RSA**: **32 بايت مقابل 384 بايت** للمفتاح وحساب أسرع ← ملفات DTLS للأجهزة المقيدة **تفضل ECC**.\n- **المعادلة:** على حقل أولي $y^2\\equiv x^3+ax+b \\pmod p$ مع $4a^3+27b^2\\not\\equiv0$؛ على حقل ثنائي $y^2+xy=x^3+ax^2+b$ مع $b\\neq0$. **مثال:** **BLE Secure Connections** يستعمل **ECDH** لأن RSA يستهلك طاقة بطارية الزر.\n\n### 6) Hybrid encryption\n1. ولّد **مفتاح جلسة** متماثل عشوائي $k$.\n2. شفّر الرسالة الكبيرة **بالمتماثل السريع**: $c_1=Enc_{sym}(k,m)$.\n3. شفّر **المفتاح القصير فقط** بغير المتماثل البطيء: $c_2=Enc_{asym}(pk,k)$.\n4. أرسل $(c_1,c_2)$. المستقبل يسترجع $k$ بـ $sk$ ثم $m$ بـ $k$.\n- **TLS/DTLS = hybrid:** المصافحة (ECDHE + شهادات) فقط لإنشاء **مفتاح جلسة**، ثم البيانات بـ **AES-GCM** أو **ChaCha20-Poly1305**. المصافحة هي الجزء **المكلف**.\n\n### 7) Padding: قصة تحذيرية\n- **Padding oracle:** إذا كشف النظام (ولو **بفرق توقيت** أو **رسالة خطأ مختلفة**) هل الـ padding صحيح، يستغل المهاجم هذا التسرب عبر **استعلامات كثيرة** ليفك التشفير **دون المفتاح**.\n- **العلاج:** **التشفير الموثّق** (AES-GCM بدل CBC) و **OAEP** بدل PKCS#1 v1.5 ← النص المعدّل **يُرفض** فوراً. **مثال حقيقي: POODLE (2014)** استغل padding وضع CBC في **SSL 3.0** لفك أجزاء من حركة الويب **بايتاً بايتاً**.\n\n### 8) التوقيعات الرقمية: نظرة أولى (الشكل 2)\n- **ثلاث خوارزميات:** $KeyGen\\to(pk,sk)$، $Sign(sk,m)\\to\\sigma$، $Verify(pk,m,\\sigma)\\to\\{0,1\\}$. **الصحة**: التوقيع الصحيح يُقبل؛ **عدم القابلية للتزوير (unforgeability)**: تزوير $\\sigma$ لرسالة جديدة دون $sk$ غير ممكن.\n- **نوقّع hash الرسالة** لا الرسالة: **كفاءة** (حجم ثابت) ولأن textbook RSA على الرسائل **قابل للتشكيل والتزوير** ← hash + padding (**RSA-PSS**).\n- **توقيع RSA:** $\\sigma=H(m)^d \\bmod n$؛ تحقق: $\\sigma^e \\bmod n = H(m)$. فقط صاحب $d$ يوقّع، وكل من له $(n,e)$ يتحقق.\n- **تحديثات firmware موقعة:** المصنّع يوقّع، والجهاز فيه **المفتاح العام في ROM** ويتحقق قبل التثبيت ← firmware مزور **يُرفض**.\n- **ثغرة:** إن خُزن المفتاح العام في **فلاش قابل للكتابة**، يستبدله المهاجم بمفتاحه ويوقّع firmware خبيثاً ← التحقق «ينجح». الحل: المفتاح (أو hash له) في ذاكرة **غير قابلة للتعديل** (**OTP fuses**).\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 9) مثال توقيع RSA بنفس الأرقام (محسوب)\n- نفترض $H(m)=65$ (للتبسيط). $\\sigma = 65^{2753} \\bmod 3233 = 588$.\n- التحقق: $588^{17} \\bmod 3233 = 65 = H(m)$ ← **مقبول**.\n- قارن: **التشفير** يستعمل $e$ (العام) و**التوقيع** يستعمل $d$ (الخاص): نفس الـ trapdoor بأدوار معكوسة.\n\n### 10) مثال إعادة استعمال keystream (4 bits)\n- $m_1=1010$، $m_2=0110$، $Z=1100$ ← $c_1=0110$، $c_2=1010$.\n- $c_1\\oplus c_2 = 1100 = m_1\\oplus m_2$ ← اختفى $Z$ تماماً.\n\n### 11) ربط بامتحان 2025/26\n- **متماثل مقابل غير متماثل (سؤال قصير 3):** المتماثل **مفتاح سري واحد**، **خفيف وسريع** ← مناسب للأجهزة المقيدة؛ غير المتماثل **زوج عام/خاص** ← **مصادقة أقوى** وحل لتوزيع المفاتيح لكن **كلفة حسابية أعلى**. عملياً نجمعهما (**hybrid**).\n- **هدف التشفير (QCM 4):** حماية **سرية البيانات وسلامتها** (السلامة بأنماط موثّقة مثل GCM أو بالتوقيع).\n"
+ },
+ "example": {
+  "title": "مثال محلول: RSA بأرقام صغيرة (من الدرس)",
+  "src": "course",
+  "md": "**المسألة:** $p=61$، $q=53$، $e=17$. احسب $n$، $\\varphi(n)$، $d$، ثم شفّر $m=65$ وفك التشفير.\n\n**الحل خطوة بخطوة:**\n1. $n = 61\\times53 = 3233$.\n2. $\\varphi(n) = (61-1)(53-1) = 60\\times52 = 3120$.\n3. $e=17$ أولي مع 3120 ✓. نبحث $d$ بحيث $17d\\equiv1 \\pmod{3120}$ ← $d=2753$. **تحقق:** $17\\times2753 = 46801 = 15\\times3120+1$ ✓.\n4. **التشفير:** $c = 65^{17} \\bmod 3233 = 2790$.\n5. **فك التشفير:** $m = 2790^{2753} \\bmod 3233 = 65$ ✓.\n\n**ملاحظات للامتحان:**\n- المفتاح العام $(3233, 17)$، الخاص $(3233, 2753)$.\n- المهاجم يعرف $n=3233$ لكن **بدون تحليله** إلى $61\\times53$ لا يحسب $\\varphi$ ولا $d$ (هنا سهل لأن $n$ صغير؛ الحقيقي ≥ 2048 bit).\n- Textbook RSA **حتمي**: نفس $m$ ← نفس $c$ دائماً ← في الواقع **OAEP**."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "Hybrid encryption (مثل TLS)",
+   "nodes": [
+    {
+     "t": "1. Fresh session key k",
+     "d": "random symmetric key"
+    },
+    {
+     "t": "2. c1 = Enc_sym(k, m)",
+     "d": "fast: AES-GCM / ChaCha20"
+    },
+    {
+     "t": "3. c2 = Enc_asym(pk, k)",
+     "d": "slow, but only the short key"
+    },
+    {
+     "t": "4. Send (c1, c2)",
+     "d": "receiver: sk → k → m"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "التوقيع والتحقق (الشكل 2)",
+   "nodes": [
+    {
+     "t": "Hash H(m)",
+     "d": "SHA-256"
+    },
+    {
+     "t": "Sign with sk",
+     "d": "σ = Sign(sk, H(m))"
+    },
+    {
+     "t": "Send (m, σ)",
+     "d": "over the network"
+    },
+    {
+     "t": "Verify with pk",
+     "d": "Verify(pk, H(m), σ) → accept / reject"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Cryptosystem",
+   "ar": "(M, C, K, Enc, Dec) مع شرط الصحة"
+  },
+  {
+   "term": "Kerckhoffs's principle",
+   "ar": "الأمان في سرية المفتاح لا الخوارزمية"
+  },
+  {
+   "term": "Symmetric encryption",
+   "ar": "نفس المفتاح للتشفير وفك التشفير"
+  },
+  {
+   "term": "Block cipher",
+   "ar": "تبديل قابل للعكس على كتل ثابتة الحجم"
+  },
+  {
+   "term": "SPN",
+   "ar": "شبكة تعويض وتبديل (AES)"
+  },
+  {
+   "term": "Confusion / Diffusion",
+   "ar": "S-box غير خطي / نشر أثر كل بت"
+  },
+  {
+   "term": "Stream cipher",
+   "ar": "keystream مع XOR"
+  },
+  {
+   "term": "Nonce",
+   "ar": "قيمة تُستعمل مرة واحدة فقط"
+  },
+  {
+   "term": "Mode of operation",
+   "ar": "طريقة تطبيق block cipher على رسائل طويلة"
+  },
+  {
+   "term": "ECB / CBC / CTR / GCM",
+   "ar": "مستقل (غير آمن) / تسلسلي بـ IV / عداد / عداد + tag"
+  },
+  {
+   "term": "Asymmetric encryption",
+   "ar": "زوج مفاتيح عام/خاص"
+  },
+  {
+   "term": "RSA",
+   "ar": "c = m^e mod n، أمانه من صعوبة التحليل"
+  },
+  {
+   "term": "ECDLP",
+   "ar": "استرجاع d من Q = dG؛ أساس ECC"
+  },
+  {
+   "term": "Hybrid encryption",
+   "ar": "مفتاح جلسة متماثل مشفر بالعام"
+  },
+  {
+   "term": "OAEP",
+   "ar": "padding عشوائي آمن لتشفير RSA"
+  },
+  {
+   "term": "Padding oracle",
+   "ar": "تسرب صحة الـ padding يسمح بفك التشفير"
+  },
+  {
+   "term": "Authenticated encryption",
+   "ar": "تشفير يضمن السرية والسلامة (GCM)"
+  },
+  {
+   "term": "Digital signature",
+   "ar": "KeyGen، Sign، Verify؛ سلامة + مصادقة"
+  },
+  {
+   "term": "OTP fuses",
+   "ar": "ذاكرة تُكتب مرة واحدة لحفظ المفتاح العام"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "Cryptosystem + Kerckhoffs",
+   "count": "تعريفان + مثال",
+   "remember": "- $(M,C,K,Enc,Dec)$ مع $Dec(k,Enc(k,m))=m$.\n- **Kerckhoffs:** آمن حتى لو كان **كل شيء عاماً إلا المفتاح**.\n- مخالف: **Mifare Classic / CRYPTO1** (2007–2008، استنساخ).",
+   "exam": "A cryptosystem is a tuple (M, C, K, Enc, Dec) such that decrypting the encryption of any message under the same key returns the message (correctness). Kerckhoffs's principle states that a cryptosystem should remain secure even if everything about it except the key is public; security must reside in the secrecy of the key, not of the algorithm. Mifare Classic's proprietary CRYPTO1 cipher violated this and was broken after reverse engineering, allowing cards to be cloned.",
+   "hook": "**انشر القفل، واحفظ المفتاح**.",
+   "one": "الأمان في المفتاح، لا في إخفاء الخوارزمية."
+  },
+  {
+   "id": "m2",
+   "title": "متماثل مقابل غير متماثل",
+   "count": "مقارنة",
+   "remember": "- **متماثل:** مفتاح **واحد** مشترك، **سريع خفيف** (AES، ChaCha20)؛ المشكلة **توزيع المفتاح**.\n- **غير متماثل:** $(pk, sk)$، لا يُستنتج $sk$ من $pk$؛ يحل التوزيع، **أبطأ** (RSA، ECC).\n- عملياً: **hybrid**.",
+   "exam": "Symmetric encryption uses the same secret key for encryption and decryption; it is lightweight and fast, suiting constrained IoT devices, but both parties must first share the key over a secret channel. Asymmetric encryption uses a related key pair: anyone encrypts with the public key and only the private-key holder decrypts, and the private key cannot feasibly be derived from the public one. It solves key distribution and supports stronger authentication, at a higher computational cost; real systems combine both in hybrid encryption.",
+   "hook": "**نسخة مفتاح واحد مقابل صندوق بريد**.",
+   "one": "المتماثل سريع ويحتاج مفتاحاً مشتركاً، وغير المتماثل يحل التوزيع ببطء."
+  },
+  {
+   "id": "m3",
+   "title": "AES والتشفير الخفيف",
+   "count": "SPN + أمثلة",
+   "remember": "- Block cipher = تبديل قابل للعكس على كتل (128 bit).\n- **AES = SPN:** S-box (**confusion**) + خلط وتبديل (**diffusion**)؛ **AES-128 = 10 جولات**.\n- خفيف: **PRESENT** (S-box 4-bit) · **SPECK** (ARX).",
+   "exam": "A block cipher is a family of key-indexed permutations on fixed-size blocks, each invertible. AES is a substitution-permutation network: each round applies a non-linear S-box for confusion followed by linear mixing and permutation for diffusion; AES-128 uses 10 rounds. Because AES is tight on the smallest 8-bit sensors, lightweight ciphers such as PRESENT (an SPN with a 4-bit S-box) and SPECK (an add-rotate-xor cipher) trade some security margin for a smaller footprint.",
+   "hook": "**عوّض ثم انشر، عشر مرات**.",
+   "one": "AES يخلط ويبعثر في جولات، والخفيف أصغر للحساسات."
+  },
+  {
+   "id": "m4",
+   "title": "Stream cipher وإعادة الـ nonce",
+   "count": "صيغة + خطر",
+   "remember": "- $c_i=m_i\\oplus z_i$؛ فك التشفير نفسه.\n- **ChaCha20** سريع برمجياً (AES يحتاج AES-NI).\n- إعادة (key, nonce) ← $c_1\\oplus c_2=m_1\\oplus m_2$.",
+   "exam": "A stream cipher generates a pseudorandom keystream from a key and optional nonce and XORs it with the plaintext; decryption is the same operation. ChaCha20 is favoured on constrained devices because it is fast in pure software, whereas AES is fast mainly with hardware instructions. If the same key and nonce are reused, c1 XOR c2 equals m1 XOR m2: the keystream cancels and the attacker can often recover both plaintexts without the key.",
+   "hook": "**نفس الـ nonce مرتين = المفتاح يختفي**.",
+   "one": "XOR مع تدفق عشوائي، ولا تكرر الـ nonce أبداً."
+  },
+  {
+   "id": "m5",
+   "title": "أنماط التشغيل",
+   "count": "4",
+   "remember": "- **ECB:** مستقل ← أنماط ظاهرة، **لا يُستعمل**.\n- **CBC:** XOR مع السابق، **IV غير متوقع**، تسلسلي، بلا سلامة.\n- **CTR:** عداد، متوازي، بلا سلامة، nonce لا يتكرر.\n- **GCM:** CTR + tag ← **سرية + سلامة** (TLS).",
+   "exam": "ECB encrypts each block independently, so identical plaintext blocks give identical ciphertext blocks and patterns leak; it must not be used for real data. CBC XORs each block with the previous ciphertext, needs an unpredictable IV, is sequential and has no built-in integrity. CTR turns the block cipher into a keystream generator over a counter: parallelizable but without integrity, and the nonce must never repeat. GCM combines CTR with a Galois-field authentication tag, providing confidentiality and integrity in one pass.",
+   "hook": "**E يكشف، B يسلسل، T يعدّ، G يختم**.",
+   "one": "GCM هو النمط الذي يحمي السرية والسلامة معاً."
+  },
+  {
+   "id": "m6",
+   "title": "RSA",
+   "count": "مفاتيح + صيغتان + مثال",
+   "remember": "- $n=pq$، $\\varphi=(p-1)(q-1)$، $ed\\equiv1 \\pmod{\\varphi}$.\n- $c=m^e \\bmod n$، $m=c^d \\bmod n$.\n- مثال: $n=3233$، $e=17$، $d=2753$: $65\\to2790\\to65$.\n- أمان: **التحليل**؛ textbook حتمي ← **OAEP**.",
+   "exam": "RSA key generation chooses large primes p and q, computes n = pq and phi(n) = (p-1)(q-1), chooses e coprime to phi(n) and computes d with ed = 1 mod phi(n); the public key is (n, e) and the private key (n, d). Encryption is c = m^e mod n and decryption m = c^d mod n. With p = 61, q = 53, e = 17: n = 3233, phi = 3120, d = 2753, and m = 65 encrypts to 2790. Security rests on integer factorization; textbook RSA is deterministic, so OAEP padding is added.",
+   "hook": "**61 × 53 = 3233، و 65 تصبح 2790**.",
+   "one": "RSA يقوم على صعوبة تحليل n."
+  },
+  {
+   "id": "m7",
+   "title": "ECC و Hybrid",
+   "count": "2",
+   "remember": "- **ECC:** ECDLP ($Q=dG$)، هجماته **أسية كاملة** ← **256-bit ≈ 3072-bit RSA** (32 مقابل 384 بايت). BLE يستعمل **ECDH**.\n- **Hybrid:** مفتاح جلسة $k$ ← $c_1=Enc_{sym}(k,m)$، $c_2=Enc_{asym}(pk,k)$ ← **TLS**.",
+   "exam": "Elliptic-curve cryptography relies on the elliptic-curve discrete logarithm problem, recovering d from Q = dG, for which only fully exponential classical attacks are known, so a 256-bit ECC key offers security comparable to a 3072-bit RSA key; constrained devices therefore prefer ECC. Hybrid encryption generates a fresh symmetric session key, encrypts the bulk message with a fast symmetric cipher and encrypts only the session key with the public key; TLS and DTLS follow this principle.",
+   "hook": "**المفتاح الصغير في الصندوق البطيء، والبيانات في السريع**.",
+   "one": "ECC مفاتيح صغيرة، والهجين يجمع سرعة المتماثل بسهولة العام."
+  },
+  {
+   "id": "m8",
+   "title": "Padding oracle والتوقيعات",
+   "count": "هجوم + تعريف + تطبيق",
+   "remember": "- **Padding oracle:** تسرب صحة الـ padding ← فك دون مفتاح (**POODLE 2014**) ← GCM و **OAEP**.\n- **Signature:** KeyGen، Sign، Verify؛ **hash-then-sign**؛ RSA: $\\sigma=H(m)^d$، تحقق $\\sigma^e=H(m)$.\n- firmware موقّع + المفتاح العام في **OTP fuses**.",
+   "exam": "A padding oracle attack exploits a system that reveals, even through timing or distinct errors, whether decrypted padding was valid, letting an attacker decrypt without the key, as in POODLE in 2014; authenticated encryption and OAEP prevent it. A digital signature scheme consists of KeyGen, Sign and Verify with correctness and unforgeability; schemes sign a hash of the message. RSA signs with sigma = H(m)^d mod n and verifies sigma^e mod n = H(m). Signed firmware needs the manufacturer's public key stored in immutable memory.",
+   "hook": "**لا تخبر المهاجم هل الـ padding صحيح، ولا تترك مفتاحك العام قابلاً للكتابة**.",
+   "one": "التشفير الموثّق يمنع oracle، والتوقيع يثبت المصدر والسلامة."
+  }
+ ],
+ "mistakes": [
+  "استعمال **ECB** لأي بيانات حقيقية: يكشف الأنماط.",
+  "قول إن **CTR** أو **CBC** يضمن السلامة: لا، فقط **GCM** (أو MAC/توقيع).",
+  "التوقيع بالمفتاح **العام** أو التشفير بالخاص: **التشفير بالعام، التوقيع بالخاص**.",
+  "حساب $\\varphi(n)=pq$: الصحيح $(p-1)(q-1)$.",
+  "قول إن RSA أفضل للأجهزة المقيدة: **ECC** أصغر وأسرع لنفس الأمان.",
+  "تخزين المفتاح العام للتحقق في **فلاش قابل للكتابة**."
+ ],
+ "think": [
+  {
+   "q": "مورّد IoT يخفي خوارزمية تشفير خاصة غير منشورة في firmware. أعطِ مثالاً حقيقياً على مخالفة Kerckhoffs.",
+   "a": "**Mifare Classic** اعتمدت شيفرة سرية **CRYPTO1**؛ بعد الهندسة العكسية (~2007–2008) ظهرت **ضعيفة** وأمكن **استنساخ** البطاقات. الخوارزميات المعيارية (AES، RSA) تبقى آمنة رغم معرفة الخصم بها."
+  },
+  {
+   "q": "AES يعمل على كتل 128 bit، وقراءة الحرارة بضع بايتات. ما المشكلة وما اسم عائلة الحلول؟",
+   "a": "**هدر** (padding كبير نسبياً) و**تسرب أنماط** إذا شُفّرت كتلة كتلة. الحل: **mode of operation** (مثل **CTR** أو **GCM**) يجعل الـ block cipher شبيهاً بالتدفق، غالباً مع **tag مصادقة**."
+  },
+  {
+   "q": "ماذا يحدث إذا أعيد استعمال نفس (key, nonce) في stream cipher؟",
+   "a": "$c_1\\oplus c_2=m_1\\oplus m_2$: الـ keystream **يُلغى**، والمهاجم يحصل على XOR النصين، وغالباً يكفي لاسترجاعهما **دون المفتاح**."
+  },
+  {
+   "q": "على أي مشكلة رياضية يقوم أمان RSA، ولماذا لا تكفي معرفة n لاسترجاع d؟",
+   "a": "**تحليل الأعداد:** بدون $p$ و $q$ لا نحسب $\\varphi(n)=(p-1)(q-1)$، وبدونه لا نحسب $d$ من $e$."
+  },
+  {
+   "q": "secure boot يتحقق من توقيع firmware لكن المفتاح العام مخزن في فلاش قابل للكتابة. ما الهجوم؟",
+   "a": "المهاجم **يستبدل المفتاح العام** بمفتاحه ويوقّع firmware خبيثاً بالخاص المقابل ← التحقق ينجح ضد **المفتاح الخطأ**. الحل: المفتاح (أو hash له) في **OTP fuses**."
+  }
+ ],
+ "check": [
+  {
+   "id": "sec-02-q1",
+   "type": "mcq",
+   "q": "Kerckhoffs's principle says security must rely on:",
+   "options": [
+    "The secrecy of the algorithm",
+    "The secrecy of the key only",
+    "Hardware tamper resistance",
+    "Long passwords"
+   ],
+   "answer": 1,
+   "explain": "كل شيء عام إلا المفتاح."
+  },
+  {
+   "id": "sec-02-q2",
+   "type": "mcq",
+   "q": "Which mode reveals the outline of an encrypted image?",
+   "options": [
+    "ECB",
+    "CBC",
+    "CTR",
+    "GCM"
+   ],
+   "answer": 0,
+   "explain": "كتل متطابقة ← مشفرة متطابقة."
+  },
+  {
+   "id": "sec-02-q3",
+   "type": "mcq",
+   "q": "Which mode provides both confidentiality and integrity in one pass?",
+   "options": [
+    "ECB",
+    "CBC",
+    "CTR",
+    "GCM"
+   ],
+   "answer": 3,
+   "explain": "CTR + tag مصادقة."
+  },
+  {
+   "id": "sec-02-q4",
+   "type": "tf",
+   "q": "Reusing the same (key, nonce) in a stream cipher lets an attacker compute m1 ⊕ m2.",
+   "answer": true,
+   "explain": "الـ keystream يُلغى."
+  },
+  {
+   "id": "sec-02-q5",
+   "type": "short",
+   "q": "RSA with p = 61, q = 53, e = 17. Compute n, φ(n) and d, and encrypt m = 65.",
+   "model": "n = 3233, φ(n) = 60 × 52 = 3120, d = 2753 since 17 × 2753 = 46801 = 15 × 3120 + 1. c = 65^17 mod 3233 = 2790 (and 2790^2753 mod 3233 = 65)."
+  },
+  {
+   "id": "sec-02-q6",
+   "type": "mcq",
+   "q": "Why do constrained IoT devices prefer ECC over RSA?",
+   "options": [
+    "ECC is symmetric",
+    "Comparable security with much smaller keys and faster computation",
+    "ECC needs no keys",
+    "RSA is broken"
+   ],
+   "answer": 1,
+   "explain": "256-bit ECC ≈ 3072-bit RSA."
+  },
+  {
+   "id": "sec-02-q7",
+   "type": "mcq",
+   "q": "In hybrid encryption, the asymmetric algorithm encrypts:",
+   "options": [
+    "The whole message",
+    "Only the short session key",
+    "The hash of the message",
+    "Nothing"
+   ],
+   "answer": 1,
+   "explain": "البيانات بالمتماثل السريع."
+  },
+  {
+   "id": "sec-02-q8",
+   "type": "mcq",
+   "q": "A padding oracle attack is best prevented by:",
+   "options": [
+    "Using ECB",
+    "Authenticated encryption (e.g., AES-GCM) and OAEP",
+    "Longer passwords",
+    "Disabling TLS"
+   ],
+   "answer": 1,
+   "explain": "النص المعدّل يُرفض فوراً."
+  },
+  {
+   "id": "sec-02-q9",
+   "type": "mcq",
+   "q": "In an RSA signature, the signer uses:",
+   "options": [
+    "The verifier's public key",
+    "Their own private key d",
+    "Their own public key e",
+    "A shared symmetric key"
+   ],
+   "answer": 1,
+   "explain": "σ = H(m)^d mod n."
+  },
+  {
+   "id": "sec-02-q10",
+   "type": "mcq",
+   "q": "AES-128 uses how many rounds?",
+   "options": [
+    "8",
+    "10",
+    "12",
+    "14"
+   ],
+   "answer": 1,
+   "explain": "10 جولات."
+  },
+  {
+   "id": "sec-02-q11",
+   "type": "short",
+   "q": "Compare symmetric and asymmetric encryption for IoT.",
+   "model": "Symmetric: one shared secret key, lightweight and fast, suitable for constrained devices, but the key must be distributed securely beforehand. Asymmetric: public/private key pair, solves key distribution and supports stronger authentication, but has a higher computational cost. Real systems combine them (hybrid encryption, as in TLS)."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Kerckhoffs",
+   "back": "آمن حتى لو كان كل شيء عاماً إلا المفتاح (مثال مخالف: Mifare Classic)"
+  },
+  {
+   "front": "Symmetric vs asymmetric",
+   "back": "مفتاح واحد سريع / زوج عام-خاص يحل التوزيع وأبطأ"
+  },
+  {
+   "front": "AES",
+   "back": "SPN، confusion + diffusion، AES-128 = 10 جولات"
+  },
+  {
+   "front": "Stream cipher",
+   "back": "c = m ⊕ z؛ لا تكرر (key, nonce)"
+  },
+  {
+   "front": "ECB",
+   "back": "كتل مستقلة ← أنماط ظاهرة؛ لا يُستعمل"
+  },
+  {
+   "front": "GCM",
+   "back": "CTR + tag ← سرية + سلامة"
+  },
+  {
+   "front": "RSA keys",
+   "back": "n = pq، φ = (p−1)(q−1)، ed ≡ 1 mod φ"
+  },
+  {
+   "front": "RSA toy",
+   "back": "n = 3233، e = 17، d = 2753؛ 65 → 2790"
+  },
+  {
+   "front": "ECC",
+   "back": "ECDLP؛ 256-bit ≈ 3072-bit RSA"
+  },
+  {
+   "front": "Hybrid",
+   "back": "مفتاح جلسة متماثل للبيانات، مشفر بالعام (TLS)"
+  },
+  {
+   "front": "Padding oracle",
+   "back": "تسرب صحة الـ padding ← فك دون مفتاح (POODLE)؛ العلاج GCM و OAEP"
+  },
+  {
+   "front": "RSA signature",
+   "back": "σ = H(m)^d mod n؛ تحقق σ^e = H(m)"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Where We Are",
+   "where": "الفكرة",
+   "ok": true
+  },
+  {
+   "src": "1 Cryptosystem + Kerckhoffs + Think about it (Mifare)",
+   "where": "الشرح 1، للحفظ 1، فكّر 1، تأكد 1",
+   "ok": true
+  },
+  {
+   "src": "1.1 Security goals revisited",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "2 Symmetric cryptosystem + Figure 1",
+   "where": "الشرح 2، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "2.1 Block ciphers, AES SPN, lightweight ciphers + Think about it",
+   "where": "الشرح 2، للحفظ 3، فكّر 2، تأكد 10",
+   "ok": true
+  },
+  {
+   "src": "2.2 Stream ciphers, ChaCha20 + Think about it (nonce reuse)",
+   "where": "الشرح 3، للحفظ 4، فكّر 3، أعمق 10، تأكد 4",
+   "ok": true
+  },
+  {
+   "src": "2.3 Modes of operation (table) + ECB example",
+   "where": "الشرح 4، للحفظ 5، تأكد 2، 3",
+   "ok": true
+  },
+  {
+   "src": "3 Asymmetric cryptosystem",
+   "where": "الشرح 5، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "3.1 RSA + small-number example + Think about it",
+   "where": "الشرح 5، المثال المحلول، للحفظ 6، فكّر 4، تأكد 5",
+   "ok": true
+  },
+  {
+   "src": "3.2 ECC, ECDLP, key sizes + Think about it (curve equation, BLE)",
+   "where": "الشرح 5، للحفظ 7، تأكد 6",
+   "ok": true
+  },
+  {
+   "src": "3.3 Hybrid encryption + TLS",
+   "where": "الشرح 6، المخطط 1، للحفظ 7، تأكد 7",
+   "ok": true
+  },
+  {
+   "src": "3.4 Padding oracle, POODLE",
+   "where": "الشرح 7، للحفظ 8، تأكد 8",
+   "ok": true
+  },
+  {
+   "src": "4 Digital signatures + Figure 2",
+   "where": "الشرح 8، المخطط 2، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "4.1 RSA signatures, signed firmware + Think about it",
+   "where": "الشرح 8، أعمق 9، فكّر 5، تأكد 9",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "تم التحقق من مثال RSA بالحاسوب: $65^{17} \\bmod 3233 = 2790$ و $2790^{2753} \\bmod 3233 = 65$ و $17\\times2753 \\equiv 1 \\pmod{3120}$."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "معظم فشل أمن IoT يرجع إلى ثغرة تشفيرية. والأمان في **المفتاح** لا في سرية الخوارزمية. والمتماثل سريع، وغير المتماثل يحل توزيع المفاتيح، والهجين يجمعهما.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "Hybrid encryption (مثل TLS)",
+    "items": [
+     {
+      "t": "1. Fresh session key k",
+      "d": "random symmetric key"
+     },
+     {
+      "t": "2. c1 = Enc_sym(k, m)",
+      "d": "fast: AES-GCM / ChaCha20"
+     },
+     {
+      "t": "3. c2 = Enc_asym(pk, k)",
+      "d": "slow, but only the short key"
+     },
+     {
+      "t": "4. Send (c1, c2)",
+      "d": "receiver: sk → k → m"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "التوقيع والتحقق (الشكل 2)",
+    "items": [
+     {
+      "t": "Hash H(m)",
+      "d": "SHA-256"
+     },
+     {
+      "t": "Sign with sk",
+      "d": "σ = Sign(sk, H(m))"
+     },
+     {
+      "t": "Send (m, σ)",
+      "d": "over the network"
+     },
+     {
+      "t": "Verify with pk",
+      "d": "Verify(pk, H(m), σ) → accept / reject"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "استعمال **ECB** لأي بيانات حقيقية: يكشف الأنماط.",
+   "قول إن **CTR** أو **CBC** يضمن السلامة: لا، فقط **GCM** (أو MAC/توقيع).",
+   "التوقيع بالمفتاح **العام** أو التشفير بالخاص: **التشفير بالعام، التوقيع بالخاص**."
+  ],
+  "lesson": [
+   {
+    "h": "مبدأ Kerckhoffs",
+    "md": "النظام يجب أن يبقى آمناً حتى لو كان كل شيء معروفاً **إلا المفتاح**. ومثال من خالفه: بطاقات Mifare Classic التي اُستنسخت."
+   },
+   {
+    "h": "المتماثل وغير المتماثل",
+    "md": "المتماثل مفتاح واحد مشترك، سريع وخفيف مثل AES و ChaCha20، ومشكلته توزيع المفتاح. وغير المتماثل زوج مفاتيح عام وخاص، يحل التوزيع لكنه أبطأ مثل RSA و ECC."
+   },
+   {
+    "h": "الكتلة والتدفق",
+    "md": "الـ AES يعمل على كتل من 128 بت، و AES-128 فيه 10 جولات. وفي التشفير المتدفق نعمل XOR مع تيار مفتاح، و**إعادة نفس nonce** تكشف XOR الرسالتين."
+   },
+   {
+    "h": "أنماط التشغيل",
+    "md": "النمط ECB يُظهر الأنماط فلا يُستعمل. و CBC يحتاج IV غير متوقع. و CTR متوازي و nonce لا يتكرر. و GCM يضيف **السلامة** مع السرية."
+   },
+   {
+    "h": "الـ RSA و ECC",
+    "md": "في RSA أمانه من صعوبة التحليل، والمثال $n = 3233$ و $e = 17$ و $d = 2753$. وفي ECC مفتاح 256 بت يعادل تقريباً RSA بـ 3072 بت، لذلك يناسب الأجهزة الصغيرة."
+   },
+   {
+    "h": "الهجين والتوقيع",
+    "md": "نولّد مفتاح جلسة، نشفّر به البيانات بالمتماثل، ونشفّر المفتاح بالعام، مثل TLS. والتوقيع: نحسب hash ثم نوقّعه بالمفتاح الخاص، والكل يتحقق بالعام.",
+    "v": 0
+   }
+  ]
+ }
+}

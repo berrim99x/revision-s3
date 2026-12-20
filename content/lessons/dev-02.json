@@ -1,0 +1,723 @@
+{
+ "id": "dev-02",
+ "module": "dev",
+ "n": 2,
+ "title": "طبقة الإدراك (perception layer): من الظاهرة الفيزيائية إلى القيمة الرقمية، والمختبر ESP32 + BME280",
+ "titleSrc": "Chapter 1 — §1.2 Layer 1: Device (perception) layer + Lab: Reading Sensor Data with ESP32",
+ "source": {
+  "file": "Course_s_support.pdf",
+  "pages": "2–9",
+  "teacher": "current",
+  "label": "Chapter 1"
+ },
+ "scope": "in",
+ "kinds": [
+  "concepts",
+  "process",
+  "code"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "امتحان 2025/26 طلب **قائمة sensors و actuators** و**سلوك كل شيء** (6 نقاط من 20): هذه هي طبقة الإدراك. امتحانا الساعة الواحدة (Embedded Systems / IoT / CPS) سألا عن **hysteresis** (عتبة 28 °C)، **moving average** ضد relay يتذبذب، **sampling rate مقابل resolution**، و**I2C مقابل SPI**: أفكار تبني على أمثلة هذا الدرس، فشرحناها في «أعمق» مع التعليم «توضيح إضافي».",
+ "idea": "طبقة الإدراك هي **الجسر بين العالم المادي والنظام الرقمي**: تحوّل الظواهر (حرارة، ضغط…) إلى **قيم رقمية**، وتحوّل **الأوامر الرقمية** إلى **أفعال مادية**. وهي **ليست قياساً فقط**: فيها تحويل الإشارة، ADC، معايرة، **معالجة محلية** (متوسط، عتبة)، **تسيير الطاقة** (deep sleep)، تعريف، اتصال، و**تشغيل actuators**. مثال الدرس: **BME280 + ESP32** في بيت بلاستيكي.",
+ "quick": [
+  "4 وظائف أساسية",
+  "Sensing · Identification · Local processing · Actuation",
+  "RFID · NFC · QR",
+  "BME280 (T · H · P)",
+  "ESP32",
+  "جدول 1.1 (10 وظائف)",
+  "سلسلة القياس",
+  "Signal conditioning",
+  "ADC",
+  "Calibration",
+  "I2C / SPI",
+  "المتوسط = 35 °C",
+  "عتبة T > 30 °C",
+  "حدث بدل تدفق",
+  "دورة deep sleep",
+  "Relay → Fan",
+  "حلقة sensing–decision–actuation",
+  "Sensor مقابل sensor node",
+  "الـ Lab: الأسلاك والكود",
+  "Serial 115200",
+  "Pa ÷ 100 = hPa"
+ ],
+ "analogy": "**عقدة الحساس = حارس البيت البلاستيكي.**\n- **الـ BME280** = **ميزان الحرارة** في يده: يقيس فقط.\n- **الـ ESP32** = **عقل الحارس**: لا يتصل بالمدير كل ثانية، بل **يحسب المتوسط** ويتصل **فقط إذا تجاوزت الحرارة 30** (حدث).\n- **deep sleep** = الحارس **ينام** بين جولة وأخرى (كل 5 دقائق) ليوفر طاقته.\n- **الـ relay والمروحة** = يده: يشغّل التهوية بنفسه دون انتظار المدير.\n- **الميزان وحده ليس حارساً**: الحساس ≠ عقدة الحساس.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) دور طبقة الإدراك (Device / perception layer)\n- تحوّل **ظواهر العالم المادي** إلى **معلومات رقمية**، و**الأوامر الرقمية** إلى **أفعال مادية**.\n- تؤدي عادة **4 وظائف أساسية**:\n  1. **Sensing:** قياس كميات فيزيائية: حرارة، ضغط، رطوبة، ضوء، حركة، صوت، تركيز غاز، موقع…\n  2. **Identification:** التعرّف على الأشياء أو الأجهزة: **RFID**، **NFC**، **QR codes**، معرّفات الأجهزة.\n  3. **Local processing:** **تصفية**، **تحويل**، **تجميع**، أو **معالجة أولية** للقياسات الخام.\n  4. **Actuation:** تنفيذ **فعل مادي** استجابة لأمر.\n\n### 2) مثال الدرس: عقدة حساس في بيت بلاستيكي (greenhouse)\n- **BME280:** حساس بيئي **رقمي** يقيس **الحرارة**، **الرطوبة**، و**الضغط الجوي**.\n- **ESP32:** متحكم دقيق (microcontroller) يقوم بـ **المعالجة المحلية** و**يرسل** البيانات إلى الشبكة.\n- **مسار البيانات (المخطط 2):** البيئة ← **BME280** (sensing، ADC، calibration) ← قياسات رقمية عبر **I2C / SPI** ← **ESP32** (filtering / thresholding) ← **Wi-Fi / BLE** ← طبقة الشبكة.\n\n**الجدول 1.1: وظائف طبقة الإدراك في هذا المثال (10):**\n\n| الوظيفة (Function) | في مثال البيت البلاستيكي |\n|---|---|\n| **Sensing** | الـ BME280 يقيس الحرارة والرطوبة والضغط الجوي |\n| **Signal conversion** | الكمية الفيزيائية تتحول إلى **إشارة كهربائية** داخل الحساس |\n| **Analog-to-Digital Conversion** | الـ **ADC** الداخلي يحوّل الإشارة الكهربائية إلى **قيم رقمية** |\n| **Calibration** | تطبيق **معاملات معايرة المصنع** لتحسين الدقة |\n| **Local processing** | الـ ESP32 يصفّي، يحسب المتوسط، أو يحلل القياسات **قبل الإرسال** |\n| **Identification** | للعقدة **معرّف جهاز فريد** (unique device identifier) |\n| **Communication** | الـ ESP32 يرسل القياسات عبر **Wi-Fi** أو **BLE** |\n| **Energy management** | الـ ESP32 يدخل **deep sleep** بين قياسين متتاليين |\n| **Decision making** | الـ ESP32 يكشف **محلياً** الظروف غير العادية |\n| **Actuation** | الـ ESP32 يتحكم في actuator: **مروحة** أو **مضخة ري** |\n\n### 3) القياس واكتساب البيانات (sensing and data acquisition)\nنفترض أن الحرارة داخل البيت **35 °C**. سلسلة القياس (المخطط 1):\n1. الحرارة الفيزيائية **35 °C**.\n2. **عنصر الاستشعار** (temperature sensing element).\n3. **تغيّر خاصية كهربائية** فيه.\n4. **إشارة كهربائية**.\n5. **تهيئة الإشارة** (signal conditioning).\n6. **ADC** (تحويل تماثلي ← رقمي).\n7. **قيمة رقمية خام** (raw digital value).\n8. **Calibration:** تصحيح القيمة الخام بمعاملات المعايرة وتحويلها إلى كمية فيزيائية مفهومة: **Temperature = 35.0 °C**.\n- ثم يرسل الـ BME280 القياس الرقمي إلى الـ ESP32 عبر واجهة اتصال رقمية: **I2C** أو **SPI**.\n\n### 4) المعالجة المحلية (local processing)\n- العقدة **لا تحتاج** إرسال كل قياس خام. مثال: 5 قياسات متتالية: **34.8، 35.1، 35.0، 34.9، 35.2**.\n- الـ ESP32 يحسب المتوسط:\n\n$$T_{avg} = \\frac{34.8 + 35.1 + 35.0 + 34.9 + 35.2}{5} = \\frac{175.0}{5} = 35\\ ^\\circ C$$\n\n- بدل إرسال 5 قيم، ترسل العقدة: **Temperature = 35 °C**.\n- **الفائدة:** تقليل **عبء الاتصال** (communication overhead)، **حركة الشبكة**، و**استهلاك الطاقة**.\n\n### 5) كشف العتبة (threshold detection)\n- قرار محلي بسيط: **If T > 30 °C, then generate a high-temperature alert.**\n- بدل إرسال كل القياسات باستمرار، الجهاز يولّد **حدثاً (event)** فقط عند حالة مهمة. مثال الرسالة:\n\n```text\nALERT:\nTemperature threshold exceeded\nCurrent temperature = 31 degrees C\n```\n\n- مفيد خصوصاً في الأنظمة **محدودة الموارد** (resource-constrained).\n\n### 6) تسيير الطاقة (energy management)\n- الاستهلاك مشكلة مهمة، خاصة مع **البطاريات**. الـ ESP32 يعمل بهذه الدورة (المخطط 3):\n\n**Deep Sleep → Wake Up → Read Sensor → Process Data → Transmit Data → Deep Sleep**\n\n- مثال: يستيقظ **كل 5 دقائق**، يقيس، يرسل، ثم يعود **فوراً** إلى deep sleep. هذا **يقلل كثيراً** الطاقة المستهلكة.\n\n### 7) إضافة actuator\n- نضيف **مروحة تهوية**: إذا تجاوزت الحرارة **عتبة محددة**، الـ ESP32 يشغّل **relay** موصولاً بالمروحة:\n\n**Temperature Sensor → ESP32 → Is Temperature > 30 °C? → Yes → Relay → Fan** ← حرارة البيت **تنخفض**.\n\n- النتيجة **حلقة كاملة sensing–decision–actuation:**\n\n**Physical Environment → Sensor → Measurement → Controller → Decision → Actuator → Physical Environment**\n\n### 8) خلاصة الدرس (discussion)\n- طبقة الإدراك **ليست محدودة بالقياس**: قد تشمل sensing، signal conversion، ADC، calibration، local processing، energy management، identification، communication، و actuation.\n- **Sensor ≠ sensor node:** الـ **BME280 حساس (sensor)**، أما **BME280 + ESP32 + واجهة الاتصال + قدرات المعالجة + مصدر الطاقة** فهي **عقدة حساس IoT (IoT sensor node)**.\n- طبقة الإدراك هي **الجسر** بين العالم المادي ونظام IoT الرقمي.\n\n### 9) المختبر: قراءة بيانات حساس بـ ESP32 (Lab)\n- **الهدف:** إظهار العمل الأساسي لطبقة الإدراك: وصل **BME280** بـ **ESP32**، قراءة الحرارة والرطوبة والضغط، وعرضها على **حاسوب** موصول بالـ ESP32 عبر **كابل USB**.\n- **المكونات (6):** لوحة ESP32، حساس BME280، **breadboard**، أسلاك (jumper wires)، كابل USB، حاسوب عليه **Arduino IDE**.\n- **المعمارية:** البيئة ← BME280 ← **(I2C)** ← ESP32 ← **(USB)** ← Laptop (**Serial Monitor**).\n- **التوصيلات (الجدول 1.2):**\n\n| BME280 | ESP32 |\n|---|---|\n| VCC | 3.3 V |\n| GND | GND |\n| SDA | GPIO 21 |\n| SCL | GPIO 22 |\n\n- **المكتبات:** Adafruit BME280 Library و Adafruit Unified Sensor (من Library Manager).\n- **البرنامج:**\n\n```cpp\n#include <Wire.h>\n#include <Adafruit_Sensor.h>\n#include <Adafruit_BME280.h>\n\nAdafruit_BME280 bme;\n\nvoid setup()\n{\n    Serial.begin(115200);\n    if (!bme.begin(0x76))\n    {\n        Serial.println(\"BME280 sensor not found!\");\n        while (1);\n    }\n}\n\nvoid loop()\n{\n    float temperature = bme.readTemperature();\n    float humidity = bme.readHumidity();\n    float pressure = bme.readPressure() / 100.0F;\n\n    Serial.print(\"Temperature: \");\n    Serial.print(temperature);\n    Serial.println(\" C\");\n\n    Serial.print(\"Humidity: \");\n    Serial.print(humidity);\n    Serial.println(\" %\");\n\n    Serial.print(\"Pressure: \");\n    Serial.print(pressure);\n    Serial.println(\" hPa\");\n\n    Serial.println(\"--------------------\");\n    delay(2000);\n}\n```\n\n- **التجربة:** افتح الـ Serial Monitor، اضبط **baud rate = 115200**، راقب القياسات، وسجّل **5 قياسات حرارة** في الجدول 1.3.\n- **أسئلة الـ Lab (5):** ما الكميات التي يقيسها BME280؟ ما دور الـ ESP32؟ ما بروتوكول الاتصال بين BME280 و ESP32؟ كيف تنتقل القياسات من الـ ESP32 إلى الحاسوب؟ ما المكوّن الذي يمثل طبقة الإدراك؟ (الأجوبة في «المثال المحلول».)\n- **الخلاصة:** التجربة تُظهر الوظيفة الأساسية لطبقة الإدراك: **استشعار الظواهر المادية وتحويلها إلى معلومات رقمية** يمكن لنظام IoT معالجتها.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) دور طبقة الإدراك (Device / perception layer)\n- تحوّل **ظواهر العالم المادي** إلى **معلومات رقمية**، و**الأوامر الرقمية** إلى **أفعال مادية**.\n- تؤدي عادة **4 وظائف أساسية**:\n  1. **Sensing:** قياس كميات فيزيائية: حرارة، ضغط، رطوبة، ضوء، حركة، صوت، تركيز غاز، موقع…\n  2. **Identification:** التعرّف على الأشياء أو الأجهزة: **RFID**، **NFC**، **QR codes**، معرّفات الأجهزة.\n  3. **Local processing:** **تصفية**، **تحويل**، **تجميع**، أو **معالجة أولية** للقياسات الخام.\n  4. **Actuation:** تنفيذ **فعل مادي** استجابة لأمر.\n\n### 2) مثال الدرس: عقدة حساس في بيت بلاستيكي (greenhouse)\n- **BME280:** حساس بيئي **رقمي** يقيس **الحرارة**، **الرطوبة**، و**الضغط الجوي**.\n- **ESP32:** متحكم دقيق (microcontroller) يقوم بـ **المعالجة المحلية** و**يرسل** البيانات إلى الشبكة.\n- **مسار البيانات (المخطط 2):** البيئة ← **BME280** (sensing، ADC، calibration) ← قياسات رقمية عبر **I2C / SPI** ← **ESP32** (filtering / thresholding) ← **Wi-Fi / BLE** ← طبقة الشبكة.\n\n**الجدول 1.1: وظائف طبقة الإدراك في هذا المثال (10):**\n\n| الوظيفة (Function) | في مثال البيت البلاستيكي |\n|---|---|\n| **Sensing** | الـ BME280 يقيس الحرارة والرطوبة والضغط الجوي |\n| **Signal conversion** | الكمية الفيزيائية تتحول إلى **إشارة كهربائية** داخل الحساس |\n| **Analog-to-Digital Conversion** | الـ **ADC** الداخلي يحوّل الإشارة الكهربائية إلى **قيم رقمية** |\n| **Calibration** | تطبيق **معاملات معايرة المصنع** لتحسين الدقة |\n| **Local processing** | الـ ESP32 يصفّي، يحسب المتوسط، أو يحلل القياسات **قبل الإرسال** |\n| **Identification** | للعقدة **معرّف جهاز فريد** (unique device identifier) |\n| **Communication** | الـ ESP32 يرسل القياسات عبر **Wi-Fi** أو **BLE** |\n| **Energy management** | الـ ESP32 يدخل **deep sleep** بين قياسين متتاليين |\n| **Decision making** | الـ ESP32 يكشف **محلياً** الظروف غير العادية |\n| **Actuation** | الـ ESP32 يتحكم في actuator: **مروحة** أو **مضخة ري** |\n\n### 3) القياس واكتساب البيانات (sensing and data acquisition)\nنفترض أن الحرارة داخل البيت **35 °C**. سلسلة القياس (المخطط 1):\n1. الحرارة الفيزيائية **35 °C**.\n2. **عنصر الاستشعار** (temperature sensing element).\n3. **تغيّر خاصية كهربائية** فيه.\n4. **إشارة كهربائية**.\n5. **تهيئة الإشارة** (signal conditioning).\n6. **ADC** (تحويل تماثلي ← رقمي).\n7. **قيمة رقمية خام** (raw digital value).\n8. **Calibration:** تصحيح القيمة الخام بمعاملات المعايرة وتحويلها إلى كمية فيزيائية مفهومة: **Temperature = 35.0 °C**.\n- ثم يرسل الـ BME280 القياس الرقمي إلى الـ ESP32 عبر واجهة اتصال رقمية: **I2C** أو **SPI**.\n\n### 4) المعالجة المحلية (local processing)\n- العقدة **لا تحتاج** إرسال كل قياس خام. مثال: 5 قياسات متتالية: **34.8، 35.1، 35.0، 34.9، 35.2**.\n- الـ ESP32 يحسب المتوسط:\n\n$$T_{avg} = \\frac{34.8 + 35.1 + 35.0 + 34.9 + 35.2}{5} = \\frac{175.0}{5} = 35\\ ^\\circ C$$\n\n- بدل إرسال 5 قيم، ترسل العقدة: **Temperature = 35 °C**.\n- **الفائدة:** تقليل **عبء الاتصال** (communication overhead)، **حركة الشبكة**، و**استهلاك الطاقة**.\n\n### 5) كشف العتبة (threshold detection)\n- قرار محلي بسيط: **If T > 30 °C, then generate a high-temperature alert.**\n- بدل إرسال كل القياسات باستمرار، الجهاز يولّد **حدثاً (event)** فقط عند حالة مهمة. مثال الرسالة:\n\n```text\nALERT:\nTemperature threshold exceeded\nCurrent temperature = 31 degrees C\n```\n\n- مفيد خصوصاً في الأنظمة **محدودة الموارد** (resource-constrained).\n\n### 6) تسيير الطاقة (energy management)\n- الاستهلاك مشكلة مهمة، خاصة مع **البطاريات**. الـ ESP32 يعمل بهذه الدورة (المخطط 3):\n\n**Deep Sleep → Wake Up → Read Sensor → Process Data → Transmit Data → Deep Sleep**\n\n- مثال: يستيقظ **كل 5 دقائق**، يقيس، يرسل، ثم يعود **فوراً** إلى deep sleep. هذا **يقلل كثيراً** الطاقة المستهلكة.\n\n### 7) إضافة actuator\n- نضيف **مروحة تهوية**: إذا تجاوزت الحرارة **عتبة محددة**، الـ ESP32 يشغّل **relay** موصولاً بالمروحة:\n\n**Temperature Sensor → ESP32 → Is Temperature > 30 °C? → Yes → Relay → Fan** ← حرارة البيت **تنخفض**.\n\n- النتيجة **حلقة كاملة sensing–decision–actuation:**\n\n**Physical Environment → Sensor → Measurement → Controller → Decision → Actuator → Physical Environment**\n\n### 8) خلاصة الدرس (discussion)\n- طبقة الإدراك **ليست محدودة بالقياس**: قد تشمل sensing، signal conversion، ADC، calibration، local processing، energy management، identification، communication، و actuation.\n- **Sensor ≠ sensor node:** الـ **BME280 حساس (sensor)**، أما **BME280 + ESP32 + واجهة الاتصال + قدرات المعالجة + مصدر الطاقة** فهي **عقدة حساس IoT (IoT sensor node)**.\n- طبقة الإدراك هي **الجسر** بين العالم المادي ونظام IoT الرقمي.\n\n### 9) المختبر: قراءة بيانات حساس بـ ESP32 (Lab)\n- **الهدف:** إظهار العمل الأساسي لطبقة الإدراك: وصل **BME280** بـ **ESP32**، قراءة الحرارة والرطوبة والضغط، وعرضها على **حاسوب** موصول بالـ ESP32 عبر **كابل USB**.\n- **المكونات (6):** لوحة ESP32، حساس BME280، **breadboard**، أسلاك (jumper wires)، كابل USB، حاسوب عليه **Arduino IDE**.\n- **المعمارية:** البيئة ← BME280 ← **(I2C)** ← ESP32 ← **(USB)** ← Laptop (**Serial Monitor**).\n- **التوصيلات (الجدول 1.2):**\n\n| BME280 | ESP32 |\n|---|---|\n| VCC | 3.3 V |\n| GND | GND |\n| SDA | GPIO 21 |\n| SCL | GPIO 22 |\n\n- **المكتبات:** Adafruit BME280 Library و Adafruit Unified Sensor (من Library Manager).\n- **البرنامج:**\n\n```cpp\n#include <Wire.h>\n#include <Adafruit_Sensor.h>\n#include <Adafruit_BME280.h>\n\nAdafruit_BME280 bme;\n\nvoid setup()\n{\n    Serial.begin(115200);\n    if (!bme.begin(0x76))\n    {\n        Serial.println(\"BME280 sensor not found!\");\n        while (1);\n    }\n}\n\nvoid loop()\n{\n    float temperature = bme.readTemperature();\n    float humidity = bme.readHumidity();\n    float pressure = bme.readPressure() / 100.0F;\n\n    Serial.print(\"Temperature: \");\n    Serial.print(temperature);\n    Serial.println(\" C\");\n\n    Serial.print(\"Humidity: \");\n    Serial.print(humidity);\n    Serial.println(\" %\");\n\n    Serial.print(\"Pressure: \");\n    Serial.print(pressure);\n    Serial.println(\" hPa\");\n\n    Serial.println(\"--------------------\");\n    delay(2000);\n}\n```\n\n- **التجربة:** افتح الـ Serial Monitor، اضبط **baud rate = 115200**، راقب القياسات، وسجّل **5 قياسات حرارة** في الجدول 1.3.\n- **أسئلة الـ Lab (5):** ما الكميات التي يقيسها BME280؟ ما دور الـ ESP32؟ ما بروتوكول الاتصال بين BME280 و ESP32؟ كيف تنتقل القياسات من الـ ESP32 إلى الحاسوب؟ ما المكوّن الذي يمثل طبقة الإدراك؟ (الأجوبة في «المثال المحلول».)\n- **الخلاصة:** التجربة تُظهر الوظيفة الأساسية لطبقة الإدراك: **استشعار الظواهر المادية وتحويلها إلى معلومات رقمية** يمكن لنظام IoT معالجتها.\n\n### 10) شرح الكود سطراً سطراً\n<span class=\"label-extra\">توضيح إضافي</span>\n- `Wire.h`: مكتبة **I2C** في Arduino. `Adafruit_BME280 bme;`: كائن يمثل الحساس.\n- `Serial.begin(115200)`: يفتح الاتصال التسلسلي (UART عبر USB) بسرعة **115200 bit/s**؛ لذلك يجب ضبط الـ Serial Monitor على **نفس** القيمة، وإلا تظهر رموز غير مفهومة.\n- `bme.begin(0x76)`: يبدأ الحساس على **عنوان I2C 0x76**. عنوان BME280 هو **0x76 أو 0x77** حسب توصيل الطرف SDO؛ إذا ظهر «BME280 sensor not found!» جرّب **0x77** وتحقق من الأسلاك.\n- `while (1);`: يوقف البرنامج إذا لم يوجد الحساس (لا فائدة من الاستمرار).\n- `readPressure()` يعطي الضغط بالـ **Pa**؛ القسمة على **100** تعطي **hPa** (مثلاً 101325 Pa = 1013.25 hPa).\n- `println` ينهي كل سطر بـ **سطر جديد** (newline): هكذا يعرف المستقبِل أين تنتهي الرسالة، لأن UART **يرسل بايتات متتالية بلا حدود رسائل**. (سؤال «UART newline» في امتحان الساعة.)\n- `delay(2000)`: قراءة كل **2 ثانية** تقريباً، أي **0.5 Hz**.\n\n### 11) دقة الـ ADC (resolution)\n<span class=\"label-extra\">توضيح إضافي</span>\n- ADC بـ **n bit** يعطي $2^n$ مستوى. أصغر تغيّر يراه (LSB) $\\approx V_{ref} / 2^n$.\n- **10 bit** و $V_{ref} = 3.3$ V: $2^{10} = 1024$ مستوى، LSB ≈ **3.22 mV**.\n- **12 bit** (ADC الـ ESP32): $2^{12} = 4096$ مستوى، LSB ≈ **0.81 mV**. قيمة خام **2048** (نصف المدى) ≈ **1.65 V**.\n- **الحساسات الرقمية** مثل BME280 فيها ADC **داخلي**، لذلك يصل إلى الـ ESP32 رقم جاهز عبر I2C.\n\n### 12) Sampling rate مقابل resolution (سؤال امتحان)\n<span class=\"label-extra\">توضيح إضافي</span>\n| | **Sampling rate** | **Resolution** |\n|---|---|---|\n| ماذا يقيس | **كم عيّنة في الثانية** (Hz) | **أصغر تغيّر** يُرى في عيّنة واحدة (bits، LSB) |\n| يحدد | التفاصيل **في الزمن** (هل نرى التغيّرات السريعة؟) | التفاصيل **في القيمة** (هل نرى فرق 0.01 °C؟) |\n| إذا رفعناه | بيانات أكثر، طاقة وشبكة أكثر | bits أكثر لكل عيّنة، وقد يصبح التحويل أبطأ |\n| مثال | الـ Lab: كل 2 s = **0.5 Hz** | ADC 12 bit = 4096 مستوى |\n- **قاعدة Nyquist:** لنرى إشارة تتغير بتردد أقصى $f$، نأخذ عيّنات بأكثر من $2f$.\n- **حجم البيانات الخام** = sampling rate × bits per sample. مثال: 20 Hz × 16 bit = **320 bit/s**.\n\n### 13) Hysteresis: عتبتان بدل عتبة واحدة (سؤال امتحان)\n<span class=\"label-extra\">توضيح إضافي</span> عتبة الدرس الواحدة ($T > 30$) تعمل للتنبيه، لكن **للتحكم في مروحة** تسبب مشكلة: إذا بقيت الحرارة **حول العتبة**، الـ relay **يتذبذب** ON/OFF بسرعة (chattering) فيتلف ويهدر الطاقة.\n- **الحل:** **عتبتان**: شغّل عند **29 °C**، أطفئ عند **27 °C**، وبينهما **احتفظ بالحالة السابقة**. (أرقام امتحان الساعة: عتبة 28، ON 29، OFF 27.)\n- **مثال محسوب** (المخطط 4):\n\n| t | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| **T (°C)** | 27.6 | 28.1 | 27.9 | 28.2 | 28.6 | 29.1 | 28.7 | 28.2 | 27.8 | 27.3 | 26.9 | 27.4 | 27.9 | 28.1 | 27.8 |\n| **عتبة واحدة 28** | off | ON | off | ON | ON | ON | ON | ON | off | off | off | off | off | ON | off |\n| **hysteresis 27/29** | off | off | off | off | off | ON | ON | ON | ON | ON | off | off | off | off | off |\n\n- **عتبة واحدة 28:** **6** تبديلات. **Hysteresis 27/29:** **تبديلان** فقط.\n- **الثمن:** الحرارة تتأرجح داخل المجال (27–29)؛ مجال **أعرض** = تبديلات أقل لكن تحكم **أقل دقة**.\n\n### 14) Moving average ضد الضجيج (سؤال امتحان)\n<span class=\"label-extra\">توضيح إضافي</span> متوسط الدرس (5 قيم ← قيمة واحدة) يمكن جعله **متحركاً**: في كل عيّنة نأخذ متوسط **آخر N قيم**. مثال بـ N = 3 وعتبة 30 °C:\n\n| العيّنة | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |\n|---|---|---|---|---|---|---|---|---|---|---|\n| **raw (°C)** | 29.1 | 30.3 | 29.2 | 30.4 | 29.3 | 30.2 | 31.1 | 31.5 | 31.3 | 31.6 |\n| **MA3 (°C)** | — | — | 29.53 | 29.97 | 29.63 | 29.97 | 30.2 | 30.93 | 31.3 | 31.47 |\n| **relay على raw** | off | ON | off | ON | off | ON | ON | ON | ON | ON |\n| **relay على MA3** | off | off | off | off | off | off | ON | ON | ON | ON |\n\n- على القيم الخام: **5** تبديلات (ضجيج). على المتوسط المتحرك: **تبديل واحد**.\n- **الثمن: تأخير (lag).** قفزة نظيفة 29 ← 31: القيم 29، 29، 31، 31، 31 تعطي MA3 = —، —، 29.67، **30.33**، 31؛ الخام يتجاوز 30 في العيّنة 3، والمتوسط في العيّنة **4**: **عيّنة واحدة متأخراً**. N أكبر = أنعم لكن أبطأ.\n- **الأفضل للـ relay:** moving average **+** hysteresis معاً.\n\n### 15) دورة النوم بالأرقام (duty cycle)\n<span class=\"label-extra\">توضيح إضافي</span> **أرقام افتراضية للتوضيح فقط** (ليست من الدرس ولا من وثيقة ESP32): نشط **100 mA** لمدة **2 s**، نوم **0.01 mA** لباقي فترة **5 دقائق (300 s)**:\n\n$$I_{avg} = \\frac{100 \\times 2 + 0.01 \\times 298}{300} \\approx 0.677\\ \\text{mA}$$\n\n- بطارية **2000 mAh**: دائماً نشط ← **20 ساعة**؛ مع deep sleep ← نحو **123 يوماً**.\n- **الثمن:** بين استيقاظين **لا يرى** الجهاز شيئاً؛ نوم أطول = طاقة أقل لكن **استجابة أبطأ** (الدرس 5).\n\n### 16) واجهات الحساس: I2C، SPI، UART\n<span class=\"label-extra\">توضيح إضافي</span> (المقارنة الكاملة في الدرس 5)\n\n| | **I2C** | **SPI** | **UART** |\n|---|---|---|---|\n| الأسلاك | 2: **SDA** (بيانات) + **SCL** (ساعة) | 4: SCLK، MOSI، MISO، **CS** لكل جهاز | 2: **TX** و **RX** (متقاطعان) |\n| الساعة | متزامن (synchronous) | متزامن | **غير متزامن**: الطرفان يتفقان على **baud rate** |\n| عدة أجهزة | نعم، على نفس السلكين، كل جهاز له **عنوان** (BME280: 0x76 أو 0x77) | نعم، سلك **CS** لكل جهاز | عادة **نقطة إلى نقطة** |\n| السرعة | أبطأ | **أسرع**، full-duplex | متوسطة (مثلاً 115200 bit/s) |\n| في الدرس | BME280 ← ESP32 (الـ Lab) | بديل مذكور: «I2C / SPI» | ESP32 ← Laptop عبر USB (Serial Monitor) |\n"
+ },
+ "reminders": [
+  {
+   "from": "الدرس 1",
+   "title": "أين تقع هذه الطبقة؟",
+   "src": "course",
+   "md": "الطبقة **1** من 5: **Device (perception)** ← Connectivity ← Edge/gateway ← Cloud/back-end ← Application. في الحل النموذجي (3 طبقات) اسمها **Perception layer**."
+  }
+ ],
+ "example": {
+  "title": "مثال محلول: أسئلة الـ Lab الخمسة (1.2.4)",
+  "src": "course",
+  "md": "**1) What physical quantities are measured by the BME280?**\nTemperature (°C), relative humidity (%) and atmospheric pressure (read in Pa, displayed in hPa).\n\n**2) What is the role of the ESP32 in this experiment?**\nIt is the microcontroller of the node: it initialises the sensor, reads the three measurements over I2C every 2 seconds, converts the pressure to hPa, formats the values and sends them to the laptop over the USB serial link.\n\n**3) Which communication protocol is used between the BME280 and the ESP32?**\nI2C (SDA on GPIO 21, SCL on GPIO 22, sensor address 0x76).\n\n**4) How are the measurements transferred from the ESP32 to the laptop?**\nThrough the USB cable as a serial (UART) stream at 115200 baud, displayed in the Arduino IDE Serial Monitor.\n\n**5) Which component represents the perception layer in this experiment?**\nThe BME280 sensor together with the ESP32 that acquires its data (the sensor node). The laptop only displays the data.\n\n<span class=\"label-extra\">توضيح إضافي</span> الأسئلة من الدرس، والأجوبة من صنعنا اعتماداً على نص الـ Lab نفسه (الدرس لا يعطي أجوبة). في السؤال 5 يمكن أن يُقبل «BME280» وحده؛ لكن الدرس يقول إن طبقة الإدراك تشمل المعالجة المحلية، لذلك ذكرنا الـ ESP32 معه."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "سلسلة القياس كما في الدرس: من حرارة فيزيائية إلى قيمة رقمية معايرة",
+   "nodes": [
+    {
+     "t": "35 °C",
+     "d": "الحرارة الفيزيائية"
+    },
+    {
+     "t": "Sensing element",
+     "d": "تتغير خاصية كهربائية فيه"
+    },
+    {
+     "t": "Electrical signal",
+     "d": "إشارة كهربائية"
+    },
+    {
+     "t": "Signal conditioning",
+     "d": "تهيئة الإشارة"
+    },
+    {
+     "t": "ADC",
+     "d": "قيمة رقمية خام"
+    },
+    {
+     "t": "Calibration",
+     "d": "النتيجة 35.0 درجة"
+    }
+   ]
+  },
+  {
+   "kind": "svg",
+   "caption": "مثال الدرس: عقدة حساس في بيت بلاستيكي. الإطار المنقط هو العقدة كلها، والـ BME280 وحده هو الحساس",
+   "svg": "<svg viewBox=\"0 0 360 244\" role=\"img\" aria-label=\"Greenhouse sensor node: the BME280 sensor sends measurements over I2C or SPI to the ESP32, which averages, checks a threshold, decides, drives a relay and fan, and sends data over Wi-Fi or BLE; the dashed box is the sensor node, the BME280 alone is the sensor\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><defs><marker id=\"dv2a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><rect x=\"94\" y=\"6\" width=\"196\" height=\"232\" rx=\"14\" fill=\"none\" stroke=\"var(--primary)\" stroke-opacity=\".7\" stroke-dasharray=\"5 4\"/><text x=\"192\" y=\"232\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">IoT sensor node</text><rect x=\"6\" y=\"92\" width=\"76\" height=\"50\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"44.0\" y=\"114.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Greenhouse</text><text x=\"44.0\" y=\"128.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">T · H · P</text><rect x=\"104\" y=\"92\" width=\"64\" height=\"50\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"136.0\" y=\"114.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">BME280</text><text x=\"136.0\" y=\"128.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">the sensor</text><rect x=\"200\" y=\"84\" width=\"80\" height=\"66\" rx=\"10\" fill=\"var(--primary)\"/><text x=\"240.0\" y=\"114.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">ESP32</text><text x=\"240.0\" y=\"128.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\" fill=\"var(--btn-ink)\">avg · threshold</text><text x=\"240\" y=\"140\" font-size=\"8.5\" text-anchor=\"middle\" fill=\"var(--btn-ink)\" opacity=\".85\">decision</text><rect x=\"200\" y=\"14\" width=\"80\" height=\"40\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"240.0\" y=\"31.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Power</text><text x=\"240.0\" y=\"45.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">battery · deep sleep</text><rect x=\"200\" y=\"172\" width=\"80\" height=\"40\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"240.0\" y=\"189.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Relay → Fan</text><text x=\"240.0\" y=\"203.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">actuator</text><rect x=\"300\" y=\"92\" width=\"54\" height=\"50\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"327.0\" y=\"114.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Network</text><text x=\"327.0\" y=\"128.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">layer 2</text><line x1=\"82\" y1=\"117\" x2=\"102\" y2=\"117\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><line x1=\"168\" y1=\"117\" x2=\"198\" y2=\"117\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><text x=\"183\" y=\"110\" font-size=\"8\" text-anchor=\"middle\">I2C/SPI</text><line x1=\"280\" y1=\"117\" x2=\"298\" y2=\"117\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><text x=\"327\" y=\"155\" font-size=\"8\" text-anchor=\"middle\">via Wi-Fi / BLE</text><line x1=\"240\" y1=\"54\" x2=\"240\" y2=\"82\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><line x1=\"240\" y1=\"150\" x2=\"240\" y2=\"170\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><path d=\"M200 196 H44 V146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\" marker-end=\"url(#dv2a)\"/><text x=\"120\" y=\"190\" font-size=\"8.5\" text-anchor=\"middle\">T decreases</text></g></svg>"
+  },
+  {
+   "kind": "cycle",
+   "caption": "دورة تسيير الطاقة كما في الدرس: الجهاز ينام أغلب الوقت",
+   "nodes": [
+    {
+     "t": "Deep sleep",
+     "d": "استهلاك ضئيل"
+    },
+    {
+     "t": "Wake up",
+     "d": "مثلاً كل 5 دقائق"
+    },
+    {
+     "t": "Read sensor",
+     "d": "قياس"
+    },
+    {
+     "t": "Process data",
+     "d": "متوسط، عتبة"
+    },
+    {
+     "t": "Transmit data",
+     "d": "ثم العودة إلى النوم"
+    }
+   ]
+  },
+  {
+   "kind": "svg",
+   "caption": "توضيح إضافي لسؤال الامتحان: عتبة واحدة تجعل المروحة تتذبذب، والعتبتان (hysteresis) تمنعان ذلك",
+   "svg": "<svg viewBox=\"-6 0 366 230\" role=\"img\" aria-label=\"Temperature trace near 28 degrees: with one threshold the fan switches 6 times, with hysteresis ON at 29 and OFF at 27 it switches 2 times\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><line x1=\"34\" y1=\"31.7\" x2=\"350\" y2=\"31.7\" stroke=\"var(--primary)\" stroke-opacity=\"1\" stroke-dasharray=\"6 4\"/><text x=\"30\" y=\"34.7\" font-size=\"8.5\" text-anchor=\"end\">29</text><line x1=\"34\" y1=\"118.3\" x2=\"350\" y2=\"118.3\" stroke=\"var(--primary)\" stroke-opacity=\"1\" stroke-dasharray=\"6 4\"/><text x=\"30\" y=\"121.3\" font-size=\"8.5\" text-anchor=\"end\">27</text><line x1=\"34\" y1=\"75.0\" x2=\"350\" y2=\"75.0\" stroke=\"var(--primary)\" stroke-opacity=\"0.5\" stroke-dasharray=\"2 3\"/><text x=\"30\" y=\"78.0\" font-size=\"8.5\" text-anchor=\"end\">28</text><text x=\"350\" y=\"27.7\" font-size=\"8.5\" text-anchor=\"end\" fill=\"var(--primary)\">ON ≥ 29 °C</text><text x=\"350\" y=\"129.3\" font-size=\"8.5\" text-anchor=\"end\" fill=\"var(--primary)\">OFF ≤ 27 °C</text><polyline points=\"34.0,92.3 56.6,70.7 79.1,79.3 101.7,66.3 124.3,49.0 146.9,27.3 169.4,44.7 192.0,66.3 214.6,83.7 237.1,105.3 259.7,122.7 282.3,101.0 304.9,79.3 327.4,70.7 350.0,83.7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><circle cx=\"34.0\" cy=\"92.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"56.6\" cy=\"70.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"79.1\" cy=\"79.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"101.7\" cy=\"66.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"124.3\" cy=\"49.0\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"146.9\" cy=\"27.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"169.4\" cy=\"44.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"192.0\" cy=\"66.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"214.6\" cy=\"83.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"237.1\" cy=\"105.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"259.7\" cy=\"122.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"282.3\" cy=\"101.0\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"304.9\" cy=\"79.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"327.4\" cy=\"70.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"350.0\" cy=\"83.7\" r=\"2.4\" fill=\"currentColor\"/><text x=\"30\" y=\"167\" font-size=\"8.5\" text-anchor=\"end\">28</text><rect x=\"34\" y=\"158\" width=\"316\" height=\"12\" rx=\"3\" fill=\"var(--surface-2)\"/><rect x=\"45.3\" y=\"158\" width=\"22.6\" height=\"12\" rx=\"2\" fill=\"var(--primary)\"/><rect x=\"90.4\" y=\"158\" width=\"112.9\" height=\"12\" rx=\"2\" fill=\"var(--primary)\"/><rect x=\"316.1\" y=\"158\" width=\"22.6\" height=\"12\" rx=\"2\" fill=\"var(--primary)\"/><text x=\"350\" y=\"182\" font-size=\"8.5\" text-anchor=\"end\">one threshold (28 °C): 6 switches</text><text x=\"30\" y=\"201\" font-size=\"8.5\" text-anchor=\"end\">27/29</text><rect x=\"34\" y=\"192\" width=\"316\" height=\"12\" rx=\"3\" fill=\"var(--surface-2)\"/><rect x=\"135.6\" y=\"192\" width=\"112.9\" height=\"12\" rx=\"2\" fill=\"var(--primary)\"/><text x=\"350\" y=\"216\" font-size=\"8.5\" text-anchor=\"end\">hysteresis (27/29 °C): 2 switches</text></g></svg>"
+  }
+ ],
+ "keywords": [
+  {
+   "t": "Perception layer",
+   "d": "الجسر بين العالم المادي والرقمي"
+  },
+  {
+   "t": "Sensing",
+   "d": "قياس كمية فيزيائية"
+  },
+  {
+   "t": "Identification",
+   "d": "RFID · NFC · QR · device ID"
+  },
+  {
+   "t": "Local processing",
+   "d": "تصفية، تحويل، تجميع"
+  },
+  {
+   "t": "Actuation",
+   "d": "فعل مادي استجابة لأمر"
+  },
+  {
+   "t": "BME280",
+   "d": "حساس حرارة ورطوبة وضغط"
+  },
+  {
+   "t": "ESP32",
+   "d": "متحكم دقيق مع Wi-Fi و BLE"
+  },
+  {
+   "t": "Signal conditioning",
+   "d": "تهيئة الإشارة قبل الـ ADC"
+  },
+  {
+   "t": "ADC",
+   "d": "تحويل تماثلي ← رقمي"
+  },
+  {
+   "t": "Calibration",
+   "d": "تصحيح بمعاملات المصنع"
+  },
+  {
+   "t": "Raw digital value",
+   "d": "رقم قبل المعايرة"
+  },
+  {
+   "t": "Threshold",
+   "d": "عتبة تطلق حدثاً"
+  },
+  {
+   "t": "Event",
+   "d": "رسالة عند حالة مهمة فقط"
+  },
+  {
+   "t": "Deep sleep",
+   "d": "نوم عميق لتوفير الطاقة"
+  },
+  {
+   "t": "Relay",
+   "d": "مفتاح يتحكم فيه الـ MCU"
+  },
+  {
+   "t": "Sensor node",
+   "d": "حساس + MCU + اتصال + طاقة"
+  },
+  {
+   "t": "I2C",
+   "d": "SDA + SCL، عناوين"
+  },
+  {
+   "t": "Serial Monitor",
+   "d": "عرض الـ UART على الحاسوب"
+  },
+  {
+   "t": "Hysteresis",
+   "d": "عتبتان لمنع التذبذب"
+  },
+  {
+   "t": "Moving average",
+   "d": "متوسط آخر N قيم"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "star": true,
+   "title": "دور طبقة الإدراك ووظائفها الأساسية",
+   "count": "دوران + 4 وظائف",
+   "remember": "- **الدور:** ظواهر مادية ← معلومات رقمية، وأوامر رقمية ← أفعال مادية.\n- **4 وظائف:** 1) **Sensing** (حرارة، ضغط، رطوبة، ضوء، حركة، صوت، غاز، موقع)، 2) **Identification** (RFID، NFC، QR، device ID)، 3) **Local processing** (filter، convert، aggregate، preprocess)، 4) **Actuation**.",
+   "exam": "The perception layer converts physical-world phenomena into digital information, and digital commands back into physical actions. It usually performs four basic functions: sensing (measuring physical quantities such as temperature, pressure, humidity, light, motion, sound, gas concentration or position), identification (RFID, NFC, QR codes, device identifiers), local processing (filtering, converting, aggregating or preprocessing raw measurements) and actuation (performing a physical action in response to a command).",
+   "hook": "**«أقيس، أعرف، أعالج، أنفذ»** = Sensing، Identification، Processing، Actuation.",
+   "one": "طبقة الإدراك تحس وتعرف وتعالج وتنفذ."
+  },
+  {
+   "id": "m2",
+   "title": "وظائف الجدول 1.1 (مثال البيت البلاستيكي)",
+   "count": "10",
+   "remember": "1. Sensing\n2. Signal conversion\n3. ADC\n4. Calibration\n5. Local processing\n6. Identification\n7. Communication (Wi-Fi / BLE)\n8. Energy management (deep sleep)\n9. Decision making (ظروف غير عادية)\n10. Actuation (مروحة، مضخة ري)",
+   "exam": "In the greenhouse example the perception layer performs: sensing (the BME280 measures temperature, humidity and pressure), signal conversion (into electrical signals), analog-to-digital conversion (internal ADC), calibration (factory coefficients improve accuracy), local processing (the ESP32 filters or averages before transmission), identification (unique device identifier), communication (Wi-Fi or BLE), energy management (deep sleep between measurements), decision making (local detection of abnormal conditions) and actuation (a fan or irrigation pump).",
+   "hook": "**سلسلة من 4 (قياس ← إشارة ← رقم ← معايرة)** ثم **6 للـ ESP32** (معالجة، هوية، اتصال، طاقة، قرار، فعل).",
+   "one": "طبقة الإدراك ليست قياساً فقط."
+  },
+  {
+   "id": "m3",
+   "title": "سلسلة القياس",
+   "count": "8 مراحل",
+   "remember": "35 °C ← **sensing element** ← تغيّر **خاصية كهربائية** ← **إشارة كهربائية** ← **signal conditioning** ← **ADC** ← **raw digital value** ← **calibration** ← 35.0 °C. ثم إلى الـ ESP32 عبر **I2C أو SPI**.",
+   "exam": "The physical temperature (35 °C) acts on a sensing element, which changes an electrical property and produces an electrical signal. After signal conditioning, the ADC produces a raw digital value, which is corrected with calibration coefficients and converted into a meaningful physical quantity (35.0 °C). The BME280 then sends this digital measurement to the ESP32 through I2C or SPI.",
+   "hook": "**«يتأثر، يتكهرب، يتهيأ، يترقّم، يتصحح»**.",
+   "one": "من ظاهرة إلى رقم صحيح في 8 مراحل."
+  },
+  {
+   "id": "m4",
+   "title": "المعالجة المحلية: المتوسط والعتبة",
+   "count": "2 تقنيات + 3 فوائد",
+   "remember": "- **المتوسط:** (34.8 + 35.1 + 35.0 + 34.9 + 35.2) / 5 = **35 °C** ← نرسل قيمة **واحدة** بدل 5.\n- **العتبة:** If **T > 30 °C** ← **alert**: حدث عند حالة مهمة فقط.\n- **الفوائد:** أقل **communication overhead**، أقل **network traffic**، أقل **energy**.",
+   "exam": "The sensor node does not need to transmit every raw measurement. For example, the ESP32 can average five readings (34.8, 35.1, 35.0, 34.9 and 35.2 give 35 °C) and send a single value, which reduces communication overhead, network traffic and energy consumption. It can also apply a threshold rule (if T > 30 °C, generate a high-temperature alert), so that an event is sent only when an important condition occurs; this is particularly useful in resource-constrained IoT systems.",
+   "hook": "**«لخّص، ولا تتكلم إلا للضرورة»**.",
+   "one": "عالج محلياً وأرسل أقل."
+  },
+  {
+   "id": "m5",
+   "title": "تسيير الطاقة",
+   "count": "دورة من 5",
+   "remember": "**Deep sleep → Wake up → Read sensor → Process data → Transmit data → Deep sleep.** مثال: كل **5 دقائق**. النتيجة: استهلاك أقل بكثير (مهم مع البطاريات).",
+   "exam": "Because battery-powered sensor nodes must save energy, the ESP32 follows a cycle: deep sleep, wake up, read the sensor, process the data, transmit the data, and return immediately to deep sleep. For example, it may wake up every five minutes. This strategy considerably reduces the energy consumed by the node.",
+   "hook": "**«نم، استيقظ، اقرأ، فكّر، أرسل، نم»**.",
+   "one": "العقدة تنام أغلب الوقت."
+  },
+  {
+   "id": "m6",
+   "title": "حلقة sensing–decision–actuation",
+   "count": "7 عناصر",
+   "remember": "- **Sensor → ESP32 → T > 30 °C? → Yes → Relay → Fan** ← الحرارة تنخفض.\n- الحلقة: **Physical environment → Sensor → Measurement → Controller → Decision → Actuator → Physical environment**.",
+   "exam": "Adding an actuator closes the loop: if the measured temperature exceeds a predefined threshold (30 °C), the ESP32 activates a relay connected to a ventilation fan, and the greenhouse temperature decreases. The system forms a complete sensing–decision–actuation loop: physical environment, sensor, measurement, controller, decision, actuator, and back to the physical environment.",
+   "hook": "**«أقيس، أقرر، أنفذ، فيتغير العالم»**.",
+   "one": "الحلقة تبدأ وتنتهي في العالم المادي."
+  },
+  {
+   "id": "m7",
+   "star": true,
+   "title": "Sensor مقابل sensor node",
+   "count": "تعريفان",
+   "remember": "- **Sensor:** الـ **BME280** وحده (يقيس).\n- **IoT sensor node:** BME280 **+** ESP32 **+** واجهة الاتصال **+** قدرات المعالجة **+** مصدر الطاقة.",
+   "exam": "A sensor and a sensor node are different: the BME280 is a sensor, whereas the combination of the BME280, the ESP32, the communication interface, the processing capabilities and the power supply constitutes an IoT sensor node. The perception layer is therefore the bridge between the physical world and the digital IoT system.",
+   "hook": "**«العين ≠ الحارس»**.",
+   "one": "الحساس جزء من العقدة."
+  },
+  {
+   "id": "m8",
+   "title": "الـ Lab: الإعداد والأجوبة",
+   "count": "4 أسلاك + 5 أجوبة",
+   "remember": "- VCC ← **3.3 V**، GND ← GND، **SDA ← GPIO 21**، **SCL ← GPIO 22**. عنوان **0x76**.\n- BME280 ←(**I2C**)← ESP32 ←(**USB serial، 115200**)← Laptop.\n- الأجوبة: T + H + P؛ الـ ESP32 يقرأ ويرسل؛ **I2C**؛ **USB serial**؛ BME280 (+ ESP32).",
+   "exam": "In the lab, the BME280 is wired to the ESP32 (VCC to 3.3 V, GND to GND, SDA to GPIO 21, SCL to GPIO 22) and read over I2C at address 0x76. The ESP32 reads temperature, humidity and pressure every two seconds and sends them over the USB serial link at 115200 baud to the Arduino IDE Serial Monitor on the laptop. The BME280 with the ESP32 forms the perception layer.",
+   "hook": "**«21 بيانات، 22 ساعة، 115200 سرعة»**.",
+   "one": "I2C من الحساس، USB إلى الحاسوب."
+  },
+  {
+   "id": "m9",
+   "star": true,
+   "title": "Hysteresis و moving average (من امتحاني الساعة)",
+   "count": "تقنيتان + ثمن كل منهما",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **Hysteresis:** ON عند **29**، OFF عند **27**، وبينهما نحتفظ بالحالة ← لا تذبذب. **الثمن:** تأرجح داخل المجال.\n- **Moving average:** متوسط آخر **N** قيم ← يزيل الضجيج. **الثمن:** **تأخير (lag)**.",
+   "exam": "With a single threshold (28 °C) a temperature that hovers around the threshold makes the relay switch on and off repeatedly (chattering). Hysteresis uses two thresholds: turn the fan ON at 29 °C and OFF at 27 °C, and keep the previous state in between, which prevents rapid toggling; the drawback is that the temperature oscillates inside the band. A moving average over the last N samples smooths noisy readings before the decision, at the cost of a delay (lag) that grows with N.",
+   "hook": "**«بابان: واحد للدخول وواحد للخروج»**.",
+   "one": "عتبتان ضد التذبذب، ومتوسط ضد الضجيج."
+  }
+ ],
+ "mistakes": [
+  "اختصار طبقة الإدراك في «الحساسات»: الدرس يصرّح أنها تشمل أيضاً ADC، المعايرة، المعالجة المحلية، الطاقة، التعريف، الاتصال، و actuation.",
+  "الخلط بين **sensor** و **sensor node**: الـ BME280 حساس، والعقدة = حساس + MCU + اتصال + معالجة + طاقة.",
+  "قول إن الـ ESP32 يحوّل الإشارة التماثلية في هذا المثال: الـ BME280 **رقمي** وفيه ADC **داخلي**؛ الـ ESP32 يستقبل أرقاماً عبر I2C.",
+  "نسيان أن **USB serial** بين الـ ESP32 والحاسوب ليس I2C: I2C بين **الحساس** والـ ESP32 فقط.",
+  "ضبط الـ Serial Monitor على سرعة غير **115200**: تظهر رموز غير مفهومة.",
+  "نسيان القسمة على **100**: `readPressure()` يعطي **Pa** لا hPa.",
+  "في سؤال hysteresis: كتابة عتبة واحدة، أو نسيان «**بين العتبتين نحتفظ بالحالة السابقة**»."
+ ],
+ "think": [
+  {
+   "q": "لماذا يرسل الجهاز المتوسط بدل القيم الخمس؟",
+   "a": "لأن الإرسال اللاسلكي يستهلك الطاقة والشبكة؛ قيمة واحدة تكفي للتطبيق وتقلل overhead والحركة والطاقة."
+  },
+  {
+   "q": "ما الفرق بين المتوسط (رسالة كل 5 قياسات) والعتبة (حدث)؟",
+   "a": "المتوسط يقلل حجم البيانات المنتظمة؛ العتبة تجعل الإرسال يحدث فقط عندما توجد حالة مهمة (event-driven)."
+  },
+  {
+   "q": "لماذا يكون قرار تشغيل المروحة على الـ ESP32 وليس في الـ cloud؟",
+   "a": "القرار بسيط وسريع، ويجب أن يعمل حتى لو انقطعت الشبكة: هذه هي المعالجة المحلية و decision making في الجدول 1.1."
+  },
+  {
+   "q": "إذا استيقظ الجهاز كل 5 دقائق، ماذا يحدث لارتفاع حرارة سريع في الدقيقة الثانية؟",
+   "a": "لن يُرى إلا عند الاستيقاظ التالي: النوم الطويل يوفّر الطاقة لكنه يبطئ الاستجابة. لهذا تُختار الفترة حسب سرعة الظاهرة."
+  },
+  {
+   "q": "لماذا لا تكفي عتبة واحدة لتشغيل مروحة؟",
+   "a": "لأن الحرارة قرب العتبة تتذبذب قليلاً، فيتبدّل الـ relay كثيراً. hysteresis بعتبتين يمنع ذلك."
+  }
+ ],
+ "check": [
+  {
+   "id": "dev-02-q1",
+   "type": "mcq",
+   "q": "Which of the following is NOT one of the four basic functions of the perception layer?",
+   "options": [
+    "Sensing",
+    "Identification",
+    "Routing",
+    "Actuation"
+   ],
+   "answer": 2,
+   "explain": "Sensing، Identification، Local processing، Actuation."
+  },
+  {
+   "id": "dev-02-q2",
+   "type": "mcq",
+   "q": "RFID, NFC and QR codes are examples of:",
+   "options": [
+    "Identification",
+    "Actuation",
+    "Calibration",
+    "Energy management"
+   ],
+   "answer": 0,
+   "explain": "Identification."
+  },
+  {
+   "id": "dev-02-q3",
+   "type": "mcq",
+   "q": "Which quantities does the BME280 measure?",
+   "options": [
+    "Light, sound, motion",
+    "Temperature, humidity, pressure",
+    "Gas, position, light",
+    "Temperature only"
+   ],
+   "answer": 1,
+   "explain": "T · H · P."
+  },
+  {
+   "id": "dev-02-q4",
+   "type": "mcq",
+   "q": "In the sensing chain, which step comes right after signal conditioning?",
+   "options": [
+    "Calibration",
+    "ADC",
+    "Transmission",
+    "Sensing element"
+   ],
+   "answer": 1,
+   "explain": "conditioning ← ADC ← raw value ← calibration."
+  },
+  {
+   "id": "dev-02-q5",
+   "type": "short",
+   "q": "Compute the average of 34.8, 35.1, 35.0, 34.9 and 35.2, and give one benefit of sending it instead of the five values.",
+   "model": "Sum = 175.0, average = 175.0 / 5 = 35 °C. Sending one value reduces communication overhead, network traffic and energy consumption.",
+   "explain": "من الدرس 4."
+  },
+  {
+   "id": "dev-02-q6",
+   "type": "tf",
+   "q": "In the course example, the node sends an alert event only when T > 30 °C instead of streaming every measurement.",
+   "answer": true,
+   "explain": "Threshold detection."
+  },
+  {
+   "id": "dev-02-q7",
+   "type": "mcq",
+   "q": "Which interface connects the BME280 to the ESP32 in the lab?",
+   "options": [
+    "UART",
+    "I2C",
+    "USB",
+    "BLE"
+   ],
+   "answer": 1,
+   "explain": "SDA = GPIO 21، SCL = GPIO 22."
+  },
+  {
+   "id": "dev-02-q8",
+   "type": "mcq",
+   "q": "How do the measurements reach the laptop in the lab?",
+   "options": [
+    "Over Wi-Fi with MQTT",
+    "Over the USB serial link",
+    "Over I2C",
+    "Over BLE"
+   ],
+   "answer": 1,
+   "explain": "Serial Monitor على 115200."
+  },
+  {
+   "id": "dev-02-q9",
+   "type": "short",
+   "q": "What is the difference between a sensor and an IoT sensor node?",
+   "model": "The BME280 is a sensor; the BME280 together with the ESP32, the communication interface, the processing capabilities and the power supply forms an IoT sensor node.",
+   "explain": "⭐ مفهوم مهم في الدرس."
+  },
+  {
+   "id": "dev-02-q10",
+   "type": "mcq",
+   "q": "Why does the code divide readPressure() by 100?",
+   "options": [
+    "To convert Pa to hPa",
+    "To convert °C to K",
+    "To average 100 samples",
+    "To calibrate the sensor"
+   ],
+   "answer": 0,
+   "explain": "Pa ÷ 100 = hPa."
+  },
+  {
+   "id": "dev-02-q11",
+   "type": "short",
+   "q": "A fan uses hysteresis: ON at 29 °C, OFF at 27 °C. The fan is OFF and the temperature reads 28.5 °C. What does the fan do, and why is this better than one threshold at 28 °C?",
+   "model": "It stays OFF, because 28.5 °C is between the two thresholds and the previous state is kept. With one threshold at 28 °C the relay would switch on and off repeatedly when the temperature hovers around 28 °C (chattering).",
+   "explain": "⭐ فكرة سؤال امتحان الساعة (توضيح إضافي)."
+  },
+  {
+   "id": "dev-02-q12",
+   "type": "mcq",
+   "q": "What is the main drawback of a moving average filter?",
+   "options": [
+    "It adds a delay (lag)",
+    "It increases noise",
+    "It needs a second sensor",
+    "It disables deep sleep"
+   ],
+   "answer": 0,
+   "explain": "N أكبر = أنعم لكن أبطأ."
+  },
+  {
+   "id": "dev-02-q13",
+   "type": "mcq",
+   "q": "A 12-bit ADC provides how many levels?",
+   "options": [
+    "1024",
+    "2048",
+    "4096",
+    "65536"
+   ],
+   "answer": 2,
+   "explain": "2^12 = 4096 (توضيح إضافي)."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "4 وظائف أساسية",
+   "back": "sensing · identification · local processing · actuation"
+  },
+  {
+   "front": "Identification",
+   "back": "RFID · NFC · QR · device ID"
+  },
+  {
+   "front": "BME280",
+   "back": "temperature · humidity · pressure"
+  },
+  {
+   "front": "سلسلة القياس",
+   "back": "element → electrical → conditioning → ADC → raw → calibration"
+  },
+  {
+   "front": "BME280 → ESP32",
+   "back": "I2C أو SPI"
+  },
+  {
+   "front": "المتوسط في الدرس",
+   "back": "175.0 / 5 = 35 °C"
+  },
+  {
+   "front": "فوائد المعالجة المحلية",
+   "back": "overhead · traffic · energy أقل"
+  },
+  {
+   "front": "عتبة الدرس",
+   "back": "T > 30 °C → alert (event)"
+  },
+  {
+   "front": "دورة الطاقة",
+   "back": "sleep → wake → read → process → transmit → sleep"
+  },
+  {
+   "front": "الحلقة الكاملة",
+   "back": "environment → sensor → measurement → controller → decision → actuator"
+  },
+  {
+   "front": "Sensor node",
+   "back": "sensor + MCU + comm + processing + power"
+  },
+  {
+   "front": "أسلاك الـ Lab",
+   "back": "3.3V · GND · SDA=21 · SCL=22"
+  },
+  {
+   "front": "Serial",
+   "back": "USB · 115200 baud"
+  },
+  {
+   "front": "Hysteresis (الامتحان)",
+   "back": "ON 29 · OFF 27 · بينهما نحتفظ"
+  },
+  {
+   "front": "Moving average",
+   "back": "ينعّم الضجيج · ثمنه التأخير"
+  },
+  {
+   "front": "ADC n bit",
+   "back": "2^n مستوى · LSB ≈ Vref / 2^n"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Layer 1 definition + four basic functions",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Greenhouse sensor node (BME280 + ESP32) + system architecture",
+   "where": "الشرح 2، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "Table 1.1 (10 functionalities)",
+   "where": "الشرح 2 (جدول)، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Sensing and data acquisition (chain, calibration, I2C/SPI)",
+   "where": "الشرح 3، المخطط 1، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Local processing (average of 5 readings)",
+   "where": "الشرح 4، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Threshold detection (T > 30 °C, ALERT message)",
+   "where": "الشرح 5، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Energy management (deep sleep cycle, every 5 minutes)",
+   "where": "الشرح 6، المخطط 3، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Adding an actuator (relay, fan) + sensing–decision–actuation loop",
+   "where": "الشرح 7، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Discussion: perception layer not limited to sensing; sensor vs sensor node",
+   "where": "الشرح 8، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Lab: objective, components, architecture",
+   "where": "الشرح 9",
+   "ok": true
+  },
+  {
+   "src": "Lab: connections (Table 1.2), libraries, Arduino program",
+   "where": "الشرح 9، ← أعمق 10، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Lab: experiment + Table 1.3 + five questions + conclusion",
+   "where": "الشرح 9، المثال المحلول",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الدرس يقول إن طبقة الإدراك تؤدي «**four basic functions**»، ثم يعرض الجدول 1.1 بـ **10 وظائف**. لا تناقض: الأربع أساسية، والعشر تفصيلها في المثال. احفظ الاثنين.",
+  "عتبة الإنذار **30 °C** بينما مثال القياس **35 °C** ورسالة الإنذار تقول **31 °C**: أمثلة منفصلة، لا خطأ.",
+  "الكود يستعمل العنوان **0x76**. عنوان BME280 هو 0x76 **أو** 0x77 حسب توصيل الطرف SDO في اللوحة؛ إن لم يُعثر على الحساس جرّب 0x77 (توضيح إضافي).",
+  "الـ Lab عمل تطبيقي؛ حسب قاعدتك الأعمال التطبيقية لا تأتي في الامتحان، لكن أسئلته الخمسة مفهومية وسهلة، فراجعها بسرعة.",
+  "Hysteresis و moving average و sampling rate **ليست في ملف الأستاذ**؛ جاءت في امتحاني الساعة، فشرحناها في «أعمق» مع التعليم «توضيح إضافي»."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "طبقة الإدراك جسر بين العالم المادي والرقمي: تحوّل الظواهر إلى **قيم رقمية**، والأوامر إلى **أفعال**. وهي ليست قياساً فقط، بل معالجة وطاقة وقرار أيضاً.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "سلسلة القياس كما في الدرس: من حرارة فيزيائية إلى قيمة رقمية معايرة",
+    "items": [
+     {
+      "t": "35 °C",
+      "d": "الحرارة الفيزيائية"
+     },
+     {
+      "t": "Sensing element",
+      "d": "تتغير خاصية كهربائية فيه"
+     },
+     {
+      "t": "Electrical signal",
+      "d": "إشارة كهربائية"
+     },
+     {
+      "t": "Signal conditioning",
+      "d": "تهيئة الإشارة"
+     },
+     {
+      "t": "ADC",
+      "d": "قيمة رقمية خام"
+     },
+     {
+      "t": "Calibration",
+      "d": "النتيجة 35.0 درجة"
+     }
+    ]
+   },
+   {
+    "kind": "svg",
+    "caption": "مثال الدرس: عقدة حساس في بيت بلاستيكي. الإطار المنقط هو العقدة كلها، والـ BME280 وحده هو الحساس",
+    "svg": "<svg viewBox=\"0 0 360 244\" role=\"img\" aria-label=\"Greenhouse sensor node: the BME280 sensor sends measurements over I2C or SPI to the ESP32, which averages, checks a threshold, decides, drives a relay and fan, and sends data over Wi-Fi or BLE; the dashed box is the sensor node, the BME280 alone is the sensor\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><defs><marker id=\"dv2a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><rect x=\"94\" y=\"6\" width=\"196\" height=\"232\" rx=\"14\" fill=\"none\" stroke=\"var(--primary)\" stroke-opacity=\".7\" stroke-dasharray=\"5 4\"/><text x=\"192\" y=\"232\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">IoT sensor node</text><rect x=\"6\" y=\"92\" width=\"76\" height=\"50\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"44.0\" y=\"114.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Greenhouse</text><text x=\"44.0\" y=\"128.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">T · H · P</text><rect x=\"104\" y=\"92\" width=\"64\" height=\"50\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"136.0\" y=\"114.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">BME280</text><text x=\"136.0\" y=\"128.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">the sensor</text><rect x=\"200\" y=\"84\" width=\"80\" height=\"66\" rx=\"10\" fill=\"var(--primary)\"/><text x=\"240.0\" y=\"114.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">ESP32</text><text x=\"240.0\" y=\"128.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\" fill=\"var(--btn-ink)\">avg · threshold</text><text x=\"240\" y=\"140\" font-size=\"8.5\" text-anchor=\"middle\" fill=\"var(--btn-ink)\" opacity=\".85\">decision</text><rect x=\"200\" y=\"14\" width=\"80\" height=\"40\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"240.0\" y=\"31.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Power</text><text x=\"240.0\" y=\"45.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">battery · deep sleep</text><rect x=\"200\" y=\"172\" width=\"80\" height=\"40\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"240.0\" y=\"189.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Relay → Fan</text><text x=\"240.0\" y=\"203.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">actuator</text><rect x=\"300\" y=\"92\" width=\"54\" height=\"50\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"327.0\" y=\"114.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Network</text><text x=\"327.0\" y=\"128.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">layer 2</text><line x1=\"82\" y1=\"117\" x2=\"102\" y2=\"117\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><line x1=\"168\" y1=\"117\" x2=\"198\" y2=\"117\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><text x=\"183\" y=\"110\" font-size=\"8\" text-anchor=\"middle\">I2C/SPI</text><line x1=\"280\" y1=\"117\" x2=\"298\" y2=\"117\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><text x=\"327\" y=\"155\" font-size=\"8\" text-anchor=\"middle\">via Wi-Fi / BLE</text><line x1=\"240\" y1=\"54\" x2=\"240\" y2=\"82\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><line x1=\"240\" y1=\"150\" x2=\"240\" y2=\"170\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><path d=\"M200 196 H44 V146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\" marker-end=\"url(#dv2a)\"/><text x=\"120\" y=\"190\" font-size=\"8.5\" text-anchor=\"middle\">T decreases</text></g></svg>"
+   },
+   {
+    "kind": "flow",
+    "title": "دورة تسيير الطاقة كما في الدرس: الجهاز ينام أغلب الوقت",
+    "items": [
+     {
+      "t": "Deep sleep",
+      "d": "استهلاك ضئيل"
+     },
+     {
+      "t": "Wake up",
+      "d": "مثلاً كل 5 دقائق"
+     },
+     {
+      "t": "Read sensor",
+      "d": "قياس"
+     },
+     {
+      "t": "Process data",
+      "d": "متوسط، عتبة"
+     },
+     {
+      "t": "Transmit data",
+      "d": "ثم العودة إلى النوم"
+     },
+     {
+      "t": "↺ Deep sleep",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   },
+   {
+    "kind": "svg",
+    "caption": "توضيح إضافي لسؤال الامتحان: عتبة واحدة تجعل المروحة تتذبذب، والعتبتان (hysteresis) تمنعان ذلك",
+    "svg": "<svg viewBox=\"-6 0 366 230\" role=\"img\" aria-label=\"Temperature trace near 28 degrees: with one threshold the fan switches 6 times, with hysteresis ON at 29 and OFF at 27 it switches 2 times\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><line x1=\"34\" y1=\"31.7\" x2=\"350\" y2=\"31.7\" stroke=\"var(--primary)\" stroke-opacity=\"1\" stroke-dasharray=\"6 4\"/><text x=\"30\" y=\"34.7\" font-size=\"8.5\" text-anchor=\"end\">29</text><line x1=\"34\" y1=\"118.3\" x2=\"350\" y2=\"118.3\" stroke=\"var(--primary)\" stroke-opacity=\"1\" stroke-dasharray=\"6 4\"/><text x=\"30\" y=\"121.3\" font-size=\"8.5\" text-anchor=\"end\">27</text><line x1=\"34\" y1=\"75.0\" x2=\"350\" y2=\"75.0\" stroke=\"var(--primary)\" stroke-opacity=\"0.5\" stroke-dasharray=\"2 3\"/><text x=\"30\" y=\"78.0\" font-size=\"8.5\" text-anchor=\"end\">28</text><text x=\"350\" y=\"27.7\" font-size=\"8.5\" text-anchor=\"end\" fill=\"var(--primary)\">ON ≥ 29 °C</text><text x=\"350\" y=\"129.3\" font-size=\"8.5\" text-anchor=\"end\" fill=\"var(--primary)\">OFF ≤ 27 °C</text><polyline points=\"34.0,92.3 56.6,70.7 79.1,79.3 101.7,66.3 124.3,49.0 146.9,27.3 169.4,44.7 192.0,66.3 214.6,83.7 237.1,105.3 259.7,122.7 282.3,101.0 304.9,79.3 327.4,70.7 350.0,83.7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><circle cx=\"34.0\" cy=\"92.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"56.6\" cy=\"70.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"79.1\" cy=\"79.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"101.7\" cy=\"66.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"124.3\" cy=\"49.0\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"146.9\" cy=\"27.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"169.4\" cy=\"44.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"192.0\" cy=\"66.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"214.6\" cy=\"83.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"237.1\" cy=\"105.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"259.7\" cy=\"122.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"282.3\" cy=\"101.0\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"304.9\" cy=\"79.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"327.4\" cy=\"70.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"350.0\" cy=\"83.7\" r=\"2.4\" fill=\"currentColor\"/><text x=\"30\" y=\"167\" font-size=\"8.5\" text-anchor=\"end\">28</text><rect x=\"34\" y=\"158\" width=\"316\" height=\"12\" rx=\"3\" fill=\"var(--surface-2)\"/><rect x=\"45.3\" y=\"158\" width=\"22.6\" height=\"12\" rx=\"2\" fill=\"var(--primary)\"/><rect x=\"90.4\" y=\"158\" width=\"112.9\" height=\"12\" rx=\"2\" fill=\"var(--primary)\"/><rect x=\"316.1\" y=\"158\" width=\"22.6\" height=\"12\" rx=\"2\" fill=\"var(--primary)\"/><text x=\"350\" y=\"182\" font-size=\"8.5\" text-anchor=\"end\">one threshold (28 °C): 6 switches</text><text x=\"30\" y=\"201\" font-size=\"8.5\" text-anchor=\"end\">27/29</text><rect x=\"34\" y=\"192\" width=\"316\" height=\"12\" rx=\"3\" fill=\"var(--surface-2)\"/><rect x=\"135.6\" y=\"192\" width=\"112.9\" height=\"12\" rx=\"2\" fill=\"var(--primary)\"/><text x=\"350\" y=\"216\" font-size=\"8.5\" text-anchor=\"end\">hysteresis (27/29 °C): 2 switches</text></g></svg>"
+   }
+  ],
+  "traps": [
+   "اختصار طبقة الإدراك في «الحساسات»: الدرس يصرّح أنها تشمل أيضاً ADC، المعايرة، المعالجة المحلية، الطاقة، التعريف، الاتصال، و actuation.",
+   "الخلط بين **sensor** و **sensor node**: الـ BME280 حساس، والعقدة = حساس + MCU + اتصال + معالجة + طاقة.",
+   "قول إن الـ ESP32 يحوّل الإشارة التماثلية في هذا المثال: الـ BME280 **رقمي** وفيه ADC **داخلي**؛ الـ ESP32 يستقبل أرقاماً عبر I2C."
+  ],
+  "lesson": [
+   {
+    "h": "الدور والوظائف",
+    "md": "أربع وظائف أساسية: الاستشعار، والتعريف مثل RFID و QR، والمعالجة المحلية، والتنفيذ. وفي مثال البيت البلاستيكي عشر وظائف من القياس حتى تشغيل المروحة.",
+    "v": 1
+   },
+   {
+    "h": "سلسلة القياس",
+    "md": "الحرارة تغيّر خاصية كهربائية، ثم إشارة، ثم تهيئة الإشارة، ثم ADC يعطي قيمة خام، ثم **المعايرة** تعطي 35.0 درجة. ثم تصل إلى ESP32 عبر I2C أو SPI.",
+    "v": 0
+   },
+   {
+    "h": "المعالجة المحلية",
+    "md": "المتوسط: خمس قراءات نرسلها قيمة واحدة. والعتبة: إذا تجاوزت الحرارة 30 نرسل تنبيهاً فقط. والفائدة: رسائل أقل، وحركة أقل على الشبكة، وطاقة أقل."
+   },
+   {
+    "h": "تسيير الطاقة",
+    "md": "الجهاز ينام نوماً عميقاً، ثم يستيقظ، يقرأ، يعالج، يرسل، ثم ينام من جديد، مثلاً كل 5 دقائق. فيستهلك أقل بكثير، وهذا مهم مع البطارية.",
+    "v": 2
+   },
+   {
+    "h": "الحساس والعقدة",
+    "md": "الحساس هو BME280 **وحده**. أما العقدة فهي BME280 مع ESP32 مع واجهة الاتصال والمعالجة ومصدر الطاقة. وفي المختبر: SDA على GPIO 21، و SCL على GPIO 22، والعنوان 0x76."
+   },
+   {
+    "h": "التخلف وتنعيم القراءات",
+    "md": "بعتبة واحدة تتذبذب المروحة. والحل عتبتان: تشغيل عند 29 وإيقاف عند 27، وبينهما نحتفظ بالحالة. والمتوسط المتحرك يزيل الضجيج لكن ثمنه **التأخير**.",
+    "v": 3
+   }
+  ]
+ }
+}

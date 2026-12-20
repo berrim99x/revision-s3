@@ -1,0 +1,595 @@
+{
+ "id": "init-1",
+ "module": "init",
+ "n": 1,
+ "title": "LaTeX (1): هيكل الوثيقة وتنسيق النص",
+ "titleSrc": "LaTeX 1: Document structure and text formatting",
+ "source": {
+  "file": "Devoir 2024/25 + Exam 2025/26 + First Semester Assignment + TP1, TP5",
+  "pages": 0,
+  "teacher": "current",
+  "label": "LaTeX 1/3"
+ },
+ "scope": "in",
+ "kinds": [
+  "code",
+  "errors",
+  "procedure"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "هذا الدرس مبني على الامتحانات نفسها، لأن كل امتحانات الأستاذة وفروضها تُكتب بـ LaTeX. أي سطر عليه ⭐ جاء فعلاً في ورقة سابقة.",
+ "idea": "ملف LaTeX له **جزءان**: **المقدّمة** (preamble) قبل `\\begin{document}`، ثم **الجسم** بين `\\begin{document}` و `\\end{document}`.\nكل أمر يحتاج **الحزمة** (package) المناسبة، وكل `\\begin{x}` يُغلق بـ `\\end{x}` بنفس الاسم.",
+ "quick": [
+  "\\documentclass",
+  "preamble",
+  "\\usepackage",
+  "\\begin{document}",
+  "\\maketitle",
+  "\\chapter / \\section",
+  "\\textbf",
+  "\\footnote",
+  "\\newcommand",
+  "\\today",
+  "center / flushleft",
+  "itemize / enumerate"
+ ],
+ "analogy": "فكّر في **رسالة رسمية**:\n\n1. **نوع الورقة** (رسالة، تقرير، كتاب) ← هذا `\\documentclass`.\n2. **الأدوات التي تحضّرها قبل الكتابة** (قلم، مسطرة، ختم) ← هذه الحزم `\\usepackage` في المقدّمة.\n3. **الورقة نفسها** تبدأ بـ `\\begin{document}` وتنتهي بـ `\\end{document}`. لا تكتب نصاً خارج الورقة.\n4. كل **قوس** تفتحه يجب أن تغلقه، مثل الأقواس في الرياضيات.",
+ "explain": {
+  "simple": "### 1) هيكل الملف: جزءان\n<span class=\"label-src\">من الامتحانات والفروض السابقة</span>\n\n| الجزء | أين؟ | ماذا نضع فيه؟ |\n|---|---|---|\n| **المقدّمة (preamble)** | من `\\documentclass` إلى قبل `\\begin{document}` | الصنف، الحزم، الماكرو `\\newcommand`، `\\title` `\\author` `\\date` |\n| **الجسم (body)** | بين `\\begin{document}` و `\\end{document}` | `\\maketitle`، الملخص، الفصول، النص، الجداول، المراجع |\n\n**قاعدتان تسقطان علامات كل سنة:**\n1. **لا نص** قبل `\\begin{document}` (خطأ الفرض 2024/25: «Bonjour tout le monde!» في السطر 7).\n2. `\\maketitle` يأتي **بعد** `\\begin{document}` (خطأ الفرض 2025/26).\n\n```latex\n\\documentclass[12pt,a4paper]{report}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[english]{babel}\n\\title{Deep Learning for Glaucoma Detection}\n\\author{Student Name}\n\\date{\\today}\n\\begin{document}\n\\maketitle\n\\begin{abstract}\nShort summary of the work.\n\\end{abstract}\n\\chapter{Introduction}\nText of the chapter.\n\\end{document}\n```\n\n### 2) أصناف الوثائق (document classes)\n\n| الصنف | `\\chapter` | `abstract` | متى؟ |\n|---|---|---|---|\n| **article** | لا | نعم | مقال قصير، فرض |\n| **report** | نعم | نعم | تقرير، مذكرة (امتحان 2025/26 والفرض) |\n| **book** | نعم | **لا** | كتاب |\n\n- الخيارات بين `[ ]`: حجم الخط `10pt` `11pt` `12pt`، الورق `a4paper`.\n- حجم A4 يُكتب بطريقتين: `\\documentclass[a4paper]{report}` أو `\\usepackage[a4paper]{geometry}` (حل الأستاذة في الفرض 2024/25).\n\n### 3) العناوين (sectioning)\n- `\\chapter{}` (في report و book فقط) ← `\\section{}` ← `\\subsection{}` ← `\\subsubsection{}` ← `\\paragraph{}`.\n- النجمة تلغي الترقيم: `\\section*{Introduction}`.\n- `\\tableofcontents` يولّد الفهرس من العناوين.\n\n### 4) تنسيق النص\n\n| الأمر | النتيجة |\n|---|---|\n| `\\textbf{...}` | **غامق** (bold) |\n| `\\textit{...}` | مائل (italic) |\n| `\\emph{...}` | تأكيد (مائل عادة) |\n| `\\underline{...}` | تسطير |\n| `\\texttt{...}` | خط الآلة الكاتبة |\n| `{\\tiny ...}` `{\\large ...}` `{\\Huge ...}` | الحجم |\n\nخطأ الفرض 2024/25: `\\texbf` بدل `\\textbf` ← **Undefined control sequence**.\n\n### 5) البيئات (environments) والقوائم\n- المحاذاة: `center`، `flushleft`، `flushright`. تُفتح بـ `\\begin{center}` وتُغلق بـ `\\end{center}` **بنفس الاسم**.\n- القوائم: `itemize` (نقاط)، `enumerate` (أرقام)، `description` (مصطلح وشرحه). كل عنصر يبدأ بـ `\\item`.\n\n### 6) الحاشية (footnote)\nاكتب `\\footnote{...}` **مباشرة بعد الكلمة** بلا فراغ: `outils fondamentaux\\footnote{Bien que fondamentaux, ...}`. الرقم يظهر فوق الكلمة، والنص أسفل الصفحة.\n\n### 7) الماكرو (macro) بـ `\\newcommand`\n- `\\newcommand{\\adn}{acide désoxyribonucléique}` ثم نكتب `\\adn` في النص.\n- **فخ الفراغ:** LaTeX يبلع الفراغ بعد أمر مكتوب بحروف. `\\adn est` يعطي «désoxyribonucléiqueest». الحل: `\\adn{} est` أو `\\adn\\ est`.\n- في امتحان 2025/26: الماكرو اسمه `\\dataset` فلا تكتب `\\REFUGE` (أمر غير معرّف).\n\n### 8) العنوان والتاريخ\n- `\\title{...}`، `\\author{...}`، `\\date{\\today}` ثم `\\maketitle` داخل الجسم.\n- `\\today` = تاريخ اليوم. الوقت يحتاج حزمة **datetime**: `\\date{\\today{} à \\currenttime}`.\n\n### 9) الأحرف الخاصة\nهذه الأحرف لها معنى في LaTeX: `# $ % & _ { } ~ ^ \\`. لكتابتها كنص: `\\# \\$ \\% \\& \\_ \\{ \\}`.\n- `%` يبدأ **تعليقاً** (comment): كل ما بعده في السطر لا يُطبع.\n- `~` فراغ غير قابل للكسر: `Figure~\\ref{...}`.\n\n### 10) شكل الفصول fncychap\nفي صورة امتحان 2025/26، عناوين الفصول بخطوط عريضة (CHAPTER 1 ثم INTRODUCTION). هذا شكل `\\usepackage[Conny]{fncychap}`. الأشكال المتاحة: Sonny، Lenny، Glenn، **Conny**، Rejne، Bjarne، Bjornstrup.\n",
+  "deep": "### 1) هيكل الملف: جزءان\n<span class=\"label-src\">من الامتحانات والفروض السابقة</span>\n\n| الجزء | أين؟ | ماذا نضع فيه؟ |\n|---|---|---|\n| **المقدّمة (preamble)** | من `\\documentclass` إلى قبل `\\begin{document}` | الصنف، الحزم، الماكرو `\\newcommand`، `\\title` `\\author` `\\date` |\n| **الجسم (body)** | بين `\\begin{document}` و `\\end{document}` | `\\maketitle`، الملخص، الفصول، النص، الجداول، المراجع |\n\n**قاعدتان تسقطان علامات كل سنة:**\n1. **لا نص** قبل `\\begin{document}` (خطأ الفرض 2024/25: «Bonjour tout le monde!» في السطر 7).\n2. `\\maketitle` يأتي **بعد** `\\begin{document}` (خطأ الفرض 2025/26).\n\n```latex\n\\documentclass[12pt,a4paper]{report}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[english]{babel}\n\\title{Deep Learning for Glaucoma Detection}\n\\author{Student Name}\n\\date{\\today}\n\\begin{document}\n\\maketitle\n\\begin{abstract}\nShort summary of the work.\n\\end{abstract}\n\\chapter{Introduction}\nText of the chapter.\n\\end{document}\n```\n\n### 2) أصناف الوثائق (document classes)\n\n| الصنف | `\\chapter` | `abstract` | متى؟ |\n|---|---|---|---|\n| **article** | لا | نعم | مقال قصير، فرض |\n| **report** | نعم | نعم | تقرير، مذكرة (امتحان 2025/26 والفرض) |\n| **book** | نعم | **لا** | كتاب |\n\n- الخيارات بين `[ ]`: حجم الخط `10pt` `11pt` `12pt`، الورق `a4paper`.\n- حجم A4 يُكتب بطريقتين: `\\documentclass[a4paper]{report}` أو `\\usepackage[a4paper]{geometry}` (حل الأستاذة في الفرض 2024/25).\n\n### 3) العناوين (sectioning)\n- `\\chapter{}` (في report و book فقط) ← `\\section{}` ← `\\subsection{}` ← `\\subsubsection{}` ← `\\paragraph{}`.\n- النجمة تلغي الترقيم: `\\section*{Introduction}`.\n- `\\tableofcontents` يولّد الفهرس من العناوين.\n\n### 4) تنسيق النص\n\n| الأمر | النتيجة |\n|---|---|\n| `\\textbf{...}` | **غامق** (bold) |\n| `\\textit{...}` | مائل (italic) |\n| `\\emph{...}` | تأكيد (مائل عادة) |\n| `\\underline{...}` | تسطير |\n| `\\texttt{...}` | خط الآلة الكاتبة |\n| `{\\tiny ...}` `{\\large ...}` `{\\Huge ...}` | الحجم |\n\nخطأ الفرض 2024/25: `\\texbf` بدل `\\textbf` ← **Undefined control sequence**.\n\n### 5) البيئات (environments) والقوائم\n- المحاذاة: `center`، `flushleft`، `flushright`. تُفتح بـ `\\begin{center}` وتُغلق بـ `\\end{center}` **بنفس الاسم**.\n- القوائم: `itemize` (نقاط)، `enumerate` (أرقام)، `description` (مصطلح وشرحه). كل عنصر يبدأ بـ `\\item`.\n\n### 6) الحاشية (footnote)\nاكتب `\\footnote{...}` **مباشرة بعد الكلمة** بلا فراغ: `outils fondamentaux\\footnote{Bien que fondamentaux, ...}`. الرقم يظهر فوق الكلمة، والنص أسفل الصفحة.\n\n### 7) الماكرو (macro) بـ `\\newcommand`\n- `\\newcommand{\\adn}{acide désoxyribonucléique}` ثم نكتب `\\adn` في النص.\n- **فخ الفراغ:** LaTeX يبلع الفراغ بعد أمر مكتوب بحروف. `\\adn est` يعطي «désoxyribonucléiqueest». الحل: `\\adn{} est` أو `\\adn\\ est`.\n- في امتحان 2025/26: الماكرو اسمه `\\dataset` فلا تكتب `\\REFUGE` (أمر غير معرّف).\n\n### 8) العنوان والتاريخ\n- `\\title{...}`، `\\author{...}`، `\\date{\\today}` ثم `\\maketitle` داخل الجسم.\n- `\\today` = تاريخ اليوم. الوقت يحتاج حزمة **datetime**: `\\date{\\today{} à \\currenttime}`.\n\n### 9) الأحرف الخاصة\nهذه الأحرف لها معنى في LaTeX: `# $ % & _ { } ~ ^ \\`. لكتابتها كنص: `\\# \\$ \\% \\& \\_ \\{ \\}`.\n- `%` يبدأ **تعليقاً** (comment): كل ما بعده في السطر لا يُطبع.\n- `~` فراغ غير قابل للكسر: `Figure~\\ref{...}`.\n\n### 10) شكل الفصول fncychap\nفي صورة امتحان 2025/26، عناوين الفصول بخطوط عريضة (CHAPTER 1 ثم INTRODUCTION). هذا شكل `\\usepackage[Conny]{fncychap}`. الأشكال المتاحة: Sonny، Lenny، Glenn، **Conny**، Rejne، Bjarne، Bjornstrup.\n\n### 11) رسائل الأخطاء الشائعة وسببها\n<span class=\"label-extra\">توضيح إضافي (ليس من الدرس)</span>\n\nجرّبنا كل خطأ في هذا الجدول فعلاً بـ pdflatex، وهذه رسالته الحقيقية:\n\n| الخطأ في الملف | رسالة LaTeX |\n|---|---|\n| نص أو `\\maketitle` قبل `\\begin{document}` | `Missing \\begin{document}` |\n| أمر مكتوب خطأ (`\\texbf`) أو حزمته ناقصة | `Undefined control sequence` |\n| `\\begin{center}` مغلق بـ `\\end{tiny}` | `\\begin{center} ... ended by \\end{tiny}` |\n| `}` زائدة | `Too many }'s` |\n| بيئة لم تُغلق | `\\begin{flushleft} ... ended by \\end{document}` |\n| حزمة باسم خاطئ (`geomatry`) | `File 'geomatry.sty' not found` |\n| `\\chapter` في صنف article | `Undefined control sequence` |\n| `abstract` في صنف book | `Environment abstract undefined` |\n| `&` أو `%` في النص بلا `\\` | `Misplaced alignment tab character &` (و`%` يخفي باقي السطر) |\n\n### 12) لماذا `\\date{\\today{} à \\currenttime}`؟\n- `\\today{}` : القوسان الفارغان يمنعان LaTeX من بلع الفراغ بعد الأمر.\n- `\\currenttime` معرَّف في حزمة **datetime** فقط. حل الأستاذة أضاف `varioref` أيضاً، لكنه غير لازم لهذا السؤال.\n\n### 13) الماكرو مع وسيط (argument)\n`\\newcommand{\\vect}[1]{\\mathbf{#1}}` ثم `$\\vect{w}$` يعطي $\\mathbf{w}$. الرقم `[1]` = عدد الوسائط، و`#1` مكان الوسيط.\n"
+ },
+ "reminders": [],
+ "example": {
+  "title": "مثال محلول: الفرض 2024/25، التمرين 1 (6 نقاط): صحّح الأخطاء",
+  "src": "exam",
+  "md": "**المسألة:** ملف من 35 سطراً فيه أخطاء. المطلوب: صحّحها. (الملف الكامل والحل الكامل في صفحة الامتحانات.)\n\n**الطريقة:** نقرأ الملف من الأعلى إلى الأسفل ونفحص 4 أشياء: أسماء الحزم، الترتيب (مقدّمة/جسم)، أسماء الأوامر، وأزواج `\\begin`/`\\end` والأقواس.\n\n| السطر | الخطأ | التصحيح | لماذا؟ |\n|---|---|---|---|\n| 5 | `\\usepackage[a4paper]{geomatry}` | `geometry` | الحزمة غير موجودة |\n| 7 | `Bonjour tout le monde!` قبل `\\begin{document}` | ننقله بعد `\\begin{document}` أو نحذفه | لا نص في المقدّمة |\n| 9 | `\\texbf{...}` | `\\textbf{...}` | أمر غير معرّف |\n| 16 و23 | `\\begin{center}` ... `\\end{tiny}` | `\\end{center}` | البيئة تُغلق بنفس اسمها |\n| 28 | `...jeu d'enfant.}}` | نحذف `}` الزائدة | قوس إغلاق بلا فتح |\n| 29 | `\\begin{flushleft}` بلا إغلاق | نضيف `\\end{flushleft}` قبل `\\end{document}` | كل بيئة تُغلق |\n\n**النتيجة:** 6 أخطاء × 1 نقطة = 6 نقاط (التقسيم استنتاج منا، لأن الحل الرسمي يذكر 6 أخطاء دون سلّم مفصّل).\n\n**الدرس المستفاد:** في تمرين «corrigez les erreurs» اكتب لكل خطأ: رقم السطر + الخطأ + التصحيح."
+ },
+ "diagrams": [
+  {
+   "kind": "svg",
+   "caption": "تشريح ملف LaTeX: المقدّمة ثم الجسم",
+   "svg": "<svg viewBox=\"0 0 360 250\" role=\"img\" aria-label=\"Anatomy of a LaTeX file: preamble then document body\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" fill=\"currentColor\">\n<rect x=\"8\" y=\"8\" width=\"344\" height=\"104\" rx=\"14\" fill=\"var(--primary-soft)\"/>\n<text x=\"20\" y=\"28\" font-weight=\"700\" fill=\"var(--primary)\">PREAMBLE (before \\begin{document})</text>\n<text x=\"20\" y=\"48\">\\documentclass[12pt,a4paper]{report}</text>\n<text x=\"20\" y=\"66\">\\usepackage{...}   % packages</text>\n<text x=\"20\" y=\"84\">\\newcommand{\\adn}{...}  % macros</text>\n<text x=\"20\" y=\"102\">\\title{...} \\author{...} \\date{\\today}</text>\n<rect x=\"8\" y=\"122\" width=\"344\" height=\"120\" rx=\"14\" fill=\"var(--surface-2)\" stroke=\"var(--primary)\" stroke-opacity=\".5\"/>\n<text x=\"20\" y=\"142\" font-weight=\"700\" fill=\"var(--primary)\">\\begin{document}</text>\n<text x=\"34\" y=\"160\">\\maketitle</text>\n<text x=\"34\" y=\"178\">\\begin{abstract} ... \\end{abstract}</text>\n<text x=\"34\" y=\"196\">\\chapter{...} \\section{...} text</text>\n<text x=\"34\" y=\"214\">\\bibliography{...}</text>\n<text x=\"20\" y=\"234\" font-weight=\"700\" fill=\"var(--primary)\">\\end{document}</text>\n</g></svg>"
+  },
+  {
+   "kind": "svg",
+   "caption": "مستويات العناوين. `\\chapter` موجود في report و book فقط",
+   "svg": "<svg viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"Sectioning levels: part, chapter, section, subsection, subsubsection, paragraph\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" fill=\"currentColor\">\n<rect x=\"8\" y=\"8\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--surface-2)\"/><text x=\"16\" y=\"22\">\\part        -1</text>\n<rect x=\"24\" y=\"32\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"32\" y=\"46\" fill=\"var(--btn-ink)\">\\chapter      0</text>\n<rect x=\"40\" y=\"56\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"48\" y=\"70\" fill=\"var(--primary)\">\\section      1</text>\n<rect x=\"56\" y=\"80\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"64\" y=\"94\" fill=\"var(--primary)\">\\subsection   2</text>\n<rect x=\"72\" y=\"104\" width=\"160\" height=\"20\" rx=\"7\" fill=\"var(--surface-2)\"/><text x=\"80\" y=\"118\">\\subsubsection 3</text>\n<rect x=\"88\" y=\"128\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--surface-2)\"/><text x=\"96\" y=\"142\">\\paragraph    4</text>\n<text x=\"250\" y=\"46\" font-size=\"10\">report / book only</text>\n<path d=\"M176 42 H246\" stroke=\"currentColor\" stroke-opacity=\".4\"/>\n</g></svg>"
+  }
+ ],
+ "keywords": [
+  {
+   "term": "\\documentclass[options]{class}",
+   "ar": "صنف الوثيقة: article، report، book (وخيارات مثل 12pt و a4paper)"
+  },
+  {
+   "term": "Preamble",
+   "ar": "المقدّمة: كل ما قبل \\begin{document}"
+  },
+  {
+   "term": "\\usepackage{...}",
+   "ar": "استدعاء حزمة تضيف أوامر"
+  },
+  {
+   "term": "\\begin{document} ... \\end{document}",
+   "ar": "جسم الوثيقة: النص المطبوع"
+  },
+  {
+   "term": "\\title \\author \\date \\maketitle",
+   "ar": "معلومات العنوان ثم طباعتها"
+  },
+  {
+   "term": "\\today / \\currenttime",
+   "ar": "تاريخ اليوم / الوقت (حزمة datetime)"
+  },
+  {
+   "term": "\\chapter \\section \\subsection",
+   "ar": "مستويات العناوين"
+  },
+  {
+   "term": "\\section*",
+   "ar": "عنوان بلا ترقيم"
+  },
+  {
+   "term": "\\tableofcontents",
+   "ar": "الفهرس التلقائي"
+  },
+  {
+   "term": "\\textbf \\textit \\emph \\underline",
+   "ar": "غامق، مائل، تأكيد، تسطير"
+  },
+  {
+   "term": "center / flushleft / flushright",
+   "ar": "بيئات المحاذاة"
+  },
+  {
+   "term": "itemize / enumerate / description",
+   "ar": "قائمة نقاط / مرقّمة / مصطلحات"
+  },
+  {
+   "term": "\\footnote{...}",
+   "ar": "حاشية أسفل الصفحة"
+  },
+  {
+   "term": "\\newcommand{\\name}{text}",
+   "ar": "تعريف ماكرو شخصي"
+  },
+  {
+   "term": "Comment (%)",
+   "ar": "تعليق لا يُطبع"
+  },
+  {
+   "term": "geometry",
+   "ar": "حزمة الهوامش وحجم الورق"
+  },
+  {
+   "term": "babel",
+   "ar": "حزمة اللغة (french، english)"
+  },
+  {
+   "term": "inputenc / fontenc",
+   "ar": "ترميز الإدخال (utf8) والخط (T1) للحروف المشكّلة"
+  },
+  {
+   "term": "datetime",
+   "ar": "حزمة الوقت \\currenttime"
+  },
+  {
+   "term": "fncychap [Conny]",
+   "ar": "حزمة شكل عناوين الفصول"
+  },
+  {
+   "term": "Undefined control sequence",
+   "ar": "أمر غير معروف: خطأ كتابة أو حزمة ناقصة"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "star": true,
+   "title": "هيكل ملف LaTeX",
+   "count": "جزءان + قاعدتان",
+   "remember": "1. **المقدّمة:** `\\documentclass` + الحزم + الماكرو + `\\title`.\n2. **الجسم:** بين `\\begin{document}` و `\\end{document}`.\n- **لا نص** قبل `\\begin{document}`.\n- `\\maketitle` **بعد** `\\begin{document}`.",
+   "exam": "```latex\n\\documentclass[12pt]{report}\n\\usepackage{...}          % preamble\n\\title{...} \\date{\\today}\n\\begin{document}\n\\maketitle               % after \\begin{document}\n...\n\\end{document}\n```",
+   "hook": "**جهّز ثم اكتب**: الأدوات قبل الورقة، والكتابة داخل الورقة.",
+   "one": "المقدّمة للإعداد، والجسم للنص."
+  },
+  {
+   "id": "m2",
+   "star": true,
+   "title": "أصناف الوثائق",
+   "count": "3 أصناف",
+   "remember": "1. **article**: بلا `\\chapter`، فيه abstract.\n2. **report**: فيه `\\chapter` و abstract.\n3. **book**: فيه `\\chapter`، **بلا** abstract.\n- A4: `[a4paper]` أو حزمة geometry.",
+   "exam": "```latex\n\\documentclass[12pt,a4paper]{report}  % chapters + abstract\n```",
+   "hook": "**مقال قصير، تقرير بفصول، كتاب بلا ملخص.**",
+   "one": "الامتحان يستعمل report لأنه يحتاج فصولاً."
+  },
+  {
+   "id": "m3",
+   "title": "مستويات العناوين",
+   "count": "6 مستويات",
+   "remember": "1. `\\part`\n2. `\\chapter` (report/book)\n3. `\\section`\n4. `\\subsection`\n5. `\\subsubsection`\n6. `\\paragraph`\n- `\\section*` بلا رقم. `\\tableofcontents` للفهرس.",
+   "exam": "```latex\n\\chapter{Introduction}\n\\section{Context}\n\\subsection{Problem}\n\\section*{Acknowledgements}  % unnumbered\n```",
+   "hook": "**جزء ← فصل ← قسم ← تحت قسم.** كل نزول درجة يضيف `sub`.",
+   "one": "العناوين تُرقَّم تلقائياً وتصنع الفهرس."
+  },
+  {
+   "id": "m4",
+   "star": true,
+   "title": "أوامر تنسيق النص",
+   "count": "5 أوامر",
+   "remember": "1. `\\textbf` غامق.\n2. `\\textit` مائل.\n3. `\\emph` تأكيد.\n4. `\\underline` تسطير.\n5. `\\texttt` آلة كاتبة.\n- خطأ متكرر: `\\texbf` ← Undefined control sequence.",
+   "exam": "```latex\n\\textbf{bold}  \\textit{italic}  \\emph{emphasis}  \\underline{text}\n```",
+   "hook": "**bf = bold face**، **it = italic**، **tt = typewriter**.",
+   "one": "كل تنسيق أمر يأخذ النص بين قوسين."
+  },
+  {
+   "id": "m5",
+   "star": true,
+   "title": "البيئات والقوائم",
+   "count": "3 + 3",
+   "remember": "- محاذاة: `center`، `flushleft`، `flushright`.\n- قوائم: `itemize`، `enumerate`، `description`.\n- **كل `\\begin{x}` يُغلق بـ `\\end{x}` بنفس الاسم.**",
+   "exam": "```latex\n\\begin{center} ... \\end{center}\n\\begin{itemize}\n  \\item first point\n\\end{itemize}\n```",
+   "hook": "**البيئة باب**: تدخل من باب وتخرج من نفس الباب.",
+   "one": "بيئة مفتوحة أو مغلقة باسم آخر = خطأ مؤكد."
+  },
+  {
+   "id": "m6",
+   "star": true,
+   "title": "الحاشية (footnote)",
+   "count": "أمر واحد",
+   "remember": "- `\\footnote{نص الحاشية}` **مباشرة بعد الكلمة**.\n- الرقم يظهر فوق الكلمة، والنص أسفل الصفحة.\n- حاشية برابط: `\\footnote{\\url{https://...}}`.",
+   "exam": "```latex\n... outils fondamentaux\\footnote{Bien que fondamentaux, ces outils\nsont faciles à mettre en œuvre.} ...\n```",
+   "hook": "**الحاشية تلتصق بكلمتها** مثل ظلّها.",
+   "one": "حاشية = \\footnote بعد الكلمة بلا فراغ."
+  },
+  {
+   "id": "m7",
+   "star": true,
+   "title": "الماكرو \\newcommand",
+   "count": "تعريف + فخ",
+   "remember": "- `\\newcommand{\\adn}{acide désoxyribonucléique}` في المقدّمة.\n- نستعمله باسمه **المعرَّف** (`\\dataset` لا `\\REFUGE`).\n- **فخ:** الفراغ بعد الأمر يُبلع ← اكتب `\\adn{}`.\n- مع وسيط: `\\newcommand{\\vect}[1]{\\mathbf{#1}}`.",
+   "exam": "```latex\n\\newcommand{\\adn}{acide désoxyribonucléique}\nL'\\adn{} (souvent abrégé en ADN)... L'\\adn{} est par exemple...\n```",
+   "hook": "**الماكرو اختصار**، و`{}` بعده تحفظ الفراغ.",
+   "one": "اكتب النص الطويل مرة واحدة واستعمله باسم قصير."
+  },
+  {
+   "id": "m8",
+   "star": true,
+   "title": "العنوان والتاريخ و A4",
+   "count": "4 أوامر",
+   "remember": "1. `\\title{...}`\n2. `\\author{...}`\n3. `\\date{\\today}` (التاريخ الحالي).\n4. `\\maketitle` في الجسم.\n- الوقت: حزمة **datetime** و `\\currenttime`.",
+   "exam": "```latex\n\\documentclass{report}\n\\usepackage[a4paper]{geometry}\n\\usepackage{datetime}\n\\title{Document de test des outils fondamentaux de \\LaTeX{}}\n\\date{\\today{} à \\currenttime}\n\\begin{document}\n\\maketitle\n\\end{document}\n```",
+   "hook": "**عنوان، مؤلف، تاريخ، ثم اطبع.**",
+   "one": "المعلومات في المقدّمة، والطباعة بـ \\maketitle في الجسم."
+  },
+  {
+   "id": "m9",
+   "title": "الأحرف الخاصة والتعليق",
+   "count": "10 أحرف",
+   "remember": "- الأحرف: `# $ % & _ { } ~ ^ \\`.\n- كنص: `\\# \\$ \\% \\& \\_ \\{ \\}`.\n- `%` تعليق حتى آخر السطر.\n- `~` فراغ لا ينكسر: `Figure~\\ref{...}`.",
+   "exam": "```latex\nR\\&D costs fell by 50\\%.   % a comment\n```",
+   "hook": "**كل حرف خاص يحتاج شرطة مائلة قبله.**",
+   "one": "حرف خاص بلا \\ يكسر الملف أو يختفي."
+  },
+  {
+   "id": "m10",
+   "star": true,
+   "title": "الحزم: أي حزمة لأي أمر؟",
+   "count": "10 حزم",
+   "remember": "1. **graphicx** ← `\\includegraphics`\n2. **amsmath** ← `\\text`، `\\eqref`، `align`\n3. **amssymb** ← `\\mathbb{R}`\n4. **multirow** ← `\\multirow`\n5. **hyperref** / **url** ← `\\url`\n6. **cite** ← `[1, 2]`\n7. **float** ← `[H]`\n8. **geometry** ← A4 والهوامش\n9. **datetime** ← `\\currenttime`\n10. **fncychap** ← شكل الفصول",
+   "exam": "```latex\n\\usepackage{graphicx,amsmath,amssymb,multirow,float,cite,hyperref}\n\\usepackage[Conny]{fncychap}\n```",
+   "hook": "**أمر بلا حزمته = Undefined control sequence.**",
+   "one": "قبل التصحيح: لكل أمر في الملف، اسأل: أين حزمته؟"
+  },
+  {
+   "id": "m11",
+   "star": true,
+   "title": "الأخطاء الستة في الفرض 2024/25",
+   "count": "6 أخطاء",
+   "remember": "1. اسم حزمة خاطئ (`geomatry`).\n2. نص قبل `\\begin{document}`.\n3. أمر خاطئ (`\\texbf`).\n4. بيئة مغلقة باسم آخر (`center`/`tiny`).\n5. قوس `}` زائد.\n6. بيئة لم تُغلق (`flushleft`).",
+   "exam": "Line 5: geomatry -> geometry. Line 7: text before \\begin{document}. Line 9: \\texbf -> \\textbf. Line 23: \\end{tiny} -> \\end{center}. Line 28: remove the extra }. Line 29: add \\end{flushleft}.",
+   "hook": "**حزمة، مكان، أمر، باب، قوس، إغلاق.**",
+   "one": "أغلب الأخطاء من 6 أنواع فقط."
+  },
+  {
+   "id": "m12",
+   "star": true,
+   "title": "شكل الفصول fncychap",
+   "count": "حزمة + 7 أشكال",
+   "remember": "- `\\usepackage[Conny]{fncychap}` (شكل صورة امتحان 2025/26).\n- الأشكال: Sonny، Lenny، Glenn، Conny، Rejne، Bjarne، Bjornstrup.\n- تعمل مع `\\chapter` فقط (report / book).",
+   "exam": "```latex\n\\usepackage[Conny]{fncychap}\n```",
+   "hook": "**Conny يرسم الخطوط** فوق CHAPTER وتحته.",
+   "one": "إذا رأيت فصولاً بإطارات خاصة في الصورة، فكّر في fncychap."
+  }
+ ],
+ "mistakes": [
+  "كتابة نص أو `\\maketitle` قبل `\\begin{document}`. الرسالة: **Missing \\begin{document}**.",
+  "إغلاق بيئة باسم مختلف: `\\begin{center}` ... `\\end{tiny}`.",
+  "نسيان `\\end{...}` لبيئة مفتوحة، أو ترك قوس `}` زائد.",
+  "خطأ في كتابة أمر (`\\texbf`) أو اسم حزمة (`geomatry`).",
+  "استعمال `\\chapter` في صنف **article**، أو بيئة `abstract` في صنف **book**.",
+  "نسيان أن LaTeX **يبلع الفراغ** بعد الماكرو: `\\adn est` يطبع «désoxyribonucléiqueest». اكتب `\\adn{}`.",
+  "استعمال اسم المعرَّف بدل اسم الماكرو: `\\REFUGE` بدل `\\dataset`.",
+  "كتابة `&` أو `%` أو `_` في النص بلا `\\` قبلها.",
+  "وضع فراغ قبل `\\footnote` فتبتعد الحاشية عن كلمتها."
+ ],
+ "think": [
+  {
+   "q": "لماذا لا يكفي أن نصحّح الأخطاء «في الرأس»؟ ماذا تكتب على ورقة الامتحان؟",
+   "a": "الورقة تطلب «write the correct LaTeX source code». اكتب **قائمة الأخطاء** (رقم السطر + الخطأ + التصحيح) ثم **الملف المصحّح كاملاً**. هكذا تأخذ نقاط التشخيص ونقاط الكود معاً (استنتاج من شكل الحلول الرسمية التي تعلّق على كل خطأ بـ `% ERROR`)."
+  },
+  {
+   "q": "الأستاذة كتبت في الحل: `L'\\adn (souvent abrégé en ADN)`. ما المشكلة عند الطباعة؟",
+   "a": "LaTeX يبلع الفراغ بعد `\\adn`، فتظهر «acide désoxyribonucléique(souvent» بلا فراغ، و«désoxyribonucléiqueest». جرّبناه بـ pdflatex. التصحيح: `\\adn{}`."
+  },
+  {
+   "q": "متى نختار report بدل article؟",
+   "a": "عندما نحتاج **فصولاً** `\\chapter` (تقرير، مذكرة). article لا يعرّف `\\chapter`."
+  }
+ ],
+ "check": [
+  {
+   "id": "init-1-q1",
+   "type": "mcq",
+   "q": "Where must `\\maketitle` be placed?",
+   "options": [
+    "Before \\documentclass",
+    "In the preamble, after \\title",
+    "After \\begin{document}",
+    "After \\end{document}"
+   ],
+   "answer": 2,
+   "explain": "\\maketitle يطبع العنوان، والطباعة تكون في الجسم فقط. في المقدّمة يعطي Missing \\begin{document}."
+  },
+  {
+   "id": "init-1-q2",
+   "type": "mcq",
+   "q": "Which class does **not** define `\\chapter`?",
+   "options": [
+    "report",
+    "book",
+    "article",
+    "All of them define it"
+   ],
+   "answer": 2,
+   "explain": "article يبدأ من \\section. الفصول في report و book."
+  },
+  {
+   "id": "init-1-q3",
+   "type": "tf",
+   "q": "The `book` class provides the `abstract` environment.",
+   "answer": false,
+   "explain": "خطأ: في book تظهر رسالة Environment abstract undefined. abstract موجود في article و report."
+  },
+  {
+   "id": "init-1-q4",
+   "type": "mcq",
+   "q": "`\\begin{center} ... \\end{tiny}` produces:",
+   "options": [
+    "A warning only",
+    "An error: \\begin{center} ended by \\end{tiny}",
+    "Small centered text",
+    "Nothing special"
+   ],
+   "answer": 1,
+   "explain": "كل بيئة تُغلق بنفس اسمها."
+  },
+  {
+   "id": "init-1-q5",
+   "type": "mcq",
+   "q": "Which package gives `\\currenttime`?",
+   "options": [
+    "geometry",
+    "datetime",
+    "babel",
+    "hyperref"
+   ],
+   "answer": 1,
+   "explain": "datetime. أما \\today فموجود في LaTeX دون حزمة."
+  },
+  {
+   "id": "init-1-q6",
+   "type": "short",
+   "q": "Write the LaTeX code that inserts the footnote «Bien que fondamentaux, ces outils sont faciles à mettre en œuvre» right after the word *fondamentaux*.",
+   "model": "`... outils fondamentaux\\footnote{Bien que fondamentaux, ces outils sont faciles à mettre en œuvre.} ...`",
+   "explain": "النقطة كاملة إذا كان \\footnote ملتصقاً بالكلمة ونص الحاشية صحيحاً."
+  },
+  {
+   "id": "init-1-q7",
+   "type": "short",
+   "q": "Define a macro `\\adn` for «acide désoxyribonucléique» and use it in: «L'acide désoxyribonucléique est...».",
+   "model": "`\\newcommand{\\adn}{acide désoxyribonucléique}` in the preamble, then `L'\\adn{} est...` (the `{}` keeps the space).",
+   "explain": "نقطة للتعريف في المقدّمة، ونقطة للاستعمال مع {} حتى لا يختفي الفراغ."
+  },
+  {
+   "id": "init-1-q8",
+   "type": "tf",
+   "q": "Text written between `\\documentclass` and `\\begin{document}` is printed at the top of the page.",
+   "answer": false,
+   "explain": "خطأ: يسبّب Missing \\begin{document} ولا يُطبع. هذا خطأ الفرض 2024/25 (السطر 7)."
+  },
+  {
+   "id": "init-1-q9",
+   "type": "mcq",
+   "q": "The macro is defined as `\\newcommand{\\dataset}{REFUGE}`. Which line is correct?",
+   "options": [
+    "The dataset \\REFUGE consists of...",
+    "The dataset \\dataset{} consists of...",
+    "The dataset {REFUGE} \\dataset consists of...",
+    "The dataset \\newcommand consists of..."
+   ],
+   "answer": 1,
+   "explain": "نستعمل اسم الماكرو المعرَّف \\dataset، و{} للحفاظ على الفراغ. هذا خطأ في امتحان 2025/26."
+  },
+  {
+   "id": "init-1-q10",
+   "type": "mcq",
+   "q": "How do you print the character `%` in a LaTeX document?",
+   "options": [
+    "%",
+    "\\%",
+    "%%",
+    "\\percent"
+   ],
+   "answer": 1,
+   "explain": "% وحده يبدأ تعليقاً ويخفي باقي السطر."
+  },
+  {
+   "id": "init-1-q11",
+   "type": "short",
+   "q": "Give the LaTeX code for a report on A4 paper titled «Document de test des outils fondamentaux de LaTeX» showing the current date.",
+   "model": "```latex\n\\documentclass[a4paper]{report}\n\\title{Document de test des outils fondamentaux de \\LaTeX{}}\n\\date{\\today}\n\\begin{document}\n\\maketitle\n\\end{document}\n```",
+   "explain": "4 عناصر: report، A4، \\title + \\date{\\today}، و\\maketitle بعد \\begin{document}."
+  },
+  {
+   "id": "init-1-q12",
+   "type": "mcq",
+   "q": "The chapter headings in the 2025/2026 exam screenshot (thick rules around CHAPTER 1) come from:",
+   "options": [
+    "\\usepackage[Conny]{fncychap}",
+    "\\usepackage{float}",
+    "\\chapter*{...}",
+    "\\usepackage{geometry}"
+   ],
+   "answer": 0,
+   "explain": "fncychap بالشكل Conny، كما في حل الأستاذة."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "جزءا ملف LaTeX",
+   "back": "المقدّمة (preamble) قبل \\begin{document} · الجسم بين \\begin{document} و \\end{document}"
+  },
+  {
+   "front": "مكان \\maketitle",
+   "back": "بعد \\begin{document}"
+  },
+  {
+   "front": "article / report / book",
+   "back": "بلا فصول / فصول + abstract / فصول بلا abstract"
+  },
+  {
+   "front": "A4",
+   "back": "\\documentclass[a4paper]{report} أو \\usepackage[a4paper]{geometry}"
+  },
+  {
+   "front": "غامق / مائل / تأكيد",
+   "back": "\\textbf · \\textit · \\emph"
+  },
+  {
+   "front": "حاشية",
+   "back": "\\footnote{...} مباشرة بعد الكلمة"
+  },
+  {
+   "front": "ماكرو",
+   "back": "\\newcommand{\\adn}{acide désoxyribonucléique} ثم \\adn{}"
+  },
+  {
+   "front": "التاريخ والوقت",
+   "back": "\\today · \\currenttime (حزمة datetime)"
+  },
+  {
+   "front": "Undefined control sequence",
+   "back": "أمر مكتوب خطأ أو حزمته ناقصة"
+  },
+  {
+   "front": "Missing \\begin{document}",
+   "back": "نص أو \\maketitle في المقدّمة"
+  },
+  {
+   "front": "شكل فصول الامتحان",
+   "back": "\\usepackage[Conny]{fncychap}"
+  },
+  {
+   "front": "طباعة % و & و _",
+   "back": "\\% · \\& · \\_"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Devoir 2024/25 Ex1: 6 أخطاء (geomatry، نص قبل document، \\texbf، center/tiny، }، flushleft)",
+   "where": "مثال محلول، للحفظ 11، أخطاء شائعة",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Devoir 2024/25 Ex2.1: عنوان report على A4 مع التاريخ (datetime، \\today، \\currenttime)",
+   "where": "الشرح 2 و8، للحفظ 8، سؤال 11",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Devoir 2024/25 Ex2.2: الحاشية بعد كلمة fondamentaux",
+   "where": "الشرح 6، للحفظ 6، سؤال 6",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Devoir 2024/25 Ex2.3: الماكرو \\adn",
+   "where": "الشرح 7، للحفظ 7، سؤال 7",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Exam 2025/26: \\documentclass[12pt]{report}، \\chapter، \\title/\\maketitle",
+   "where": "الشرح 1–3، للحفظ 1–3",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Exam 2025/26: الماكرو \\dataset و \\model (لا \\REFUGE و \\ResNet50)",
+   "where": "الشرح 7، سؤال 9",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Exam 2025/26: الحزمة fncychap [Conny] الناقصة",
+   "where": "الشرح 10، للحفظ 12، سؤال 12",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Assignment: \\maketitle قبل \\begin{document}، babel، url",
+   "where": "الشرح 1، للحفظ 1، سؤال 1",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "TP1: \\textbf، \\textit، \\emph، \\section، \\subsection",
+   "where": "الشرح 3–4، للحفظ 3–4",
+   "ok": true
+  },
+  {
+   "src": "TP5: الحاشية «Voilà ma note»",
+   "where": "الشرح 6",
+   "ok": true
+  },
+  {
+   "src": "الأحرف الخاصة والتعليق %",
+   "where": "الشرح 9، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "رسائل الأخطاء (مجرّبة بـ pdflatex)",
+   "where": "الشرح ← أعمق 11",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "لا يوجد درس نظري عن LaTeX في ملفات المقياس. بنينا هذا الدرس من الامتحانات والفروض وأوراق TP، بقرارك، لأن الامتحانات كلها LaTeX.",
+  "حل الأستاذة للفرض 2024/25 (Ex2.3) كتب `L'\\adn (souvent` و `L'\\adn est`. عند الطباعة يختفي الفراغ («désoxyribonucléiqueest»). جرّبناه بـ pdflatex. الصحيح: `\\adn{}`.",
+  "حل الأستاذة (Ex1) كتب «remplacer tiny par centrer». المقصود `center`.",
+  "حل Ex2.1 أضاف حزمة `varioref` مع `datetime`. varioref غير لازمة لهذا السؤال.",
+  "صورة امتحان 2025/26 نفسها تُظهر «REFUGEconsists» و«ResNet50is» ملتصقتين. هذا أثر بلع الفراغ بعد الماكرو، و`\\dataset{}` يصلحه."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "ملف LaTeX جزءان: **المقدّمة** ثم **الجسم**. كل أمر يحتاج حزمته، وكل بيئة تُفتح تُغلق بنفس الاسم. ومعظم أسئلة الامتحان: اكتشف الخطأ وصحّحه.",
+  "visuals": [
+   {
+    "kind": "svg",
+    "caption": "تشريح ملف LaTeX: المقدّمة ثم الجسم",
+    "svg": "<svg viewBox=\"0 0 360 250\" role=\"img\" aria-label=\"Anatomy of a LaTeX file: preamble then document body\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" fill=\"currentColor\">\n<rect x=\"8\" y=\"8\" width=\"344\" height=\"104\" rx=\"14\" fill=\"var(--primary-soft)\"/>\n<text x=\"20\" y=\"28\" font-weight=\"700\" fill=\"var(--primary)\">PREAMBLE (before \\begin{document})</text>\n<text x=\"20\" y=\"48\">\\documentclass[12pt,a4paper]{report}</text>\n<text x=\"20\" y=\"66\">\\usepackage{...}   % packages</text>\n<text x=\"20\" y=\"84\">\\newcommand{\\adn}{...}  % macros</text>\n<text x=\"20\" y=\"102\">\\title{...} \\author{...} \\date{\\today}</text>\n<rect x=\"8\" y=\"122\" width=\"344\" height=\"120\" rx=\"14\" fill=\"var(--surface-2)\" stroke=\"var(--primary)\" stroke-opacity=\".5\"/>\n<text x=\"20\" y=\"142\" font-weight=\"700\" fill=\"var(--primary)\">\\begin{document}</text>\n<text x=\"34\" y=\"160\">\\maketitle</text>\n<text x=\"34\" y=\"178\">\\begin{abstract} ... \\end{abstract}</text>\n<text x=\"34\" y=\"196\">\\chapter{...} \\section{...} text</text>\n<text x=\"34\" y=\"214\">\\bibliography{...}</text>\n<text x=\"20\" y=\"234\" font-weight=\"700\" fill=\"var(--primary)\">\\end{document}</text>\n</g></svg>"
+   },
+   {
+    "kind": "svg",
+    "caption": "مستويات العناوين. `\\chapter` موجود في report و book فقط",
+    "svg": "<svg viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"Sectioning levels: part, chapter, section, subsection, subsubsection, paragraph\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" fill=\"currentColor\">\n<rect x=\"8\" y=\"8\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--surface-2)\"/><text x=\"16\" y=\"22\">\\part        -1</text>\n<rect x=\"24\" y=\"32\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"32\" y=\"46\" fill=\"var(--btn-ink)\">\\chapter      0</text>\n<rect x=\"40\" y=\"56\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"48\" y=\"70\" fill=\"var(--primary)\">\\section      1</text>\n<rect x=\"56\" y=\"80\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"64\" y=\"94\" fill=\"var(--primary)\">\\subsection   2</text>\n<rect x=\"72\" y=\"104\" width=\"160\" height=\"20\" rx=\"7\" fill=\"var(--surface-2)\"/><text x=\"80\" y=\"118\">\\subsubsection 3</text>\n<rect x=\"88\" y=\"128\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--surface-2)\"/><text x=\"96\" y=\"142\">\\paragraph    4</text>\n<text x=\"250\" y=\"46\" font-size=\"10\">report / book only</text>\n<path d=\"M176 42 H246\" stroke=\"currentColor\" stroke-opacity=\".4\"/>\n</g></svg>"
+   }
+  ],
+  "traps": [
+   "كتابة نص أو `\\maketitle` قبل `\\begin{document}`. الرسالة: **Missing \\begin{document}**.",
+   "إغلاق بيئة باسم مختلف: `\\begin{center}` ... `\\end{tiny}`.",
+   "نسيان `\\end{...}` لبيئة مفتوحة، أو ترك قوس `}` زائد."
+  ],
+  "lesson": [
+   {
+    "h": "جزءا الملف",
+    "md": "في **المقدّمة** نكتب `\\documentclass` والحزم والماكرو و `\\title`. ثم **الجسم** بين `\\begin{document}` و `\\end{document}`. لا نص قبل `\\begin{document}`، و `\\maketitle` يأتي بعده.",
+    "v": 0
+   },
+   {
+    "h": "أصناف الوثائق والعناوين",
+    "md": "الصنف article بلا فصول وفيه abstract، و report فيه فصول و abstract، و book فيه فصول بلا abstract. العناوين بالترتيب: `\\part` ثم `\\chapter` ثم `\\section` ثم `\\subsection`. والنجمة مثل `\\section*` تلغي الرقم.",
+    "v": 1
+   },
+   {
+    "h": "تنسيق النص والبيئات",
+    "md": "غامق `\\textbf`، مائل `\\textit`، تأكيد `\\emph`، تسطير `\\underline`. للمحاذاة: center و flushleft و flushright. وللقوائم: itemize و enumerate و description. وكل `\\begin{x}` يُغلق بـ `\\end{x}` **بنفس الاسم**."
+   },
+   {
+    "h": "الحاشية والماكرو",
+    "md": "الحاشية `\\footnote{...}` توضع **مباشرة بعد الكلمة**. والماكرو يُعرَّف في المقدّمة: `\\newcommand{\\adn}{...}` ثم نكتب `\\adn{}` لأن الفراغ بعد الأمر يُبلع. واستعمله باسمه المعرَّف بالضبط."
+   },
+   {
+    "h": "أي حزمة لأي أمر؟",
+    "md": "الصور تحتاج graphicx، و `\\text` و `\\eqref` تحتاج amsmath، و `\\mathbb` تحتاج amssymb، والدمج العمودي multirow، والروابط hyperref أو url، والهوامش و A4 حزمة geometry، والموضع `[H]` حزمة float."
+   },
+   {
+    "h": "الأخطاء الستة في الفرض",
+    "md": "اسم حزمة خاطئ مثل geomatry، نص قبل `\\begin{document}`، أمر مكتوب خطأ مثل `\\texbf`، بيئة تُغلق باسم آخر، قوس زائد، بيئة لم تُغلق. هذه الأخطاء نفسها تتكرر كل سنة.",
+    "v": 0
+   }
+  ]
+ }
+}

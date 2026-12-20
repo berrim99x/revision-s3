@@ -1,0 +1,746 @@
+{
+ "id": "bc-07",
+ "module": "bc",
+ "n": 7,
+ "title": "العقود الذكية ولغة Solidity",
+ "titleSrc": "Session 7 of 12 — Smart Contracts & Decentralized Applications I",
+ "source": {
+  "file": "session07_Smart_Contracts_I.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 7"
+ },
+ "scope": "in",
+ "kinds": [
+  "concepts",
+  "exercises",
+  "process"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**أهم درس للتمرين الطويل.** امتحان 2025/26 (الأستاذ السابق) كان فيه تمرين Smart Contract على **6 نقاط**: شرح `msg.sender`، شرح دالة `refund` خطوة بخطوة، ثم **إضافة** متغيرات ودوال لعقد `TripFund`. يستعمل كل ما هنا: `mapping`، `modifier`، `require`، `payable`، `msg.value`. النقاط المعلّمة ⭐ هي ما احتاجه ذلك التمرين.",
+ "idea": "العقد الذكي **برنامج مخزّن على البلوكشين** ينفّذه كل العقد تلقائياً: **مستقل، حتمي، لا يُعدَّل**.\nنكتبه بـ **Solidity**: متغيرات حالة، `mapping`، `require`، `modifier`، `msg.sender`، `event`، `payable`. وأخطاؤه **دائمة**، لذلك الحذر من overflow والحلقات غير المحدودة.",
+ "quick": [
+  "Smart contract (3 properties)",
+  "Self-executing / Transparent / Irreversible",
+  "EVM execution (5 steps)",
+  "Solidity / solc",
+  "pragma",
+  "constructor",
+  "state variable",
+  "view / pure",
+  "uint256",
+  "visibility (4)",
+  "overflow (0.8+)",
+  "struct / array",
+  "mapping",
+  "ERC-20",
+  "modifier",
+  "msg.sender",
+  "event / emit / indexed",
+  "payable / receive / msg.value",
+  "unbounded loops",
+  "pull over push"
+ ],
+ "analogy": "العقد الذكي مثل **آلة بيع المشروبات**:\n\n1. **تعمل وحدها** دون بائع (autonomous).\n2. **نفس القطعة + نفس الزر = نفس المشروب** دائماً (deterministic).\n3. **لا تستطيع فتحها** لتغيير برنامجها بعد تركيبها (tamper-resistant).\n4. `require` = «**ضع المبلغ الكافي أولاً**»، وإلا ترجع قطعك (revert).\n5. `msg.sender` = **من يقف أمام الآلة** ويضغط الزر.\n6. `modifier onlyOwner` = **قفل صندوق المال** الذي لا يفتحه إلا المالك.\n7. `event` = **الإيصال المطبوع**: لا يغيّر ما في الآلة، لكنه سجل للخارج.",
+ "explain": {
+  "simple": "### 1) ما هو العقد الذكي؟\n<span class=\"label-src\">من الدرس</span>\n\n**Smart contract** = برنامج **مخزّن بشكل دائم** على البلوكشين، **ينفّذه عقد الشبكة تلقائياً** عند استدعائه. له **3 خصائص**:\n1. **Autonomous**: ينفَّذ **بلا تدخل بشري** عند تحفيزه.\n2. **Deterministic**: نفس المدخلات + نفس الحالة = **نفس النتيجة** عند كل عقدة (شرط الإجماع).\n3. **Tamper-resistant**: بعد النشر **لا يستطيع أحد تغيير الشيفرة**، حتى صاحبها (إلا إذا بُنيت آلية ترقية صريحة).\n\n**3 خصائص أخرى (Characteristics):**\n- **Self-executing**: ينفّذ نفسه عند تحقق الشروط، **بلا وسيط**؛ المنطق هو العقد.\n- **Transparent & auditable**: الـ bytecode (وغالباً الشيفرة المصدرية المتحقق منها) **علني**. Etherscan يسمح بقراءة الشيفرة وكل المعاملات وكل تغيير.\n- **Irreversible**: بعد تأكيد معاملة مع العقد، **لا أحد يستطيع عكس النتيجة**، حتى منشئه.\n\n### 2) كيف يُنفَّذ العقد؟ (Figure 1)\n1. المستخدم (**EOA**) يرسل **معاملة موقّعة** إلى **عنوان العقد** مع `data` = استدعاء دالة.\n2. في **EVM** عند **كل full node**: (1) تحميل الـ bytecode، (2) فك **function selector**، (3) تنفيذ الـ opcodes، (4) قراءة/كتابة الحالة، (5) إطلاق **events**.\n3. النتيجة: **تحديث الحالة** (storage في state trie + event في receipt)، أو **revert** إذا فشل فحص (**إرجاع الحالة + الرسوم مدفوعة**).\n\n### 3) مزايا وحدود\n| **5 مزايا** | **5 حدود** |\n|---|---|\n| لا تكاليف وسيط | لا بيانات خارجية **بلا oracles** |\n| الشروط تُنفّذ **بلا ثقة** | **أخطاء دائمة** قابلة للاستغلال |\n| متاح **24/7** عالمياً | **وضع قانوني غير واضح** |\n| **مقاوم للرقابة** | **gas مرتفع** للمنطق المعقد |\n| علني وقابل للتدقيق | **لا تعديل** إلا بأنماط ترقية مسبقة |\n\n### 4) Solidity\n- اللغة **الأساسية** لعقود Ethereum.\n- **Statically typed** (الأنواع ثابتة)، **contract-oriented**، صياغتها متأثرة بـ **JavaScript و C++**.\n- تُترجم إلى **EVM bytecode** بالمترجم **solc**.\n\n**تشريح العقد (Figure 2): 7 عناصر**\n| العنصر | مثال | دوره |\n|---|---|---|\n| **pragma** | `pragma solidity ^0.8.0;` | نسخة المترجم المتوافقة |\n| **contract** | `contract MyContract {` | تعريف العقد (مثل class) |\n| **State variable** | `uint256 public balance;` | محفوظ **on-chain** |\n| **Mapping** | `mapping(address => uint) balances;` | قاموس مفتاح ← قيمة |\n| **Event** | `event Transfer(address from, uint amt);` | يُسجَّل في الـ receipt |\n| **Constructor** | `constructor() { balance = 0; }` | يعمل **مرة واحدة** عند النشر |\n| **Function** | `function send(...) public { require(amt > 0); }` | `public` = قابل للاستدعاء من الخارج؛ `require` يرمي خطأ إذا كان الشرط خاطئاً |\n\n### 5) أول عقد (Listing 1)\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract HelloBlockchain {\n    string public message;              // state variable (stored on-chain)\n\n    constructor(string memory _msg) {\n        message = _msg;                 // runs once at deployment\n    }\n\n    function setMessage(string memory _msg) public {\n        message = _msg;                 // updates state (costs gas)\n    }\n\n    function getMessage() public view returns (string memory) {\n        return message;                 // view: reads only, free off-chain\n    }\n}\n```\n- **pragma**: نسخ المترجم المتوافقة.\n- **constructor**: يعمل **مرة واحدة بالضبط** عند النشر.\n- دالة **view** تقرأ فقط ← **بلا gas** إذا استُدعيت off-chain (لا معاملة ولا إجماع).\n- **الكتابة في الحالة تكلّف gas دائماً.**\n\n### 6) الأنواع والمتغيرات (Listing 2)\n```solidity\ncontract DataTypes {\n    uint8   smallNum = 255;     // unsigned, 8-bit: 0 to 255\n    uint256 bigNum   = 1e18;    // 256-bit: default uint type\n    int256  negNum   = -100;    // signed integer\n    bool    isActive = true;\n    address owner;              // 20-byte Ethereum address\n    bytes32 dataHash;           // fixed-size bytes\n    string  name     = \"Alice\"; // dynamic (also: bytes)\n\n    // Visibility: public, private, internal, external\n    uint256 public totalSupply; // auto-generates a getter\n    uint256 private secret;     // hidden from other contracts,\n                                // yet readable on-chain!\n}\n```\n- **4 درجات ظهور (visibility):** `public`، `private`، `internal`، `external`.\n- `public` لمتغير ← **getter تلقائي**.\n- `private` ← مخفي **عن العقود الأخرى** فقط، لكنه **مقروء على السلسلة**! (لا تخزّن سراً فيه.)\n- **لماذا uint256 افتراضياً؟** لأن كلمة EVM = **256 bit**. الأنواع الأصغر (uint8...) **لا توفر gas** لمتغير وحيد؛ تفيد فقط عند **تجميع عدة متغيرات في slot واحد** داخل struct.\n- **لا floating-point**: الإجماع يحتاج حساباً حتمياً.\n\n### 7) الحساب والـ overflow (Listing 3)\n```solidity\nfunction add(uint256 a, uint256 b) public pure returns (uint256) {\n    return a + b;               // reverts automatically if overflow occurs\n}\n\nfunction divide(uint256 a, uint256 b) public pure returns (uint256) {\n    require(b != 0, \"Division by zero\");\n    return a / b;               // integer division: 7 / 2 = 3 (not 3.5)\n}\n// also: 2 ** 10 = 1024, 17 % 5 = 2\n```\n- منذ **Solidity 0.8.0**: الـ overflow ← **revert تلقائي**.\n- القسمة **صحيحة**: 7 / 2 = **3**.\n- `**` أس، `%` باقي القسمة.\n\n### 8) Structs و Arrays و Mappings (Listing 4) ⭐\n```solidity\nstruct Voter { bool hasVoted; uint256 voteIndex; address delegate; }\n\nuint256[] public scores;        // dynamic array (resizable)\naddress[5] private committee;   // fixed array (5 elements)\nVoter[] public voters;          // array of structs\n\nfunction addVoter(address _addr) public {\n    voters.push(Voter(false, 0, _addr));\n}\nfunction getScore(uint256 i) public view returns (uint256) {\n    return scores[i];           // 0-indexed; reverts if out of bounds\n}\n```\n- **مصفوفة ديناميكية** `uint256[]` (تتغير) و**ثابتة** `address[5]`.\n- الفهرسة من **0**، والخروج عن الحدود ← **revert**.\n\n**Mapping** ⭐ = `mapping(KeyType => ValueType)`: **جدول hash** من مفاتيح (عادة address أو uint256) إلى قيم.\n- **بلا طول**، و**لا يمكن المرور عليه** (لا iteration).\n- مفتاح لم يُضبط أبداً ← **القيمة الصفرية**: 0 للأعداد، false للـ bool، `address(0)` للعناوين.\n- مخزّن في **storage الدائم** للعقد.\n\n### 9) الدوال والـ modifiers (Listing 5) ⭐\n```solidity\ncontract AccessControl {\n    address public owner;\n    bool    public paused;\n\n    constructor() {\n        owner = msg.sender;     // deployer becomes owner\n    }\n\n    // Modifier: reusable condition check\n    modifier onlyOwner() {\n        require(msg.sender == owner, \"Not owner\");\n        _;                      // placeholder for the function body\n    }\n    modifier whenNotPaused() {\n        require(!paused, \"Contract paused\");\n        _;\n    }\n\n    function pause()   public onlyOwner { paused = true; }\n    function unpause() public onlyOwner { paused = false; }\n\n    function criticalAction() public onlyOwner whenNotPaused {\n        // executes only if both conditions pass\n    }\n}\n```\n- **Modifier** = **فحص شرط قابل لإعادة الاستعمال**؛ `_;` = **مكان جسم الدالة**.\n- يمكن وضع **عدة modifiers** على دالة: تنفّذ إذا نجحت **كلها**.\n- **`msg.sender`** ⭐ = متغير عام يضعه **EVM**: **العنوان الذي استدعى الدالة الحالية** (EOA أو عقد آخر). **لا يمكن تزويره**.\n\n### 10) Events\n- تعريف بـ `event`، إطلاق بـ `emit`. المعاملات `indexed` **قابلة للبحث** في الـ logs.\n- تُخزَّن في **log الـ receipt**، **لا في storage العقد**.\n- **أرخص بكثير** من الكتابة في الـ storage، ومفهرسة عبر **Bloom filter** للاستعلام off-chain.\n\n### 11) استقبال Ether (Listing 6) ⭐\n```solidity\ncontract Escrow {\n    address payable public recipient;\n    address public depositor;\n\n    constructor(address payable _recipient) {\n        recipient = _recipient;\n        depositor = msg.sender;\n    }\n\n    function deposit() public payable {          // payable: can receive Ether\n        require(msg.sender == depositor, \"Only depositor\");\n    }\n\n    function release() public {\n        require(msg.sender == depositor, \"Only depositor\");\n        // Send the whole balance to the recipient; check the result\n        (bool ok, ) = recipient.call{value: address(this).balance}(\"\");\n        require(ok, \"Transfer failed\");\n    }\n\n    receive() external payable { }               // plain Ether transfers\n}\n```\n- **`payable`**: الدالة **تستطيع استقبال Ether**.\n- **`receive() external payable`**: يستقبل **تحويلات Ether العادية** (بلا استدعاء دالة).\n- **`msg.value`** = مبلغ Ether المرسل مع الاستدعاء، **بالـ wei**: $1\\ ETH = 10^{18}\\ wei$ (`1 ether = 1e18`).\n- `address(this).balance` = رصيد العقد.\n\n### 12) الحلقات والـ gas\nحلقة `for` على مصفوفة **ديناميكية**: تكلفتها **تكبر مع حجم المصفوفة**. إذا كبرت كفاية ← تتجاوز **block gas limit** ← المعاملة **تفشل دائماً** ← الدالة **معطلة للأبد**.\n**3 حلول:** (1) **mappings** للبحث بـ O(1)، (2) **تقسيم** العمليات إلى دفعات، (3) نمط **pull over push**: كل مستخدم **يسحب** ماله بنفسه بدل التوزيع على الجميع مرة واحدة.\n\n### 13) توكن بسيط (Listing 7)\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract SimpleToken {\n    string  public name = \"AlgoToken\";\n    uint256 public totalSupply;\n    mapping(address => uint256) public balanceOf;   // who owns what\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    constructor(uint256 _supply) {\n        totalSupply = _supply * 1e18;               // 18 decimals\n        balanceOf[msg.sender] = totalSupply;        // creator gets all\n        emit Transfer(address(0), msg.sender, totalSupply);\n    }\n\n    function transfer(address to, uint256 amount) public returns (bool) {\n        require(balanceOf[msg.sender] >= amount, \"Insufficient\");\n        balanceOf[msg.sender] -= amount;            // update sender\n        balanceOf[to] += amount;                    // update receiver\n        emit Transfer(msg.sender, to, amount);\n        return true;\n    }\n}\n```\n- **`balanceOf`** = mapping العنوان ← الرصيد.\n- **`transfer`** في 3 خطوات: **(1)** `require` الرصيد كافٍ، **(2)** طرح من المرسل، **(3)** إضافة للمستقبل، ثم `emit Transfer`.\n- المعيار الكامل **ERC-20** يحتاج أيضاً: `symbol`، `decimals`، `approve`، `allowance`، `transferFrom`.\n",
+  "deep": "### 1) ما هو العقد الذكي؟\n<span class=\"label-src\">من الدرس</span>\n\n**Smart contract** = برنامج **مخزّن بشكل دائم** على البلوكشين، **ينفّذه عقد الشبكة تلقائياً** عند استدعائه. له **3 خصائص**:\n1. **Autonomous**: ينفَّذ **بلا تدخل بشري** عند تحفيزه.\n2. **Deterministic**: نفس المدخلات + نفس الحالة = **نفس النتيجة** عند كل عقدة (شرط الإجماع).\n3. **Tamper-resistant**: بعد النشر **لا يستطيع أحد تغيير الشيفرة**، حتى صاحبها (إلا إذا بُنيت آلية ترقية صريحة).\n\n**3 خصائص أخرى (Characteristics):**\n- **Self-executing**: ينفّذ نفسه عند تحقق الشروط، **بلا وسيط**؛ المنطق هو العقد.\n- **Transparent & auditable**: الـ bytecode (وغالباً الشيفرة المصدرية المتحقق منها) **علني**. Etherscan يسمح بقراءة الشيفرة وكل المعاملات وكل تغيير.\n- **Irreversible**: بعد تأكيد معاملة مع العقد، **لا أحد يستطيع عكس النتيجة**، حتى منشئه.\n\n### 2) كيف يُنفَّذ العقد؟ (Figure 1)\n1. المستخدم (**EOA**) يرسل **معاملة موقّعة** إلى **عنوان العقد** مع `data` = استدعاء دالة.\n2. في **EVM** عند **كل full node**: (1) تحميل الـ bytecode، (2) فك **function selector**، (3) تنفيذ الـ opcodes، (4) قراءة/كتابة الحالة، (5) إطلاق **events**.\n3. النتيجة: **تحديث الحالة** (storage في state trie + event في receipt)، أو **revert** إذا فشل فحص (**إرجاع الحالة + الرسوم مدفوعة**).\n\n### 3) مزايا وحدود\n| **5 مزايا** | **5 حدود** |\n|---|---|\n| لا تكاليف وسيط | لا بيانات خارجية **بلا oracles** |\n| الشروط تُنفّذ **بلا ثقة** | **أخطاء دائمة** قابلة للاستغلال |\n| متاح **24/7** عالمياً | **وضع قانوني غير واضح** |\n| **مقاوم للرقابة** | **gas مرتفع** للمنطق المعقد |\n| علني وقابل للتدقيق | **لا تعديل** إلا بأنماط ترقية مسبقة |\n\n### 4) Solidity\n- اللغة **الأساسية** لعقود Ethereum.\n- **Statically typed** (الأنواع ثابتة)، **contract-oriented**، صياغتها متأثرة بـ **JavaScript و C++**.\n- تُترجم إلى **EVM bytecode** بالمترجم **solc**.\n\n**تشريح العقد (Figure 2): 7 عناصر**\n| العنصر | مثال | دوره |\n|---|---|---|\n| **pragma** | `pragma solidity ^0.8.0;` | نسخة المترجم المتوافقة |\n| **contract** | `contract MyContract {` | تعريف العقد (مثل class) |\n| **State variable** | `uint256 public balance;` | محفوظ **on-chain** |\n| **Mapping** | `mapping(address => uint) balances;` | قاموس مفتاح ← قيمة |\n| **Event** | `event Transfer(address from, uint amt);` | يُسجَّل في الـ receipt |\n| **Constructor** | `constructor() { balance = 0; }` | يعمل **مرة واحدة** عند النشر |\n| **Function** | `function send(...) public { require(amt > 0); }` | `public` = قابل للاستدعاء من الخارج؛ `require` يرمي خطأ إذا كان الشرط خاطئاً |\n\n### 5) أول عقد (Listing 1)\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract HelloBlockchain {\n    string public message;              // state variable (stored on-chain)\n\n    constructor(string memory _msg) {\n        message = _msg;                 // runs once at deployment\n    }\n\n    function setMessage(string memory _msg) public {\n        message = _msg;                 // updates state (costs gas)\n    }\n\n    function getMessage() public view returns (string memory) {\n        return message;                 // view: reads only, free off-chain\n    }\n}\n```\n- **pragma**: نسخ المترجم المتوافقة.\n- **constructor**: يعمل **مرة واحدة بالضبط** عند النشر.\n- دالة **view** تقرأ فقط ← **بلا gas** إذا استُدعيت off-chain (لا معاملة ولا إجماع).\n- **الكتابة في الحالة تكلّف gas دائماً.**\n\n### 6) الأنواع والمتغيرات (Listing 2)\n```solidity\ncontract DataTypes {\n    uint8   smallNum = 255;     // unsigned, 8-bit: 0 to 255\n    uint256 bigNum   = 1e18;    // 256-bit: default uint type\n    int256  negNum   = -100;    // signed integer\n    bool    isActive = true;\n    address owner;              // 20-byte Ethereum address\n    bytes32 dataHash;           // fixed-size bytes\n    string  name     = \"Alice\"; // dynamic (also: bytes)\n\n    // Visibility: public, private, internal, external\n    uint256 public totalSupply; // auto-generates a getter\n    uint256 private secret;     // hidden from other contracts,\n                                // yet readable on-chain!\n}\n```\n- **4 درجات ظهور (visibility):** `public`، `private`، `internal`، `external`.\n- `public` لمتغير ← **getter تلقائي**.\n- `private` ← مخفي **عن العقود الأخرى** فقط، لكنه **مقروء على السلسلة**! (لا تخزّن سراً فيه.)\n- **لماذا uint256 افتراضياً؟** لأن كلمة EVM = **256 bit**. الأنواع الأصغر (uint8...) **لا توفر gas** لمتغير وحيد؛ تفيد فقط عند **تجميع عدة متغيرات في slot واحد** داخل struct.\n- **لا floating-point**: الإجماع يحتاج حساباً حتمياً.\n\n### 7) الحساب والـ overflow (Listing 3)\n```solidity\nfunction add(uint256 a, uint256 b) public pure returns (uint256) {\n    return a + b;               // reverts automatically if overflow occurs\n}\n\nfunction divide(uint256 a, uint256 b) public pure returns (uint256) {\n    require(b != 0, \"Division by zero\");\n    return a / b;               // integer division: 7 / 2 = 3 (not 3.5)\n}\n// also: 2 ** 10 = 1024, 17 % 5 = 2\n```\n- منذ **Solidity 0.8.0**: الـ overflow ← **revert تلقائي**.\n- القسمة **صحيحة**: 7 / 2 = **3**.\n- `**` أس، `%` باقي القسمة.\n\n### 8) Structs و Arrays و Mappings (Listing 4) ⭐\n```solidity\nstruct Voter { bool hasVoted; uint256 voteIndex; address delegate; }\n\nuint256[] public scores;        // dynamic array (resizable)\naddress[5] private committee;   // fixed array (5 elements)\nVoter[] public voters;          // array of structs\n\nfunction addVoter(address _addr) public {\n    voters.push(Voter(false, 0, _addr));\n}\nfunction getScore(uint256 i) public view returns (uint256) {\n    return scores[i];           // 0-indexed; reverts if out of bounds\n}\n```\n- **مصفوفة ديناميكية** `uint256[]` (تتغير) و**ثابتة** `address[5]`.\n- الفهرسة من **0**، والخروج عن الحدود ← **revert**.\n\n**Mapping** ⭐ = `mapping(KeyType => ValueType)`: **جدول hash** من مفاتيح (عادة address أو uint256) إلى قيم.\n- **بلا طول**، و**لا يمكن المرور عليه** (لا iteration).\n- مفتاح لم يُضبط أبداً ← **القيمة الصفرية**: 0 للأعداد، false للـ bool، `address(0)` للعناوين.\n- مخزّن في **storage الدائم** للعقد.\n\n### 9) الدوال والـ modifiers (Listing 5) ⭐\n```solidity\ncontract AccessControl {\n    address public owner;\n    bool    public paused;\n\n    constructor() {\n        owner = msg.sender;     // deployer becomes owner\n    }\n\n    // Modifier: reusable condition check\n    modifier onlyOwner() {\n        require(msg.sender == owner, \"Not owner\");\n        _;                      // placeholder for the function body\n    }\n    modifier whenNotPaused() {\n        require(!paused, \"Contract paused\");\n        _;\n    }\n\n    function pause()   public onlyOwner { paused = true; }\n    function unpause() public onlyOwner { paused = false; }\n\n    function criticalAction() public onlyOwner whenNotPaused {\n        // executes only if both conditions pass\n    }\n}\n```\n- **Modifier** = **فحص شرط قابل لإعادة الاستعمال**؛ `_;` = **مكان جسم الدالة**.\n- يمكن وضع **عدة modifiers** على دالة: تنفّذ إذا نجحت **كلها**.\n- **`msg.sender`** ⭐ = متغير عام يضعه **EVM**: **العنوان الذي استدعى الدالة الحالية** (EOA أو عقد آخر). **لا يمكن تزويره**.\n\n### 10) Events\n- تعريف بـ `event`، إطلاق بـ `emit`. المعاملات `indexed` **قابلة للبحث** في الـ logs.\n- تُخزَّن في **log الـ receipt**، **لا في storage العقد**.\n- **أرخص بكثير** من الكتابة في الـ storage، ومفهرسة عبر **Bloom filter** للاستعلام off-chain.\n\n### 11) استقبال Ether (Listing 6) ⭐\n```solidity\ncontract Escrow {\n    address payable public recipient;\n    address public depositor;\n\n    constructor(address payable _recipient) {\n        recipient = _recipient;\n        depositor = msg.sender;\n    }\n\n    function deposit() public payable {          // payable: can receive Ether\n        require(msg.sender == depositor, \"Only depositor\");\n    }\n\n    function release() public {\n        require(msg.sender == depositor, \"Only depositor\");\n        // Send the whole balance to the recipient; check the result\n        (bool ok, ) = recipient.call{value: address(this).balance}(\"\");\n        require(ok, \"Transfer failed\");\n    }\n\n    receive() external payable { }               // plain Ether transfers\n}\n```\n- **`payable`**: الدالة **تستطيع استقبال Ether**.\n- **`receive() external payable`**: يستقبل **تحويلات Ether العادية** (بلا استدعاء دالة).\n- **`msg.value`** = مبلغ Ether المرسل مع الاستدعاء، **بالـ wei**: $1\\ ETH = 10^{18}\\ wei$ (`1 ether = 1e18`).\n- `address(this).balance` = رصيد العقد.\n\n### 12) الحلقات والـ gas\nحلقة `for` على مصفوفة **ديناميكية**: تكلفتها **تكبر مع حجم المصفوفة**. إذا كبرت كفاية ← تتجاوز **block gas limit** ← المعاملة **تفشل دائماً** ← الدالة **معطلة للأبد**.\n**3 حلول:** (1) **mappings** للبحث بـ O(1)، (2) **تقسيم** العمليات إلى دفعات، (3) نمط **pull over push**: كل مستخدم **يسحب** ماله بنفسه بدل التوزيع على الجميع مرة واحدة.\n\n### 13) توكن بسيط (Listing 7)\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract SimpleToken {\n    string  public name = \"AlgoToken\";\n    uint256 public totalSupply;\n    mapping(address => uint256) public balanceOf;   // who owns what\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    constructor(uint256 _supply) {\n        totalSupply = _supply * 1e18;               // 18 decimals\n        balanceOf[msg.sender] = totalSupply;        // creator gets all\n        emit Transfer(address(0), msg.sender, totalSupply);\n    }\n\n    function transfer(address to, uint256 amount) public returns (bool) {\n        require(balanceOf[msg.sender] >= amount, \"Insufficient\");\n        balanceOf[msg.sender] -= amount;            // update sender\n        balanceOf[to] += amount;                    // update receiver\n        emit Transfer(msg.sender, to, amount);\n        return true;\n    }\n}\n```\n- **`balanceOf`** = mapping العنوان ← الرصيد.\n- **`transfer`** في 3 خطوات: **(1)** `require` الرصيد كافٍ، **(2)** طرح من المرسل، **(3)** إضافة للمستقبل، ثم `emit Transfer`.\n- المعيار الكامل **ERC-20** يحتاج أيضاً: `symbol`، `decimals`، `approve`، `allowance`، `transferFrom`.\n\n### 14) ماذا لو وُجد خطأ بعد النشر؟ (سؤال الدرس)\n- **الحالة البسيطة:** العقد **عالق للأبد**: المستخدمون يخسرون أموالهم والمطور لا يستطيع شيئاً.\n- **The DAO (2016):** سُحب منه ~**60 مليون دولار** من ETH عبر ثغرة **re-entrancy**؛ ردّ مجتمع Ethereum بـ **hard fork مثير للجدل**.\n- **الحلول (يجب تخطيطها قبل النشر):** **upgrade patterns** = **proxy contracts** تحوّل الاستدعاءات إلى **عقد تنفيذ قابل للاستبدال**، أو نشر **نسخة جديدة** ونقل المستخدمين.\n- **التوتر الأساسي:** **immutability** (خاصية جوهرية) مقابل **الحاجة لإصلاح الأخطاء**.\n\n### 15) مثال bZx (سؤال الدرس: مثال حقيقي)\n**فبراير 2020:** مهاجمون استعملوا **flash loans** (قروض تُرد **في نفس المعاملة**) للتلاعب بـ **price oracle** يستعمله بروتوكول **bZx**، واستخرجوا ~**مليون دولار**.\nالعقود نفّذت «**بشكل صحيح**» (فعلت ما قالته شيفرتها بالضبط)، لكن **المنطق نفسه قابل للاستغلال**.\n← لذلك **التدقيق (audit)** من شركات أمن (OpenZeppelin، Trail of Bits) أصبح **ممارسة معيارية** قبل نشر عقود عالية القيمة.\n\n### 16) الـ overflow قبل 0.8.0 (سؤال الدرس)\n- **Silent overflow:** `uint8` قيمته 255 + 1 ← يصبح **0** **بلا خطأ ولا revert**.\n- **BeautyChain (BEC)، أبريل 2018:** دالة `batchTransfer` ضربت **عدد المستقبلين × المبلغ لكل واحد**؛ الناتج **فاض إلى 0**، ففحص رصيد المرسل **نجح**، وكل مستقبل حصل على **مبلغ ضخم**. المنصات **أوقفت تداول** التوكن.\n- **الحل:** Solidity **0.8.0+** يعمل **revert تلقائياً**؛ العقود القديمة استعملت مكتبة **SafeMath**.\n\n### 17) ERC-20 = mapping في جوهره\n- التوكن **القابل للاستبدال (fungible)** = عقد يحفظ `mapping(address => uint256) balances`.\n- جدول الموافقات = **mapping متداخل**: `mapping(address => mapping(address => uint256))`.\n- التحويل: فحص رصيد المرسل ← طرح ← إضافة. **لا «توكنات» تتحرك فعلاً**، فقط **أرقام في mapping** تتغير.\n- العقد يتتبع أيضاً **total supply** ويطلق **Transfer event** في كل تحويل للفهرسة off-chain.\n\n### 18) لماذا msg.sender أساس التحكم في الوصول؟ (سؤال الدرس)\n- **لا يمكن تزويره**: في حالة EOA، EVM **تحقق أصلاً من التوقيع** الرقمي للمعاملة.\n- **كل نمط تحكم** في Solidity يقارن `msg.sender` بعنوان مصرّح به مخزّن (مثل `owner`).\n- هو المقابل على مستوى العقد لسؤال الدرس 6: «**من وقّع المعاملة، وهل هو مصرّح له؟**».\n\n### 19) Events في الواقع\nمنصات التحليل (**Dune Analytics**، **The Graph**) تفهرس أحداث **Swap** التي تطلقها DEXs مثل **Uniswap** لبناء لوحات التداول ورسوم الأسعار، **بلا تخزين إضافي** على البلوكشين.\n\n### 20) عقد Escrow ومن يقرر التسليم؟ (سؤال الدرس)\n- العقد **لا يستطيع التحقق** من التسليم في العالم الحقيقي = **مشكلة الـ oracle** مرة أخرى.\n- **حَكَم موثوق (arbiter)** يعمل كـ oracle: يؤكد التسليم **on-chain** قبل تحرير المال ← **افتراض ثقة**: التصميم «trustless» يعتمد الآن على **صدق الحكم**.\n- **التحكيم اللامركزي** (مثل **Kleros**: محلفون محفَّزون بالتوكنات) يقلل الثقة لكنه **يزيد التعقيد** ولا يناسب كل النزاعات.\n\n### 21) لماذا الحلقات غير المحدودة خطيرة؟\n**مهاجم يستطيع تضخيم المصفوفة** (مثلاً قائمة استرداد) حتى لا تستطيع الدالة العمل في كتلة واحدة ← **الدالة معطلة للأبد**.\n\n### 22) خصوصية التوكن (سؤال الدرس)\n**كل رصيد علني تماماً**: أي أحد يستدعي `balanceOf(addr)` ويتتبع كل تحويل في سجل أحداث `Transfer`. **لا خصوصية** على مستوى التوكن في بلوكشين عام.\n← أنظمة الخصوصية (**Zcash**، **Monero RingCT**، **Aztec**) تستعمل **Pedersen commitments** و**zero-knowledge proofs** لإخفاء المبالغ والأطراف.\n\n### 23) توضيحات صغيرة\n<span class=\"label-extra\">توضيح إضافي</span>\n- **`pure`** (في Listing 3): الدالة **لا تقرأ ولا تكتب** الحالة؛ تحسب من مدخلاتها فقط.\n- **`internal`**: مرئي داخل العقد والعقود **الوارثة**. **`external`**: يُستدعى **من الخارج فقط** (مثل `receive`).\n- **`memory`** مع `string`: نسخة مؤقتة أثناء الاستدعاء (ليست storage).\n"
+ },
+ "reminders": [],
+ "example": {
+  "title": "مثال محلول بأسلوب الامتحان: اشرح ثم أضف ما يلزم",
+  "src": "course",
+  "md": "**المسألة** (على عقد `SimpleToken` من الدرس، Listing 7):\n1. اشرح دور `msg.sender` في `transfer`.\n2. اشرح `transfer(address to, uint256 amount)` خطوة بخطوة.\n3. أضف ما يلزم ليتمكن **كل مستخدم من حرق (burn)** توكناته، و**المالك فقط من إصدار (mint)** توكنات جديدة.\n\n**الحل:**\n1. `msg.sender` = **العنوان الذي استدعى الدالة** (المرسل). العقد يقرأ رصيده ويطرح منه، فلا أحد يستطيع تحويل رصيد غيره.\n2. خطوات `transfer`:\n   1. `require(balanceOf[msg.sender] >= amount)`: التحقق أن رصيد المستدعي كافٍ، وإلا **revert**.\n   2. طرح `amount` من رصيد المستدعي.\n   3. إضافة `amount` لرصيد `to`.\n   4. `emit Transfer(...)`: تسجيل الحدث في الـ receipt.\n   5. `return true`.\n3. نضيف: متغير `owner` + `modifier onlyOwner` + تهيئة `owner` في الـ constructor + دالتين:\n\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\ncontract SimpleToken {\n    string  public name = \"AlgoToken\";\n    uint256 public totalSupply;\n    mapping(address => uint256) public balanceOf;   // who owns what\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    address public owner;                           // NEW\n\n    modifier onlyOwner() {                          // NEW\n        require(msg.sender == owner, \"Only owner\");\n        _;\n    }\n\n    constructor(uint256 _supply) {\n        owner = msg.sender;                         // NEW\n        totalSupply = _supply * 1e18;               // 18 decimals\n        balanceOf[msg.sender] = totalSupply;        // creator gets all\n        emit Transfer(address(0), msg.sender, totalSupply);\n    }\n\n    function transfer(address to, uint256 amount) public returns (bool) {\n        require(balanceOf[msg.sender] >= amount, \"Insufficient\");\n        balanceOf[msg.sender] -= amount;            // update sender\n        balanceOf[to] += amount;                    // update receiver\n        emit Transfer(msg.sender, to, amount);\n        return true;\n    }\n\n    // NEW: destroy own tokens\n    function burn(uint256 amount) public {\n        require(balanceOf[msg.sender] >= amount, \"Insufficient\");\n        balanceOf[msg.sender] -= amount;\n        totalSupply -= amount;\n        emit Transfer(msg.sender, address(0), amount);\n    }\n\n    // NEW: only the owner can create tokens\n    function mint(address to, uint256 amount) public onlyOwner {\n        totalSupply += amount;\n        balanceOf[to] += amount;\n        emit Transfer(address(0), to, amount);\n    }\n}\n```\n\n**ماذا يريد الأستاذ؟** **(أ)** متغير حالة جديد في المكان الصحيح، **(ب)** `require` قبل أي تعديل، **(ج)** تحديث **كل** المتغيرات المرتبطة (هنا `totalSupply` مع الرصيد)، **(د)** `modifier` للتحكم في الوصول.\n<span class=\"label-extra\">توضيح إضافي</span> التمرين من صنعنا على نمط تمرين 2025/26؛ الشيفرة **مُترجمة فعلاً بـ solc 0.8.28 بلا أخطاء**."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "Figure 1: تنفيذ العقد على كل full node. إذا فشل أي فحص: revert (إرجاع الحالة، والرسوم مدفوعة)",
+   "nodes": [
+    {
+     "t": "EOA",
+     "d": "معاملة موقّعة إلى عنوان العقد"
+    },
+    {
+     "t": "1 Load",
+     "d": "تحميل bytecode"
+    },
+    {
+     "t": "2 Decode",
+     "d": "function selector"
+    },
+    {
+     "t": "3 Execute",
+     "d": "opcodes"
+    },
+    {
+     "t": "4 Read/Write",
+     "d": "الحالة (storage)"
+    },
+    {
+     "t": "5 Emit",
+     "d": "events في receipt"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "t": "Smart contract",
+   "d": "برنامج دائم على البلوكشين يُنفَّذ تلقائياً"
+  },
+  {
+   "t": "Autonomous / Deterministic / Tamper-resistant",
+   "d": "مستقل / حتمي / لا يُعدَّل"
+  },
+  {
+   "t": "Self-executing / Transparent / Irreversible",
+   "d": "ينفّذ نفسه / علني / لا رجوع"
+  },
+  {
+   "t": "Proxy contract",
+   "d": "عقد يحوّل الاستدعاءات لعقد تنفيذ قابل للاستبدال"
+  },
+  {
+   "t": "Re-entrancy",
+   "d": "ثغرة The DAO 2016"
+  },
+  {
+   "t": "Flash loan",
+   "d": "قرض يُرد في نفس المعاملة"
+  },
+  {
+   "t": "Audit",
+   "d": "تدقيق أمني قبل النشر"
+  },
+  {
+   "t": "Solidity / solc",
+   "d": "لغة العقود / مترجمها إلى bytecode"
+  },
+  {
+   "t": "pragma",
+   "d": "نسخة المترجم المتوافقة"
+  },
+  {
+   "t": "constructor",
+   "d": "يعمل مرة واحدة عند النشر"
+  },
+  {
+   "t": "State variable",
+   "d": "متغير محفوظ on-chain"
+  },
+  {
+   "t": "view / pure",
+   "d": "يقرأ فقط / لا يقرأ ولا يكتب"
+  },
+  {
+   "t": "Visibility",
+   "d": "public · private · internal · external"
+  },
+  {
+   "t": "Overflow",
+   "d": "تجاوز سعة العدد؛ revert منذ 0.8.0"
+  },
+  {
+   "t": "SafeMath",
+   "d": "مكتبة فحص الحساب قبل 0.8.0"
+  },
+  {
+   "t": "struct / array",
+   "d": "بنية مركبة / مصفوفة ثابتة أو ديناميكية"
+  },
+  {
+   "t": "mapping",
+   "d": "جدول hash مفتاح ← قيمة؛ بلا طول ولا iteration"
+  },
+  {
+   "t": "ERC-20",
+   "d": "معيار التوكنات القابلة للاستبدال"
+  },
+  {
+   "t": "modifier / _;",
+   "d": "فحص قابل لإعادة الاستعمال / مكان جسم الدالة"
+  },
+  {
+   "t": "msg.sender",
+   "d": "العنوان الذي استدعى الدالة؛ لا يُزوَّر"
+  },
+  {
+   "t": "require",
+   "d": "يرمي خطأ (revert) إذا كان الشرط خاطئاً"
+  },
+  {
+   "t": "event / emit / indexed",
+   "d": "حدث / إطلاقه / معامل قابل للبحث"
+  },
+  {
+   "t": "payable / receive",
+   "d": "يستقبل Ether / يستقبل التحويلات العادية"
+  },
+  {
+   "t": "msg.value / wei",
+   "d": "المبلغ المرسل / 1 ETH = 10¹⁸ wei"
+  },
+  {
+   "t": "Pull over push",
+   "d": "كل مستخدم يسحب ماله بنفسه"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "العقد الذكي",
+   "count": "3 خصائص",
+   "remember": "- **برنامج دائم** على البلوكشين، **ينفّذه كل العقد تلقائياً** عند الاستدعاء.\n1. **Autonomous**: بلا تدخل بشري.\n2. **Deterministic**: نفس النتيجة عند كل عقدة.\n3. **Tamper-resistant**: لا تعديل بعد النشر (إلا بآلية ترقية).",
+   "exam": "A smart contract is a program stored permanently on a blockchain and executed automatically by the network's nodes when called. It is autonomous (no human intervention), deterministic (every node produces the same result) and tamper-resistant (the code cannot be changed after deployment unless an upgrade mechanism was built in).",
+   "hook": "**«وحده، دائماً نفسه، لا يُلمس».**",
+   "one": "العقد الذكي برنامج لا يتوقف ولا يتغير."
+  },
+  {
+   "id": "m2",
+   "title": "خصائص التشغيل",
+   "count": "3 خصائص",
+   "remember": "1. **Self-executing**: بلا وسيط؛ المنطق هو العقد.\n2. **Transparent & auditable**: الشيفرة والمعاملات علنية (Etherscan).\n3. **Irreversible**: لا عكس للنتيجة بعد التأكيد.",
+   "exam": "Smart contracts are self-executing (they run automatically when trigger conditions are met, with no intermediary), transparent and auditable (bytecode, often verified source and all transactions are public, e.g., on Etherscan) and irreversible (a confirmed outcome cannot be reversed by anyone, even the creator).",
+   "hook": "**«ينفّذ، يُرى، لا يُرجَع».**",
+   "one": "لا وسيط، لا سر، لا رجوع."
+  },
+  {
+   "id": "m3",
+   "title": "مزايا وحدود",
+   "count": "5 + 5",
+   "remember": "- **مزايا:** بلا وسيط، بلا ثقة، 24/7، ضد الرقابة، قابل للتدقيق.\n- **حدود:** يحتاج **oracles**، **أخطاء دائمة**، **قانون غير واضح**، **gas مرتفع**، **لا تعديل** بلا ترقية.\n- مثال: **The DAO 2016** (re-entrancy، ~60M$، hard fork) و **bZx 2020** (flash loans + oracle).",
+   "exam": "Advantages: no intermediary costs, trustless enforcement, 24/7 global availability, censorship resistance, public auditability. Limitations: no off-chain data without oracles, permanent exploitable bugs, unclear legal status, high gas costs for complex logic, and no modification unless upgrade patterns (e.g., proxy contracts) were planned.",
+   "hook": "**الآلة لا تنام ولا تغش، لكنها لا ترى ولا تتعلم من أخطائها.**",
+   "one": "الخطأ في العقد يبقى، لذلك التدقيق قبل النشر."
+  },
+  {
+   "id": "m4",
+   "title": "تشريح عقد Solidity",
+   "count": "7 عناصر",
+   "remember": "1. **pragma** (نسخة المترجم).\n2. **contract** (مثل class).\n3. **State variables** (on-chain).\n4. **mapping.**\n5. **event.**\n6. **constructor** (مرة واحدة عند النشر).\n7. **functions** (`public`، `require`).\n- Solidity: **statically typed**، contract-oriented، مثل JS/C++، تُترجم بـ **solc** إلى EVM bytecode.",
+   "exam": "A Solidity contract contains: a pragma (compiler version), the contract declaration, state variables (persisted on-chain), mappings, events (logged in receipts), a constructor (runs once at deployment) and functions (public = callable externally; require reverts if a condition is false). It is compiled by solc into EVM bytecode.",
+   "hook": "**«نسخة، عقد، متغيرات، قاموس، أحداث، باني، دوال».**",
+   "one": "كل عقد يتبع نفس الهيكل من الأعلى للأسفل."
+  },
+  {
+   "id": "m5",
+   "title": "view والـ gas",
+   "count": "قاعدتان",
+   "remember": "- **view** تقرأ فقط ← **مجانية** عند الاستدعاء off-chain (بلا معاملة ولا إجماع).\n- **كتابة الحالة تكلّف gas دائماً.**\n- **constructor** = مرة واحدة بالضبط.",
+   "exam": "View functions only read state, so calling them off-chain costs no gas (no transaction, no consensus), whereas writing state always costs gas. The constructor runs exactly once, at deployment.",
+   "hook": "**النظر مجاني، والكتابة بثمن.**",
+   "one": "القراءة off-chain بلا gas."
+  },
+  {
+   "id": "m6",
+   "title": "الأنواع والظهور",
+   "count": "7 أنواع + 4 درجات",
+   "remember": "- `uint8` (0–255)، **`uint256`** (الافتراضي)، `int256`، `bool`، `address` (20 bytes)، `bytes32`، `string`.\n- **Visibility:** `public` (getter تلقائي)، `private` (**مقروء on-chain!**)، `internal`، `external`.\n- **uint256** لأن كلمة EVM = 256 bit.\n- **لا floating-point** (الحتمية).",
+   "exam": "Solidity types include uint8 (0–255), uint256 (default, because the EVM word is 256 bits), int256, bool, address (20 bytes), bytes32 and string; floating point is not supported because consensus requires deterministic computation. Visibility: public (auto getter), private (hidden from other contracts but still readable on-chain), internal, external.",
+   "hook": "**private ≠ سري: الجدار زجاجي.**",
+   "one": "كل ما على السلسلة يُقرأ، حتى private."
+  },
+  {
+   "id": "m7",
+   "title": "الحساب والـ overflow",
+   "count": "3 قواعد",
+   "remember": "- **0.8.0+**: overflow ← **revert تلقائي**.\n- قبلها: **silent overflow** (255 + 1 = 0) ← **SafeMath**؛ مثال **BEC 2018** (`batchTransfer`).\n- قسمة **صحيحة**: 7 / 2 = **3**؛ `2 ** 10 = 1024`؛ `17 % 5 = 2`.",
+   "exam": "Since Solidity 0.8.0, arithmetic overflow reverts automatically. Before 0.8.0 overflow was silent (a uint8 at 255 plus 1 wraps to 0), which was exploited (e.g., BeautyChain's batchTransfer in 2018); older contracts used the SafeMath library. Division is integer division (7 / 2 = 3).",
+   "hook": "**عدّاد السيارة القديم: بعد 999999 يرجع 000000.**",
+   "one": "قبل 0.8 الفيضان صامت، وبعدها يوقف المعاملة."
+  },
+  {
+   "id": "m8",
+   "star": true,
+   "title": "Mapping",
+   "count": "تعريف + 3 خصائص",
+   "remember": "- `mapping(KeyType => ValueType)` = **جدول hash**.\n1. **بلا طول** ولا **iteration**.\n2. مفتاح غير مضبوط ← **قيمة صفرية** (0، false، `address(0)`).\n3. في **storage الدائم**.\n- **ERC-20** = في جوهره `mapping(address => uint256)`؛ لا توكنات تتحرك، فقط أرقام.",
+   "exam": "A mapping(KeyType => ValueType) is a hash table mapping keys (usually address or uint256) to values. It has no length and cannot be iterated; a key that was never set returns the zero value (0, false, address(0)); it is stored in the contract's persistent storage. An ERC-20 token is essentially a mapping from address to balance.",
+   "hook": "**دفتر هاتف: تسأل عن اسم فتجد رقمه، أو صفراً إن لم يُكتب.**",
+   "one": "الأرصدة في العقود mapping من العنوان إلى العدد."
+  },
+  {
+   "id": "m9",
+   "star": true,
+   "title": "Modifier",
+   "count": "تعريف + _;",
+   "remember": "- **فحص شرط قابل لإعادة الاستعمال** يوضع على الدوال.\n- `_;` = **مكان جسم الدالة**.\n- مثال: `onlyOwner` = `require(msg.sender == owner)`.\n- عدة modifiers ← تنفّذ الدالة إذا نجحت **كلها**.",
+   "exam": "A modifier is a reusable condition check attached to functions; the placeholder `_;` marks where the function body executes. Example: modifier onlyOwner() { require(msg.sender == owner, \"Not owner\"); _; }. A function with several modifiers runs only if all their conditions pass.",
+   "hook": "**حارس الباب يفحص، ثم `_;` يفتح الباب.**",
+   "one": "الـ modifier يمنع تكرار نفس الـ require في كل دالة."
+  },
+  {
+   "id": "m10",
+   "star": true,
+   "title": "msg.sender",
+   "count": "تعريف + سبب",
+   "remember": "- متغير عام يضعه **EVM**: **العنوان الذي استدعى الدالة الحالية** (EOA أو عقد).\n- **لا يُزوَّر**: التوقيع تحقق منه EVM مسبقاً.\n- **أساس التحكم في الوصول**: نقارنه بعنوان مخزّن (`owner`).\n- في الـ constructor: `owner = msg.sender` ← **الناشر يصبح المالك**.",
+   "exam": "msg.sender is a global variable set by the EVM to the address that called the current function (an EOA or another contract). It cannot be spoofed because the transaction signature was already verified, so every access-control pattern compares msg.sender with a stored authorized address (e.g., require(msg.sender == owner)).",
+   "hook": "**«من يضغط الزر الآن؟»**",
+   "one": "msg.sender = المستدعي الحقيقي."
+  },
+  {
+   "id": "m11",
+   "title": "Events",
+   "count": "3 كلمات + 3 فوائد",
+   "remember": "- `event` (تعريف)، `emit` (إطلاق)، `indexed` (قابل للبحث).\n- في **receipt log**، لا في storage.\n- **أرخص** من الكتابة في storage + مفهرس بـ **Bloom filter**.\n- مثال: The Graph و Dune يفهرسان أحداث Swap من Uniswap.",
+   "exam": "An event is declared with `event` and fired with `emit`; indexed parameters are searchable. Events are stored in the transaction receipt log, not in contract storage, are much cheaper than storage writes, and are indexed through the Bloom filter for efficient off-chain querying.",
+   "hook": "**الإيصال يخرج من الآلة، ولا يبقى داخلها.**",
+   "one": "الحدث سجل للخارج، لا ذاكرة للعقد."
+  },
+  {
+   "id": "m12",
+   "star": true,
+   "title": "payable و receive و msg.value",
+   "count": "3 كلمات",
+   "remember": "- **`payable`**: الدالة **تستقبل Ether**.\n- **`receive() external payable`**: تحويلات Ether **العادية**.\n- **`msg.value`**: المبلغ المرسل **بالـ wei** (1 ETH = $10^{18}$ wei).\n- الإرسال: `payable(addr).transfer(x)` أو `addr.call{value: x}(\"\")` + `require(ok)`.",
+   "exam": "A payable function can receive Ether; receive() external payable handles plain Ether transfers. msg.value is the amount of Ether sent with the call, in wei (1 ETH = 10^18 wei). Ether is sent with recipient.call{value: amount}(\"\") and the result must be checked with require(ok).",
+   "hook": "**بلا payable، الآلة ترفض قطع النقود.**",
+   "one": "لا Ether يدخل دالة غير payable."
+  },
+  {
+   "id": "m13",
+   "title": "الحلقات غير المحدودة",
+   "count": "خطر + 3 حلول",
+   "remember": "- حلقة على مصفوفة ديناميكية ← gas يكبر ← **> block gas limit** ← الدالة **معطلة للأبد** (يستطيع مهاجم تضخيمها).\n1. **mappings** (O(1)).\n2. **دفعات (batches).**\n3. **Pull over push.**",
+   "exam": "A loop over a dynamically sized array grows in gas with the array size; if it exceeds the block gas limit the function always reverts and is permanently broken (an attacker can inflate the array). Avoid unbounded loops: use mappings for O(1) lookups, split work into batches, or use the pull-over-push pattern.",
+   "hook": "**لا توزّع على الطابور كله؛ دع كل واحد يأتي ليأخذ نصيبه.**",
+   "one": "حلقة بلا حد = دالة قد تموت."
+  },
+  {
+   "id": "m14",
+   "title": "خطوات transfer في التوكن",
+   "count": "3 خطوات + حدث",
+   "remember": "1. `require(balanceOf[msg.sender] >= amount)`.\n2. `balanceOf[msg.sender] -= amount`.\n3. `balanceOf[to] += amount`.\n- `emit Transfer(msg.sender, to, amount)`.\n- ERC-20 الكامل يضيف: symbol، decimals، approve، allowance، transferFrom.\n- **الخصوصية:** كل رصيد علني (`balanceOf`، أحداث Transfer).",
+   "exam": "transfer(to, amount): (1) require that the caller's balance is at least amount, (2) subtract amount from balanceOf[msg.sender], (3) add amount to balanceOf[to], then emit a Transfer event and return true. A full ERC-20 also requires symbol, decimals, approve, allowance and transferFrom. All balances are public on a public blockchain.",
+   "hook": "**«تحقق، اطرح، أضف، أعلن».**",
+   "one": "التحويل تعديل رقمين في mapping."
+  }
+ ],
+ "mistakes": [
+  "القول إن `msg.sender` هو **مالك العقد**: هو **من استدعى الدالة الآن**، والمالك متغير نخزّنه نحن.",
+  "نسيان `_;` داخل الـ modifier: بدونه **لا يُنفَّذ جسم الدالة**.",
+  "استقبال Ether في دالة **بلا `payable`**: المعاملة **تفشل**.",
+  "الظن أن `private` يجعل البيانات **سرية**: هي **مقروءة on-chain**.",
+  "تحديث الرصيد **دون** تحديث المتغيرات المرتبطة (مثل `totalSupply` أو «أكبر مساهمة»).",
+  "وضع `require` **بعد** تعديل الحالة: الفحص يأتي **قبل** التعديل.",
+  "كتابة أعداد عشرية (`0.5`) في متغير: **لا floating-point**؛ القسمة صحيحة (7/2 = 3).",
+  "حلقة `for` على مصفوفة تكبر بلا حد لتوزيع الأموال: استعمل **pull over push**.",
+  "الخلط بين **`msg.value`** (المبلغ المرسل بالـ wei) و **`address(this).balance`** (رصيد العقد)."
+ ],
+ "think": [
+  {
+   "q": "إذا كانت شيفرة العقد لا تُعدَّل بعد النشر، ماذا يحدث إذا وُجد خطأ؟",
+   "a": "في أبسط حالة يبقى العقد عالقاً ويخسر المستخدمون (The DAO 2016: re-entrancy، ~60M$، ثم hard fork). المطورون الخبراء يخططون مسبقاً لـ **proxy contracts** أو ينشرون نسخة جديدة وينقلون المستخدمين."
+  },
+  {
+   "q": "ما هو msg.sender ولماذا هو أساس التحكم في الوصول؟",
+   "a": "العنوان الذي استدعى الدالة، يضعه EVM ولا يمكن تزويره (التوقيع متحقق منه). كل فحص صلاحية يقارنه بعنوان مخزّن مثل `owner`."
+  },
+  {
+   "q": "قبل 0.8.0، ما خطر الـ overflow الصامت؟",
+   "a": "255 + 1 في uint8 يصبح 0 بلا خطأ. في BEC (2018) ضرب `batchTransfer` العدد × المبلغ ففاض إلى 0، فنجح فحص الرصيد وحصل كل مستقبل على مبلغ ضخم."
+  },
+  {
+   "q": "عقد escrow يحفظ مال المشتري حتى التسليم. من يقرر أن التسليم تم؟",
+   "a": "العقد لا يستطيع (مشكلة الـ oracle). حَكَم موثوق يؤكد on-chain ← افتراض ثقة. Kleros يقلل الثقة بمحلفين محفَّزين لكنه أعقد."
+  },
+  {
+   "q": "ماذا يعني تخزين كل بيانات التوكن on-chain لخصوصية المستخدمين؟",
+   "a": "كل رصيد علني (`balanceOf`) وكل تحويل مسجل (Transfer events). الخصوصية تحتاج Pedersen commitments و ZKP (Zcash، Monero، Aztec)."
+  }
+ ],
+ "check": [
+  {
+   "id": "bc-07-q1",
+   "type": "mcq",
+   "q": "Which three properties define a smart contract in the course?",
+   "options": [
+    "Fast, cheap, private",
+    "Autonomous, deterministic, tamper-resistant",
+    "Centralized, mutable, transparent",
+    "Encrypted, anonymous, upgradeable"
+   ],
+   "answer": 1,
+   "explain": "«وحده، دائماً نفسه، لا يُلمس»."
+  },
+  {
+   "id": "bc-07-q2",
+   "type": "short",
+   "q": "Explain the purpose of msg.sender.",
+   "model": "msg.sender is the address that called the current function (an EOA or another contract). It is set by the EVM and cannot be spoofed, so it is used for access control, e.g., require(msg.sender == owner).",
+   "explain": "⭐ هذا هو السؤال 3.1 في امتحان 2025/26."
+  },
+  {
+   "id": "bc-07-q3",
+   "type": "mcq",
+   "q": "What does `_;` mean inside a modifier?",
+   "options": [
+    "End of the contract",
+    "Placeholder where the function body executes",
+    "A comment",
+    "Return zero"
+   ],
+   "answer": 1,
+   "explain": "بدونه لا يُنفَّذ جسم الدالة."
+  },
+  {
+   "id": "bc-07-q4",
+   "type": "tf",
+   "q": "A variable declared `private` cannot be read by anyone.",
+   "answer": false,
+   "explain": "مخفي عن العقود الأخرى فقط، لكنه مقروء على السلسلة."
+  },
+  {
+   "id": "bc-07-q5",
+   "type": "mcq",
+   "q": "In Solidity 0.8+, what happens when `uint8 x = 255; x = x + 1;` executes?",
+   "options": [
+    "x becomes 0 silently",
+    "x becomes 256",
+    "The transaction reverts",
+    "x becomes -1"
+   ],
+   "answer": 2,
+   "explain": "منذ 0.8.0 الـ overflow يعمل revert تلقائياً."
+  },
+  {
+   "id": "bc-07-q6",
+   "type": "mcq",
+   "q": "What does a mapping return for a key that was never set?",
+   "options": [
+    "An error",
+    "The zero value of the value type",
+    "The last value written",
+    "null"
+   ],
+   "answer": 1,
+   "explain": "0 للأعداد، false للـ bool، address(0) للعناوين."
+  },
+  {
+   "id": "bc-07-q7",
+   "type": "short",
+   "q": "Why does Solidity use uint256 by default and not support floating point?",
+   "model": "Because the EVM word size is 256 bits (smaller types only save gas when packed in a struct slot), and floating point is not supported because consensus requires fully deterministic computation.",
+   "explain": "سؤالان في واحد: حجم الكلمة والحتمية."
+  },
+  {
+   "id": "bc-07-q8",
+   "type": "mcq",
+   "q": "Which keyword allows a function to receive Ether?",
+   "options": [
+    "view",
+    "pure",
+    "payable",
+    "external"
+   ],
+   "answer": 2,
+   "explain": "`msg.value` يحمل المبلغ بالـ wei."
+  },
+  {
+   "id": "bc-07-q9",
+   "type": "mcq",
+   "q": "Where are events stored?",
+   "options": [
+    "In contract storage",
+    "In the transaction receipt log",
+    "In the mempool",
+    "In the block header only"
+   ],
+   "answer": 1,
+   "explain": "لذلك هي أرخص من الكتابة في storage."
+  },
+  {
+   "id": "bc-07-q10",
+   "type": "short",
+   "q": "Explain step by step what `transfer(address to, uint256 amount)` does in SimpleToken.",
+   "model": "1) require(balanceOf[msg.sender] >= amount) else revert; 2) balanceOf[msg.sender] -= amount; 3) balanceOf[to] += amount; 4) emit Transfer(msg.sender, to, amount); 5) return true.",
+   "explain": "نفس نمط سؤال refund في امتحان 2025/26."
+  },
+  {
+   "id": "bc-07-q11",
+   "type": "tf",
+   "q": "Calling a `view` function off-chain costs gas.",
+   "answer": false,
+   "explain": "بلا معاملة ولا إجماع؛ الكتابة فقط تكلّف."
+  },
+  {
+   "id": "bc-07-q12",
+   "type": "mcq",
+   "q": "Why are unbounded loops dangerous in Solidity?",
+   "options": [
+    "They are not allowed by the compiler",
+    "Their gas cost can exceed the block gas limit, permanently breaking the function",
+    "They leak private keys",
+    "They create forks"
+   ],
+   "answer": 1,
+   "explain": "الحلول: mappings، دفعات، pull over push."
+  },
+  {
+   "id": "bc-07-q13",
+   "type": "mcq",
+   "q": "What is the value of `7 / 2` in Solidity?",
+   "options": [
+    "3.5",
+    "3",
+    "4",
+    "It reverts"
+   ],
+   "answer": 1,
+   "explain": "قسمة صحيحة."
+  },
+  {
+   "id": "bc-07-q14",
+   "type": "short",
+   "q": "Write a modifier `onlyOwner` and apply it to a function `pause()`.",
+   "model": "modifier onlyOwner() { require(msg.sender == owner, \"Not owner\"); _; }  function pause() public onlyOwner { paused = true; }",
+   "explain": "require ثم `_;`."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "3 خصائص العقد",
+   "back": "Autonomous · Deterministic · Tamper-resistant"
+  },
+  {
+   "front": "3 خصائص التشغيل",
+   "back": "Self-executing · Transparent · Irreversible"
+  },
+  {
+   "front": "The DAO 2016",
+   "back": "re-entrancy، ~60M$، hard fork"
+  },
+  {
+   "front": "bZx 2020",
+   "back": "flash loans + تلاعب بالـ oracle"
+  },
+  {
+   "front": "Upgrade pattern",
+   "back": "proxy → implementation قابل للاستبدال"
+  },
+  {
+   "front": "constructor",
+   "back": "مرة واحدة عند النشر"
+  },
+  {
+   "front": "view",
+   "back": "قراءة فقط؛ مجاني off-chain"
+  },
+  {
+   "front": "Visibility",
+   "back": "public · private · internal · external"
+  },
+  {
+   "front": "uint256",
+   "back": "كلمة EVM = 256 bit؛ لا float"
+  },
+  {
+   "front": "Overflow",
+   "back": "0.8+: revert؛ قبلها صامت + SafeMath (BEC 2018)"
+  },
+  {
+   "front": "mapping",
+   "back": "بلا طول، بلا iteration، مفتاح فارغ = 0"
+  },
+  {
+   "front": "modifier",
+   "back": "require(...); _;"
+  },
+  {
+   "front": "msg.sender",
+   "back": "المستدعي؛ لا يُزوَّر؛ أساس الصلاحيات"
+  },
+  {
+   "front": "event",
+   "back": "emit؛ indexed؛ في receipt؛ أرخص من storage"
+  },
+  {
+   "front": "payable",
+   "back": "يستقبل Ether؛ msg.value بالـ wei"
+  },
+  {
+   "front": "1 ETH",
+   "back": "10¹⁸ wei"
+  },
+  {
+   "front": "Pull over push",
+   "back": "كل مستخدم يسحب ماله بنفسه"
+  },
+  {
+   "front": "transfer",
+   "back": "require → طرح → إضافة → emit"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "§1 Smart contract definition (3 properties)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "§1 Think: bug after deployment (The DAO, proxy)",
+   "where": "← أعمق 14، فكّر 1",
+   "ok": true
+  },
+  {
+   "src": "§2 Characteristics (3)",
+   "where": "الشرح 1، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Figure 1: how a smart contract executes",
+   "where": "الشرح 2، المخطط",
+   "ok": true
+  },
+  {
+   "src": "§2 Advantages (5) and limitations (5)",
+   "where": "الشرح 3، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "§2 Think: bZx flash loans 2020",
+   "where": "← أعمق 15",
+   "ok": true
+  },
+  {
+   "src": "§3 Solidity + Figure 2 anatomy (7 elements)",
+   "where": "الشرح 4، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "§3.1 Listing 1 HelloBlockchain + pragma/constructor/view",
+   "where": "الشرح 5، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "§3.2 Listing 2 data types + visibility + uint256 example",
+   "where": "الشرح 6، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "§3.3 Listing 3 arithmetic + Think: overflow before 0.8 (BEC)",
+   "where": "الشرح 7، ← أعمق 16، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "§3.4 Listing 4 structs/arrays + mapping definition",
+   "where": "الشرح 8، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "§3.4 ERC-20 is a mapping",
+   "where": "← أعمق 17، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "§3.5 Listing 5 modifiers + Think: msg.sender",
+   "where": "الشرح 9، ← أعمق 18، للحفظ 9–10",
+   "ok": true
+  },
+  {
+   "src": "§3.6 Events (emit, indexed, receipt, Bloom, Dune/The Graph)",
+   "where": "الشرح 10، ← أعمق 19، للحفظ 11",
+   "ok": true
+  },
+  {
+   "src": "§3.7 Listing 6 Escrow + payable/receive/msg.value/wei",
+   "where": "الشرح 11، للحفظ 12",
+   "ok": true
+  },
+  {
+   "src": "§3.7 Think: escrow arbiter (Kleros)",
+   "where": "← أعمق 20",
+   "ok": true
+  },
+  {
+   "src": "§3.8 Loops and gas (3 solutions)",
+   "where": "الشرح 12، ← أعمق 21، للحفظ 13",
+   "ok": true
+  },
+  {
+   "src": "§3.9 Listing 7 SimpleToken + Think: privacy",
+   "where": "الشرح 13، ← أعمق 22، للحفظ 14",
+   "ok": true
+  },
+  {
+   "src": "Session summary",
+   "where": "الفكرة في سطرين",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "كل شيفرات الدرس (Listings 1–7) وشيفرة المثال المحلول **تُرجمت فعلاً بـ solc 0.8.28 بلا أخطاء**. Listings 3 و 4 أجزاء من عقد، فوضعناها داخل عقد فارغ للتجربة فقط.",
+  "الدرس يذكر `internal` و `external` و `pure` دون تعريف. تعريفها في «← أعمق 23» توضيح إضافي.",
+  "نص الـ PDF المستخرج فيه مسافات داخل الشيفرة (مثل `msg . sender`). كتبنا الشيفرة بالصياغة الصحيحة."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "العقد الذكي **برنامج مخزّن على البلوكشين** ينفّذه كل العقد تلقائياً: مستقل، وحتمي، ولا يُعدَّل. نكتبه بـ Solidity، وأخطاؤه **دائمة**.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "Figure 1: تنفيذ العقد على كل full node. إذا فشل أي فحص: revert (إرجاع الحالة، والرسوم مدفوعة)",
+    "items": [
+     {
+      "t": "EOA",
+      "d": "معاملة موقّعة إلى عنوان العقد"
+     },
+     {
+      "t": "1 Load",
+      "d": "تحميل bytecode"
+     },
+     {
+      "t": "2 Decode",
+      "d": "function selector"
+     },
+     {
+      "t": "3 Execute",
+      "d": "opcodes"
+     },
+     {
+      "t": "4 Read/Write",
+      "d": "الحالة (storage)"
+     },
+     {
+      "t": "5 Emit",
+      "d": "events في receipt"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "القول إن `msg.sender` هو **مالك العقد**: هو **من استدعى الدالة الآن**، والمالك متغير نخزّنه نحن.",
+   "نسيان `_;` داخل الـ modifier: بدونه **لا يُنفَّذ جسم الدالة**.",
+   "استقبال Ether في دالة **بلا `payable`**: المعاملة **تفشل**."
+  ],
+  "lesson": [
+   {
+    "h": "ما هو العقد الذكي؟",
+    "md": "برنامج دائم ينفّذه كل العقد عند استدعائه. خصائصه: بلا وسيط، وعلني قابل للتدقيق، ولا رجوع بعد التأكيد. ويحتاج oracles، وأخطاؤه تبقى، مثل The DAO سنة 2016.",
+    "v": 0
+   },
+   {
+    "h": "هيكل العقد",
+    "md": "بالترتيب: `pragma` ثم `contract` ثم متغيرات الحالة ثم `mapping` ثم `event` ثم `constructor` الذي يعمل مرة واحدة عند النشر ثم الدوال. والدالة `view` تقرأ فقط فهي مجانية من الخارج."
+   },
+   {
+    "h": "الأنواع والظهور",
+    "md": "النوع الافتراضي `uint256` لأن كلمة EVM 256 bit، ولا أعداد عشرية. و `private` **مقروء على السلسلة** رغم اسمه. ومنذ النسخة 0.8 الفيضان يوقف المعاملة، وقبلها كان صامتاً."
+   },
+   {
+    "h": "الـ mapping و msg.sender",
+    "md": "الـ mapping جدول بلا طول ولا تكرار، والمفتاح غير المضبوط يعطي صفراً. والأرصدة mapping من العنوان إلى العدد. و `msg.sender` هو المستدعي الحقيقي ولا يُزوَّر."
+   },
+   {
+    "h": "الـ modifier و payable",
+    "md": "الـ modifier فحص يتكرر، مثل `onlyOwner`، و `_;` مكان جسم الدالة. ولا Ether يدخل دالة غير `payable`، و `msg.value` هو المبلغ بالـ wei. والـ event سجل للخارج لا ذاكرة للعقد."
+   },
+   {
+    "h": "الحلقات والتحويل",
+    "md": "حلقة على مصفوفة تكبر قد تتجاوز حد الـ gas فتتعطل الدالة للأبد، والحل: mapping أو دفعات أو pull over push. وتحويل التوكن: تحقق من الرصيد، ثم اطرح من المرسل، ثم أضف للمستقبل."
+   }
+  ]
+ }
+}

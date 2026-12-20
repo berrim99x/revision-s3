@@ -1,0 +1,508 @@
+{
+ "id": "init-3",
+ "module": "init",
+ "n": 3,
+ "title": "LaTeX (3): المراجع والاستشهاد وطريقة تصحيح ملف",
+ "titleSrc": "LaTeX 3: Bibliography, citations and how to correct a LaTeX file",
+ "source": {
+  "file": "Exam 2025/26 + First Semester Assignment + TP3",
+  "pages": 0,
+  "teacher": "current",
+  "label": "LaTeX 3/3"
+ },
+ "scope": "in",
+ "kinds": [
+  "code",
+  "errors",
+  "procedure"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "تمرين «صحّح الأخطاء» جاء في الأوراق الثلاث (6 و10 و15 نقطة). أخطاء المراجع جاءت في ورقتين. طريقة التصحيح في هذا الدرس هي أهم مهارة في الامتحان.",
+ "idea": "المراجع تُكتب مرة واحدة في ملف **.bib**، ونستشهد بها في النص بـ `\\cite{key}`.\nفي آخر الملف: `\\bibliographystyle{IEEEtran}` ثم `\\bibliography{references}`. **لا تخلط** هذه الطريقة (BibTeX) مع `\\printbibliography` (biblatex).",
+ "quick": [
+  ".bib",
+  "@article",
+  "@inproceedings",
+  "@misc / @electronic",
+  "\\cite{key}",
+  "\\bibliographystyle{IEEEtran}",
+  "\\bibliography{references}",
+  "BibTeX vs biblatex",
+  "\\printbibliography",
+  "\\url",
+  "\\href",
+  "\\cite vs \\ref"
+ ],
+ "analogy": "فكّر في **دفتر عناوين الهاتف**:\n\n1. ملف **.bib** = الدفتر: لكل شخص اسم مختصر (المفتاح key) وكل معلوماته.\n2. `\\cite{key}` = تتصل بالشخص **باسمه المختصر**. إذا كان الاسم غير موجود في الدفتر، لا أحد يردّ (يظهر **?**).\n3. `\\bibliographystyle` = **شكل** طباعة الدفتر (IEEE بأرقام [1]).\n4. `\\bibliography{references}` = المكان الذي تُطبع فيه القائمة.\n5. لا تستعمل **نظامين للهاتف** في نفس الوقت (BibTeX و biblatex).",
+ "explain": {
+  "simple": "### 1) ملف المراجع .bib\n<span class=\"label-src\">من الامتحانات والفروض السابقة</span>\n\nكل مرجع = **نوع** + **مفتاح** + **حقول**:\n```bibtex\n@article{isensee2021nnunet,\n  author  = {Isensee, Fabian and Jaeger, Paul F. and Kohl, Simon A. A.},\n  title   = {nnU-Net: A Self-configuring Method for ...},\n  journal = {Nature Methods},\n  volume  = {18}, number = {2},\n  pages   = {203--211},\n  year    = {2021}\n}\n```\n\n| النوع | متى؟ | الحقول المهمة |\n|---|---|---|\n| `@article` | مقال في مجلة | author، title، journal، volume، number، pages، year |\n| `@inproceedings` | مقال في مؤتمر | author، title، **booktitle**، pages، year، publisher |\n| `@book` | كتاب | author، title، publisher، year |\n| `@misc` / `@electronic` | موقع ويب | url (أو howpublished)، title، year |\n\n- المؤلفون يُفصلون بـ **and**، لا بفواصل.\n- الصفحات بشرطتين: `203--211`.\n- المفتاح (`isensee2021nnunet`) هو ما نكتبه في `\\cite`.\n\n### 2) في ملف .tex\n```latex\n\\usepackage{cite}        % optional: [1, 2] -> [1-3] style\n...\n... promising results \\cite{isensee2021nnunet,li2023transformerMRI}.\n...\n\\bibliographystyle{IEEEtran}\n\\bibliography{references}  % file references.bib, without .bib\n\\end{document}\n```\n- عدة مراجع: مفاتيح مفصولة بفاصلة في `\\cite` واحد.\n- `\\bibliography{references}` يوضع **حيث تريد القائمة** (عادة في الآخر).\n- الترجمة: `pdflatex` ← `bibtex` ← `pdflatex` ← `pdflatex`.\n\n### 3) لا تخلط النظامين\n\n| | BibTeX (طريقة الامتحان) | biblatex |\n|---|---|---|\n| في المقدّمة | لا شيء (اختياري: cite) | `\\usepackage{biblatex}` + `\\addbibresource{references.bib}` |\n| الاستشهاد | `\\cite{key}` | `\\cite`، `\\parencite`، `\\textcite` |\n| الشكل | `\\bibliographystyle{IEEEtran}` | `style=ieee` في خيارات الحزمة |\n| طباعة القائمة | `\\bibliography{references}` | `\\printbibliography` |\n| البرنامج | bibtex | biber |\n\n**خطأ الورقتين (الامتحان والفرض):** `\\bibliographystyle{IEEEtran}` مع `\\printbibliography`. بلا حزمة biblatex، `\\printbibliography` أمر غير معرّف. الحل: احذفه واكتب `\\bibliography{references}`.\n\n### 4) `\\cite` و `\\ref` و `\\label`\n\n| الأمر | يشير إلى | مثال |\n|---|---|---|\n| `\\cite{key}` | مرجع في **.bib** | `\\cite{hatamizadeh2022unetr}` ← [1] |\n| `\\ref{label}` | صورة، جدول، معادلة، قسم **داخل الوثيقة** | `Equation~\\ref{eq:loss}` ← 1 |\n\n**أخطاء الفرض:** `\\ref{hatamizadeh2022unetr}` (مرجع) ← `\\cite`، و`\\cite{eq1:loss}` (معادلة) ← `\\ref{eq:loss}`. و`\\ref{2}` ← `\\cite{1}` لأن مفتاح موقع WHO في الـ .bib هو `1`.\n\n**خطأ الامتحان:** `\\cite{unknown2023glaucoma}` مفتاح **غير موجود** في الـ .bib ← نكتب المفاتيح الموجودة: `\\cite{isensee2021nnunet,li2023transformerMRI}`.\n\n### 5) الروابط\n- `\\url{https://...}` (حزمة **url** أو **hyperref**). اكتب الرابط كاملاً مع `https://`.\n- رابط في حاشية (امتحان 2025/26): `repository\\footnote{\\url{https://refuge.grand-challenge.org}}`.\n- `\\href{url}{text}` (hyperref): نص قابل للنقر.\n- **hyperref** يجعل `\\ref` و `\\cite` قابلة للنقر (المربعات الملونة حول الأرقام في صور الامتحانات).\n\n### 6) طريقة تصحيح ملف LaTeX في الامتحان (12 فحصاً)\nاقرأ الملف **مرّتين**: مرة للأخطاء، ومرة لمقارنته بصورة الـ PDF.\n\n1. **الحزم:** لكل أمر في الملف، هل حزمته موجودة؟ (graphicx، amsmath، amssymb، multirow، hyperref/url، cite، fncychap، float).\n2. **الترتيب:** لا نص قبل `\\begin{document}`، و`\\maketitle` بعده.\n3. **الأزواج:** كل `\\begin{x}` له `\\end{x}`، وكل `{` لها `}`.\n4. **أسماء الأوامر:** `\\texbf`، `geomatry`...\n5. **الماكرو:** نستعمل الاسم المعرَّف (`\\dataset`) مع `{}`.\n6. **الرياضيات:** كل رمز داخل `$`، الأقواس في `^` و `_`، لا `_2_2`، لا سطر فارغ.\n7. **الإحالات:** كل `\\ref` له `\\label` بنفس المفتاح، و`\\label` بعد `\\caption`.\n8. **الاستشهادات:** `\\cite` للمراجع فقط، والمفتاح موجود في الـ .bib.\n9. **الصور:** `\\includegraphics{file}` موجود داخل figure.\n10. **الجداول:** عدد الأعمدة، `\\end{tabular}`، `\\multirow` وصفوفه، `\\cline`.\n11. **المراجع:** `\\bibliographystyle` + `\\bibliography`، بلا `\\printbibliography`.\n12. **الصورة:** الترقيم، التعليقات، الحاشية، شكل الفصول، الأعمدة. كل فرق = خطأ.\n\n### 7) كيف تكتب الجواب\n1. **جدول الأخطاء:** رقم السطر | الخطأ | التصحيح.\n2. **الملف المصحّح كاملاً**، لأن السؤال يقول «write the correct LaTeX source code».\n3. علّق على كل تصحيح بـ `% ...` إن كان الوقت يسمح، مثل حلول الأستاذة.\n",
+  "deep": "### 1) ملف المراجع .bib\n<span class=\"label-src\">من الامتحانات والفروض السابقة</span>\n\nكل مرجع = **نوع** + **مفتاح** + **حقول**:\n```bibtex\n@article{isensee2021nnunet,\n  author  = {Isensee, Fabian and Jaeger, Paul F. and Kohl, Simon A. A.},\n  title   = {nnU-Net: A Self-configuring Method for ...},\n  journal = {Nature Methods},\n  volume  = {18}, number = {2},\n  pages   = {203--211},\n  year    = {2021}\n}\n```\n\n| النوع | متى؟ | الحقول المهمة |\n|---|---|---|\n| `@article` | مقال في مجلة | author، title، journal، volume، number، pages، year |\n| `@inproceedings` | مقال في مؤتمر | author، title، **booktitle**، pages، year، publisher |\n| `@book` | كتاب | author، title، publisher، year |\n| `@misc` / `@electronic` | موقع ويب | url (أو howpublished)، title، year |\n\n- المؤلفون يُفصلون بـ **and**، لا بفواصل.\n- الصفحات بشرطتين: `203--211`.\n- المفتاح (`isensee2021nnunet`) هو ما نكتبه في `\\cite`.\n\n### 2) في ملف .tex\n```latex\n\\usepackage{cite}        % optional: [1, 2] -> [1-3] style\n...\n... promising results \\cite{isensee2021nnunet,li2023transformerMRI}.\n...\n\\bibliographystyle{IEEEtran}\n\\bibliography{references}  % file references.bib, without .bib\n\\end{document}\n```\n- عدة مراجع: مفاتيح مفصولة بفاصلة في `\\cite` واحد.\n- `\\bibliography{references}` يوضع **حيث تريد القائمة** (عادة في الآخر).\n- الترجمة: `pdflatex` ← `bibtex` ← `pdflatex` ← `pdflatex`.\n\n### 3) لا تخلط النظامين\n\n| | BibTeX (طريقة الامتحان) | biblatex |\n|---|---|---|\n| في المقدّمة | لا شيء (اختياري: cite) | `\\usepackage{biblatex}` + `\\addbibresource{references.bib}` |\n| الاستشهاد | `\\cite{key}` | `\\cite`، `\\parencite`، `\\textcite` |\n| الشكل | `\\bibliographystyle{IEEEtran}` | `style=ieee` في خيارات الحزمة |\n| طباعة القائمة | `\\bibliography{references}` | `\\printbibliography` |\n| البرنامج | bibtex | biber |\n\n**خطأ الورقتين (الامتحان والفرض):** `\\bibliographystyle{IEEEtran}` مع `\\printbibliography`. بلا حزمة biblatex، `\\printbibliography` أمر غير معرّف. الحل: احذفه واكتب `\\bibliography{references}`.\n\n### 4) `\\cite` و `\\ref` و `\\label`\n\n| الأمر | يشير إلى | مثال |\n|---|---|---|\n| `\\cite{key}` | مرجع في **.bib** | `\\cite{hatamizadeh2022unetr}` ← [1] |\n| `\\ref{label}` | صورة، جدول، معادلة، قسم **داخل الوثيقة** | `Equation~\\ref{eq:loss}` ← 1 |\n\n**أخطاء الفرض:** `\\ref{hatamizadeh2022unetr}` (مرجع) ← `\\cite`، و`\\cite{eq1:loss}` (معادلة) ← `\\ref{eq:loss}`. و`\\ref{2}` ← `\\cite{1}` لأن مفتاح موقع WHO في الـ .bib هو `1`.\n\n**خطأ الامتحان:** `\\cite{unknown2023glaucoma}` مفتاح **غير موجود** في الـ .bib ← نكتب المفاتيح الموجودة: `\\cite{isensee2021nnunet,li2023transformerMRI}`.\n\n### 5) الروابط\n- `\\url{https://...}` (حزمة **url** أو **hyperref**). اكتب الرابط كاملاً مع `https://`.\n- رابط في حاشية (امتحان 2025/26): `repository\\footnote{\\url{https://refuge.grand-challenge.org}}`.\n- `\\href{url}{text}` (hyperref): نص قابل للنقر.\n- **hyperref** يجعل `\\ref` و `\\cite` قابلة للنقر (المربعات الملونة حول الأرقام في صور الامتحانات).\n\n### 6) طريقة تصحيح ملف LaTeX في الامتحان (12 فحصاً)\nاقرأ الملف **مرّتين**: مرة للأخطاء، ومرة لمقارنته بصورة الـ PDF.\n\n1. **الحزم:** لكل أمر في الملف، هل حزمته موجودة؟ (graphicx، amsmath، amssymb، multirow، hyperref/url، cite، fncychap، float).\n2. **الترتيب:** لا نص قبل `\\begin{document}`، و`\\maketitle` بعده.\n3. **الأزواج:** كل `\\begin{x}` له `\\end{x}`، وكل `{` لها `}`.\n4. **أسماء الأوامر:** `\\texbf`، `geomatry`...\n5. **الماكرو:** نستعمل الاسم المعرَّف (`\\dataset`) مع `{}`.\n6. **الرياضيات:** كل رمز داخل `$`، الأقواس في `^` و `_`، لا `_2_2`، لا سطر فارغ.\n7. **الإحالات:** كل `\\ref` له `\\label` بنفس المفتاح، و`\\label` بعد `\\caption`.\n8. **الاستشهادات:** `\\cite` للمراجع فقط، والمفتاح موجود في الـ .bib.\n9. **الصور:** `\\includegraphics{file}` موجود داخل figure.\n10. **الجداول:** عدد الأعمدة، `\\end{tabular}`، `\\multirow` وصفوفه، `\\cline`.\n11. **المراجع:** `\\bibliographystyle` + `\\bibliography`، بلا `\\printbibliography`.\n12. **الصورة:** الترقيم، التعليقات، الحاشية، شكل الفصول، الأعمدة. كل فرق = خطأ.\n\n### 7) كيف تكتب الجواب\n1. **جدول الأخطاء:** رقم السطر | الخطأ | التصحيح.\n2. **الملف المصحّح كاملاً**، لأن السؤال يقول «write the correct LaTeX source code».\n3. علّق على كل تصحيح بـ `% ...` إن كان الوقت يسمح، مثل حلول الأستاذة.\n\n### 8) لماذا يظهر «Unetr» و«3d» بحروف صغيرة؟\n<span class=\"label-extra\">توضيح إضافي (ليس من الدرس)</span>\n\nفي ورقة TP3، المرجع مطبوع: “Unetr: Transformers for 3d medical image segmentation”. نمط IEEEtran يحوّل العنوان إلى حروف صغيرة. لحماية الحروف الكبيرة نضع أقواساً: `title = {{UNETR}: Transformers for {3D} Medical Image Segmentation}`. جرّبناه.\n\n### 9) شكل IEEE في القائمة (TP3)\n- مقال مؤتمر: `[1] A. Hatamizadeh, Y. Tang, ..., and D. Xu, “Unetr: ...,” in 2022 IEEE/CVF Winter Conference ... (WACV). IEEE, 2022, pp. 1748–1758.`\n- موقع: `[2] W. H. Organization. (2024) Brain tumours — fact sheet. [Online]. Available: https://...`\n- لاحظ: «W. H. Organization» لأن الاسم كُتب كمؤلف عادي. الحل: `author = {{World Health Organization}}` بقوسين مضاعفين.\n\n### 10) مراجع لم يُستشهد بها\nBibTeX يطبع فقط المراجع التي لها `\\cite` في النص. لطباعة مرجع دون استشهاد: `\\nocite{key}`، ولطباعة كل الـ .bib: `\\nocite{*}`.\n\n### 11) هل الحل الرسمي صحيح 100%؟\nحل امتحان 2025/26 كتب `\\parencite{unknown2023glaucoma}` داخل الشيفرة. `\\parencite` أمر **biblatex**، ولا يعمل مع طريقة BibTeX التي يطلبها الحل نفسه. التعليق في الحل نفسه يقول الصحيح: `\\cite{isensee2021nnunet,li2023transformerMRI}`.\n"
+ },
+ "reminders": [],
+ "example": {
+  "title": "مثال محلول: الفرض «First Semester Assignment»، التمرين 1 (10 نقاط)",
+  "src": "exam",
+  "md": "**المسألة:** ملف article عن «Deep Learning for Brain Tumor Detection» فيه أخطاء. المطلوب: صحّحها حتى يُترجم الملف. (لا يوجد حل رسمي لهذا الفرض: هذا حلّنا، وجرّبناه بـ pdflatex + bibtex.)\n\n| # | الخطأ | التصحيح |\n|---|---|---|\n| 1 | `\\maketitle` قبل `\\begin{document}` | ننقله بعد `\\begin{document}` |\n| 2 | `\\ref{hatamizadeh2022unetr}` | `\\cite{hatamizadeh2022unetr}` |\n| 3 | `where y_i is ...` | `$y_i$` (و `$N$`) |\n| 4 | `\\cite{eq1:loss}` | `Equation~\\ref{eq:loss}` (والمفتاح `eq:loss` لا `eq1:loss`) |\n| 5 | `\\text{...}` بلا amsmath | `\\usepackage{amsmath}` |\n| 6 | `and lambda ..., w_j ...` | `$\\lambda$`، `$w_j$` |\n| 7 | `\\ref{2}` | `\\cite{1}` (مفتاح موقع WHO في الـ .bib) |\n| 8 | `\\printbibliography` مع `\\bibliographystyle{IEEEtran}` | `\\bibliography{references}` |\n| 9 | `\\url{www.who.int/...}` | `\\url{https://www.who.int/...}` (تحسين) |\n| 10 | `\\sum_i^N` | `\\sum_{i=1}^{N}` (تحسين، ليس خطأ ترجمة) |\n\n```latex\n\\documentclass{article}\n\\usepackage[english]{babel}\n\\usepackage{url}\n\\usepackage{amsmath}\n\\title{Deep Learning for Brain Tumor Detection}\n\\date{\\today}\n\\begin{document}\n\\maketitle\n\\section{Introduction}\nDeep learning methods such as UNETR have improved tumor segmentation performance\n\\cite{hatamizadeh2022unetr}.\n\\section{Mathematical Formulation}\nThe Mean Squared Error is given by:\n$ L = \\frac{1}{N}\\sum_{i=1}^{N} (y_i - \\hat{y}_i)^2 $\nwhere $y_i$ is the true value, $\\hat{y}_i$ the predicted value, and $N$ the number of samples.\n\nEquation~\\ref{eq:loss} shows the total loss including a regularization term to penalize model complexity:\n\\begin{equation}\n\\label{eq:loss}\n\\mathcal{L}_{\\text{total}} = \\mathcal{L}_{\\text{data}} + \\lambda \\, \\mathcal{L}_{\\text{reg}}\n\\end{equation}\nwhere:\n\\[\n\\mathcal{L}_{\\text{data}} = \\frac{1}{N}\\sum_{i=1}^{N}(y_i - \\hat{y}_i)^2,\n\\qquad\n\\mathcal{L}_{\\text{reg}} = \\sum_{j=1}^{M} w_j^2\n\\]\nand $\\lambda$ is the regularization coefficient, $w_j$ the model weights.\n\\section{Web Reference}\nThe WHO website link is \\url{https://www.who.int/news-room/fact-sheets/detail/brain-tumours} available in \\cite{1}.\n\\bibliographystyle{IEEEtran}\n\\bibliography{references}\n\\end{document}\n```\n**ملاحظة:** السطر `\\\\` وحده بعد الفقرة لا يمنع الترجمة، لكنه أسلوب سيئ. السطر الفارغ هو الطريقة الصحيحة لبدء فقرة جديدة."
+ },
+ "diagrams": [
+  {
+   "kind": "svg",
+   "caption": "سلسلة الترجمة مع BibTeX: 4 مرات حتى تظهر الأرقام [1] صحيحة",
+   "svg": "<svg viewBox=\"0 0 360 120\" role=\"img\" aria-label=\"BibTeX workflow: pdflatex, bibtex, pdflatex, pdflatex\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" text-anchor=\"middle\" fill=\"currentColor\">\n<g stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\" fill=\"none\"><path d=\"M84 40 H100 M170 40 H186 M256 40 H272\"/><path d=\"M96 36 l4 4 -4 4 M182 36 l4 4 -4 4 M268 36 l4 4 -4 4\"/></g>\n<rect x=\"6\" y=\"24\" width=\"78\" height=\"32\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"45\" y=\"44\">pdflatex</text>\n<rect x=\"100\" y=\"24\" width=\"70\" height=\"32\" rx=\"10\" fill=\"var(--primary)\"/><text x=\"135\" y=\"44\" fill=\"var(--btn-ink)\">bibtex</text>\n<rect x=\"186\" y=\"24\" width=\"70\" height=\"32\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"221\" y=\"44\">pdflatex</text>\n<rect x=\"272\" y=\"24\" width=\"82\" height=\"32\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"313\" y=\"44\">pdflatex</text>\n<text x=\"45\" y=\"76\" font-size=\"10\">writes keys</text><text x=\"135\" y=\"76\" font-size=\"10\">reads .bib</text><text x=\"221\" y=\"76\" font-size=\"10\">adds list</text><text x=\"313\" y=\"76\" font-size=\"10\">fixes [1]</text>\n<text x=\"180\" y=\"104\" font-size=\"10\" fill=\"var(--primary)\">.tex: \\cite{key} + \\bibliographystyle{IEEEtran} + \\bibliography{references}</text>\n</g></svg>"
+  }
+ ],
+ "keywords": [
+  {
+   "term": "references.bib",
+   "ar": "ملف المراجع"
+  },
+  {
+   "term": "Entry type: @article, @inproceedings, @book, @misc, @electronic",
+   "ar": "نوع المرجع"
+  },
+  {
+   "term": "Citation key",
+   "ar": "المفتاح الذي نكتبه في \\cite"
+  },
+  {
+   "term": "author = {A and B}",
+   "ar": "المؤلفون مفصولون بـ and"
+  },
+  {
+   "term": "journal / booktitle",
+   "ar": "اسم المجلة / اسم المؤتمر"
+  },
+  {
+   "term": "pages = {203--211}",
+   "ar": "الصفحات بشرطتين"
+  },
+  {
+   "term": "\\cite{k1,k2}",
+   "ar": "استشهاد بمرجع أو أكثر"
+  },
+  {
+   "term": "\\bibliographystyle{IEEEtran}",
+   "ar": "شكل القائمة (IEEE، plain، unsrt، alpha)"
+  },
+  {
+   "term": "\\bibliography{references}",
+   "ar": "طباعة القائمة (BibTeX)"
+  },
+  {
+   "term": "biblatex / \\addbibresource / \\printbibliography / biber",
+   "ar": "النظام الآخر، لا يُخلط مع BibTeX"
+  },
+  {
+   "term": "\\parencite / \\textcite",
+   "ar": "أوامر biblatex فقط"
+  },
+  {
+   "term": "cite (package)",
+   "ar": "ترتيب وضغط الأرقام [1, 2]"
+  },
+  {
+   "term": "\\url{...} / \\href{url}{text}",
+   "ar": "رابط (url أو hyperref) / نص قابل للنقر"
+  },
+  {
+   "term": "hyperref",
+   "ar": "روابط قابلة للنقر داخل PDF"
+  },
+  {
+   "term": "\\nocite{*}",
+   "ar": "طباعة مراجع دون استشهاد"
+  },
+  {
+   "term": "Error list + corrected code",
+   "ar": "شكل الجواب في تمرين التصحيح"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "star": true,
+   "title": "مدخل .bib",
+   "count": "نوع + مفتاح + حقول",
+   "remember": "- `@article{key, author=..., title=..., journal=..., year=...}`.\n- المؤلفون بـ **and**.\n- الصفحات `--`.\n- `@inproceedings` ← **booktitle**.\n- موقع: `@misc` أو `@electronic` مع url.",
+   "exam": "```bibtex\n@inproceedings{hatamizadeh2022unetr,\n  author = {Hatamizadeh, Ali and Tang, Yucheng and ...},\n  title = {UNETR: Transformers for 3D Medical Image Segmentation},\n  booktitle = {Proceedings of the IEEE/CVF WACV},\n  year = {2022}, pages = {1748--1758}, publisher = {IEEE}\n}\n```",
+   "hook": "**نوع، مفتاح، ثم من؟ ماذا؟ أين؟ متى؟**",
+   "one": "كل مرجع يُكتب مرة في .bib ويُستعمل بمفتاحه."
+  },
+  {
+   "id": "m2",
+   "star": true,
+   "title": "الأوامر الثلاثة للمراجع (BibTeX)",
+   "count": "3 أوامر",
+   "remember": "1. `\\cite{key}` في النص.\n2. `\\bibliographystyle{IEEEtran}`.\n3. `\\bibliography{references}` (بلا .bib).\n- الترجمة: pdflatex ← bibtex ← pdflatex ← pdflatex.",
+   "exam": "```latex\n... results \\cite{isensee2021nnunet,li2023transformerMRI}.\n\\bibliographystyle{IEEEtran}\n\\bibliography{references}\n```",
+   "hook": "**استشهد، شكّل، اطبع.**",
+   "one": "ثلاثة أوامر فقط تصنع قائمة المراجع."
+  },
+  {
+   "id": "m3",
+   "star": true,
+   "title": "BibTeX مقابل biblatex",
+   "count": "مقارنة من 2",
+   "remember": "| | BibTeX | biblatex |\n|---|---|---|\n| الشكل | `\\bibliographystyle{}` | `style=` |\n| القائمة | `\\bibliography{}` | `\\printbibliography` |\n| الملف | تلقائي | `\\addbibresource{}` |\n| البرنامج | bibtex | biber |\n- **لا تخلطهما.**",
+   "exam": "Error: \\printbibliography is a biblatex command; with \\bibliographystyle{IEEEtran} (BibTeX) it must be removed and replaced by \\bibliography{references}.",
+   "hook": "**style + bibliography** معاً، أو **biblatex + printbibliography** معاً.",
+   "one": "خلط النظامين جاء خطأً في ورقتين."
+  },
+  {
+   "id": "m4",
+   "star": true,
+   "title": "\\cite مقابل \\ref",
+   "count": "قاعدة واحدة",
+   "remember": "- `\\cite` ← مرجع **خارجي** في .bib.\n- `\\ref` ← عنصر **داخلي** له `\\label` (معادلة، صورة، جدول، قسم).\n- المفتاح يجب أن يكون **موجوداً** (وإلا ? أو ??).",
+   "exam": "\\ref{hatamizadeh2022unetr} -> \\cite{hatamizadeh2022unetr};  \\cite{eq1:loss} -> \\ref{eq:loss};  \\ref{2} -> \\cite{1}",
+   "hook": "**cite للخارج، ref للداخل.**",
+   "one": "اسأل: هل الشيء في الـ .bib أم في الوثيقة؟"
+  },
+  {
+   "id": "m5",
+   "star": true,
+   "title": "الروابط والحاشية برابط",
+   "count": "3 أوامر",
+   "remember": "1. `\\url{https://...}` (url أو hyperref).\n2. `\\footnote{\\url{...}}`.\n3. `\\href{url}{text}` (hyperref).\n- اكتب الرابط كاملاً مع https.",
+   "exam": "```latex\n... publicly available repository\\footnote{\\url{https://refuge.grand-challenge.org}}.\n```",
+   "hook": "**الرابط داخل \\url دائماً.**",
+   "one": "حاشية الامتحان كانت رابطاً داخل \\url."
+  },
+  {
+   "id": "m6",
+   "star": true,
+   "title": "طريقة تصحيح ملف LaTeX",
+   "count": "12 فحصاً",
+   "remember": "1. الحزم.\n2. الترتيب.\n3. الأزواج والأقواس.\n4. أسماء الأوامر.\n5. الماكرو.\n6. الرياضيات.\n7. label/ref.\n8. cite والمفاتيح.\n9. الصور.\n10. الجداول.\n11. المراجع.\n12. المقارنة بالصورة.",
+   "exam": "For each error: line number + wrong code + correction + reason. Then write the complete corrected LaTeX source code.",
+   "hook": "**ح ت أ أ م ر ل س ص ج م ق**: من أعلى الملف إلى أسفله، ثم الصورة.",
+   "one": "اقرأ الملف مرتين: مرة للقواعد، ومرة للصورة."
+  },
+  {
+   "id": "m7",
+   "star": true,
+   "title": "شكل الجواب في تمرين التصحيح",
+   "count": "جزءان",
+   "remember": "1. **جدول الأخطاء**: السطر، الخطأ، التصحيح.\n2. **الملف المصحّح كاملاً**.\n- حلول الأستاذة تعلّق على كل خطأ بـ `% ERROR:`.",
+   "exam": "```latex\n% ERROR: missing \\usepackage{multirow}\n\\usepackage{multirow}\n```",
+   "hook": "**شخّص ثم اكتب.**",
+   "one": "نقاط التشخيص ونقاط الكود تُجمعان معاً."
+  }
+ ],
+ "mistakes": [
+  "استعمال `\\ref` لمرجع من الـ .bib، أو `\\cite` لمعادلة.",
+  "مفتاح غير موجود في الـ .bib (`unknown2023glaucoma`) ← يظهر [?].",
+  "خلط `\\bibliographystyle` + `\\printbibliography`.",
+  "استعمال `\\parencite` مع BibTeX (أمر biblatex). حل الامتحان الرسمي نفسه وقع فيه.",
+  "كتابة `\\bibliography{references.bib}` بالامتداد. الصحيح بلا .bib.",
+  "فصل المؤلفين بفواصل بدل **and** في الـ .bib.",
+  "نسيان `\\bibliographystyle` فلا تظهر القائمة.",
+  "رابط بلا `\\url` أو بلا `https://`.",
+  "تصحيح الأخطاء دون كتابة الملف الكامل المصحّح، والسؤال يطلبه."
+ ],
+ "think": [
+  {
+   "q": "الملف فيه `\\cite{unknown2023glaucoma}` والـ .bib فيه مرجعان فقط. ماذا تكتب؟",
+   "a": "المفتاح غير موجود، فنستشهد بالموجودين: `\\cite{isensee2021nnunet,li2023transformerMRI}`. والصورة تؤكد ذلك: النص يظهر [1, 2]."
+  },
+  {
+   "q": "لماذا نحتاج أن نترجم 4 مرات مع BibTeX؟",
+   "a": "pdflatex يكتب المفاتيح المطلوبة، bibtex يصنع القائمة من الـ .bib، pdflatex يضيف القائمة، والمرة الأخيرة تضع الأرقام الصحيحة [1] في النص."
+  },
+  {
+   "q": "لماذا تظهر مربعات ملونة حول الأرقام في صور الامتحانات؟",
+   "a": "لأن الملف يستعمل **hyperref**: الإحالات والاستشهادات تصبح روابط، وتُرسم حولها مربعات (أحمر للإحالات، أخضر للاستشهادات، أزرق فاتح للروابط)."
+  }
+ ],
+ "check": [
+  {
+   "id": "init-3-q1",
+   "type": "mcq",
+   "q": "With `\\bibliographystyle{IEEEtran}`, which command prints the reference list?",
+   "options": [
+    "\\printbibliography",
+    "\\bibliography{references}",
+    "\\addbibresource{references.bib}",
+    "\\cite{*}"
+   ],
+   "answer": 1,
+   "explain": "BibTeX: \\bibliography{references}. \\printbibliography من biblatex."
+  },
+  {
+   "id": "init-3-q2",
+   "type": "mcq",
+   "q": "To cite a paper whose key is `hatamizadeh2022unetr`:",
+   "options": [
+    "\\ref{hatamizadeh2022unetr}",
+    "\\cite{hatamizadeh2022unetr}",
+    "\\label{hatamizadeh2022unetr}",
+    "\\url{hatamizadeh2022unetr}"
+   ],
+   "answer": 1,
+   "explain": "\\cite للمراجع، \\ref للعناصر الداخلية."
+  },
+  {
+   "id": "init-3-q3",
+   "type": "tf",
+   "q": "`\\parencite` works with the BibTeX method (\\bibliographystyle + \\bibliography).",
+   "answer": false,
+   "explain": "خطأ: \\parencite من biblatex. بلا biblatex: Undefined control sequence."
+  },
+  {
+   "id": "init-3-q4",
+   "type": "mcq",
+   "q": "In a .bib entry, authors are separated by:",
+   "options": [
+    "Commas",
+    "Semicolons",
+    "and",
+    "&"
+   ],
+   "answer": 2,
+   "explain": "author = {Isensee, Fabian and Jaeger, Paul F.}"
+  },
+  {
+   "id": "init-3-q5",
+   "type": "mcq",
+   "q": "Which field is specific to `@inproceedings`?",
+   "options": [
+    "journal",
+    "booktitle",
+    "volume",
+    "chapter"
+   ],
+   "answer": 1,
+   "explain": "booktitle = اسم المؤتمر. journal لـ @article."
+  },
+  {
+   "id": "init-3-q6",
+   "type": "short",
+   "q": "Write the footnote that shows the dataset URL https://refuge.grand-challenge.org after the word «repository».",
+   "model": "`repository\\footnote{\\url{https://refuge.grand-challenge.org}}`",
+   "explain": "حاشية ملتصقة بالكلمة، والرابط داخل \\url."
+  },
+  {
+   "id": "init-3-q7",
+   "type": "short",
+   "q": "The text says `available in \\ref{2}` and the .bib contains `@electronic{1, url = \"https://www.who.int/...\"}`. Correct the line.",
+   "model": "`available in \\cite{1}` (it is a bibliography entry, and its key is 1).",
+   "explain": "نقطتان: \\cite بدل \\ref، والمفتاح الصحيح 1."
+  },
+  {
+   "id": "init-3-q8",
+   "type": "mcq",
+   "q": "What is the correct compilation sequence with BibTeX?",
+   "options": [
+    "bibtex → pdflatex",
+    "pdflatex → bibtex → pdflatex → pdflatex",
+    "pdflatex only",
+    "biber → pdflatex"
+   ],
+   "answer": 1,
+   "explain": "4 مراحل حتى تظهر القائمة والأرقام."
+  },
+  {
+   "id": "init-3-q9",
+   "type": "tf",
+   "q": "`\\bibliography{references.bib}` must include the .bib extension.",
+   "answer": false,
+   "explain": "خطأ: يُكتب الاسم بلا امتداد."
+  },
+  {
+   "id": "init-3-q10",
+   "type": "short",
+   "q": "List the first 6 checks of the 12-step method to correct a LaTeX file.",
+   "model": "1. Packages for every command. 2. Order (nothing before \\begin{document}, \\maketitle after it). 3. Pairs \\begin/\\end and braces. 4. Command names. 5. Macros used by their defined name. 6. Math: symbols inside $, braces in ^ and _, no blank lines.",
+   "explain": "نصف نقطة لكل فحص صحيح."
+  },
+  {
+   "id": "init-3-q11",
+   "type": "mcq",
+   "q": "A citation appears as [?] in the PDF. The most likely cause:",
+   "options": [
+    "Missing graphicx",
+    "The key does not exist in the .bib (or bibtex was not run)",
+    "The ~ before \\cite",
+    "A blank line"
+   ],
+   "answer": 1,
+   "explain": "مثل unknown2023glaucoma في امتحان 2025/26."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "الأوامر الثلاثة (BibTeX)",
+   "back": "\\cite{key} · \\bibliographystyle{IEEEtran} · \\bibliography{references}"
+  },
+  {
+   "front": "\\printbibliography",
+   "back": "biblatex فقط. لا يُخلط مع \\bibliographystyle"
+  },
+  {
+   "front": "\\cite مقابل \\ref",
+   "back": "مرجع خارجي (.bib) / عنصر داخلي له \\label"
+  },
+  {
+   "front": "@inproceedings",
+   "back": "مقال مؤتمر: booktitle"
+  },
+  {
+   "front": "@article",
+   "back": "مقال مجلة: journal، volume، number، pages"
+  },
+  {
+   "front": "المؤلفون في .bib",
+   "back": "مفصولون بـ and"
+  },
+  {
+   "front": "رابط في حاشية",
+   "back": "\\footnote{\\url{https://...}}"
+  },
+  {
+   "front": "[?] في النص",
+   "back": "مفتاح غير موجود أو bibtex لم يُشغَّل"
+  },
+  {
+   "front": "ترتيب الترجمة",
+   "back": "pdflatex → bibtex → pdflatex → pdflatex"
+  },
+  {
+   "front": "شكل جواب التصحيح",
+   "back": "جدول الأخطاء + الملف المصحّح كاملاً"
+  },
+  {
+   "front": "حماية الحروف الكبيرة",
+   "back": "{UNETR} و {3D} داخل title"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Exam 2025/26: \\cite{unknown2023glaucoma} → المفاتيح الموجودة",
+   "where": "الشرح 4، للحفظ 4، تأكد من فهمك 1",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Exam 2025/26: \\printbibliography + \\bibliography + \\bibliographystyle{IEEEtran} الناقص",
+   "where": "الشرح 3، للحفظ 3",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Exam 2025/26: حاشية الرابط \\url{https://refuge.grand-challenge.org}",
+   "where": "الشرح 5، للحفظ 5، سؤال 6",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Exam 2025/26: حزمتا hyperref و cite",
+   "where": "الشرح 2 و5",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Exam 2025/26: ملف references.bib (@article ×2)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Assignment Ex1: \\ref بدل \\cite، \\cite{eq1:loss}، \\ref{2}، \\printbibliography، \\url، @inproceedings و @electronic",
+   "where": "مثال محلول، للحفظ 4",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Assignment Ex2: BIBLIOGRAPHY + references.bib مع url",
+   "where": "الشرح 1–2",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "تمرين «صحّح الأخطاء» في الأوراق الثلاث",
+   "where": "الشرح 6–7، للحفظ 6–7",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "TP3: شكل IEEE لمرجع مؤتمر وموقع WHO",
+   "where": "الشرح ← أعمق 8–9",
+   "ok": true
+  },
+  {
+   "src": "biblatex (\\addbibresource، \\printbibliography، biber)",
+   "where": "الشرح 3",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "حل امتحان 2025/26 كتب `\\parencite{...}` داخل الشيفرة المصحّحة، بينما يستعمل BibTeX. هذا لا يعمل (جرّبناه). التصحيح الذي يذكره الحل في تعليقه هو الصحيح: `\\cite{isensee2021nnunet,li2023transformerMRI}`.",
+  "الفرض «First Semester Assignment» بلا حل رسمي في الملفات. الحل هنا حلّنا، وجرّبناه بـ pdflatex + bibtex.",
+  "سنة الفرض غير مكتوبة على الورقة. الصورة مؤرخة 2026-11-29.",
+  "جرّبنا طريقة biblatex (style=ieee + biber) أيضاً، وتعمل."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "المراجع تُكتب مرة واحدة في ملف **.bib**، ونستشهد بها بـ `\\cite{key}`. ولا تخلط طريقة BibTeX مع طريقة biblatex.",
+  "visuals": [
+   {
+    "kind": "svg",
+    "caption": "سلسلة الترجمة مع BibTeX: 4 مرات حتى تظهر الأرقام [1] صحيحة",
+    "svg": "<svg viewBox=\"0 0 360 120\" role=\"img\" aria-label=\"BibTeX workflow: pdflatex, bibtex, pdflatex, pdflatex\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" text-anchor=\"middle\" fill=\"currentColor\">\n<g stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\" fill=\"none\"><path d=\"M84 40 H100 M170 40 H186 M256 40 H272\"/><path d=\"M96 36 l4 4 -4 4 M182 36 l4 4 -4 4 M268 36 l4 4 -4 4\"/></g>\n<rect x=\"6\" y=\"24\" width=\"78\" height=\"32\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"45\" y=\"44\">pdflatex</text>\n<rect x=\"100\" y=\"24\" width=\"70\" height=\"32\" rx=\"10\" fill=\"var(--primary)\"/><text x=\"135\" y=\"44\" fill=\"var(--btn-ink)\">bibtex</text>\n<rect x=\"186\" y=\"24\" width=\"70\" height=\"32\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"221\" y=\"44\">pdflatex</text>\n<rect x=\"272\" y=\"24\" width=\"82\" height=\"32\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"313\" y=\"44\">pdflatex</text>\n<text x=\"45\" y=\"76\" font-size=\"10\">writes keys</text><text x=\"135\" y=\"76\" font-size=\"10\">reads .bib</text><text x=\"221\" y=\"76\" font-size=\"10\">adds list</text><text x=\"313\" y=\"76\" font-size=\"10\">fixes [1]</text>\n<text x=\"180\" y=\"104\" font-size=\"10\" fill=\"var(--primary)\">.tex: \\cite{key} + \\bibliographystyle{IEEEtran} + \\bibliography{references}</text>\n</g></svg>"
+   },
+   {
+    "kind": "compare",
+    "title": "لا تخلط الطريقتين",
+    "cols": [
+     {
+      "t": "BibTeX",
+      "tone": "blue",
+      "items": [
+       "`\\bibliographystyle{}`",
+       "`\\bibliography{}`",
+       "برنامج bibtex"
+      ]
+     },
+     {
+      "t": "biblatex",
+      "tone": "purple",
+      "items": [
+       "`\\addbibresource{}`",
+       "`\\printbibliography`",
+       "برنامج biber"
+      ]
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "استعمال `\\ref` لمرجع من الـ .bib، أو `\\cite` لمعادلة.",
+   "مفتاح غير موجود في الـ .bib (`unknown2023glaucoma`) ← يظهر [?].",
+   "خلط `\\bibliographystyle` + `\\printbibliography`."
+  ],
+  "lesson": [
+   {
+    "h": "مدخل في ملف .bib",
+    "md": "مثل `@article{key, author=..., title=..., journal=..., year=...}`. المؤلفون يُفصلون بـ and، ومؤتمر يُكتب `@inproceedings` مع booktitle، وموقع يُكتب `@misc` مع url."
+   },
+   {
+    "h": "الأوامر الثلاثة",
+    "md": "في النص `\\cite{key}`، وفي آخر الملف `\\bibliographystyle{IEEEtran}` ثم `\\bibliography{references}` بلا امتداد. والترجمة: pdflatex ثم bibtex ثم pdflatex مرتين.",
+    "v": 0
+   },
+   {
+    "h": "لا تخلط الطريقتين",
+    "md": "طريقة BibTeX تستعمل `\\bibliography{}` وبرنامج bibtex. وطريقة biblatex تستعمل `\\addbibresource{}` و `\\printbibliography` وبرنامج biber.",
+    "v": 1
+   },
+   {
+    "h": "الأمران cite و ref",
+    "md": "الأمر `\\cite` لمرجع **خارجي** في ملف .bib، و `\\ref` لعنصر **داخلي** له label مثل معادلة أو صورة. والروابط: `\\url{https://...}` أو `\\href{url}{text}`."
+   },
+   {
+    "h": "طريقة تصحيح ملف",
+    "md": "افحص بالترتيب: الحزم، ترتيب الملف، الأزواج والأقواس، أسماء الأوامر، الماكرو، الرياضيات، label و ref، المراجع، الصور، الجداول، ثم قارن بالصورة. والجواب: **جدول الأخطاء** ثم **الملف المصحّح كاملاً**."
+   }
+  ]
+ }
+}

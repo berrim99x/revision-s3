@@ -1,0 +1,655 @@
+{
+ "id": "net-02",
+ "module": "net",
+ "n": 2,
+ "title": "مفاهيم شبكات IoT: LLN، الطوبولوجيات، أنواع الشبكات، LPWAN، والبوابة",
+ "titleSrc": "Concepts of IoT Networking: Internet, capillary networks, LLNs, wireless networks and system, modulation, multiplexing, cloud/edge, SDN, IoT networks, topologies, network types (PAN…WAN, LR-WPAN, LPWAN, cellular, mesh), IoT network architecture, components, IoT gateway — Cours_00 slides 57–108",
+ "source": {
+  "file": "Cours_00.pptx",
+  "pages": "slides 57–108",
+  "teacher": "files-2025-26",
+  "label": "Cours 00 · 57–108"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "lists",
+  "comparisons"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**هذا الدرس هو الأكثر حضوراً في امتحان 2025/26:** QCM 3 (**وظائف البوابة**: a، b، d)، QCM 6 (**تعريف LLN**: short-range و low-data-rate، وليس high-cost)، QCM 7 (gateways من أجهزة IoT)، صح/خطأ 1 (**تعريف LPWAN** حرفياً من الشريحة 94، صحيح)، وصح/خطأ 6 (**IoT networking** = تنظيم الأجهزة واتصالها ومداها، صحيح). أي أن **5 من 14** سؤالاً قصيراً جاءت من هنا.",
+ "idea": "شبكة IoT تتكون من **جانب الوصول (access)** حيث الأجهزة الصغيرة، و**جانب النواة (core)** وهو شبكة IP عادية توصل إلى السحابة. بينهما **البوابة (gateway)**: تترجم البروتوكولات وتنقل البيانات وقد تعالجها (fog). أغلب شبكات الوصول هي **LLN**: عقد محدودة الموارد، **قصيرة المدى، بطيئة، رخيصة**، وروابطها **تفقد الحزم**. نختار نوع الشبكة حسب **المدى** (PAN بضعة أمتار … WAN قارة)، و**LPWAN** هي الشبكات **البعيدة المدى منخفضة الطاقة**.",
+ "quick": [
+  "Capillary network",
+  "Capillary gateway (CGW)",
+  "LLN / LLLN",
+  "IETF node classes 0–2",
+  "Infrastructure vs ad hoc",
+  "Tx · channel · Rx",
+  "Source coding",
+  "Channel coding (FEC)",
+  "Modulation (ASK, FSK, PSK, QAM)",
+  "Multiplexing (FDM, TDM, CDM, SDM)",
+  "Network edge",
+  "SDN (control vs data plane)",
+  "Access network vs core network",
+  "Point-to-multipoint",
+  "Star",
+  "Mesh",
+  "PAN · HAN · NAN · FAN · LAN · WAN",
+  "LR-WPAN (IEEE 802.15.4)",
+  "LPWAN",
+  "Cellular IoT (MTC: LTE-M, NB-IoT)",
+  "IoT gateway",
+  "Protocol translation"
+ ],
+ "analogy": "**شبكة IoT مثل البريد في قرية بعيدة.**\n- **سكان القرية** = الحساسات: يكتبون رسائل قصيرة، ولا يملكون سيارات (طاقة قليلة، مدى قصير).\n- **الطرق الترابية** = روابط **LLN**: ضيقة، وأحياناً تضيع رسالة (lossy).\n- **مكتب البريد في القرية** = **البوابة**: يجمع الرسائل، يترجم العنوان إلى صيغة البريد الوطني (protocol translation)، وقد يجيب بنفسه عن أسئلة بسيطة (fog).\n- **الطريق السريع إلى المدينة** = **backhaul** ثم **core network** (شبكة IP عادية) حتى **السحابة**.\n- إذا مرّت الرسائل من بيت لبيت حتى تصل المكتب = **mesh**؛ وإذا ذهب كل واحد مباشرة إلى المكتب = **star**.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) الإنترنت (الشريحة 58)\n- **The Internet** شبكة عالمية **متعددة الطبقات** تربط أنظمة خاصة وعامة وتجارية وأكاديمية وحكومية، وتدعم البريد والتجارة والألعاب والوسائط.\n- **internet** (حرف صغير) = أي ربط بين شبكات؛ **the Internet** (حرف كبير) = الشبكة العالمية، **أكبر WAN**، من ربط LANs و MANs.\n- الوسائط: **streaming** (تُشغَّل أثناء التنزيل: راديو، IPTV) و **non-streaming** (تنزيل كامل أولاً).\n\n### 2) Capillary networks (الشريحتان 59–60)\n- الاتصال **الخلوي** مهم لـ IoT: تغطية واسعة، أمن، إدارة، **backhaul**.\n- **Capillary network** = شبكة وصول محلية على **حافة** نظام IoT: **multi-hop، low-power، low-data-rate**. أجهزة محلية تتصل ببعضها وبـ **Capillary Gateway (CGW)** عبر راديو **قصير المدى** (Bluetooth، ZigBee، Z-Wave، 6LoWPAN).\n- **CGW** يربط هذه الأجهزة **بالشبكة الخلوية** (ثم الإنترنت).\n- الفوائد: دمج سلس بين المحلي والخلوي، **توسيع التغطية** حيث لا يمكن ربط كل جهاز خلوياً، **خفض التكلفة والطاقة**.\n- **تدفق الاتصال:** IoT devices ← Capillary network ← IoT gateway ← Backhaul network ← Core network / Cloud.\n\n### 3) LLN: Low-power and Lossy Networks (الشريحتان 61–62، 83) ⭐\n- تعريف **IETF**: شبكات عقدها **محدودة الموارد**، تستعمل تقنيات اتصال **منخفضة التكلفة، قصيرة المدى، منخفضة معدل البيانات** (مثل **IEEE 802.15.4**، Wi-Fi منخفض الطاقة).\n- شائعة في IoT و M2M (بيت ذكي، صحة): **عقد كثيرة**، حساسات ومشغلات، **طاقة وذاكرة ومعالجة محدودة**.\n- تعمل على **قنوات تفقد الحزم**: روابط **غير مستقرة** و**فقدان حزم كبير**.\n- IETF تصنف العقد في **Classes 0–2**، و**Class 0 الأكثر تقييداً** (التفاصيل في الدرس 3، RFC 7228).\n- أنماط المرور: **point-to-point، point-to-multipoint، multipoint-to-point**.\n- الشريحة 83: **أغلب تقنيات IoT** تندرج تحت LLN، ويقال لها أيضاً **LLLN** (Low Power, Low Rate and Lossy Networks).\n\n### 4) الشبكات اللاسلكية (الشرائح 63–67)\n- ترسل الإشارة **بموجات كهرومغناطيسية** بدل الكوابل، وقد تكون **PAN أو LAN أو WAN**.\n- الموجة الكهرومغناطيسية: حقلان كهربائي ومغناطيسي يتذبذبان ويسيران **بسرعة الضوء c**. تختلف في **طول الموجة والتردد والطاقة**: $c = \\lambda f$ و $E = h f$ (h ثابت بلانك).\n- الطيف: من **الراديو** (أطول موجة، أقل تردد) إلى **غاما** (أقصر موجة، أعلى طاقة)، وبينهما microwaves، infrared، الضوء المرئي، UV، X-rays.\n- **نمطان:**\n  1. **Infrastructure networks**: عقد ثابتة و **access points** تتحكم مركزياً (WLAN، الأقمار الصناعية).\n  2. **Infrastructure-less (Ad hoc)**: تتكون **ديناميكياً**، كل عقدة **تعمل كموجه**، اتصالات موزعة، عرض نطاق أقل من السلكي (**WSN، MANET**).\n\n### 5) النظام اللاسلكي: من البتات إلى الإشارة (الشرائح 68–75)\n- ثلاثة مكونات: **Transmitter (Tx)** ← **Channel** ← **Receiver (Rx)**. القناة تُضعف الإشارة (فقدان طاقة)، والمستقبل يسترجعها. **Transceiver** = إرسال + استقبال في جهاز واحد.\n- المعايير تحدد قواعد الإرسال ونماذج القناة. في IoT تركّز على **طاقة منخفضة، تقدير قناة بسيط، مستقبلات رخيصة**.\n- **التعديل (modulation) وإزالته يتمان في الطبقة الفيزيائية.**\n- جهة المرسل:\n  - **Source coding**: يحذف البيانات **الزائدة** لتقليل عرض النطاق (ضغط).\n  - **Channel coding (FEC)**: **يضيف** تكراراً مدروساً لكشف الأخطاء **وتصحيحها دون إعادة إرسال** (مثال: **2-D parity**).\n  - **Modulation**: مدخلان: **الإشارة المعدِّلة** (البيانات) + **الموجة الحاملة (carrier)**، والمخرج **إشارة معدَّلة**. يغيّر **السعة أو الطور أو التردد** للحامل. يسمح بإرسال لاسلكي فعّال و**هوائيات بحجم عملي**.\n- أنواع التعديل:\n  - **تماثلي**: AM، FM (البث الإذاعي).\n  - **رقمي** (الأهم لـ IoT): **ASK** (سعات محدودة)، **FSK** (ترددات محدودة)، **PSK** (أطوار محدودة)، **QAM** (يجمع الطور والسعة).\n- **Multiplexing** (عدة قنوات على وسط واحد): **FDM** (نطاق تردد لكل قناة)، **TDM** (فترة زمنية لكل قناة)، **CDM** (رمز فريد لكل قناة)، **SDM** (فصل مكاني).\n\n### 6) السحابة والحافة (الشريحة 76)\n- **Cloud** = مجموعة مراكز بيانات وخوادم مترابطة للتخزين والتحليل والتطبيقات والنسخ الاحتياطي، تُستعمل عن بعد.\n- **Network edge** = **الحد** حيث تتصل شبكة المؤسسة بشبكات خارجية (الإنترنت). المؤسسة الكبيرة أو متعددة المواقع لها **عدة edges**.\n\n### 7) SDN (الشريحتان 77–78)\n**Software-Defined Networking** يفصل **control plane** (القرار: أين تذهب الحزمة) عن **data plane** (التمرير الفعلي)، فتُدار الأجهزة **مركزياً بالبرمجيات عبر open APIs**. النتيجة: تحديث وتحسين وتنسيق مرن، تكلفة ووقت أقل، كفاءة وقابلية توسع.\n\n### 8) شبكات IoT (الشرائح 79–83) ⭐\n- **IoT network** = الإطار (بنية تحتية + نظام) والمعمارية التي تربط أجهزة IoT: طبقات الاتصال، التوجيه، الإدارة.\n- تركّز على **تنظيم وتنسيق** الحساسات والبوابات والأنظمة الخلفية (cloud، edge) لتبادل سلس للبيانات.\n- أنواع حسب **المدى**: PAN (Bluetooth، ZigBee)، LAN (Wi-Fi، Ethernet)، WAN (LoRaWAN، 5G).\n- طوبولوجيات: **star، mesh، hybrid**. الوظائف: **العنونة، التوجيه، اكتشاف الأجهزة، قابلية التوسع، التوافق**، وضمان **QoS**.\n- الشريحة 81: الشبكة تقع **بين التطبيقات والأجهزة**، والأجهزة تتعامل مع **الأصول (assets)** بالاستشعار أو التشغيل. الروابط **لاسلكية وسلكية** بتقنيات فيزيائية مختلفة، لكنها **كلها تعتمد على IPv6**.\n- الشريحة 82: «الشبكات» في IoT تعني عادة **شبكة الوصول (access network)** حيث الأجهزة. الأجهزة تتعامل مع **IoT gateway أو border router أو clusterhead** وهو **الحد بين access و core**.\n- الشريحة 83: **core network** = شبكة IP عادية تعطي اتصالاً عالمياً للتطبيقات، والتطبيقات قد تكون في سحابة مثل AWS.\n\n### 9) الطوبولوجيات (الشرائح 84–89)\n| الطوبولوجيا | الفكرة | في IoT |\n|---|---|---|\n| **Point-to-point** | اتصال بين نقطتين | نادرة في الوصول؛ يقال أحياناً إذا فتح كل جهاز **جلسة منفصلة** مع البوابة |\n| **Point-to-multipoint** | نقطة مع عدة نقاط | **أغلب تقنيات IoT**: بوابة أو أكثر مع أجهزة كثيرة |\n| **Star** | كل شيء يمر عبر **hub مركزي** حتى بين عقدتين | شائعة في IoT اللاسلكي؛ إذا دعم الجهازان البروتوكول كاملاً قد يكوّنان peer-to-peer |\n| **Mesh** (peer-to-peer) | كل عقدة تتصل **بجيرانها في مداها**، والبيانات تمر عبر عقد وسيطة | **مسارات متعددة** ← **موثوقية أعلى**؛ توجيه أعقد وقد يبطئ، لكنها **أقوى** لأنها لا تعتمد على منسق واحد (مثال Wi-Fi mesh) |\n\n- **Broadcast**: جهاز يرسل رسالة «على أمل» أن يستقبلها أحد في المدى، **ولا يستقبل** هو.\n- **Scanning**: جهاز في وضع **استقبال دائم** ينتظر أي إشارة في المدى.\n\n### 10) أنواع شبكات IoT حسب المدى (الشرائح 90–92)\nاختيار التقنية يعتمد على: **المدى، التغطية، التكلفة، البيئة، كثافة الأجهزة، استهلاك الطاقة، متطلبات M2M، عرض النطاق، الأمن**.\n\n| النوع | المدى (حسب الدرس) | تقنيات / مثال |\n|---|---|---|\n| **PAN** | **بضعة أمتار** حول الشخص | Bluetooth |\n| **HAN** | **بضع عشرات من الأمتار** | ZigBee، BLE |\n| **NAN** | **بضع مئات من الأمتار** | مجموعة بيوت تُجمع بياناتها |\n| **FAN** | **عشرات إلى مئات الأمتار**، منطقة خارجية أكبر | مجموعة NANs أو HANs أو خلايا خارجية |\n| **LAN** | **حتى 100 م** | Ethernet، IEEE 802.11 (Wi-Fi) |\n| **WAN** | **بلد أو قارة** | الإنترنت |\n\n### 11) تصنيفات أخرى (الشرائح 93–100)\n- **LR-WPAN**: مجموعة IEEE 802.15 تقسم WPAN إلى 3: **high-rate** (وسائط)، **medium-rate** (Bluetooth: صوت واتصال عام)، **low-rate LR-WPAN** (صناعي، سكني، طبي: طاقة وتكلفة منخفضة). LR-WPAN مبني على **IEEE 802.15.4**: **مدى قصير (~10 م)**، موفر للطاقة، رخيص.\n- **LPWAN** ⭐: تقنيات لاسلكية لنشر IoT **واسع النطاق**، اتصال **بعيد المدى بأقل طاقة**. لتكون التقنية LPWAN يجب أن تقدم **5 شروط**:\n  1. **كفاءة طاقة عالية جداً**؛ 2. **معدل بيانات / عرض نطاق منخفض**؛ 3. **تغطية واسعة**؛ 4. **دعم عدد كبير من الأجهزة**؛ 5. **تكلفة منخفضة**.\n- **Cellular IoT (C-IoT)**: شبكات 4G و 5G مناسبة لـ IoT الضخم (تغطية واسعة، اتصال واسع النطاق). تدعم **MTC (Machine-Type Communication)**: الأجهزة تتصل بالإنترنت **عبر محطات قاعدية** باتصال بعيد المدى. MTC يهدف لحلول **رخيصة، منخفضة الطاقة، بعيدة المدى** (مدن ذكية، زراعة، لوجستيك).\n- **MTC الخلوي مقابل LPWAN** (الشريحة 97):\n\n| | **Cellular MTC** (LTE-M، NB-IoT) | **LPWAN غير خلوي** (LoRaWAN، Sigfox) |\n|---|---|---|\n| الطيف | **مرخّص** | **غير مرخّص** |\n| البنية | البنية الخلوية الموجودة | شبكة خاصة |\n| الميزة | **موثوقية عالية وتنقل** | **تكلفة أقل وطاقة منخفضة جداً** |\n| العيب | — | **تداخل محتمل** وتعقيد أكبر (حسب الشريحة) |\n\n- **Mesh networks**: للتطبيقات **متوسطة المدى**: البيانات تنتقل بين العقد **بشكل موزع** حتى البوابة، بدل الإرسال مباشرة إلى hub. قوية، للمباني (إضاءة، HVAC، أمن، طاقة) والخارج (إنارة الشوارع).\n- الشريحة 100: أغلب شبكات **جانب الوصول** (أجهزة مقيدة ومدمجة) هي **أنواع فرعية من LAN منخفضة المعدل وقصيرة المدى**.\n\n### 12) معمارية شبكة IoT: 3 مجالات (الشريحتان 101–102)\n1. **Device domain**: الأجهزة تتصل بمجال الشبكة عبر شبكات وصول (PAN قصير المدى: Bluetooth، ZigBee) أو **عبر بوابات** تعمل كوكيل شبكة.\n2. **Network domain**: شبكات الوصول (xDSL، satellite…) للأجهزة والبوابات، وربطها **بشبكات النواة** (3GPP، TISPAN، LTE-A).\n3. **Application domain**: تطبيقات IoT، خوادم IoT، السحابة: معالجة، مشاركة، مراقبة، إدارة خدمات **عبر واجهات مفتوحة**.\n\n### 13) مكونات شبكة IoT (الشريحتان 103–104)\n- **IoT node، IoT router، IoT LAN، IoT WAN، IoT gateway، IoT proxy**.\n- الحساسات تحتاج اتصالاً لإرسال بياناتها: **Ethernet سلكي** أو لاسلكي (**BLE، ZigBee، LoRa**). **المتحكمات (MCU)** تجمع بيانات الحساسات وتعطي الاتصال بالشبكة.\n\n### 14) البوابة IoT gateway: البنية والدور (الشرائح 105–108) ⭐\n- **وسيط** بين أجهزة IoT (حساسات، متحكمات) والتطبيقات المركزية. تمكّن **التحليل الآني، نقل البيانات، تنسيق الأجهزة**.\n- دور أساسي في: **إدارة البيانات، ترجمة البروتوكولات، الاتصال بالشبكة**.\n- **موقعها:** في «**Gateways & Backhaul Network Sublayer**» من «Communications Network Layer». هي:\n  - **منظِّم** للأشياء الذكية حول بوابة مشتركة؛\n  - **نقطة الفصل (demarcation)** بين مجال الأجهزة ومجال الشبكة؛\n  - **مُمرِّر** للبيانات عبر **backhaul بعيد المدى** إلى المعالجة المركزية.\n- **وظائفها:**\n  - تعمل **كموجه** (تمرير الحزم بين شبكات IP)؛\n  - تنفذ عمليات **الطبقة 7**؛\n  - **ترجمة البروتوكولات** بين الطبقات: **Ethernet ↔ IEEE 802.15.4**، **HTTP ↔ CoAP**؛\n  - تدعم **fog computing** (معالجة قرب الحافة لتقليل التأخير)، وقد تكون **fog node** (حوسبة + تخزين + شبكة)؛\n  - في IoT **متعدد القفزات** قد يعمل حتى حساس بسيط **كبوابة بسيطة**.\n- **في بيئات خاصة:**\n  - **ثابتة أو متنقلة**: غالباً ثابتة؛ متنقلة في شبكات **DSRC** (وحدة OBU في السيارة تتحرك مع حساسات السيارة).\n  - **المرافق (utilities)**: **Field Area Routers (FARs)** هي البوابة و«**نقطة نهاية شبكة mesh**» في الشبكة الكهربائية الذكية، غالباً على الأعمدة.\n  - **Backhaul**: يُختار حسب البيانات والمسافة: **Cellular، MPLS، VPN**.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) الإنترنت (الشريحة 58)\n- **The Internet** شبكة عالمية **متعددة الطبقات** تربط أنظمة خاصة وعامة وتجارية وأكاديمية وحكومية، وتدعم البريد والتجارة والألعاب والوسائط.\n- **internet** (حرف صغير) = أي ربط بين شبكات؛ **the Internet** (حرف كبير) = الشبكة العالمية، **أكبر WAN**، من ربط LANs و MANs.\n- الوسائط: **streaming** (تُشغَّل أثناء التنزيل: راديو، IPTV) و **non-streaming** (تنزيل كامل أولاً).\n\n### 2) Capillary networks (الشريحتان 59–60)\n- الاتصال **الخلوي** مهم لـ IoT: تغطية واسعة، أمن، إدارة، **backhaul**.\n- **Capillary network** = شبكة وصول محلية على **حافة** نظام IoT: **multi-hop، low-power، low-data-rate**. أجهزة محلية تتصل ببعضها وبـ **Capillary Gateway (CGW)** عبر راديو **قصير المدى** (Bluetooth، ZigBee، Z-Wave، 6LoWPAN).\n- **CGW** يربط هذه الأجهزة **بالشبكة الخلوية** (ثم الإنترنت).\n- الفوائد: دمج سلس بين المحلي والخلوي، **توسيع التغطية** حيث لا يمكن ربط كل جهاز خلوياً، **خفض التكلفة والطاقة**.\n- **تدفق الاتصال:** IoT devices ← Capillary network ← IoT gateway ← Backhaul network ← Core network / Cloud.\n\n### 3) LLN: Low-power and Lossy Networks (الشريحتان 61–62، 83) ⭐\n- تعريف **IETF**: شبكات عقدها **محدودة الموارد**، تستعمل تقنيات اتصال **منخفضة التكلفة، قصيرة المدى، منخفضة معدل البيانات** (مثل **IEEE 802.15.4**، Wi-Fi منخفض الطاقة).\n- شائعة في IoT و M2M (بيت ذكي، صحة): **عقد كثيرة**، حساسات ومشغلات، **طاقة وذاكرة ومعالجة محدودة**.\n- تعمل على **قنوات تفقد الحزم**: روابط **غير مستقرة** و**فقدان حزم كبير**.\n- IETF تصنف العقد في **Classes 0–2**، و**Class 0 الأكثر تقييداً** (التفاصيل في الدرس 3، RFC 7228).\n- أنماط المرور: **point-to-point، point-to-multipoint، multipoint-to-point**.\n- الشريحة 83: **أغلب تقنيات IoT** تندرج تحت LLN، ويقال لها أيضاً **LLLN** (Low Power, Low Rate and Lossy Networks).\n\n### 4) الشبكات اللاسلكية (الشرائح 63–67)\n- ترسل الإشارة **بموجات كهرومغناطيسية** بدل الكوابل، وقد تكون **PAN أو LAN أو WAN**.\n- الموجة الكهرومغناطيسية: حقلان كهربائي ومغناطيسي يتذبذبان ويسيران **بسرعة الضوء c**. تختلف في **طول الموجة والتردد والطاقة**: $c = \\lambda f$ و $E = h f$ (h ثابت بلانك).\n- الطيف: من **الراديو** (أطول موجة، أقل تردد) إلى **غاما** (أقصر موجة، أعلى طاقة)، وبينهما microwaves، infrared، الضوء المرئي، UV، X-rays.\n- **نمطان:**\n  1. **Infrastructure networks**: عقد ثابتة و **access points** تتحكم مركزياً (WLAN، الأقمار الصناعية).\n  2. **Infrastructure-less (Ad hoc)**: تتكون **ديناميكياً**، كل عقدة **تعمل كموجه**، اتصالات موزعة، عرض نطاق أقل من السلكي (**WSN، MANET**).\n\n### 5) النظام اللاسلكي: من البتات إلى الإشارة (الشرائح 68–75)\n- ثلاثة مكونات: **Transmitter (Tx)** ← **Channel** ← **Receiver (Rx)**. القناة تُضعف الإشارة (فقدان طاقة)، والمستقبل يسترجعها. **Transceiver** = إرسال + استقبال في جهاز واحد.\n- المعايير تحدد قواعد الإرسال ونماذج القناة. في IoT تركّز على **طاقة منخفضة، تقدير قناة بسيط، مستقبلات رخيصة**.\n- **التعديل (modulation) وإزالته يتمان في الطبقة الفيزيائية.**\n- جهة المرسل:\n  - **Source coding**: يحذف البيانات **الزائدة** لتقليل عرض النطاق (ضغط).\n  - **Channel coding (FEC)**: **يضيف** تكراراً مدروساً لكشف الأخطاء **وتصحيحها دون إعادة إرسال** (مثال: **2-D parity**).\n  - **Modulation**: مدخلان: **الإشارة المعدِّلة** (البيانات) + **الموجة الحاملة (carrier)**، والمخرج **إشارة معدَّلة**. يغيّر **السعة أو الطور أو التردد** للحامل. يسمح بإرسال لاسلكي فعّال و**هوائيات بحجم عملي**.\n- أنواع التعديل:\n  - **تماثلي**: AM، FM (البث الإذاعي).\n  - **رقمي** (الأهم لـ IoT): **ASK** (سعات محدودة)، **FSK** (ترددات محدودة)، **PSK** (أطوار محدودة)، **QAM** (يجمع الطور والسعة).\n- **Multiplexing** (عدة قنوات على وسط واحد): **FDM** (نطاق تردد لكل قناة)، **TDM** (فترة زمنية لكل قناة)، **CDM** (رمز فريد لكل قناة)، **SDM** (فصل مكاني).\n\n### 6) السحابة والحافة (الشريحة 76)\n- **Cloud** = مجموعة مراكز بيانات وخوادم مترابطة للتخزين والتحليل والتطبيقات والنسخ الاحتياطي، تُستعمل عن بعد.\n- **Network edge** = **الحد** حيث تتصل شبكة المؤسسة بشبكات خارجية (الإنترنت). المؤسسة الكبيرة أو متعددة المواقع لها **عدة edges**.\n\n### 7) SDN (الشريحتان 77–78)\n**Software-Defined Networking** يفصل **control plane** (القرار: أين تذهب الحزمة) عن **data plane** (التمرير الفعلي)، فتُدار الأجهزة **مركزياً بالبرمجيات عبر open APIs**. النتيجة: تحديث وتحسين وتنسيق مرن، تكلفة ووقت أقل، كفاءة وقابلية توسع.\n\n### 8) شبكات IoT (الشرائح 79–83) ⭐\n- **IoT network** = الإطار (بنية تحتية + نظام) والمعمارية التي تربط أجهزة IoT: طبقات الاتصال، التوجيه، الإدارة.\n- تركّز على **تنظيم وتنسيق** الحساسات والبوابات والأنظمة الخلفية (cloud، edge) لتبادل سلس للبيانات.\n- أنواع حسب **المدى**: PAN (Bluetooth، ZigBee)، LAN (Wi-Fi، Ethernet)، WAN (LoRaWAN، 5G).\n- طوبولوجيات: **star، mesh، hybrid**. الوظائف: **العنونة، التوجيه، اكتشاف الأجهزة، قابلية التوسع، التوافق**، وضمان **QoS**.\n- الشريحة 81: الشبكة تقع **بين التطبيقات والأجهزة**، والأجهزة تتعامل مع **الأصول (assets)** بالاستشعار أو التشغيل. الروابط **لاسلكية وسلكية** بتقنيات فيزيائية مختلفة، لكنها **كلها تعتمد على IPv6**.\n- الشريحة 82: «الشبكات» في IoT تعني عادة **شبكة الوصول (access network)** حيث الأجهزة. الأجهزة تتعامل مع **IoT gateway أو border router أو clusterhead** وهو **الحد بين access و core**.\n- الشريحة 83: **core network** = شبكة IP عادية تعطي اتصالاً عالمياً للتطبيقات، والتطبيقات قد تكون في سحابة مثل AWS.\n\n### 9) الطوبولوجيات (الشرائح 84–89)\n| الطوبولوجيا | الفكرة | في IoT |\n|---|---|---|\n| **Point-to-point** | اتصال بين نقطتين | نادرة في الوصول؛ يقال أحياناً إذا فتح كل جهاز **جلسة منفصلة** مع البوابة |\n| **Point-to-multipoint** | نقطة مع عدة نقاط | **أغلب تقنيات IoT**: بوابة أو أكثر مع أجهزة كثيرة |\n| **Star** | كل شيء يمر عبر **hub مركزي** حتى بين عقدتين | شائعة في IoT اللاسلكي؛ إذا دعم الجهازان البروتوكول كاملاً قد يكوّنان peer-to-peer |\n| **Mesh** (peer-to-peer) | كل عقدة تتصل **بجيرانها في مداها**، والبيانات تمر عبر عقد وسيطة | **مسارات متعددة** ← **موثوقية أعلى**؛ توجيه أعقد وقد يبطئ، لكنها **أقوى** لأنها لا تعتمد على منسق واحد (مثال Wi-Fi mesh) |\n\n- **Broadcast**: جهاز يرسل رسالة «على أمل» أن يستقبلها أحد في المدى، **ولا يستقبل** هو.\n- **Scanning**: جهاز في وضع **استقبال دائم** ينتظر أي إشارة في المدى.\n\n### 10) أنواع شبكات IoT حسب المدى (الشرائح 90–92)\nاختيار التقنية يعتمد على: **المدى، التغطية، التكلفة، البيئة، كثافة الأجهزة، استهلاك الطاقة، متطلبات M2M، عرض النطاق، الأمن**.\n\n| النوع | المدى (حسب الدرس) | تقنيات / مثال |\n|---|---|---|\n| **PAN** | **بضعة أمتار** حول الشخص | Bluetooth |\n| **HAN** | **بضع عشرات من الأمتار** | ZigBee، BLE |\n| **NAN** | **بضع مئات من الأمتار** | مجموعة بيوت تُجمع بياناتها |\n| **FAN** | **عشرات إلى مئات الأمتار**، منطقة خارجية أكبر | مجموعة NANs أو HANs أو خلايا خارجية |\n| **LAN** | **حتى 100 م** | Ethernet، IEEE 802.11 (Wi-Fi) |\n| **WAN** | **بلد أو قارة** | الإنترنت |\n\n### 11) تصنيفات أخرى (الشرائح 93–100)\n- **LR-WPAN**: مجموعة IEEE 802.15 تقسم WPAN إلى 3: **high-rate** (وسائط)، **medium-rate** (Bluetooth: صوت واتصال عام)، **low-rate LR-WPAN** (صناعي، سكني، طبي: طاقة وتكلفة منخفضة). LR-WPAN مبني على **IEEE 802.15.4**: **مدى قصير (~10 م)**، موفر للطاقة، رخيص.\n- **LPWAN** ⭐: تقنيات لاسلكية لنشر IoT **واسع النطاق**، اتصال **بعيد المدى بأقل طاقة**. لتكون التقنية LPWAN يجب أن تقدم **5 شروط**:\n  1. **كفاءة طاقة عالية جداً**؛ 2. **معدل بيانات / عرض نطاق منخفض**؛ 3. **تغطية واسعة**؛ 4. **دعم عدد كبير من الأجهزة**؛ 5. **تكلفة منخفضة**.\n- **Cellular IoT (C-IoT)**: شبكات 4G و 5G مناسبة لـ IoT الضخم (تغطية واسعة، اتصال واسع النطاق). تدعم **MTC (Machine-Type Communication)**: الأجهزة تتصل بالإنترنت **عبر محطات قاعدية** باتصال بعيد المدى. MTC يهدف لحلول **رخيصة، منخفضة الطاقة، بعيدة المدى** (مدن ذكية، زراعة، لوجستيك).\n- **MTC الخلوي مقابل LPWAN** (الشريحة 97):\n\n| | **Cellular MTC** (LTE-M، NB-IoT) | **LPWAN غير خلوي** (LoRaWAN، Sigfox) |\n|---|---|---|\n| الطيف | **مرخّص** | **غير مرخّص** |\n| البنية | البنية الخلوية الموجودة | شبكة خاصة |\n| الميزة | **موثوقية عالية وتنقل** | **تكلفة أقل وطاقة منخفضة جداً** |\n| العيب | — | **تداخل محتمل** وتعقيد أكبر (حسب الشريحة) |\n\n- **Mesh networks**: للتطبيقات **متوسطة المدى**: البيانات تنتقل بين العقد **بشكل موزع** حتى البوابة، بدل الإرسال مباشرة إلى hub. قوية، للمباني (إضاءة، HVAC، أمن، طاقة) والخارج (إنارة الشوارع).\n- الشريحة 100: أغلب شبكات **جانب الوصول** (أجهزة مقيدة ومدمجة) هي **أنواع فرعية من LAN منخفضة المعدل وقصيرة المدى**.\n\n### 12) معمارية شبكة IoT: 3 مجالات (الشريحتان 101–102)\n1. **Device domain**: الأجهزة تتصل بمجال الشبكة عبر شبكات وصول (PAN قصير المدى: Bluetooth، ZigBee) أو **عبر بوابات** تعمل كوكيل شبكة.\n2. **Network domain**: شبكات الوصول (xDSL، satellite…) للأجهزة والبوابات، وربطها **بشبكات النواة** (3GPP، TISPAN، LTE-A).\n3. **Application domain**: تطبيقات IoT، خوادم IoT، السحابة: معالجة، مشاركة، مراقبة، إدارة خدمات **عبر واجهات مفتوحة**.\n\n### 13) مكونات شبكة IoT (الشريحتان 103–104)\n- **IoT node، IoT router، IoT LAN، IoT WAN، IoT gateway، IoT proxy**.\n- الحساسات تحتاج اتصالاً لإرسال بياناتها: **Ethernet سلكي** أو لاسلكي (**BLE، ZigBee، LoRa**). **المتحكمات (MCU)** تجمع بيانات الحساسات وتعطي الاتصال بالشبكة.\n\n### 14) البوابة IoT gateway: البنية والدور (الشرائح 105–108) ⭐\n- **وسيط** بين أجهزة IoT (حساسات، متحكمات) والتطبيقات المركزية. تمكّن **التحليل الآني، نقل البيانات، تنسيق الأجهزة**.\n- دور أساسي في: **إدارة البيانات، ترجمة البروتوكولات، الاتصال بالشبكة**.\n- **موقعها:** في «**Gateways & Backhaul Network Sublayer**» من «Communications Network Layer». هي:\n  - **منظِّم** للأشياء الذكية حول بوابة مشتركة؛\n  - **نقطة الفصل (demarcation)** بين مجال الأجهزة ومجال الشبكة؛\n  - **مُمرِّر** للبيانات عبر **backhaul بعيد المدى** إلى المعالجة المركزية.\n- **وظائفها:**\n  - تعمل **كموجه** (تمرير الحزم بين شبكات IP)؛\n  - تنفذ عمليات **الطبقة 7**؛\n  - **ترجمة البروتوكولات** بين الطبقات: **Ethernet ↔ IEEE 802.15.4**، **HTTP ↔ CoAP**؛\n  - تدعم **fog computing** (معالجة قرب الحافة لتقليل التأخير)، وقد تكون **fog node** (حوسبة + تخزين + شبكة)؛\n  - في IoT **متعدد القفزات** قد يعمل حتى حساس بسيط **كبوابة بسيطة**.\n- **في بيئات خاصة:**\n  - **ثابتة أو متنقلة**: غالباً ثابتة؛ متنقلة في شبكات **DSRC** (وحدة OBU في السيارة تتحرك مع حساسات السيارة).\n  - **المرافق (utilities)**: **Field Area Routers (FARs)** هي البوابة و«**نقطة نهاية شبكة mesh**» في الشبكة الكهربائية الذكية، غالباً على الأعمدة.\n  - **Backhaul**: يُختار حسب البيانات والمسافة: **Cellular، MPLS، VPN**.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 15) حل QCM 3 (وظائف البوابة) خطوة بخطوة\n<span class=\"label-src\">من امتحان 2025/26</span>\n- **a) To manage communication between IoT devices and external networks** ✅: البوابة **وسيط** و**نقطة فصل** ومُمرِّر عبر backhaul (الشرائح 105–106).\n- **b) Protocol translation** ✅: مذكورة حرفياً (الشريحتان 105 و 107).\n- **c) Controlling device power usage** ❌: لا تذكرها الشرائح ضمن وظائف البوابة. التحكم في الطاقة من عمل الجهاز نفسه وبروتوكول MAC (مثل النوم في beacon mode، الدرس 6).\n- **d) Handle raw sensor data from devices** ✅: البوابة تتلقى بيانات الحساسات الخام و«**data management**» و**fog computing** (معالجة قرب الحافة).\n- **الجواب: a، b، d.** هذا سؤال **متعدد الأجوبة**: قد يكون الصحيح أكثر من خيار، فاقرأ كل خيار وحده.\n\n### 16) حل QCM 6 (تعريف LLN)\n- النص: «resource-constrained nodes using **low-cost, short-range, low-data-rate** communication technologies».\n- **a) high-cost** ❌ (الشريحة تقول **low-cost**: فخ بعكس الكلمة). **b) short-range** ✅. **c) low-data-rate** ✅.\n- **الدرس:** الأستاذ يأخذ جملة الشريحة ويغيّر كلمة واحدة. احفظ الصفات الثلاث معاً: **low-cost · short-range · low-data-rate**.\n\n### 17) صح/خطأ 1 و 6\n- **TF1:** «LPWAN encompasses wireless technologies built for large-scale IoT deployments, enabling long-distance connections with minimal power use» = **نص الشريحة 94 حرفياً** ← **True**.\n- **TF6:** «IoT Networking focuses on how devices are organized, connected, and the physical range they cover…» ← **True**: الشريحة 79 تقول «organization and coordination» و «different connectivity ranges».\n- **احذر** الصيغة المعكوسة في امتحانك: «LPWAN = short range high power» ← False.\n\n### 18) Star أم Mesh؟ كيف تختار في سؤال حالة\n| المعيار | Star | Mesh |\n|---|---|---|\n| المرور | كل شيء عبر hub | عبر عقد وسيطة (multi-hop) |\n| نقطة فشل واحدة | **نعم** (الـ hub) | **لا**: مسارات بديلة |\n| التوجيه | بسيط | أعقد (بروتوكول توجيه، مثل **RPL** في الدرس 9) |\n| التأخير | أقل عادة | قد يزيد مع القفزات |\n| أين؟ | حساسات حول وحدة تحكم | مبنى ذكي، إنارة شوارع، FAN |\n\n- في امتحان 2025/26 (سؤال الحالة)، الشكل يبين عقد 6LoWPAN **بروابط mesh** خلف **edge router**: الجواب المتوقع **mesh** (أو star حول edge router إذا كانت كل العقد في مداه)، مع تبرير.\n\n### 19) أخطاء وتناقضات في هذه الشرائح\n- **WPAN:** هنا LR-WPAN «**~10 m**» (الشريحة 93)، بينما Cours_03 (الشريحة 58) يقول إن WPAN يغطي «**hundreds of meters**». في الامتحان اكتب **~10 m** لـ LR-WPAN (802.15.4) كما في هذا الدرس.\n- **FAN:** الشريحة 92 تعطيه «tens to hundreds of meters» مع أنه «مجموعة NANs» (و NAN بضع مئات): الترتيب المنطقي أن FAN **أكبر أو يساوي** NAN. احفظ نص الشريحة، وانتبه للفكرة.\n- **Mesh:** الشريحة 87 تقول «Mesh networks require **predefined** routing paths». عملياً المسارات **يحسبها بروتوكول توجيه** وتتغير حسب حالة الروابط (RPL، الدرس 9). لا تكتب «ثابتة» في سؤال تحليل.\n"
+ },
+ "example": {
+  "title": "مثال محلول: اختر نوع الشبكة والطوبولوجيا ودور البوابة لمزرعة ذكية",
+  "src": "course",
+  "md": "**الوضعية:** مزرعة 4 كم²، فيها 200 حساس رطوبة تربة على بطاريات (يجب أن تعمل 5 سنوات)، كل حساس يرسل **20 بايت كل ساعة**، ولا توجد تغطية Wi-Fi. والمزارع يريد البيانات على تطبيق في السحابة.\n\n**1) نوع الشبكة (الشرائح 90–97):**\n- المدى كيلومترات ← ليس PAN/HAN/LAN.\n- بيانات قليلة جداً، بطاريات لسنوات، أجهزة كثيرة، تكلفة منخفضة ← هذه **شروط LPWAN الخمسة** بالضبط.\n- الخيار: **LPWAN** (مثل **LoRaWAN** بطيف غير مرخص، أو **NB-IoT** إذا وُجدت تغطية خلوية وأُريدت موثوقية أعلى).\n\n**2) الطوبولوجيا:**\n- LoRaWAN: الحساسات تصل البوابة مباشرة ← **star** (point-to-multipoint).\n- بديل: **capillary mesh** (ZigBee/6LoWPAN multi-hop) حتى **CGW** ثم خلوي.\n\n**3) البوابة:**\n- تستقبل البيانات الخام، **تترجم البروتوكول** (LoRa ↔ IP)، ترسل عبر **backhaul** (Cellular) إلى السحابة، ويمكنها **fog**: إنذار فوري إذا جفت التربة.\n\n**Answer (English, exam style):** *The farm needs long range, very low power, very low data rate, many devices and low cost, which are exactly the LPWAN criteria, so an LPWAN such as LoRaWAN (unlicensed spectrum) or NB-IoT (licensed cellular, more reliable) is suitable. The sensors reach the gateway directly in a star (point-to-multipoint) topology. The gateway manages communication between the devices and the external network, translates the protocol to IP, forwards the data over a cellular backhaul to the cloud, and can perform fog processing such as raising a local irrigation alarm.*"
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "تدفق الاتصال في capillary network (الشريحة 60)",
+   "nodes": [
+    {
+     "t": "IoT devices",
+     "d": "Bluetooth, ZigBee, Z-Wave, 6LoWPAN"
+    },
+    {
+     "t": "Capillary network",
+     "d": "multi-hop, low power, low rate"
+    },
+    {
+     "t": "IoT gateway (CGW)",
+     "d": "links to cellular"
+    },
+    {
+     "t": "Backhaul network",
+     "d": "long range"
+    },
+    {
+     "t": "Core network / Cloud",
+     "d": "global IP"
+    }
+   ]
+  },
+  {
+   "kind": "svg",
+   "caption": "Star مقابل Mesh (الشرائح 86–88): في star يمر كل شيء عبر hub، وفي mesh توجد مسارات متعددة إلى البوابة. رسم توضيحي",
+   "svg": "<svg viewBox=\"0 0 360 172\" role=\"img\" aria-label=\"Star topology versus mesh topology\" style=\"width:100%;max-width:440px;direction:ltr\"><g font-family=\"JetBrains Mono, monospace\" fill=\"currentColor\"><g stroke=\"currentColor\" stroke-width=\"1.3\" opacity=\".55\"><line x1=\"90\" y1=\"82\" x2=\"90\" y2=\"30\"/><line x1=\"90\" y1=\"82\" x2=\"142\" y2=\"60\"/><line x1=\"90\" y1=\"82\" x2=\"132\" y2=\"128\"/><line x1=\"90\" y1=\"82\" x2=\"48\" y2=\"128\"/><line x1=\"90\" y1=\"82\" x2=\"38\" y2=\"60\"/></g><g stroke=\"currentColor\" stroke-width=\"1.4\" fill=\"none\"><circle cx=\"90\" cy=\"30\" r=\"7\"/><circle cx=\"142\" cy=\"60\" r=\"7\"/><circle cx=\"132\" cy=\"128\" r=\"7\"/><circle cx=\"48\" cy=\"128\" r=\"7\"/><circle cx=\"38\" cy=\"60\" r=\"7\"/></g><rect x=\"76\" y=\"70\" width=\"28\" height=\"24\" rx=\"5\" fill=\"currentColor\" opacity=\".9\"/><text x=\"90\" y=\"86\" font-size=\"9\" text-anchor=\"middle\" fill=\"#fff\" style=\"fill:var(--surface,#fff)\">Hub</text><text x=\"90\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">Star: all via hub</text><g stroke=\"currentColor\" stroke-width=\"1.3\" opacity=\".55\"><line x1=\"215\" y1=\"40\" x2=\"275\" y2=\"28\"/><line x1=\"275\" y1=\"28\" x2=\"330\" y2=\"62\"/><line x1=\"330\" y1=\"62\" x2=\"318\" y2=\"122\"/><line x1=\"318\" y1=\"122\" x2=\"252\" y2=\"128\"/><line x1=\"252\" y1=\"128\" x2=\"205\" y2=\"96\"/><line x1=\"205\" y1=\"96\" x2=\"215\" y2=\"40\"/><line x1=\"215\" y1=\"40\" x2=\"268\" y2=\"80\"/><line x1=\"330\" y1=\"62\" x2=\"268\" y2=\"80\"/><line x1=\"252\" y1=\"128\" x2=\"268\" y2=\"80\"/><line x1=\"275\" y1=\"28\" x2=\"318\" y2=\"122\"/></g><g stroke=\"currentColor\" stroke-width=\"1.4\" fill=\"none\"><circle cx=\"215\" cy=\"40\" r=\"7\"/><circle cx=\"275\" cy=\"28\" r=\"7\"/><circle cx=\"330\" cy=\"62\" r=\"7\"/><circle cx=\"318\" cy=\"122\" r=\"7\"/><circle cx=\"252\" cy=\"128\" r=\"7\"/><circle cx=\"205\" cy=\"96\" r=\"7\"/></g><rect x=\"254\" y=\"68\" width=\"28\" height=\"24\" rx=\"5\" fill=\"currentColor\" opacity=\".9\"/><text x=\"268\" y=\"84\" font-size=\"9\" text-anchor=\"middle\" fill=\"#fff\" style=\"fill:var(--surface,#fff)\">GW</text><text x=\"268\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">Mesh: many paths</text></g></svg>"
+  },
+  {
+   "kind": "steps",
+   "caption": "المجالات الثلاثة لمعمارية شبكة IoT (الشريحة 101)",
+   "nodes": [
+    {
+     "t": "Device domain",
+     "d": "devices + PAN access or gateways (proxy)"
+    },
+    {
+     "t": "Network domain",
+     "d": "access (xDSL, satellite) + core (3GPP, TISPAN, LTE-A)"
+    },
+    {
+     "t": "Application domain",
+     "d": "IoT apps, servers, cloud, open interfaces"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Capillary network",
+   "ar": "شبكة وصول محلية على الحافة: multi-hop، طاقة ومعدل منخفضان"
+  },
+  {
+   "term": "Capillary gateway (CGW)",
+   "ar": "بوابة تربط الشبكة الشعرية بالشبكة الخلوية"
+  },
+  {
+   "term": "Backhaul",
+   "ar": "الوصلة البعيدة من البوابة إلى شبكة النواة"
+  },
+  {
+   "term": "LLN",
+   "ar": "شبكة منخفضة الطاقة كثيرة الفقد: عقد مقيدة، قصيرة المدى، بطيئة، رخيصة"
+  },
+  {
+   "term": "Ad hoc network",
+   "ar": "شبكة بلا بنية تحتية، كل عقدة موجه (WSN، MANET)"
+  },
+  {
+   "term": "Transceiver",
+   "ar": "جهاز يرسل ويستقبل"
+  },
+  {
+   "term": "Channel coding (FEC)",
+   "ar": "إضافة تكرار لتصحيح الأخطاء دون إعادة إرسال"
+  },
+  {
+   "term": "Carrier signal",
+   "ar": "الموجة الحاملة التي نغيّر سعتها أو طورها أو ترددها"
+  },
+  {
+   "term": "QAM",
+   "ar": "تعديل يجمع الطور والسعة"
+  },
+  {
+   "term": "Multiplexing",
+   "ar": "تعدد الإرسال: عدة قنوات على وسط واحد"
+  },
+  {
+   "term": "Network edge",
+   "ar": "الحد بين شبكة المؤسسة والشبكات الخارجية"
+  },
+  {
+   "term": "SDN",
+   "ar": "شبكة معرفة بالبرمجيات: فصل مستوى التحكم عن مستوى البيانات"
+  },
+  {
+   "term": "Access network",
+   "ar": "شبكة الوصول حيث الأجهزة والاستشعار"
+  },
+  {
+   "term": "Core network",
+   "ar": "شبكة النواة: IP عادية تعطي اتصالاً عالمياً"
+  },
+  {
+   "term": "Border router / clusterhead",
+   "ar": "عقدة على الحد بين الوصول والنواة"
+  },
+  {
+   "term": "Mesh (peer-to-peer)",
+   "ar": "كل عقدة تتصل بجيرانها، مسارات متعددة"
+  },
+  {
+   "term": "LR-WPAN",
+   "ar": "شبكة شخصية لاسلكية منخفضة المعدل، IEEE 802.15.4، ~10 م"
+  },
+  {
+   "term": "LPWAN",
+   "ar": "شبكة واسعة منخفضة الطاقة: بعيدة المدى، معدل منخفض، أجهزة كثيرة، رخيصة"
+  },
+  {
+   "term": "MTC",
+   "ar": "اتصال من نوع الآلة عبر الشبكات الخلوية (LTE-M، NB-IoT)"
+  },
+  {
+   "term": "Field Area Router (FAR)",
+   "ar": "بوابة الشبكة الكهربائية الذكية، نهاية شبكة mesh"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "تعريف LLN (IETF) ⭐",
+   "count": "تعريف + 4 خصائص",
+   "remember": "- عقد **محدودة الموارد** (طاقة، ذاكرة، معالجة).\n- تقنيات **low-cost، short-range، low-data-rate** (IEEE 802.15.4، low-power Wi-Fi).\n- **Lossy**: روابط غير مستقرة، فقد حزم كبير.\n- Classes 0–2 (0 الأكثر تقييداً).\n- مرور: P2P، P2MP، MP2P.",
+   "exam": "The IETF defines Low-Power and Lossy Networks (LLNs) as networks of resource-constrained nodes (limited power, memory and processing) that use low-cost, short-range, low-data-rate communication technologies such as IEEE 802.15.4 or low-power Wi-Fi. They contain many sensors and actuators, operate over lossy channels with unstable links and high packet loss, classify nodes into classes 0 to 2 (class 0 is the most constrained), and support point-to-point, point-to-multipoint and multipoint-to-point traffic.",
+   "hook": "**«رخيص، قريب، بطيء، ويضيّع»**.",
+   "one": "شبكة أجهزة ضعيفة على روابط ضعيفة."
+  },
+  {
+   "id": "m2",
+   "title": "تعريف LPWAN وشروطها الخمسة ⭐",
+   "count": "تعريف + 5",
+   "remember": "تعريف: تقنيات لاسلكية لنشر IoT **واسع**، اتصال **بعيد** بـ **أقل طاقة**.\n1. كفاءة طاقة عالية جداً\n2. معدل بيانات منخفض\n3. تغطية واسعة\n4. أجهزة كثيرة\n5. تكلفة منخفضة",
+   "exam": "LPWAN encompasses wireless technologies built for large-scale IoT deployments, enabling long-distance connections with minimal power use. To qualify as LPWAN, a technology should offer ultra-high energy efficiency, low data rate (low bandwidth) links, a wide coverage area, support for a large number of IoT devices, and low cost. Examples: LoRaWAN, Sigfox (unlicensed) and NB-IoT, LTE-M (licensed cellular).",
+   "hook": "**«بعيد، بطيء، رخيص، كثير، ويعيش سنوات»**.",
+   "one": "الشبكة الواسعة للأجهزة ذات البطاريات."
+  },
+  {
+   "id": "m3",
+   "title": "البوابة IoT gateway: الدور والوظائف ⭐",
+   "count": "3 أدوار + 5 وظائف",
+   "remember": "- **دور:** وسيط بين الأجهزة والتطبيقات؛ **منظِّم**، **نقطة فصل** device/network، **مُمرِّر** عبر backhaul.\n- **وظائف:** routing بين شبكات IP · عمليات الطبقة 7 · **ترجمة البروتوكولات** (Ethernet↔802.15.4، HTTP↔CoAP) · **fog computing** · إدارة البيانات.\n- **ليست** من وظائفها: التحكم في طاقة الأجهزة.",
+   "exam": "An IoT gateway is the intermediary between IoT devices (sensors, controllers) and the core applications. It organizes the smart objects around it, is the demarcation point between the device domain and the network domain, and forwards the collected data over a long-range backhaul (cellular, MPLS, VPN) to central processing. Its functions are: managing communication between the devices and external networks, routing packets between IP networks, protocol translation (e.g. IEEE 802.15.4 to Ethernet, CoAP to HTTP), application-layer (layer 7) operations, data management of raw sensor data, and fog computing close to the edge to reduce latency.",
+   "hook": "**«مكتب بريد القرية: يجمع، يترجم، يرسل، ويجيب بنفسه»**.",
+   "one": "الحد بين عالم الأجهزة وعالم IP."
+  },
+  {
+   "id": "m4",
+   "title": "أنواع الشبكات حسب المدى",
+   "count": "6",
+   "remember": "PAN: بضعة أمتار (Bluetooth) · HAN: عشرات الأمتار (ZigBee، BLE) · NAN: مئات الأمتار (بيوت) · FAN: عشرات إلى مئات (خارجي، مجموعة NAN/HAN) · LAN: ≤ 100 م (Ethernet، Wi-Fi) · WAN: بلد/قارة (الإنترنت).",
+   "exam": "IoT networks are classified by range: PAN (a few meters around a person, e.g. Bluetooth), HAN (a few tens of meters, e.g. ZigBee and BLE), NAN (a few hundred meters, a group of houses), FAN (tens to hundreds of meters, a larger outdoor area grouping NANs or HANs), LAN (up to 100 m, Ethernet or Wi-Fi) and WAN (a country or a continent, e.g. the Internet).",
+   "hook": "**«شخص، بيت، حي، حقل، مكتب، بلد»**.",
+   "one": "كل نوع = مدى + تقنية."
+  },
+  {
+   "id": "m5",
+   "title": "Star مقابل Mesh",
+   "count": "مقارنة 4 نقاط",
+   "remember": "- **Star**: كل المرور عبر **hub**؛ بسيط؛ **نقطة فشل واحدة**.\n- **Mesh** (peer-to-peer): العقد تتصل بالجيران، البيانات عبر **عقد وسيطة**؛ **مسارات متعددة** ← موثوقية؛ توجيه أعقد وأبطأ قليلاً.",
+   "exam": "In a star topology all communication goes through a central hub that coordinates the nodes, even between two nodes; it is simple but the hub is a single point of failure. In a mesh (peer-to-peer) topology each node connects directly to nearby nodes in its radio range and data is routed through intermediate nodes, which creates multiple paths and improves redundancy and reliability; routing is more complex and may add delay, but the network does not depend on a single coordinator, so it is more robust.",
+   "hook": "**«النجمة لها قلب واحد، والشبكة لها طرق كثيرة»**.",
+   "one": "مركز واحد أم جيران كثيرون."
+  },
+  {
+   "id": "m6",
+   "title": "MTC الخلوي مقابل LPWAN غير الخلوي",
+   "count": "مقارنة 3 نقاط",
+   "remember": "- **MTC** (LTE-M، NB-IoT): طيف **مرخّص**، بنية خلوية موجودة، **موثوقية وتنقل**.\n- **LPWAN** (LoRaWAN، Sigfox): طيف **غير مرخّص**، **أرخص** وطاقة أقل جداً، لكن **تداخل** محتمل.",
+   "exam": "Cellular IoT MTC (LTE-M, NB-IoT) and non-cellular LPWANs (LoRaWAN, Sigfox) both provide low-power long-range communication. MTC uses licensed cellular spectrum and the existing operator infrastructure, which gives high reliability and mobility support. LPWANs use unlicensed spectrum, which gives lower cost and ultra-low power for simpler applications, but with potential interference issues.",
+   "hook": "**«المرخّص موثوق، المجاني رخيص»**.",
+   "one": "طيف مرخص مقابل غير مرخص."
+  },
+  {
+   "id": "m7",
+   "title": "Capillary network",
+   "count": "تعريف + تدفق 5 مراحل",
+   "remember": "شبكة وصول محلية على **الحافة**: multi-hop، طاقة ومعدل منخفضان، راديو قصير (Bluetooth، ZigBee، Z-Wave، 6LoWPAN) إلى **CGW** المتصل بالخلوي.\nDevices ← Capillary ← Gateway ← Backhaul ← Core/Cloud.",
+   "exam": "A capillary network is a multi-hop, low-power, low-data-rate local access network at the edge of the IoT system. Its constrained devices communicate with each other and with a capillary gateway (CGW) using short-range radios (Bluetooth, ZigBee, Z-Wave, 6LoWPAN), and the CGW connects them to the cellular network. It extends coverage where a direct cellular link per device is impractical and reduces cost and energy. Flow: IoT devices, capillary network, IoT gateway, backhaul network, core network or cloud.",
+   "hook": "**«شعيرات دموية تصب في الوريد الخلوي»**.",
+   "one": "شبكة محلية صغيرة تصل الخلوي عبر بوابة."
+  },
+  {
+   "id": "m8",
+   "title": "شبكة IoT ومجالاتها الثلاثة",
+   "count": "تعريف + 3",
+   "remember": "- IoT networking = **تنظيم** الأجهزة و**ربطها** و**مداها** (TF6 ✅)؛ وظائف: عنونة، توجيه، اكتشاف، توسع، توافق، QoS؛ كلها على **IPv6**.\n- **Device domain** · **Network domain** (access + core) · **Application domain**.",
+   "exam": "An IoT network is the infrastructure and architecture that interconnects IoT devices; it focuses on how sensors, gateways and back-end systems are organized, connected and coordinated, over different ranges (PAN, LAN, WAN), and performs addressing, routing, device discovery, scalability and interoperability with consistent QoS, relying on IPv6 connectivity. Its architecture has three domains: the device domain (devices connected through PAN access networks or gateways), the network domain (access networks such as xDSL or satellite, linked to core networks such as 3GPP or LTE-A) and the application domain (IoT applications, servers and cloud through open interfaces).",
+   "hook": "**«أجهزة، طرق، تطبيقات»**.",
+   "one": "كيف تُنظَّم الأجهزة وتتصل."
+  }
+ ],
+ "mistakes": [
+  "كتابة LLN بـ **high-cost** أو **long-range**: الصحيح **low-cost، short-range، low-data-rate** (فخ QCM 6).",
+  "عدّ «التحكم في طاقة الأجهزة» من وظائف البوابة: ليست في الدرس (فخ QCM 3).",
+  "الخلط بين **LR-WPAN** (قصير ~10 م، 802.15.4) و **LPWAN** (بعيد المدى): الحرف **P** في الأولى = Personal، وفي الثانية = Power.",
+  "قول إن **source coding** يضيف تكراراً: هو **يحذف** التكرار؛ الذي **يضيف** هو **channel coding (FEC)**.",
+  "قول إن star أقوى من mesh: العكس؛ star لها **نقطة فشل واحدة** (hub).",
+  "نسيان أن **MTC يستعمل طيفاً مرخصاً** و LoRaWAN/Sigfox **غير مرخص**."
+ ],
+ "think": [
+  {
+   "q": "لماذا يقول الدرس إن point-to-point «نادر» في وصول IoT، مع أن كل حساس يكلم البوابة؟",
+   "a": "لأن البوابة تكلم **أجهزة كثيرة**، فالشكل الحقيقي **point-to-multipoint**. يقال «point-to-point» فقط بمعنى أن كل جهاز يفتح **جلسة منفصلة** مع البوابة (الشريحة 84)."
+  },
+  {
+   "q": "مستشفى يريد أساور مرضى ترسل نبض القلب للتمريض داخل المبنى، ولا يجوز أن تتوقف إذا تعطلت عقدة. أي طوبولوجيا؟",
+   "a": "**Mesh**: مسارات متعددة، فإذا تعطلت عقدة تمر البيانات من طريق آخر (redundancy). المبنى = مدى متوسط، وهو بالضبط استعمال mesh في الشريحة 98."
+  },
+  {
+   "q": "لماذا تحتاج البوابة إلى «protocol translation»؟ أعط مثالاً من الدرس.",
+   "a": "لأن الأجهزة تتكلم بروتوكولات خفيفة (IEEE 802.15.4، CoAP) والنواة والسحابة تتكلم بروتوكولات الإنترنت العادية (Ethernet، HTTP). البوابة تترجم **802.15.4 ↔ Ethernet** و **CoAP ↔ HTTP** (الشريحة 107)."
+  }
+ ],
+ "check": [
+  {
+   "id": "net-02-q1",
+   "type": "mcq",
+   "q": "The IETF defines LLNs as networks with resource-constrained nodes using communication technologies that are:",
+   "options": [
+    "high-cost and long-range",
+    "low-cost, short-range and low-data-rate",
+    "high-data-rate and wired",
+    "licensed and cellular"
+   ],
+   "answer": 1,
+   "explain": "⭐ QCM 6 في امتحان 2025/26 (الشريحة 61)."
+  },
+  {
+   "id": "net-02-q2",
+   "type": "tf",
+   "q": "LPWAN encompasses wireless technologies built for large-scale IoT deployments, enabling long-distance connections with minimal power use.",
+   "answer": true,
+   "explain": "⭐ صح/خطأ 1 في امتحان 2025/26، نص الشريحة 94."
+  },
+  {
+   "id": "net-02-q3",
+   "type": "mcq",
+   "q": "Which is NOT a function of the IoT gateway according to the course?",
+   "options": [
+    "Protocol translation",
+    "Managing communication between devices and external networks",
+    "Controlling device power usage",
+    "Fog computing near the edge"
+   ],
+   "answer": 2,
+   "explain": "⭐ QCM 3: الوظائف a، b، d صحيحة؛ «controlling device power usage» ليست في الدرس."
+  },
+  {
+   "id": "net-02-q4",
+   "type": "mcq",
+   "q": "Which network type covers up to about 100 m and uses Ethernet or Wi-Fi?",
+   "options": [
+    "PAN",
+    "HAN",
+    "LAN",
+    "WAN"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 92."
+  },
+  {
+   "id": "net-02-q5",
+   "type": "tf",
+   "q": "In a mesh topology, the failure of a single coordinator stops the whole network.",
+   "answer": false,
+   "explain": "هذا عيب star؛ mesh لا يعتمد على منسق واحد (الشريحة 87)."
+  },
+  {
+   "id": "net-02-q6",
+   "type": "mcq",
+   "q": "Channel coding (FEC):",
+   "options": [
+    "removes redundant data to save bandwidth",
+    "adds redundancy to detect and correct errors without retransmission",
+    "changes the carrier frequency",
+    "separates channels by time slots"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 70؛ الأول هو source coding."
+  },
+  {
+   "id": "net-02-q7",
+   "type": "mcq",
+   "q": "QAM modulation varies:",
+   "options": [
+    "only the frequency",
+    "only the amplitude",
+    "the phase and the amplitude",
+    "the time slot"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 74."
+  },
+  {
+   "id": "net-02-q8",
+   "type": "mcq",
+   "q": "SDN separates:",
+   "options": [
+    "the access network from the core network",
+    "the control plane from the data plane",
+    "the PAN from the WAN",
+    "uplink from downlink"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 77."
+  },
+  {
+   "id": "net-02-q9",
+   "type": "tf",
+   "q": "Cellular IoT MTC (LTE-M, NB-IoT) uses unlicensed spectrum, while LoRaWAN uses licensed spectrum.",
+   "answer": false,
+   "explain": "العكس: MTC **مرخّص**، LoRaWAN و Sigfox **غير مرخّص** (الشريحة 97)."
+  },
+  {
+   "id": "net-02-q10",
+   "type": "mcq",
+   "q": "LR-WPAN is based on:",
+   "options": [
+    "IEEE 802.11",
+    "IEEE 802.15.4",
+    "IEEE 802.3",
+    "LTE-M"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 93: قصير المدى (~10 م)."
+  },
+  {
+   "id": "net-02-q11",
+   "type": "tf",
+   "q": "IoT networking focuses on how devices are organized, connected, and the physical range they cover.",
+   "answer": true,
+   "explain": "⭐ صح/خطأ 6 في امتحان 2025/26 (الشرائح 79–80)."
+  },
+  {
+   "id": "net-02-q12",
+   "type": "mcq",
+   "q": "In utility (smart grid) networks, the gateway that terminates the mesh network is the:",
+   "options": [
+    "Capillary gateway",
+    "Field Area Router (FAR)",
+    "On-Board Unit (OBU)",
+    "Access point"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 108."
+  },
+  {
+   "id": "net-02-q13",
+   "type": "short",
+   "q": "Give the five criteria a technology must meet to qualify as LPWAN.",
+   "model": "Ultra-high energy efficiency, low data rate (low bandwidth), wide coverage area, support for many IoT devices, low cost."
+  },
+  {
+   "id": "net-02-q14",
+   "type": "short",
+   "q": "Where is the IoT gateway located in the architecture, and what three roles does it play there?",
+   "model": "In the gateways and backhaul network sublayer of the communications network layer; it is the organizer of the smart objects around it, the demarcation point between the device domain and the network domain, and the forwarder of collected data over a long-range backhaul to central processing."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "LLN (IETF)",
+   "back": "عقد مقيدة · low-cost · short-range · low-data-rate · روابط تفقد الحزم"
+  },
+  {
+   "front": "LPWAN: 5 شروط",
+   "back": "طاقة منخفضة جداً · معدل منخفض · تغطية واسعة · أجهزة كثيرة · رخيصة"
+  },
+  {
+   "front": "وظائف البوابة",
+   "back": "إدارة الاتصال مع الخارج · ترجمة البروتوكولات · routing · L7 · fog · إدارة البيانات"
+  },
+  {
+   "front": "Capillary network",
+   "back": "شبكة محلية multi-hop على الحافة ← CGW ← خلوي"
+  },
+  {
+   "front": "Star / Mesh",
+   "back": "عبر hub، نقطة فشل واحدة / عبر الجيران، مسارات متعددة"
+  },
+  {
+   "front": "PAN · HAN · NAN · FAN · LAN · WAN",
+   "back": "أمتار · عشرات · مئات · عشرات–مئات · ≤100 م · بلد/قارة"
+  },
+  {
+   "front": "Source coding / Channel coding",
+   "back": "يحذف التكرار / يضيف تكراراً لتصحيح الأخطاء (FEC)"
+  },
+  {
+   "front": "ASK · FSK · PSK · QAM",
+   "back": "سعة · تردد · طور · طور + سعة"
+  },
+  {
+   "front": "FDM · TDM · CDM · SDM",
+   "back": "تردد · زمن · رمز · مكان"
+  },
+  {
+   "front": "MTC vs LPWAN",
+   "back": "مرخّص، موثوق، تنقل / غير مرخّص، أرخص، تداخل"
+  },
+  {
+   "front": "3 مجالات المعمارية",
+   "back": "Device · Network (access + core) · Application"
+  },
+  {
+   "front": "SDN",
+   "back": "فصل control plane عن data plane، إدارة مركزية بـ open APIs"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Slide 58: the Internet, internet vs Internet, streaming",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Slides 59–60: capillary networks, CGW, communication flow",
+   "where": "الشرح 2، المخطط 1، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Slides 61–62: LLN (IETF), classes 0–2, traffic patterns (slide 62 image)",
+   "where": "الشرح 3، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Slides 63–67: wireless networks, EM spectrum, infrastructure vs ad hoc (64–66 images)",
+   "where": "الشرح 4",
+   "ok": true
+  },
+  {
+   "src": "Slides 68–75: wireless system, coding, modulation, multiplexing",
+   "where": "الشرح 5",
+   "ok": true
+  },
+  {
+   "src": "Slide 76: cloud and edge",
+   "where": "الشرح 6",
+   "ok": true
+  },
+  {
+   "src": "Slides 77–78: SDN (slide 78 image)",
+   "where": "الشرح 7",
+   "ok": true
+  },
+  {
+   "src": "Slides 79–83: IoT networks, access vs core, IPv6, LLN/LLLN",
+   "where": "الشرح 8، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Slides 84–89: topologies, broadcast and scanning (88 image)",
+   "where": "الشرح 9، المخطط 2، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Slides 90–92: selection factors and network types (91 image)",
+   "where": "الشرح 10، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Slides 93–100: LR-WPAN, LPWAN, cellular IoT, MTC vs LPWAN, mesh networks (96, 99 images)",
+   "where": "الشرح 11، للحفظ 2 و 6",
+   "ok": true
+  },
+  {
+   "src": "Slides 101–102: three domains (102 image)",
+   "where": "الشرح 12، المخطط 3",
+   "ok": true
+  },
+  {
+   "src": "Slides 103–104: networking components (104 comparison table is an image)",
+   "where": "الشرح 13",
+   "ok": false
+  },
+  {
+   "src": "Slides 105–108: IoT gateway structure and role",
+   "where": "الشرح 14، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26: QCM 3, QCM 6, QCM 7, TF 1, TF 6",
+   "where": "أعمق 15–17، الأسئلة 1–3 و 11",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الشرائح 62، 64–66، 78، 88، 91، 96، 99، 102 **صور**؛ الشرح مبني على نص الشرائح المجاورة.",
+  "الشريحة 104 **جدول مقارنة في صورة** (تعقيد الحوسبة، قدرات الشبكة، شكل العتاد للبوابة مقارنة بالأجهزة الأخرى): [ناقص: يحتاج المصدر] لم يُستخرج نصه، راجعه في الملف الأصلي.",
+  "**تناقض مدى WPAN:** LR-WPAN «~10 m» هنا (الشريحة 93)، و Cours_03 الشريحة 58 تقول «hundreds of meters». اعتمد **~10 m** لـ 802.15.4.",
+  "**FAN** «tens to hundreds of meters» مع أنه «مجموعة NANs» (و NAN «few hundred meters»): ترتيب غير منطقي في الشريحة 92.",
+  "الشريحة 87: «Mesh networks require **predefined** routing paths»: غير دقيق؛ المسارات يحسبها بروتوكول توجيه (RPL) وتتغير.",
+  "الشريحة 59: جملة «to a Capillary Gateway (CGW)» مكررة مرتين (خطأ تحرير فقط)."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "شبكة IoT فيها **جانب وصول** للأجهزة الصغيرة و**جانب نواة** هو شبكة IP عادية. وبينهما **البوابة**: تترجم البروتوكولات وتنقل البيانات.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "تدفق الاتصال في capillary network (الشريحة 60)",
+    "items": [
+     {
+      "t": "IoT devices",
+      "d": "Bluetooth, ZigBee, Z-Wave, 6LoWPAN"
+     },
+     {
+      "t": "Capillary network",
+      "d": "multi-hop, low power, low rate"
+     },
+     {
+      "t": "IoT gateway (CGW)",
+      "d": "links to cellular"
+     },
+     {
+      "t": "Backhaul network",
+      "d": "long range"
+     },
+     {
+      "t": "Core network / Cloud",
+      "d": "global IP"
+     }
+    ]
+   },
+   {
+    "kind": "svg",
+    "caption": "Star مقابل Mesh (الشرائح 86–88): في star يمر كل شيء عبر hub، وفي mesh توجد مسارات متعددة إلى البوابة. رسم توضيحي",
+    "svg": "<svg viewBox=\"0 0 360 172\" role=\"img\" aria-label=\"Star topology versus mesh topology\" style=\"width:100%;max-width:440px;direction:ltr\"><g font-family=\"JetBrains Mono, monospace\" fill=\"currentColor\"><g stroke=\"currentColor\" stroke-width=\"1.3\" opacity=\".55\"><line x1=\"90\" y1=\"82\" x2=\"90\" y2=\"30\"/><line x1=\"90\" y1=\"82\" x2=\"142\" y2=\"60\"/><line x1=\"90\" y1=\"82\" x2=\"132\" y2=\"128\"/><line x1=\"90\" y1=\"82\" x2=\"48\" y2=\"128\"/><line x1=\"90\" y1=\"82\" x2=\"38\" y2=\"60\"/></g><g stroke=\"currentColor\" stroke-width=\"1.4\" fill=\"none\"><circle cx=\"90\" cy=\"30\" r=\"7\"/><circle cx=\"142\" cy=\"60\" r=\"7\"/><circle cx=\"132\" cy=\"128\" r=\"7\"/><circle cx=\"48\" cy=\"128\" r=\"7\"/><circle cx=\"38\" cy=\"60\" r=\"7\"/></g><rect x=\"76\" y=\"70\" width=\"28\" height=\"24\" rx=\"5\" fill=\"currentColor\" opacity=\".9\"/><text x=\"90\" y=\"86\" font-size=\"9\" text-anchor=\"middle\" fill=\"#fff\" style=\"fill:var(--surface,#fff)\">Hub</text><text x=\"90\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">Star: all via hub</text><g stroke=\"currentColor\" stroke-width=\"1.3\" opacity=\".55\"><line x1=\"215\" y1=\"40\" x2=\"275\" y2=\"28\"/><line x1=\"275\" y1=\"28\" x2=\"330\" y2=\"62\"/><line x1=\"330\" y1=\"62\" x2=\"318\" y2=\"122\"/><line x1=\"318\" y1=\"122\" x2=\"252\" y2=\"128\"/><line x1=\"252\" y1=\"128\" x2=\"205\" y2=\"96\"/><line x1=\"205\" y1=\"96\" x2=\"215\" y2=\"40\"/><line x1=\"215\" y1=\"40\" x2=\"268\" y2=\"80\"/><line x1=\"330\" y1=\"62\" x2=\"268\" y2=\"80\"/><line x1=\"252\" y1=\"128\" x2=\"268\" y2=\"80\"/><line x1=\"275\" y1=\"28\" x2=\"318\" y2=\"122\"/></g><g stroke=\"currentColor\" stroke-width=\"1.4\" fill=\"none\"><circle cx=\"215\" cy=\"40\" r=\"7\"/><circle cx=\"275\" cy=\"28\" r=\"7\"/><circle cx=\"330\" cy=\"62\" r=\"7\"/><circle cx=\"318\" cy=\"122\" r=\"7\"/><circle cx=\"252\" cy=\"128\" r=\"7\"/><circle cx=\"205\" cy=\"96\" r=\"7\"/></g><rect x=\"254\" y=\"68\" width=\"28\" height=\"24\" rx=\"5\" fill=\"currentColor\" opacity=\".9\"/><text x=\"268\" y=\"84\" font-size=\"9\" text-anchor=\"middle\" fill=\"#fff\" style=\"fill:var(--surface,#fff)\">GW</text><text x=\"268\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">Mesh: many paths</text></g></svg>"
+   },
+   {
+    "kind": "flow",
+    "title": "المجالات الثلاثة لمعمارية شبكة IoT (الشريحة 101)",
+    "items": [
+     {
+      "t": "Device domain",
+      "d": "devices + PAN access or gateways (proxy)"
+     },
+     {
+      "t": "Network domain",
+      "d": "access (xDSL, satellite) + core (3GPP, TISPAN, LTE-A)"
+     },
+     {
+      "t": "Application domain",
+      "d": "IoT apps, servers, cloud, open interfaces"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "كتابة LLN بـ **high-cost** أو **long-range**: الصحيح **low-cost، short-range، low-data-rate** (فخ QCM 6).",
+   "عدّ «التحكم في طاقة الأجهزة» من وظائف البوابة: ليست في الدرس (فخ QCM 3).",
+   "الخلط بين **LR-WPAN** (قصير ~10 م، 802.15.4) و **LPWAN** (بعيد المدى): الحرف **P** في الأولى = Personal، وفي الثانية = Power."
+  ],
+  "lesson": [
+   {
+    "h": "الشبكة LLN",
+    "md": "عقد **محدودة الموارد** في الطاقة والذاكرة والمعالجة، بتقنيات رخيصة وقصيرة المدى وبطيئة مثل IEEE 802.15.4. وروابطها **غير مستقرة** تفقد حزماً كثيرة."
+   },
+   {
+    "h": "الشبكة LPWAN",
+    "md": "تقنيات لاسلكية لاتصال **بعيد** بـ **أقل طاقة**. وشروطها الخمسة: طاقة قليلة جداً، ومعدل بيانات منخفض، وتغطية واسعة، وأجهزة كثيرة، وتكلفة منخفضة."
+   },
+   {
+    "h": "البوابة",
+    "md": "وسيط بين الأجهزة والتطبيقات، ونقطة فصل بين جانب الجهاز والشبكة. وظائفها: التوجيه بين الشبكات، و**ترجمة البروتوكولات**، وتمرير البيانات عبر backhaul، وقد تعالجها.",
+    "v": 0
+   },
+   {
+    "h": "الطوبولوجيا",
+    "md": "في النجمة كل المرور عبر مركز واحد: بسيطة لكن فيها **نقطة فشل واحدة**. وفي الشبكة المتشابكة mesh تمر البيانات عبر عقد وسيطة، فالمسارات متعددة والموثوقية أعلى.",
+    "v": 1
+   },
+   {
+    "h": "أنواع الشبكات حسب المدى",
+    "md": "الشبكة الشخصية بضعة أمتار مثل Bluetooth، والمنزلية عشرات الأمتار مثل ZigBee، والمحلية حتى 100 متر، والواسعة بلد أو قارة."
+   },
+   {
+    "h": "الخلوي وغير الخلوي",
+    "md": "الخلوي مثل LTE-M و NB-IoT يستعمل طيفاً **مرخّصاً** وبنية موجودة، فهو موثوق ويدعم التنقل. وغير الخلوي مثل LoRaWAN و Sigfox طيفه **مجاني**، أرخص وأقل طاقة، لكن فيه تداخل.",
+    "v": 2
+   }
+  ]
+ }
+}

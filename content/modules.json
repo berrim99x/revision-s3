@@ -1,0 +1,955 @@
+{
+ "meta": {
+  "university": "جامعة الشهيد حمه لخضر – الوادي",
+  "faculty": "كلية العلوم الدقيقة",
+  "department": "قسم الإعلام الآلي",
+  "level": "ماستر 2",
+  "specialty": "Cybersecurity & IoT",
+  "semester": 3,
+  "year": "2026–2027",
+  "examDuration": "1h30",
+  "updated": "2026-12-17"
+ },
+ "modules": [
+  {
+   "id": "init",
+   "name": "Initiation à la recherche",
+   "short": "Initiation à la recherche",
+   "color": "init",
+   "exam": {
+    "date": "2027-01-03",
+    "start": "08:30",
+    "end": "10:00"
+   },
+   "teacher": "حمود مريم",
+   "teacherChanged": false,
+   "paperLang": "EN",
+   "diagnostic": true,
+   "lessons": [
+    {
+     "id": "init-1",
+     "n": 1,
+     "title": "LaTeX (1): document structure and text",
+     "titleAr": "LaTeX (1): هيكل الوثيقة وتنسيق النص",
+     "file": "الفرض 2024/25 + امتحان 2025/26 + Assignment + TP",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "label": "LaTeX 1/3",
+     "qcount": 12
+    },
+    {
+     "id": "init-2",
+     "n": 2,
+     "title": "LaTeX (2): equations, figures, tables, cross-references",
+     "titleAr": "LaTeX (2): المعادلات والصور والجداول والإحالات",
+     "file": "امتحان 2025/26 + الفرض 2024/25 + Assignment + TP",
+     "scope": "in",
+     "minutes": 60,
+     "ready": true,
+     "label": "LaTeX 2/3",
+     "qcount": 13
+    },
+    {
+     "id": "init-3",
+     "n": 3,
+     "title": "LaTeX (3): bibliography, citations, correcting a file",
+     "titleAr": "LaTeX (3): المراجع والاستشهاد وطريقة تصحيح ملف",
+     "file": "امتحان 2025/26 + Assignment + TP",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "label": "LaTeX 3/3",
+     "qcount": 11
+    },
+    {
+     "id": "init-4",
+     "n": 4,
+     "title": "Writing a Scientific Paper: A 15-Step Method",
+     "titleAr": "كتابة المقال العلمي في 15 خطوة",
+     "file": "Chap2_Article.pdf",
+     "scope": "in",
+     "minutes": 60,
+     "ready": true,
+     "qcount": 13
+    },
+    {
+     "id": "init-5",
+     "n": 5,
+     "title": "Rédaction scientifique: rédiger et publier un article",
+     "titleAr": "كتابة مقال للنشر: من اختيار المجلة إلى القبول",
+     "file": "Presentation-NA.pptx (1–67)",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "qcount": 14
+    },
+    {
+     "id": "init-6",
+     "n": 6,
+     "title": "How to Write a Master’s Thesis",
+     "titleAr": "كتابة مذكرة الماستر",
+     "file": "Chap1_Memoire_Master.pdf",
+     "scope": "in",
+     "minutes": 60,
+     "ready": true,
+     "qcount": 14
+    },
+    {
+     "id": "init-7",
+     "n": 7,
+     "title": "Responsible Use and Disclosure of Generative AI",
+     "titleAr": "الذكاء الاصطناعي: الاستعمال المسؤول والإفصاح",
+     "file": "AI.pdf",
+     "scope": "in",
+     "minutes": 35,
+     "ready": true,
+     "qcount": 12
+    },
+    {
+     "id": "init-8",
+     "n": 8,
+     "title": "La présentation orale",
+     "titleAr": "العرض الشفهي ومناقشة المذكرة",
+     "file": "Presentation-NA.pptx (68–101)",
+     "scope": "in",
+     "minutes": 35,
+     "ready": true,
+     "qcount": 13
+    }
+   ],
+   "about": "**هذا المقياس يعلّمك كيف تكتب وتنشر وتعرض بحثاً علمياً.** فيه جزءان:\n\n1. **LaTeX** (أداة الكتابة): هيكل الوثيقة، المعادلات، الجداول، الصور، المراجع، وتصحيح الأخطاء. **كل الامتحانات السابقة مبنية عليه** (15 من 20 في امتحان 2025/26).\n2. **الكتابة العلمية** (المحاضرات): المقال في 15 خطوة، النشر في مجلة، مذكرة الماستر، الذكاء الاصطناعي المسؤول، والعرض الشفهي. منها يأتي **سؤال المحاضرة** (مثل كتابة ملخص بـ LaTeX، 5 نقاط).\n\n**هذا ما تحتاجه للامتحان:** أن تقرأ ملف LaTeX فيه أخطاء وتصححه، أن تكتب شيفرة لجدول أو معادلة أو صورة أو مرجع، وأن تعرف قواعد الملخص والمقال."
+  },
+  {
+   "id": "bc",
+   "name": "Blockchain et Calcul multipartite",
+   "short": "Blockchain & MPC",
+   "color": "bc",
+   "exam": {
+    "date": "2027-01-04",
+    "start": "14:30",
+    "end": "16:00"
+   },
+   "teacher": "قارة مصطفى",
+   "teacherChanged": true,
+   "paperLang": "EN",
+   "diagnostic": true,
+   "lessons": [
+    {
+     "id": "bc-01",
+     "n": 1,
+     "title": "Introduction to Blockchain I",
+     "file": "session01_Intro_Blockchain_I.pdf",
+     "scope": "out",
+     "why": "دخل في الفرض",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 10,
+     "titleAr": "ما هو البلوكشين؟ المبادئ الخمسة، التاريخ، الإنفاق المزدوج و Merkle tree"
+    },
+    {
+     "id": "bc-02",
+     "n": 2,
+     "title": "Introduction to Blockchain II",
+     "file": "session02_Intro_Blockchain_II.pdf",
+     "scope": "out",
+     "why": "دخل في الفرض",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 10,
+     "titleAr": "أنواع البلوكشين وتطبيقاته، ومتى لا نستعمله"
+    },
+    {
+     "id": "bc-03",
+     "n": 3,
+     "title": "Cryptography for Blockchain I",
+     "file": "session03_Cryptography_Blockchain_I.pdf",
+     "scope": "out",
+     "why": "دخل في الفرض",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 13,
+     "titleAr": "التشفير للبلوكشين: hash، التوقيعات، التشفير الهجين، HE، commitments و ZKP"
+    },
+    {
+     "id": "bc-04",
+     "n": 4,
+     "title": "Consensus Mechanisms",
+     "file": "session04_Consensus_Mechanisms.pdf",
+     "scope": "out",
+     "why": "دخل في الفرض",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 13,
+     "titleAr": "آليات الإجماع: BFT، CAP، PoW، PoS، DPoS، PoA، Proof of Chance و finality"
+    },
+    {
+     "id": "bc-05",
+     "n": 5,
+     "title": "Blockchain Structure I",
+     "file": "session05_Blockchain_Structure_I.pdf",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "بنية البلوكشين (1): الطبقات، الكتلة، المعاملة، والحالة"
+    },
+    {
+     "id": "bc-06",
+     "n": 6,
+     "title": "Blockchain Structure II",
+     "file": "session06_Blockchain_Structure_II.pdf",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "بنية البلوكشين (2): التحقق، الأنواع، التوسّع، هجوم 51% و MEV"
+    },
+    {
+     "id": "bc-07",
+     "n": 7,
+     "title": "Smart Contracts I",
+     "file": "session07_Smart_Contracts_I.pdf",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "العقود الذكية ولغة Solidity"
+    },
+    {
+     "id": "bc-08",
+     "n": 8,
+     "label": "8–9",
+     "title": "DApps, Security & Privacy",
+     "file": "session08-09_DApps_Security_Privacy.pdf",
+     "scope": "in",
+     "minutes": 55,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "تطبيقات dApps، أمن البلوكشين والخصوصية"
+    },
+    {
+     "id": "bc-10",
+     "n": 10,
+     "label": "10–11",
+     "title": "Interoperability & MPC I",
+     "file": "session10-11_Interoperability_MPC_I.pdf",
+     "scope": "in",
+     "minutes": 65,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "التشغيل البيني (Interoperability) والحساب متعدد الأطراف MPC (1)"
+    },
+    {
+     "id": "bc-12",
+     "n": 12,
+     "title": "MPC II",
+     "file": "session12_MPC_II.pdf",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "تشفير الهوية والسمات والبث (IBE، ABE، Broadcast) وبروتوكولات MPC وأدواته (MPC 2)"
+    }
+   ],
+   "about": "**هذا المقياس فيه جزءان:**\n\n1. **Blockchain** (الدروس 5 إلى 9 داخل الامتحان): بنية الكتلة والمعاملة، التحقق والتوسّع (sharding، layer 2)، العقود الذكية بلغة **Solidity**، ثم dApps و DeFi والأمن (re-entrancy) والخصوصية.\n2. **MPC** (الدروس 10 إلى 12): الجسور بين السلاسل، الحساب متعدد الأطراف، **Shamir's Secret Sharing** و Lagrange، garbled circuits، ثم IBE و ABE و Broadcast Encryption وبروتوكولات MPC وأدواته.\n\n**الأستاذ تغيّر.** الدروس 1 إلى 4 (المقدمة، التشفير، الإجماع) **خارج الامتحان**، لكنها مشروحة للفهم، وما تحتاجه منها موجود في «تذكير سريع» داخل الدروس.\n\n**هذا ما تحتاجه للامتحان:** امتحان 2025/26 (الأستاذ السابق) كان QCM (7.5) + **تمرين Shamir** (6.5) + **عقد ذكي** تشرحه ثم تضيف له ميزة (6). كل أسئلته مغطاة بدروس الأستاذ الحالي. تدرّب على: حساب الحصص وإعادة بناء السر **حتى النهاية**، شرح دالة Solidity سطراً سطراً، وكتابة عقد صغير كامل."
+  },
+  {
+   "id": "dev",
+   "name": "Développement d’applications IoT",
+   "short": "Dév. d’applications IoT",
+   "color": "dev",
+   "exam": {
+    "date": "2027-01-05",
+    "start": "12:30",
+    "end": "14:00"
+   },
+   "teacher": "لعويد عبد القادر",
+   "teacherChanged": null,
+   "paperLang": "EN",
+   "aka": "Real-Time & Distributed Embedded Systems",
+   "diagnostic": true,
+   "lessons": [
+    {
+     "id": "dev-01",
+     "n": 1,
+     "title": "Introduction to IoT Applications (Ch. 1: §1.1–1.3)",
+     "file": "Course_s_support.pdf",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "تطبيقات IoT: التعريف، الخصائص، المعمارية ذات الطبقات والأمثلة"
+    },
+    {
+     "id": "dev-02",
+     "n": 2,
+     "title": "The Perception Layer + Lab (Ch. 1: §1.2)",
+     "file": "Course_s_support.pdf",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "qcount": 13,
+     "titleAr": "طبقة الإدراك (perception layer): من الظاهرة الفيزيائية إلى القيمة الرقمية، والمختبر ESP32 + BME280"
+    },
+    {
+     "id": "dev-03",
+     "n": 3,
+     "title": "Designing a Complete IoT System (Ch. 3 + 2025/26 exam)",
+     "file": "Course_s_support.pdf + IoT Exam 2026 S1 solution",
+     "scope": "in",
+     "minutes": 60,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "تصميم نظام IoT كامل: طريقة الامتحان (Smart Parking) ومخطط النشر UML"
+    },
+    {
+     "id": "dev-04",
+     "n": 4,
+     "title": "Protocols and Data Handling (Ch. 4)",
+     "file": "Course_s_support.pdf + 1-hour exams",
+     "scope": "in",
+     "minutes": 55,
+     "ready": true,
+     "qcount": 13,
+     "titleAr": "البروتوكولات ومعالجة البيانات: MQTT و HTTP، حساب معدل البيانات، الطوابع الزمنية والبيانات الضائعة"
+    },
+    {
+     "id": "dev-05",
+     "n": 5,
+     "title": "Embedded Systems, CPS, Timing and Scheduling",
+     "file": "1-hour exams (Embedded Systems / IoT / CPS)",
+     "scope": "in",
+     "minutes": 55,
+     "ready": true,
+     "qcount": 15,
+     "titleAr": "الأنظمة المدمجة و CPS: التوقيت، الناقلات، الـ watchdog، الجدولة، والطاقة"
+    },
+    {
+     "id": "dev-06",
+     "n": 6,
+     "title": "Lifecycle, Testing, Deployment, Maintenance, DevOps, Security (Ch. 2, 5–10)",
+     "file": "Course_s_support.pdf + 1-hour exams",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "qcount": 11,
+     "titleAr": "دورة حياة تطبيق IoT: المنهجيات، الاختبار، النشر، الصيانة، DevOps، الأمن والأخلاقيات"
+    }
+   ],
+   "about": "**ركّز على شكل الفرض.** فرضا هذا العام (Embedded Systems / IoT / CPS) هما الأساس: 3 أجزاء ثابتة، والنسختان تسألان نفس النوع من الأسئلة بمواضيع متقابلة. ملف الأستاذ فيه **الفصل 1 فقط**، لذلك كل ما يحتاجه الفرض مشروح هنا من الأساس.\n\n- **Part A، مفاهيم (8):** تعريف CPS أو النظام المدمج + مثال + 4 عناصر؛ مقارنة (MQTT/HTTP، I2C/SPI)؛ الفرق بين 3 مقاييس؛ «لماذا + فائدتان + عيب» (newline، watchdog)؛ الأمن. ← **الدرس 5**، ثم 4 و 6 و 2.\n- **Part B، بروتوكولات وبيانات (6):** topics و QoS و retained، payload و ACK و JSON؛ **حساب معدل البيانات**؛ الطوابع الزمنية و seq. ← **الدرس 4**.\n- **Part C، تحكم وجدولة (6):** hysteresis و moving average؛ **U و Rate Monotonic**؛ البيانات الضائعة والطاقة. ← **الدرس 2** (التحكم) و**الدرس 5** (الجدولة والطاقة).\n\n**طريق المراجعة:** حل الفرضين (كل سؤال مشروح ببساطة) ← الدروس 5 و 4 و 2 ← الامتحان المقترح A (نفس الفرض، 60 دقيقة) ← B و C (1h30).\n\n**احتياط:** نهائي 2025/26 كان تمرين تصميم (Smart Parking، مخطط نشر UML على 5). أقل احتمالاً هذا العام، لكنه مشروح في الدرس 3 والمقترح D. لغة الورقة **الإنجليزية**: كل جواب مكتوب بالإنجليزية في «✍️ اكتبها في الامتحان»."
+  },
+  {
+   "id": "eth",
+   "name": "Éthique académique",
+   "short": "Éthique académique",
+   "color": "eth",
+   "exam": {
+    "date": "2027-01-06",
+    "start": "10:30",
+    "end": "12:00"
+   },
+   "teacher": "لجدل إبراهيم",
+   "teacherChanged": false,
+   "paperLang": "AR",
+   "diagnostic": true,
+   "lessons": [
+    {
+     "id": "eth-1",
+     "n": 1,
+     "title": "Academic Ethics and Integrity (slides 1–10, 108–109, 113–114)",
+     "file": "Academic_Ethics_Innovation_Entrepreneurial_Culture.pdf",
+     "scope": "in",
+     "minutes": 40,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "الأخلاق الأكاديمية والنزاهة: التعريف، القيم، النزاهة في التدريس والتعلم والبحث"
+    },
+    {
+     "id": "eth-2",
+     "n": 2,
+     "title": "Plagiarism, Quotation, Paraphrasing and Citation (slides 11–18, 96, 107, 112)",
+     "file": "Academic_Ethics_Innovation_Entrepreneurial_Culture.pdf",
+     "scope": "in",
+     "minutes": 40,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "السرقة العلمية، الاقتباس، إعادة الصياغة والتوثيق"
+    },
+    {
+     "id": "eth-3",
+     "n": 3,
+     "title": "Research Misconduct, Bias and Reproducibility (slides 19–28, 97, 104)",
+     "file": "Academic_Ethics_Innovation_Entrepreneurial_Culture.pdf",
+     "scope": "in",
+     "minutes": 40,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "سوء السلوك البحثي: الاختلاق، التزوير، التحيز، وقابلية إعادة الإنتاج"
+    },
+    {
+     "id": "eth-4",
+     "n": 4,
+     "title": "Conflicts of Interest, Authorship, Peer Review, Decision-Making (slides 29–37, 101–103, 116–117)",
+     "file": "Academic_Ethics_Innovation_Entrepreneurial_Culture.pdf",
+     "scope": "in",
+     "minutes": 40,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "تضارب المصالح، التأليف، التحكيم العلمي، وإطار اتخاذ القرار الأخلاقي"
+    },
+    {
+     "id": "eth-5",
+     "n": 5,
+     "title": "Participants, Privacy, Confidentiality and Data Protection (slides 38–48, 100)",
+     "file": "Academic_Ethics_Innovation_Entrepreneurial_Culture.pdf",
+     "scope": "in",
+     "minutes": 40,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "المشاركون في البحث، الخصوصية والسرية، وحماية البيانات"
+    },
+    {
+     "id": "eth-6",
+     "n": 6,
+     "title": "AI Ethics and Generative AI (slides 49–59, 94–95, 98–99, 105, 110)",
+     "file": "Academic_Ethics_Innovation_Entrepreneurial_Culture.pdf",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "أخلاقيات الذكاء الاصطناعي: العدالة، الشفافية، المساءلة، والذكاء الاصطناعي التوليدي"
+    },
+    {
+     "id": "eth-7",
+     "n": 7,
+     "title": "Intellectual Property, Scientific Communication, Responsibility (slides 60–72, 93)",
+     "file": "Academic_Ethics_Innovation_Entrepreneurial_Culture.pdf",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 13,
+     "titleAr": "الملكية الفكرية، التواصل العلمي، والمسؤولية الاجتماعية والبيئية"
+    },
+    {
+     "id": "eth-8",
+     "n": 8,
+     "title": "Innovation and Entrepreneurial Culture (slides 73–92, 106, 111)",
+     "file": "Academic_Ethics_Innovation_Entrepreneurial_Culture.pdf",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 13,
+     "titleAr": "الابتكار وثقافة ريادة الأعمال: من الفكرة إلى المؤسسة الناشئة المسؤولة"
+    }
+   ],
+   "about": "**ورقة هذا المقياس بالعربية.** امتحان 2025/26 كان ثلاثة أجزاء: **أسئلة مفتوحة قصيرة** (تعريفات وقوائم)، **QCM** (اختر الجواب الصحيح)، و**صح/خطأ** (نعم/لا). لذلك كل جواب في «✍️ اكتبها في الامتحان» مكتوب **بالعربية**، والمصطلح الإنجليزي بجانبه للفهم.\n\n- **أسئلة مفتوحة:** تعريف الأخلاق الأكاديمية، 3 مبادئ، الابتكار الرقمي، مخاوف AI في البحث. ← **الدروس 1 و6 و8**. وأول سؤال كان «**ما هو عنوان بحثكم بدقة؟**»: حضّر عنوان مذكرتك مكتوباً بدقة.\n- **QCM:** 3 من 4 كان جوابها «**كل ما سبق صحيح**»، والرابع عن **تحيز العينة**. ← **الدروس 1 و3 و8**.\n- **صح/خطأ:** 5 عبارات عن **حقوق المؤلف والحقوق المجاورة والحقوق المعنوية والمالية**، وكلها «لا» لأن التعاريف مبدّلة. ← **الدرس 7**.\n\n**المصدر:** ملف الأستاذ «Academic Ethics, Innovation and Entrepreneurial Culture» (117 شريحة، مصدر رسمي). كل الشرائح مغطاة في 8 دروس، والأستاذ نفسه وضع قائمة أسئلة محتملة في الشريحة 109 (لكل واحد منها بطاقة «للحفظ»).\n\n**طريق المراجعة:** حل امتحان 2025/26 ← الدروس 1 و6 و7 و8 (ما جاء في الامتحان) ← الدروس 2 و3 و4 و5 ← الامتحانات المقترحة A و B و C."
+  },
+  {
+   "id": "net",
+   "name": "Réseaux pour l’IoT",
+   "short": "Réseaux pour l’IoT",
+   "color": "net",
+   "exam": {
+    "date": "2027-01-07",
+    "start": "08:30",
+    "end": "10:00"
+   },
+   "teacher": "نديوي عبد الحميد",
+   "teacherChanged": true,
+   "paperLang": "EN",
+   "diagnostic": true,
+   "lessons": [
+    {
+     "id": "net-01",
+     "n": 1,
+     "title": "IoT: An Overview, definitions, elements, architectures (Cours_00 slides 1–56)",
+     "file": "Cours_00.pptx",
+     "scope": "in",
+     "minutes": 40,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "ما هو IoT: التعريفات، الخصائص، العناصر، والمعماريات"
+    },
+    {
+     "id": "net-02",
+     "n": 2,
+     "title": "Concepts of IoT Networking: LLN, topologies, network types, LPWAN, gateway (Cours_00 slides 57–108)",
+     "file": "Cours_00.pptx",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "مفاهيم شبكات IoT: LLN، الطوبولوجيات، أنواع الشبكات، LPWAN، والبوابة"
+    },
+    {
+     "id": "net-03",
+     "n": 3,
+     "title": "IoT Communication: criteria, models, technologies, protocol stacks, e-Health (Cours_00 slides 132–200)",
+     "file": "Cours_00.pptx",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "الاتصال في IoT: المعايير، النماذج (D2D، D2G، D2C)، التقنيات، والبروتوكولات الخفيفة"
+    },
+    {
+     "id": "net-04",
+     "n": 4,
+     "title": "Proximity Detection and RFID (Cours_01 slides 1–66)",
+     "file": "Cours_01.pptx",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "كشف القرب و RFID: الباركود، البطاقات، القارئ، الترددات، EPC، ومنع التصادم"
+    },
+    {
+     "id": "net-05",
+     "n": 5,
+     "title": "Channel Access Protocols: basics, ALOHA, CSMA/CA, FDMA/TDMA/CDMA (Cours_03 slides 1–55)",
+     "file": "Cours_03.pptx",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "الوصول إلى القناة: الإشارات، طبقتا PHY و MAC، ALOHA، CSMA/CA، و FDMA/TDMA/CDMA"
+    },
+    {
+     "id": "net-06",
+     "n": 6,
+     "title": "IEEE 802.15.4, LPWAN and LoRaWAN (Cours_03 slides 56–112)",
+     "file": "Cours_03.pptx",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 15,
+     "titleAr": "IEEE 802.15.4 و LPWAN و LoRaWAN: الأجهزة، أوضاع beacon، الـ superframe، والفئات A/B/C"
+    },
+    {
+     "id": "net-07",
+     "n": 7,
+     "title": "IPv6 Addressing, EUI-64 and IIDs (Cours_00 slides 109–131, Cours_04 slides 29–45)",
+     "file": "Cours_00.pptx + Cours_04.pptx",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "عنونة IPv6 في IoT: الكتابة، البادئات، الأنواع، EUI-64، و IID من PAN ID والعنوان القصير"
+    },
+    {
+     "id": "net-08",
+     "n": 8,
+     "title": "6LoWPAN: adaptation layer, header compression, fragmentation (Cours_04 slides 1–28, 46–100)",
+     "file": "Cours_04.pptx",
+     "scope": "in",
+     "minutes": 55,
+     "ready": true,
+     "qcount": 15,
+     "titleAr": "6LoWPAN: طبقة التكييف، MTU، رؤوس dispatch، الضغط (HC1/HC2 و IPHC/NHC) والتجزئة"
+    },
+    {
+     "id": "net-09",
+     "n": 9,
+     "title": "Routing in IoT and RPL (Cours_04 slides 101–126)",
+     "file": "Cours_04.pptx",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "التوجيه في IoT و RPL: التصنيفات، DODAG، الرتبة، DIO/DAO/DIS و Trickle"
+    },
+    {
+     "id": "net-10",
+     "n": 10,
+     "title": "Performance Evaluation, Limitations and Simulation (LAB slides 1–69)",
+     "file": "LAB.pptx",
+     "scope": "in",
+     "minutes": 40,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "تقييم الأداء وحدود شبكات IoT واللاسلكي: المحاكاة، المقاييس (PDR، التأخير، RSSI) و NS-3"
+    }
+   ],
+   "about": "**ورقة هذا المقياس بالإنجليزية.** امتحان 2025/26 (18/01/2026، ساعة ونصف) كان أربعة أجزاء، لذلك كل جواب في «✍️ اكتبها في الامتحان» مكتوب **بالإنجليزية** والشرح بالعربية:\n\n- **Q1 (4 ن): QCM متعدد الأجوبة** (8 أسئلة × 0.5): RFID، beacon mode، وظائف البوابة، CoAP، D2C/D2D، LLN، أجهزة IoT، Trickle. ← **الدروس 2 و3 و4 و6 و9**. انتبه: قد يكون الصحيح أكثر من خيار.\n- **Q2 (3 ن): صح/خطأ** (6 × 0.5): LPWAN، D2D، FFD/RFD، كشف القرب، EPC و IPv6، IoT networking. ← **الدروس 2 و3 و4 و6 و7**. أغلب العبارات جملة من الشرائح، والخاطئة **مقلوبة**.\n- **Q3 (8 ن): حسابات**: مقارنة MAC و IPv6، عنوان **EUI-64** (link-local و global)، حجم datagram UDP/IPv6، ضغط **IPHC + NHC**، **التجزئة FRAG1/FRAGN**. ← **الدرسان 7 و8**. هذا الجزء وحده 40% من العلامة.\n- **Q5 (5 ن): دراسة حالة** على شكل: اختيار التقنية والطوبولوجيا، **IID من PAN ID وعنوان قصير**، خطة العنونة، وسكريبت **NS-3**. ← **الدروس 6 و7 و8 و10**. (الورقة لا تحتوي Q4.)\n\n**الأستاذ تغيّر هذا العام** (في الجدول: نديوي عبد الحميد)، والملفات من **Dr. KHEBBACHE Mohib Eddine (2025/26)**، وأكدتَ أنها الدروس الحالية. خطة المقياس (Cours_00، الشريحتان 5–6) فيها **5 فصول فقط** وكلها موجودة، فلا يوجد Cours_02 ناقص.\n\n**الأعمال التطبيقية (TP)** خارج الامتحان عادة، لكن **NS-3 جاء في سؤال الحالة 2025/26**، لذلك في الدرس 10 سكريبت NS-3 مصحح ومشروح، معلَّم «متعلق بالـ TP».\n\n**طريق المراجعة:** حل امتحان 2025/26 ← الدرسان 7 و8 (الحسابات، تمرّن حتى تصير آلية) ← الدروس 2 و3 و4 و6 و9 (جمل QCM وصح/خطأ) ← الدروس 1 و5 و10 ← الامتحانات المقترحة A و B و C."
+  },
+  {
+   "id": "sec",
+   "name": "Sécurité IoT et Cybersécurité",
+   "short": "Sécurité IoT",
+   "color": "sec",
+   "exam": {
+    "date": "2027-01-10",
+    "start": "14:30",
+    "end": "16:00"
+   },
+   "teacher": "قارة مصطفى",
+   "teacherChanged": true,
+   "paperLang": "EN",
+   "diagnostic": true,
+   "lessons": [
+    {
+     "id": "sec-01",
+     "n": 1,
+     "title": "IoT Security Landscape",
+     "file": "session01_IoT_Security_Landscape.pdf",
+     "scope": "out",
+     "minutes": 45,
+     "why": "دخل في الفرض",
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "أسس أمن IoT: مشهد التهديدات وأمن الشبكة"
+    },
+    {
+     "id": "sec-02",
+     "n": 2,
+     "title": "Cryptography I: Core Encryption",
+     "file": "session02_Cryptography_I_Core_Encryption.pdf",
+     "scope": "out",
+     "minutes": 50,
+     "why": "دخل في الفرض",
+     "ready": true,
+     "qcount": 11,
+     "titleAr": "التشفير 1: التشفير المتماثل وغير المتماثل"
+    },
+    {
+     "id": "sec-03",
+     "n": 3,
+     "title": "Cryptography II: Advanced Signatures & Certification",
+     "file": "session03_Cryptography_II_Advanced_Signatures.pdf",
+     "scope": "out",
+     "minutes": 50,
+     "why": "دخل في الفرض",
+     "ready": true,
+     "qcount": 11,
+     "titleAr": "التشفير 2: التوقيعات المتقدمة والشهادات وتبادل المفاتيح"
+    },
+    {
+     "id": "sec-04",
+     "n": 4,
+     "title": "Cryptography III: Homomorphic Encryption & ZKP",
+     "file": "session04_Cryptography_III_HE_ZKP.pdf",
+     "scope": "out",
+     "minutes": 50,
+     "why": "دخل في الفرض",
+     "ready": true,
+     "qcount": 11,
+     "titleAr": "التشفير 3: التشفير المتماثل الشكل (HE) وإثباتات المعرفة الصفرية (ZKP)"
+    },
+    {
+     "id": "sec-05",
+     "n": 5,
+     "title": "Cryptography IV: Specialized Techniques",
+     "file": "session05_Cryptography_IV_Specialized_Techniques.pdf",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "qcount": 14,
+     "titleAr": "تقنيات تشفير خاصة: One-Time Pad، الإخفاء والعلامة المائية، White-box، وما بعد الكم"
+    },
+    {
+     "id": "sec-06",
+     "n": 6,
+     "title": "Identity & Access Management I",
+     "file": "session06_IAM_I.pdf",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "qcount": 15,
+     "titleAr": "إدارة الهوية والوصول (1): المصادقة، التفويض، دورة حياة الهوية، والشهادات على نطاق الأسطول"
+    },
+    {
+     "id": "sec-07",
+     "n": 7,
+     "title": "IAM II: Anonymization & Cryptographic Verification",
+     "file": "session07_IAM_II_Anonymization_CV.pdf",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "qcount": 15,
+     "titleAr": "إدارة الهوية والوصول (2): إخفاء الهوية والتحقق التشفيري"
+    },
+    {
+     "id": "sec-08",
+     "n": 8,
+     "title": "IoT Data Security",
+     "file": "session08_IoT_Data_Security.pdf",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "أمن بيانات IoT"
+    },
+    {
+     "id": "sec-09",
+     "n": 9,
+     "title": "Security Management & Ethical Hacking",
+     "file": "session09_Security_Management_Ethical_Hacking.pdf",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 15,
+     "titleAr": "إدارة الأمن والاختراق الأخلاقي"
+    },
+    {
+     "id": "sec-10",
+     "n": 10,
+     "title": "Intrusion Analysis",
+     "file": "session10_Intrusion_Analysis.pdf",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "qcount": 15,
+     "titleAr": "تحليل الاختراق (IDS/IPS والاستجابة للحوادث)"
+    },
+    {
+     "id": "sec-11",
+     "n": 11,
+     "title": "Computer Forensics",
+     "file": "session11_Computer_Forensics.pdf",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "qcount": 15,
+     "titleAr": "الجنائيات الرقمية (Computer Forensics)"
+    },
+    {
+     "id": "sec-12",
+     "n": 12,
+     "title": "Mobile Application Security",
+     "file": "session12_Mobile_Application_Security.pdf",
+     "scope": "out",
+     "minutes": 45,
+     "why": "آخر درس، خارج الامتحان",
+     "ready": true,
+     "qcount": 10,
+     "titleAr": "أمن تطبيقات الهاتف (Mobile Application Security)"
+    }
+   ],
+   "about": "**هذا المقياس فيه ثلاثة أجزاء:**\n\n1. **التشفير المتخصص والهوية** (الجلسات 5 إلى 7 داخل الامتحان): One-Time Pad، الإخفاء والعلامة المائية، white-box، ما بعد الكمّي (PQC)؛ ثم إدارة الهوية والوصول (MFA، TOTP، OAuth، RBAC/ABAC، zero trust) والإخفاء (k-anonymity، differential privacy) والتحقق التشفيري.\n2. **أمن البيانات** (الجلسة 8): التخزين والمعالجة والنقل وحماية الموقع الجغرافي.\n3. **عمليات الأمن** (الجلسات 9 إلى 11): الاختراق الأخلاقي وأدواته، كشف التسلل IDS/IPS و precision/recall ودورة NIST، ثم الجنائيات الرقمية (المراحل الست، chain of custody، order of volatility).\n\n**خارج الامتحان النهائي:** الجلسات 1 إلى 4 (دخلت في الفرض) والجلسة 12 (أمن تطبيقات الهاتف). شرحناها كاملة لأن الجلسات 5 إلى 11 تبني عليها.\n\n**الأستاذ تغيّر:** امتحان 2025/26 كان عند أستاذ آخر، وأغلب أسئلته من الجلسات 1 و 2 (خارج امتحان هذه السنة). استعمله لمعرفة **الشكل** (QCM + أسئلة قصيرة + تمارين تطبيقية)، وراجع المحتوى من دروس هذه السنة."
+  },
+  {
+   "id": "ml",
+   "name": "ML pour l’IoT",
+   "short": "ML pour l’IoT",
+   "color": "ml",
+   "exam": {
+    "date": "2027-01-11",
+    "start": "12:30",
+    "end": "14:00"
+   },
+   "teacher": "غنابزية أحمد",
+   "teacherChanged": false,
+   "paperLang": "EN",
+   "diagnostic": true,
+   "lessons": [
+    {
+     "id": "ml-01",
+     "n": 1,
+     "title": "Introduction to the Internet of Things",
+     "file": "Chapter1.pdf + Chapter1-slides.pdf",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "مدخل إلى إنترنت الأشياء: النموذج المرجعي، البيانات الضخمة، والمنصات"
+    },
+    {
+     "id": "ml-02",
+     "n": 2,
+     "title": "Fundamentals of ML (1): core concepts",
+     "file": "Chapter2-slides.pdf",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "أساسيات التعلم الآلي (1): البيانات، تقسيم المجموعة، التعلم، والتعميم"
+    },
+    {
+     "id": "ml-03",
+     "n": 3,
+     "title": "Fundamentals of ML (2): models, metrics, pipeline, challenges",
+     "file": "Chapter2-slides.pdf",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "أساسيات التعلم الآلي (2): أنواع النماذج، المقاييس، مسار ML، والتحديات"
+    },
+    {
+     "id": "ml-04",
+     "n": 4,
+     "title": "Classic models on the ESP32 + MQTT cloud inference",
+     "file": "first_exam.pdf + 2026/27 interrogation",
+     "scope": "in",
+     "minutes": 55,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "النماذج الكلاسيكية على ESP32: logistic و softmax و Random Forest، ميزانية الذاكرة، والاستدلال السحابي عبر MQTT"
+    },
+    {
+     "id": "ml-05",
+     "n": 5,
+     "title": "Deep Learning (1): fundamentals",
+     "file": "Chapter3-slides.pdf",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "التعلم العميق (1): لماذا الآن، الخلية العصبية، دوال التفعيل، backpropagation، الخسارة والمُحسِّنات"
+    },
+    {
+     "id": "ml-06",
+     "n": 6,
+     "title": "Deep Learning (2): architectures",
+     "file": "Chapter3-slides.pdf",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "التعلم العميق (2): المعماريات MLP و CNN و RNN/LSTM/GRU، Autoencoders، GANs، Attention و Transformers"
+    },
+    {
+     "id": "ml-07",
+     "n": 7,
+     "title": "Quantifying the footprint (1): parameters, memory, FLOPs",
+     "file": "Chapter4.pdf + Chapter4-slides.pdf + exam formulas",
+     "scope": "in",
+     "minutes": 70,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "قياس حجم النموذج (1): المعاملات، الدقة العددية، الذاكرة، FLOPs و MACs، والذروة وزمن الاستدلال على المتحكم"
+    },
+    {
+     "id": "ml-08",
+     "n": 8,
+     "title": "Quantifying the footprint (2): Transformer, training vs inference",
+     "file": "Chapter4.pdf + Chapter4-slides.pdf",
+     "scope": "in",
+     "minutes": 55,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "قياس حجم النموذج (2): معاملات Transformer، ذاكرة التدريب 4P، قانون 6PD، و KV cache: التدريب مقابل الاستدلال"
+    },
+    {
+     "id": "ml-09",
+     "n": 9,
+     "title": "Model optimization (1): framework, pruning, KD, NAS",
+     "file": "Chapter5.pdf + Chapter5-slides.pdf",
+     "scope": "in",
+     "minutes": 55,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "تحسين النماذج للنشر (1): الإطار ثلاثي الأبعاد، Pruning، Knowledge Distillation، Low-rank و NAS"
+    },
+    {
+     "id": "ml-10",
+     "n": 10,
+     "title": "Model optimization (2): quantization and combined strategies",
+     "file": "Chapter5.pdf + Chapter5-slides.pdf",
+     "scope": "in",
+     "minutes": 60,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "تحسين النماذج للنشر (2): Quantization و PTQ/QAT، الترتيب prune ← distill ← quantize، الكفاءة المعمارية، وتمرين الميزانيات"
+    }
+   ],
+   "about": "**هذا المقياس فيه ثلاثة أجزاء:**\n\n1. **الأساسيات** (الفصول 1 إلى 3): IoT ومنصاته، مفاهيم ML (البيانات، التقسيم، overfitting، المقاييس، المسار)، ثم التعلم العميق (الخلية، backpropagation، CNN، RNN، attention).\n2. **النماذج على الجهاز** (الدرس 4، من الاستجوابات): logistic و softmax و Random Forest على ESP32، حساب الذاكرة بالبايت، والاستدلال السحابي عبر MQTT.\n3. **القياس والضغط** (الفصلان 4 و 5): عدّ المعاملات والذاكرة و FLOPs والزمن، ثم pruning و knowledge distillation و NAS و quantization (INT8).\n\n**الأستاذ لم يتغير**، لذلك امتحان 2025/26 (حل رسمي فقط) والاستجوابات هي أفضل دليل: **أسئلة قصيرة نظرية** + **تمرين CNN على ESP32** (معاملات، ذاكرة، ذروة، FLOPs، pruning، INT8، زمن). الدروس 7 و 10 هي الأهم للنقاط.\n\n**ناقص:** الفصل 6 (تعلنه آخر شريحة من الفصل 5) غير موجود في الملفات."
+  },
+  {
+   "id": "os",
+   "name": "Architecture des systèmes d’exploitation évolués",
+   "short": "Archi. SE évolués",
+   "color": "os",
+   "exam": {
+    "date": "2027-01-13",
+    "start": "10:30",
+    "end": "12:00"
+   },
+   "teacher": "برجوح شفيق",
+   "teacherChanged": false,
+   "paperLang": "FR",
+   "diagnostic": true,
+   "lessons": [
+    {
+     "id": "os-01",
+     "n": 1,
+     "title": "Basic concepts of the Linux kernel: role, layers, user/kernel space and mode, privilege levels",
+     "file": "Chapter 1.pdf",
+     "scope": "in",
+     "minutes": 40,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "أساسيات نواة لينكس: دور نظام التشغيل، طبقاته، فضاء المستخدم وفضاء النواة، الأوضاع والامتيازات"
+    },
+    {
+     "id": "os-02",
+     "n": 2,
+     "title": "Processes: identifiers, fork/exec, states R S D T Z X, life cycle",
+     "file": "Chapter_2_Process_Management.pdf (2.1)",
+     "scope": "in",
+     "minutes": 50,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "العمليات في لينكس: التعريف، الأب والابن، المعرّفات، الحالات R S D T Z X ودورة الحياة"
+    },
+    {
+     "id": "os-03",
+     "n": 3,
+     "title": "Executing commands, ps, kill and signals, job control",
+     "file": "Chapter_2_Process_Management.pdf (2.2-2.5)",
+     "scope": "in",
+     "minutes": 35,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "تشغيل الأوامر والتحكم في العمليات: الواجهة والخلفية، at و batch و cron، الأمر ps، الأمر kill والإشارات، التحكم في المهام"
+    },
+    {
+     "id": "os-04",
+     "n": 4,
+     "title": "Scheduling (1): objectives, classical algorithms, policies, nice and weights",
+     "file": "Chapter_2_Process_Management.pdf (2.6.1-2.6.3)",
+     "scope": "in",
+     "minutes": 55,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "جدولة العمليات (1): الأهداف، الخوارزميات الكلاسيكية وعلاقتها بلينكس، سياسات الجدولة، قيمة nice والأوزان وحساب نصيب المعالج"
+    },
+    {
+     "id": "os-05",
+     "n": 5,
+     "title": "Scheduling (2): CFS vruntime, EEVDF, runqueues, preemption, SMP",
+     "file": "Chapter_2_Process_Management.pdf (2.6.4-2.6.13)",
+     "scope": "in",
+     "minutes": 60,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "جدولة العمليات (2): CFS و vruntime، الشجرة الحمراء السوداء، EEVDF، طوابير التشغيل، الاستباق وتبديل السياق، تعدد المعالجات"
+    },
+    {
+     "id": "os-06",
+     "n": 6,
+     "title": "Loadable Kernel Modules (LKM): lifecycle, commands, parameters, security",
+     "file": "Chapitre_3_Architecture_and_Development_of_Linux_Kernel_Modules.pdf",
+     "scope": "in",
+     "minutes": 55,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "الوحدات القابلة للتحميل في نواة لينكس (LKM): المعمارية، دورة الحياة، الأوامر، التبعيات، المختبران، الأمن وتطبيقات IoT"
+    },
+    {
+     "id": "os-07",
+     "n": 7,
+     "title": "Complement: 2025/26 exam topics missing from this year (I/O, interrupts, DMA, sync, virtual memory)",
+     "file": "Contrôle 2025/26",
+     "scope": "in",
+     "minutes": 45,
+     "ready": true,
+     "qcount": 12,
+     "titleAr": "درس تكميلي: مواضيع امتحان 2025/26 غير الموجودة في فصول هذه السنة (المقاطعات، DMA، الأجهزة و /dev، الإدخال/الإخراج، التزامن، الذاكرة الافتراضية)"
+    }
+   ],
+   "about": "**هذا المقياس فيه ثلاثة أجزاء، كلها من فصول الأستاذ لهذه السنة:**\n\n1. **أساسيات النواة** (الفصل 1، الدرس 1): دور نظام التشغيل، الطبقات، user/kernel space و mode، استدعاء النظام، Ring 0/3 و EL0/EL1.\n2. **إدارة العمليات والجدولة** (الفصل 2، الدروس 2 إلى 5): الحالات R S D T Z، الإشارات و job control، سياسات الجدولة، nice والأوزان، CFS و vruntime، EEVDF، runqueues.\n3. **وحدات النواة LKM** (الفصل 3، الدرس 6): دورة الحياة، insmod و modprobe، module_param، الأمن.\n\n**الأستاذ لم يتغير.** امتحان 2025/26 (بالفرنسية، 1h30) = **8 QCM** + **تمرين قصير عن SSD** + **تمرين ربط الوضعيات بالحالات**. لكن **نصف أسئلته** (المقاطعات، DMA، /dev، التزامن، الذاكرة الافتراضية) **غير موجود** في فصول هذه السنة: جمعناها في **الدرس 7 التكميلي** حتى لا تفاجئك.\n\n**الأهم للنقاط:** الدرس 2 (الحالات، تمرين مضمون تقريباً)، والدرسان 4 و 5 (حسابات نصيب المعالج و vruntime و EEVDF، جديدة هذه السنة)."
+  }
+ ]
+}

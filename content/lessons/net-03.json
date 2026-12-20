@@ -1,0 +1,702 @@
+{
+ "id": "net-03",
+ "module": "net",
+ "n": 3,
+ "title": "الاتصال في IoT: المعايير، النماذج (D2D، D2G، D2C)، التقنيات، والبروتوكولات الخفيفة",
+ "titleSrc": "IoT Communication: criteria (range, bands, ISM, topology, power, constrained devices), one-hop vs multi-hop, duplex, uplink/downlink, communication models and patterns, communication technologies (WPAN, WLAN, cellular, LPWA, LTE-M, NB-IoT, LoRaWAN), protocol stacks, lightweight protocols (CoAP, MQTT, LWM2M), applications, e-Health and WBAN — Cours_00 slides 132–200",
+ "source": {
+  "file": "Cours_00.pptx",
+  "pages": "slides 132–200",
+  "teacher": "files-2025-26",
+  "label": "Cours 00 · 132–200"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "lists",
+  "comparisons"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**صلة بامتحان 2025/26:** QCM 4 (البروتوكول **الخفيف** للأجهزة المقيدة = **CoAP**، وليس IP)، QCM 5 (نماذج الاتصال: **D2C و D2D** كلاهما صحيح)، وصح/خطأ 2 (**D2D** = تفاعل مباشر بين الأجهزة، صحيح). وفي سؤال الحالة (Q5) طُلب **اختيار التقنية والطوبولوجيا ونمط الاتصال** (D2D/D2G)، وهذا كله من هنا.",
+ "idea": "لكي تختار **كيف يتكلم** جهاز IoT، تنظر إلى **معايير**: المدى، الطيف (مرخّص أو ISM مجاني)، الطوبولوجيا، الطاقة، وقدرات الجهاز (مقيد أم لا). ثم تحدد **نموذج الاتصال**: جهاز مع جهاز (**D2D**)، جهاز عبر بوابة (**D2G**)، أو جهاز إلى السحابة (**D2C**)، و**نمط تبادل الرسائل** (request-response، publish-subscribe…). والأجهزة الصغيرة تحتاج **بروتوكولات خفيفة**: **UDP** بدل TCP، و **CoAP/MQTT** بدل HTTP.",
+ "quick": [
+  "Range (short/medium/long)",
+  "Licensed vs unlicensed",
+  "ISM bands",
+  "RFC 7228 constrained devices",
+  "One-hop vs multi-hop",
+  "Full/half duplex, simplex",
+  "Uplink vs downlink",
+  "D2D · D2G · D2C",
+  "Request-response",
+  "Publish-subscribe",
+  "Push-pull",
+  "Exclusive pair",
+  "ZigBee",
+  "BLE",
+  "NFC",
+  "Z-Wave",
+  "LTE-M",
+  "NB-IoT",
+  "LoRaWAN",
+  "6LoWPAN",
+  "CoAP",
+  "MQTT / MQTT-SN",
+  "LWM2M",
+  "WBAN"
+ ],
+ "analogy": "**نماذج الاتصال مثل طرق تبليغ رسالة في مدرسة.**\n- **D2D**: تلميذ يكلم زميله مباشرة.\n- **D2G**: التلاميذ يعطون رسائلهم **للمراقب** (البوابة) وهو يوصلها للإدارة.\n- **D2C**: التلميذ يرسل مباشرة **إلى الإدارة** (السحابة) عبر الإنترنت.\n\n**وأنماط الرسائل:**\n- **Request-response** = تسأل الأستاذ فيجيب.\n- **Publish-subscribe** = **لوحة الإعلانات** (broker): من يريد خبر «الرياضة» يشترك، والناشر لا يعرف من سيقرأ.\n- **Push-pull** = **صندوق رسائل**: تضع فيه متى شئت، ويأخذ منه الآخر متى شاء.\n- **Exclusive pair** = **مكالمة هاتفية مفتوحة** بين اثنين طوال الوقت.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ما هو الاتصال في IoT؟ (الشريحة 132)\n- الآليات التي تتبادل بها الأجهزة البيانات **فيما بينها** أو مع **منصات مركزية** (سحابة، بوابات، edge).\n- يركّز على **تقنيات الوصول، النماذج، البروتوكولات**.\n- الاعتبارات الأساسية: **تقليل التأخير**، تسليم **موثوق وآمن**، و**كفاءة الطاقة** للأجهزة منخفضة الطاقة.\n\n### 2) معايير اختيار تقنية الاتصال (الشرائح 133–140)\n**أ) المدى (Range):** حسب منطقة التغطية والبيئة (داخلي/خارجي).\n\n| الفئة | المدى | أمثلة |\n|---|---|---|\n| **Short-range** | حتى **عشرات الأمتار** | Bluetooth (**IEEE 802.15.1**)، VLC (**IEEE 802.15.7**) |\n| **Medium-range** | عشرات إلى مئات الأمتار (أقل من ميل) | Wi-Fi 802.11، **802.15.4**، 802.15.4g، Ethernet، Narrowband PLC |\n| **Long-range** | **أكثر من ميل** | الخلوي (2G–6G)، Wi-Fi خارجي، **LPWA** |\n\n**ب) نطاقات التردد:**\n- **مرخّصة (licensed)**: الخلوي، WiMAX، **NB-IoT**؛ للمدى البعيد، **باشتراك**، وجودة خدمة أفضل.\n- **غير مرخّصة (unlicensed)**: نطاقات **ISM** (Wi-Fi، Bluetooth، WPAN)؛ للمدى القصير، **بلا استعمال حصري** مضمون.\n- الطيف تنظمه **ITU** و **FCC**.\n- **ISM (Industrial, Scientific, Medical)**: **مجاني**، للأجهزة قصيرة المدى منخفضة الطاقة والمعدل. **3 نطاقات**: **902–928 MHz**، **2.4 GHz** (الصحيح 2.400–2.4835 GHz، انظر ملاحظات المصدر)، **5.725–5.850 GHz**. استعمالاتها الأولى: العلاج الحراري، **أفران الميكروويف**، التسخين بالراديو.\n\n**ج) الطوبولوجيا:**\n- **Star**: في التقنيات **القصيرة والبعيدة** (Bluetooth، LPWA، Cellular)، الأجهزة تتصل **مباشرة بـ hub أو بوابة**.\n- **Mesh**: في التقنيات **المتوسطة** (Wi-Fi، **802.15.4**)، روابط peer-to-peer **لتوسيع التغطية**؛ يحتاج **تحسين الطاقة** للعقد ذات البطاريات.\n\n**د) الطاقة:** الأجهزة تُغذّى مباشرة أو **ببطاريات**؛ و **LPWA** مُحسّنة لذلك.\n\n**هـ) الأجهزة المقيدة (RFC 7228):** موارد محدودة (حوسبة، ذاكرة، تخزين، طاقة، شبكة) و**قد لا تدعم مكدس IP كاملاً**، بعكس الأجهزة القوية (هاتف، خادم).\n\n**و) Constrained-node networks (LLN):** أمثلة **IEEE 802.15.4 RF**، **IEEE 1901.2a PLC**، **LPWA**؛ يجب أن تدير حدود الطاقة والتداخل البيئي.\n\n### 3) اتجاه نقل البيانات: one-hop و multi-hop (الشرائح 141–143)\n- **One-hop**: الجهاز يرسل **مباشرة** إلى التطبيق/البوابة.\n- **Multi-hop**: البيانات **تُمرَّر عبر عقد وسيطة**؛ شائع في **capillary networks و WSN**؛ العقد تعمل **كموجهات** فتمدّ الاتصال أبعد من مداها.\n- فوائد multi-hop: **تداخل أقل، استعمال أفضل للطيف، تغطية أوسع، توازن الحمل، طاقة أقل**.\n\n### 4) Duplex و Simplex (الشرائح 144–146)\n| النمط | الاتجاه | مثال |\n|---|---|---|\n| **Full-duplex** | اتجاهان **في نفس الوقت**؛ **duplexers** تفصل Tx و Rx عند استعمال ترددين مختلفين؛ يحسّن الكفاءة الطيفية | الهاتف |\n| **Half-duplex** | اتجاهان لكن **واحد يرسل في كل مرة** (بالتناوب) | **Walkie-talkie** |\n| **Simplex** | اتجاه **واحد فقط** من A إلى B | راديو AM/FM، جهاز التحكم عن بعد |\n\n### 5) Uplink و Downlink (الشرائح 147–149)\n- عموماً (الخلوي/الأقمار): **Uplink** = من **جهاز المستخدم إلى البنية التحتية**، و**upconverter** يحوّل baseband إلى RF. **Downlink** = من **البنية إلى الجهاز** (مثال GSM: **935–960 MHz**)، و**downconverter** يحوّل RF إلى baseband.\n- في IoT:\n  - **Uplink** = **الجهاز ← السحابة**: بيانات الحساسات، تقارير الأحداث (**device-to-cloud**).\n  - **Downlink** = **السحابة ← الجهاز**: **أوامر، تحديثات firmware، إشعارات، نتائج**.\n- في البروتوكولات:\n\n| | Uplink | Downlink |\n|---|---|---|\n| **MQTT** | الجهاز **ينشر (publish)** للـ broker | الجهاز **يشترك (subscribe)** في الأوامر |\n| **LoRaWAN** | الحساس ← البوابة ← network server | network server ← البوابة ← الجهاز |\n| **CoAP** | الجهاز يرسل طلبات REST (GET، POST) للخادم | الخادم يرسل ردوداً أو أوامر |\n\n### 6) نماذج الاتصال (الشرائح 150–154) ⭐\n**من منظور الجهاز:**\n- **Device-to-Device (D2D)**: **تفاعل مباشر** بين الأجهزة **بلا متحكم مركزي**. بروتوكولات: **ISO 18000، IEEE 802.15.4، ZigBee**. التحدي: **التوافق (interoperability)**.\n- **Device-to-Gateway (D2G)**: الأجهزة أو شبكاتها تتصل بشبكات أخرى **عبر بوابة**، وهي **نقطة الاتصال المركزية** (سلكية أو لاسلكية/خلوية). تطبيقات: تحديد الموقع الآني وتتبع المواد (بطاقات ذكية، GPS).\n- **Device-to-Cloud (D2C)**: الجهاز يرسل بياناته **للسحابة** للتخزين والتحليل والفعل؛ قرار سحابي ووصول عن بعد. بروتوكولات: **MQTT، HTTP**.\n\n**من المنظور التشغيلي (أنماط تبادل الرسائل):**\n- **Request-Response**: العميل يطلب والخادم يجيب. **HTTP، REST APIs**.\n- **Publish-Subscribe**: **publishers** (مصادر) ← **broker** (مدير الرسائل) ← **consumers** المشتركون. مثال: **MQTT**.\n- **Push-Pull**: المنتجون **يدفعون** البيانات إلى **queues**، والمستهلكون **يسحبونها**؛ الطوابير **مخزن مؤقت** يعالج اختلاف سرعة الإنتاج والاستهلاك. مثال: حساسات رطوبة التربة ترسل لمستودع، والمزارع يأخذ عند الحاجة.\n- **Exclusive Pair**: اتصال **دائم ثنائي الاتجاه** بين عميل وخادم، **زمن حقيقي**؛ مثال نظام أمن منزلي بـ **WebSockets**.\n\n### 7) تقنيات الاتصال (الشرائح 155–173)\n- الأجهزة تتصل **سلكياً أو لاسلكياً**، عبر شبكات **IP** أو شبكات محلية **غير IP** أكفأ تصل للإنترنت عبر **بوابات ذكية**. أغلب أنظمة IoT = **LLN**.\n- **سلكي:** Ethernet، **PLC**، MS/TP. **لاسلكي:** حيوي للأجهزة ذات البطاريات (روابط منخفضة الطاقة).\n- كل تقنية تعمل في **الطبقات Physical و Link و Network**. أمثلة: 802.15.4، low-power Wi-Fi، 6LoWPAN، RFID، NFC، Sigfox، LoRaWAN، بروتوكولات خاصة.\n\n**أ) التقنيات التقليدية** (WPAN، WLAN، MAN، GNSS، Cellular): الأولى (Bluetooth، ZigBee، Wi-Fi) موثوقة وسريعة لكن: **تكلفة وطاقة أعلى** (Wi-Fi، Bluetooth) أو **مدى قصير** بطاقة أقل (ZigBee، BLE).\n\n| التقنية | أهم الأرقام والخصائص (حسب الدرس) |\n|---|---|\n| **WPAN عامة** | تشمل WBAN و MBAN (طبي/شخصي)؛ تقليل الطاقة قد يعني إشارة أضعف، فقد حزم أكبر، سرعة أقل |\n| **RFID** | قصير المدى، بلا تلامس، **تعريف وتتبع الأشياء** |\n| **ZigBee** | مبني على **IEEE 802.15.4**، **2.4 GHz ISM**، طوبولوجيات **star، mesh، cluster-tree**، حتى **65,000 جهاز**، أنواع FFD و RFD و coordinator |\n| **Bluetooth / BLE** | **IEEE 802.15.1**، **2.4 GHz**، **10–100 م**؛ **BLE منذ v4.0**: طاقة منخفضة، مكدس مختصر، **40 قناة بعرض 2 MHz** |\n| **NFC** | **13.56 MHz**، مدى **4 سم**، آمن، أوضاع active و passive، الدفع، بلا إعداد، أوفر من Bluetooth، **ISO/IEC 14443** |\n| **Z-Wave** | أتمتة المنزل، **sub-1 GHz**، من ZenSys، **5 طبقات** (physical، MAC، transfer، routing، application)، **مدى أطول من ZigBee** |\n| **DSRC** | **5.9 GHz**، ثنائي الاتجاه، النقل: **V2V و V2I**، تنبيهات، دفع الرسوم، e-parking |\n| **ANT / ANT+** | معدل منخفض، طاقة منخفضة جداً، **2.4 GHz**، **GFSK + TDMA**، اللياقة (حزام النبض) |\n| **Wi-Fi (WLAN)** | **IEEE 802.11**، حتى **100 م**، **1 Mb/s إلى 6.75 Gb/s**، 2.4 و 5 GHz؛ **802.11ah (Wi-Fi HaLow)** لـ IoT: طاقة أقل، مدى أطول |\n| **MAN** | WiMAX |\n| **GNSS** | GPS، Glonass، Galileo، Compass: تغطية عالمية، الموقع والسرعة والوقت |\n| **Cellular** | 2G–4G (UMTS، GPRS، EDGE، LTE)، دائم الاتصال (SCADA)، يستهلك طاقة؛ **5G**: سرعة، تأخير منخفض |\n\n**ب) تقنيات خاصة بـ IoT (LPWA):** التقليدية لا تناسب **المدى البعيد + الطاقة المنخفضة**. **LPWA** (LoRa، Sigfox، Ingenu، Dash7، Weightless، Telensa): تغطية واسعة، طاقة وتكلفة منخفضة **مقابل السرعة والتأخير**. لأجهزة **قليلة البيانات وقليلة الحركة**، **بلا معيار عالمي واحد**، وتسد الفجوة بين الخلوي والقصير المدى.\n\n| | **LTE-M** | **NB-IoT** | **LoRaWAN** |\n|---|---|---|---|\n| الجهة | 3GPP (خلوي، 4G) | 3GPP (LPWA خلوي) | LoRa Alliance (غير خلوي) |\n| الطيف | مرخّص | مرخّص | **غير مرخّص** (868 MHz أوروبا، 915 MHz أمريكا) |\n| أرقام الدرس | عرض **1.4 MHz**، ~**200 kbps**، **half-duplex**، **eDRX**، Release 13، تجاري منذ 2017 | اختراق قوي للإشارة، بطارية طويلة، أوضاع **Standalone، In-Band، Guard Band**، بيانات **non-IP**، OFDMA، «40 kbps–10 Mbps» | **0.3–50 kbps**، حتى **15 km**، تعديل **CSS** (chirp spread spectrum)، أمن **AES** |\n\n**ج) تقنيات لاسلكية مبنية على IP:** التقنيات **غير IP** (Bluetooth، RFID، NFC) محصورة في الشبكات الشخصية القصيرة. لتوسيع المدى مع الطاقة المنخفضة ظهرت تكييفات IP: **ZigBee IP، Low Power Wi-Fi، IPSO، WSN for Smart Objects، 6LoWPAN**.\n**د) ناشئة:** VLC، SDN، **NFV**، Wireless Mesh، **MANET، VANET**.\n\n### 8) مكدسات البروتوكولات (الشرائح 174–181) ⭐\n- **Protocol stack** = إطار **طبقات**، كل طبقة لها وظيفة في تدفق البيانات، لاتصال منظم.\n- بروتوكولات IoT **3 أنواع**:\n  1. **General-purpose** (مثل **IP، SNMP**): إدارة الشبكة والاتصال.\n  2. **Lightweight** (مثل **CoAP**): **للأجهزة المقيدة**.\n  3. **Device/vendor-specific** وواجهات تحتاج أدوات خاصة.\n- **TCP/IP التقليدي غير كافٍ** مع نمو IoT؛ IoT يستعمل **مكدساً من 4 طبقات** (مبني على ISO) محسّناً للطاقة والكفاءة:\n\n| الطبقة | الدور | بروتوكولات IoT |\n|---|---|---|\n| **Physical** | نقل البيانات الخام (إشارات راديو): التردد، التعديل، الترميز | Wi-Fi، Bluetooth، ZigBee، Z-Wave، LoRa، Sigfox، Cellular |\n| **Network** | توجيه البيانات بين الأجهزة | **RPL**: يبني **DAG** لتوجيه منخفض الطاقة؛ عقد **storing أو non-storing** |\n| **Transport** | | **TCP**: موثوق لكنه **ثقيل**؛ **UDP**: خفيف، بلا اتصال، **المفضل**؛ DCCP: البث و VoIP؛ SCTP: موثوقية وحماية من الهجمات |\n| **Application** | تنسيق البيانات والاتصال | **HTTP**: ثقيل؛ **CoAP**: مضغوط، **ثنائي (binary)**، ضغط الترويسة؛ **MQTT**: publish/subscribe خفيف؛ **MQTT-SN**: حمل أقل، تخزين مؤقت للرسائل |\n\n- **لماذا بروتوكولات خفيفة؟** الأجهزة الصغيرة (حساسات، أجهزة قابلة للارتداء) **لا تتحمل** بروتوكولات الإنترنت الثقيلة. البحث يهدف لبروتوكولات **قليلة الموارد** (توجيه، QoS، أمن، إدارة الموارد، توافق) **مع الحفاظ** على قابلية التوسع والموثوقية.\n- **OMA LWM2M**: اتصال بين الخوادم والأجهزة المقيدة، يركّز على: **1. إدارة الأجهزة عن بعد**، **2. تبادل البيانات والخدمات**. يدير الموارد **ككائنات (objects)** قابلة للإعداد، ويعمل غالباً **مع CoAP**.\n- **CoAP**: **متوافق مع HTTP**، يدعم **multicast**، ويستعمل **UDP** لحمل قليل.\n\n### 9) التطبيقات ومتطلباتها (الشرائح 183–189)\n- المجالات: الطاقة، اللوجستيك، الشبكة الذكية، الصحة، أتمتة المباني، الإلكترونيات الاستهلاكية.\n- **دوافع النمو (4):** انخفاض التكاليف (حوسبة، حساسات، Wi-Fi)، توسع الشبكات، تطور البرمجيات، تقنيات منخفضة الطاقة **معيارية**.\n- **متطلبات الأجهزة (3):** **طاقة منخفضة**، **توافق واسع**، **إدارة المعاملات النانوية** (مليارات المعاملات الصغيرة؛ **Blockchain** حل واعد).\n- **متطلبات التطبيقات (5):** **قابلية التوسع**، **التوافق** (معايير مشتركة)، **الأمن والخصوصية**، **الموثوقية و QoS** (تأخير منخفض، تحسين الطيف وقدرة الإرسال ونقل الحوسبة)، **معمارية مفتوحة** (**SOA** ومنصة خدمات مفتوحة).\n- **دورة عمل التطبيق (4):** **Collect** (جمع) ← **Communicate** (نقل آمن عبر موجهات و switches و firewalls) ← **Analyze** (تحليل) ← **Act** (فعل).\n\n### 10) حالة استعمال: الصحة الإلكترونية e-Health (الشرائح 190–200)\n- **WHO**: e-Health = **استعمال ICT بتكلفة فعّالة وبأمان** في الصحة. يشمل المعلوماتية الطبية، **telemedicine**، bioinformatics.\n- **IoHT (Internet of Health Things)**: أجهزة ذكية + هاتف + سحابة ← مراقبة آنية، تشخيص أسرع؛ لكن **مخاوف أمن وخصوصية**.\n- **فوائد:** مراقبة مستمرة عن بعد، استقلالية المريض، وقاية وكفاءة وتكلفة أقل، تحسين المستشفى وإدارة المعدات. **مخاطر:** البيانات الصحية عرضة للهجمات والبرمجيات الخبيثة، أجهزة غير آمنة، ثغرات تهدد الخصوصية والموثوقية.\n- أمثلة: **H2** (ضغط الدم)، **Smart Hospital** (تتبع المرضى والطاقم)، **Medical Fridges**، **مراقبة المسنين في البيت**.\n- **معمارية e-Health من 3 طبقات:** أجهزة طبية ← **شبكة آمنة** ← **منصة سحابية** (تخزين، تحليل BI، تنبيهات آنية، خدمات صحية لطرف ثالث).\n- الحساسات: **قابلة للارتداء أو مزروعة** (نبض، حرارة، ضغط)، مراقبة مستمرة، إرسال لاسلكي لجهاز أو موجه قريب.\n- **BAN (معيار IEEE 802.15 BAN):** أجهزة منخفضة الطاقة تعمل «**on, in, or around**» جسم الإنسان؛ تطبيقات طبية، عناية شخصية، ترفيه. التاريخ: **1995** WPAN، **2001** مصطلح BAN. تقنيات: Wi-Fi، GSM، 3G، 4G، WLAN، Bluetooth، ZigBee، WMTS، UWB.\n- **WBAN مقابل WSN:** WBAN تسمح **بتنقل المستخدم** (WSN ثابتة)، **أوفر طاقة**، حساسات **رخيصة**، مصممة لتفاعل الإنسان مع الشبكة.\n- **دمج IoT و WBAN:** WBAN هي **طبقة اكتساب البيانات** («الأقرب لجسم الإنسان»)؛ طبقة **beyond-BAN** تربط الأجهزة الشخصية بالإنترنت؛ يتيح مراقبة ذكية رخيصة، اتصال **body-to-body (BBN)** وشيء-لشيء، حتى بلا بنية تحتية.\n- **سير العمل (5):** حساسات WBAN تجمع ← توجيه و Wi-Fi إلى الإنترنت ← مركز معالجة البيانات ← قاعدة البيانات ونظام التحكم ← المراكز الصحية المرخصة تصل للبيانات (تشخيص، تنبيه).\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ما هو الاتصال في IoT؟ (الشريحة 132)\n- الآليات التي تتبادل بها الأجهزة البيانات **فيما بينها** أو مع **منصات مركزية** (سحابة، بوابات، edge).\n- يركّز على **تقنيات الوصول، النماذج، البروتوكولات**.\n- الاعتبارات الأساسية: **تقليل التأخير**، تسليم **موثوق وآمن**، و**كفاءة الطاقة** للأجهزة منخفضة الطاقة.\n\n### 2) معايير اختيار تقنية الاتصال (الشرائح 133–140)\n**أ) المدى (Range):** حسب منطقة التغطية والبيئة (داخلي/خارجي).\n\n| الفئة | المدى | أمثلة |\n|---|---|---|\n| **Short-range** | حتى **عشرات الأمتار** | Bluetooth (**IEEE 802.15.1**)، VLC (**IEEE 802.15.7**) |\n| **Medium-range** | عشرات إلى مئات الأمتار (أقل من ميل) | Wi-Fi 802.11، **802.15.4**، 802.15.4g، Ethernet، Narrowband PLC |\n| **Long-range** | **أكثر من ميل** | الخلوي (2G–6G)، Wi-Fi خارجي، **LPWA** |\n\n**ب) نطاقات التردد:**\n- **مرخّصة (licensed)**: الخلوي، WiMAX، **NB-IoT**؛ للمدى البعيد، **باشتراك**، وجودة خدمة أفضل.\n- **غير مرخّصة (unlicensed)**: نطاقات **ISM** (Wi-Fi، Bluetooth، WPAN)؛ للمدى القصير، **بلا استعمال حصري** مضمون.\n- الطيف تنظمه **ITU** و **FCC**.\n- **ISM (Industrial, Scientific, Medical)**: **مجاني**، للأجهزة قصيرة المدى منخفضة الطاقة والمعدل. **3 نطاقات**: **902–928 MHz**، **2.4 GHz** (الصحيح 2.400–2.4835 GHz، انظر ملاحظات المصدر)، **5.725–5.850 GHz**. استعمالاتها الأولى: العلاج الحراري، **أفران الميكروويف**، التسخين بالراديو.\n\n**ج) الطوبولوجيا:**\n- **Star**: في التقنيات **القصيرة والبعيدة** (Bluetooth، LPWA، Cellular)، الأجهزة تتصل **مباشرة بـ hub أو بوابة**.\n- **Mesh**: في التقنيات **المتوسطة** (Wi-Fi، **802.15.4**)، روابط peer-to-peer **لتوسيع التغطية**؛ يحتاج **تحسين الطاقة** للعقد ذات البطاريات.\n\n**د) الطاقة:** الأجهزة تُغذّى مباشرة أو **ببطاريات**؛ و **LPWA** مُحسّنة لذلك.\n\n**هـ) الأجهزة المقيدة (RFC 7228):** موارد محدودة (حوسبة، ذاكرة، تخزين، طاقة، شبكة) و**قد لا تدعم مكدس IP كاملاً**، بعكس الأجهزة القوية (هاتف، خادم).\n\n**و) Constrained-node networks (LLN):** أمثلة **IEEE 802.15.4 RF**، **IEEE 1901.2a PLC**، **LPWA**؛ يجب أن تدير حدود الطاقة والتداخل البيئي.\n\n### 3) اتجاه نقل البيانات: one-hop و multi-hop (الشرائح 141–143)\n- **One-hop**: الجهاز يرسل **مباشرة** إلى التطبيق/البوابة.\n- **Multi-hop**: البيانات **تُمرَّر عبر عقد وسيطة**؛ شائع في **capillary networks و WSN**؛ العقد تعمل **كموجهات** فتمدّ الاتصال أبعد من مداها.\n- فوائد multi-hop: **تداخل أقل، استعمال أفضل للطيف، تغطية أوسع، توازن الحمل، طاقة أقل**.\n\n### 4) Duplex و Simplex (الشرائح 144–146)\n| النمط | الاتجاه | مثال |\n|---|---|---|\n| **Full-duplex** | اتجاهان **في نفس الوقت**؛ **duplexers** تفصل Tx و Rx عند استعمال ترددين مختلفين؛ يحسّن الكفاءة الطيفية | الهاتف |\n| **Half-duplex** | اتجاهان لكن **واحد يرسل في كل مرة** (بالتناوب) | **Walkie-talkie** |\n| **Simplex** | اتجاه **واحد فقط** من A إلى B | راديو AM/FM، جهاز التحكم عن بعد |\n\n### 5) Uplink و Downlink (الشرائح 147–149)\n- عموماً (الخلوي/الأقمار): **Uplink** = من **جهاز المستخدم إلى البنية التحتية**، و**upconverter** يحوّل baseband إلى RF. **Downlink** = من **البنية إلى الجهاز** (مثال GSM: **935–960 MHz**)، و**downconverter** يحوّل RF إلى baseband.\n- في IoT:\n  - **Uplink** = **الجهاز ← السحابة**: بيانات الحساسات، تقارير الأحداث (**device-to-cloud**).\n  - **Downlink** = **السحابة ← الجهاز**: **أوامر، تحديثات firmware، إشعارات، نتائج**.\n- في البروتوكولات:\n\n| | Uplink | Downlink |\n|---|---|---|\n| **MQTT** | الجهاز **ينشر (publish)** للـ broker | الجهاز **يشترك (subscribe)** في الأوامر |\n| **LoRaWAN** | الحساس ← البوابة ← network server | network server ← البوابة ← الجهاز |\n| **CoAP** | الجهاز يرسل طلبات REST (GET، POST) للخادم | الخادم يرسل ردوداً أو أوامر |\n\n### 6) نماذج الاتصال (الشرائح 150–154) ⭐\n**من منظور الجهاز:**\n- **Device-to-Device (D2D)**: **تفاعل مباشر** بين الأجهزة **بلا متحكم مركزي**. بروتوكولات: **ISO 18000، IEEE 802.15.4، ZigBee**. التحدي: **التوافق (interoperability)**.\n- **Device-to-Gateway (D2G)**: الأجهزة أو شبكاتها تتصل بشبكات أخرى **عبر بوابة**، وهي **نقطة الاتصال المركزية** (سلكية أو لاسلكية/خلوية). تطبيقات: تحديد الموقع الآني وتتبع المواد (بطاقات ذكية، GPS).\n- **Device-to-Cloud (D2C)**: الجهاز يرسل بياناته **للسحابة** للتخزين والتحليل والفعل؛ قرار سحابي ووصول عن بعد. بروتوكولات: **MQTT، HTTP**.\n\n**من المنظور التشغيلي (أنماط تبادل الرسائل):**\n- **Request-Response**: العميل يطلب والخادم يجيب. **HTTP، REST APIs**.\n- **Publish-Subscribe**: **publishers** (مصادر) ← **broker** (مدير الرسائل) ← **consumers** المشتركون. مثال: **MQTT**.\n- **Push-Pull**: المنتجون **يدفعون** البيانات إلى **queues**، والمستهلكون **يسحبونها**؛ الطوابير **مخزن مؤقت** يعالج اختلاف سرعة الإنتاج والاستهلاك. مثال: حساسات رطوبة التربة ترسل لمستودع، والمزارع يأخذ عند الحاجة.\n- **Exclusive Pair**: اتصال **دائم ثنائي الاتجاه** بين عميل وخادم، **زمن حقيقي**؛ مثال نظام أمن منزلي بـ **WebSockets**.\n\n### 7) تقنيات الاتصال (الشرائح 155–173)\n- الأجهزة تتصل **سلكياً أو لاسلكياً**، عبر شبكات **IP** أو شبكات محلية **غير IP** أكفأ تصل للإنترنت عبر **بوابات ذكية**. أغلب أنظمة IoT = **LLN**.\n- **سلكي:** Ethernet، **PLC**، MS/TP. **لاسلكي:** حيوي للأجهزة ذات البطاريات (روابط منخفضة الطاقة).\n- كل تقنية تعمل في **الطبقات Physical و Link و Network**. أمثلة: 802.15.4، low-power Wi-Fi، 6LoWPAN، RFID، NFC، Sigfox، LoRaWAN، بروتوكولات خاصة.\n\n**أ) التقنيات التقليدية** (WPAN، WLAN، MAN، GNSS، Cellular): الأولى (Bluetooth، ZigBee، Wi-Fi) موثوقة وسريعة لكن: **تكلفة وطاقة أعلى** (Wi-Fi، Bluetooth) أو **مدى قصير** بطاقة أقل (ZigBee، BLE).\n\n| التقنية | أهم الأرقام والخصائص (حسب الدرس) |\n|---|---|\n| **WPAN عامة** | تشمل WBAN و MBAN (طبي/شخصي)؛ تقليل الطاقة قد يعني إشارة أضعف، فقد حزم أكبر، سرعة أقل |\n| **RFID** | قصير المدى، بلا تلامس، **تعريف وتتبع الأشياء** |\n| **ZigBee** | مبني على **IEEE 802.15.4**، **2.4 GHz ISM**، طوبولوجيات **star، mesh، cluster-tree**، حتى **65,000 جهاز**، أنواع FFD و RFD و coordinator |\n| **Bluetooth / BLE** | **IEEE 802.15.1**، **2.4 GHz**، **10–100 م**؛ **BLE منذ v4.0**: طاقة منخفضة، مكدس مختصر، **40 قناة بعرض 2 MHz** |\n| **NFC** | **13.56 MHz**، مدى **4 سم**، آمن، أوضاع active و passive، الدفع، بلا إعداد، أوفر من Bluetooth، **ISO/IEC 14443** |\n| **Z-Wave** | أتمتة المنزل، **sub-1 GHz**، من ZenSys، **5 طبقات** (physical، MAC، transfer، routing، application)، **مدى أطول من ZigBee** |\n| **DSRC** | **5.9 GHz**، ثنائي الاتجاه، النقل: **V2V و V2I**، تنبيهات، دفع الرسوم، e-parking |\n| **ANT / ANT+** | معدل منخفض، طاقة منخفضة جداً، **2.4 GHz**، **GFSK + TDMA**، اللياقة (حزام النبض) |\n| **Wi-Fi (WLAN)** | **IEEE 802.11**، حتى **100 م**، **1 Mb/s إلى 6.75 Gb/s**، 2.4 و 5 GHz؛ **802.11ah (Wi-Fi HaLow)** لـ IoT: طاقة أقل، مدى أطول |\n| **MAN** | WiMAX |\n| **GNSS** | GPS، Glonass، Galileo، Compass: تغطية عالمية، الموقع والسرعة والوقت |\n| **Cellular** | 2G–4G (UMTS، GPRS، EDGE، LTE)، دائم الاتصال (SCADA)، يستهلك طاقة؛ **5G**: سرعة، تأخير منخفض |\n\n**ب) تقنيات خاصة بـ IoT (LPWA):** التقليدية لا تناسب **المدى البعيد + الطاقة المنخفضة**. **LPWA** (LoRa، Sigfox، Ingenu، Dash7، Weightless، Telensa): تغطية واسعة، طاقة وتكلفة منخفضة **مقابل السرعة والتأخير**. لأجهزة **قليلة البيانات وقليلة الحركة**، **بلا معيار عالمي واحد**، وتسد الفجوة بين الخلوي والقصير المدى.\n\n| | **LTE-M** | **NB-IoT** | **LoRaWAN** |\n|---|---|---|---|\n| الجهة | 3GPP (خلوي، 4G) | 3GPP (LPWA خلوي) | LoRa Alliance (غير خلوي) |\n| الطيف | مرخّص | مرخّص | **غير مرخّص** (868 MHz أوروبا، 915 MHz أمريكا) |\n| أرقام الدرس | عرض **1.4 MHz**، ~**200 kbps**، **half-duplex**، **eDRX**، Release 13، تجاري منذ 2017 | اختراق قوي للإشارة، بطارية طويلة، أوضاع **Standalone، In-Band، Guard Band**، بيانات **non-IP**، OFDMA، «40 kbps–10 Mbps» | **0.3–50 kbps**، حتى **15 km**، تعديل **CSS** (chirp spread spectrum)، أمن **AES** |\n\n**ج) تقنيات لاسلكية مبنية على IP:** التقنيات **غير IP** (Bluetooth، RFID، NFC) محصورة في الشبكات الشخصية القصيرة. لتوسيع المدى مع الطاقة المنخفضة ظهرت تكييفات IP: **ZigBee IP، Low Power Wi-Fi، IPSO، WSN for Smart Objects، 6LoWPAN**.\n**د) ناشئة:** VLC، SDN، **NFV**، Wireless Mesh، **MANET، VANET**.\n\n### 8) مكدسات البروتوكولات (الشرائح 174–181) ⭐\n- **Protocol stack** = إطار **طبقات**، كل طبقة لها وظيفة في تدفق البيانات، لاتصال منظم.\n- بروتوكولات IoT **3 أنواع**:\n  1. **General-purpose** (مثل **IP، SNMP**): إدارة الشبكة والاتصال.\n  2. **Lightweight** (مثل **CoAP**): **للأجهزة المقيدة**.\n  3. **Device/vendor-specific** وواجهات تحتاج أدوات خاصة.\n- **TCP/IP التقليدي غير كافٍ** مع نمو IoT؛ IoT يستعمل **مكدساً من 4 طبقات** (مبني على ISO) محسّناً للطاقة والكفاءة:\n\n| الطبقة | الدور | بروتوكولات IoT |\n|---|---|---|\n| **Physical** | نقل البيانات الخام (إشارات راديو): التردد، التعديل، الترميز | Wi-Fi، Bluetooth، ZigBee، Z-Wave، LoRa، Sigfox، Cellular |\n| **Network** | توجيه البيانات بين الأجهزة | **RPL**: يبني **DAG** لتوجيه منخفض الطاقة؛ عقد **storing أو non-storing** |\n| **Transport** | | **TCP**: موثوق لكنه **ثقيل**؛ **UDP**: خفيف، بلا اتصال، **المفضل**؛ DCCP: البث و VoIP؛ SCTP: موثوقية وحماية من الهجمات |\n| **Application** | تنسيق البيانات والاتصال | **HTTP**: ثقيل؛ **CoAP**: مضغوط، **ثنائي (binary)**، ضغط الترويسة؛ **MQTT**: publish/subscribe خفيف؛ **MQTT-SN**: حمل أقل، تخزين مؤقت للرسائل |\n\n- **لماذا بروتوكولات خفيفة؟** الأجهزة الصغيرة (حساسات، أجهزة قابلة للارتداء) **لا تتحمل** بروتوكولات الإنترنت الثقيلة. البحث يهدف لبروتوكولات **قليلة الموارد** (توجيه، QoS، أمن، إدارة الموارد، توافق) **مع الحفاظ** على قابلية التوسع والموثوقية.\n- **OMA LWM2M**: اتصال بين الخوادم والأجهزة المقيدة، يركّز على: **1. إدارة الأجهزة عن بعد**، **2. تبادل البيانات والخدمات**. يدير الموارد **ككائنات (objects)** قابلة للإعداد، ويعمل غالباً **مع CoAP**.\n- **CoAP**: **متوافق مع HTTP**، يدعم **multicast**، ويستعمل **UDP** لحمل قليل.\n\n### 9) التطبيقات ومتطلباتها (الشرائح 183–189)\n- المجالات: الطاقة، اللوجستيك، الشبكة الذكية، الصحة، أتمتة المباني، الإلكترونيات الاستهلاكية.\n- **دوافع النمو (4):** انخفاض التكاليف (حوسبة، حساسات، Wi-Fi)، توسع الشبكات، تطور البرمجيات، تقنيات منخفضة الطاقة **معيارية**.\n- **متطلبات الأجهزة (3):** **طاقة منخفضة**، **توافق واسع**، **إدارة المعاملات النانوية** (مليارات المعاملات الصغيرة؛ **Blockchain** حل واعد).\n- **متطلبات التطبيقات (5):** **قابلية التوسع**، **التوافق** (معايير مشتركة)، **الأمن والخصوصية**، **الموثوقية و QoS** (تأخير منخفض، تحسين الطيف وقدرة الإرسال ونقل الحوسبة)، **معمارية مفتوحة** (**SOA** ومنصة خدمات مفتوحة).\n- **دورة عمل التطبيق (4):** **Collect** (جمع) ← **Communicate** (نقل آمن عبر موجهات و switches و firewalls) ← **Analyze** (تحليل) ← **Act** (فعل).\n\n### 10) حالة استعمال: الصحة الإلكترونية e-Health (الشرائح 190–200)\n- **WHO**: e-Health = **استعمال ICT بتكلفة فعّالة وبأمان** في الصحة. يشمل المعلوماتية الطبية، **telemedicine**، bioinformatics.\n- **IoHT (Internet of Health Things)**: أجهزة ذكية + هاتف + سحابة ← مراقبة آنية، تشخيص أسرع؛ لكن **مخاوف أمن وخصوصية**.\n- **فوائد:** مراقبة مستمرة عن بعد، استقلالية المريض، وقاية وكفاءة وتكلفة أقل، تحسين المستشفى وإدارة المعدات. **مخاطر:** البيانات الصحية عرضة للهجمات والبرمجيات الخبيثة، أجهزة غير آمنة، ثغرات تهدد الخصوصية والموثوقية.\n- أمثلة: **H2** (ضغط الدم)، **Smart Hospital** (تتبع المرضى والطاقم)، **Medical Fridges**، **مراقبة المسنين في البيت**.\n- **معمارية e-Health من 3 طبقات:** أجهزة طبية ← **شبكة آمنة** ← **منصة سحابية** (تخزين، تحليل BI، تنبيهات آنية، خدمات صحية لطرف ثالث).\n- الحساسات: **قابلة للارتداء أو مزروعة** (نبض، حرارة، ضغط)، مراقبة مستمرة، إرسال لاسلكي لجهاز أو موجه قريب.\n- **BAN (معيار IEEE 802.15 BAN):** أجهزة منخفضة الطاقة تعمل «**on, in, or around**» جسم الإنسان؛ تطبيقات طبية، عناية شخصية، ترفيه. التاريخ: **1995** WPAN، **2001** مصطلح BAN. تقنيات: Wi-Fi، GSM، 3G، 4G، WLAN، Bluetooth، ZigBee، WMTS، UWB.\n- **WBAN مقابل WSN:** WBAN تسمح **بتنقل المستخدم** (WSN ثابتة)، **أوفر طاقة**، حساسات **رخيصة**، مصممة لتفاعل الإنسان مع الشبكة.\n- **دمج IoT و WBAN:** WBAN هي **طبقة اكتساب البيانات** («الأقرب لجسم الإنسان»)؛ طبقة **beyond-BAN** تربط الأجهزة الشخصية بالإنترنت؛ يتيح مراقبة ذكية رخيصة، اتصال **body-to-body (BBN)** وشيء-لشيء، حتى بلا بنية تحتية.\n- **سير العمل (5):** حساسات WBAN تجمع ← توجيه و Wi-Fi إلى الإنترنت ← مركز معالجة البيانات ← قاعدة البيانات ونظام التحكم ← المراكز الصحية المرخصة تصل للبيانات (تشخيص، تنبيه).\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 11) فئات الأجهزة المقيدة في RFC 7228\nالشريحة 139 تذكر RFC 7228 دون الأرقام. هذه الأرقام **من RFC 7228 نفسه** (الجدول 1)، للفهم:\n\n| الفئة | RAM (بيانات) | Flash (كود) | المعنى |\n|---|---|---|---|\n| **Class 0 (C0)** | أقل بكثير من 10 KiB | أقل بكثير من 100 KiB | لا يستطيع الاتصال بالإنترنت مباشرة بأمان؛ يحتاج **بوابة/وكيل** |\n| **Class 1 (C1)** | ~10 KiB | ~100 KiB | لا يحمل مكدس HTTP/TLS كاملاً، لكن يستعمل **CoAP over UDP** |\n| **Class 2 (C2)** | ~50 KiB | ~250 KiB | يحمل مكدساً قريباً من الأجهزة العادية، ويستفيد من البروتوكولات الخفيفة |\n\n### 12) حل أسئلة الامتحان من هذا الدرس\n<span class=\"label-src\">من امتحان 2025/26</span>\n- **QCM 4: «which is considered a lightweight protocol for constrained devices?»** a) IP، b) CoAP. الجواب **b) CoAP**. الشريحة 174 حرفياً: «**Lightweight (e.g., CoAP)** for resource-constrained devices»، بينما **IP** مذكور في **general-purpose**.\n- **QCM 5: «An IoT Communication model can be»** a) D2C، b) D2D. الجواب **a و b معاً**: كلاهما من نماذج الشريحة 150. (سؤال متعدد الأجوبة: لا تختر واحداً فقط.)\n- **صح/خطأ 2: «D2D is the IoT communication model enabling direct interaction between IoT devices»** = **True** (الشريحة 150: «direct interaction… without a central controller»).\n\n### 13) كيف تختار النموذج في سؤال حالة؟\n| إذا كان… | النموذج |\n|---|---|\n| جهازان يتبادلان مباشرة بلا وسيط (مفتاح ZigBee يشغل مصباحاً) | **D2D** |\n| حساسات بتقنية غير IP (802.15.4، BLE) تحتاج **ترجمة** للوصول للإنترنت | **D2G** |\n| جهاز له IP واتصال (Wi-Fi/خلوي) يرسل للسحابة بـ MQTT/HTTP | **D2C** |\n\n- **في سؤال الحالة 2025/26:** عقد 6LoWPAN تتكلم فيما بينها (mesh) = **D2D**، وتصل الخادم البعيد **عبر edge router** = **D2G** (ثم السحابة/الخادم).\n- **CoAP مقابل MQTT:** CoAP = **request-response** (REST على UDP)، و MQTT = **publish-subscribe** عبر broker (على TCP). [ناقص: يحتاج المصدر] الدرس لا يذكر أن MQTT يعمل على TCP؛ هذه معلومة عامة صحيحة.\n\n### 14) ملاحظات على أرقام الشرائح\n- **ISM (الشريحة 136):** مكتوب «2.4–**4.835** GHz»، والصحيح **2.400–2.4835 GHz** (نقطة في غير مكانها). اكتب في الامتحان **2.4 GHz**.\n- **NB-IoT (الشريحة 171):** «40 kbps–10 Mbps»: الحد الأعلى **10 Mbps لا يخص NB-IoT**؛ معدلات NB-IoT الفعلية **بالـ kbps** (مئات kbps على الأكثر). إذا جاء سؤال QCM بنفس رقم الشريحة فاختره، لكن لا تكتب أن NB-IoT سريع.\n- **الشريحة 152:** «MQTTP» خطأ كتابي، المقصود **MQTT**.\n"
+ },
+ "example": {
+  "title": "مثال محلول: حلّل نظام أمن منزلي حسب النماذج والأنماط والاتجاه",
+  "src": "course",
+  "md": "**الوضعية:** بيت فيه حساسات أبواب **ZigBee** تتصل بـ **hub**، والـ hub متصل بالإنترنت عبر Wi-Fi. عند فتح باب يرسل الـ hub إنذاراً للسحابة، والسحابة ترسل إشعاراً لهاتف المالك. المالك يضغط «قفل» في التطبيق فيصل الأمر للقفل الذكي. وتطبيق الهاتف يعرض الكاميرا مباشرة عبر **WebSocket** مفتوح.\n\n**1) نماذج الاتصال (الشريحة 150):**\n- حساس ZigBee ← hub: **D2G** (الـ hub بوابة تترجم ZigBee إلى IP).\n- hub ← السحابة: **D2C**.\n\n**2) الاتجاه (الشرائح 147–148):**\n- الإنذار من الـ hub إلى السحابة = **Uplink**.\n- أمر «قفل» من السحابة إلى القفل = **Downlink**.\n\n**3) الأنماط (الشرائح 151–154):**\n- الإنذار عبر broker (مثلاً MQTT topic `home/door`) = **publish-subscribe**.\n- الكاميرا المباشرة عبر WebSocket = **exclusive pair**.\n\n**4) الطوبولوجيا:** حساسات حول hub = **star**.\n\n**Answer (English, exam style):** *The ZigBee door sensors reach the hub using the device-to-gateway model, since the hub translates ZigBee to IP, and the hub reaches the cloud using the device-to-cloud model. The alarm sent from the hub to the cloud is uplink traffic, and the lock command sent from the cloud to the smart lock is downlink traffic. Alarms are exchanged with the publish-subscribe pattern through a broker (MQTT), while the live camera uses the exclusive-pair pattern over a WebSocket. The sensors form a star topology around the hub.*"
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "مكدس IoT من 4 طبقات وأهم بروتوكولاته (الشرائح 177–179)",
+   "nodes": [
+    {
+     "t": "Application",
+     "d": "CoAP, MQTT, MQTT-SN (not HTTP: heavy)"
+    },
+    {
+     "t": "Transport",
+     "d": "UDP preferred (TCP heavy), DCCP, SCTP"
+    },
+    {
+     "t": "Network",
+     "d": "IPv6 / 6LoWPAN, RPL (DAG)"
+    },
+    {
+     "t": "Physical / Link",
+     "d": "802.15.4, BLE, Wi-Fi, LoRa, Sigfox, cellular"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "Publish-subscribe (الشريحة 152): الناشر لا يعرف المستهلكين، والـ broker يوزع",
+   "nodes": [
+    {
+     "t": "Publisher",
+     "d": "sensor publishes to a topic"
+    },
+    {
+     "t": "Broker",
+     "d": "manages and forwards messages"
+    },
+    {
+     "t": "Subscribers",
+     "d": "receive the topics they subscribed to"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "دورة عمل تطبيق IoT (الشريحة 188)",
+   "nodes": [
+    {
+     "t": "Collect",
+     "d": "sensors and devices"
+    },
+    {
+     "t": "Communicate",
+     "d": "secure transmission"
+    },
+    {
+     "t": "Analyze",
+     "d": "extract insights"
+    },
+    {
+     "t": "Act",
+     "d": "take action"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "ISM band",
+   "ar": "نطاقات صناعية وعلمية وطبية مجانية غير مرخصة"
+  },
+  {
+   "term": "Licensed spectrum",
+   "ar": "طيف مرخّص باشتراك، جودة خدمة أفضل"
+  },
+  {
+   "term": "Constrained device (RFC 7228)",
+   "ar": "جهاز مقيد الموارد قد لا يدعم IP كاملاً"
+  },
+  {
+   "term": "Multi-hop",
+   "ar": "تمرير البيانات عبر عقد وسيطة"
+  },
+  {
+   "term": "Half-duplex",
+   "ar": "اتجاهان بالتناوب (walkie-talkie)"
+  },
+  {
+   "term": "Simplex",
+   "ar": "اتجاه واحد فقط"
+  },
+  {
+   "term": "Uplink",
+   "ar": "من الجهاز إلى الشبكة/السحابة"
+  },
+  {
+   "term": "Downlink",
+   "ar": "من الشبكة/السحابة إلى الجهاز"
+  },
+  {
+   "term": "D2D",
+   "ar": "جهاز مع جهاز مباشرة بلا متحكم مركزي"
+  },
+  {
+   "term": "D2G",
+   "ar": "جهاز إلى شبكات أخرى عبر بوابة"
+  },
+  {
+   "term": "D2C",
+   "ar": "جهاز إلى السحابة (MQTT، HTTP)"
+  },
+  {
+   "term": "Broker",
+   "ar": "وسيط يستقبل المنشور ويوزعه على المشتركين"
+  },
+  {
+   "term": "Push-pull",
+   "ar": "دفع إلى طابور وسحب منه"
+  },
+  {
+   "term": "Exclusive pair",
+   "ar": "اتصال ثنائي دائم (WebSocket)"
+  },
+  {
+   "term": "BLE",
+   "ar": "Bluetooth منخفض الطاقة منذ v4.0، 40 قناة"
+  },
+  {
+   "term": "eDRX",
+   "ar": "استقبال متقطع ممتد لإطالة عمر البطارية في LTE-M"
+  },
+  {
+   "term": "CSS (chirp spread spectrum)",
+   "ar": "تعديل LoRa"
+  },
+  {
+   "term": "CoAP",
+   "ar": "بروتوكول تطبيقات خفيف، REST على UDP، ثنائي"
+  },
+  {
+   "term": "MQTT-SN",
+   "ar": "نسخة MQTT لشبكات الحساسات، حمل أقل"
+  },
+  {
+   "term": "LWM2M",
+   "ar": "إدارة الأجهزة المقيدة عن بعد كـ objects فوق CoAP"
+  },
+  {
+   "term": "WBAN",
+   "ar": "شبكة لاسلكية حول جسم الإنسان، طبقة اكتساب البيانات"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "نماذج الاتصال D2D، D2G، D2C ⭐",
+   "count": "3",
+   "remember": "- **D2D**: مباشر بلا متحكم مركزي؛ ISO 18000، 802.15.4، ZigBee؛ مشكلة التوافق.\n- **D2G**: عبر **بوابة** = نقطة الاتصال المركزية؛ تتبع الموقع، GPS.\n- **D2C**: إلى **السحابة** للتخزين والتحليل؛ **MQTT، HTTP**.",
+   "exam": "From the device perspective there are three IoT communication models. Device-to-device (D2D) enables direct interaction between IoT devices without a central controller, using protocols such as ISO 18000, IEEE 802.15.4 and ZigBee; interoperability is its main challenge. Device-to-gateway (D2G) connects devices or device networks to other networks through a gateway, which is the central connection point (e.g. real-time location and item tracking). Device-to-cloud (D2C) lets devices send their data to the cloud for storage, analysis and action, enabling cloud-based decisions and remote access, typically with MQTT or HTTP.",
+   "hook": "**«زميل، مراقب، إدارة»**.",
+   "one": "مع من يتكلم الجهاز؟"
+  },
+  {
+   "id": "m2",
+   "title": "أنماط تبادل الرسائل",
+   "count": "4",
+   "remember": "- **Request-response**: عميل يطلب، خادم يجيب (HTTP، REST).\n- **Publish-subscribe**: publisher ← **broker** ← subscribers (MQTT).\n- **Push-pull**: push إلى **queue**، pull منها؛ الطابور مخزن مؤقت.\n- **Exclusive pair**: اتصال **دائم ثنائي** (WebSockets).",
+   "exam": "IoT communication patterns are: request-response, where a client sends a request and the server responds (HTTP, REST); publish-subscribe, where publishers send data to a broker that forwards it to the subscribed consumers (MQTT); push-pull, where producers push data into queues and consumers pull it, the queues buffering the difference between production and consumption rates (e.g. soil sensors and a farmer); and exclusive pair, a continuous bidirectional client-server connection for real-time communication (e.g. a home security system using WebSockets).",
+   "hook": "**«سؤال، لوحة إعلانات، صندوق بريد، مكالمة مفتوحة»**.",
+   "one": "كيف تُتبادل الرسائل."
+  },
+  {
+   "id": "m3",
+   "title": "أنواع البروتوكولات و CoAP ⭐",
+   "count": "3 أنواع + 4 خصائص CoAP",
+   "remember": "- **General-purpose**: IP، SNMP.\n- **Lightweight**: **CoAP** (للأجهزة المقيدة).\n- **Vendor-specific**.\n- **CoAP**: مضغوط، **ثنائي**، ضغط الترويسة، **UDP**، **متوافق مع HTTP**، **multicast**، يعمل مع LWM2M.",
+   "exam": "IoT communication protocols are of three types: general-purpose protocols such as IP and SNMP for connectivity and network management, lightweight protocols such as CoAP for resource-constrained devices, and device or vendor-specific protocols and APIs. CoAP is the typical lightweight protocol: it is compact, uses a binary format and header compression, runs over UDP for low overhead, is compatible with HTTP (REST methods GET, POST…) and supports multicast; LWM2M uses it for remote device management.",
+   "hook": "**«IP عام، CoAP خفيف، والباقي خاص»**.",
+   "one": "CoAP = HTTP صغير على UDP."
+  },
+  {
+   "id": "m4",
+   "title": "مكدس IoT من 4 طبقات",
+   "count": "4 طبقات",
+   "remember": "Physical: Wi-Fi، BT، ZigBee، LoRa، Sigfox، Cellular · Network: **RPL** (DAG، storing/non-storing) · Transport: **UDP** مفضل (TCP ثقيل)، DCCP، SCTP · Application: **CoAP**، **MQTT**، MQTT-SN (HTTP ثقيل).",
+   "exam": "Traditional TCP/IP is insufficient for IoT, which uses a four-layer protocol stack optimized for low power. Physical layer: raw radio transmission, frequency and modulation (Wi-Fi, Bluetooth, ZigBee, Z-Wave, LoRa, Sigfox, cellular). Network layer: routing between devices, e.g. RPL, which builds a DAG with storing or non-storing nodes. Transport layer: TCP is reliable but heavy, so UDP, lightweight and connectionless, is preferred; DCCP serves streaming and VoIP, SCTP adds reliability. Application layer: HTTP is heavy, CoAP is compact and binary, MQTT is a lightweight publish/subscribe protocol, and MQTT-SN reduces overhead for low-power devices.",
+   "hook": "**«راديو، RPL، UDP، CoAP/MQTT»**.",
+   "one": "نسخة خفيفة من مكدس الإنترنت."
+  },
+  {
+   "id": "m5",
+   "title": "One-hop مقابل Multi-hop",
+   "count": "تعريفان + 5 فوائد",
+   "remember": "- **One-hop**: مباشرة إلى التطبيق.\n- **Multi-hop**: عبر عقد وسيطة (capillary، WSN)، العقد = موجهات.\n- فوائد multi-hop: تداخل أقل · طيف أفضل · تغطية أوسع · توازن الحمل · طاقة أقل.",
+   "exam": "In an IoT access network, communication is either one-hop, where the device sends its data directly to the application or gateway, or multi-hop, where data is relayed through intermediate nodes that act as routers, as in capillary networks and WSNs. Multi-hop extends communication beyond the direct radio range and brings reduced interference, better spectrum utilization, extended coverage, balanced traffic load and lower energy consumption.",
+   "hook": "**«قفزة واحدة أم سلسلة جيران»**.",
+   "one": "مباشر أم عبر وسطاء."
+  },
+  {
+   "id": "m6",
+   "title": "Full-duplex، Half-duplex، Simplex",
+   "count": "3",
+   "remember": "- **Full**: اتجاهان معاً (duplexer يفصل Tx/Rx).\n- **Half**: اتجاهان بالتناوب (walkie-talkie).\n- **Simplex**: اتجاه واحد (راديو، ريموت).",
+   "exam": "Full-duplex transmission allows simultaneous two-way communication; duplexers separate the transmit and receive signals when different frequencies are used. Half-duplex allows two-way communication but only one device transmits at a time, as with a walkie-talkie. Simplex is one-way only, from the transmitter to the receiver, as in AM/FM broadcasting or a remote control.",
+   "hook": "**«هاتف، لاسلكي الشرطة، راديو السيارة»**.",
+   "one": "كم اتجاهاً وفي نفس الوقت أم لا."
+  },
+  {
+   "id": "m7",
+   "title": "Uplink و Downlink في IoT",
+   "count": "تعريفان + 3 بروتوكولات",
+   "remember": "- **Uplink**: جهاز ← سحابة (بيانات، أحداث) = D2C.\n- **Downlink**: سحابة ← جهاز (أوامر، firmware، إشعارات).\n- MQTT: publish / subscribe · LoRaWAN: حساس←بوابة←server / server←بوابة←جهاز · CoAP: طلب GET/POST / رد.",
+   "exam": "In IoT networks, uplink is the transmission from the devices to the cloud (sensor data, event reports: device-to-cloud), and downlink is the transmission from the cloud to the devices (commands, firmware updates, notifications and processed results). In MQTT, devices publish data to the broker (uplink) and subscribe to commands (downlink); in LoRaWAN, sensors send data to gateways that forward it to the network server (uplink) and the server sends commands back through the gateways (downlink); in CoAP, devices send REST requests to a server (uplink) and the server sends responses or commands (downlink).",
+   "hook": "**«صاعد = من الحساس، نازل = إلى الحساس»**.",
+   "one": "اتجاه البيانات بالنسبة للجهاز."
+  },
+  {
+   "id": "m8",
+   "title": "مرخّص مقابل غير مرخّص، ونطاقات ISM",
+   "count": "مقارنة + 3 نطاقات",
+   "remember": "- **مرخّص**: خلوي، WiMAX، NB-IoT؛ بعيد، باشتراك، QoS أفضل.\n- **غير مرخّص (ISM)**: Wi-Fi، BT، WPAN؛ قصير، مجاني، بلا حصرية.\n- ISM: **902–928 MHz · 2.4 GHz · 5.725–5.850 GHz**.",
+   "exam": "IoT wireless technologies use licensed or unlicensed bands. Licensed bands (cellular, WiMAX, NB-IoT) are used mainly for long range, require a subscription and offer better quality of service. Unlicensed bands, such as the ISM (industrial, scientific and medical) bands used by Wi-Fi, Bluetooth and WPANs, are free and suited to short-range low-power devices but do not guarantee exclusive use. The ISM bands are 902–928 MHz, 2.4–2.4835 GHz and 5.725–5.850 GHz; spectrum use is regulated by bodies such as the ITU and the FCC.",
+   "hook": "**«المرخّص بفلوس ومضمون، ISM مجاني ومزدحم»**.",
+   "one": "من يملك الطيف؟"
+  },
+  {
+   "id": "m9",
+   "title": "LTE-M، NB-IoT، LoRaWAN بالأرقام",
+   "count": "3 تقنيات",
+   "remember": "- **LTE-M**: 3GPP، 4G، **1.4 MHz**، ~200 kbps، **half-duplex**، **eDRX**، Rel. 13.\n- **NB-IoT**: 3GPP LPWA، **Standalone / In-Band / Guard Band**، non-IP data، اختراق قوي.\n- **LoRaWAN**: **0.3–50 kbps**، حتى **15 km**، **868/915 MHz** غير مرخّص، **CSS**، **AES**.",
+   "exam": "LTE-M is a 3GPP standard that lets battery-powered devices connect directly to 4G networks with a reduced 1.4 MHz bandwidth, low data rates (about 200 kbps), half-duplex operation and eDRX for longer battery life (LTE Release 13). NB-IoT is a 3GPP LPWA standard with strong signal penetration and long battery life, deployable in standalone, in-band or guard-band mode, with simplified attachment and non-IP data. LoRaWAN is a non-cellular LPWAN in unlicensed bands (868 MHz in Europe, 915 MHz in the US) with 0.3–50 kbps, a range up to 15 km, chirp spread spectrum modulation and AES security.",
+   "hook": "**«LTE-M يتنقل، NB-IoT يخترق الجدران، LoRa يصل بعيداً مجاناً»**.",
+   "one": "ثلاث LPWA بثلاث شخصيات."
+  },
+  {
+   "id": "m10",
+   "title": "BAN و WBAN في e-Health",
+   "count": "تعريف + 3 خصائص + دور",
+   "remember": "- **BAN** (IEEE 802.15): أجهزة منخفضة الطاقة **on, in, or around** الجسم؛ طبي، عناية، ترفيه.\n- **WBAN** مقابل WSN: **تنقل**، أوفر طاقة، حساسات رخيصة، تفاعل إنسان-شبكة.\n- WBAN = **طبقة اكتساب البيانات** في معمارية e-Health.",
+   "exam": "The IEEE 802.15 BAN standard defines body area networks as interconnected low-power sensor devices operating on, in or around the human body for medical, personal care and entertainment applications. Unlike stationary WSNs, wireless BANs allow user mobility; they are more energy-efficient, use low-cost sensors and are designed for human-network interaction. In an e-Health IoT architecture the WBAN is the data acquisition layer, closest to the body, and a beyond-BAN layer connects the personal devices to the Internet.",
+   "hook": "**«شبكة تلبسها»**.",
+   "one": "حساسات على الجسم تغذي السحابة الطبية."
+  }
+ ],
+ "mistakes": [
+  "اختيار **IP** كبروتوكول خفيف: IP **general-purpose**، والخفيف **CoAP** (فخ QCM 4).",
+  "في QCM 5 اختيار D2C فقط: السؤال **متعدد الأجوبة** و **D2D و D2C** كلاهما نموذج صحيح.",
+  "قول إن **TCP مفضل** في IoT: الدرس يقول **UDP** هو المفضل، و TCP ثقيل.",
+  "الخلط بين **uplink** و **downlink**: الأوامر وتحديثات firmware = **downlink**.",
+  "كتابة ISM «2.4–4.835 GHz» كما في الشريحة: الصحيح **2.4–2.4835 GHz**.",
+  "قول إن LoRaWAN يستعمل طيفاً مرخّصاً: **غير مرخّص** (868/915 MHz)."
+ ],
+ "think": [
+  {
+   "q": "لماذا يفضل IoT بروتوكول UDP مع أنه لا يضمن وصول الرسائل؟",
+   "a": "لأن **TCP ثقيل**: مصافحة ثلاثية، حالة اتصال، إعادة إرسال وتحكم في الازدحام، وهذا يستهلك ذاكرة وطاقة لا يملكها جهاز مقيد. UDP **خفيف وبلا اتصال**، والموثوقية تُضاف عند الحاجة **في طبقة التطبيق** (رسائل CoAP المؤكدة)."
+  },
+  {
+   "q": "شبكة سيارات تتبادل تنبيهات الحوادث مباشرة ومع إشارات المرور. أي تقنية في الدرس؟ وأي نموذج؟",
+   "a": "**DSRC** على **5.9 GHz** (V2V و V2I، تأخير منخفض، الشريحة 165). السيارة مع السيارة = **D2D**؛ السيارة مع البنية (إشارة المرور/OBU كبوابة) = **D2G**."
+  },
+  {
+   "q": "لماذا يحتاج جهاز Class 0 إلى بوابة حتى يصل إلى الإنترنت؟",
+   "a": "لأنه **لا يتحمل مكدس IP كاملاً** (RFC 7228، الشريحة 139). البوابة تتكلم معه ببروتوكول بسيط، ثم **تترجم** إلى IP: هذا نموذج **D2G**."
+  }
+ ],
+ "check": [
+  {
+   "id": "net-03-q1",
+   "type": "mcq",
+   "q": "In the context of IoT network protocols, which is considered a lightweight protocol for constrained devices?",
+   "options": [
+    "IP",
+    "CoAP",
+    "SNMP",
+    "HTTP"
+   ],
+   "answer": 1,
+   "explain": "⭐ QCM 4 في امتحان 2025/26؛ الشريحة 174."
+  },
+  {
+   "id": "net-03-q2",
+   "type": "tf",
+   "q": "Device-to-Device (D2D) is the IoT communication model enabling direct interaction between IoT devices.",
+   "answer": true,
+   "explain": "⭐ صح/خطأ 2 في امتحان 2025/26؛ الشريحة 150."
+  },
+  {
+   "id": "net-03-q3",
+   "type": "mcq",
+   "q": "Which communication pattern uses a broker between data sources and receivers?",
+   "options": [
+    "Request-response",
+    "Publish-subscribe",
+    "Exclusive pair",
+    "Simplex"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 152 (MQTT)."
+  },
+  {
+   "id": "net-03-q4",
+   "type": "mcq",
+   "q": "A walkie-talkie is an example of:",
+   "options": [
+    "Simplex",
+    "Half-duplex",
+    "Full-duplex",
+    "Multiplexing"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 145."
+  },
+  {
+   "id": "net-03-q5",
+   "type": "tf",
+   "q": "In IoT, downlink carries commands and firmware updates from the cloud to the devices.",
+   "answer": true,
+   "explain": "الشريحة 148."
+  },
+  {
+   "id": "net-03-q6",
+   "type": "mcq",
+   "q": "Which transport protocol is preferred for IoT according to the course?",
+   "options": [
+    "TCP",
+    "UDP",
+    "SCTP",
+    "DCCP"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 179: TCP ثقيل، UDP خفيف وبلا اتصال."
+  },
+  {
+   "id": "net-03-q7",
+   "type": "mcq",
+   "q": "LoRaWAN uses which modulation?",
+   "options": [
+    "QAM",
+    "OFDMA",
+    "Chirp spread spectrum (CSS)",
+    "GFSK with TDMA"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 172."
+  },
+  {
+   "id": "net-03-q8",
+   "type": "mcq",
+   "q": "NFC operates at:",
+   "options": [
+    "2.4 GHz within 100 m",
+    "13.56 MHz within about 4 cm",
+    "868 MHz up to 15 km",
+    "5.9 GHz for V2V"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 163."
+  },
+  {
+   "id": "net-03-q9",
+   "type": "tf",
+   "q": "Licensed bands require a subscription but offer better service quality, while unlicensed ISM bands do not guarantee exclusive use.",
+   "answer": true,
+   "explain": "الشريحة 134."
+  },
+  {
+   "id": "net-03-q10",
+   "type": "mcq",
+   "q": "Which is NOT a benefit of multi-hop communication listed in the course?",
+   "options": [
+    "Reduced interference",
+    "Extended coverage",
+    "Balanced traffic load",
+    "Guaranteed lower latency"
+   ],
+   "answer": 3,
+   "explain": "الفوائد (الشريحة 142): تداخل أقل، طيف أفضل، تغطية أوسع، توازن الحمل، طاقة أقل. التأخير قد **يزيد** مع القفزات."
+  },
+  {
+   "id": "net-03-q11",
+   "type": "mcq",
+   "q": "OMA LWM2M focuses on:",
+   "options": [
+    "remote device management and data/service exchange",
+    "video streaming",
+    "cellular billing",
+    "spectrum regulation"
+   ],
+   "answer": 0,
+   "explain": "الشريحة 181."
+  },
+  {
+   "id": "net-03-q12",
+   "type": "mcq",
+   "q": "In an e-Health IoT architecture, the WBAN is:",
+   "options": [
+    "the data acquisition layer",
+    "the cloud analytics layer",
+    "the core network",
+    "the billing system"
+   ],
+   "answer": 0,
+   "explain": "الشريحة 199."
+  },
+  {
+   "id": "net-03-q13",
+   "type": "short",
+   "q": "Give the four stages of the IoT application workflow.",
+   "model": "Collect (data from sensors), communicate (secure transmission), analyze (extract insights), act (take actions based on the analysis)."
+  },
+  {
+   "id": "net-03-q14",
+   "type": "short",
+   "q": "Name the three types of IoT communication protocols with one example each.",
+   "model": "General-purpose protocols (IP, SNMP), lightweight protocols for constrained devices (CoAP), and device or vendor-specific protocols and APIs."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "D2D · D2G · D2C",
+   "back": "مباشر بلا متحكم · عبر بوابة · إلى السحابة (MQTT، HTTP)"
+  },
+  {
+   "front": "4 أنماط رسائل",
+   "back": "Request-response · Publish-subscribe · Push-pull · Exclusive pair"
+  },
+  {
+   "front": "بروتوكول خفيف ⭐",
+   "back": "CoAP (و IP = general-purpose)"
+  },
+  {
+   "front": "TCP أم UDP في IoT؟",
+   "back": "UDP: خفيف وبلا اتصال؛ TCP ثقيل"
+  },
+  {
+   "front": "Full / Half / Simplex",
+   "back": "معاً / بالتناوب (walkie-talkie) / اتجاه واحد (راديو)"
+  },
+  {
+   "front": "Uplink / Downlink",
+   "back": "جهاز ← سحابة / سحابة ← جهاز (أوامر، firmware)"
+  },
+  {
+   "front": "ISM bands",
+   "back": "902–928 MHz · 2.4–2.4835 GHz · 5.725–5.850 GHz"
+  },
+  {
+   "front": "LTE-M",
+   "back": "1.4 MHz · ~200 kbps · half-duplex · eDRX · Rel. 13"
+  },
+  {
+   "front": "NB-IoT",
+   "back": "3GPP LPWA · Standalone / In-band / Guard band · non-IP data"
+  },
+  {
+   "front": "LoRaWAN",
+   "back": "0.3–50 kbps · 15 km · 868/915 MHz · CSS · AES"
+  },
+  {
+   "front": "ZigBee",
+   "back": "802.15.4 · 2.4 GHz · star/mesh/cluster-tree · 65,000 جهاز"
+  },
+  {
+   "front": "BLE",
+   "back": "802.15.1 · منذ v4.0 · 40 قناة × 2 MHz"
+  },
+  {
+   "front": "مدى: short / medium / long",
+   "back": "عشرات م (BT، VLC) / < ميل (Wi-Fi، 802.15.4) / > ميل (خلوي، LPWA)"
+  },
+  {
+   "front": "WBAN",
+   "back": "on, in, around الجسم · تنقل · طبقة اكتساب البيانات"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Slide 132: IoT communication definition and key considerations",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Slides 133–140: range, bands, ITU/FCC, ISM, topology, power, RFC 7228, constrained-node networks (137 image)",
+   "where": "الشرح 2، أعمق 11 و 14، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Slides 141–143: one-hop vs multi-hop",
+   "where": "الشرح 3، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Slides 144–146: full-duplex, half-duplex, simplex",
+   "where": "الشرح 4، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Slides 147–149: uplink/downlink (RF, IoT, MQTT, LoRaWAN, CoAP)",
+   "where": "الشرح 5، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Slides 150–154: D2D, D2G, D2C; request-response, publish-subscribe, push-pull, exclusive pair",
+   "where": "الشرح 6، المثال، المخطط 2، للحفظ 1–2",
+   "ok": true
+  },
+  {
+   "src": "Slides 155–168: wired/wireless technologies, conventional WPAN/WLAN/MAN/GNSS/cellular (157–158 images)",
+   "where": "الشرح 7أ",
+   "ok": true
+  },
+  {
+   "src": "Slides 169–173: LPWA, LTE-M, NB-IoT, LoRaWAN, IP-based technologies, emerging",
+   "where": "الشرح 7ب–د، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "Slides 174–181: protocol stacks, 4-layer stack, lightweight protocols, LWM2M, CoAP (176–177, 182 images)",
+   "where": "الشرح 8، المخطط 1، للحفظ 3–4",
+   "ok": true
+  },
+  {
+   "src": "Slides 183–189: applications, drivers, requirements, workflow (184, 189 images)",
+   "where": "الشرح 9، المخطط 3",
+   "ok": true
+  },
+  {
+   "src": "Slides 190–200: e-Health, IoHT, architecture, sensors, BAN/WBAN, integration (194, 196 images)",
+   "where": "الشرح 10، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26: QCM 4, QCM 5, TF 2",
+   "where": "أعمق 12، السؤالان 1–2",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "**الشريحة 136:** نطاق ISM مكتوب «2.4–4.835 GHz»، والصحيح **2.400–2.4835 GHz**.",
+  "**الشريحة 171:** سرعة NB-IoT «40 kbps–10 Mbps»: الحد 10 Mbps لا يخص NB-IoT (معدلاته بالـ kbps). احفظ رقم الشريحة لسؤال QCM فقط.",
+  "**الشريحة 152:** «MQTTP» خطأ كتابي، المقصود MQTT.",
+  "الشريحة 139 تذكر RFC 7228 **دون أرقام الفئات**؛ جدول الفئات في «أعمق 11» من RFC 7228 نفسه (توضيح إضافي).",
+  "الشرائح 137، 157–158، 176–177، 182، 184، 189، 194، 196 **صور**؛ اعتمدنا النص المجاور."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "لنختار كيف يتكلم جهاز IoT ننظر إلى المدى والطيف والطاقة وقدرات الجهاز. ثم نحدد **نموذج الاتصال**: جهاز مع جهاز، أو عبر بوابة، أو إلى السحابة، والبروتوكول الخفيف.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "مكدس IoT من 4 طبقات وأهم بروتوكولاته (الشرائح 177–179)",
+    "items": [
+     {
+      "t": "Application",
+      "d": "CoAP, MQTT, MQTT-SN (not HTTP: heavy)"
+     },
+     {
+      "t": "Transport",
+      "d": "UDP preferred (TCP heavy), DCCP, SCTP"
+     },
+     {
+      "t": "Network",
+      "d": "IPv6 / 6LoWPAN, RPL (DAG)"
+     },
+     {
+      "t": "Physical / Link",
+      "d": "802.15.4, BLE, Wi-Fi, LoRa, Sigfox, cellular"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Publish-subscribe (الشريحة 152): الناشر لا يعرف المستهلكين، والـ broker يوزع",
+    "items": [
+     {
+      "t": "Publisher",
+      "d": "sensor publishes to a topic"
+     },
+     {
+      "t": "Broker",
+      "d": "manages and forwards messages"
+     },
+     {
+      "t": "Subscribers",
+      "d": "receive the topics they subscribed to"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "دورة عمل تطبيق IoT (الشريحة 188)",
+    "items": [
+     {
+      "t": "Collect",
+      "d": "sensors and devices"
+     },
+     {
+      "t": "Communicate",
+      "d": "secure transmission"
+     },
+     {
+      "t": "Analyze",
+      "d": "extract insights"
+     },
+     {
+      "t": "Act",
+      "d": "take action"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "اختيار **IP** كبروتوكول خفيف: IP **general-purpose**، والخفيف **CoAP** (فخ QCM 4).",
+   "في QCM 5 اختيار D2C فقط: السؤال **متعدد الأجوبة** و **D2D و D2C** كلاهما نموذج صحيح.",
+   "قول إن **TCP مفضل** في IoT: الدرس يقول **UDP** هو المفضل، و TCP ثقيل."
+  ],
+  "lesson": [
+   {
+    "h": "النماذج الثلاثة",
+    "md": "من جهاز إلى جهاز مباشرة بلا متحكم مركزي، ومشكلته التوافق. ومن جهاز إلى بوابة هي نقطة الاتصال المركزية. ومن جهاز إلى السحابة للتخزين والتحليل عبر MQTT أو HTTP."
+   },
+   {
+    "h": "أنماط الرسائل",
+    "md": "طلب ورد مثل HTTP. ونشر واشتراك مثل MQTT حيث الناشر لا يعرف المشتركين، والـ broker يوزّع. ودفع وسحب عبر طابور يخزّن الرسائل مؤقتاً.",
+    "v": 1
+   },
+   {
+    "h": "البروتوكول CoAP",
+    "md": "بروتوكول **خفيف** للأجهزة المقيدة: مضغوط وثنائي، يعمل فوق **UDP**، ومتوافق مع HTTP، ويدعم multicast. أما IP و SNMP فبروتوكولات عامة."
+   },
+   {
+    "h": "المكدس بأربع طبقات",
+    "md": "الطبقة المادية: Wi-Fi و ZigBee و LoRa. والشبكة: RPL. والنقل: UDP مفضّل لأن TCP ثقيل. والتطبيق: CoAP و MQTT، و HTTP ثقيل.",
+    "v": 0
+   },
+   {
+    "h": "المرخّص وغير المرخّص",
+    "md": "المرخّص مثل الخلوي و NB-IoT: بعيد وباشتراك وجودة أفضل. وغير المرخّص ISM مثل Wi-Fi و Bluetooth: قصير ومجاني. ونطاقات ISM: 902 إلى 928 MHz، و 2.4 GHz، و 5.725 إلى 5.850 GHz."
+   },
+   {
+    "h": "قفزة أم عدة قفزات",
+    "md": "في القفزة الواحدة يصل الجهاز مباشرة. وفي عدة قفزات تمر البيانات عبر عقد وسيطة، والفائدة: تداخل أقل، وتغطية أوسع، وتوازن حمل، وطاقة أقل."
+   }
+  ]
+ }
+}

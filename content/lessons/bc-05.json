@@ -1,0 +1,793 @@
+{
+ "id": "bc-05",
+ "module": "bc",
+ "n": 5,
+ "title": "بنية البلوكشين (1): الطبقات، الكتلة، المعاملة، والحالة",
+ "titleSrc": "Session 5 of 12 — Blockchain Structure I",
+ "source": {
+  "file": "session05_Blockchain_Structure_I.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 5"
+ },
+ "scope": "in",
+ "kinds": [
+  "concepts",
+  "comparison",
+  "process"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "امتحان 2025/26 (الأستاذ السابق) سأل في QCM عن: **Merkle tree** (السؤال 3)، **استعمالات الـ hash** مثل ربط الكتل (السؤال 4)، **Oracles** (السؤال 6)، و**Integrity** (السؤال 9). كلها لها جذور في هذا الدرس، وهي معلّمة ⭐.",
+ "idea": "البلوكشين **5 طبقات** فوق بعضها: التشفير، الشبكة، البيانات، الإجماع، التطبيقات.\nالكتلة = **header** صغير يلخّص كل شيء + **body** فيه المعاملات. المعاملة **تغيّر الحالة** (الأرصدة)، وتمرّ بمراحل من التوقيع إلى التأكيد.",
+ "quick": [
+  "5 layers",
+  "Block header / body",
+  "Merkle root",
+  "Transaction",
+  "Transaction nonce",
+  "World state",
+  "Merkle Patricia Trie",
+  "Gossip protocol",
+  "Oracle",
+  "EOA vs Contract Account",
+  "EVM",
+  "Mempool",
+  "Hard fork / Soft fork",
+  "Block reward · Halving",
+  "EIP-1559",
+  "Gas",
+  "Receipt trie · Bloom filter",
+  "Uncle block · Reorg"
+ ],
+ "analogy": "تخيّل **دفتر حسابات لقرية كاملة** موجود عند كل البيوت:\n\n1. كل **صفحة** في الدفتر = كتلة. أعلى الصفحة **ملخّص** (header): رقم الصفحة السابقة وبصمة كل ما كُتب فيها.\n2. كل **سطر** = معاملة موقّعة من صاحبها، وعليها **رقم تسلسلي** (nonce) حتى لا يُنسخ السطر مرتين.\n3. الخبر الجديد ينتقل **من جار إلى جار** (gossip) حتى يصل الجميع.\n4. قبل أن يُكتب السطر في الصفحة، ينتظر في **غرفة انتظار** (mempool).\n5. الدفتر لا يعرف ما يحدث خارج القرية (سعر القمح في المدينة)؛ يحتاج **مخبراً** (oracle) يكتب له الخبر.",
+ "explain": {
+  "simple": "### 1) البنية بـ 5 طبقات\n<span class=\"label-src\">من الدرس</span>\n\nنظام البلوكشين **5 طبقات**، كل طبقة تعتمد على التي تحتها. والطبقات **مترابطة بقوة**: التشفير يحدد ما تضمنه الشبكة، والشبكة تحدد كيف يعمل الإجماع، والإجماع يحدد ما تقبله طبقة البيانات.\n\n| # | الطبقة | ماذا فيها؟ |\n|---|---|---|\n| 1 | **Cryptographic Foundation** | Hash (SHA-256، Keccak)، توقيعات ECDSA/Schnorr، VRF، Merkle proofs |\n| 2 | **Network (P2P)** | اكتشاف العقد، نشر المعاملات والكتل، **Gossip protocol**، إدارة الأقران |\n| 3 | **Data** | الكتل، المعاملات، Merkle trees، الحالة (الأرصدة)، UTXO set، Receipts |\n| 4 | **Consensus** | PoW، PoS، BFT، Proof of Chance، إنتاج الكتل، Finality |\n| 5 | **Application** | المحافظ، DApps، العقود الذكية، APIs، واجهات المستخدم |\n\n- طبقة **البيانات** هي ما تخزّنه **full nodes** فعلاً.\n- طبقة **الإجماع** تقرأ من طبقة البيانات وتكتب فيها.\n- طبقة **التطبيقات** تقرأ وتكتب عبر طبقتي الإجماع والشبكة.\n\n### 2) الكتلة (Block) ⭐\nالكتلة = **header** + **body**.\n\n**الـ header فيه 5 عناصر:**\n1. **Hash الـ header السابق** $H(B_{i-1})$: هذا ما **يربط الكتل** في سلسلة.\n2. **Merkle root (MR)**: hash واحد يلخّص **كل المعاملات**.\n3. **Timestamp** $t_i$.\n4. **Difficulty target**.\n5. **Nonce** (في PoW) أو **توقيع المدقّق** (في PoS).\n\n**الـ body:** قائمة المعاملات المرتبة.\n\n$$Block_i = \\underbrace{(H(B_{i-1}),\\ MR,\\ t_i,\\ difficulty,\\ nonce)}_{header} \\parallel \\underbrace{[tx_1, tx_2, \\dots, tx_k]}_{body}$$\n\n- **hash الكتلة** يُحسب على **الـ header فقط**.\n- لماذا؟ لأن الـ body ملخّص أصلاً في الـ Merkle root داخل الـ header.\n\n**مثال Bitcoin:** الـ header = **80 bytes** بالضبط:\n\n| الحقل | الحجم |\n|---|---|\n| version | 4 |\n| previous block hash | 32 |\n| Merkle root | 32 |\n| timestamp (Unix) | 4 |\n| bits (الصعوبة مضغوطة) | 4 |\n| nonce | 4 |\n\nالمعاملات **ليست** ضمن الـ 80 bytes.\n\n### 3) المعاملة (Transaction)\nالمعاملة = **تعليمة موقّعة تشفيرياً لتغيير حالة البلوكشين**. فيها **6 عناصر**:\n1. **المفتاح العام للمرسل** (أو العنوان المشتق منه).\n2. **عنوان المستقبل**.\n3. **المبلغ** أو التعليمة المراد تنفيذها.\n4. **رسوم المعاملة** (fee).\n5. **Nonce** (في السلاسل ذات الحسابات): عدّاد يمنع **replay attacks**.\n6. **التوقيع الرقمي** للمرسل.\n\n**Transaction nonce ≠ mining nonce.** في Ethereum هو **عدّاد لكل حساب**: يبدأ من 0 ويزيد 1 مع كل معاملة.\n\n### 4) دورة حياة المعاملة (6 مراحل)\n1. **Create**: المستخدم يوقّع بمفتاحه الخاص.\n2. **Broadcast**: تُرسل للشبكة عبر عقدة.\n3. **Mempool**: تنتظر، والأولوية للرسوم الأعلى.\n4. **Block Assembly**: المعدّن/المدقّق يختار المعاملات ويجمعها.\n5. **Consensus**: الشبكة تتحقق من الكتلة وتضيفها.\n6. **Confirmed**: الحالة النهائية تُحدَّث.\n\n**ماذا يتغير؟** رصيد المرسل ينقص بـ (المبلغ + الرسوم)، رصيد المستقبل يزيد بالمبلغ، hash المعاملة يدخل في Merkle tree، hash الكتلة يُضاف للسلسلة، والمعاملة تخرج من الـ mempool. والتحديث **ذرّي** (atomic): كله أو لا شيء.\n\n### 5) حالة العالم (World State)\n- **World state** = صورة كاملة لكل الأرصدة (وتخزين العقود) عند ارتفاع كتلة معيّن.\n- هي جدول: address ↦ {balance, nonce, code, storage}.\n- كل معاملة صحيحة تنقل الحالة من نسخة إلى التالية.\n- الحالة **لا تُخزَّن داخل الكتل**: تُشتق بتطبيق كل المعاملات بالترتيب من **genesis block**.\n- لكن Ethereum يخزّن الحالة الحالية في **Merkle Patricia Trie (MPT)** للبحث السريع ولإنتاج البراهين.\n\n### 6) شبكة P2P والـ Oracle ⭐\n- الشبكة **overlay P2P**: كل عقدة تتصل مباشرة بـ **أقران** (peers)، بلا خادم مركزي.\n- **Gossip protocol**: كل عقدة تمرّر الجديد لأقرانها، وهم لأقرانهم.\n- في Bitcoin تصل المعاملة أو الكتلة لأغلب العقد في **ثوانٍ قليلة**.\n\n**مشكلة الـ Oracle:** البلوكشين **نظام مغلق وحتمي (deterministic)** ولا يستطيع إرسال طلبات للخارج. فلا يعرف أسعار الأسهم أو الطقس أو قراءات حساسات IoT.\n- **Oracle** = خدمة تجلب بيانات العالم الحقيقي وتنشرها **on-chain كمعاملة**، فتصبح متاحة للعقود الذكية.\n\n### 7) نوعا الحسابات في Ethereum\n| | **EOA** (Externally Owned Account) | **Contract Account** |\n|---|---|---|\n| من يتحكم؟ | **مفتاح خاص** عند إنسان | **شيفرة** منشورة على البلوكشين |\n| الحالة | balance + nonce | balance + nonce + **bytecode** + **storage** (key-value) |\n| مفتاح خاص؟ | نعم | **لا** |\n| يبدأ معاملة؟ | نعم | **لا**: يُستدعى فقط بمعاملة من EOA أو عقد آخر |\n\n**EVM** = محرك تنفيذ bytecode العقود. كل full node في Ethereum يشغّله ويعيد تنفيذ كل معاملة. وهو **حتمي (deterministic)** و**معزول (sandboxed)**: نفس المدخل ونفس الحالة = نفس النتيجة عند كل العقد.\n\n### 8) الـ Mempool\n- **Mempool** = مخزن محلي في كل عقدة للمعاملات **الصحيحة لكن غير المؤكدة**.\n- **كل عقدة لها mempool خاص**؛ قد يختلف قليلاً بين عقدتين.\n- المعدّن يختار عادة المعاملات ذات **أعلى رسوم لكل وحدة حساب**.\n\n### 9) Forks\n| | **Hard fork** | **Soft fork** |\n|---|---|---|\n| التوافق | **غير متوافق** مع القديم | **متوافق** مع القديم |\n| العقد القديمة | **ترفض** الكتل الجديدة | تقبلها وتستمر (لكن تطبّق قواعد أقل) |\n| النتيجة | قد **تنقسم السلسلة** للأبد | لا انقسام |\n| التحديث | **إجباري** للجميع، وإلا ينقسم المجتمع | غير إجباري |\n\n**مثال:** Bitcoin Cash (2017): hard fork عند الكتلة **478558** لتكبير الكتلة (**8 MB** بدل **1 MB**). النتيجة: سلسلتان BTC و BCH.\n\n### 10) طبقة الحوافز والـ Gas\n**المكافأة بطريقتين:**\n1. **Block reward**: عملة جديدة لمنتج الكتلة، وتتحكم في **جدول الإصدار** الكلي.\n2. **Transaction fees**: يدفعها المستخدمون لتقديم معاملاتهم.\n\n- **Halving** في Bitcoin: المكافأة تنقسم على 2 كل **210,000 كتلة**، وتصل للصفر حوالي **2140**. بعدها الرسوم وحدها هي الحافز.\n\n**Gas** = وحدة قياس العمل الحسابي في EVM. لكل opcode (ADD، SLOAD، KECCAK256...) تكلفة gas محددة.\n- المعاملة تحدد **gas limit** (الحد الأقصى) و**gas price** (ETH لكل وحدة).\n- $fee = gas\\ used \\times gas\\ price$\n- إذا **نفد الـ gas** أثناء التنفيذ: **كل تغييرات الحالة تُلغى (revert)**، لكن **الرسوم تُدفع**.\n\n### 11) Receipts و Bloom filter\n- **Transaction receipt**: نتيجة كل معاملة: **gas used**، **status** (نجاح/فشل)، **logs** (الأحداث events).\n- كل الـ receipts في **receipt trie**، وجذره في الـ header.\n- **Bloom filter**: بنية احتمالية مضغوطة على مواضيع الـ logs والعناوين، مخزنة في الـ header.\n\n### 12) Uncle blocks و Reorg\n- **Uncle (ommer)**: كتلة **صحيحة** لم تُختر في السلسلة الرئيسية بسبب **تأخر الشبكة**، لا بسبب غش.\n- Ethereum (زمن PoW، قبل 2022) كان يضمّن headers الـ uncles ويعطي أصحابها **مكافأة جزئية**.\n- **Reorganization (reorg)**: العقدة تنتقل من فرع إلى فرع **أطول**. معاملات الفرع المتروك ترجع **للـ mempool**.\n",
+  "deep": "### 1) البنية بـ 5 طبقات\n<span class=\"label-src\">من الدرس</span>\n\nنظام البلوكشين **5 طبقات**، كل طبقة تعتمد على التي تحتها. والطبقات **مترابطة بقوة**: التشفير يحدد ما تضمنه الشبكة، والشبكة تحدد كيف يعمل الإجماع، والإجماع يحدد ما تقبله طبقة البيانات.\n\n| # | الطبقة | ماذا فيها؟ |\n|---|---|---|\n| 1 | **Cryptographic Foundation** | Hash (SHA-256، Keccak)، توقيعات ECDSA/Schnorr، VRF، Merkle proofs |\n| 2 | **Network (P2P)** | اكتشاف العقد، نشر المعاملات والكتل، **Gossip protocol**، إدارة الأقران |\n| 3 | **Data** | الكتل، المعاملات، Merkle trees، الحالة (الأرصدة)، UTXO set، Receipts |\n| 4 | **Consensus** | PoW، PoS، BFT، Proof of Chance، إنتاج الكتل، Finality |\n| 5 | **Application** | المحافظ، DApps، العقود الذكية، APIs، واجهات المستخدم |\n\n- طبقة **البيانات** هي ما تخزّنه **full nodes** فعلاً.\n- طبقة **الإجماع** تقرأ من طبقة البيانات وتكتب فيها.\n- طبقة **التطبيقات** تقرأ وتكتب عبر طبقتي الإجماع والشبكة.\n\n### 2) الكتلة (Block) ⭐\nالكتلة = **header** + **body**.\n\n**الـ header فيه 5 عناصر:**\n1. **Hash الـ header السابق** $H(B_{i-1})$: هذا ما **يربط الكتل** في سلسلة.\n2. **Merkle root (MR)**: hash واحد يلخّص **كل المعاملات**.\n3. **Timestamp** $t_i$.\n4. **Difficulty target**.\n5. **Nonce** (في PoW) أو **توقيع المدقّق** (في PoS).\n\n**الـ body:** قائمة المعاملات المرتبة.\n\n$$Block_i = \\underbrace{(H(B_{i-1}),\\ MR,\\ t_i,\\ difficulty,\\ nonce)}_{header} \\parallel \\underbrace{[tx_1, tx_2, \\dots, tx_k]}_{body}$$\n\n- **hash الكتلة** يُحسب على **الـ header فقط**.\n- لماذا؟ لأن الـ body ملخّص أصلاً في الـ Merkle root داخل الـ header.\n\n**مثال Bitcoin:** الـ header = **80 bytes** بالضبط:\n\n| الحقل | الحجم |\n|---|---|\n| version | 4 |\n| previous block hash | 32 |\n| Merkle root | 32 |\n| timestamp (Unix) | 4 |\n| bits (الصعوبة مضغوطة) | 4 |\n| nonce | 4 |\n\nالمعاملات **ليست** ضمن الـ 80 bytes.\n\n### 3) المعاملة (Transaction)\nالمعاملة = **تعليمة موقّعة تشفيرياً لتغيير حالة البلوكشين**. فيها **6 عناصر**:\n1. **المفتاح العام للمرسل** (أو العنوان المشتق منه).\n2. **عنوان المستقبل**.\n3. **المبلغ** أو التعليمة المراد تنفيذها.\n4. **رسوم المعاملة** (fee).\n5. **Nonce** (في السلاسل ذات الحسابات): عدّاد يمنع **replay attacks**.\n6. **التوقيع الرقمي** للمرسل.\n\n**Transaction nonce ≠ mining nonce.** في Ethereum هو **عدّاد لكل حساب**: يبدأ من 0 ويزيد 1 مع كل معاملة.\n\n### 4) دورة حياة المعاملة (6 مراحل)\n1. **Create**: المستخدم يوقّع بمفتاحه الخاص.\n2. **Broadcast**: تُرسل للشبكة عبر عقدة.\n3. **Mempool**: تنتظر، والأولوية للرسوم الأعلى.\n4. **Block Assembly**: المعدّن/المدقّق يختار المعاملات ويجمعها.\n5. **Consensus**: الشبكة تتحقق من الكتلة وتضيفها.\n6. **Confirmed**: الحالة النهائية تُحدَّث.\n\n**ماذا يتغير؟** رصيد المرسل ينقص بـ (المبلغ + الرسوم)، رصيد المستقبل يزيد بالمبلغ، hash المعاملة يدخل في Merkle tree، hash الكتلة يُضاف للسلسلة، والمعاملة تخرج من الـ mempool. والتحديث **ذرّي** (atomic): كله أو لا شيء.\n\n### 5) حالة العالم (World State)\n- **World state** = صورة كاملة لكل الأرصدة (وتخزين العقود) عند ارتفاع كتلة معيّن.\n- هي جدول: address ↦ {balance, nonce, code, storage}.\n- كل معاملة صحيحة تنقل الحالة من نسخة إلى التالية.\n- الحالة **لا تُخزَّن داخل الكتل**: تُشتق بتطبيق كل المعاملات بالترتيب من **genesis block**.\n- لكن Ethereum يخزّن الحالة الحالية في **Merkle Patricia Trie (MPT)** للبحث السريع ولإنتاج البراهين.\n\n### 6) شبكة P2P والـ Oracle ⭐\n- الشبكة **overlay P2P**: كل عقدة تتصل مباشرة بـ **أقران** (peers)، بلا خادم مركزي.\n- **Gossip protocol**: كل عقدة تمرّر الجديد لأقرانها، وهم لأقرانهم.\n- في Bitcoin تصل المعاملة أو الكتلة لأغلب العقد في **ثوانٍ قليلة**.\n\n**مشكلة الـ Oracle:** البلوكشين **نظام مغلق وحتمي (deterministic)** ولا يستطيع إرسال طلبات للخارج. فلا يعرف أسعار الأسهم أو الطقس أو قراءات حساسات IoT.\n- **Oracle** = خدمة تجلب بيانات العالم الحقيقي وتنشرها **on-chain كمعاملة**، فتصبح متاحة للعقود الذكية.\n\n### 7) نوعا الحسابات في Ethereum\n| | **EOA** (Externally Owned Account) | **Contract Account** |\n|---|---|---|\n| من يتحكم؟ | **مفتاح خاص** عند إنسان | **شيفرة** منشورة على البلوكشين |\n| الحالة | balance + nonce | balance + nonce + **bytecode** + **storage** (key-value) |\n| مفتاح خاص؟ | نعم | **لا** |\n| يبدأ معاملة؟ | نعم | **لا**: يُستدعى فقط بمعاملة من EOA أو عقد آخر |\n\n**EVM** = محرك تنفيذ bytecode العقود. كل full node في Ethereum يشغّله ويعيد تنفيذ كل معاملة. وهو **حتمي (deterministic)** و**معزول (sandboxed)**: نفس المدخل ونفس الحالة = نفس النتيجة عند كل العقد.\n\n### 8) الـ Mempool\n- **Mempool** = مخزن محلي في كل عقدة للمعاملات **الصحيحة لكن غير المؤكدة**.\n- **كل عقدة لها mempool خاص**؛ قد يختلف قليلاً بين عقدتين.\n- المعدّن يختار عادة المعاملات ذات **أعلى رسوم لكل وحدة حساب**.\n\n### 9) Forks\n| | **Hard fork** | **Soft fork** |\n|---|---|---|\n| التوافق | **غير متوافق** مع القديم | **متوافق** مع القديم |\n| العقد القديمة | **ترفض** الكتل الجديدة | تقبلها وتستمر (لكن تطبّق قواعد أقل) |\n| النتيجة | قد **تنقسم السلسلة** للأبد | لا انقسام |\n| التحديث | **إجباري** للجميع، وإلا ينقسم المجتمع | غير إجباري |\n\n**مثال:** Bitcoin Cash (2017): hard fork عند الكتلة **478558** لتكبير الكتلة (**8 MB** بدل **1 MB**). النتيجة: سلسلتان BTC و BCH.\n\n### 10) طبقة الحوافز والـ Gas\n**المكافأة بطريقتين:**\n1. **Block reward**: عملة جديدة لمنتج الكتلة، وتتحكم في **جدول الإصدار** الكلي.\n2. **Transaction fees**: يدفعها المستخدمون لتقديم معاملاتهم.\n\n- **Halving** في Bitcoin: المكافأة تنقسم على 2 كل **210,000 كتلة**، وتصل للصفر حوالي **2140**. بعدها الرسوم وحدها هي الحافز.\n\n**Gas** = وحدة قياس العمل الحسابي في EVM. لكل opcode (ADD، SLOAD، KECCAK256...) تكلفة gas محددة.\n- المعاملة تحدد **gas limit** (الحد الأقصى) و**gas price** (ETH لكل وحدة).\n- $fee = gas\\ used \\times gas\\ price$\n- إذا **نفد الـ gas** أثناء التنفيذ: **كل تغييرات الحالة تُلغى (revert)**، لكن **الرسوم تُدفع**.\n\n### 11) Receipts و Bloom filter\n- **Transaction receipt**: نتيجة كل معاملة: **gas used**، **status** (نجاح/فشل)، **logs** (الأحداث events).\n- كل الـ receipts في **receipt trie**، وجذره في الـ header.\n- **Bloom filter**: بنية احتمالية مضغوطة على مواضيع الـ logs والعناوين، مخزنة في الـ header.\n\n### 12) Uncle blocks و Reorg\n- **Uncle (ommer)**: كتلة **صحيحة** لم تُختر في السلسلة الرئيسية بسبب **تأخر الشبكة**، لا بسبب غش.\n- Ethereum (زمن PoW، قبل 2022) كان يضمّن headers الـ uncles ويعطي أصحابها **مكافأة جزئية**.\n- **Reorganization (reorg)**: العقدة تنتقل من فرع إلى فرع **أطول**. معاملات الفرع المتروك ترجع **للـ mempool**.\n\n### 13) لماذا نحسب hash الـ header فقط؟ (سؤال الدرس)\n**الكفاءة.** كتلة Bitcoin قد تحمل آلاف المعاملات (عدة MB). حساب SHA-256 على MB كاملة تريليونات المرات في الثانية (التعدين) بطيء جداً. الـ header = 80 bytes فقط.\nومع ذلك **لا نخسر شيئاً من الأمان**: أي تغيير في أي معاملة ← يتغير Merkle root ← يتغير الـ header ← يتغير hash الكتلة.\n\n### 14) لماذا يمنع nonce المعاملة الـ replay؟\nAlice ترسل 1 ETH لـ Bob بـ **nonce = 5** (معاملتها السادسة). مهاجم ينسخ المعاملة الموقّعة ويعيد بثها.\n- الشبكة ترفض: nonce حساب Alice الآن **6**، والمعاملة المنسوخة تحمل **5** (مستعمل).\n- القاعدة: تُقبل المعاملة التالية فقط إذا كان **nonce = nonce الحساب الحالي بالضبط**.\n- إذن لا إعادة لمعاملة قديمة بدون **المفتاح الخاص** للمرسل.\n\n### 15) Merkle Patricia Trie (MPT)\n- كل **ورقة** = حالة حساب. كل **عقدة داخلية** = hash أبنائها.\n- **State Root** (الجذر) مخزّن في كل header.\n- أي تغيير في رصيد أو nonce أو تخزين عقد ← تتغير الورقة ← تتغير كل الـ hashes حتى الجذر ← **التعديل مكشوف**.\n- **Light client** يثبت حالة أي حساب ببيانات الحساب + **الـ hashes الشقيقة** على المسار للجذر. عددها ينمو **لوغاريتمياً** مع عدد الحسابات.\n\n### 16) Chainlink: oracle لامركزي\n- بدل oracle واحد (**نقطة ثقة وفشل مركزية**)، يستعمل **عدة مشغّلين مستقلين**.\n- كل مشغّل يجلب البيانات من **عدة مصادر خارجية**.\n- عقد ذكي on-chain يجمع الإجابات ويحسب **الوسيط (median)**.\n- منصات الإقراض في DeFi تستعمل أسعاره لتقييم الضمانات.\n- **Garbage in, garbage out:** العقد ينفّذ شيفرته بأمانة لكنه **لا يتحقق من صدق البيانات**. إذا تلاعب أحد بالـ oracle: تصفية ضمانات خاطئة أو قروض على تقييمات منفوخة.\n\n### 17) لماذا يجب أن يكون الحساب حتمياً؟ (سؤال الدرس)\nكل العقد تتحقق من كل حساب **بشكل مستقل** ويجب أن تتفق. لو اختلفت النتيجة بين العقد، ينكسر الإجماع. لذلك **4 أشياء ممنوعة** في العقود:\n1. **استدعاء APIs خارجية** (كل عقدة قد تتلقى ردّاً مختلفاً).\n2. **أرقام عشوائية حقيقية** (كل عقدة ستحصل على رقم مختلف).\n3. **ساعة الحائط** (wall-clock time): كل عقدة تتحقق في لحظة مختلفة.\n4. **Floating-point**: النتائج قد تختلف بين العتاد والمترجمات. **EVM فيه حساب صحيح (integer) فقط.**\nالحل للبيانات الخارجية: **oracles**.\n\n### 18) معاملة عالقة في الـ mempool (سؤال الدرس)\n- **معاملة واحدة فقط لكل nonce** يمكن أن تُضمَّن: أول واحدة تجعل nonce الحساب $n+1$، والأخرى تصبح باطلة للأبد.\n- **Replacement transaction**: نفس الـ nonce + **رسوم أعلى**. المعدّنون يفضلونها، والقديمة تختفي.\n- **«إلغاء»** معاملة عالقة: تحويل **فارغ لنفسك** بنفس الـ nonce.\n- في Bitcoin: **RBF** (Replace-By-Fee) بنفس الفكرة، أو **CPFP** (Child Pays for Parent): تنفق الناتج العالق في معاملة جديدة برسوم عالية، فيضمّن المعدّن الأب مع الابن.\n\n### 19) Halving والجدل حول الرسوم\nبعد وصول المكافأة للصفر (~2140)، هل تكفي الرسوم وحدها لتأمين الشبكة؟ **جدل مفتوح**: انخفاض hash rate يخفض تكلفة **هجوم 51%**.\n\n### 20) EIP-1559 (2021)\n- **قبله:** مزاد بسيط. المستخدم يعرض gas price والمعدّن يأخذ الأعلى ← رسوم **متقلبة وعالية جداً** عند الازدحام.\n- **بعده:** **base fee** يحدده البروتوكول آلياً (حسب امتلاء الكتل الأخيرة) و**يُحرق** (لا يذهب للمعدّن) + **priority tip** اختياري للمعدّن.\n- النتيجة: رسوم **أكثر قابلية للتنبؤ** + **تقليل** عرض ETH بالحرق.\n\n### 21) أمثلة تكلفة الـ Gas\n| العملية | Gas |\n|---|---|\n| تحويل ETH بسيط | **21,000** |\n| تحويل ERC-20 | ~50,000–65,000 |\n| swap في Uniswap | ~120,000–250,000 |\n\n**حساب:** gas price = 300 Gwei = $3\\times10^{-7}$ ETH/gas (ذروة 2021):\n$$21000 \\times 3\\times10^{-7} = 0.0063\\ \\text{ETH}$$\nأي عشرات الدولارات وقتها ← Ethereum **غالٍ جداً للمدفوعات الصغيرة** ← الحاجة لـ **Layer 2** (الدرس 6).\n\n### 22) لماذا ندفع gas حتى لو فشلت المعاملة؟ (سؤال الدرس)\nلأن العقد **نفّذت الحساب فعلاً** قبل أن تعرف أنه سيفشل، وصرفت موارد حقيقية. لو كانت المعاملات الفاشلة مجانية، يستطيع مهاجم إغراق الشبكة بحسابات معقدة **تفشل في آخر خطوة** بتكلفة صفر = **هجوم DoS** سهل.\n\n### 23) كيف تستعمل DApp الـ Bloom filter؟\nDApp تريد كل الـ swaps لعنوان معين في آخر 10,000 كتلة:\n1. تفحص **Bloom filter** في header كل كتلة.\n2. «**قد يحتوي**» ← تحمّل receipts تلك الكتلة للتأكد.\n3. «**بالتأكيد لا**» ← تتخطى الكتلة.\n- Bloom filter: **لا false negatives** (جواب «لا» صحيح دائماً)، لكن **قد يعطي false positives** (لذلك خطوة التأكيد).\n\n### 24) Reorg وتأكيدات المنصات (سؤال الدرس)\nمعاملات الفرع المتروك تصبح **غير مؤكدة** وترجع للـ mempool، وقد تدخل أو لا تدخل السلسلة الجديدة. لذلك تنتظر المنصات **عدة تأكيدات**: **6 تأكيدات** تعني أن على المهاجم إنتاج 6 كتل **أسرع من الشبكة الأمينة**.\n"
+ },
+ "reminders": [
+  {
+   "from": "Session 1 (خارج الامتحان)",
+   "title": "Merkle tree",
+   "src": "course",
+   "md": "شجرة hash ثنائية: كل **ورقة** = hash معاملة $h_i = H(tx_i)$، وكل **عقدة داخلية** = hash ابنيها $h_{AB} = H(h_A \\parallel h_B)$، و**الجذر (Merkle Root)** hash واحد يلخّص الكل. لأربع معاملات: $MR = H(H(H(tx_1)\\parallel H(tx_2)) \\parallel H(H(tx_3)\\parallel H(tx_4)))$. **Merkle proof** = الـ hashes الشقيقة على المسار، حوالي $\\log_2(n)$ hash."
+  },
+  {
+   "from": "Session 3 (خارج الامتحان)",
+   "title": "Hash function وأدوارها الثلاثة",
+   "src": "course",
+   "md": "دالة تعطي مخرجاً بحجم ثابت. خصائصها: deterministic، pre-image resistance، second pre-image resistance، collision resistance، avalanche effect. Bitcoin: SHA-256 مرتين. Ethereum: Keccak-256. **3 أدوار:** (1) **ربط الكتل** (prev hash)، (2) **سلامة المعاملات** (Merkle root)، (3) **لغز PoW**."
+  },
+  {
+   "from": "Session 4 (خارج الامتحان)",
+   "title": "PoW و PoS",
+   "src": "course",
+   "md": "**PoW:** إيجاد nonce بحيث $H(header \\parallel \\eta) < target$، والصعوبة تُعدَّل كل 2016 كتلة لتبقى كتلة كل ~10 دقائق. **PoS:** المدقّق يرهن (stake) عملة، ويُختار باحتمال يتناسب مع حصته؛ إذا غشّ (وقّع كتلتين متعارضتين) تُحرق حصته (**slashing**)."
+  }
+ ],
+ "example": {
+  "title": "مثال محلول: حساب رسوم معاملة وفهم ما يحدث عند الفشل",
+  "src": "course",
+  "md": "**المسألة:** Alice ترسل معاملة تستدعي عقداً ذكياً. **gas limit = 100,000**، **gas price = 20 Gwei**. التنفيذ يستهلك **60,000 gas** ثم يفشل بـ `require`.\n1. كم تدفع Alice؟\n2. ماذا يحدث للحالة وللـ nonce؟\n3. لو كان رصيدها 0.001 ETH فقط، هل تُقبل المعاملة في الـ mempool؟\n\n**الحل:**\n1. $fee = gas\\ used \\times gas\\ price = 60000 \\times 20\\times10^{-9} = 0.0012$ ETH.\n   (1 Gwei = $10^{-9}$ ETH.)\n2. **كل تغييرات الحالة تُلغى (revert)**، لكن **الرسوم تُدفع** لأن العقد نفّذت الحساب. والمعاملة **تدخل الكتلة** ويزيد **nonce** Alice بـ 1 (هذا من الدرس 6: المعاملة التي تمر بكل الفحوص ثم تفشل في EVM تُضمَّن وتُدفع رسومها).\n3. شرط الرصيد في التحقق: $balance \\ge value + gas\\_limit \\times gas\\_price = value + 100000\\times 20\\times10^{-9} = value + 0.002$ ETH. رصيد 0.001 ETH **لا يكفي** ← تُرفض المعاملة فوراً، **بلا رسوم**، ولا تدخل الـ mempool.\n\n**الفكرة:** الرفض في التحقق = مجاني. الفشل أثناء التنفيذ = مدفوع.\n<span class=\"label-extra\">توضيح إضافي</span> الأرقام من صنعنا للتدريب؛ القواعد من الدرسين 5 و6."
+ },
+ "diagrams": [
+  {
+   "kind": "svg",
+   "caption": "Figure 1: الطبقات الخمس. كل طبقة تعتمد على ضمانات التي تحتها، والتشفير في الأسفل يجعل كل شيء ممكناً",
+   "svg": "<svg viewBox=\"0 0 360 244\" role=\"img\" aria-label=\"Five-layer blockchain architecture, from cryptographic foundation at the bottom to application at the top\" style=\"width:100%;max-width:460px;direction:ltr\">\n<g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\" text-anchor=\"middle\">\n<rect x=\"8\" y=\"8\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"25\" font-size=\"12\" font-weight=\"700\">5 · Application</text>\n<text x=\"180.0\" y=\"40\" font-size=\"10\" opacity=\".85\">Wallets · DApps · Smart Contracts · APIs · UI</text>\n<rect x=\"8\" y=\"54\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"71\" font-size=\"12\" font-weight=\"700\">4 · Consensus</text>\n<text x=\"180.0\" y=\"86\" font-size=\"10\" opacity=\".85\">PoW · PoS · BFT · PoC · Block production · Finality</text>\n<rect x=\"8\" y=\"100\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"117\" font-size=\"12\" font-weight=\"700\">3 · Data</text>\n<text x=\"180.0\" y=\"132\" font-size=\"10\" opacity=\".85\">Blocks · Transactions · Merkle Trees · State · UTXO · Receipts</text>\n<rect x=\"8\" y=\"146\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"163\" font-size=\"12\" font-weight=\"700\">2 · Network (P2P)</text>\n<text x=\"180.0\" y=\"178\" font-size=\"10\" opacity=\".85\">Node discovery · Propagation · Gossip · Peers</text>\n<rect x=\"8\" y=\"192\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--primary)\"/>\n<text x=\"180.0\" y=\"209\" font-size=\"12\" font-weight=\"700\" fill=\"var(--btn-ink)\">1 · Cryptographic Foundation</text>\n<text x=\"180.0\" y=\"224\" font-size=\"10\" fill=\"var(--btn-ink)\" opacity=\".85\">Hash (SHA-256, Keccak) · ECDSA/Schnorr · VRF · Merkle proofs</text>\n</g></svg>"
+  },
+  {
+   "kind": "svg",
+   "caption": "الكتلة: الـ header يحمل hash الـ header السابق (الرابط) و Merkle root (ملخص المعاملات)",
+   "svg": "<svg viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"Two blocks: each header holds the previous header hash, Merkle root, timestamp, difficulty and nonce; the body holds the transactions\" style=\"width:100%;max-width:460px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"9.5\" fill=\"currentColor\">\n<rect x=\"6\" y=\"8\" width=\"150\" height=\"134\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<rect x=\"204\" y=\"8\" width=\"150\" height=\"134\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"81\" y=\"24\" text-anchor=\"middle\" font-weight=\"700\" font-family=\"Readex Pro, sans-serif\" font-size=\"11\">Block i-1</text>\n<text x=\"279\" y=\"24\" text-anchor=\"middle\" font-weight=\"700\" font-family=\"Readex Pro, sans-serif\" font-size=\"11\">Block i</text>\n<rect x=\"14\" y=\"32\" width=\"134\" height=\"70\" rx=\"8\" fill=\"none\" stroke=\"var(--primary)\" stroke-width=\"1.5\"/>\n<rect x=\"212\" y=\"32\" width=\"134\" height=\"70\" rx=\"8\" fill=\"none\" stroke=\"var(--primary)\" stroke-width=\"1.5\"/>\n<text x=\"20\" y=\"46\">H(prev header)</text><text x=\"20\" y=\"60\">Merkle root</text><text x=\"20\" y=\"74\">timestamp</text><text x=\"20\" y=\"88\">difficulty · nonce</text>\n<text x=\"218\" y=\"46\" font-weight=\"700\">H(Block i-1)</text><text x=\"218\" y=\"60\">Merkle root</text><text x=\"218\" y=\"74\">timestamp</text><text x=\"218\" y=\"88\">difficulty · nonce</text>\n<text x=\"20\" y=\"122\">body: tx1 tx2 … txk</text><text x=\"218\" y=\"122\">body: tx1 tx2 … txk</text>\n<text x=\"81\" y=\"136\" text-anchor=\"middle\" font-size=\"8.5\" opacity=\".7\">header = 80 bytes (Bitcoin)</text>\n<g stroke=\"var(--primary)\" stroke-width=\"1.6\" fill=\"none\"><path d=\"M148 44 C176 44 180 44 210 44\"/><path d=\"M204 40 l6 4 -6 4\"/></g>\n</g></svg>"
+  },
+  {
+   "kind": "steps",
+   "caption": "Figure 2: دورة حياة المعاملة من التوقيع إلى التأكيد",
+   "nodes": [
+    {
+     "t": "Create",
+     "d": "توقيع بالمفتاح الخاص"
+    },
+    {
+     "t": "Broadcast",
+     "d": "إلى شبكة P2P"
+    },
+    {
+     "t": "Mempool",
+     "d": "انتظار حسب الرسوم"
+    },
+    {
+     "t": "Block Assembly",
+     "d": "اختيار وتجميع"
+    },
+    {
+     "t": "Consensus",
+     "d": "تحقق وإضافة"
+    },
+    {
+     "t": "Confirmed",
+     "d": "تحديث الحالة"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "t": "Block header",
+   "d": "رأس الكتلة: prev hash، Merkle root، timestamp، difficulty، nonce"
+  },
+  {
+   "t": "Block body",
+   "d": "جسم الكتلة: قائمة المعاملات"
+  },
+  {
+   "t": "Merkle root (MR)",
+   "d": "hash واحد يلخّص كل معاملات الكتلة"
+  },
+  {
+   "t": "Transaction",
+   "d": "تعليمة موقّعة لتغيير حالة البلوكشين"
+  },
+  {
+   "t": "Transaction nonce",
+   "d": "عدّاد لكل حساب يمنع replay"
+  },
+  {
+   "t": "Replay attack",
+   "d": "إعادة بث معاملة قديمة موقّعة"
+  },
+  {
+   "t": "World state",
+   "d": "صورة كل الحسابات عند ارتفاع كتلة"
+  },
+  {
+   "t": "Genesis block",
+   "d": "الكتلة الأولى في السلسلة"
+  },
+  {
+   "t": "Merkle Patricia Trie (MPT)",
+   "d": "شجرة Ethereum لتخزين الحالة؛ جذرها State Root"
+  },
+  {
+   "t": "Gossip protocol",
+   "d": "كل عقدة تمرّر الجديد لأقرانها"
+  },
+  {
+   "t": "Oracle",
+   "d": "خدمة تنشر بيانات العالم الحقيقي on-chain"
+  },
+  {
+   "t": "EOA",
+   "d": "حساب يملكه إنسان بمفتاح خاص"
+  },
+  {
+   "t": "Contract Account",
+   "d": "حساب تتحكم فيه شيفرة؛ بلا مفتاح خاص"
+  },
+  {
+   "t": "EVM",
+   "d": "الآلة الافتراضية الحتمية التي تنفذ العقود"
+  },
+  {
+   "t": "Mempool",
+   "d": "غرفة انتظار المعاملات غير المؤكدة في كل عقدة"
+  },
+  {
+   "t": "Hard fork / Soft fork",
+   "d": "تغيير غير متوافق / متوافق مع القديم"
+  },
+  {
+   "t": "Block reward / Halving",
+   "d": "مكافأة الكتلة / قسمتها على 2 كل 210,000 كتلة"
+  },
+  {
+   "t": "Gas",
+   "d": "وحدة قياس الحساب في EVM"
+  },
+  {
+   "t": "EIP-1559",
+   "d": "base fee يُحرق + priority tip"
+  },
+  {
+   "t": "Receipt / Bloom filter",
+   "d": "نتيجة المعاملة / مرشح احتمالي سريع للأحداث"
+  },
+  {
+   "t": "Uncle (ommer)",
+   "d": "كتلة صحيحة لم تُختر بسبب التأخر"
+  },
+  {
+   "t": "Reorg",
+   "d": "الانتقال إلى فرع أطول"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "الطبقات الخمس",
+   "count": "5 طبقات",
+   "remember": "1. **Cryptographic Foundation** (الأساس).\n2. **Network (P2P).**\n3. **Data.**\n4. **Consensus.**\n5. **Application.**\n- كل طبقة تعتمد على التي تحتها، وهي **مترابطة بقوة**.",
+   "exam": "A blockchain is organized into five tightly coupled layers: (1) cryptographic foundation, (2) network (P2P), (3) data, (4) consensus, (5) application. Each layer depends on the guarantees of the layer below it.",
+   "hook": "**«تشبكة بيانات تجمع تطبيقات»**: تشفير، شبكة، بيانات، إجماع، تطبيقات (من الأسفل للأعلى).",
+   "one": "التشفير في الأسفل يجعل كل ضمانات الطبقات العليا ممكنة."
+  },
+  {
+   "id": "m2",
+   "star": true,
+   "title": "بنية الكتلة",
+   "count": "header (5) + body",
+   "remember": "- **Header:** prev header hash، Merkle root، timestamp، difficulty target، nonce (PoW) أو توقيع المدقق (PoS).\n- **Body:** المعاملات المرتبة.\n- **hash الكتلة** = hash الـ header فقط.\n- **prev hash** يربط الكتل؛ **Merkle root** يحمي المعاملات.",
+   "exam": "A block = header + body. The header contains the hash of the previous block header, the Merkle root of all transactions, a timestamp, the difficulty target and a nonce (PoW) or validator signature (PoS). The body contains the ordered transactions. The block hash is computed over the header only, since the Merkle root commits to all transactions.",
+   "hook": "**«سابق، شجرة، وقت، صعوبة، رقم»** في الرأس، والمعاملات في الجسم.",
+   "one": "الـ header صغير لكنه يلتزم بكل محتوى الكتلة."
+  },
+  {
+   "id": "m3",
+   "title": "Bitcoin header",
+   "count": "6 حقول = 80 bytes",
+   "remember": "1. version **4**\n2. previous block hash **32**\n3. Merkle root **32**\n4. timestamp **4**\n5. bits (الصعوبة) **4**\n6. nonce **4**\n- المجموع **80**، والمعاملات خارجها.",
+   "exam": "A Bitcoin block header is exactly 80 bytes: version (4), previous block hash (32), Merkle root (32), timestamp (4), bits/difficulty target (4) and nonce (4).",
+   "hook": "**4 + 32 + 32 + 4 + 4 + 4 = 80.**",
+   "one": "نحسب hash على 80 bytes فقط، لا على MB من المعاملات."
+  },
+  {
+   "id": "m4",
+   "title": "المعاملة",
+   "count": "6 عناصر",
+   "remember": "1. **المفتاح العام** للمرسل (أو عنوانه).\n2. **عنوان المستقبل.**\n3. **المبلغ** أو التعليمة.\n4. **الرسوم** (fee).\n5. **Nonce** (ضد replay).\n6. **التوقيع الرقمي.**",
+   "exam": "A transaction is a cryptographically signed instruction to change the blockchain state. It includes the sender's public key (or address), the recipient's address, the amount or instruction, a fee, a nonce (preventing replay attacks) and the sender's digital signature.",
+   "hook": "**«من، إلى، كم، بكم، رقم، توقيع».**",
+   "one": "المعاملة طلب موقّع لتغيير الحالة."
+  },
+  {
+   "id": "m5",
+   "title": "Transaction nonce و replay",
+   "count": "قاعدة واحدة",
+   "remember": "- **عدّاد لكل حساب**: يبدأ من 0 ويزيد 1.\n- تُقبل المعاملة فقط إذا كان **nonce = nonce الحساب الحالي**.\n- المعاملة المنسوخة تحمل nonce **مستعملاً** ← تُرفض.\n- ليس هو **mining nonce**.",
+   "exam": "The transaction nonce is a per-account counter that starts at 0 and increments with each transaction. A transaction is accepted only if its nonce equals the account's current nonce, so a rebroadcast (replayed) transaction carrying an already-used nonce is rejected.",
+   "hook": "**تذكرة مرقّمة: كل رقم يُستعمل مرة واحدة.**",
+   "one": "الـ nonce يجعل نسخ معاملة قديمة بلا فائدة."
+  },
+  {
+   "id": "m6",
+   "title": "دورة حياة المعاملة",
+   "count": "6 مراحل",
+   "remember": "1. **Create** (توقيع).\n2. **Broadcast.**\n3. **Mempool** (حسب الرسوم).\n4. **Block Assembly.**\n5. **Consensus.**\n6. **Confirmed** (تحديث الحالة ذرّياً).",
+   "exam": "Transaction lifecycle: create and sign → broadcast to the P2P network → wait in the mempool (fee priority) → block assembly by a miner/validator → consensus (block validated and appended) → confirmed (world state updated atomically).",
+   "hook": "**«أكتب، أرسل، أنتظر، أُجمَع، أُقبَل، أُثبَّت».**",
+   "one": "المعاملة تنتقل من محفظة المستخدم إلى الحالة النهائية في 6 مراحل."
+  },
+  {
+   "id": "m7",
+   "title": "World state و MPT",
+   "count": "تعريف + بنية",
+   "remember": "- **World state** = address ↦ {balance, nonce, code, storage}.\n- **لا يُخزن في الكتل**: يُشتق من تطبيق كل المعاملات منذ genesis.\n- Ethereum يخزن الحالة الحالية في **Merkle Patricia Trie**.\n- **State Root** في كل header؛ أي تغيير يُكشف.\n- البرهان: حوالي $\\log$ hashes شقيقة.",
+   "exam": "The world state is the snapshot of all accounts (balance, nonce, code, storage) at a given block height. It is derived by applying all transactions in order from the genesis block. Ethereum stores it in a Merkle Patricia Trie whose root (State Root) is in each block header, so any state change is detectable.",
+   "hook": "**صورة فوتوغرافية للحسابات، ختمها في رأس الكتلة.**",
+   "one": "الحالة نتيجة كل المعاملات، وجذرها يثبت سلامتها."
+  },
+  {
+   "id": "m8",
+   "star": true,
+   "title": "Oracle",
+   "count": "تعريف + سبب + خطر",
+   "remember": "- البلوكشين **مغلق وحتمي**: لا طلبات للخارج.\n- **Oracle** يجلب بيانات خارجية وينشرها **on-chain كمعاملة**.\n- **Chainlink:** عدة مشغلين + عدة مصادر + **median** on-chain.\n- **Garbage in, garbage out**: العقد لا يتحقق من صدق البيانات.",
+   "exam": "A blockchain oracle is a service that provides external, real-world data to smart contracts by posting it on-chain as a transaction. It is needed because blockchains are deterministic closed systems that cannot make outbound network requests. Decentralized oracles (e.g., Chainlink) aggregate several independent sources (median) to avoid a single point of trust.",
+   "hook": "**المخبر الذي ينقل أخبار المدينة إلى القرية.**",
+   "one": "العقد الذكي لا يرى العالم إلا عبر oracle."
+  },
+  {
+   "id": "m9",
+   "title": "EOA مقابل Contract Account",
+   "count": "مقارنة من 2",
+   "remember": "- **EOA:** مفتاح خاص، balance + nonce، **يبدأ** المعاملات.\n- **Contract:** شيفرة، balance + nonce + bytecode + storage، **بلا مفتاح**، لا يبدأ معاملة؛ يُستدعى فقط.\n- **EVM:** حتمي ومعزول، كل full node يعيد تنفيذ كل معاملة.",
+   "exam": "An Externally Owned Account (EOA) is controlled by a private key and holds a balance and a nonce. A Contract Account is controlled by deployed code and holds a balance, a nonce, bytecode and persistent storage; it has no private key and cannot initiate transactions — it is only triggered by an EOA or another contract.",
+   "hook": "**الإنسان يضغط الزر، والآلة تنفّذ.**",
+   "one": "العقد لا يتحرك وحده أبداً."
+  },
+  {
+   "id": "m10",
+   "title": "ممنوعات الحتمية في العقود",
+   "count": "4 ممنوعات",
+   "remember": "1. **APIs خارجية.**\n2. **عشوائية حقيقية.**\n3. **ساعة الحائط.**\n4. **Floating-point** (EVM = أعداد صحيحة فقط).\n- السبب: كل العقد يجب أن تصل **لنفس النتيجة**.",
+   "exam": "Blockchain computation must be deterministic because every node re-executes and must reach the same state; otherwise consensus breaks. Hence smart contracts cannot call external APIs, generate true randomness, read wall-clock time or use floating-point arithmetic (the EVM only offers integer arithmetic). External data comes through oracles.",
+   "hook": "**«لا إنترنت، لا نرد، لا ساعة، لا فاصلة».**",
+   "one": "ما قد يختلف بين عقدتين ممنوع في العقد."
+  },
+  {
+   "id": "m11",
+   "title": "Mempool وحلّ المعاملة العالقة",
+   "count": "تعريف + 3 حلول",
+   "remember": "- **Mempool:** مخزن محلي للمعاملات الصحيحة غير المؤكدة؛ **لكل عقدة mempool خاص**.\n- الأولوية: **أعلى رسوم لكل وحدة حساب**.\n1. **Replacement:** نفس الـ nonce + رسوم أعلى.\n2. **«إلغاء»:** تحويل فارغ لنفسك بنفس الـ nonce.\n3. Bitcoin: **RBF** أو **CPFP**.",
+   "exam": "The mempool is a node's local buffer of valid but unconfirmed transactions; each node maintains its own. A stuck transaction can be replaced by a new one with the same nonce and a higher fee (or an empty self-transfer to cancel it); Bitcoin uses Replace-By-Fee or Child-Pays-For-Parent.",
+   "hook": "**غرفة انتظار: من يدفع أكثر يدخل أولاً.**",
+   "one": "nonce واحد = معاملة واحدة فقط تُضمَّن."
+  },
+  {
+   "id": "m12",
+   "title": "Hard fork مقابل Soft fork",
+   "count": "مقارنة من 2 + مثال",
+   "remember": "- **Hard:** غير متوافق، العقد القديمة **ترفض**، انقسام محتمل، تحديث **إجباري**.\n- **Soft:** متوافق، العقد القديمة **تستمر** بقواعد أقل.\n- **مثال:** Bitcoin Cash 2017، الكتلة 478558، 8 MB بدل 1 MB.",
+   "exam": "A hard fork is a backward-incompatible protocol change: old nodes reject new blocks, possibly splitting the chain (e.g., Bitcoin Cash in 2017, 8 MB vs 1 MB blocks). A soft fork is backward-compatible: new blocks are valid under old and new rules, so non-upgraded nodes keep working while enforcing fewer rules.",
+   "hook": "**Hard = طريقان، Soft = طريق واحد بقواعد أشد.**",
+   "one": "الفرق: هل تقبل العقد القديمة الكتل الجديدة؟"
+  },
+  {
+   "id": "m13",
+   "title": "الحوافز",
+   "count": "2 آليات",
+   "remember": "1. **Block reward:** عملة جديدة، تتحكم في الإصدار.\n2. **Transaction fees.**\n- **Halving:** كل **210,000** كتلة، صفر ~**2140**.\n- **EIP-1559:** base fee آلي **يُحرق** + priority tip ← رسوم متوقعة + تقليل العرض.",
+   "exam": "Miners/validators earn (1) the block reward, newly created coins that also control the supply schedule, and (2) transaction fees. Bitcoin's reward halves every 210,000 blocks until about 2140. Ethereum's EIP-1559 introduced an algorithmic base fee that is burned plus an optional priority tip, making fees more predictable.",
+   "hook": "**راتب (مكافأة) + بقشيش (رسوم).**",
+   "one": "المكافأة تتناقص، والرسوم تبقى."
+  },
+  {
+   "id": "m14",
+   "title": "Gas",
+   "count": "تعريف + صيغة + قاعدة الفشل",
+   "remember": "- **Gas** = وحدة العمل الحسابي؛ لكل opcode تكلفة.\n- **gas limit** (حد أقصى) و**gas price** (ثمن الوحدة).\n- $fee = gas\\ used \\times gas\\ price$\n- **نفاد الـ gas** ← revert لكل التغييرات، **والرسوم تُدفع** (ضد DoS).\n- تحويل بسيط = **21,000 gas**.",
+   "exam": "Gas measures computational work in the EVM; each opcode has a gas cost. A transaction sets a gas limit and a gas price, and fee = gas used × gas price. If execution runs out of gas, all state changes revert but the fee is still charged, because nodes already performed the computation (otherwise free failing transactions would enable DoS).",
+   "hook": "**وقود السيارة: إن نفد في الطريق، لا تصل، لكنك دفعت ثمنه.**",
+   "one": "الحساب يُدفع ثمنه نجح أو فشل."
+  },
+  {
+   "id": "m15",
+   "title": "Receipt trie و Bloom filter",
+   "count": "2 بنيتان",
+   "remember": "- **Receipt:** gas used + status + logs (events). جذر **receipt trie** في الـ header.\n- **Bloom filter:** على مواضيع الـ logs والعناوين، في الـ header.\n- **لا false negatives**، قد يعطي **false positives**.",
+   "exam": "A transaction receipt records gas used, status and logs (events); receipts are organized in a receipt trie whose root is in the block header. A Bloom filter over log topics and addresses, stored in the header, lets applications quickly skip blocks: it has no false negatives but may give false positives.",
+   "hook": "**«بالتأكيد لا» صادقة دائماً، و«ربما» تحتاج تأكيداً.**",
+   "one": "Bloom filter يوفر تحميل receipts غير مفيدة."
+  },
+  {
+   "id": "m16",
+   "title": "Uncle و Reorg",
+   "count": "2 مفهومان",
+   "remember": "- **Uncle (ommer):** كتلة صحيحة لم تُختر بسبب **تأخر الشبكة** لا الغش؛ مكافأة جزئية (Ethereum PoW).\n- **Reorg:** الانتقال لفرع **أطول**؛ معاملات الفرع المتروك ترجع للـ mempool.\n- لذلك **6 تأكيدات**.",
+   "exam": "An uncle (ommer) is a valid block not selected for the main chain because of network latency, not fraud; Ethereum (PoW era) rewarded it partially. A reorganization happens when a node switches to a longer branch: transactions of the discarded branch return to the mempool, which is why exchanges wait for several (e.g., 6) confirmations.",
+   "hook": "**العمّ: ابن صالح لم يُختر للعرش.**",
+   "one": "التأكيدات المتعددة تحمي من الـ reorg."
+  }
+ ],
+ "mistakes": [
+  "الخلط بين **transaction nonce** (عدّاد الحساب ضد replay) و**mining nonce** (رقم يغيّره المعدّن في PoW).",
+  "القول إن hash الكتلة يُحسب على **كل الكتلة**: الصحيح على **الـ header فقط** (والـ Merkle root يمثل المعاملات).",
+  "القول إن الحالة **مخزنة داخل الكتل**: هي **مشتقة** من تطبيق المعاملات منذ genesis.",
+  "القول إن **Contract Account** يستطيع بدء معاملة وحده: لا، يُستدعى فقط.",
+  "الظن أن المعاملة الفاشلة بسبب نفاد الـ gas **لا تكلّف شيئاً**: الرسوم تُدفع.",
+  "الخلط بين المعاملة **المرفوضة في التحقق** (مجانية، لا تدخل الكتلة) والمعاملة **الفاشلة في EVM** (مدفوعة، تدخل الكتلة).",
+  "القول إن Bloom filter قد يعطي **false negatives**: العكس، قد يعطي false positives فقط.",
+  "القول إن الـ uncle كتلة **مزورة**: هي صحيحة لكنها تأخرت.",
+  "الخلط بين hard fork (غير متوافق) و soft fork (متوافق)."
+ ],
+ "think": [
+  {
+   "q": "لماذا نحسب hash الـ header فقط وليس الكتلة كاملة؟ ولماذا لا نخسر الأمان؟",
+   "a": "**الكفاءة**: الـ header 80 bytes بينما الكتلة عدة MB، والتعدين يحسب الـ hash تريليونات المرات. **والأمان باقٍ** لأن Merkle root في الـ header يلتزم بكل المعاملات: تغيير أي معاملة يغيّر الجذر ثم الـ header ثم hash الكتلة."
+  },
+  {
+   "q": "لماذا يجب أن يكون الحساب في البلوكشين حتمياً؟ اذكر 4 عمليات ممنوعة.",
+   "a": "لأن كل العقد تعيد التنفيذ ويجب أن تتفق، وإلا ينكسر الإجماع. الممنوع: APIs خارجية، عشوائية حقيقية، wall-clock time، floating-point. البيانات الخارجية تأتي عبر oracles."
+  },
+  {
+   "q": "معاملتك عالقة في الـ mempool منذ ساعات. ماذا تفعل؟",
+   "a": "ترسل معاملة **بنفس الـ nonce ورسوم أعلى** (replacement)، أو تحويلاً فارغاً لنفسك بنفس الـ nonce لإلغائها. في Bitcoin: RBF أو CPFP. معاملة واحدة فقط لكل nonce تُضمَّن."
+  },
+  {
+   "q": "لماذا يدفع المستخدم gas لمعاملة فشلت وأُلغيت تغييراتها؟",
+   "a": "لأن العقد نفّذت الحساب فعلاً. لو كان الفشل مجانياً لأمكن إغراق الشبكة بحسابات تفشل في آخر خطوة بلا تكلفة (DoS)."
+  },
+  {
+   "q": "ما هو الـ reorg ولماذا تنتظر المنصات 6 تأكيدات؟",
+   "a": "انتقال العقدة إلى فرع أطول؛ معاملات الفرع المتروك ترجع للـ mempool. 6 تأكيدات تعني أن المهاجم يحتاج إنتاج 6 كتل أسرع من الشبكة الأمينة."
+  }
+ ],
+ "check": [
+  {
+   "id": "bc-05-q1",
+   "type": "mcq",
+   "q": "Which layer of the blockchain architecture contains the gossip protocol?",
+   "options": [
+    "Cryptographic foundation",
+    "Network (P2P)",
+    "Data",
+    "Consensus"
+   ],
+   "answer": 1,
+   "explain": "الـ gossip طريقة نشر المعلومات في طبقة الشبكة."
+  },
+  {
+   "id": "bc-05-q2",
+   "type": "mcq",
+   "q": "What links each block to the previous one?",
+   "options": [
+    "The Merkle root",
+    "The timestamp",
+    "The hash of the previous block header",
+    "The nonce"
+   ],
+   "answer": 2,
+   "explain": "Merkle root يلخص معاملات الكتلة نفسها، أما الربط فبالـ prev hash."
+  },
+  {
+   "id": "bc-05-q3",
+   "type": "short",
+   "q": "List the fields of a Bitcoin block header with their sizes.",
+   "model": "Version (4 B), previous block hash (32 B), Merkle root (32 B), timestamp (4 B), bits/difficulty target (4 B), nonce (4 B) = 80 bytes.",
+   "explain": "4 + 32 + 32 + 4 + 4 + 4 = 80."
+  },
+  {
+   "id": "bc-05-q4",
+   "type": "tf",
+   "q": "The block hash is computed over the header and all transactions of the body.",
+   "answer": false,
+   "explain": "على الـ header فقط؛ Merkle root يلتزم بالمعاملات."
+  },
+  {
+   "id": "bc-05-q5",
+   "type": "mcq",
+   "q": "Alice's account nonce is 6. An attacker rebroadcasts her old signed transaction with nonce 5. What happens?",
+   "options": [
+    "It is accepted and Alice pays twice",
+    "It is rejected because nonce 5 is already used",
+    "It waits in the mempool until nonce 5 is free",
+    "It is accepted only if the fee is higher"
+   ],
+   "answer": 1,
+   "explain": "تُقبل فقط المعاملة التي nonce فيها = nonce الحساب الحالي."
+  },
+  {
+   "id": "bc-05-q6",
+   "type": "mcq",
+   "q": "Which statement about a Contract Account is correct?",
+   "options": [
+    "It is controlled by a private key",
+    "It can initiate transactions on its own",
+    "It holds bytecode and persistent storage and has no private key",
+    "It has no balance"
+   ],
+   "answer": 2,
+   "explain": "العقد يُستدعى فقط من EOA أو عقد آخر."
+  },
+  {
+   "id": "bc-05-q7",
+   "type": "mcq",
+   "q": "Why do smart contracts need oracles?",
+   "options": [
+    "To speed up consensus",
+    "Because blockchains are deterministic closed systems that cannot fetch off-chain data",
+    "To encrypt transactions",
+    "To generate private keys"
+   ],
+   "answer": 1,
+   "explain": "⭐ جاء سؤال Oracles في امتحان 2025/26."
+  },
+  {
+   "id": "bc-05-q8",
+   "type": "short",
+   "q": "Give four operations forbidden in smart contracts because of determinism.",
+   "model": "Calls to external APIs, true random number generation, wall-clock time, floating-point arithmetic (the EVM only has integer arithmetic).",
+   "explain": "كل ما قد يعطي نتيجة مختلفة بين عقدتين."
+  },
+  {
+   "id": "bc-05-q9",
+   "type": "tf",
+   "q": "All nodes of the network share one single global mempool.",
+   "answer": false,
+   "explain": "لكل عقدة mempool محلي خاص، وقد تختلف قليلاً."
+  },
+  {
+   "id": "bc-05-q10",
+   "type": "mcq",
+   "q": "A transaction runs out of gas during execution. Which is correct?",
+   "options": [
+    "State changes are kept and no fee is paid",
+    "State changes revert and no fee is paid",
+    "State changes revert but the fee is still charged",
+    "The transaction is retried automatically"
+   ],
+   "answer": 2,
+   "explain": "العقد صرفت موارد حقيقية؛ وإلا يصبح DoS مجانياً."
+  },
+  {
+   "id": "bc-05-q11",
+   "type": "short",
+   "q": "Compute the fee of a simple ETH transfer at a gas price of 300 Gwei.",
+   "model": "21,000 gas × 300 Gwei = 21,000 × 3×10⁻⁷ ETH = 0.0063 ETH.",
+   "explain": "1 Gwei = 10⁻⁹ ETH، إذن 300 Gwei = 3×10⁻⁷ ETH."
+  },
+  {
+   "id": "bc-05-q12",
+   "type": "mcq",
+   "q": "A soft fork is:",
+   "options": [
+    "A backward-incompatible change that splits the chain",
+    "A backward-compatible change; old nodes keep working with fewer rules",
+    "A fork caused by two miners finding blocks at once",
+    "A change of the consensus algorithm"
+   ],
+   "answer": 1,
+   "explain": "Bitcoin Cash مثال على hard fork."
+  },
+  {
+   "id": "bc-05-q13",
+   "type": "tf",
+   "q": "A Bloom filter can give false positives but never false negatives.",
+   "answer": true,
+   "explain": "«بالتأكيد لا» صحيحة دائماً؛ «ربما» تحتاج تأكيداً."
+  },
+  {
+   "id": "bc-05-q14",
+   "type": "mcq",
+   "q": "An uncle (ommer) block is:",
+   "options": [
+    "A fraudulent block",
+    "A valid block not selected for the main chain because of network latency",
+    "The genesis block",
+    "A block produced by a sidechain"
+   ],
+   "answer": 1,
+   "explain": "ليست غشاً بل تأخراً."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "5 طبقات",
+   "back": "Crypto · Network · Data · Consensus · Application"
+  },
+  {
+   "front": "Block header",
+   "back": "prev hash · Merkle root · timestamp · difficulty · nonce/signature"
+  },
+  {
+   "front": "hash الكتلة",
+   "back": "على الـ header فقط (80 bytes في Bitcoin)"
+  },
+  {
+   "front": "المعاملة (6)",
+   "back": "pk/address · recipient · amount · fee · nonce · signature"
+  },
+  {
+   "front": "Transaction nonce",
+   "back": "عدّاد لكل حساب ← يمنع replay"
+  },
+  {
+   "front": "دورة المعاملة",
+   "back": "Create → Broadcast → Mempool → Assembly → Consensus → Confirmed"
+  },
+  {
+   "front": "World state",
+   "back": "address ↦ {balance, nonce, code, storage}؛ مشتق من المعاملات"
+  },
+  {
+   "front": "MPT",
+   "back": "Merkle Patricia Trie؛ State Root في الـ header"
+  },
+  {
+   "front": "Oracle",
+   "back": "ينشر بيانات خارجية on-chain كمعاملة"
+  },
+  {
+   "front": "EOA / Contract",
+   "back": "مفتاح خاص ويبدأ / شيفرة بلا مفتاح ويُستدعى"
+  },
+  {
+   "front": "ممنوعات الحتمية",
+   "back": "API · random · clock · float"
+  },
+  {
+   "front": "Hard / Soft fork",
+   "back": "غير متوافق ينقسم / متوافق"
+  },
+  {
+   "front": "Halving",
+   "back": "كل 210,000 كتلة، صفر ~2140"
+  },
+  {
+   "front": "fee",
+   "back": "gas used × gas price؛ تحويل بسيط 21,000 gas"
+  },
+  {
+   "front": "EIP-1559",
+   "back": "base fee يُحرق + priority tip"
+  },
+  {
+   "front": "Bloom filter",
+   "back": "لا false negatives، قد false positives"
+  },
+  {
+   "front": "Reorg",
+   "back": "فرع أطول؛ المعاملات ترجع للـ mempool؛ 6 تأكيدات"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "§1 Layered architecture (5 layers + Figure 1)",
+   "where": "الشرح 1، المخطط 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "§2 Block structure + formula + Bitcoin 80-byte header",
+   "where": "الشرح 2، المخطط 2، للحفظ 2–3",
+   "ok": true
+  },
+  {
+   "src": "§2 Think: why hash only the header",
+   "where": "← أعمق 13، فكّر 1",
+   "ok": true
+  },
+  {
+   "src": "§3 Transaction (definition)",
+   "where": "الشرح 3، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "§3.1 Transaction nonce + replay example",
+   "where": "الشرح 3، ← أعمق 14، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Figure 2: transaction lifecycle + state changes",
+   "where": "الشرح 4، المخطط 3، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "§4 World state + MPT example",
+   "where": "الشرح 5، ← أعمق 15، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "§5 P2P network + gossip",
+   "where": "الشرح 6",
+   "ok": true
+  },
+  {
+   "src": "§5.1 Oracle problem + Chainlink",
+   "where": "الشرح 6، ← أعمق 16، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "§6 EOA vs Contract Account + EVM",
+   "where": "الشرح 7، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "§6 Think: determinism (4 forbidden operations)",
+   "where": "← أعمق 17، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "§7 Mempool + Think: stuck transaction (replacement, RBF, CPFP)",
+   "where": "الشرح 8، ← أعمق 18، للحفظ 11",
+   "ok": true
+  },
+  {
+   "src": "§8 Hard vs soft fork + Bitcoin Cash",
+   "where": "الشرح 9، للحفظ 12",
+   "ok": true
+  },
+  {
+   "src": "§9 Block reward, fees, halving, open debate",
+   "where": "الشرح 10، ← أعمق 19، للحفظ 13",
+   "ok": true
+  },
+  {
+   "src": "§9 EIP-1559",
+   "where": "← أعمق 20، للحفظ 13",
+   "ok": true
+  },
+  {
+   "src": "§9.1 Gas definition + fee formula + gas cost examples",
+   "where": "الشرح 10، ← أعمق 21، للحفظ 14",
+   "ok": true
+  },
+  {
+   "src": "§9.1 Think: gas for failed transactions",
+   "where": "← أعمق 22",
+   "ok": true
+  },
+  {
+   "src": "§10 Receipt trie + Bloom filter + DApp example",
+   "where": "الشرح 11، ← أعمق 23، للحفظ 15",
+   "ok": true
+  },
+  {
+   "src": "§11 Uncle blocks + Think: reorg",
+   "where": "الشرح 12، ← أعمق 24، للحفظ 16",
+   "ok": true
+  },
+  {
+   "src": "Session summary",
+   "where": "الفكرة في سطرين",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الدرس يذكر «Proof of Chance» في طبقة الإجماع. شرحه في الدرس 4 (خارج الامتحان) بعنوان «Original Proposal».",
+  "المثال المحلول (حساب الرسوم) من صنعنا للتدريب؛ القواعد كلها من الدرسين 5 و6."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "البلوكشين **5 طبقات** فوق بعضها. والكتلة = **header** صغير يلخّص كل شيء + **body** فيه المعاملات. والمعاملة طلب موقّع **يغيّر الحالة**.",
+  "visuals": [
+   {
+    "kind": "svg",
+    "caption": "Figure 1: الطبقات الخمس. كل طبقة تعتمد على ضمانات التي تحتها، والتشفير في الأسفل يجعل كل شيء ممكناً",
+    "svg": "<svg viewBox=\"0 0 360 244\" role=\"img\" aria-label=\"Five-layer blockchain architecture, from cryptographic foundation at the bottom to application at the top\" style=\"width:100%;max-width:460px;direction:ltr\">\n<g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\" text-anchor=\"middle\">\n<rect x=\"8\" y=\"8\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"25\" font-size=\"12\" font-weight=\"700\">5 · Application</text>\n<text x=\"180.0\" y=\"40\" font-size=\"10\" opacity=\".85\">Wallets · DApps · Smart Contracts · APIs · UI</text>\n<rect x=\"8\" y=\"54\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"71\" font-size=\"12\" font-weight=\"700\">4 · Consensus</text>\n<text x=\"180.0\" y=\"86\" font-size=\"10\" opacity=\".85\">PoW · PoS · BFT · PoC · Block production · Finality</text>\n<rect x=\"8\" y=\"100\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"117\" font-size=\"12\" font-weight=\"700\">3 · Data</text>\n<text x=\"180.0\" y=\"132\" font-size=\"10\" opacity=\".85\">Blocks · Transactions · Merkle Trees · State · UTXO · Receipts</text>\n<rect x=\"8\" y=\"146\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"163\" font-size=\"12\" font-weight=\"700\">2 · Network (P2P)</text>\n<text x=\"180.0\" y=\"178\" font-size=\"10\" opacity=\".85\">Node discovery · Propagation · Gossip · Peers</text>\n<rect x=\"8\" y=\"192\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--primary)\"/>\n<text x=\"180.0\" y=\"209\" font-size=\"12\" font-weight=\"700\" fill=\"var(--btn-ink)\">1 · Cryptographic Foundation</text>\n<text x=\"180.0\" y=\"224\" font-size=\"10\" fill=\"var(--btn-ink)\" opacity=\".85\">Hash (SHA-256, Keccak) · ECDSA/Schnorr · VRF · Merkle proofs</text>\n</g></svg>"
+   },
+   {
+    "kind": "svg",
+    "caption": "الكتلة: الـ header يحمل hash الـ header السابق (الرابط) و Merkle root (ملخص المعاملات)",
+    "svg": "<svg viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"Two blocks: each header holds the previous header hash, Merkle root, timestamp, difficulty and nonce; the body holds the transactions\" style=\"width:100%;max-width:460px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"9.5\" fill=\"currentColor\">\n<rect x=\"6\" y=\"8\" width=\"150\" height=\"134\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<rect x=\"204\" y=\"8\" width=\"150\" height=\"134\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"81\" y=\"24\" text-anchor=\"middle\" font-weight=\"700\" font-family=\"Readex Pro, sans-serif\" font-size=\"11\">Block i-1</text>\n<text x=\"279\" y=\"24\" text-anchor=\"middle\" font-weight=\"700\" font-family=\"Readex Pro, sans-serif\" font-size=\"11\">Block i</text>\n<rect x=\"14\" y=\"32\" width=\"134\" height=\"70\" rx=\"8\" fill=\"none\" stroke=\"var(--primary)\" stroke-width=\"1.5\"/>\n<rect x=\"212\" y=\"32\" width=\"134\" height=\"70\" rx=\"8\" fill=\"none\" stroke=\"var(--primary)\" stroke-width=\"1.5\"/>\n<text x=\"20\" y=\"46\">H(prev header)</text><text x=\"20\" y=\"60\">Merkle root</text><text x=\"20\" y=\"74\">timestamp</text><text x=\"20\" y=\"88\">difficulty · nonce</text>\n<text x=\"218\" y=\"46\" font-weight=\"700\">H(Block i-1)</text><text x=\"218\" y=\"60\">Merkle root</text><text x=\"218\" y=\"74\">timestamp</text><text x=\"218\" y=\"88\">difficulty · nonce</text>\n<text x=\"20\" y=\"122\">body: tx1 tx2 … txk</text><text x=\"218\" y=\"122\">body: tx1 tx2 … txk</text>\n<text x=\"81\" y=\"136\" text-anchor=\"middle\" font-size=\"8.5\" opacity=\".7\">header = 80 bytes (Bitcoin)</text>\n<g stroke=\"var(--primary)\" stroke-width=\"1.6\" fill=\"none\"><path d=\"M148 44 C176 44 180 44 210 44\"/><path d=\"M204 40 l6 4 -6 4\"/></g>\n</g></svg>"
+   },
+   {
+    "kind": "flow",
+    "title": "Figure 2: دورة حياة المعاملة من التوقيع إلى التأكيد",
+    "items": [
+     {
+      "t": "Create",
+      "d": "توقيع بالمفتاح الخاص"
+     },
+     {
+      "t": "Broadcast",
+      "d": "إلى شبكة P2P"
+     },
+     {
+      "t": "Mempool",
+      "d": "انتظار حسب الرسوم"
+     },
+     {
+      "t": "Block Assembly",
+      "d": "اختيار وتجميع"
+     },
+     {
+      "t": "Consensus",
+      "d": "تحقق وإضافة"
+     },
+     {
+      "t": "Confirmed",
+      "d": "تحديث الحالة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "الخلط بين **transaction nonce** (عدّاد الحساب ضد replay) و**mining nonce** (رقم يغيّره المعدّن في PoW).",
+   "القول إن hash الكتلة يُحسب على **كل الكتلة**: الصحيح على **الـ header فقط** (والـ Merkle root يمثل المعاملات).",
+   "القول إن الحالة **مخزنة داخل الكتل**: هي **مشتقة** من تطبيق المعاملات منذ genesis."
+  ],
+  "lesson": [
+   {
+    "h": "الطبقات الخمس",
+    "md": "من الأسفل: التشفير، ثم الشبكة P2P، ثم البيانات، ثم الإجماع، ثم التطبيقات. وكل طبقة تعتمد على التي تحتها، والتشفير في الأسفل يجعل كل الضمانات ممكنة.",
+    "v": 0
+   },
+   {
+    "h": "بنية الكتلة",
+    "md": "الـ header فيه: hash الكتلة السابقة، و Merkle root، والوقت، والصعوبة، و nonce أو توقيع المدقق. والـ body فيه المعاملات. و**hash الكتلة = hash الـ header فقط**، وفي Bitcoin حجمه 80 bytes.",
+    "v": 1
+   },
+   {
+    "h": "المعاملة والـ nonce",
+    "md": "المعاملة فيها: المرسل، والمستقبل، والمبلغ، والرسوم، و nonce، والتوقيع. والـ nonce عدّاد لكل حساب يزيد 1، فالمعاملة المنسوخة تحمل nonce مستعملاً وتُرفض. وهو غير nonce التعدين."
+   },
+   {
+    "h": "دورة حياة المعاملة",
+    "md": "ست مراحل: إنشاء وتوقيع، ثم بث، ثم انتظار في الـ mempool حسب الرسوم، ثم تجميع في كتلة، ثم إجماع، ثم تأكيد وتحديث الحالة. ولكل عقدة mempool خاص بها.",
+    "v": 2
+   },
+   {
+    "h": "الحالة والعقود",
+    "md": "الـ World state هو رصيد و nonce وشيفرة كل عنوان، ويُشتق من كل المعاملات، وجذره في الـ header. والحساب العادي له مفتاح ويبدأ المعاملات، والعقد بلا مفتاح ولا يتحرك وحده أبداً."
+   },
+   {
+    "h": "الـ Oracle والحتمية",
+    "md": "العقد مغلق وحتمي، فلا يرى العالم إلا عبر **oracle** ينشر البيانات كمعاملة. وممنوع في العقد: API خارجي، وعشوائية حقيقية، وساعة الحائط، والأعداد العشرية."
+   },
+   {
+    "h": "الـ Gas والـ forks",
+    "md": "الرسوم = gas المستعمل × سعر الوحدة، والتحويل البسيط 21,000 gas. ونفاد الـ gas يلغي التغييرات **والرسوم تُدفع**. والـ hard fork ترفضه العقد القديمة، والـ soft fork تقبله."
+   }
+  ]
+ }
+}

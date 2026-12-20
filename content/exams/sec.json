@@ -1,0 +1,1897 @@
+{
+ "module": "sec",
+ "paperHeader": {
+  "lines": [
+   "Echahid Hamma Lakhdar University of El-Oued",
+   "Faculty of Exact Sciences",
+   "Department of Computer Science",
+   "2nd Year Master – IoT & Cybersecurity"
+  ],
+  "course": "Module: IoT Security and Cybersecurity · Proposed exam (unofficial)",
+  "duration": "Duration: 1h30 · /20"
+ },
+ "style": {
+  "title": "أسلوب امتحان Sécurité IoT et Cybersécurité",
+  "sub": "ملف حل نموذجي واحد (2025/26، الأستاذ السابق): حقائق منه، ثم ما نتوقعه من الأستاذ الحالي.",
+  "basis": "حللنا **ملفاً واحداً**: الحل النموذجي لامتحان 2025/2026 (صفحتان). **لا توجد ورقة الأسئلة نفسها**، و**الأستاذ تغيّر** هذه السنة (قارة مصطفى، وهو أستاذ Blockchain أيضاً). دروس هذه السنة 12 جلسة، والامتحان على **الجلسات 5 إلى 11** فقط. لذلك كل استنتاج عن الشكل **توقّع**.",
+  "facts": [
+   "**3 أقسام:** A = **10 QCM** بجواب واحد، B = **6 أسئلة قصيرة**، C = **4 تمارين تطبيقية**. لا نقاط مكتوبة في الملف.",
+   "**اللغة الإنجليزية**، والأجوبة النموذجية **قصيرة جداً** (جملة أو جدول أو نقطتان).",
+   "**المحتوى:** 9 أسئلة من 20 (8.5 نقطة من 20 بتوزيعنا) من مواضيع الجلستين **1 و 2** (botnet، طبقات IoT، البروتوكولات، التشفير، firmware)، وهي **خارج** امتحان هذه السنة.",
+   "**الأدوات:** Nmap (A10)، Hydra (A7)، Wireshark و Prometheus و Grafana (B6). Hydra و Prometheus و Grafana **ليست** في دروس هذه السنة.",
+   "**القسم C** يدور حول **MQTT**: جدول مقاييس تحت DoS، تحليل كود ناشر بلا TLS، ثم PKI ومنزل ذكي."
+  ],
+  "inferences": [
+   "الشكل **QCM + قصير + تطبيقي** قريب من امتحان Blockchain لنفس الأستاذ (QCM + تمارين)، لذلك نتوقع أن يبقى مزيجاً من QCM وأسئلة قصيرة وتمارين.",
+   "المحتوى سيأتي من **الجلسات 5 إلى 11**: كل جلسة فيها **تعريفات Definition** (أسئلة قصيرة) و**أمثلة Example** و«**Think about it**» (أسئلة فهم).",
+   "التمارين الحسابية الممكنة في الدروس: **OTP/XOR**، **LSB**، **TOTP**، **k-anonymity و ℓ-diversity**، **Laplace (S/ε)**، **Merkle (log n)**، **precision/recall**. الامتحانات المقترحة الثلاثة تغطيها كلها.",
+   "أسئلة «سيناريو» محتملة: خطة اختراق أخلاقي و **RoE**، استجابة **NIST** لحادث، جمع دليل من **بوابة حية** (order of volatility، chain of custody).",
+   "الجلسات 1–4 **دخلت في الفرض**: لن تُسأل مباشرة، لكن الجلسات 5–11 تبني عليها (التشفير، الشهادات، التجزئة)."
+  ],
+  "table": {
+   "title": "ماذا جاء في امتحان 2025/26؟",
+   "head": [
+    "القسم",
+    "النوع",
+    "العدد",
+    "النقاط (مقترحة)"
+   ],
+   "rows": [
+    [
+     "A",
+     "QCM بجواب واحد",
+     "10",
+     "5 (10 × 0.5)"
+    ],
+    [
+     "B",
+     "أسئلة قصيرة",
+     "6",
+     "6 (6 × 1)"
+    ],
+    [
+     "C1",
+     "جدول مقارنة (MQTT تحت DoS)",
+     "1",
+     "2"
+    ],
+    [
+     "C2",
+     "تحليل كود + ثغرات + تحسينات",
+     "1",
+     "3"
+    ],
+    [
+     "C3",
+     "شرح (PKI)",
+     "1",
+     "2"
+    ],
+    [
+     "C4",
+     "متجهات هجوم + حمايات",
+     "1",
+     "2"
+    ]
+   ]
+  },
+  "mapping": {
+   "title": "جدول الربط: أسئلة الأستاذ السابق ← جلسات هذه السنة",
+   "note": "✅ داخل الامتحان (الجلسات 5–11) · 🔁 نفس الفكرة في جلسة داخل الامتحان لكن بمصطلحات أو أدوات أخرى · 📘 في دروس هذه السنة لكن خارج الامتحان (الجلسات 1–4) · لا يوجد سؤال غير مغطى إطلاقاً.",
+   "head": [
+    "السؤال",
+    "الموضوع",
+    "الجلسة الحالية",
+    "الحكم"
+   ],
+   "rows": [
+    [
+     "A1",
+     "Botnet",
+     "1",
+     "📘"
+    ],
+    [
+     "A2",
+     "Client/Server (REST)",
+     "1",
+     "📘"
+    ],
+    [
+     "A3",
+     "تحديث firmware غير مصرح",
+     "1، 2",
+     "📘"
+    ],
+    [
+     "A4",
+     "السرية والسلامة",
+     "8، 2",
+     "✅"
+    ],
+    [
+     "A5",
+     "طبقة middleware",
+     "1",
+     "📘"
+    ],
+    [
+     "A6",
+     "تحديث firmware آمن",
+     "1، 2",
+     "📘"
+    ],
+    [
+     "A7",
+     "Hydra",
+     "9",
+     "🔁"
+    ],
+    [
+     "A8",
+     "Credentials",
+     "6، 9",
+     "✅"
+    ],
+    [
+     "A9",
+     "وسائل المصادقة",
+     "6",
+     "✅"
+    ],
+    [
+     "A10",
+     "Nmap",
+     "9",
+     "✅"
+    ],
+    [
+     "B1",
+     "تعريف IoT cybersecurity",
+     "1",
+     "📘"
+    ],
+    [
+     "B2",
+     "MQTT/CoAP/HTTP",
+     "1، 8",
+     "📘"
+    ],
+    [
+     "B3",
+     "متماثل/غير متماثل",
+     "2",
+     "📘"
+    ],
+    [
+     "B4",
+     "دور IDS",
+     "10",
+     "✅"
+    ],
+    [
+     "B5",
+     "Replay",
+     "6",
+     "🔁"
+    ],
+    [
+     "B6",
+     "Wireshark/Prometheus/Grafana",
+     "9، 10",
+     "🔁"
+    ],
+    [
+     "C1",
+     "MQTT تحت DoS",
+     "10، 1",
+     "🔁"
+    ],
+    [
+     "C2",
+     "تحليل كود MQTT",
+     "1، 6، 8",
+     "📘"
+    ],
+    [
+     "C3",
+     "PKI",
+     "6، 3",
+     "🔁"
+    ],
+    [
+     "C4",
+     "منزل ذكي",
+     "1، 6",
+     "🔁"
+    ]
+   ]
+  },
+  "methodTitle": "طريقة الإجابة في هذا المقياس",
+  "method": [
+   "**اكتب بالإنجليزية** وبجمل قصيرة: تعريف ← مثال IoT واحد. الحل النموذجي نفسه قصير.",
+   "**QCM:** جواب واحد؛ الخيارات الخاطئة تخلط مفهومين متجاورين (IDS/IPS، RBAC/ABAC، watermark/steganography، integrity/availability).",
+   "**«Compare»:** جدول من 2–4 أسطر أسرع وأوضح.",
+   "**الحسابات:** اكتب **الصيغة** ثم التعويض ثم النتيجة (Precision = TP/(TP+FP) = …). وفي XOR و LSB اكتب الثنائي.",
+   "**«Vulnerabilities / Improvements»:** ثغرتان وحمايتان على الأقل، وكل حماية **مقابل** ثغرتها (TLS ↔ تنصت، mTLS ↔ انتحال).",
+   "**السيناريوهات:** رتّب الجواب بالمراحل الرسمية (5 مراحل للاختراق، 4 لـ NIST، 6 للجنائيات) واذكر أداة أو فعلاً لكل مرحلة.",
+   "**الوقت (90 د):** A نحو 15 دقيقة، B نحو 25، C نحو 40، والباقي للمراجعة."
+  ]
+ },
+ "papers": [
+  {
+   "id": "sec-past-2526",
+   "kind": "past",
+   "year": "2025/2026",
+   "lang": "EN",
+   "minutes": 90,
+   "wantsLabel": "ماذا يُطلب بالضبط؟",
+   "paperHeader": {
+    "lines": [
+     "Master 2 IoT Security and Cybersecurity",
+     "Evaluation Exam – Model Solution",
+     "Academic Year 2025–2026"
+    ],
+    "course": "Module: IoT Security and Cybersecurity (previous teacher)",
+    "duration": "Duration: 1h30 (from the exam schedule)"
+   },
+   "title": "امتحان 2025/26 محلولاً (الأستاذ السابق)",
+   "titleSrc": "Evaluation Exam – Model Solution – Academic Year 2025–2026",
+   "source": "ملف الحل النموذجي فقط (صفحتان، بالإنجليزية). نصوص أسئلة القسم A وخياراتها الخاطئة غير موجودة، وكذلك الكود في C2 ونصوص الأسئلة الدقيقة في B و C.",
+   "official": "الملف لا يعطي أي نقاط: توزيع 5 + 6 + 9 مقترح منا. أسئلة القسم A معروضة بالجواب الصحيح مع السؤال المرجح (استنتاج). الأستاذ تغيّر هذه السنة، وأغلب الورقة من الجلستين 1 و 2 (خارج امتحان هذه السنة).",
+   "summary": "القسم A: 10 أسئلة QCM بجواب واحد. القسم B: 6 أسئلة قصيرة (تعريف، بروتوكولات، تشفير، IDS، replay، أدوات المراقبة). القسم C: 4 تمارين تطبيقية (MQTT تحت DoS، تحليل كود MQTT، PKI، منزل ذكي).",
+   "questions": [
+    {
+     "id": "a1",
+     "title": "A – Q1",
+     "pts": 0.5,
+     "tag": "out",
+     "lessons": [
+      "sec-01"
+     ],
+     "statement": "**Section A: Multiple Choice Questions**\n\n*The question text and the other options are not in the model-solution file; only the correct option is given.*\n\n**Q1.** Correct option in the model solution: **b) A group of compromised devices under remote control**\n\nLikely question (our inference): *What is a botnet?*",
+     "wants": "- اختيار **جواب واحد** (a إلى d) حسب الحل النموذجي.\n- نص السؤال غير موجود، فالمطلوب هنا: **أن تعرف لماذا هذا الخيار صحيح**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "b) A group of compromised devices under remote control",
+       "l": "sec-01"
+      }
+     ],
+     "answer": "**b) A group of compromised devices under remote control**\n\nA botnet is a group of compromised devices (e.g. cameras infected by Mirai) controlled remotely by an attacker, typically to launch DDoS attacks.",
+     "explain": "- **botnet** = أجهزة مخترقة يتحكم فيها المهاجم عن بعد (مثل **Mirai** في الجلسة 1، الخطوة 5 «Aggregation» في سلسلة الكاميرا).\n- الجلسة 1 **خارج الامتحان** هذه السنة، لكن الكلمة تعود في الجلسة 11 (الجنائيات).\n- **التنقيط مقترح:** الورقة لا تعطي نقاط القسم A؛ افترضنا 10 × 0.5 = 5.",
+     "official": []
+    },
+    {
+     "id": "a2",
+     "title": "A – Q2",
+     "pts": 0.5,
+     "tag": "out",
+     "lessons": [
+      "sec-01"
+     ],
+     "statement": "**Q2.** Correct option in the model solution: **b) Client/Server (REST)**\n\nLikely question (our inference): *Which communication model do HTTP and CoAP follow?*",
+     "wants": "- اختيار **جواب واحد** (a إلى d) حسب الحل النموذجي.\n- نص السؤال غير موجود، فالمطلوب هنا: **أن تعرف لماذا هذا الخيار صحيح**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "b) Client/Server (REST)",
+       "l": "sec-01"
+      }
+     ],
+     "answer": "**b) Client/Server (REST)**\n\nHTTP and CoAP follow the client/server request-response (RESTful) model; MQTT instead uses publish/subscribe through a broker.",
+     "explain": "- HTTP و CoAP يعملان بنموذج **طلب/استجابة (client/server, REST)**، بينما MQTT بنموذج **publish/subscribe** (الجلسة 1، فقرة البروتوكولات).\n- **التنقيط مقترح:** الورقة لا تعطي نقاط القسم A؛ افترضنا 10 × 0.5 = 5.",
+     "official": []
+    },
+    {
+     "id": "a3",
+     "title": "A – Q3",
+     "pts": 0.5,
+     "tag": "out",
+     "lessons": [
+      "sec-01",
+      "sec-02"
+     ],
+     "statement": "**Q3.** Correct option in the model solution: **a) Unauthorized firmware updates**\n\nLikely question (our inference): *Which is a typical threat to IoT devices?*",
+     "wants": "- اختيار **جواب واحد** (a إلى d) حسب الحل النموذجي.\n- نص السؤال غير موجود، فالمطلوب هنا: **أن تعرف لماذا هذا الخيار صحيح**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "a) Unauthorized firmware updates",
+       "l": "sec-01"
+      }
+     ],
+     "answer": "**a) Unauthorized firmware updates**\n\nUnauthorized (unsigned) firmware updates let an attacker replace the device code; the defence is signed firmware verified at boot/update time.",
+     "explain": "- تحديث firmware غير موقّع = تهديد كلاسيكي في IoT؛ الحل: **توقيع الـ firmware** والتحقق منه قبل التثبيت (الجلستان 1 و 2).\n- **التنقيط مقترح:** الورقة لا تعطي نقاط القسم A؛ افترضنا 10 × 0.5 = 5.",
+     "official": []
+    },
+    {
+     "id": "a4",
+     "title": "A – Q4",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "sec-08",
+      "sec-02"
+     ],
+     "statement": "**Q4.** Correct option in the model solution: **b) Protect data confidentiality and integrity**\n\nLikely question (our inference): *What is the main purpose of encryption / secure transmission in IoT?*",
+     "wants": "- اختيار **جواب واحد** (a إلى d) حسب الحل النموذجي.\n- نص السؤال غير موجود، فالمطلوب هنا: **أن تعرف لماذا هذا الخيار صحيح**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "b) Protect data confidentiality and integrity",
+       "l": "sec-08"
+      }
+     ],
+     "answer": "**b) Protect data confidentiality and integrity**\n\nEncryption and authenticated channels (TLS/DTLS) protect the confidentiality and integrity of IoT data in transit and at rest.",
+     "explain": "- أمن نقل البيانات في **الجلسة 8** (TLS/DTLS): السرية + السلامة (+ المصادقة). أساس التشفير في الجلسة 2.\n- **التنقيط مقترح:** الورقة لا تعطي نقاط القسم A؛ افترضنا 10 × 0.5 = 5.",
+     "official": []
+    },
+    {
+     "id": "a5",
+     "title": "A – Q5",
+     "pts": 0.5,
+     "tag": "out",
+     "lessons": [
+      "sec-01"
+     ],
+     "statement": "**Q5.** Correct option in the model solution: **c) Middleware layer**\n\nLikely question (our inference): *In which IoT architecture layer are data storage, processing and APIs located?*",
+     "wants": "- اختيار **جواب واحد** (a إلى d) حسب الحل النموذجي.\n- نص السؤال غير موجود، فالمطلوب هنا: **أن تعرف لماذا هذا الخيار صحيح**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "c) Middleware layer",
+       "l": "sec-01"
+      }
+     ],
+     "answer": "**c) Middleware layer**\n\nThe middleware (cloud) layer handles data storage, processing, service orchestration and APIs.",
+     "explain": "- طبقات الجلسة 1: perception ← network ← **middleware/cloud** (تخزين، معالجة، APIs؛ تهديداتها SQL injection و insecure APIs) ← application.\n- **التنقيط مقترح:** الورقة لا تعطي نقاط القسم A؛ افترضنا 10 × 0.5 = 5.",
+     "official": []
+    },
+    {
+     "id": "a6",
+     "title": "A – Q6",
+     "pts": 0.5,
+     "tag": "out",
+     "lessons": [
+      "sec-01",
+      "sec-02"
+     ],
+     "statement": "**Q6.** Correct option in the model solution: **b) Updating device code with improved security measures**\n\nLikely question (our inference): *What is a (secure) firmware update / patch?*",
+     "wants": "- اختيار **جواب واحد** (a إلى d) حسب الحل النموذجي.\n- نص السؤال غير موجود، فالمطلوب هنا: **أن تعرف لماذا هذا الخيار صحيح**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "b) Updating device code with improved security measures",
+       "l": "sec-01"
+      }
+     ],
+     "answer": "**b) Updating device code with improved security measures**\n\nA secure firmware update replaces the device code with a version containing security fixes, delivered signed and verified before installation.",
+     "explain": "- التحديث الآمن = استبدال كود الجهاز بنسخة فيها إصلاحات أمنية، **موقّعة** ومتحقق منها.\n- **التنقيط مقترح:** الورقة لا تعطي نقاط القسم A؛ افترضنا 10 × 0.5 = 5.",
+     "official": []
+    },
+    {
+     "id": "a7",
+     "title": "A – Q7",
+     "pts": 0.5,
+     "tag": "same",
+     "lessons": [
+      "sec-09"
+     ],
+     "statement": "**Q7.** Correct option in the model solution: **d) Hydra**\n\nLikely question (our inference): *Which tool performs online brute-force attacks on login services?*",
+     "wants": "- اختيار **جواب واحد** (a إلى d) حسب الحل النموذجي.\n- نص السؤال غير موجود، فالمطلوب هنا: **أن تعرف لماذا هذا الخيار صحيح**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "d) Hydra",
+       "l": "sec-09"
+      }
+     ],
+     "answer": "**d) Hydra**\n\nHydra is an online password-guessing tool that brute-forces login services (SSH, Telnet, HTTP); the current course lists Hashcat for offline password auditing.",
+     "explain": "- **Hydra ليس في قائمة أدوات الجلسة 9.** الأقرب في الدرس: **Hashcat** (password auditing).\n- الفرق: Hydra يجرب كلمات المرور **على خدمة حية** (SSH، Telnet، HTTP) = online؛ Hashcat يكسر **hashes** مسروقة = offline.\n- **التنقيط مقترح:** الورقة لا تعطي نقاط القسم A؛ افترضنا 10 × 0.5 = 5.",
+     "official": []
+    },
+    {
+     "id": "a8",
+     "title": "A – Q8",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "sec-06",
+      "sec-09"
+     ],
+     "statement": "**Q8.** Correct option in the model solution: **b) User credentials**\n\nLikely question (our inference): *What does a brute-force / password attack (or phishing) target?*",
+     "wants": "- اختيار **جواب واحد** (a إلى d) حسب الحل النموذجي.\n- نص السؤال غير موجود، فالمطلوب هنا: **أن تعرف لماذا هذا الخيار صحيح**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "b) User credentials",
+       "l": "sec-06"
+      }
+     ],
+     "answer": "**b) User credentials**\n\nPassword attacks target user credentials (usernames and passwords), which is why MFA and strong, unique credentials are required.",
+     "explain": "- السؤال غير موجود؛ الأرجح أنه عن هدف هجوم كلمات المرور. المصادقة البسيطة (الجلسة 6) تعتمد على **credentials**، وأدوات الجلسة 9 (Hashcat) تختبر قوتها.\n- **التنقيط مقترح:** الورقة لا تعطي نقاط القسم A؛ افترضنا 10 × 0.5 = 5.",
+     "official": []
+    },
+    {
+     "id": "a9",
+     "title": "A – Q9",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "sec-06"
+     ],
+     "statement": "**Q9.** Correct option in the model solution: **b) It can use certificates, tokens, or passwords**\n\nLikely question (our inference): *Which statement about authentication in IoT is correct?*",
+     "wants": "- اختيار **جواب واحد** (a إلى d) حسب الحل النموذجي.\n- نص السؤال غير موجود، فالمطلوب هنا: **أن تعرف لماذا هذا الخيار صحيح**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "b) It can use certificates, tokens, or passwords",
+       "l": "sec-06"
+      }
+     ],
+     "answer": "**b) It can use certificates, tokens, or passwords**\n\nIoT authentication can rely on passwords, X.509 certificates (mutual TLS) or tokens (OAuth 2.0 access tokens, one-time codes).",
+     "explain": "- الجلسة 6: المصادقة بـ **كلمات مرور**، **شهادات X.509** (mTLS)، **tokens** (OAuth 2.0، TOTP)، والقياسات الحيوية.\n- **التنقيط مقترح:** الورقة لا تعطي نقاط القسم A؛ افترضنا 10 × 0.5 = 5.",
+     "official": []
+    },
+    {
+     "id": "a10",
+     "title": "A – Q10",
+     "pts": 0.5,
+     "tag": "in",
+     "lessons": [
+      "sec-09"
+     ],
+     "statement": "**Q10.** Correct option in the model solution: **a) Discovering active hosts and open ports**\n\nLikely question (our inference): *What is Nmap used for?*",
+     "wants": "- اختيار **جواب واحد** (a إلى d) حسب الحل النموذجي.\n- نص السؤال غير موجود، فالمطلوب هنا: **أن تعرف لماذا هذا الخيار صحيح**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "a) Discovering active hosts and open ports",
+       "l": "sec-09"
+      }
+     ],
+     "answer": "**a) Discovering active hosts and open ports**\n\nNmap is a scanning tool used for network discovery: finding active hosts, open ports and running services.",
+     "explain": "- جدول أدوات الجلسة 9: **Nmap = Scanning**: اكتشاف الأجهزة الحية وفحص المنافذ والخدمات.\n- **التنقيط مقترح:** الورقة لا تعطي نقاط القسم A؛ افترضنا 10 × 0.5 = 5.",
+     "official": []
+    },
+    {
+     "id": "b1",
+     "title": "B – Q1 IoT cybersecurity",
+     "pts": 1,
+     "tag": "out",
+     "lessons": [
+      "sec-01"
+     ],
+     "statement": "**Section B: Short Answer Questions**\n\n**Q1. Definition of IoT Cybersecurity**\n\n*The exact wording is not in the model-solution file: only this heading.*",
+     "wants": "- **تعريف** في جملة أو جملتين: ماذا نحمي (الأجهزة، الشبكات، البيانات) ومن ماذا.\n- التنقيط مقترح (1 لكل سؤال).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "تقنيات + سياسات + ممارسات",
+       "l": "sec-01"
+      },
+      {
+       "pts": 0.5,
+       "t": "تحمي الأجهزة والشبكات والبيانات من الهجمات والوصول غير المصرح",
+       "l": "sec-01"
+      }
+     ],
+     "answer": "IoT cybersecurity is the set of technologies, policies and practices that protect IoT devices, their networks and the data they generate from cyber attacks, unauthorized access and data breaches, across the perception, network, middleware and application layers.",
+     "explain": "- الجلسة 1 (خارج الامتحان هذه السنة). أضفنا **الطبقات** لتقوية الجواب.",
+     "official": [
+      "IoT cybersecurity refers to the set of technologies, policies, and practices used to protect IoT devices, networks, and the data they generate from cyber attacks, unauthorized access, and data breaches."
+     ]
+    },
+    {
+     "id": "b2",
+     "title": "B – Q2 protocols & weaknesses",
+     "pts": 1,
+     "tag": "out",
+     "lessons": [
+      "sec-01",
+      "sec-08"
+     ],
+     "statement": "**Q2. IoT Communication Protocols and Weaknesses**\n\n*The exact wording is not in the model-solution file: only this heading.*",
+     "wants": "- **3 بروتوكولات** ولكل واحد **ضعف** + شرطه (بدون TLS، بدون DTLS…).\n- التنقيط مقترح (1 لكل سؤال).",
+     "rubric": [
+      {
+       "pts": 0.34,
+       "t": "MQTT: DoS بلا مصادقة ولا rate limiting",
+       "l": "sec-01"
+      },
+      {
+       "pts": 0.33,
+       "t": "CoAP: replay/spoofing بلا DTLS",
+       "l": "sec-01"
+      },
+      {
+       "pts": 0.33,
+       "t": "HTTP: حمل كبير + تنصت بلا TLS",
+       "l": "sec-08"
+      }
+     ],
+     "answer": "- **MQTT** (publish/subscribe): vulnerable to DoS and unauthorized publishing if the broker has no authentication and no rate limiting; plaintext on port 1883.\n- **CoAP** (UDP, request/response): vulnerable to replay and spoofing when DTLS is not enabled.\n- **HTTP**: high overhead for constrained devices and exposed to eavesdropping/MITM without TLS.",
+     "explain": "- الجلسة 1 تذكر MQTT (فوق TLS) و CoAP (فوق DTLS)؛ والجلسة 8 تجمع أمن النقل.",
+     "official": [
+      "MQTT: Vulnerable to DoS attacks if authentication and rate limiting are not enforced.",
+      "CoAP: Susceptible to replay and spoofing attacks when DTLS is not enabled.",
+      "HTTP: High overhead and vulnerable to eavesdropping if used without TLS."
+     ]
+    },
+    {
+     "id": "b3",
+     "title": "B – Q3 symmetric vs asymmetric",
+     "pts": 1,
+     "tag": "out",
+     "lessons": [
+      "sec-02"
+     ],
+     "statement": "**Q3. Symmetric vs Asymmetric Encryption**\n\n*The exact wording is not in the model-solution file: only this heading.*",
+     "wants": "- مقارنة: **عدد المفاتيح**، **السرعة/الكلفة**، **الاستعمال** في IoT.\n- التنقيط مقترح (1 لكل سؤال).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "متماثل: مفتاح سري واحد مشترك، خفيف وسريع (AES)",
+       "l": "sec-02"
+      },
+      {
+       "pts": 0.5,
+       "t": "غير متماثل: زوج عام/خاص، مصادقة وتوزيع مفاتيح، كلفة أعلى (RSA/ECC)",
+       "l": "sec-02"
+      }
+     ],
+     "answer": "Symmetric encryption (e.g. AES) uses one shared secret key; it is fast and lightweight, so it suits constrained IoT devices for bulk data. Asymmetric encryption (RSA, ECC) uses a public/private key pair; it solves key distribution and enables authentication and signatures, but at a higher computational cost. In practice both are combined: asymmetric to agree on a key, symmetric to encrypt the data.",
+     "explain": "- الجلسة 2 (خارج الامتحان هذه السنة) لكنها أساس الجلستين 5 و 8.",
+     "official": [
+      "Symmetric encryption uses a single shared secret key and is lightweight and fast, making it suitable for constrained IoT devices, while asymmetric encryption uses public/private key pairs, providing stronger authentication but at higher computational cost."
+     ]
+    },
+    {
+     "id": "b4",
+     "title": "B – Q4 role of IDS",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-10"
+     ],
+     "statement": "**Q4. Role of IDS in IoT Networks**\n\n*The exact wording is not in the model-solution file: only this heading.*",
+     "wants": "- **الدور** (مراقبة + كشف + تنبيه) و**الطريقتان** إن أمكن.\n- التنقيط مقترح (1 لكل سؤال).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "يراقب حركة الشبكة وسلوك الأجهزة ويكشف الهجمات/الشذوذ",
+       "l": "sec-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "ينبّه مبكراً ويغذي الاستجابة للحوادث (signature / anomaly)",
+       "l": "sec-10"
+      }
+     ],
+     "answer": "An Intrusion Detection System monitors network traffic and device behaviour to detect attacks, anomalies or unauthorized access attempts and raises alerts for analysts, enabling early detection and incident response. It works by signature-based detection (known patterns) or anomaly-based detection (deviation from a learned baseline); unlike an IPS it does not block traffic, so its false positives only create noise.",
+     "explain": "- الجلسة 10 كاملة؛ أضفنا الفرق مع IPS لأنه سؤال متكرر.",
+     "official": [
+      "Intrusion Detection Systems monitor network traffic and device behavior to detect anomalies, attacks, or unauthorized access attempts, allowing early detection and response to security incidents."
+     ]
+    },
+    {
+     "id": "b5",
+     "title": "B – Q5 replay attack",
+     "pts": 1,
+     "tag": "same",
+     "lessons": [
+      "sec-06"
+     ],
+     "statement": "**Q5. Replay Attack**\n\n*The exact wording is not in the model-solution file: only this heading.*",
+     "wants": "- **التعريف** + **ثلاث حمايات**.\n- التنقيط مقترح (1 لكل سؤال).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "التقاط رسالة صالحة وإعادة إرسالها لاحقاً",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "الحماية: nonce/challenge-response، timestamp، session tokens، OTP",
+       "l": "sec-06"
+      }
+     ],
+     "answer": "A replay attack occurs when an attacker captures a valid message (e.g. an authentication exchange or an \"unlock\" command) and retransmits it later to gain access or repeat the action. Mitigations: challenge-response with fresh nonces, timestamps, one-time codes (TOTP) and short-lived session tokens, so that a captured message is no longer valid.",
+     "explain": "- في الجلسة 6 تحت اسم **challenge-response** و OTP (مصادقة لا يمكن إعادة استعمالها). الحكم 🔁: نفس الفكرة بعنوان مختلف.",
+     "official": [
+      "A replay attack occurs when an attacker captures valid communication packets and retransmits them to gain unauthorized access; it can be mitigated using nonces, timestamps, and session tokens."
+     ]
+    },
+    {
+     "id": "b6",
+     "title": "B – Q6 monitoring tools",
+     "pts": 1,
+     "tag": "same",
+     "lessons": [
+      "sec-09",
+      "sec-10"
+     ],
+     "statement": "**Q6. IoT Monitoring Tools**\n\n*The exact wording is not in the model-solution file: only this heading.*",
+     "wants": "- **ثلاث أدوات** ولكل واحدة دورها في سطر.\n- التنقيط مقترح (1 لكل سؤال).",
+     "rubric": [
+      {
+       "pts": 0.34,
+       "t": "Wireshark: التقاط وتحليل الحزم",
+       "l": "sec-09"
+      },
+      {
+       "pts": 0.33,
+       "t": "Prometheus: جمع المقاييس (metrics)",
+       "l": "sec-10"
+      },
+      {
+       "pts": 0.33,
+       "t": "Grafana: لوحات العرض (dashboards)",
+       "l": "sec-10"
+      }
+     ],
+     "answer": "- **Wireshark**: captures and analyzes network traffic at packet/protocol level.\n- **Prometheus**: collects and stores time-series metrics from systems and services.\n- **Grafana**: visualizes the collected monitoring data in dashboards and alerts.",
+     "explain": "- **Wireshark** في جدول أدوات الجلسة 9 (Analysis).\n- **Prometheus و Grafana ليسا في دروس هذه السنة** (توضيح إضافي فقط). الحكم 🔁.",
+     "official": [
+      "Wireshark: Captures and analyzes network traffic.",
+      "Prometheus: Collects system and service metrics.",
+      "Grafana: Visualizes monitoring data through dashboards."
+     ]
+    },
+    {
+     "id": "c1",
+     "title": "C – Q1 MQTT vs DoS",
+     "pts": 2,
+     "tag": "same",
+     "lessons": [
+      "sec-10",
+      "sec-01"
+     ],
+     "statement": "**Section C: Practical and Problem-Solving**\n\n**Q1. MQTT Communication vs DoS Attack**\n\n*From the model solution: compare normal MQTT operation with the broker under a DoS attack (table of metrics). The exact wording is not in the file.*",
+     "wants": "- **جدول** بثلاثة مقاييس على الأقل (CPU، latency، availability) في الحالتين.\n- أضف كيف **نكشف** ذلك وكيف **نحمي** إن سمح الوقت.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "الجدول: CPU، latency، availability (0.5 لكل صف)",
+       "l": "sec-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "الكشف (anomaly IDS) أو الحماية (مصادقة، rate limiting)",
+       "l": "sec-10"
+      }
+     ],
+     "answer": "| Metric | Normal MQTT | Under DoS attack |\n|---|---|---|\n| CPU usage (broker) | Low and stable | High and unstable |\n| Latency | Minimal | High message delay |\n| Availability | Broker responsive | Broker may crash or refuse connections |\n| Connections / message rate | Stable, known clients | Flood of connections or publishes |\n\nDetection: an anomaly-based IDS flags the deviation from the normal baseline (connection and message rates). Mitigation: broker authentication, per-client rate limiting and connection limits.",
+     "explain": "- الجدول نفسه في الحل النموذجي؛ أضفنا صفاً رابعاً وسطرين للكشف والحماية.\n- **الكشف بالشذوذ** في الجلسة 10؛ MQTT في الجلسة 1 (خارج).",
+     "official": [
+      "Table: CPU Usage (Low and stable / High and unstable), Latency (Minimal / High message delay), Availability (Broker responsive / Broker may crash or refuse connections)."
+     ]
+    },
+    {
+     "id": "c2",
+     "title": "C – Q2 code analysis",
+     "pts": 3,
+     "tag": "out",
+     "lessons": [
+      "sec-01",
+      "sec-06",
+      "sec-08"
+     ],
+     "statement": "**Q2. Code Analysis and Vulnerabilities**\n\n*The code given in the exam is not in the model-solution file. From the solution it was an MQTT client that repeatedly publishes temperature readings, without authentication or encryption, with QoS 0. The code below is our illustrative reconstruction (Python, paho-mqtt 2.x), not the original:*\n\n```python\nimport time, random\nimport paho.mqtt.client as mqtt\n\nclient = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)\nclient.connect(\"192.168.1.10\", 1883)          # plain TCP, no credentials\n\nwhile True:\n    temp = round(random.uniform(20.0, 30.0), 1)\n    client.publish(\"home/livingroom/temperature\", temp, qos=0)\n    time.sleep(5)\n```\n\nExplain the logic of the code, identify its vulnerabilities and propose security improvements.",
+     "wants": "- ثلاثة أجزاء: **المنطق** (ماذا يفعل)، **الثغرات** (2 على الأقل)، **التحسينات** (2 على الأقل، ويُفضل كود).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "المنطق: حلقة تنشر الحرارة كل 5 ث إلى broker، QoS 0",
+       "l": "sec-01"
+      },
+      {
+       "pts": 1,
+       "t": "الثغرات: بلا مصادقة/تفويض، نص واضح على 1883",
+       "l": "sec-06"
+      },
+      {
+       "pts": 1,
+       "t": "التحسين: TLS على 8883 + مصادقة العميل بشهادة (mTLS) أو credentials + ACL",
+       "l": "sec-08"
+      }
+     ],
+     "answer": "**Logic:** the client connects to the broker and, in an infinite loop, publishes a temperature reading to a topic every few seconds with QoS 0 (at most once, no acknowledgement).\n\n**Vulnerabilities:**\n- no authentication or authorization: anyone can connect, publish fake readings or subscribe to the data;\n- unencrypted communication on port 1883: readings and any credentials are visible to an eavesdropper (and can be modified by a MITM);\n- QoS 0 gives no delivery guarantee (a reliability issue rather than a security one).\n\n**Improvements:**\n- enable TLS on port 8883 and verify the broker certificate;\n- authenticate the client with an X.509 certificate (mutual TLS) or strong unique credentials;\n- disable anonymous access on the broker and apply topic ACLs (least privilege).\n\n```python\nclient = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=\"sensor-01\")\nclient.tls_set(ca_certs=\"ca.crt\",                    # verify the broker (server certificate)\n               certfile=\"sensor-01.crt\",             # device certificate -> mutual TLS\n               keyfile=\"sensor-01.key\")\nclient.username_pw_set(\"sensor-01\", \"<unique-strong-password>\")   # optional with mTLS\nclient.connect(\"broker.home.lan\", 8883)              # TLS port\n# broker side: allow_anonymous false + ACL: sensor-01 may only publish home/livingroom/#\n```",
+     "explain": "- **الكود في السؤال مُعاد بناؤه للتوضيح** لأن الملف لا يحتوي الكود الأصلي.\n- mTLS والشهادات في **الجلسة 6**، وأمن النقل في **الجلسة 8**؛ MQTT في الجلسة 1.\n- في paho-mqtt 2.x يجب تمرير `CallbackAPIVersion` في المُنشئ.",
+     "official": [
+      "Logic Explanation: The code repeatedly publishes temperature data to an MQTT broker without authentication or encryption, using QoS 0.",
+      "Vulnerabilities: No authentication or authorization; Unencrypted communication on port 1883.",
+      "Security Improvements: Enable TLS on port 8883; Use client authentication with certificates or credentials."
+     ]
+    },
+    {
+     "id": "c3",
+     "title": "C – Q3 PKI",
+     "pts": 2,
+     "tag": "same",
+     "lessons": [
+      "sec-06",
+      "sec-03"
+     ],
+     "statement": "**Q3. Role of PKI in IoT Authentication**\n\n*Exact wording not in the file: explain the role of PKI in authenticating IoT devices.*",
+     "wants": "- **المكونات** (مفاتيح، شهادة، CA، سلسلة الثقة) + **كيف** تتم المصادقة + **لماذا** تمنع انتحال الهوية.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "زوج مفاتيح + شهادة X.509 من CA موثوقة + سلسلة ثقة",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "المصادقة: إثبات امتلاك المفتاح الخاص (TLS/mTLS)",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "تمنع الانتحال + إدارة دورة حياة الشهادات (تجديد، إلغاء)",
+       "l": "sec-06"
+      }
+     ],
+     "answer": "PKI gives every device a public/private key pair and an X.509 certificate signed by a trusted Certificate Authority, which binds the device identity to its public key. During a TLS/mTLS handshake the device presents its certificate and proves possession of the private key; the verifier checks the signature chain up to the trusted root, the validity period and revocation status. This verifies device identity and prevents impersonation. At fleet scale, PKI also covers certificate provisioning, renewal and revocation.",
+     "explain": "- الجلسة 6، قسم **Certificate Management at Fleet Scale** و mTLS؛ الشهادات وسلسلة الثقة في الجلسة 3 (خارج). الحكم 🔁.",
+     "official": [
+      "Public Key Infrastructure (PKI) enables secure authentication by using public/private key pairs and digital certificates issued by a trusted Certificate Authority (CA), forming a trust chain that verifies device identity and prevents impersonation."
+     ]
+    },
+    {
+     "id": "c4",
+     "title": "C – Q4 smart home",
+     "pts": 2,
+     "tag": "same",
+     "lessons": [
+      "sec-01",
+      "sec-06"
+     ],
+     "statement": "**Q4. Smart Home Attack Vectors and Mitigations**\n\n*Exact wording not in the file: for a smart home (sensors and a local MQTT broker), give attack vectors and a mitigation for each.*",
+     "wants": "- **متجهان على الأقل**، ولكل متجه **حماية** مقابلة (جدول أو أزواج).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "MITM على الـ broker المحلي ← TLS + التحقق من الشهادة",
+       "l": "sec-01"
+      },
+      {
+       "pts": 1,
+       "t": "مصادقة ضعيفة على الحساسات ← credentials قوية + مصادقة متبادلة",
+       "l": "sec-06"
+      }
+     ],
+     "answer": "| Attack vector | Mitigation |\n|---|---|\n| Man-in-the-middle on the local broker | Enforce TLS and certificate validation |\n| Weak / default authentication on sensors | Strong unique credentials and mutual authentication (mTLS) |\n| Compromised device used for lateral movement | Network segmentation, zero trust (authorize every request) |\n| Malicious firmware update | Signed firmware verified before installation |",
+     "explain": "- الصفان الأولان = الحل النموذجي؛ الصفان الإضافيان من الجلستين 1 و 6 (zero trust). الحكم 🔁: نفس الأفكار موزعة على جلسات هذه السنة.",
+     "official": [
+      "Attack Vector: Man-in-the-Middle attack on local broker. Mitigation: Enforce TLS encryption and certificate validation.",
+      "Attack Vector: Weak authentication on sensors. Mitigation: Strong credentials and mutual authentication."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sec-mock-a",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "paperHeader": {
+    "lines": [
+     "Echahid Hamma Lakhdar University of El-Oued",
+     "Faculty of Exact Sciences",
+     "Department of Computer Science",
+     "2nd Year Master – IoT & Cybersecurity"
+    ],
+    "course": "Module: IoT Security and Cybersecurity · Proposed exam (unofficial)",
+    "duration": "Duration: 1h30 · /20"
+   },
+   "title": "امتحان مقترح A: نفس شكل 2025/26 على دروس هذه السنة",
+   "titleSrc": "Proposed Exam A – IoT Security and Cybersecurity",
+   "level": "نفس شكل 2025/26 (QCM + قصير + تطبيقي)، متوسط",
+   "summary": "A: 10 QCM على الجلسات 5–11 (5). B: perfect secrecy، MFA، k-anonymity و ℓ-diversity، hash chain و Merkle، RoE، IDS و IPS (6). C: OTP و two-time pad، TOTP، precision/recall، جنائيات بوابة حية (9).",
+   "intro": "Answer all questions in English. Section A: one correct answer per question. Calculators are allowed.",
+   "questions": [
+    {
+     "id": "a",
+     "title": "Section A: MCQ",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "sec-05",
+      "sec-06",
+      "sec-07",
+      "sec-09",
+      "sec-11"
+     ],
+     "statement": "**Section A: Multiple Choice Questions (5 points)**: choose one answer.\n\n**Q1.** Shannon's perfect secrecy of the One-Time Pad holds only if the key is:\n\n- a) shorter than the message and reused for efficiency\n- b) derived from a password with a hash function\n- c) truly random, as long as the message, used once and kept secret\n- d) published together with the ciphertext\n\n**Q2.** In LSB steganography, changing the least significant bit of an 8-bit pixel value changes it by at most:\n\n- a) 1\n- b) 2\n- c) 128\n- d) 255\n\n**Q3.** White-box cryptography aims to:\n\n- a) replace encryption with obfuscation of the source code\n- b) encrypt data with a quantum-safe algorithm\n- c) speed up AES on servers\n- d) protect the key even when the attacker fully controls the execution environment\n\n**Q4.** Which family is the leading replacement for RSA/ECC against quantum attacks?\n\n- a) Hash chains\n- b) Lattice-based cryptography (e.g. ML-KEM)\n- c) One-Time Pad\n- d) DES with longer keys\n\n**Q5.** In TOTP, the time counter is C = ⌊(T − T0)/X⌋. X is typically:\n\n- a) 30 seconds\n- b) 1 second\n- c) 1 hour\n- d) 24 hours\n\n**Q6.** OAuth 2.0 is mainly used for:\n\n- a) encrypting firmware images\n- b) anonymizing datasets\n- c) computing message hashes\n- d) delegated, scope-limited authorization with access tokens\n\n**Q7.** Under a zero trust architecture:\n\n- a) devices inside the network perimeter are trusted automatically\n- b) every request is authenticated and authorized individually, regardless of network location\n- c) only external requests are checked\n- d) firewalls are no longer needed\n\n**Q8.** In differential privacy, choosing a smaller ε means:\n\n- a) less noise and weaker privacy\n- b) no noise at all\n- c) more noise and stronger privacy\n- d) the dataset becomes k-anonymous\n\n**Q9.** The first phase of ethical hacking is:\n\n- a) Reconnaissance (footprinting)\n- b) Covering tracks\n- c) Gaining access\n- d) Maintaining access\n\n**Q10.** Following the order of volatility on a running IoT gateway, what should be collected first?\n\n- a) The flash storage image\n- b) RAM contents and live network connections\n- c) The printed user manual\n- d) Backup tapes",
+     "wants": "- 10 أسئلة × 0.5، **جواب واحد** لكل سؤال (كما في امتحان 2025/26).\n- الخيارات الخاطئة غالباً تخلط تقنيتين من جلستين مختلفتين.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Q1: c",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q2: a",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q3: d",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q4: b",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q5: a",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q6: d",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q7: b",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q8: c",
+       "l": "sec-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q9: a",
+       "l": "sec-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q10: b",
+       "l": "sec-11"
+      }
+     ],
+     "answer": "1. **c) truly random, as long as the message, used once and kept secret**: the three OTP conditions (random, same length, used once) plus secrecy.\n2. **a) 1**: only the last bit changes, so the value moves by 1 out of 256.\n3. **d) protect the key even when the attacker fully controls the execution environment**: the key is embedded in lookup tables so it cannot simply be read from memory.\n4. **b) Lattice-based cryptography (e.g. ML-KEM)**: Shor's algorithm breaks RSA/ECC; lattice schemes are the main post-quantum candidates.\n5. **a) 30 seconds**: the code changes every X = 30 s.\n6. **d) delegated, scope-limited authorization with access tokens**: the client gets a scoped, expiring token and never sees the user's password.\n7. **b) every request is authenticated and authorized individually, regardless of network location**: no implicit trust from location; this stops lateral movement.\n8. **c) more noise and stronger privacy**: Laplace scale = S/ε, so smaller ε gives a larger scale (more noise).\n9. **a) Reconnaissance (footprinting)**: order: reconnaissance, scanning, gaining access, maintaining access, covering tracks.\n10. **b) RAM contents and live network connections**: most volatile first: RAM vanishes on power loss.",
+     "explain": "- 1–4: الجلسة 5. 5–7: الجلسة 6. 8: الجلسة 7. 9: الجلسة 9. 10: الجلسة 11.",
+     "official": []
+    },
+    {
+     "id": "b1",
+     "title": "B – Q1 perfect secrecy",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-05"
+     ],
+     "statement": "**Section B: Short Answer Questions (6 points)**\n\n**Q1.** Define perfect secrecy and explain why the One-Time Pad is rarely used in IoT.",
+     "wants": "- تعريف + سببان عمليان.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "التعريف: النص المشفر لا يعطي أي معلومة (Pr[M=m|C=c] = Pr[M=m])",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "العائق: مفتاح بطول كل الرسائل، توزيعه وتخزينه، عدم إعادة الاستعمال",
+       "l": "sec-05"
+      }
+     ],
+     "answer": "A cipher has perfect secrecy if observing the ciphertext gives no information about the plaintext, even to an attacker with unlimited computing power: Pr[M = m | C = c] = Pr[M = m]. The OTP achieves it, but it needs a truly random key as long as all the data ever sent, delivered securely in advance and never reused; constrained IoT devices cannot store or distribute that much key material.",
+     "explain": "- الجلسة 5، القسم 1.",
+     "official": []
+    },
+    {
+     "id": "b2",
+     "title": "B – Q2 MFA",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-06"
+     ],
+     "statement": "**Q2.** What are the three authentication factor categories? Give an IoT-friendly example of a possession factor.",
+     "wants": "- ثلاث فئات + مثال.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "something you know / have / are (0.25 لكل فئة)",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "مثال: TOTP أو token أو مفتاح في عنصر آمن",
+       "l": "sec-06"
+      }
+     ],
+     "answer": "Something you know (password, PIN), something you have (hardware token, TOTP app, a key stored in a secure element) and something you are (fingerprint, face). TOTP is a lightweight IoT possession factor because the code is generated and verified offline from a shared secret and a synchronized clock.",
+     "explain": "- الجلسة 6، الشكل الأول و مثال TOTP.",
+     "official": []
+    },
+    {
+     "id": "b3",
+     "title": "B – Q3 k-anonymity vs ℓ-diversity",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-07"
+     ],
+     "statement": "**Q3.** Explain the difference between k-anonymity and ℓ-diversity.",
+     "wants": "- تعريفان + الهجوم الذي يعالجه ℓ-diversity.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "k-anonymity: كل سجل لا يتميز عن k − 1 آخرين في quasi-identifiers",
+       "l": "sec-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "ℓ-diversity: ℓ قيم حساسة مختلفة على الأقل في كل مجموعة ← ضد homogeneity",
+       "l": "sec-07"
+      }
+     ],
+     "answer": "k-anonymity: every record is identical to at least k − 1 others on its quasi-identifiers, so an individual cannot be singled out. It fails if all records of a group share the same sensitive value (homogeneity attack). ℓ-diversity adds that each group must contain at least ℓ well-represented distinct sensitive values.",
+     "explain": "- الجلسة 7، القسم 1.1.",
+     "official": []
+    },
+    {
+     "id": "b4",
+     "title": "B – Q4 hash chain vs Merkle",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-08"
+     ],
+     "statement": "**Q4.** Compare a hash chain and a Merkle tree for protecting the integrity of IoT logs.",
+     "wants": "- البنية + كلفة التحقق من سجل واحد.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "hash chain: h_i = H(h_{i−1} ∥ r_i)، التحقق يعيد حساب السلسلة",
+       "l": "sec-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "Merkle: شجرة ثنائية وجذر واحد؛ التحقق بـ O(log n) hashes",
+       "l": "sec-08"
+      }
+     ],
+     "answer": "A hash chain links records with h_i = H(h_{i−1} ∥ r_i); any modification breaks all following links, but verifying one record means recomputing the chain. A Merkle tree hashes records pairwise up to one root; one record is verified with only O(log n) sibling hashes (a Merkle proof), which suits large IoT log audits.",
+     "explain": "- الجلسة 8، القسم 1.2.",
+     "official": []
+    },
+    {
+     "id": "b5",
+     "title": "B – Q5 Rules of Engagement",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-09"
+     ],
+     "statement": "**Q5.** List the main contents of the Rules of Engagement (RoE) of an IoT penetration test.",
+     "wants": "- 4 عناصر على الأقل.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "النطاق (in/out of scope) + نافذة الاختبار",
+       "l": "sec-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "التقنيات المسموحة (DoS؟) + جهات الطوارئ + تفويض موقّع ممن له السلطة",
+       "l": "sec-09"
+      }
+     ],
+     "answer": "A written document agreed before testing: the precise scope (systems and IP ranges in and out of bounds), the testing window, the permitted techniques (e.g. whether DoS testing is allowed), emergency contact procedures and legal authorization signed by someone with authority; for IoT/OT it also adds physical-safety constraints.",
+     "explain": "- الجلسة 9، القسم 4.",
+     "official": []
+    },
+    {
+     "id": "b6",
+     "title": "B – Q6 IDS vs IPS",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-10"
+     ],
+     "statement": "**Q6.** Compare an IDS and an IPS, and explain why a false positive is more dangerous for an IPS in IoT.",
+     "wants": "- الفرق + أثر الإنذار الكاذب.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "IDS يكشف وينبّه؛ IPS في مسار الحركة ويمنع",
+       "l": "sec-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "إنذار كاذب في IPS يقطع حركة مشروعة (قد تكون أوامر سلامة)",
+       "l": "sec-10"
+      }
+     ],
+     "answer": "An IDS monitors traffic and raises alerts; an IPS sits inline and actively blocks traffic. An IDS false positive only creates a noisy alert, but an IPS false positive drops legitimate traffic; in IoT that traffic may control a physical process, so blocking it can cause safety incidents.",
+     "explain": "- الجلسة 10، القسم 1.",
+     "official": []
+    },
+    {
+     "id": "c1",
+     "title": "C – Q1 One-Time Pad",
+     "pts": 2.5,
+     "tag": "in",
+     "lessons": [
+      "sec-05"
+     ],
+     "statement": "**Section C: Practical and Problem-Solving (9 points)**\n\n**Q1.** A sensor encrypts the 8-bit message m = 10110110 with the One-Time Pad key k = 01101100.\n\n1) Compute the ciphertext c and show the decryption.\n\n2) By mistake, the same key is reused to encrypt m2 = 01010101. Compute c2, then c ⊕ c2, and explain what an eavesdropper learns.",
+     "wants": "- XOR بت ببت ثم فك التشفير، ثم c ⊕ c2 والاستنتاج (two-time pad).",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "c = 11011010",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "فك التشفير c ⊕ k = m",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "c2 = 00111001",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.75,
+       "t": "c ⊕ c2 = m ⊕ m2 = 11100011: المفتاح يختفي",
+       "l": "sec-05"
+      }
+     ],
+     "answer": "1) c = m ⊕ k = 10110110 ⊕ 01101100 = **11011010**. Decryption: c ⊕ k = 11011010 ⊕ 01101100 = 10110110 = m.\n\n2) c2 = m2 ⊕ k = 01010101 ⊕ 01101100 = **00111001**. c ⊕ c2 = (m ⊕ k) ⊕ (m2 ⊕ k) = m ⊕ m2 = **11100011**. The key cancels out: the eavesdropper obtains the XOR of the two plaintexts without knowing k, and with known or guessable structure (headers, telemetry formats) can recover both messages. Perfect secrecy is lost (two-time pad).",
+     "explain": "- الجلسة 5: تعريف OTP ومثال **two-time pad** (Venona).\n- تحقق: XOR بت ببت؛ 1 ⊕ 1 = 0 و 0 ⊕ 0 = 0.",
+     "official": []
+    },
+    {
+     "id": "c2",
+     "title": "C – Q2 TOTP",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "sec-06"
+     ],
+     "statement": "**Q2.** A device and a server share a TOTP secret K, with T0 = 0 and X = 30 s.\n\n1) Compute the counter C at T = 1,700,000,000 and at T = 1,700,000,010.\n\n2) Are the two codes the same? Why do verifiers accept a small window of counters?\n\n3) Why is a stolen TOTP secret K worse than a stolen OTP code?",
+     "wants": "- قسمة صحيحة مرتين + استنتاج + نافذة الانحراف + الفرق بين السر والرمز.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "C = 56,666,666 ثم 56,666,667",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "رمزان مختلفان (حدّ خطوة)؛ النافذة تتسامح مع انحراف الساعة",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "السر يسمح بتوليد كل الرموز المستقبلية ← يجب حمايته مثل المفتاح",
+       "l": "sec-06"
+      }
+     ],
+     "answer": "1) C = ⌊(T − T0)/X⌋: ⌊1,700,000,000 / 30⌋ = ⌊56,666,666.67⌋ = **56,666,666**; ⌊1,700,000,010 / 30⌋ = **56,666,667** (exactly).\n\n2) The counters differ, so the codes OTP = Truncate(HMAC(K, C)) mod 10^d are different: T = 1,700,000,000 is 20 s into its 30-s step, so 10 s later a new step starts. Clocks drift and users need time to type the code, so verifiers usually accept C − 1, C, C + 1.\n\n3) A single code expires after 30 s, but whoever holds K can compute every future code: K must be protected like a key (secure element / encrypted storage), not just like a password hash.",
+     "explain": "- الجلسة 6، تعريف TOTP. **النافذة ±1** توضيح إضافي شائع (RFC 6238).",
+     "official": []
+    },
+    {
+     "id": "c3",
+     "title": "C – Q3 IDS metrics",
+     "pts": 2.5,
+     "tag": "in",
+     "lessons": [
+      "sec-10"
+     ],
+     "statement": "**Q3.** During one week, an anomaly-based IDS on an IoT network raised **80 alerts**. Investigation showed that **60** were real attacks; **15** other real attacks were not detected.\n\n1) Give TP, FP and FN. 2) Compute precision and recall. 3) The analysts receive too many alerts: what setting would you change, and what is the cost?",
+     "wants": "- القيم الثلاث ← الصيغتان ← المفاضلة بين precision و recall.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "TP = 60، FP = 20، FN = 15",
+       "l": "sec-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "Precision = 60/80 = 0.75",
+       "l": "sec-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "Recall = 60/75 = 0.8",
+       "l": "sec-10"
+      },
+      {
+       "pts": 0.75,
+       "t": "رفع العتبة: إنذارات أقل وprecision أعلى مقابل recall أقل (هجمات تُفوَّت)",
+       "l": "sec-10"
+      }
+     ],
+     "answer": "1) TP = 60, FP = 80 − 60 = **20**, FN = **15**.\n\n2) Precision = TP / (TP + FP) = 60 / 80 = **0.75**; Recall = TP / (TP + FN) = 60 / 75 = **0.80**.\n\n3) Raise the alert threshold (make the detector less sensitive): fewer false positives and higher precision, but lower recall, so some attacks will be missed. No threshold maximizes both.",
+     "explain": "- الجلسة 10، القسم 3.3 والمثال «precision-recall trade-off».\n- انتبه: FN **لا تدخل** في الـ 80 إنذاراً.",
+     "official": []
+    },
+    {
+     "id": "c4",
+     "title": "C – Q4 forensics",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "sec-11"
+     ],
+     "statement": "**Q4.** An investigator arrives at a compromised IoT gateway that is **still powered on and connected**. Describe the correct sequence of actions, and how the integrity and admissibility of the evidence are guaranteed.",
+     "wants": "- ترتيب التقلب (لا تفصل الجهاز!) + التجزئة + سلسلة الحيازة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "ترتيب التقلب: RAM والاتصالات أولاً، ثم التخزين الدائم",
+       "l": "sec-11"
+      },
+      {
+       "pts": 0.5,
+       "t": "صورة bit-for-bit + SHA-256 عند الاقتناء وإعادة التحقق",
+       "l": "sec-11"
+      },
+      {
+       "pts": 0.5,
+       "t": "chain of custody موثقة من الجمع إلى المحكمة",
+       "l": "sec-11"
+      }
+     ],
+     "answer": "1) Do not unplug it: follow the order of volatility. Capture RAM and running processes, then live network connections and state, before the device is isolated (preservation) and powered down.\n2) Make a bit-for-bit image of the flash storage (write-blocker where possible), compute its SHA-256 hash at acquisition and record it; work only on copies and re-verify the hash later.\n3) Keep an unbroken chain of custody: who handled each item, when and why, from collection to presentation. Follow the six phases: identification, preservation, collection, examination, analysis, presentation.",
+     "explain": "- الجلسة 11: مثال order of volatility، التجزئة، chain of custody، المراحل الست.",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "sec-mock-b",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "paperHeader": {
+    "lines": [
+     "Echahid Hamma Lakhdar University of El-Oued",
+     "Faculty of Exact Sciences",
+     "Department of Computer Science",
+     "2nd Year Master – IoT & Cybersecurity"
+    ],
+    "course": "Module: IoT Security and Cybersecurity · Proposed exam (unofficial)",
+    "duration": "Duration: 1h30 · /20"
+   },
+   "title": "امتحان مقترح B: الخصوصية والعمليات",
+   "titleSrc": "Proposed Exam B – IoT Security and Cybersecurity",
+   "level": "نفس الشكل، تركيز على الجلستين 7 و 9–10",
+   "summary": "A: 10 QCM (5). B: steganography، OAuth 2.0، differential privacy، data in use، signature و anomaly، order of volatility (6). C: k-anonymity و ℓ-diversity، آلية Laplace، خطة اختراق أخلاقي و RoE، استجابة NIST لحادث صناعي (9).",
+   "intro": "Answer all questions in English. Section A: one correct answer per question. Calculators are allowed.",
+   "questions": [
+    {
+     "id": "a",
+     "title": "Section A: MCQ",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "sec-05",
+      "sec-06",
+      "sec-07",
+      "sec-08",
+      "sec-09",
+      "sec-10"
+     ],
+     "statement": "**Section A: Multiple Choice Questions (5 points)**: choose one answer.\n\n**Q1.** Compared with steganography, watermarking mainly prioritizes:\n\n- a) secrecy of the very existence of the message\n- b) robustness against modification such as compression\n- c) encryption speed\n- d) key exchange\n\n**Q2.** A hybrid post-quantum key exchange:\n\n- a) uses only RSA with larger keys\n- b) requires a quantum computer\n- c) replaces encryption by hashing\n- d) combines a classical exchange (ECDH) with a post-quantum KEM so security holds if either is unbroken\n\n**Q3.** In mutual authentication (e.g. mutual TLS):\n\n- a) both the device and the server authenticate each other\n- b) only the client proves its identity\n- c) only the server proves its identity\n- d) no certificates are used\n\n**Q4.** RBAC grants permissions based on:\n\n- a) the IP address only\n- b) arbitrary attributes and context only\n- c) the user's role\n- d) the time of day only\n\n**Q5.** A dataset is k-anonymous when:\n\n- a) each record is encrypted with k keys\n- b) each record is indistinguishable from at least k − 1 others on its quasi-identifiers\n- c) k sensitive values are deleted\n- d) noise of scale k is added\n\n**Q6.** ProVerif and Tamarin are used for:\n\n- a) side-channel analysis\n- b) password cracking\n- c) symbolic verification of security protocols\n- d) packet capture\n\n**Q7.** Verifying that one record belongs to a Merkle tree of n records needs about:\n\n- a) O(log n) sibling hashes\n- b) n hashes\n- c) n² hashes\n- d) no hash at all\n\n**Q8.** GPS spoofing mainly threatens the ______ of location data.\n\n- a) anonymity of the server\n- b) availability of the cloud\n- c) compression ratio\n- d) integrity (authenticity)\n\n**Q9.** Nmap is mainly used for:\n\n- a) password auditing\n- b) network discovery and port/service enumeration\n- c) disk imaging\n- d) web proxying\n\n**Q10.** Which statement about IPS is correct?\n\n- a) An IPS only writes logs\n- b) An IPS cannot use signatures\n- c) An IPS can block traffic, so its false positives can drop legitimate traffic\n- d) An IPS replaces encryption",
+     "wants": "- 10 أسئلة × 0.5، **جواب واحد** لكل سؤال (كما في امتحان 2025/26).\n- الخيارات الخاطئة غالباً تخلط تقنيتين من جلستين مختلفتين.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Q1: b",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q2: d",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q3: a",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q4: c",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q5: b",
+       "l": "sec-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q6: c",
+       "l": "sec-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q7: a",
+       "l": "sec-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q8: d",
+       "l": "sec-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q9: b",
+       "l": "sec-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q10: c",
+       "l": "sec-10"
+      }
+     ],
+     "answer": "1. **b) robustness against modification such as compression**: a watermark must survive processing; steganography must stay hidden.\n2. **d) combines a classical exchange (ECDH) with a post-quantum KEM so security holds if either is unbroken**: the session key is derived from both components.\n3. **a) both the device and the server authenticate each other**: both sides present and verify certificates.\n4. **c) the user's role**: ABAC uses attributes; RBAC uses roles.\n5. **b) each record is indistinguishable from at least k − 1 others on its quasi-identifiers**: definition of k-anonymity.\n6. **c) symbolic verification of security protocols**: symbolic protocol verification in the Dolev-Yao model.\n7. **a) O(log n) sibling hashes**: a Merkle proof contains one sibling per level.\n8. **d) integrity (authenticity)**: spoofing feeds false positions; jamming attacks availability.\n9. **b) network discovery and port/service enumeration**: scanning category in the tools table.\n10. **c) An IPS can block traffic, so its false positives can drop legitimate traffic**: the double-edged sword of active blocking.",
+     "explain": "- 1–2: الجلسة 5. 3–4: الجلسة 6. 5–6: الجلسة 7. 7–8: الجلسة 8. 9: الجلسة 9. 10: الجلسة 10.",
+     "official": []
+    },
+    {
+     "id": "b1",
+     "title": "B – Q1 steganography risk",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-05"
+     ],
+     "statement": "**Section B: Short Answer Questions (6 points)**\n\n**Q1.** Why is LSB steganography an exfiltration risk for IoT, and why is it fragile?",
+     "wants": "- سبب الخطر + سبب الهشاشة.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "الصورة تبقى عادية: تتجاوز فحص المحتوى والتوقيعات",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "إعادة الضغط أو تغيير الحجم تمحو البتات المخفية",
+       "l": "sec-05"
+      }
+     ],
+     "answer": "An attacker can hide stolen data in the least significant bits of images sent by a camera; the image still looks normal and passes content inspection and signature matching. But LSB data is fragile: recompression or resizing destroys it, which is why watermarking uses more robust embedding.",
+     "explain": "- الجلسة 5، القسم 2.1.",
+     "official": []
+    },
+    {
+     "id": "b2",
+     "title": "B – Q2 OAuth 2.0",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-06"
+     ],
+     "statement": "**Q2.** Explain how OAuth 2.0 lets a mobile app unlock a smart lock without knowing the owner's password.",
+     "wants": "- الأدوار + الـ token ومحتواه.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "المالك يصادق مباشرة لدى منصة القفل (authorization server)",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "التطبيق يأخذ access token بنطاق ومدة محدودين (scopes، expiry)",
+       "l": "sec-06"
+      }
+     ],
+     "answer": "With the authorization-code flow, the owner authenticates directly with the lock platform (authorization server) and consents; the app receives an access token limited to specific scopes (\"can request unlock\") with an expiry time. The resource server checks the token (signature, scopes, expiry); the app never sees the long-term password.",
+     "explain": "- الجلسة 6، القسم 2.1.",
+     "official": []
+    },
+    {
+     "id": "b3",
+     "title": "B – Q3 differential privacy",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-07"
+     ],
+     "statement": "**Q3.** Define ε-differential privacy in words and give the Laplace mechanism.",
+     "wants": "- التعريف + الصيغة.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "وجود أو غياب فرد واحد يغيّر توزيع الناتج بعامل e^ε على الأكثر",
+       "l": "sec-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "نضيف ضجيجاً Lap(S/ε) حيث S الحساسية",
+       "l": "sec-07"
+      }
+     ],
+     "answer": "A mechanism is ε-differentially private if adding or removing any single individual changes the probability of any output by at most a factor e^ε, so the output reveals almost nothing about one person. Laplace mechanism: answer = true value + noise drawn from Lap(S/ε), where S is the query sensitivity.",
+     "explain": "- الجلسة 7، القسم 1.2.",
+     "official": []
+    },
+    {
+     "id": "b4",
+     "title": "B – Q4 data in use",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-08"
+     ],
+     "statement": "**Q4.** Why is data \"in use\" harder to protect than data at rest or in transit? Name one protection.",
+     "wants": "- السبب + TEE.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "أثناء الحساب تكون البيانات واضحة في السجلات و RAM",
+       "l": "sec-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "TEE: منطقة معزولة في المعالج لا يصلها نظام التشغيل",
+       "l": "sec-08"
+      }
+     ],
+     "answer": "At rest and in transit data can stay encrypted, but to be computed on it must be in plaintext in CPU registers and RAM. A Trusted Execution Environment (TEE) runs the code in a hardware-isolated region that the normal OS or hypervisor cannot read or modify.",
+     "explain": "- الجلسة 8، القسم 2.",
+     "official": []
+    },
+    {
+     "id": "b5",
+     "title": "B – Q5 signature vs anomaly",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-10"
+     ],
+     "statement": "**Q5.** Compare signature-based and anomaly-based intrusion detection.",
+     "wants": "- مبدأ كل واحدة + ميزة وعيب.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "signature: قاعدة أنماط معروفة؛ دقيق لكنه لا يرى zero-day",
+       "l": "sec-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "anomaly: انحراف عن baseline؛ يرى الجديد لكن إنذارات كاذبة أكثر",
+       "l": "sec-10"
+      }
+     ],
+     "answer": "Signature-based detection matches traffic against a database of known attack patterns: few false positives, but blind to new (zero-day) attacks. Anomaly-based detection learns a baseline of normal behaviour and flags deviations: it can catch new attacks but produces more false positives when legitimate behaviour changes.",
+     "explain": "- الجلسة 10، القسم 3.",
+     "official": []
+    },
+    {
+     "id": "b6",
+     "title": "B – Q6 order of volatility",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-11"
+     ],
+     "statement": "**Q6.** What is the order of volatility? Order: disk image, RAM, network connections, temporary files.",
+     "wants": "- المبدأ + ترتيب العناصر الأربعة.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "جمع الأكثر تقلباً أولاً",
+       "l": "sec-11"
+      },
+      {
+       "pts": 0.5,
+       "t": "RAM ← اتصالات الشبكة ← الملفات المؤقتة ← صورة القرص",
+       "l": "sec-11"
+      }
+     ],
+     "answer": "Evidence is collected from the most volatile to the least volatile: **RAM → network connections → temporary files → disk image**. RAM vanishes on power loss, connection state disappears when sessions close, temporary files are overwritten within hours, and non-volatile storage persists for years.",
+     "explain": "- الجلسة 11، مثال order of volatility.",
+     "official": []
+    },
+    {
+     "id": "c1",
+     "title": "C – Q1 k-anonymity",
+     "pts": 3,
+     "tag": "in",
+     "lessons": [
+      "sec-07"
+     ],
+     "statement": "**Section C: Practical and Problem-Solving (9 points)**\n\n**Q1.** A smart-health platform publishes the table below. ZIP and Age are quasi-identifiers; Disease is sensitive.\n\n| # | ZIP | Age | Disease |\n|---|---|---|---|\n| 1 | 39101 | 23 | Flu |\n| 2 | 39105 | 27 | Asthma |\n| 3 | 39108 | 25 | Flu |\n| 4 | 39201 | 34 | Diabetes |\n| 5 | 39207 | 31 | Diabetes |\n| 6 | 39209 | 38 | Diabetes |\n\n1) Generalize ZIP to its first 3 digits (391\\*\\*) and Age to decades (20–29). Give the result and its k.\n\n2) Your neighbour lives in ZIP 39207 and is 31. What can an attacker learn? Name the attack.\n\n3) Compute ℓ for each group and propose a fix that gives ℓ = 3. What is the cost?",
+     "wants": "- جدول معمم ← k ← هجوم التجانس ← ℓ لكل مجموعة ← تعميم أكبر.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "الجدول المعمم: مجموعتان من 3 ← k = 3",
+       "l": "sec-07"
+      },
+      {
+       "pts": 0.75,
+       "t": "الجار في 392\\*\\* و 30–39 ← Diabetes مؤكد: homogeneity attack",
+       "l": "sec-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "ℓ = 2 للمجموعة الأولى و ℓ = 1 للثانية",
+       "l": "sec-07"
+      },
+      {
+       "pts": 0.75,
+       "t": "تعميم إلى 39\\*\\*\\* و 20–39 ← k = 6، ℓ = 3؛ الثمن: فائدة أقل",
+       "l": "sec-07"
+      }
+     ],
+     "answer": "1)\n\n| Group | ZIP | Age | Diseases |\n|---|---|---|---|\n| G1 | 391\\*\\* | 20–29 | Flu, Asthma, Flu |\n| G2 | 392\\*\\* | 30–39 | Diabetes, Diabetes, Diabetes |\n\nEach group has 3 records, so the table is **3-anonymous** (k = 3).\n\n2) The neighbour falls in G2, where all three records have Diabetes: the attacker learns the disease with certainty without identifying the row. This is the **homogeneity attack**.\n\n3) G1 has 2 distinct values (ℓ = 2), G2 has 1 (ℓ = 1), so the table is only 1-diverse. Generalizing to ZIP 39\\*\\*\\* and Age 20–39 gives one group of 6 records with {Flu, Asthma, Diabetes}: **k = 6, ℓ = 3**. The cost is lower data utility (coarser regions and ages).",
+     "explain": "- الجلسة 7، القسم 1.1: k-anonymity، homogeneity attack، ℓ-diversity.",
+     "official": []
+    },
+    {
+     "id": "c2",
+     "title": "C – Q2 Laplace mechanism",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "sec-07"
+     ],
+     "statement": "**Q2.** A city publishes \"how many sensors reported an anomaly today?\" with ε-differential privacy using the Laplace mechanism.\n\n1) What is the sensitivity S of this count? 2) Compute the noise scale for ε = 0.5 and ε = 0.1. 3) Which ε gives stronger privacy? What if the query counted alarms and one sensor could raise up to 2?",
+     "wants": "- S ← المقياس b = S/ε ← المقارنة.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "S = 1: سنسور واحد يغير العدد بواحد",
+       "l": "sec-07"
+      },
+      {
+       "pts": 0.75,
+       "t": "b = 1/0.5 = 2 و b = 1/0.1 = 10",
+       "l": "sec-07"
+      },
+      {
+       "pts": 0.75,
+       "t": "ε = 0.1 أقوى خصوصية (ضجيج أكبر)؛ S = 2 ← b = 4 عند ε = 0.5",
+       "l": "sec-07"
+      }
+     ],
+     "answer": "1) Adding or removing one sensor changes the count by at most 1: **S = 1**.\n\n2) Scale b = S/ε: ε = 0.5 → b = 1/0.5 = **2**; ε = 0.1 → b = 1/0.1 = **10**.\n\n3) ε = 0.1 gives stronger privacy (more noise, less accuracy). If one sensor can change the answer by 2, then S = 2 and the scale doubles: b = 2/0.5 = **4** for ε = 0.5.",
+     "explain": "- الجلسة 7: «Lap(S/ε)… Smaller ε means more noise and stronger privacy».",
+     "official": []
+    },
+    {
+     "id": "c3",
+     "title": "C – Q3 ethical hacking plan",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "sec-09"
+     ],
+     "statement": "**Q3.** A water utility hires you to test its IoT valve controllers. Give the five phases of your test with one tool or activity per phase, and three items the Rules of Engagement must contain for this OT environment.",
+     "wants": "- 5 مراحل بالترتيب مع أداة + 3 عناصر RoE خاصة بالسلامة.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "المراحل الخمس بالترتيب مع أداة/نشاط (0.2 لكل مرحلة)",
+       "l": "sec-09"
+      },
+      {
+       "pts": 1,
+       "t": "RoE: النطاق، النافذة الزمنية، منع DoS/تشغيل الصمامات، الطوارئ، التفويض",
+       "l": "sec-09"
+      }
+     ],
+     "answer": "1. **Reconnaissance**: OSINT on the utility and exposed devices (Maltego, theHarvester).\n2. **Scanning**: hosts, ports, services and known vulnerabilities (Nmap, Nessus).\n3. **Gaining access**: exploit an in-scope vulnerability (Metasploit) or test credentials (Hashcat).\n4. **Maintaining access**: check whether a foothold survives reboot or credential rotation.\n5. **Covering tracks**: test whether the utility's logging detects erased evidence.\n\nRoE: precise scope (which controllers/IP ranges are in and out), a testing window outside peak operation, permitted techniques (no DoS, **never actuate a valve**), emergency contacts with authority to stop the test, and written authorization signed by someone with authority.",
+     "explain": "- الجلسة 9، الأقسام 3 و 4 وجدول الأدوات؛ مثال «industrial valve controller» في الدرس نفسه.",
+     "official": []
+    },
+    {
+     "id": "c4",
+     "title": "C – Q4 incident response",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "sec-10"
+     ],
+     "statement": "**Q4.** An IDS alert suggests that a controller in a chemical plant is sending unusual commands. Walk through the four NIST incident-response phases for this case, and explain why \"disconnect immediately\" may be the wrong default.",
+     "wants": "- المراحل الأربع مطبقة على الحالة + خصوصية OT.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "Preparation ← Detection & Analysis ← Containment, Eradication & Recovery ← Post-Incident (0.375 لكل مرحلة)",
+       "l": "sec-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "فصل جهاز يتحكم في عملية فيزيائية قد يسبب خطراً ← قرار مع خبير السلامة",
+       "l": "sec-10"
+      }
+     ],
+     "answer": "1. **Preparation**: playbooks for OT, trained staff, tools and contacts ready before any incident.\n2. **Detection & Analysis**: confirm the alert is a true positive (compare with baseline, logs, process data).\n3. **Containment, Eradication & Recovery**: isolate the controller safely, remove the cause (malware, rogue access), restore verified firmware and configuration.\n4. **Post-Incident Activity**: lessons learned feed back into Preparation (cyclical).\n\nDisconnecting a controller that runs a physical process can itself create a dangerous state; containment must be decided with a process-safety expert.",
+     "explain": "- الجلسة 10، القسم 4 (NIST) والمثال الصناعي.",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "sec-mock-c",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "paperHeader": {
+    "lines": [
+     "Echahid Hamma Lakhdar University of El-Oued",
+     "Faculty of Exact Sciences",
+     "Department of Computer Science",
+     "2nd Year Master – IoT & Cybersecurity"
+    ],
+    "course": "Module: IoT Security and Cybersecurity · Proposed exam (unofficial)",
+    "duration": "Duration: 1h30 · /20"
+   },
+   "title": "امتحان مقترح C: الحسابات والتحليل",
+   "titleSrc": "Proposed Exam C – IoT Security and Cybersecurity",
+   "level": "نفس الشكل، تمارين حسابية أكثر",
+   "summary": "A: 10 QCM (5). B: white-box، zero trust، التحقق التشفيري، spatial cloaking، مراحل الاختراق الأخلاقي، مراحل الجنائيات (6). C: LSB والسعة، hash chain و Merkle، اختيار عتبة IDS، سلامة الدليل (9).",
+   "intro": "Answer all questions in English. Section A: one correct answer per question. Calculators are allowed.",
+   "questions": [
+    {
+     "id": "a",
+     "title": "Section A: MCQ",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "sec-05",
+      "sec-06",
+      "sec-07",
+      "sec-08",
+      "sec-09",
+      "sec-10",
+      "sec-11"
+     ],
+     "statement": "**Section A: Multiple Choice Questions (5 points)**: choose one answer.\n\n**Q1.** If the same One-Time Pad key is used for m1 and m2, an eavesdropper can compute:\n\n- a) the key directly from c1 alone\n- b) only the length of the key\n- c) nothing at all\n- d) m1 ⊕ m2 from c1 ⊕ c2\n\n**Q2.** LSB steganography is destroyed most easily by:\n\n- a) copying the file\n- b) recompressing or resizing the image\n- c) renaming the file\n- d) reading the file\n\n**Q3.** Challenge-response authentication mainly defends against:\n\n- a) replay attacks\n- b) jamming\n- c) physical theft\n- d) SQL injection\n\n**Q4.** Federated identity means:\n\n- a) every service stores its own copy of all passwords\n- b) devices share one password\n- c) an identity provider issues signed assertions that a relying party trusts\n- d) identities are anonymized\n\n**Q5.** ℓ-diversity was introduced mainly to counter:\n\n- a) brute-force attacks on passwords\n- b) the homogeneity attack on k-anonymous data\n- c) GPS spoofing\n- d) replay attacks\n\n**Q6.** NIST ACVP and Wycheproof provide:\n\n- a) firewall rules\n- b) quantum computers\n- c) anonymized datasets\n- d) test vectors to check cryptographic implementations\n\n**Q7.** On flash storage, secure deletion is usually done by cryptographic erasure because:\n\n- a) wear-leveling means an overwrite may not reach the physical cells\n- b) flash cannot be encrypted\n- c) it is faster to print the data\n- d) hashes cannot be deleted\n\n**Q8.** In the course's tools table, Hashcat belongs to the category:\n\n- a) Scanning\n- b) Packet analysis\n- c) Password auditing\n- d) OSINT\n\n**Q9.** In the NIST incident-response cycle, the phase that follows \"Detection & Analysis\" is:\n\n- a) Containment, Eradication & Recovery\n- b) Preparation\n- c) Post-Incident Activity\n- d) Reconnaissance\n\n**Q10.** A chain of custody records:\n\n- a) the hash algorithm only\n- b) every person who handled the evidence, when, and for what purpose\n- c) the attacker's IP address\n- d) the IDS thresholds",
+     "wants": "- 10 أسئلة × 0.5، **جواب واحد** لكل سؤال (كما في امتحان 2025/26).\n- الخيارات الخاطئة غالباً تخلط تقنيتين من جلستين مختلفتين.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Q1: d",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q2: b",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q3: a",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q4: c",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q5: b",
+       "l": "sec-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q6: d",
+       "l": "sec-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q7: a",
+       "l": "sec-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q8: c",
+       "l": "sec-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q9: a",
+       "l": "sec-10"
+      },
+      {
+       "pts": 0.5,
+       "t": "Q10: b",
+       "l": "sec-11"
+      }
+     ],
+     "answer": "1. **d) m1 ⊕ m2 from c1 ⊕ c2**: the key cancels: c1 ⊕ c2 = m1 ⊕ m2.\n2. **b) recompressing or resizing the image**: it is fragile; watermarking is robust.\n3. **a) replay attacks**: a fresh challenge makes a captured response useless.\n4. **c) an identity provider issues signed assertions that a relying party trusts**: the relying party verifies the identity provider's token.\n5. **b) the homogeneity attack on k-anonymous data**: groups with one sensitive value leak it.\n6. **d) test vectors to check cryptographic implementations**: the \"test vectors\" level of the assurance hierarchy.\n7. **a) wear-leveling means an overwrite may not reach the physical cells**: destroying the key makes the remaining ciphertext useless.\n8. **c) Password auditing**: it tests credential strength against cracking.\n9. **a) Containment, Eradication & Recovery**: Preparation → Detection & Analysis → Containment, Eradication & Recovery → Post-Incident.\n10. **b) every person who handled the evidence, when, and for what purpose**: chronological, unbroken record from collection to presentation.",
+     "explain": "- 1–2: الجلسة 5. 3–4: الجلسة 6. 5–6: الجلسة 7. 7: الجلسة 8. 8: الجلسة 9. 9: الجلسة 10. 10: الجلسة 11.",
+     "official": []
+    },
+    {
+     "id": "b1",
+     "title": "B – Q1 white-box",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-05"
+     ],
+     "statement": "**Section B: Short Answer Questions (6 points)**\n\n**Q1.** What problem does white-box cryptography solve, and why is it relevant to IoT?",
+     "wants": "- المشكلة + علاقة IoT.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "المهاجم يتحكم في بيئة التنفيذ ويقرأ الذاكرة (white-box model)",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "الأجهزة في يد المهاجم ← المفتاح مدمج في جداول يصعب استخراجه",
+       "l": "sec-05"
+      }
+     ],
+     "answer": "In the white-box model the attacker fully controls the device running the code (can read memory, debug, trace), so a key loaded in memory is easily extracted. White-box cryptography embeds the key into transformed lookup tables so the cipher works without exposing the key. IoT devices are physically in attackers' hands, which makes this model realistic.",
+     "explain": "- الجلسة 5، القسم 3.",
+     "official": []
+    },
+    {
+     "id": "b2",
+     "title": "B – Q2 zero trust",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-06"
+     ],
+     "statement": "**Q2.** Define zero trust and explain how it limits lateral movement.",
+     "wants": "- التعريف + المثال.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "لا ثقة بسبب الموقع؛ كل طلب يُصادق ويُفوض باستمرار",
+       "l": "sec-06"
+      },
+      {
+       "pts": 0.5,
+       "t": "جهاز مخترق داخل الشبكة لا يصل تلقائياً لموارد أخرى",
+       "l": "sec-06"
+      }
+     ],
+     "answer": "Zero trust removes implicit trust based on network location: every request from every device or user is authenticated and authorized individually and continuously, based on verified identity and context. A compromised camera inside the network must still be authorized for each resource, so it cannot move laterally.",
+     "explain": "- الجلسة 6، القسم 4.2 (مثال الكاميرا من الجلسة 1).",
+     "official": []
+    },
+    {
+     "id": "b3",
+     "title": "B – Q3 why verification",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-07"
+     ],
+     "statement": "**Q3.** Why is cryptographic verification needed? Name two of its levels with a tool each.",
+     "wants": "- السبب + مستويان وأداتان.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "تصاميم بدت سليمة وكُسرت بأخطاء دقيقة: نحتاج إثباتاً لا حجة",
+       "l": "sec-07"
+      },
+      {
+       "pts": 0.5,
+       "t": "مثال: symbolic (ProVerif/Tamarin)، test vectors (Wycheproof/ACVP)، side-channel tools",
+       "l": "sec-07"
+      }
+     ],
+     "answer": "Many protocols and implementations looked sound but were broken by subtle design or implementation flaws; verification proves that the claimed properties hold. Levels include symbolic protocol verification (ProVerif, Tamarin), game-based computational proofs, verified implementations, side-channel analysis tools and test vectors (NIST ACVP, Wycheproof).",
+     "explain": "- الجلسة 7، الأقسام 2–8 (الهرم).",
+     "official": []
+    },
+    {
+     "id": "b4",
+     "title": "B – Q4 location privacy",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-08"
+     ],
+     "statement": "**Q4.** Explain spatial cloaking for location privacy.",
+     "wants": "- الفكرة + علاقتها بـ k-anonymity.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "الجهاز يرسل منطقة بدل النقطة الدقيقة",
+       "l": "sec-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "المنطقة تكبر حتى تحتوي k مستخدمين: k-anonymity للموقع",
+       "l": "sec-08"
+      }
+     ],
+     "answer": "Instead of the exact GPS point, the device reports a region enlarged until it contains at least k other users, so it is one of many: this applies k-anonymity to location data. The exact point is never disclosed, at the cost of location precision.",
+     "explain": "- الجلسة 8، القسم 4.2 والشكل 2.",
+     "official": []
+    },
+    {
+     "id": "b5",
+     "title": "B – Q5 ethical hacking phases",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-09"
+     ],
+     "statement": "**Q5.** List the five phases of ethical hacking with the goal of each.",
+     "wants": "- 5 مراحل بالترتيب.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Reconnaissance، Scanning، Gaining Access",
+       "l": "sec-09"
+      },
+      {
+       "pts": 0.5,
+       "t": "Maintaining Access، Covering Tracks مع هدف كل واحدة",
+       "l": "sec-09"
+      }
+     ],
+     "answer": "1) Reconnaissance: gather information (footprinting). 2) Scanning: live hosts, ports, services, vulnerabilities. 3) Gaining access: exploit a vulnerability within scope. 4) Maintaining access: test persistence. 5) Covering tracks: test whether logging detects evidence erasure.",
+     "explain": "- الجلسة 9، القسم 3.",
+     "official": []
+    },
+    {
+     "id": "b6",
+     "title": "B – Q6 forensic phases",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "sec-11"
+     ],
+     "statement": "**Q6.** Give the six phases of the forensic investigation model in order.",
+     "wants": "- 6 مراحل بالترتيب.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Identification، Preservation، Collection",
+       "l": "sec-11"
+      },
+      {
+       "pts": 0.5,
+       "t": "Examination، Analysis، Presentation",
+       "l": "sec-11"
+      }
+     ],
+     "answer": "1) Identification (which devices/data are evidence) 2) Preservation (isolate, prevent alteration) 3) Collection (bit-for-bit imaging, hash verification) 4) Examination (extract data from the copy) 5) Analysis (reconstruct events, timeline) 6) Presentation (report, testify). Chain of custody spans all phases.",
+     "explain": "- الجلسة 11، الشكل 1.",
+     "official": []
+    },
+    {
+     "id": "c1",
+     "title": "C – Q1 LSB steganography",
+     "pts": 2.5,
+     "tag": "in",
+     "lessons": [
+      "sec-05"
+     ],
+     "statement": "**Section C: Practical and Problem-Solving (9 points)**\n\n**Q1.** Four 8-bit pixel values of a cover image are 154, 201, 76, 33. Hide the secret bits 1 0 1 1 with LSB substitution (one bit per value).\n\n1) Give the binary values before and after, and the new decimal values.\n\n2) How many bytes can a 100 × 100 RGB image hide with 1 bit per colour channel?\n\n3) Why do antivirus signature checks usually miss this?",
+     "wants": "- تحويل ثنائي ← تبديل آخر بت ← عشري، ثم حساب السعة، ثم السبب.",
+     "rubric": [
+      {
+       "pts": 1.25,
+       "t": "155، 200، 77، 33 مع الثنائي",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.75,
+       "t": "100 × 100 × 3 = 30,000 بت = 3,750 بايت",
+       "l": "sec-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "الملف صورة صالحة، لا توقيع مطابق؛ يلزم steganalysis إحصائي",
+       "l": "sec-05"
+      }
+     ],
+     "answer": "1)\n\n| Pixel | Before | Bit | After | Decimal |\n|---|---|---|---|---|\n| 154 | 10011010 | 1 | 10011011 | **155** |\n| 201 | 11001001 | 0 | 11001000 | **200** |\n| 76 | 01001100 | 1 | 01001101 | **77** |\n| 33 | 00100001 | 1 | 00100001 | **33** |\n\nThe last value (33) already ends in 1, so it does not change. Each value moves by at most 1.\n\n2) 100 × 100 pixels × 3 channels × 1 bit = 30,000 bits = **3,750 bytes** (with 1 bit per pixel only: 10,000 bits = 1,250 bytes).\n\n3) The result is still a valid, similar-looking image and there is no known malicious pattern to match; only statistical steganalysis of the LSB distribution can reveal it.",
+     "explain": "- الجلسة 5، القسم 2.1 والشكل.\n- **السعة افتراض:** الدرس يقول «each selected pixel»؛ لذلك ذكرنا الحالتين (بت لكل قناة، أو بت لكل بكسل).",
+     "official": []
+    },
+    {
+     "id": "c2",
+     "title": "C – Q2 hash chain vs Merkle",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "sec-08"
+     ],
+     "statement": "**Q2.** A fleet gateway stores 8 log records r1 … r8 per batch.\n\n1) Write the hash-chain formula and explain what happens if r3 is modified.\n\n2) With a Merkle tree, how many sibling hashes are needed to prove that r5 is in the batch? Draw or describe the path. 3) How many for 1,024 records?",
+     "wants": "- الصيغة ← أثر التعديل ← عدد hashes المسار (log2 n).",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "h_i = H(h_{i−1} ∥ r_i)؛ تعديل r3 يغيّر h3…h8",
+       "l": "sec-08"
+      },
+      {
+       "pts": 0.75,
+       "t": "Merkle: 3 hashes (log2 8) مع وصف المسار",
+       "l": "sec-08"
+      },
+      {
+       "pts": 0.5,
+       "t": "1,024 سجلاً ← 10 hashes",
+       "l": "sec-08"
+      }
+     ],
+     "answer": "1) h_i = H(h_{i−1} ∥ r_i). Modifying r3 changes h3 and therefore h4 … h8: the final value no longer matches the stored one, so tampering is detected; but checking one record means recomputing the chain.\n\n2) Leaves L1 … L8 = H(r1) … H(r8). Proof for r5: the sibling **L6**, then **H56**'s sibling **H78**, then **H5678**'s sibling **H1234**: **3 hashes** = log2 8. The verifier recomputes H56, H5678 and the root and compares with the published root.\n\n3) log2 1,024 = **10** sibling hashes.",
+     "explain": "- الجلسة 8، القسم 1.2: «O(log n) sibling hashes (a Merkle proof)».",
+     "official": []
+    },
+    {
+     "id": "c3",
+     "title": "C – Q3 detection threshold",
+     "pts": 2.5,
+     "tag": "in",
+     "lessons": [
+      "sec-10"
+     ],
+     "statement": "**Q3.** An anomaly detector is evaluated on a test set with 75 real attacks at two thresholds:\n\n| Threshold | TP | FP | FN |\n|---|---|---|---|\n| High | 45 | 5 | 30 |\n| Low | 70 | 70 | 5 |\n\n1) Compute precision and recall for each threshold. 2) Which threshold would you choose for a team of two analysts, and which for a safety-critical plant monitored 24/7? Justify.",
+     "wants": "- 4 قيم ← قرار مبرر حسب السياق.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "High: P = 0.9، R = 0.6؛ Low: P = 0.5، R ≈ 0.93",
+       "l": "sec-10"
+      },
+      {
+       "pts": 1,
+       "t": "فريق صغير ← High (إنذارات أقل)؛ منشأة حرجة ← Low (لا نفوّت هجمات)",
+       "l": "sec-10"
+      }
+     ],
+     "answer": "1) High: Precision = 45 / (45 + 5) = **0.90**, Recall = 45 / (45 + 30) = **0.60**. Low: Precision = 70 / (70 + 70) = **0.50**, Recall = 70 / (70 + 5) ≈ **0.93**.\n\n2) Two analysts: the **high** threshold (50 alerts, 90 % real) keeps the volume reviewable, accepting missed attacks. Safety-critical plant with a 24/7 team: the **low** threshold, because a missed attack (FN) is far more costly than reviewing false alarms. Lowering the threshold raises recall and lowers precision: no setting maximizes both.",
+     "explain": "- الجلسة 10، القسم 3.3.",
+     "official": []
+    },
+    {
+     "id": "c4",
+     "title": "C – Q4 evidence integrity",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "sec-11"
+     ],
+     "statement": "**Q4.** An investigator images the flash memory of a smart lock. 1) How is the integrity of the image proven later? 2) What must the chain-of-custody record contain? 3) Why can a correct finding still be rejected in court?",
+     "wants": "- التجزئة + محتوى سجل الحيازة + معيار المنهجية.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "SHA-256 عند الاقتناء، تسجيله، وإعادة الحساب للمقارنة",
+       "l": "sec-11"
+      },
+      {
+       "pts": 0.75,
+       "t": "من، متى، لماذا، لكل تسليم، بلا فجوة",
+       "l": "sec-11"
+      },
+      {
+       "pts": 0.5,
+       "t": "منهجية غير موثقة/غير مختبرة (Daubert) أو فجوة في الحيازة",
+       "l": "sec-11"
+      }
+     ],
+     "answer": "1) Compute the SHA-256 hash of the image immediately at acquisition and record it; later, recompute and compare: any single-bit change gives a different hash. Analysis is done on copies only.\n\n2) A chronological, unbroken record of every person who handled the evidence, when, and for what purpose, from collection to presentation.\n\n3) Courts (e.g. the Daubert standard) also judge the methodology: whether it is tested, peer-reviewed, has a known error rate and is generally accepted. An undocumented method or a gap in the chain of custody can make correct evidence inadmissible.",
+     "explain": "- الجلسة 11، الأقسام 1.2 و 2.",
+     "official": []
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,643 @@
+{
+ "id": "os-05",
+ "module": "os",
+ "n": 5,
+ "title": "جدولة العمليات (2): CFS و vruntime، الشجرة الحمراء السوداء، EEVDF، طوابير التشغيل، الاستباق وتبديل السياق، تعدد المعالجات",
+ "titleSrc": "Chapter 2 – 2.6.4 CFS, 2.6.5 CFS → EEVDF, 2.6.6 Runqueues, 2.6.9 Preemption and context switching, 2.6.10 Multiprocessor, 2.6.11 Kernel functions, 2.6.12 Observation, 2.6.13 Practical example",
+ "source": {
+  "file": "Chapter_2_Process_Management.pdf",
+  "pages": "12–20",
+  "teacher": "current",
+  "label": "Chapter 2 (2.6.4–2.6.13)"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "calculations",
+  "tables",
+  "commands"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "امتحان 2025/26 سأل: «Lorsqu’une interruption survient pendant l’exécution d’un processus utilisateur… le CPU change temporairement de contexte» (QCM 5): هذا هو **تبديل السياق** من هذا الدرس. أما **vruntime** و **EEVDF** فجديدة هذه السنة وفيها **حسابات مرقّمة** في الدرس: **استنتاج:** مرشحة لتمرين.",
+ "idea": "**كيف يختار لينكس المهمة العادية التالية؟**\n1. **CFS:** كل مهمة لها عدّاد **vruntime** يزيد **أبطأ** كلما كان وزنها أكبر: $\\Delta vruntime = \\Delta t \\times 1024 / W$. يُختار **الأصغر vruntime** (أقصى اليسار في شجرة حمراء سوداء).\n2. **EEVDF (6.6):** من بين المهام **المؤهلة** (lag ≥ 0) يُختار **أقرب موعد افتراضي**.\n3. كل معالج له **runqueue** خاص، و**موازنة الحمل** تنقل المهام بينها.\n4. **الجدولة** = القرار؛ **تبديل السياق** = التنفيذ التقني للقرار (وله كلفة).",
+ "quick": [
+  "CFS : 2.6.23, partage équitable pondéré",
+  "Δvruntime = ΔtCPU × 1024 / Weight",
+  "Poids élevé → vruntime croît lentement",
+  "10 ms : P1 (1024) → 10 ms ; P2 (110) → 93,09 ms",
+  "CFS choisit le plus petit vruntime",
+  "Arbre rouge-noir : le plus à gauche = plus petit vruntime",
+  "EEVDF (6.6) : lag + échéance virtuelle",
+  "Éligible si lag ≥ 0 ; puis échéance la plus proche",
+  "Runqueue par CPU : struct rq (curr, cfs_rq, rt_rq, dl_rq, nr_running)",
+  "Préemption ≠ terminaison",
+  "Ordonnancement = décision ; commutation de contexte = opération technique",
+  "taskset -c 0 : affinité CPU"
+ ],
+ "analogy": "**طابور ملعب الأطفال (CFS):**\n- كل طفل يحمل **عدّاد لعب** (vruntime). الحارس يعطي الأرجوحة **دائماً لمن عدّاده أصغر**.\n- الطفل «الثقيل» (وزن كبير) عدّاده يتقدم **ببطء**، فيلعب أكثر. الطفل «الخفيف» (nice كبير) عدّاده يقفز بسرعة.\n- **EEVDF:** أولاً من **يستحق** الدور (لم يأخذ أكثر من حقه: lag ≥ 0)، ثم بين المستحقين **أقرب موعد**.\n- **تبديل السياق:** الحارس يُنزل الطفل ويحفظ «إلى أين وصل» (السياق) ليكمل لاحقاً.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) CFS: التعريف (2.6.4-1)\n- قُدّم في **Linux 2.6.23** لإدارة المهام العادية. الهدف: **توزيع عادل** لوقت المعالج مع احترام **الأوزان**.\n- على عكس RR، **لا يعطي كمّاً زمنياً ثابتاً متساوياً**؛ يستعمل **محاسبة زمن تنفيذ افتراضي**.\n- يبقى مهماً للفهم رغم تطور النوى الحديثة نحو EEVDF.\n\n### 2) الزمن الافتراضي vruntime (2.6.4-2)\n- **vruntime** = زمن التنفيذ **معدّلاً حسب الوزن**. مهمة **بوزن أكبر** تراكم vruntime **أبطأ** لنفس الزمن الفعلي.\n- العلاقة المبسطة: $\\Delta vruntime = \\Delta t_{CPU} \\times \\dfrac{1024}{Weight}$\n  - $\\Delta vruntime$: تغيّر الزمن الافتراضي. $\\Delta t_{CPU}$: مدة التنفيذ الفعلية. **Weight**: وزن المهمة. **1024**: الوزن المرجعي.\n\n### 3) مثال الحساب (2.6.4-3)\nP1 (nice 0، وزن 1024) و P2 (nice +10، وزن 110)، كل منهما ينفّذ فعلياً **10 ms**:\n- P1: $\\Delta vruntime = 10 \\times \\dfrac{1024}{1024} = 10\\ ms$\n- P2: $\\Delta vruntime = 10 \\times \\dfrac{1024}{110} \\approx 93.09\\ ms$\n- لنفس المدة الفعلية، vruntime لـ P2 يزيد **حوالي 9.3 مرة أسرع** ($1024/110 \\approx 9.31$).\n- في CFS تُفضَّل المهمة ذات **أصغر vruntime** في الاختيار التالي، وهذا يساعد المهام التي أخذت نصيباً **أقل** على التقدم.\n- **تحذير الدرس:** هذا **لا يعني** أن P1 يُختار **9.3 مرة أكثر**؛ تكرار الاختيار يعتمد أيضاً على مدد التنفيذ وأحداث الجدولة.\n\n### 4) الشجرة الحمراء السوداء (2.6.4-4)\n- CFS التقليدي نظّم الكيانات الجاهزة في **Red-Black Tree مرتبة حسب vruntime**.\n- تحافظ على مجموعة **مرتبة** وتسمح بإيجاد **أصغر vruntime** بكفاءة: **الكيان في أقصى اليسار** هو الأصغر.\n- الشكل **توضيح مفهومي**، ليس تمثيلاً دقيقاً لبنية النواة. ويجب **تمييز** طريقة CFS عن EEVDF.\n\n### 5) من CFS إلى EEVDF (2.6.5)\n- **لماذا؟** اختيار أصغر vruntime **وحده** لا يلبي كل متطلبات **الاستجابة والعدل** على أحسن وجه؛ التطبيقات **التفاعلية** تتصرف بشكل مختلف عن المهام الكثيفة الحساب.\n- **EEVDF** منذ **6.6**: يحافظ على مبادئ **العدل الموزون** لكنه **يغيّر طريقة اختيار** المهمة التالية.\n- مفهومان:\n  1. **Lag** = الفرق بين الخدمة التي **تستحقها** المهمة في نموذج الاقتسام العادل والخدمة التي **أخذتها فعلاً**.\n  2. **Virtual deadline** = موعد افتراضي.\n- **القاعدة (النموذج المبسط):** المهمة ذات **lag غير سالب (≥ 0) مؤهلة**؛ ومن بين المؤهلات يُفضَّل **أقرب موعد افتراضي**.\n\n### 6) مثال EEVDF (2.6.5-3)\n\n| المهمة | Lag / Virtual deadline |\n|---|---|\n| P1 | +3 / 25 |\n| P2 | −2 / 15 |\n| P3 | +1 / 20 |\n\n1. P2 له أقرب موعد (15) لكن **lag سالب (−2) ← غير مؤهل**.\n2. P1 و P3 **مؤهلان** (lag موجب).\n3. بينهما P3 أقرب موعد (20 < 25) ← **يُختار P3**.\n- القيم **افتراضية للتوضيح فقط**.\n- **تمييز مهم:** المواعيد الافتراضية في EEVDF **معاملات جدولة لترتيب التنفيذ**، أما **SCHED_DEADLINE** فمصمم لمهام بمتطلبات **زمن حقيقي صريحة**.\n\n### 7) طوابير التشغيل Runqueues (2.6.6)\n- **Runqueue** = بنية تنظم المهام **القابلة للتشغيل** (تُنفَّذ الآن أو جاهزة).\n- في متعدد المعالجات: **كل معالج منطقي له runqueue رئيسي**، `struct rq`. هذا التنظيم **لكل معالج** يحسّن الكفاءة و**قابلية التوسع** ويقلل **التنازع** مقارنة بطابور عام واحد.\n- الطابور **ليس FIFO بسيطاً**:\n\n| المكوّن | الوصف |\n|---|---|\n| `curr` | مؤشر إلى المهمة **الجارية** على المعالج |\n| `cfs` (`cfs_rq`) | المهام العادلة: OTHER، BATCH، IDLE |\n| `rt` (`rt_rq`) | مهام الزمن الحقيقي: FIFO، RR |\n| `dl` (`dl_rq`) | مهام SCHED_DEADLINE |\n| `nr_running` | عدد المهام القابلة للتشغيل في الطابور |\n\n- الشجرة تحت `cfs_rq` تمثل CFS التقليدي؛ EEVDF يضيف معلومات **الأهلية والمواعيد**.\n- مهمة نائمة تستيقظ ← **تُضاف**؛ مهمة تُحجب ← **تُزال** من المجموعة القابلة للتشغيل.\n- **Load balancing:** نقل المهام بين المعالجات لموازنة الحمل، ويعتمد على **CPU affinity** واستغلال المعالج و**محلية الذاكرة المخبئية (cache locality)**.\n- **EEVDF لا يستبدل الطوابير**؛ يغيّر **كيف تُختار** المهام العادلة داخلها.\n- الملاحظة: `ps -eo pid,psr,stat,ni,cls,comm` (PSR = المعالج) و `taskset -pc PID` (affinity). هذه **لا تعرض** محتوى الطوابير الداخلي.\n\n### 8) الاستباق وتبديل السياق (2.6.9)\n- **Preemption:** النواة **تقاطع مؤقتاً** مهمة جارية لتنفيذ أخرى؛ يحدث عندما تصبح مهمة **أعلى أولوية** جاهزة أو عندما تبرر قواعد صنف الجدولة ذلك.\n- مثال الدرس: P1 حساب كثيف، ثم تصبح مهمة **زمن حقيقي P2** جاهزة ← النواة تقاطع P1 وتنفّذ P2. **الاستباق لا يعني أن P1 انتهى**؛ سيُستأنف لاحقاً.\n- **Context switching:** عند استبدال مهمة بأخرى، النواة **تحفظ** المعلومات اللازمة لاستئناف المهمة الموقوفة **وتسترجع** سياق الأخرى (حسب المعمارية).\n- **التمييز:** **الجدولة = عملية اتخاذ القرار** (اختيار المهمة)؛ **تبديل السياق = العمليات التقنية** لنقل التنفيذ. تبديل السياق **كلفة إضافية (overhead)** لا تساهم مباشرة في حساب التطبيق.\n\n### 9) تعدد المعالجات (2.6.10)\n- كل معالج منطقي له runqueue. قد يصبح التوزيع **غير متوازن** (معالج بمهام كثيرة وآخر شبه فارغ) ← **Load balancing**.\n- لينكس **لا يحاول بالضرورة** إعطاء **نفس العدد** من المهام لكل معالج؛ يراعي **سعة المعالج، الـ affinity، طوبولوجيا العتاد، كلفة النقل**.\n- **CPU affinity:** تقييد المعالجات التي يمكن أن تعمل عليها المهمة: `taskset -c 0 ./program` (المعالج المنطقي 0). مفيد **للتجارب المضبوطة**.\n\n### 10) دوال النواة الأساسية (2.6.11)\n\n| الدالة | الدور العام |\n|---|---|\n| `schedule()` | تبدأ الجدولة عندما يجب على المهمة الحالية ترك المعالج |\n| `pick_next_task()` | تشارك في **اختيار** المهمة التالية |\n| `context_switch()` | تنفّذ عمليات **تبديل السياق** |\n| `try_to_wake_up()` | تشارك في **إيقاظ** مهمة نائمة |\n| `sched_setscheduler()` | واجهة **استدعاء نظام** لضبط السياسة والمعاملات |\n\n- التواقيع والتفاصيل **تختلف بين نسخ النواة**.\n\n### 11) الملاحظة (2.6.12)\n- `ps -eo pid,comm,cls,ni,pri,stat`: CLS = **صنف الجدولة**، NI = **nice**، PRI = الأولوية **كما يعرضها ps** (لا تخلطها بقيم أولوية RT في الواجهة البرمجية)، STAT = الحالة.\n- `chrt -p 1234` ← سياسة جدولة العملية. `top` ← المراقبة اللحظية وأثر nice.\n\n### 12) التجربة العملية (2.6.13)\n```bash\ntaskset -c 0 nice -n 0  yes > /dev/null & P1=$!\ntaskset -c 0 nice -n 10 yes > /dev/null & P2=$!\nps -p \"$P1\",\"$P2\" -o pid,ni,psr,pcpu,comm\nkill \"$P1\" \"$P2\"\n```\n- `yes` يولّد نصاً بلا توقف، و `> /dev/null` يمنع عرضه، و `&` للخلفية، و `P1=$!` يحفظ PID.\n- **الاثنان على نفس المعالج 0** (`taskset -c 0`) حتى يتنافسا فعلاً.\n- المتوقع **نظرياً**: P1 حوالي **90.3%**، P2 حوالي **9.7%**. ليست قياسات مضمونة (ps يعرض **متوسطاً**).\n- الخلاصة: nice يؤثر على **النصيب النسبي** ولا يمثل **حجزاً مطلقاً** للمعالج.",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) CFS: التعريف (2.6.4-1)\n- قُدّم في **Linux 2.6.23** لإدارة المهام العادية. الهدف: **توزيع عادل** لوقت المعالج مع احترام **الأوزان**.\n- على عكس RR، **لا يعطي كمّاً زمنياً ثابتاً متساوياً**؛ يستعمل **محاسبة زمن تنفيذ افتراضي**.\n- يبقى مهماً للفهم رغم تطور النوى الحديثة نحو EEVDF.\n\n### 2) الزمن الافتراضي vruntime (2.6.4-2)\n- **vruntime** = زمن التنفيذ **معدّلاً حسب الوزن**. مهمة **بوزن أكبر** تراكم vruntime **أبطأ** لنفس الزمن الفعلي.\n- العلاقة المبسطة: $\\Delta vruntime = \\Delta t_{CPU} \\times \\dfrac{1024}{Weight}$\n  - $\\Delta vruntime$: تغيّر الزمن الافتراضي. $\\Delta t_{CPU}$: مدة التنفيذ الفعلية. **Weight**: وزن المهمة. **1024**: الوزن المرجعي.\n\n### 3) مثال الحساب (2.6.4-3)\nP1 (nice 0، وزن 1024) و P2 (nice +10، وزن 110)، كل منهما ينفّذ فعلياً **10 ms**:\n- P1: $\\Delta vruntime = 10 \\times \\dfrac{1024}{1024} = 10\\ ms$\n- P2: $\\Delta vruntime = 10 \\times \\dfrac{1024}{110} \\approx 93.09\\ ms$\n- لنفس المدة الفعلية، vruntime لـ P2 يزيد **حوالي 9.3 مرة أسرع** ($1024/110 \\approx 9.31$).\n- في CFS تُفضَّل المهمة ذات **أصغر vruntime** في الاختيار التالي، وهذا يساعد المهام التي أخذت نصيباً **أقل** على التقدم.\n- **تحذير الدرس:** هذا **لا يعني** أن P1 يُختار **9.3 مرة أكثر**؛ تكرار الاختيار يعتمد أيضاً على مدد التنفيذ وأحداث الجدولة.\n\n### 4) الشجرة الحمراء السوداء (2.6.4-4)\n- CFS التقليدي نظّم الكيانات الجاهزة في **Red-Black Tree مرتبة حسب vruntime**.\n- تحافظ على مجموعة **مرتبة** وتسمح بإيجاد **أصغر vruntime** بكفاءة: **الكيان في أقصى اليسار** هو الأصغر.\n- الشكل **توضيح مفهومي**، ليس تمثيلاً دقيقاً لبنية النواة. ويجب **تمييز** طريقة CFS عن EEVDF.\n\n### 5) من CFS إلى EEVDF (2.6.5)\n- **لماذا؟** اختيار أصغر vruntime **وحده** لا يلبي كل متطلبات **الاستجابة والعدل** على أحسن وجه؛ التطبيقات **التفاعلية** تتصرف بشكل مختلف عن المهام الكثيفة الحساب.\n- **EEVDF** منذ **6.6**: يحافظ على مبادئ **العدل الموزون** لكنه **يغيّر طريقة اختيار** المهمة التالية.\n- مفهومان:\n  1. **Lag** = الفرق بين الخدمة التي **تستحقها** المهمة في نموذج الاقتسام العادل والخدمة التي **أخذتها فعلاً**.\n  2. **Virtual deadline** = موعد افتراضي.\n- **القاعدة (النموذج المبسط):** المهمة ذات **lag غير سالب (≥ 0) مؤهلة**؛ ومن بين المؤهلات يُفضَّل **أقرب موعد افتراضي**.\n\n### 6) مثال EEVDF (2.6.5-3)\n\n| المهمة | Lag / Virtual deadline |\n|---|---|\n| P1 | +3 / 25 |\n| P2 | −2 / 15 |\n| P3 | +1 / 20 |\n\n1. P2 له أقرب موعد (15) لكن **lag سالب (−2) ← غير مؤهل**.\n2. P1 و P3 **مؤهلان** (lag موجب).\n3. بينهما P3 أقرب موعد (20 < 25) ← **يُختار P3**.\n- القيم **افتراضية للتوضيح فقط**.\n- **تمييز مهم:** المواعيد الافتراضية في EEVDF **معاملات جدولة لترتيب التنفيذ**، أما **SCHED_DEADLINE** فمصمم لمهام بمتطلبات **زمن حقيقي صريحة**.\n\n### 7) طوابير التشغيل Runqueues (2.6.6)\n- **Runqueue** = بنية تنظم المهام **القابلة للتشغيل** (تُنفَّذ الآن أو جاهزة).\n- في متعدد المعالجات: **كل معالج منطقي له runqueue رئيسي**، `struct rq`. هذا التنظيم **لكل معالج** يحسّن الكفاءة و**قابلية التوسع** ويقلل **التنازع** مقارنة بطابور عام واحد.\n- الطابور **ليس FIFO بسيطاً**:\n\n| المكوّن | الوصف |\n|---|---|\n| `curr` | مؤشر إلى المهمة **الجارية** على المعالج |\n| `cfs` (`cfs_rq`) | المهام العادلة: OTHER، BATCH، IDLE |\n| `rt` (`rt_rq`) | مهام الزمن الحقيقي: FIFO، RR |\n| `dl` (`dl_rq`) | مهام SCHED_DEADLINE |\n| `nr_running` | عدد المهام القابلة للتشغيل في الطابور |\n\n- الشجرة تحت `cfs_rq` تمثل CFS التقليدي؛ EEVDF يضيف معلومات **الأهلية والمواعيد**.\n- مهمة نائمة تستيقظ ← **تُضاف**؛ مهمة تُحجب ← **تُزال** من المجموعة القابلة للتشغيل.\n- **Load balancing:** نقل المهام بين المعالجات لموازنة الحمل، ويعتمد على **CPU affinity** واستغلال المعالج و**محلية الذاكرة المخبئية (cache locality)**.\n- **EEVDF لا يستبدل الطوابير**؛ يغيّر **كيف تُختار** المهام العادلة داخلها.\n- الملاحظة: `ps -eo pid,psr,stat,ni,cls,comm` (PSR = المعالج) و `taskset -pc PID` (affinity). هذه **لا تعرض** محتوى الطوابير الداخلي.\n\n### 8) الاستباق وتبديل السياق (2.6.9)\n- **Preemption:** النواة **تقاطع مؤقتاً** مهمة جارية لتنفيذ أخرى؛ يحدث عندما تصبح مهمة **أعلى أولوية** جاهزة أو عندما تبرر قواعد صنف الجدولة ذلك.\n- مثال الدرس: P1 حساب كثيف، ثم تصبح مهمة **زمن حقيقي P2** جاهزة ← النواة تقاطع P1 وتنفّذ P2. **الاستباق لا يعني أن P1 انتهى**؛ سيُستأنف لاحقاً.\n- **Context switching:** عند استبدال مهمة بأخرى، النواة **تحفظ** المعلومات اللازمة لاستئناف المهمة الموقوفة **وتسترجع** سياق الأخرى (حسب المعمارية).\n- **التمييز:** **الجدولة = عملية اتخاذ القرار** (اختيار المهمة)؛ **تبديل السياق = العمليات التقنية** لنقل التنفيذ. تبديل السياق **كلفة إضافية (overhead)** لا تساهم مباشرة في حساب التطبيق.\n\n### 9) تعدد المعالجات (2.6.10)\n- كل معالج منطقي له runqueue. قد يصبح التوزيع **غير متوازن** (معالج بمهام كثيرة وآخر شبه فارغ) ← **Load balancing**.\n- لينكس **لا يحاول بالضرورة** إعطاء **نفس العدد** من المهام لكل معالج؛ يراعي **سعة المعالج، الـ affinity، طوبولوجيا العتاد، كلفة النقل**.\n- **CPU affinity:** تقييد المعالجات التي يمكن أن تعمل عليها المهمة: `taskset -c 0 ./program` (المعالج المنطقي 0). مفيد **للتجارب المضبوطة**.\n\n### 10) دوال النواة الأساسية (2.6.11)\n\n| الدالة | الدور العام |\n|---|---|\n| `schedule()` | تبدأ الجدولة عندما يجب على المهمة الحالية ترك المعالج |\n| `pick_next_task()` | تشارك في **اختيار** المهمة التالية |\n| `context_switch()` | تنفّذ عمليات **تبديل السياق** |\n| `try_to_wake_up()` | تشارك في **إيقاظ** مهمة نائمة |\n| `sched_setscheduler()` | واجهة **استدعاء نظام** لضبط السياسة والمعاملات |\n\n- التواقيع والتفاصيل **تختلف بين نسخ النواة**.\n\n### 11) الملاحظة (2.6.12)\n- `ps -eo pid,comm,cls,ni,pri,stat`: CLS = **صنف الجدولة**، NI = **nice**، PRI = الأولوية **كما يعرضها ps** (لا تخلطها بقيم أولوية RT في الواجهة البرمجية)، STAT = الحالة.\n- `chrt -p 1234` ← سياسة جدولة العملية. `top` ← المراقبة اللحظية وأثر nice.\n\n### 12) التجربة العملية (2.6.13)\n```bash\ntaskset -c 0 nice -n 0  yes > /dev/null & P1=$!\ntaskset -c 0 nice -n 10 yes > /dev/null & P2=$!\nps -p \"$P1\",\"$P2\" -o pid,ni,psr,pcpu,comm\nkill \"$P1\" \"$P2\"\n```\n- `yes` يولّد نصاً بلا توقف، و `> /dev/null` يمنع عرضه، و `&` للخلفية، و `P1=$!` يحفظ PID.\n- **الاثنان على نفس المعالج 0** (`taskset -c 0`) حتى يتنافسا فعلاً.\n- المتوقع **نظرياً**: P1 حوالي **90.3%**، P2 حوالي **9.7%**. ليست قياسات مضمونة (ps يعرض **متوسطاً**).\n- الخلاصة: nice يؤثر على **النصيب النسبي** ولا يمثل **حجزاً مطلقاً** للمعالج.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 13) طريقة حل تمرين vruntime\n1. حوّل nice إلى وزن (جدول الدرس 4).\n2. طبّق $\\Delta vruntime = \\Delta t \\times 1024 / W$ لكل مهمة.\n3. المهمة ذات **أصغر vruntime** هي المختارة في CFS التقليدي.\n4. أضف جملة التحذير: النسبة لا تعني عدد مرات الاختيار.\n\n**تدريب:** 10 ms فعلية لمهمة nice +5 (335): $10 \\times 1024 / 335 \\approx 30.57\\ ms$؛ ولمهمة nice −5 (3121): $10 \\times 1024 / 3121 \\approx 3.28\\ ms$.\n\n### 14) طريقة حل تمرين EEVDF (نموذج الدرس المبسط)\n1. **احذف** كل مهمة lag < 0 (غير مؤهلة) حتى لو كان موعدها الأقرب.\n2. من الباقي اختر **أصغر virtual deadline**.\n3. **lag = 0 مؤهل** (غير سالب).\n- **تدريب:** A (0, 40)، B (−1, 10)، C (+2, 55)، D (−3, 30) ← B و D غير مؤهلين ← بين A و C: **A** (40 < 55).\n\n### 15) استباق ≠ تبديل سياق ≠ انتهاء\n\n| المفهوم | ما هو |\n|---|---|\n| Scheduling | **قرار**: من التالي؟ |\n| Preemption | **سحب** المعالج من مهمة جارية ما زالت جاهزة |\n| Context switch | **حفظ واسترجاع** السجلات و PC والمكدس… |\n| Termination | المهمة **انتهت** (لا استئناف) |\n\n- QCM 5 لعام 2025/26: «Lorsqu’une interruption survient pendant l’exécution d’un processus utilisateur» ← **le CPU change temporairement de contexte**: المعالج يحفظ سياق العملية، ينفّذ معالج المقاطعة في النواة، ثم يعود. الخيارات الخاطئة: العملية تُدمَّر، يبدأ swap، تصبح زومبي."
+ },
+ "example": {
+  "title": "مثال محلول: CFS ثم EEVDF على نفس المهام",
+  "src": "توضيح إضافي بقيم الدرس (2.6.4-3 و 2.6.5-3)",
+  "md": "**1) CFS:** P1 (1024) و P2 (110) نفّذ كل منهما 10 ms، وكان vruntime لكليهما 0.\n- P1: $0 + 10 \\times 1024/1024 = 10\\ ms$\n- P2: $0 + 10 \\times 1024/110 \\approx 93.09\\ ms$\n- الاختيار التالي في CFS: **P1** (vruntime أصغر، أقصى يسار الشجرة).\n\n**2) EEVDF:** P1 (lag +3، deadline 25)، P2 (−2، 15)، P3 (+1، 20).\n- P2 مستبعد (lag سالب) رغم أقرب موعد.\n- بين P1 و P3: الموعد 20 < 25 ← **P3**.\n\n**الفكرة:** CFS ينظر إلى **ما أخذته** المهمة؛ EEVDF ينظر إلى **الاستحقاق ثم الموعد**."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "اختيار CFS",
+   "nodes": [
+    {
+     "t": "Run Δt",
+     "d": "real CPU time"
+    },
+    {
+     "t": "Δvruntime",
+     "d": "Δt × 1024 / W"
+    },
+    {
+     "t": "RB-tree",
+     "d": "ordered by vruntime"
+    },
+    {
+     "t": "Leftmost",
+     "d": "smallest vruntime runs"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "اختيار EEVDF (2.6.5)",
+   "nodes": [
+    {
+     "t": "All runnable",
+     "d": "lag, virtual deadline"
+    },
+    {
+     "t": "Eligible?",
+     "d": "lag ≥ 0"
+    },
+    {
+     "t": "Earliest deadline",
+     "d": "among eligible"
+    },
+    {
+     "t": "Selected",
+     "d": "runs next"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "runqueue لكل معالج (2.6.6)",
+   "nodes": [
+    {
+     "t": "struct rq",
+     "d": "one per logical CPU"
+    },
+    {
+     "t": "curr",
+     "d": "running task"
+    },
+    {
+     "t": "dl_rq / rt_rq / cfs_rq",
+     "d": "per class"
+    },
+    {
+     "t": "nr_running",
+     "d": "runnable count"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "vruntime",
+   "ar": "زمن تنفيذ افتراضي معدّل بالوزن."
+  },
+  {
+   "term": "Δvruntime = Δt × 1024 / W",
+   "ar": "القانون المبسط لزيادة vruntime."
+  },
+  {
+   "term": "Red-Black Tree",
+   "ar": "شجرة مرتبة حسب vruntime؛ أقصى اليسار هو الأصغر."
+  },
+  {
+   "term": "Lag",
+   "ar": "الخدمة المستحقة ناقص الخدمة المأخوذة."
+  },
+  {
+   "term": "Eligible",
+   "ar": "مؤهلة: lag ≥ 0 (في النموذج المبسط)."
+  },
+  {
+   "term": "Virtual deadline",
+   "ar": "موعد افتراضي يرتب به EEVDF المؤهلين."
+  },
+  {
+   "term": "Runqueue (struct rq)",
+   "ar": "طابور تشغيل لكل معالج منطقي."
+  },
+  {
+   "term": "cfs_rq / rt_rq / dl_rq",
+   "ar": "أجزاء الطابور للأصناف العادلة / الحقيقية / deadline."
+  },
+  {
+   "term": "nr_running",
+   "ar": "عدد المهام القابلة للتشغيل في الطابور."
+  },
+  {
+   "term": "Load balancing",
+   "ar": "نقل المهام بين المعالجات لموازنة الحمل."
+  },
+  {
+   "term": "CPU affinity",
+   "ar": "تقييد المعالجات المسموح لمهمة أن تعمل عليها."
+  },
+  {
+   "term": "Cache locality",
+   "ar": "بقاء المهمة قرب بياناتها في الذاكرة المخبئية."
+  },
+  {
+   "term": "Preemption",
+   "ar": "مقاطعة مؤقتة لمهمة جارية لصالح أخرى."
+  },
+  {
+   "term": "Context switch",
+   "ar": "حفظ سياق مهمة واسترجاع سياق أخرى (له كلفة)."
+  },
+  {
+   "term": "schedule() / pick_next_task()",
+   "ar": "بدء الجدولة / اختيار المهمة التالية."
+  },
+  {
+   "term": "taskset / chrt",
+   "ar": "ضبط أو عرض الـ affinity / سياسة الجدولة."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "CFS و vruntime",
+   "count": "تعريف + قانون",
+   "remember": "- CFS منذ **2.6.23**: عدل موزون، **بلا كمّ ثابت**.\n- $\\Delta vruntime = \\Delta t_{CPU} \\times 1024 / W$.\n- وزن أكبر ← vruntime أبطأ. يُختار **الأصغر vruntime**.",
+   "exam": "Le Completely Fair Scheduler (CFS), introduit dans Linux 2.6.23, répartit équitablement le temps CPU entre les tâches ordinaires en tenant compte de leurs poids, sans quantum fixe identique. Il utilise le temps d’exécution virtuel (vruntime) : delta_vruntime = delta_t_CPU x 1024 / Weight. Une tâche de poids élevé accumule son vruntime plus lentement ; la tâche ayant le plus petit vruntime est favorisée lors de la sélection suivante.",
+   "hook": "vruntime = «عدّاد الدَّين»: من عدّاده أصغر يأخذ الدور.",
+   "one": "Δt × 1024 / W، الأصغر يعمل."
+  },
+  {
+   "id": "m2",
+   "title": "مثال الحساب 10 ms",
+   "count": "2 نتيجتان + تحذير",
+   "remember": "- P1 (1024): **10 ms**. P2 (110): **93.09 ms**.\n- P2 يزيد **9.3 مرة أسرع**.\n- **لا يعني** أن P1 يُختار 9.3 مرة أكثر.",
+   "exam": "Pour 10 ms d’exécution réelle : P1 (nice 0, poids 1024) : delta_vruntime = 10 x 1024/1024 = 10 ms ; P2 (nice +10, poids 110) : delta_vruntime = 10 x 1024/110 = 93,09 ms. Le vruntime de P2 augmente environ 9,3 fois plus vite. Cela ne signifie pas que P1 est sélectionné 9,3 fois plus souvent : la fréquence de sélection dépend aussi des durées d’exécution et des événements d’ordonnancement.",
+   "hook": "10 و 93: والنسبة 9.3 = 1024/110.",
+   "one": "10 ms و 93.09 ms."
+  },
+  {
+   "id": "m3",
+   "title": "الشجرة الحمراء السوداء",
+   "count": "فكرة واحدة",
+   "remember": "- CFS التقليدي: الكيانات الجاهزة في **RB-tree مرتبة بـ vruntime**.\n- **أقصى اليسار = أصغر vruntime** = المختار.",
+   "exam": "Le CFS traditionnel organise les entités exécutables dans un arbre rouge-noir trié par vruntime. Cette structure maintient une collection ordonnée et permet de trouver efficacement la tâche de plus petit vruntime, qui est l’entité la plus à gauche de l’arbre.",
+   "hook": "اليسار = الأقل دَيناً.",
+   "one": "RB-tree، أقصى اليسار."
+  },
+  {
+   "id": "m4",
+   "title": "EEVDF: lag ثم الموعد",
+   "count": "قاعدة + مثال",
+   "remember": "- منذ **6.6**. **Lag** = المستحق − المأخوذ.\n- مؤهل إذا **lag ≥ 0**؛ ثم **أقرب موعد افتراضي**.\n- مثال: P1 (+3, 25)، P2 (−2, 15)، P3 (+1, 20) ← **P3**.\n- مواعيد EEVDF ≠ **SCHED_DEADLINE**.",
+   "exam": "EEVDF (Earliest Eligible Virtual Deadline First), introduit à partir de Linux 6.6, conserve le partage équitable pondéré mais modifie la sélection. Le lag est la différence entre le service CPU dû selon le partage équitable et le service réellement reçu. Une tâche de lag non négatif est éligible ; parmi les tâches éligibles, celle de plus proche échéance virtuelle est choisie. Exemple : P2 (lag -2, échéance 15) n’est pas éligible ; entre P1 (+3, 25) et P3 (+1, 20), P3 est sélectionnée. Les échéances virtuelles d’EEVDF ne sont pas celles de SCHED_DEADLINE.",
+   "hook": "«أولاً تستحق، ثم الأقرب».",
+   "one": "lag ≥ 0 ثم أقرب deadline ← P3."
+  },
+  {
+   "id": "m5",
+   "title": "Runqueue لكل معالج",
+   "count": "5 مكونات",
+   "remember": "- `struct rq` **لكل معالج منطقي** (كفاءة، توسع، تنازع أقل).\n- `curr`، `cfs_rq` (OTHER/BATCH/IDLE)، `rt_rq` (FIFO/RR)، `dl_rq` (DEADLINE)، `nr_running`.\n- EEVDF **لا يستبدل** الطوابير.",
+   "exam": "Linux organise les tâches exécutables dans des runqueues : chaque CPU logique possède sa propre runqueue (struct rq), ce qui améliore l’efficacité et le passage à l’échelle en réduisant la contention. Une runqueue contient curr (tâche en cours), cfs_rq (tâches équitables : SCHED_OTHER, SCHED_BATCH, SCHED_IDLE), rt_rq (temps réel : SCHED_FIFO, SCHED_RR), dl_rq (SCHED_DEADLINE) et nr_running (nombre de tâches exécutables). EEVDF ne remplace pas les runqueues, il modifie la sélection des tâches équitables.",
+   "hook": "«c c r d n»: curr، cfs، rt، dl، nr.",
+   "one": "rq لكل CPU بخمسة أجزاء."
+  },
+  {
+   "id": "m6",
+   "title": "الاستباق، تبديل السياق، تعدد المعالجات",
+   "count": "3 تعريفات",
+   "remember": "- **Preemption:** مقاطعة **مؤقتة** (ليست انتهاء).\n- **Context switch:** حفظ واسترجاع السياق؛ **كلفة**. الجدولة = **قرار**، التبديل = **تقنية**.\n- **Load balancing** + **affinity** (`taskset -c 0`).",
+   "exam": "La préemption permet au noyau d’interrompre temporairement une tâche en cours pour en exécuter une autre (par exemple une tâche temps réel plus prioritaire) ; la tâche préemptée n’est pas terminée et reprendra plus tard. La commutation de contexte sauvegarde et restaure le contexte du processeur pour passer d’une tâche à l’autre ; elle a un coût. L’ordonnancement est la décision, la commutation de contexte est l’opération technique. Sur multiprocesseur, l’équilibrage de charge migre les tâches entre CPU en tenant compte de l’affinité (taskset -c 0 ./program), de la capacité, de la topologie et du coût de migration.",
+   "hook": "القرار للمجدول، والتنفيذ لتبديل السياق.",
+   "one": "مؤقت + كلفة + موازنة.",
+   "star": true
+  }
+ ],
+ "mistakes": [
+  "اختيار **أكبر** vruntime في CFS: الصحيح **الأصغر**.",
+  "قلب القانون: $\\Delta vruntime = \\Delta t \\times 1024 / W$ (وليس $\\times W / 1024$).",
+  "القول إن P1 يُختار **9.3 مرة أكثر**: الدرس ينفي ذلك.",
+  "في EEVDF اختيار **أقرب موعد مطلقاً** (P2) دون فحص **lag** أولاً.",
+  "القول إن EEVDF **يستبدل runqueues**: يغيّر الاختيار فقط.",
+  "خلط **الاستباق** بالانتهاء، أو **الجدولة** بتبديل السياق.",
+  "القول إن موازنة الحمل تعطي **نفس العدد** من المهام لكل معالج."
+ ],
+ "think": [
+  {
+   "q": "لماذا يقيّد الدرس المهمتين بـ `taskset -c 0` في التجربة؟",
+   "a": "على جهاز متعدد النوى، كل `yes` سيأخذ نواة كاملة (100% لكل منهما) فلا يظهر أثر nice. على **نفس النواة** يتنافسان، فيظهر التوزيع حسب الأوزان (≈ 90.3% و 9.7%)."
+  },
+  {
+   "q": "لماذا كثرة تبديل السياق تضر ببوابة IoT ضعيفة؟",
+   "a": "لأن كل تبديل **كلفة** (حفظ/استرجاع السجلات، فقدان محلية الذاكرة المخبئية) لا تنتج عملاً مفيداً. على معالج ضعيف، نسبة كبيرة من الوقت قد تضيع في التبديل بدل معالجة بيانات المستشعرات."
+  }
+ ],
+ "check": [
+  {
+   "id": "os-05-q1",
+   "type": "mcq",
+   "q": "Lorsqu’une interruption survient pendant l’exécution d’un processus utilisateur :",
+   "options": [
+    "Le processus est détruit",
+    "Le CPU change temporairement de contexte",
+    "Le swap est déclenché",
+    "Le processus devient zombie"
+   ],
+   "answer": 1,
+   "explain": "سؤال امتحان 2025/26 (QCM 5)."
+  },
+  {
+   "id": "os-05-q2",
+   "type": "mcq",
+   "q": "Une tâche de poids 110 s’exécute 10 ms. Son Δvruntime vaut environ :",
+   "options": [
+    "10 ms",
+    "1,07 ms",
+    "93,09 ms",
+    "110 ms"
+   ],
+   "answer": 2,
+   "explain": "10 × 1024 / 110 ≈ 93.09."
+  },
+  {
+   "id": "os-05-q3",
+   "type": "mcq",
+   "q": "Dans un arbre rouge-noir de CFS, la tâche choisie est :",
+   "options": [
+    "la plus à droite",
+    "la racine",
+    "la plus à gauche",
+    "la dernière insérée"
+   ],
+   "answer": 2,
+   "explain": "أقصى اليسار = أصغر vruntime."
+  },
+  {
+   "id": "os-05-q4",
+   "type": "mcq",
+   "q": "EEVDF : A (lag 0, échéance 40), B (−1, 10), C (+2, 55), D (−3, 30). Quelle tâche est choisie ?",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "answer": 0,
+   "explain": "B و D غير مؤهلتين؛ A (40) قبل C (55)."
+  },
+  {
+   "id": "os-05-q5",
+   "type": "tf",
+   "q": "Dans EEVDF, une tâche de lag négatif est éligible si son échéance virtuelle est la plus proche.",
+   "answer": false,
+   "explain": "خطأ: lag سالب = غير مؤهلة."
+  },
+  {
+   "id": "os-05-q6",
+   "type": "tf",
+   "q": "Chaque CPU logique possède sa propre runqueue (struct rq).",
+   "answer": true,
+   "explain": "صحيح (2.6.6)."
+  },
+  {
+   "id": "os-05-q7",
+   "type": "mcq",
+   "q": "Quelle partie de la runqueue gère SCHED_FIFO et SCHED_RR ?",
+   "options": [
+    "cfs_rq",
+    "rt_rq",
+    "dl_rq",
+    "curr"
+   ],
+   "answer": 1,
+   "explain": "rt_rq."
+  },
+  {
+   "id": "os-05-q8",
+   "type": "tf",
+   "q": "La préemption signifie que la tâche interrompue est terminée.",
+   "answer": false,
+   "explain": "خطأ: تُستأنف لاحقاً."
+  },
+  {
+   "id": "os-05-q9",
+   "type": "mcq",
+   "q": "Quelle commande exécute un programme uniquement sur le CPU logique 0 ?",
+   "options": [
+    "nice -n 0 ./program",
+    "chrt -p 0",
+    "taskset -c 0 ./program",
+    "renice -n 0 -p 0"
+   ],
+   "answer": 2,
+   "explain": "taskset -c 0."
+  },
+  {
+   "id": "os-05-q10",
+   "type": "mcq",
+   "q": "Quelle fonction est l’interface d’appel système pour configurer la politique d’ordonnancement ?",
+   "options": [
+    "schedule()",
+    "pick_next_task()",
+    "try_to_wake_up()",
+    "sched_setscheduler()"
+   ],
+   "answer": 3,
+   "explain": "sched_setscheduler()."
+  },
+  {
+   "id": "os-05-q11",
+   "type": "short",
+   "q": "P1 (poids 1024) et P2 (poids 110) s’exécutent chacun 10 ms. Calculer leurs Δvruntime et conclure.",
+   "model": "P1 : 10 x 1024/1024 = 10 ms ; P2 : 10 x 1024/110 = 93,09 ms. Le vruntime de P2 croît environ 9,3 fois plus vite ; CFS favorise ensuite la tâche de plus petit vruntime, ici P1. Cela ne signifie pas que P1 est choisi 9,3 fois plus souvent."
+  },
+  {
+   "id": "os-05-q12",
+   "type": "short",
+   "q": "Différence entre ordonnancement et commutation de contexte ?",
+   "model": "L’ordonnancement est la prise de décision : choisir la tâche qui va s’exécuter. La commutation de contexte est l’ensemble des opérations techniques (sauvegarde et restauration du contexte processeur) qui transfèrent l’exécution d’une tâche à une autre ; elle introduit un surcoût."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Δvruntime",
+   "back": "Δt × 1024 / W"
+  },
+  {
+   "front": "Choix CFS",
+   "back": "أصغر vruntime (أقصى يسار الشجرة)"
+  },
+  {
+   "front": "10 ms, poids 110",
+   "back": "93.09 ms (×9.3)"
+  },
+  {
+   "front": "Lag",
+   "back": "المستحق − المأخوذ"
+  },
+  {
+   "front": "Éligible (EEVDF)",
+   "back": "lag ≥ 0"
+  },
+  {
+   "front": "Exemple EEVDF du cours",
+   "back": "P3 (lag +1، deadline 20)"
+  },
+  {
+   "front": "struct rq",
+   "back": "طابور لكل CPU: curr، cfs_rq، rt_rq، dl_rq، nr_running"
+  },
+  {
+   "front": "Load balancing",
+   "back": "نقل المهام: affinity، سعة، طوبولوجيا، كلفة"
+  },
+  {
+   "front": "Préemption",
+   "back": "مقاطعة مؤقتة، ليست انتهاء"
+  },
+  {
+   "front": "Changement de contexte",
+   "back": "حفظ/استرجاع السياق؛ كلفة"
+  },
+  {
+   "front": "taskset -c 0",
+   "back": "تشغيل على المعالج 0 فقط"
+  },
+  {
+   "front": "chrt -p PID",
+   "back": "عرض سياسة الجدولة"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "2.6.4-1/2 CFS definition, vruntime formula",
+   "where": "الشرح 1–2، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "2.6.4-3 vruntime example 10 ms / 93.09 ms + warning",
+   "where": "الشرح 3، للحفظ 2، المثال",
+   "ok": true
+  },
+  {
+   "src": "2.6.4-4 Red-Black tree",
+   "where": "الشرح 4، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "2.6.5 Why EEVDF, lag, virtual deadline, example P3",
+   "where": "الشرح 5–6، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "2.6.6 Runqueues (struct rq table, load balancing, observation)",
+   "where": "الشرح 7، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "2.6.9 Preemption and context switching",
+   "where": "الشرح 8، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "2.6.10 Multiprocessor, CPU affinity",
+   "where": "الشرح 9",
+   "ok": true
+  },
+  {
+   "src": "2.6.11 Kernel functions table",
+   "where": "الشرح 10",
+   "ok": true
+  },
+  {
+   "src": "2.6.12 ps -eo …cls,ni,pri,stat, chrt -p, top",
+   "where": "الشرح 11",
+   "ok": true
+  },
+  {
+   "src": "2.6.13 Practical example (yes, taskset, nice)",
+   "where": "الشرح 12",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 QCM 5 (interrupt → context change)",
+   "where": "الشرح 15، اختبر نفسك 1",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "قانون vruntime وحسابات P1 و P2 **صور بلا نص** في الملف؛ أعدنا كتابتها وتحققنا من النتائج (10 ms و 93.09 ms).",
+  "الأقسام **2.6.7 و 2.6.8 غير موجودة**: الترقيم يقفز من 2.6.6 إلى 2.6.9. لا يبدو أن محتوى سقط (الأفكار متسلسلة)، لكن إن كان عند الأستاذ قسمان فعلاً فهما ناقصان: `[ناقص: يحتاج المصدر]`.",
+  "في جدول الطوابير يُكتب «**Curr**» بحرف كبير؛ الحقل في النواة `curr`."
+ ],
+ "brief": {
+  "minutes": 7,
+  "idea": "CFS يشغّل صاحب **أصغر vruntime**. EEVDF يبعد أولاً كل مهمة lag عندها سالب، ثم يختار **أقرب موعد افتراضي**.",
+  "visuals": [
+   {
+    "kind": "formula",
+    "title": "عدّاد CFS (2.6.4)",
+    "tex": "\\Delta vruntime = \\Delta t \\times \\frac{1024}{W}",
+    "legend": [
+     {
+      "s": "\\Delta t",
+      "d": "زمن المعالج الفعلي"
+     },
+     {
+      "s": "W",
+      "d": "وزن المهمة"
+     }
+    ]
+   },
+   {
+    "kind": "bars",
+    "title": "كم يزيد vruntime بعد 10 ms تنفيذ؟",
+    "unit": " ms",
+    "items": [
+     {
+      "label": "P1 (1024)",
+      "value": 10,
+      "note": "وزن كبير ← العدّاد يزيد ببطء"
+     },
+     {
+      "label": "P2 (110)",
+      "value": 93.09,
+      "note": "وزن صغير ← يزيد 9.3 مرة أسرع"
+     }
+    ]
+   },
+   {
+    "kind": "chips",
+    "title": "EEVDF على مثال الدرس (2.6.5)",
+    "items": [
+     {
+      "k": "P1",
+      "t": "lag = +3 ✓",
+      "d": "الموعد 25"
+     },
+     {
+      "k": "P2",
+      "t": "lag = −2 ✗",
+      "d": "الموعد 15، لكنه غير مؤهل",
+      "tone": "red"
+     },
+     {
+      "k": "P3",
+      "t": "lag = +1 ✓",
+      "d": "الموعد 20 ← المختار",
+      "tone": "green"
+     }
+    ],
+    "caption": "الخطوة 1: أبعد كل مهمة lag عندها سالب. الخطوة 2: من الباقي خذ **أقرب موعد**."
+   },
+   {
+    "kind": "layers",
+    "title": "struct rq: واحد لكل معالج منطقي (2.6.6)",
+    "link": "",
+    "items": [
+     {
+      "t": "curr",
+      "d": "المهمة الجارية"
+     },
+     {
+      "t": "cfs_rq",
+      "d": "OTHER / BATCH / IDLE",
+      "tone": "green"
+     },
+     {
+      "t": "rt_rq",
+      "d": "FIFO / RR",
+      "tone": "amber"
+     },
+     {
+      "t": "dl_rq",
+      "d": "DEADLINE",
+      "tone": "red"
+     },
+     {
+      "t": "nr_running",
+      "d": "عدد المهام الجاهزة"
+     }
+    ]
+   }
+  ],
+  "points": [
+   {
+    "t": "**الاستباق** = مقاطعة مؤقتة. **تبديل السياق** = حفظ واسترجاع، وله كلفة. الجدولة **قرار** والتبديل **تقنية**.",
+    "star": true
+   },
+   {
+    "t": "تعدد المعالجات: **موازنة الحمل** بين الطوابير، و**affinity** بالأمر `taskset -c 0`.",
+    "star": true
+   },
+   {
+    "t": "وزن أكبر ← vruntime أبطأ. القانون: $\\Delta t \\times 1024 / W$، وليس $\\Delta t \\times W / 1024$."
+   },
+   {
+    "t": "CFS التقليدي: شجرة **حمراء سوداء** مرتبة بـ vruntime، و**أقصى اليسار** يعمل."
+   },
+   {
+    "t": "زيادة أسرع بـ 9.3 مرة **لا تعني** أن P1 يُختار 9.3 مرة أكثر."
+   },
+   {
+    "t": "EEVDF (منذ 6.6) يغيّر **الاختيار** فقط ولا يستبدل الطوابير. ومواعيده ليست SCHED_DEADLINE."
+   }
+  ],
+  "traps": [
+   "اختيار **أكبر** vruntime في CFS: الصحيح **الأصغر**.",
+   "في EEVDF اختيار أقرب موعد مطلقاً (P2) دون فحص **lag** أولاً."
+  ],
+  "lesson": [
+   {
+    "h": "فكرة CFS",
+    "md": "كل مهمة لها عدّاد اسمه **vruntime**. حين تعمل يزيد عدّادها، لكن **ببطء** إذا كان وزنها كبيراً. المجدول يشغّل دائماً صاحب **أصغر** vruntime، فتأخذ المهمة الثقيلة وقتاً أكثر بشكل طبيعي.",
+    "v": 0
+   },
+   {
+    "h": "مثال 10 ms",
+    "md": "مهمتان تعمل كل منهما 10 ms: الأولى وزنها 1024 فيزيد عدّادها 10 ms، والثانية وزنها 110 فيزيد 93.09 ms، أي أسرع بـ 9.3 مرة. وهذا **لا يعني** أن الأولى تُختار 9.3 مرة أكثر.",
+    "v": 1
+   },
+   {
+    "h": "الشجرة الحمراء السوداء",
+    "md": "في CFS التقليدي تُرتَّب المهام الجاهزة في **شجرة حمراء سوداء** حسب vruntime. أقصى اليسار هو الأصغر، فهو الذي يعمل."
+   },
+   {
+    "h": "المجدول الجديد EEVDF",
+    "md": "منذ لينكس 6.6. لكل مهمة قيمة **lag** = ما تستحقه ناقص ما أخذته. أولاً نُبعد كل مهمة lag عندها سالب، لأنها أخذت أكثر من حقها. ثم من الباقين نختار **أقرب موعد افتراضي**. في مثال الدرس يُختار P3 وليس P2.",
+    "v": 2
+   },
+   {
+    "h": "طابور لكل معالج",
+    "md": "كل معالج منطقي له طابور تشغيل `struct rq` فيه المهمة الجارية وطوابير الأصناف وعدد المهام الجاهزة. و EEVDF غيّر طريقة الاختيار فقط، ولم يستبدل هذه الطوابير.",
+    "v": 3
+   },
+   {
+    "h": "الاستباق وتبديل السياق",
+    "md": "**الاستباق** إيقاف مؤقت لمهمة لتعمل أخرى، وليس إنهاءً. **تبديل السياق** حفظ سجلات المهمة القديمة واسترجاع سجلات الجديدة، وله كلفة. الجدولة **قرار** والتبديل **تقنية**. ومع عدة معالجات تنقل **موازنة الحمل** المهام بين الطوابير، والأمر `taskset -c 0` يربط مهمة بمعالج."
+   }
+  ]
+ }
+}

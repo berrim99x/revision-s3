@@ -1,0 +1,862 @@
+{
+ "id": "init-6",
+ "module": "init",
+ "n": 6,
+ "title": "كتابة مذكرة الماستر: من المشكلة إلى المناقشة",
+ "titleSrc": "How to Write a Master's Thesis / Comment rédiger un mémoire de Master",
+ "source": {
+  "file": "Chap1_Memoire_Master.pdf",
+  "pages": 28,
+  "teacher": "current",
+  "label": "Chap. 1"
+ },
+ "scope": "in",
+ "kinds": [
+  "concepts",
+  "lists",
+  "comparison",
+  "process"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "لم يأتِ سؤال مباشر من هذا الفصل في الأوراق التي لدينا، لكن جزءه عن الملخص (abstract) يشبه التمرين 1 في امتحان 2025/26، لذلك عليه ⭐.",
+ "idea": "المذكرة **ليست فصولاً منفصلة**، بل **حجّة علمية واحدة** تتطور عبر الفصول: المقدمة تطرح **المشكلة**، الحالة الراهنة تبيّن **ما يُعرف وما ينقص**، المنهج يشرح **كيف**، النتائج تعطي **الأدلة**، المناقشة **تفسّرها**، والخاتمة **تعود إلى السؤال**.",
+ "quick": [
+  "Topic vs problem",
+  "Research gap (5 types)",
+  "Research question",
+  "General / specific objectives",
+  "Hypothesis",
+  "Literature matrix",
+  "Critical state of the art",
+  "Thesis architecture",
+  "Results vs Discussion",
+  "Overclaiming",
+  "Contribution / limitations",
+  "Revision passes",
+  "Defense"
+ ],
+ "analogy": "فكّر في **بناء جسر**:\n\n1. **المشكلة:** نهر يمنع الناس من العبور.\n2. **الثغرة:** الجسور الموجودة لا تتحمل الشاحنات.\n3. **السؤال والأهداف:** هل يتحمل تصميم X وزن 40 طناً؟\n4. **المنهج:** اختبارات حمولة موصوفة بدقة.\n5. **النتائج:** ماذا قاس المهندس.\n6. **المناقشة:** ماذا تعني القياسات مقارنة بجسور أخرى.\n7. **الخاتمة:** ماذا أثبتنا، وحدود ذلك (مثلاً: لم نختبره في الشتاء).\n\nإذا سقط عنصر واحد، **ينهار الجسر كله**.",
+ "explain": {
+  "simple": "### 1) الفكرة المركزية\n<span class=\"label-src\">من الدرس</span>\n\n**سلسلة الاستدلال:** مشكلة مهمة موجودة ← المعرفة السابقة لا تحلّها كلياً ← يتبع ذلك **سؤال بحث** محدد ← نختار **مناهج** مناسبة ← ننتج **أدلة** ← نفسّر الأدلة مقارنة بالمعرفة السابقة ← نثبت **إسهاماً** مع **حدوده**.\n\n| العنصر | الوظيفة | السؤال |\n|---|---|---|\n| **Problem** | ما يحتاج تفسيراً أو قياساً أو تصميماً أو مقارنة أو حلاً | ما المشكلة بالضبط؟ |\n| **Gap** | ما لا تعالجه المعرفة أو الممارسة الحالية جيداً | ماذا ينقص أو لم يُحسم؟ |\n| **Question** | تحويل الثغرة إلى سؤال قابل للإجابة | ماذا سندرس بالضبط؟ |\n| **Objective** | ما ستفعله الدراسة للإجابة | ماذا سينجز البحث؟ |\n| **Method** | طريقة قابلة للدفاع للحصول على الأدلة | كيف ندرس السؤال؟ |\n| **Evidence** | ملاحظات، قياسات، تحليلات، حجج | ما الأدلة التي حصلنا عليها؟ |\n| **Contribution** | ما تضيفه المذكرة للمعرفة أو المنهج أو التطبيق | ما الجديد أو المفيد؟ |\n\n### 2) من الموضوع إلى المشكلة\n- **الموضوع (topic) واسع**، و**المشكلة (problem) محددة**.\n- «Artificial intelligence in education» **موضوع**. «كيف تحسّن نماذج التعلم التكيفي الكشف المبكر عن الطلبة المهددين بالتسرب **مع بيانات محدودة**؟» أقرب إلى **مشكلة**: فيها **ظاهرة، سياق، صعوبة، وحاجة للبحث**.\n- قبل المقدمة اكتب **problem statement** في فقرة أو فقرتين: **السياق، الصعوبة، ما هو غير كافٍ حالياً، ولماذا يهم حلّها**.\n- **ضعيف:** *AI is increasingly used in many fields...* **أقوى:** *Although machine-learning methods have improved..., their performance remains sensitive to limited training data... This creates a need for...*\n\n### 3) الثغرة: 5 أنواع\nالثغرة **ليست** «few studies have investigated X». تحدد **ما هو غير كافٍ** (معرفة، مناهج، أدلة، مقارنة، سياق، نظرية، بيانات، تقييم، تطبيق)، و**تنبع من الأدبيات** وتبرّر السؤال منطقياً.\n\n| النوع | الشكل | مثال |\n|---|---|---|\n| **Knowledge** | جانب غير مفهوم بما يكفي | العلاقة بين A وB غير موصوفة بما يكفي |\n| **Methodological** | للطرق الحالية حدّ معروف | الطرق الحالية تحتاج بيانات موسومة كثيرة |\n| **Evaluation** | الطرق نادراً ما تُقارن بنفس الشروط | قليل من الدراسات تقيّم البدائل بنفس البروتوكول |\n| **Contextual** | الأدلة في سياق أو فئة أخرى | أغلب الأدلة من مخابر مضبوطة |\n| **Integration** | مكوّنات موجودة منفصلة لم تُدمج | الدراسات تفحص A وB كلاً على حدة |\n\n### 4) السؤال، الأهداف، الفرضيات\n- **السؤال** هو **مركز** المذكرة: محدد ليقود المنهج، وواسع بما يكفي لمشروع ماستر. تجنّب السؤال **الوصفي فقط** إذا كان هدفك التفسير أو المقارنة أو التنبؤ أو التصميم أو التقييم.\n- **الهدف العام** = الغاية الكلية. **الأهداف الخاصة** = مهام **قابلة للملاحظة**.\n- **الفرضيات** عند اختبار علاقات أو فروق متوقعة؛ **ليست إلزامية** (مثلاً في البحث الاستكشافي، التصميمي، النوعي، المنهجي).\n\n| العنصر | صياغة جيدة | صياغة ضعيفة |\n|---|---|---|\n| Question | *How does X affect Y under condition Z?* | *Study of X and Y.* |\n| General objective | *To develop and evaluate a framework for…* | *To study…* |\n| Specific objective | *To compare A and B using metric M under protocol P.* | *To analyze A and B.* |\n| Hypothesis | *H1: Method A will produce lower error than method B under condition Z.* | *A is better.* |\n\n### 5) الأدبيات: البحث والمصفوفة والمراجعة النقدية\n- **تبدأ بسؤال**، لا بجمع عشوائي: عرّف المفاهيم **والمرادفات**، حدّد **قواعد البيانات**، اجمع **الكلمات المفتاحية**، سجّل **معايير الإدراج والإقصاء**، **ودقّق البحث تدريجياً**.\n- **لا تقرأ كل شيء بنفس العمق:** العناوين والملخصات أولاً، ثم المقالات المفتاحية بالتفصيل. تتبّع المراجع **للخلف** (الأعمال المؤسِّسة) **وللأمام** (الأعمال اللاحقة). سجّل لكل مقال: **إسهامه، منهجه، أدلته، حدوده**.\n- **مصفوفة الأدبيات (6 أعمدة):** Source، Problem، Method، Data/Context، Main result، Limitation/gap. **المصفوفة ليست المراجعة**: هدفها كشف **الأنماط والتناقضات والفروق والثغرات**.\n- **وصفية** تجيب «**من فعل ماذا؟**». **نقدية** تسأل: ماذا تقول الدراسات **مجتمعة**؟ أين **تتفق**؟ أين **تختلف**؟ **لماذا**؟ أي مناهج **تناسب** مشكلتنا؟ ماذا **بقي**؟ ← **المطلوب في الماستر**.\n\n### 6) هندسة المذكرة: 7 فصول\nGeneral Introduction ← State of the Art ← Methodology/Proposed Approach ← Experiments or Study Design ← Results ← Discussion ← General Conclusion. **المهم الاستمرارية المنطقية، لا الأسماء.**\n\n### 7) النتائج مقابل المناقشة\n| Results | Discussion |\n|---|---|\n| ماذا لوحظ؟ | ماذا يعني؟ |\n| ما القيم المحصّلة؟ | لماذا ظهرت هذه القيم؟ |\n| كيف قورنت المناهج؟ | لماذا قد تختلف المناهج؟ |\n| ما النمط الظاهر؟ | كيف يرتبط بأبحاث سابقة؟ |\n| **تُعرض** الأدلة | **تُفسَّر** الأدلة |\n\n**اختبار الحذف:** احذف التفسير من فصل النتائج. إذا لم يبقَ ما يخبر القارئ **بما قيس**، فالنتائج **ناقصة**. وإذا كانت المناقشة **تكرر الأرقام** بلا تفسير، فهي **ليست مناقشة**.\n\n### 8) المناقشة، الإسهام، الحدود، الخاتمة\n- **المناقشة (7 عمليات):** النتيجة الرئيسية، تفسيرها، مقارنتها بأعمال سابقة، شرح الاتفاق أو الاختلاف، الآثار، الحدود، وكيف تجيب عن السؤال. **لا تدّعِ أكثر من الدليل.**\n  - **حذِر:** *The observed improvement suggests that the proposed procedure may help reduce... under the tested conditions.*\n  - **مبالغ:** *The proposed procedure solves acquisition variability and is universally superior.*\n- **الإسهام (6 أنواع):** methodological، empirical، theoretical، computational، practical، integrative. «We developed a new method» **ناقصة** إلا إذا عرف القارئ: **ما الجديد؟ أي مشكلة؟ ما الدليل؟**\n- **الحدود ليست اعترافاً بالفشل:** إنها **حدود صلاحية** الخلاصات (البيانات، العينة، الافتراضات، القياس، المنهج، الصلاحية الخارجية، موارد الحوسبة، تصميم التقييم...)، مع **شرح آثارها**.\n- **الخاتمة العامة ليست نسخة مضغوطة من النتائج:** عودة للمشكلة ← النتائج المركزية ← الإسهام ← الحدود الرئيسية ← آفاق واقعية.\n",
+  "deep": "### 1) الفكرة المركزية\n<span class=\"label-src\">من الدرس</span>\n\n**سلسلة الاستدلال:** مشكلة مهمة موجودة ← المعرفة السابقة لا تحلّها كلياً ← يتبع ذلك **سؤال بحث** محدد ← نختار **مناهج** مناسبة ← ننتج **أدلة** ← نفسّر الأدلة مقارنة بالمعرفة السابقة ← نثبت **إسهاماً** مع **حدوده**.\n\n| العنصر | الوظيفة | السؤال |\n|---|---|---|\n| **Problem** | ما يحتاج تفسيراً أو قياساً أو تصميماً أو مقارنة أو حلاً | ما المشكلة بالضبط؟ |\n| **Gap** | ما لا تعالجه المعرفة أو الممارسة الحالية جيداً | ماذا ينقص أو لم يُحسم؟ |\n| **Question** | تحويل الثغرة إلى سؤال قابل للإجابة | ماذا سندرس بالضبط؟ |\n| **Objective** | ما ستفعله الدراسة للإجابة | ماذا سينجز البحث؟ |\n| **Method** | طريقة قابلة للدفاع للحصول على الأدلة | كيف ندرس السؤال؟ |\n| **Evidence** | ملاحظات، قياسات، تحليلات، حجج | ما الأدلة التي حصلنا عليها؟ |\n| **Contribution** | ما تضيفه المذكرة للمعرفة أو المنهج أو التطبيق | ما الجديد أو المفيد؟ |\n\n### 2) من الموضوع إلى المشكلة\n- **الموضوع (topic) واسع**، و**المشكلة (problem) محددة**.\n- «Artificial intelligence in education» **موضوع**. «كيف تحسّن نماذج التعلم التكيفي الكشف المبكر عن الطلبة المهددين بالتسرب **مع بيانات محدودة**؟» أقرب إلى **مشكلة**: فيها **ظاهرة، سياق، صعوبة، وحاجة للبحث**.\n- قبل المقدمة اكتب **problem statement** في فقرة أو فقرتين: **السياق، الصعوبة، ما هو غير كافٍ حالياً، ولماذا يهم حلّها**.\n- **ضعيف:** *AI is increasingly used in many fields...* **أقوى:** *Although machine-learning methods have improved..., their performance remains sensitive to limited training data... This creates a need for...*\n\n### 3) الثغرة: 5 أنواع\nالثغرة **ليست** «few studies have investigated X». تحدد **ما هو غير كافٍ** (معرفة، مناهج، أدلة، مقارنة، سياق، نظرية، بيانات، تقييم، تطبيق)، و**تنبع من الأدبيات** وتبرّر السؤال منطقياً.\n\n| النوع | الشكل | مثال |\n|---|---|---|\n| **Knowledge** | جانب غير مفهوم بما يكفي | العلاقة بين A وB غير موصوفة بما يكفي |\n| **Methodological** | للطرق الحالية حدّ معروف | الطرق الحالية تحتاج بيانات موسومة كثيرة |\n| **Evaluation** | الطرق نادراً ما تُقارن بنفس الشروط | قليل من الدراسات تقيّم البدائل بنفس البروتوكول |\n| **Contextual** | الأدلة في سياق أو فئة أخرى | أغلب الأدلة من مخابر مضبوطة |\n| **Integration** | مكوّنات موجودة منفصلة لم تُدمج | الدراسات تفحص A وB كلاً على حدة |\n\n### 4) السؤال، الأهداف، الفرضيات\n- **السؤال** هو **مركز** المذكرة: محدد ليقود المنهج، وواسع بما يكفي لمشروع ماستر. تجنّب السؤال **الوصفي فقط** إذا كان هدفك التفسير أو المقارنة أو التنبؤ أو التصميم أو التقييم.\n- **الهدف العام** = الغاية الكلية. **الأهداف الخاصة** = مهام **قابلة للملاحظة**.\n- **الفرضيات** عند اختبار علاقات أو فروق متوقعة؛ **ليست إلزامية** (مثلاً في البحث الاستكشافي، التصميمي، النوعي، المنهجي).\n\n| العنصر | صياغة جيدة | صياغة ضعيفة |\n|---|---|---|\n| Question | *How does X affect Y under condition Z?* | *Study of X and Y.* |\n| General objective | *To develop and evaluate a framework for…* | *To study…* |\n| Specific objective | *To compare A and B using metric M under protocol P.* | *To analyze A and B.* |\n| Hypothesis | *H1: Method A will produce lower error than method B under condition Z.* | *A is better.* |\n\n### 5) الأدبيات: البحث والمصفوفة والمراجعة النقدية\n- **تبدأ بسؤال**، لا بجمع عشوائي: عرّف المفاهيم **والمرادفات**، حدّد **قواعد البيانات**، اجمع **الكلمات المفتاحية**، سجّل **معايير الإدراج والإقصاء**، **ودقّق البحث تدريجياً**.\n- **لا تقرأ كل شيء بنفس العمق:** العناوين والملخصات أولاً، ثم المقالات المفتاحية بالتفصيل. تتبّع المراجع **للخلف** (الأعمال المؤسِّسة) **وللأمام** (الأعمال اللاحقة). سجّل لكل مقال: **إسهامه، منهجه، أدلته، حدوده**.\n- **مصفوفة الأدبيات (6 أعمدة):** Source، Problem، Method، Data/Context، Main result، Limitation/gap. **المصفوفة ليست المراجعة**: هدفها كشف **الأنماط والتناقضات والفروق والثغرات**.\n- **وصفية** تجيب «**من فعل ماذا؟**». **نقدية** تسأل: ماذا تقول الدراسات **مجتمعة**؟ أين **تتفق**؟ أين **تختلف**؟ **لماذا**؟ أي مناهج **تناسب** مشكلتنا؟ ماذا **بقي**؟ ← **المطلوب في الماستر**.\n\n### 6) هندسة المذكرة: 7 فصول\nGeneral Introduction ← State of the Art ← Methodology/Proposed Approach ← Experiments or Study Design ← Results ← Discussion ← General Conclusion. **المهم الاستمرارية المنطقية، لا الأسماء.**\n\n### 7) النتائج مقابل المناقشة\n| Results | Discussion |\n|---|---|\n| ماذا لوحظ؟ | ماذا يعني؟ |\n| ما القيم المحصّلة؟ | لماذا ظهرت هذه القيم؟ |\n| كيف قورنت المناهج؟ | لماذا قد تختلف المناهج؟ |\n| ما النمط الظاهر؟ | كيف يرتبط بأبحاث سابقة؟ |\n| **تُعرض** الأدلة | **تُفسَّر** الأدلة |\n\n**اختبار الحذف:** احذف التفسير من فصل النتائج. إذا لم يبقَ ما يخبر القارئ **بما قيس**، فالنتائج **ناقصة**. وإذا كانت المناقشة **تكرر الأرقام** بلا تفسير، فهي **ليست مناقشة**.\n\n### 8) المناقشة، الإسهام، الحدود، الخاتمة\n- **المناقشة (7 عمليات):** النتيجة الرئيسية، تفسيرها، مقارنتها بأعمال سابقة، شرح الاتفاق أو الاختلاف، الآثار، الحدود، وكيف تجيب عن السؤال. **لا تدّعِ أكثر من الدليل.**\n  - **حذِر:** *The observed improvement suggests that the proposed procedure may help reduce... under the tested conditions.*\n  - **مبالغ:** *The proposed procedure solves acquisition variability and is universally superior.*\n- **الإسهام (6 أنواع):** methodological، empirical، theoretical، computational، practical، integrative. «We developed a new method» **ناقصة** إلا إذا عرف القارئ: **ما الجديد؟ أي مشكلة؟ ما الدليل؟**\n- **الحدود ليست اعترافاً بالفشل:** إنها **حدود صلاحية** الخلاصات (البيانات، العينة، الافتراضات، القياس، المنهج، الصلاحية الخارجية، موارد الحوسبة، تصميم التقييم...)، مع **شرح آثارها**.\n- **الخاتمة العامة ليست نسخة مضغوطة من النتائج:** عودة للمشكلة ← النتائج المركزية ← الإسهام ← الحدود الرئيسية ← آفاق واقعية.\n\n### 9) أهداف التعلم (6) وفلسفة الدرس\n<span class=\"label-src\">من الدرس</span>\n\nالطالب في النهاية يستطيع: (1) صياغة مشكلة دقيقة والتمييز بين الموضوع والمشكلة وشرح أهميتها؛ (2) تحديد **ثغرة** من الأدبيات لا سرد دراسات؛ (3) **مواءمة** الأسئلة والأهداف والفرضيات والمناهج والنتائج والخلاصات؛ (4) كتابة مراجعة **نقدية** وفصل منهجي متماسك؛ (5) **فصل النتائج عن التفسير**؛ (6) مراجعة المذكرة كاملة للتماسك والوضوح والنزاهة والجاهزية للمناقشة.\nالدرس **عام** لكل التخصصات، ولا يفرض قالباً جامداً بل **طريقة تفكير**.\n\n### 10) الفصول ووظائفها\n| الفصل | الوظيفة | السؤال المركزي |\n|---|---|---|\n| General Introduction | السياق، المشكلة، الثغرة، الأسئلة، الأهداف، الإسهامات، تنظيم المذكرة | لماذا البحث ضروري؟ |\n| State of the Art | معرفة نقدية وتبرير موقع البحث | ماذا يُعرف وماذا لم يُحسم؟ |\n| Methodology / Proposed Approach | شرح وتبرير التصميم، البيانات، المناهج، الإجراءات، التقييم | كيف سندرس السؤال؟ |\n| Results | الأدلة **دون تفسير مفرط** | ماذا لوحظ أو حُصِّل؟ |\n| Discussion | تفسير، مقارنة، آثار، حدود | ماذا تعني النتائج؟ |\n| Conclusion | الإجابة عن السؤال، الإسهام، الحدود، الآفاق | ماذا أثبتت المذكرة؟ |\n\n### 11) المقدمة العامة: 10 مراحل\n**Broad context → specific domain → current difficulty → evidence from literature → gap → research question → objectives → methodology overview → contributions → thesis organization.**\nالمقدمة القوية **لا تعلن الموضوع فقط**: **تخلق حاجة** للدراسة ثم تبيّن كيف تستجيب المذكرة لها.\n\n### 12) فصل المنهجية: 6 عناصر\nيصف: تصميم البحث، المواد/البيانات، العينة أو بناء مجموعة البيانات، المعالجة المسبقة، الأدوات، الخوارزميات، البروتوكول، المتغيرات، مقاييس التقييم، الإحصاء، قرارات قابلية الإعادة. **لا تحوّله إلى جرد** برامج وأجهزة ومعادلات: **اشرح دور كل اختيار**. الطريقة موجودة لأنها **تخدم السؤال لا لأنها موضة**.\n\n| العنصر | ماذا نشرح |\n|---|---|\n| Data / materials | المصدر، الخصائص، الاختيار، الإدراج/الإقصاء، مراقبة الجودة |\n| Preprocessing | لماذا نحتاجه، الإجراء بالضبط، الإعدادات، ترتيب العمليات |\n| Model / method | المبدأ، البنية أو الصياغة، الإعدادات المهمة، التبرير |\n| Baseline | لماذا طريقة المقارنة مناسبة وكيف نُفّذت |\n| Evaluation | المقاييس، استراتيجية التحقق، التحليل الإحصائي، عدم اليقين |\n| Reproducibility | إصدارات البرامج، الإعدادات، seeds، إتاحة الشيفرة والبيانات |\n\n### 13) عرض النتائج\nالنتائج تجيب: **ماذا أنتجت الدراسة؟** رتّبها. الجداول والأشكال **تحمل معلومة لا زينة**. كل شكل أو جدول مهم **يُقدَّم في النص** ويُفسَّر بما يكفي ليعرف القارئ **ماذا يلاحظ**. لا تكرر نفس المعلومة في جدول وشكل وفقرة؛ حدّد **النمط الرئيسي** ووجّه القارئ للتفاصيل.\n\n### 14) الفقرة واللغة والتماسك\n- **الفقرة:** وظيفة واحدة: **claim → evidence/explanation → interpretation → link**. الجملة الأولى تقول ماذا تفعل الفقرة.\n  - ضعيفة: تعريفات + ملخص دراستين غير مرتبطتين + طريقة جديدة + خلاصة في كتلة واحدة.\n  - محسّنة: *Existing approaches can be grouped into three methodological families. The first relies on…, whereas the second… The third… This classification is useful because…*\n- **تجنّب ← فضّل:** Very good/amazing/powerful ← وصف **محدد قابل للقياس**؛ Obviously ← اذكر **الدليل**؛ Proves that ← **supports / indicates / provides evidence that**؛ A lot of ← **a substantial number/proportion** مع الكمية؛ We can clearly see ← **Figure X shows…**؛ The best method ← **the method that achieved the highest value under the specified protocol**.\n- **الدقة لا التعقيد:** أسماء ملموسة، أفعال مُخبِرة، فاعل صريح، ادعاءات مكمّمة. **«التعقيد المضبوط»**.\n- **التماسك 6 مستويات:** داخل الجملة، بين الجمل، بين الفقرات، بين الأقسام، بين الفصول، في المذكرة كلها.\n- **7 علاقات منطقية:** إضافة، تعارض، سبب، نتيجة، تقييد، مقارنة، تقدّم. روابط: *however, nevertheless, in contrast, therefore, consequently, similarly, in addition, more importantly, despite this limitation, taken together* (بالفرنسية: cependant، néanmoins، en revanche، par conséquent...).\n\n### 15) العنوان والملخص والكلمات المفتاحية ⭐\n- **العنوان:** موضوع الدراسة الرئيسي، والتركيز المنهجي أو المفاهيمي عند الحاجة، وأحياناً السياق. **لا** اختصارات غير ضرورية، **لا** غموض، **لا** مبالغة.\n- **الملخص يُكتب عادة في الآخر:** المشكلة، الهدف، المنهج، النتائج الرئيسية، الإسهام الرئيسي. **لا مراجع**، لا خلفية طويلة، **لا معلومة غير موجودة** في المذكرة.\n- **الكلمات المفتاحية:** المفاهيم المركزية التي **يُكتشف بها** العمل.\n\n### 16) الاستشهاد والنزاهة، الأشكال والملاحق\n- **استشهد** كلما اعتمدت على فكرة، نتيجة، بيانات، تعريف، طريقة، اقتباس، أو ادعاء ليس لك. **نمط واحد** تطلبه المؤسسة. **نظام إدارة مراجع واحد**. تحقق أن **كل استشهاد في النص موجود في القائمة والعكس**.\n- **إعادة الصياغة ليست تغيير كلمات:** اقرأ، افهم، اكتب **ببنيتك**، واستشهد. الاقتباس المباشر **قليل**. **لا تختلق مراجع أبداً.**\n- **الأشكال والجداول:** عنوان/تعليق ذو معنى، **ترقيم متسق**، **مذكور في النص**، مفهوم وحده؛ لا لقطات شاشة رديئة؛ اشرح **الاختصارات والوحدات**.\n- **الملاحق:** ما يفيد الشفافية لكنه يقطع الحجّة: جداول موسعة، استبيانات، إعدادات مفصلة، براهين، تجارب إضافية، تفاصيل تنفيذ.\n\n### 17) المراجعة: من الأكبر إلى الأصغر (8 مرات)\n1. **Argument:** هل أستطيع قول فكرة كل فصل في جملة؟\n2. **Alignment:** لكل هدف منهج وأدلة؟\n3. **Literature:** هل تبرّر المراجعة الثغرة لا تلخّص فقط؟\n4. **Evidence:** الادعاءات مدعومة بنتائج أو مراجع؟\n5. **Discussion:** تفسير ومقارنة لا تكرار؟\n6. **Clarity:** يفهم القارئ المنطق دون شرح شفهي؟\n7. **Language:** المصطلحات، الأزمنة، الاختصارات، النبرة متسقة؟\n8. **Formatting:** الأشكال، الجداول، المراجع، العناوين، الترقيم، التنسيق متسقة؟\n\n### 18) الذكاء الاصطناعي التوليدي بمسؤولية (4)\nيساعد في العصف الذهني وتحسين اللغة والتنظيم والشرح، لكن **لا يعوّض تفكيرك ولا مسؤوليتك** عن الدقة. اتبع قواعد الجامعة. **لا تقبل أبداً** مراجع أو اقتباسات أو إحصاءات أو ادعاءات من AI **دون التحقق من المصدر الأصلي**.\n1. اقترح صياغات بديلة، ثم **تحقق أن المعنى العلمي لم يتغير**.\n2. حدّد المقاطع الغامضة، لكن **القرار العلمي الأخير لك**.\n3. **لا بديل** عن قراءة الأدبيات الأولية.\n4. اتبع قواعد المؤسسة في **الإفصاح** والاستعمال المقبول.\n\n### 19) التحضير للمناقشة (soutenance)\n- **لا تعرض المذكرة صفحة بصفحة:** القصة العلمية **problem → gap → question/objectives → approach → key results → contribution → limitations → perspectives**، وفقط الأدلة اللازمة للرسالة المركزية.\n- **3 مستويات أسئلة:** **وقائعية** («ماذا فعلت؟»)، **منهجية** («لماذا هذه الطريقة؟»)، **نقدية** («ما الحدود أو التفسيرات البديلة؟»). الجواب القوي **دقيق، مبني على الأدلة، صادق** حول عدم اليقين.\n\n### 20) بنك الصيغ (12 وظيفة)\n| الوظيفة | الصيغة |\n|---|---|\n| Introduce context | *Recent research has increasingly focused on…* |\n| State a limitation | *However, existing approaches remain limited by…* |\n| Identify gap | *Nevertheless, limited attention has been given to…* |\n| Motivate study | *This limitation motivates the present study.* |\n| State objective | *The objective of this thesis is to…* |\n| Describe method | *The proposed approach consists of…* |\n| Report result | *The results show that…* |\n| Compare | *Compared with…, the proposed approach…* |\n| Interpret | *This finding suggests that…* |\n| Limit claim | *Under the evaluated conditions…* |\n| Acknowledge limitation | *A limitation of the present study is…* |\n| Conclude | *Taken together, the findings indicate…* |\n\n### 21) سير العمل العملي (12 خطوة)\n1. عرّف المشكلة في فقرة **قبل** الفصول. 2. ابنِ خريطة ومصفوفة الأدبيات. 3. اكتب ثغرة أولية وراجعها. 4. حدّد الأسئلة والأهداف والفرضيات (عند الحاجة). 5. صمّم المنهج بحيث **كل طريقة تجيب حاجة**. 6. **خريطة أدلة** تربط الأهداف بالتجارب والتحليلات والمخرجات. 7. اكتب المنهج بتفصيل كافٍ. 8. اعرض النتائج **حسب الأسئلة**. 9. اكتب المناقشة **بعد** تحديد الأنماط ومقارنتها. 10. اكتب **المقدمة والخاتمة العامتين بعد استقرار الفصول المركزية**. 11. راجع المذكرة **كحجّة واحدة** قبل تفاصيل الجمل. 12. **تدقيق اتساق** نهائي (مصطلحات، أرقام، مراجع، أشكال، جداول، اختصارات، خلاصات).\n\n### 22) خريطة التماسك (8) والأخطاء الشائعة (7)\n| إذا كتبت… | يجب أن يرتبط بـ… |\n|---|---|\n| Research problem | Research question and gap |\n| Research gap | Objectives and contribution |\n| Research question | Methodology |\n| Objective | Experiment / analysis |\n| Experiment | Result |\n| Result | Discussion |\n| Discussion | Research question |\n| Conclusion | Problem + contribution + limitations |\n\n| الخطأ | لماذا مشكلة | الأفضل |\n|---|---|---|\n| مقدمة واسعة جداً | لا يرى القارئ الحاجة | انتقل بسرعة إلى المشكلة |\n| مراجعة مقالاً بمقال | لا تركيب ولا موقف | نظّم حول المفاهيم أو المناهج أو النقاشات أو الثغرات |\n| ثغرة «few studies» | الكمية وحدها لا تثبت الأهمية | حدّد الحدّ الجوهري |\n| مناهج بلا تبرير | لا يقيّم القارئ الملاءمة | اشرح سبب كل اختيار |\n| خلط النتائج والمناقشة | يصعب التتبع | منطق عرض وتفسير ثابت |\n| المبالغة (overclaiming) | الخاتمة تتجاوز الدليل | لغة محدودة مبنية على الدليل |\n| خاتمة بنتائج جديدة كبرى | الحجّة تبدو ناقصة | عد للسؤال وركّب النتائج المثبتة |\n\n### 23) تمارين الدرس (4) وقائمة التحقق النهائية (16)\n**التمارين:** (1) من موضوع إلى مشكلة: 3 صيغ أضيق + فقرة مشكلة. (2) تركيب الأدبيات: 5 مقالات، مصفوفة، عائلات، اتفاق، اختلاف، حدّ، ثغرة، فقرة دون «Author A did…». (3) تدقيق المواءمة: سؤال، هدف عام، 3 أهداف خاصة، منهج وأدلة لكل هدف، واحذف هدفاً بلا منهج. (4) نتائج مقابل مناقشة: فقرتان لنفس النتيجة.\n\n**قائمة التحقق (16):** المشكلة صريحة ومستعملة باستمرار؛ الثغرة مدعومة لا مخترعة؛ الأسئلة والأهداف دقيقة ومتوائمة؛ لكل هدف منهج وأدلة؛ المراجعة تحليلية تركيبية؛ المنهج مبرَّر ومفصّل؛ النتائج منفصلة عن التفسير؛ المناقشة تقول ماذا تعني النتائج وكيف ترتبط بالسابق؛ الادعاءات **متناسبة** مع الأدلة؛ الحدود مذكورة؛ الخلاصات تجيب الأسئلة بلا ادعاءات غير مدعومة؛ الأشكال والجداول مرقّمة ومذكورة ومقروءة وضرورية؛ المراجع كاملة ومتسقة؛ المصطلحات والاختصارات والوحدات والرموز متسقة؛ التنسيق حسب المؤسسة؛ يمكن تلخيص المذكرة **كحجّة واحدة**.\n\n### 24) المراجع والمبدأ الأخير\nالمراجع: Drake & Han (2025)؛ Swales (1990)؛ Swales & Feak (2012)؛ Day & Gastel (2012)؛ Luigi's Guide (Helsinki, 2024)؛ Columbia؛ UConn؛ TU Delft؛ Bath.\n**المبدأ:** جودة المذكرة لا تُقاس بعدد الصفحات أو المراجع أو الأشكال، بل **بقوة الاستدلال** الذي يربطها. السؤال الأنفع: **«ما دور هذه الفقرة أو التجربة أو الشكل في الإجابة عن سؤال بحثي؟»** إذا لم يكن واضحاً: راجِعه، انقله، برّره، أو احذفه.\n"
+ },
+ "reminders": [],
+ "example": {
+  "title": "مثال محلول: تمرينا الدرس 1 و3 على موضوع من تخصصك (أمن IoT)",
+  "src": "extra",
+  "md": "**التمرين من الدرس (Exercise 1 و Exercise 3)، والحل من إعدادنا للتدريب.**\n\n**1) من الموضوع إلى المشكلة (3 صيغ أضيق):**\n1. *Security of the Internet of Things* (موضوع واسع).\n2. *Intrusion detection in IoT networks* (أضيق).\n3. *Lightweight intrusion detection for resource-constrained IoT devices with few labeled attacks* (قريب من مشكلة: **ظاهرة + سياق + صعوبة**).\n\n**فقرة المشكلة (السياق، الصعوبة، ما ينقص، لماذا يهم):**\n*Although machine-learning intrusion detection systems achieve high detection rates on benchmark traffic, most of them require large labeled datasets and computational resources that small IoT devices do not have. This limits their deployment where attacks actually occur. This creates a need for detection methods that remain accurate with few labeled attacks and low computational cost.*\n\n**نوع الثغرة:** **Methodological gap** (الطرق الحالية تحتاج بيانات موسومة كثيرة) + **Contextual** (التقييم غالباً على خوادم لا على الأجهزة).\n\n**2) تدقيق المواءمة:**\n- **السؤال:** *How does a lightweight model trained with few labeled attacks affect detection performance and resource use on IoT devices, compared with a standard deep model?*\n- **الهدف العام:** *To develop and evaluate a lightweight intrusion detection approach for resource-constrained IoT devices.*\n\n| هدف خاص | المنهج | الدليل المتوقع |\n|---|---|---|\n| *To compare model A and model B using F1-score under the same protocol* | تجربة على نفس مجموعة البيانات ونفس التقسيم | جدول F1 للنموذجين |\n| *To measure memory and inference time on a target device* | قياس على جهاز حقيقي أو محاكي | جدول ذاكرة/زمن |\n| *To evaluate performance when labeled attacks are reduced (100%, 10%, 1%)* | تدريب بنسب مختلفة | منحنى الأداء حسب النسبة |\n\n- **الفرضية (اختيارية هنا):** *H1: Under 10% labeled attacks, model A will achieve an F1-score comparable to model B while using less memory.*\n- **قاعدة الدرس:** أي هدف **ليس له منهج ودليل** يُحذف."
+ },
+ "diagrams": [
+  {
+   "kind": "cycle",
+   "caption": "المذكرة حجّة واحدة: كل عنصر يقود إلى التالي (جدول Research element)",
+   "nodes": [
+    {
+     "t": "Problem",
+     "d": "ما المشكلة؟"
+    },
+    {
+     "t": "Gap",
+     "d": "ماذا ينقص؟"
+    },
+    {
+     "t": "Question",
+     "d": "ماذا سندرس؟"
+    },
+    {
+     "t": "Objective",
+     "d": "ماذا سننجز؟"
+    },
+    {
+     "t": "Method",
+     "d": "كيف؟"
+    },
+    {
+     "t": "Evidence",
+     "d": "ماذا حصلنا؟"
+    },
+    {
+     "t": "Contribution",
+     "d": "ما الجديد؟"
+    }
+   ]
+  },
+  {
+   "kind": "svg",
+   "caption": "هندسة المذكرة: 7 فصول، ولكل فصل سؤاله المركزي (الأسماء قد تختلف حسب المؤسسة)",
+   "svg": "<svg viewBox=\"0 0 360 219\" role=\"img\" aria-label=\"Thesis architecture: 7 chapters, each with its core question\" style=\"width:100%;max-width:520px;direction:ltr\"><defs><marker id=\"ah6\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"currentColor\"/></marker></defs><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><rect x=\"6\" y=\"8\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"81\" y=\"22.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"var(--btn-ink)\">General Introduction</text><text x=\"166\" y=\"22.5\" font-size=\"8\" font-style=\"italic\">Why is this research necessary?</text><path d=\"M81 30 V36\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"37\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"51.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">State of the Art</text><text x=\"166\" y=\"51.5\" font-size=\"8\" font-style=\"italic\">What is known / unresolved?</text><path d=\"M81 59 V65\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"66\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"80.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">Methodology / Approach</text><text x=\"166\" y=\"80.5\" font-size=\"8\" font-style=\"italic\">How will it be investigated?</text><path d=\"M81 88 V94\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"95\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"109.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">Experiments / Study design</text><text x=\"166\" y=\"109.5\" font-size=\"8\" font-style=\"italic\">(protocol of the study)</text><path d=\"M81 117 V123\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"124\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"138.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">Results</text><text x=\"166\" y=\"138.5\" font-size=\"8\" font-style=\"italic\">What was observed or obtained?</text><path d=\"M81 146 V152\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"153\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"167.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">Discussion</text><text x=\"166\" y=\"167.5\" font-size=\"8\" font-style=\"italic\">What do the results mean?</text><path d=\"M81 175 V181\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"182\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"81\" y=\"196.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"var(--btn-ink)\">General Conclusion</text><text x=\"166\" y=\"196.5\" font-size=\"8\" font-style=\"italic\">What has the thesis established?</text></g></svg>"
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Thesis as one scientific argument",
+   "ar": "المذكرة حجّة واحدة"
+  },
+  {
+   "term": "Topic vs research problem",
+   "ar": "موضوع واسع مقابل مشكلة محددة"
+  },
+  {
+   "term": "Problem statement",
+   "ar": "فقرة المشكلة: سياق، صعوبة، نقص، أهمية"
+  },
+  {
+   "term": "Research gap / Lacune",
+   "ar": "الثغرة: 5 أنواع"
+  },
+  {
+   "term": "Research question",
+   "ar": "مركز المذكرة"
+  },
+  {
+   "term": "General / specific objectives",
+   "ar": "الهدف العام / الأهداف الخاصة"
+  },
+  {
+   "term": "Hypothesis",
+   "ar": "فرضية: ليست إلزامية دائماً"
+  },
+  {
+   "term": "Inclusion / exclusion criteria",
+   "ar": "معايير الإدراج والإقصاء"
+  },
+  {
+   "term": "Literature matrix",
+   "ar": "مصفوفة الأدبيات: 6 أعمدة"
+  },
+  {
+   "term": "Descriptive vs critical review",
+   "ar": "من فعل ماذا؟ مقابل ماذا تقول الدراسات مجتمعة؟"
+  },
+  {
+   "term": "State of the art / État de l'art",
+   "ar": "الحالة الراهنة للبحث"
+  },
+  {
+   "term": "Baseline",
+   "ar": "طريقة المقارنة"
+  },
+  {
+   "term": "Reproducibility",
+   "ar": "قابلية إعادة الإنتاج"
+  },
+  {
+   "term": "Overclaiming",
+   "ar": "ادعاء أكثر من الدليل"
+  },
+  {
+   "term": "External validity",
+   "ar": "الصلاحية الخارجية (تعميم النتائج)"
+  },
+  {
+   "term": "Coherence map",
+   "ar": "خريطة الربط بين العناصر"
+  },
+  {
+   "term": "Revision passes",
+   "ar": "مراحل المراجعة الثماني"
+  },
+  {
+   "term": "Defense / Soutenance",
+   "ar": "مناقشة المذكرة"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "المذكرة حجّة واحدة",
+   "count": "سلسلة من 7 حلقات",
+   "remember": "- المذكرة **ليست فصولاً منفصلة** بل **حجّة واحدة**.\n- **Problem → Gap → Question → Objective → Method → Evidence → Contribution** (مع **حدود**).",
+   "exam": "A thesis is not a collection of independent chapters but one scientific argument: a meaningful problem exists → previous knowledge does not fully resolve it → a specific research question follows → appropriate methods are selected → evidence is produced → evidence is interpreted against prior knowledge → a contribution is established with appropriate limits.",
+   "hook": "**مشكلة، ثغرة، سؤال، هدف، منهج، دليل، إسهام** (م ث س ه م د إ).",
+   "one": "كل فصل حلقة في نفس السلسلة."
+  },
+  {
+   "id": "m2",
+   "title": "الموضوع مقابل المشكلة",
+   "count": "تعريفان + 4 مكوّنات",
+   "remember": "- **Topic:** واسع (AI in education).\n- **Problem:** محدد: **ظاهرة + سياق + صعوبة + حاجة**.\n- **Problem statement:** **السياق، الصعوبة، ما ينقص، لماذا يهم**.",
+   "exam": "A topic is broad; a research problem is specific: it identifies a phenomenon, a context, a difficulty and a need for investigation. A problem statement gives the context, the scientific or practical difficulty, what is currently insufficient, and why resolving it matters.",
+   "hook": "**الموضوع خريطة بلد، المشكلة عنوان بيت.**",
+   "one": "لا تبدأ بتاريخ واسع لا يخدم المشكلة."
+  },
+  {
+   "id": "m3",
+   "title": "أنواع الثغرة",
+   "count": "5 أنواع",
+   "remember": "1. **Knowledge:** جانب غير مفهوم.\n2. **Methodological:** حدّ في الطرق.\n3. **Evaluation:** لا مقارنة بنفس الشروط.\n4. **Contextual:** الأدلة من سياق آخر.\n5. **Integration:** مكوّنات لم تُدمج.\n- **ليست** «few studies»، و**تنبع من الأدبيات**.",
+   "exam": "A research gap is not simply 'few studies have investigated X'; it specifies what is insufficient and must emerge from the literature. Types: knowledge gap (an aspect is insufficiently understood), methodological gap (known limitation of methods), evaluation gap (methods rarely compared under the same conditions), contextual gap (evidence from another population or setting), integration gap (components exist separately but are not combined).",
+   "hook": "**معرفة، منهج، تقييم، سياق، دمج** (م م ت س د).",
+   "one": "الثغرة تُثبت من الأدبيات ولا تُخترع."
+  },
+  {
+   "id": "m4",
+   "title": "السؤال والأهداف والفرضيات",
+   "count": "4 عناصر",
+   "remember": "- **السؤال:** مركز المذكرة، محدد، ليس وصفياً فقط.\n- **الهدف العام:** الغاية (*To develop and evaluate…*).\n- **الأهداف الخاصة:** مهام **قابلة للملاحظة** (*To compare A and B using M under P*).\n- **الفرضية:** عند اختبار علاقة؛ **ليست إلزامية**.",
+   "exam": "The research question is the intellectual centre of the thesis. Objectives translate it into actions: the general objective states the overall purpose, specific objectives are observable tasks. Hypotheses are used when testing expected relationships; they are not mandatory (e.g., exploratory or design-oriented work). Good: 'How does X affect Y under condition Z?' Weak: 'Study of X and Y.'",
+   "hook": "**سؤال يسأل، هدف يفعل، فرضية تتوقع.**",
+   "one": "سؤال جيد فيه X وY وشرط Z."
+  },
+  {
+   "id": "m5",
+   "title": "البحث في الأدبيات والمصفوفة",
+   "count": "5 خطوات + 6 أعمدة",
+   "remember": "- ابدأ **بسؤال**: مفاهيم ومرادفات، قواعد بيانات، كلمات مفتاحية، **إدراج/إقصاء**، تدقيق تدريجي.\n- العناوين والملخصات أولاً؛ تتبّع المراجع **للخلف وللأمام**.\n- **المصفوفة:** Source، Problem، Method، Data/Context، Main result، Limitation/gap.\n- **المصفوفة ليست المراجعة**: أداة لكشف الأنماط والثغرات.",
+   "exam": "A literature review starts from a research question: define concepts and synonyms, identify databases, combine keywords, record inclusion and exclusion criteria, refine progressively. The literature matrix (source, problem, method, data/context, main result, limitation/gap) helps detect patterns, contradictions and gaps; it is not the review itself.",
+   "hook": "**مصفوفة = م م م ب ن ح:** مصدر، مشكلة، منهج، بيانات، نتيجة، حدّ.",
+   "one": "المصفوفة أداة، والمراجعة تركيب."
+  },
+  {
+   "id": "m6",
+   "title": "مراجعة وصفية مقابل نقدية",
+   "count": "1 سؤال مقابل 6",
+   "remember": "- **وصفية:** «من فعل ماذا؟».\n- **نقدية:** ماذا تقول **مجتمعة**؟ أين **تتفق**؟ أين **تختلف**؟ **لماذا**؟ أي مناهج **تناسب**؟ ماذا **بقي**؟\n- **المطلوب في الماستر: النقدية.**",
+   "exam": "A descriptive review answers 'Who did what?'. A critical review asks what the studies collectively show, where they agree, where they differ, why they might differ, which methods suit the present problem, and what remains unresolved. The critical form is expected in a Master's thesis.",
+   "hook": "**ماذا؟ اتفاق؟ اختلاف؟ لماذا؟ ملاءمة؟ باقٍ؟**",
+   "one": "لا تسرد الباحثين، حلّل الأفكار."
+  },
+  {
+   "id": "m7",
+   "title": "هندسة المذكرة",
+   "count": "7 فصول",
+   "remember": "1. **General Introduction:** لماذا البحث ضروري؟\n2. **State of the Art:** ماذا يُعرف وماذا بقي؟\n3. **Methodology:** كيف؟\n4. **Experiments / Study design.**\n5. **Results:** ماذا لوحظ؟\n6. **Discussion:** ماذا يعني؟\n7. **General Conclusion:** ماذا أثبتنا؟\n- المهم **الاستمرارية** لا الأسماء.",
+   "exam": "Typical architecture: General Introduction → State of the Art → Methodology/Proposed Approach → Experiments or Study Design → Results → Discussion → General Conclusion. The essential requirement is logical continuity, not the chapter labels.",
+   "hook": "**لماذا، ماذا نعرف، كيف، جرّبنا، وجدنا، يعني، أثبتنا.**",
+   "one": "لكل فصل سؤال واحد يجيب عنه."
+  },
+  {
+   "id": "m8",
+   "title": "المقدمة العامة",
+   "count": "10 مراحل",
+   "remember": "**سياق عام ← مجال محدد ← صعوبة حالية ← أدلة من الأدبيات ← ثغرة ← سؤال ← أهداف ← لمحة منهجية ← إسهامات ← تنظيم المذكرة.**\n- **تخلق حاجة** ثم تبيّن الاستجابة لها.",
+   "exam": "Introduction progression: broad context → specific domain → current difficulty → evidence from literature → gap → research question → objectives → methodology overview → contributions → thesis organization. A strong introduction creates a need for the study and shows how the thesis responds to it.",
+   "hook": "**من العام إلى الخاص، ثم خطة المذكرة.**",
+   "one": "المقدمة تبيع الحاجة قبل الحل."
+  },
+  {
+   "id": "m9",
+   "title": "عناصر المنهجية",
+   "count": "6 عناصر",
+   "remember": "1. **Data/materials:** المصدر، الخصائص، الإدراج/الإقصاء، الجودة.\n2. **Preprocessing:** لماذا، كيف، الإعدادات، الترتيب.\n3. **Model/method:** المبدأ، البنية، الإعدادات، التبرير.\n4. **Baseline:** لماذا مناسبة وكيف نُفّذت.\n5. **Evaluation:** المقاييس، التحقق، الإحصاء.\n6. **Reproducibility:** الإصدارات، الإعدادات، seeds، الشيفرة.",
+   "exam": "Methodology elements: data/materials (origin, characteristics, selection, quality control); preprocessing (why, exact procedure, parameters, order); model/method (principle, architecture, parameters, rationale); baseline (why relevant, how implemented); evaluation (metrics, validation, statistics); reproducibility (software versions, parameters, seeds, code/data availability). Each choice must serve the research question, not fashion.",
+   "hook": "**بيانات، تحضير، نموذج، مقارنة، تقييم، إعادة.**",
+   "one": "اشرح لماذا اخترت، لا فقط ماذا استعملت."
+  },
+  {
+   "id": "m10",
+   "title": "النتائج مقابل المناقشة + اختبار الحذف",
+   "count": "5 مقارنات + اختبار",
+   "remember": "- **Results:** ماذا لوحظ؟ القيم؟ المقارنة؟ النمط؟ **تُعرض** الأدلة.\n- **Discussion:** ماذا يعني؟ لماذا؟ لماذا الاختلاف؟ علاقة بالسابق؟ **تُفسَّر** الأدلة.\n- **اختبار الحذف:** احذف التفسير من النتائج: إن لم يبقَ ما قيس ← نتائج **ناقصة**. مناقشة تكرر الأرقام ← **ليست مناقشة**.",
+   "exam": "Results present evidence (what was observed, which values, how methods compared, what pattern appears); the Discussion interprets it (what it means, why it occurred, why methods differ, how it relates to previous research). Removal test: if removing interpretation from the Results leaves nothing about what was measured, the Results are incomplete; a Discussion that only repeats numbers is not a discussion.",
+   "hook": "**النتائج: ماذا؟ المناقشة: لماذا؟**",
+   "one": "النتيجة تُرى، والمناقشة تُفهم."
+  },
+  {
+   "id": "m11",
+   "title": "المناقشة القوية",
+   "count": "7 عمليات",
+   "remember": "1. النتيجة **الرئيسية**.\n2. **تفسيرها**.\n3. **مقارنتها** بالسابق.\n4. شرح **الاتفاق/الاختلاف**.\n5. **الآثار**.\n6. **الحدود**.\n7. كيف تجيب عن **السؤال**.\n- حذِر: *suggests… may… under the tested conditions*؛ لا *universally superior*.",
+   "exam": "A strong discussion states the principal finding, interprets it, compares it with previous work, explains agreements or discrepancies, identifies implications, addresses limitations and shows how the findings answer the research question, without claiming more than the evidence supports.",
+   "hook": "**نتيجة، تفسير، مقارنة، سبب الفرق، أثر، حدود، جواب.**",
+   "one": "لا تقل «يحل المشكلة» إذا أثبتّ «قد يساعد»."
+  },
+  {
+   "id": "m12",
+   "title": "الإسهام والحدود",
+   "count": "6 أنواع + 9 مصادر حدود",
+   "remember": "- **الإسهام:** methodological، empirical، theoretical، computational، practical، integrative.\n- «We developed a new method» ناقصة: **ما الجديد؟ أي مشكلة؟ أي دليل؟**\n- **الحدود ≠ فشل:** هي **حدود صلاحية** الخلاصات (بيانات، عينة، افتراضات، قياس، منهج، صلاحية خارجية، حوسبة، تصميم التقييم...) مع **آثارها**.",
+   "exam": "A contribution can be methodological, empirical, theoretical, computational, practical or integrative; state precisely what is new, which problem it addresses and what evidence supports it. Limitations are not admissions of failure: they define the boundary of the conclusions (data, sampling, assumptions, measurement, methodology, external validity, computational resources, evaluation design) and their implications must be explained.",
+   "hook": "**إسهام: م ت ن ح ع د** (منهجي، تجريبي، نظري، حوسبي، عملي، دمجي).",
+   "one": "الحدود ترسم حدود الخلاصة، لا تهدمها."
+  },
+  {
+   "id": "m13",
+   "title": "الخاتمة العامة",
+   "count": "5 مراحل",
+   "remember": "1. **عودة للمشكلة**.\n2. **النتائج المركزية**.\n3. **الإسهام**.\n4. **الحدود** الرئيسية.\n5. **آفاق واقعية**.\n- **ليست** نسخة مضغوطة من النتائج، ولا نتائج جديدة.\n- قالب: *The thesis addressed X by investigating Y using Z. The results indicate A... contribute B... bounded by C. Future work should examine D.*",
+   "exam": "The General Conclusion answers the research question at the level of the whole thesis: return to the problem → summarize the central findings → state the contribution → acknowledge the principal limitations → propose realistic perspectives. It is not a compressed copy of the Results.",
+   "hook": "**مشكلة، نتائج، إسهام، حدود، آفاق.**",
+   "one": "الخاتمة تُغلق الحجّة."
+  },
+  {
+   "id": "m14",
+   "title": "الفقرة واللغة العلمية",
+   "count": "4 مراحل + 6 بدائل",
+   "remember": "- **الفقرة:** **claim → evidence → interpretation → link**، وظيفة واحدة.\n- **تجنّب ← فضّل:**\n  - *amazing* ← وصف قابل للقياس\n  - *Obviously* ← الدليل\n  - *Proves* ← *supports / indicates*\n  - *A lot of* ← *a substantial number* مع الكمية\n  - *We can clearly see* ← *Figure X shows*\n  - *The best method* ← *the highest value under the protocol*",
+   "exam": "A paragraph has one main function: claim → evidence or explanation → interpretation → link to the next idea. Prefer precise wording: replace 'proves' with 'supports/indicates', 'a lot of' with a stated quantity, 'we can clearly see' with 'Figure X shows', and 'the best method' with 'the method that achieved the highest value under the specified protocol'.",
+   "hook": "**ادّعِ، أثبت، فسّر، اربط.**",
+   "one": "الدقة لا التعقيد: «التعقيد المضبوط»."
+  },
+  {
+   "id": "m15",
+   "title": "التماسك والروابط",
+   "count": "6 مستويات + 7 علاقات",
+   "remember": "- **6 مستويات:** الجملة، بين الجمل، الفقرات، الأقسام، الفصول، المذكرة كلها.\n- **7 علاقات:** إضافة، تعارض، سبب، نتيجة، تقييد، مقارنة، تقدّم.\n- الرابط **يعبّر عن منطق** لا يزيّن (*however, therefore, in contrast, taken together…*).",
+   "exam": "Coherence operates within a sentence, between sentences, paragraphs, sections, chapters and across the whole thesis. Before writing a transition, identify the logical relationship: addition, contrast, cause, consequence, limitation, comparison or progression (e.g., however, therefore, in contrast, similarly, despite this limitation, taken together).",
+   "hook": "**إضافة، تعارض، سبب، نتيجة، قيد، مقارنة، تقدّم.**",
+   "one": "اختر الرابط حسب العلاقة الحقيقية."
+  },
+  {
+   "id": "m16",
+   "title": "العنوان والملخص والكلمات المفتاحية (المذكرة)",
+   "count": "3 عناصر",
+   "star": true,
+   "remember": "- **العنوان:** الموضوع + التركيز المنهجي + السياق أحياناً؛ لا اختصارات، لا غموض، لا مبالغة.\n- **الملخص يُكتب في الآخر:** **المشكلة، الهدف، المنهج، النتائج، الإسهام**؛ **لا مراجع**، لا معلومة غائبة عن المذكرة.\n- **الكلمات المفتاحية:** المفاهيم التي **يُكتشف** بها العمل.",
+   "exam": "The title identifies the main object of study, the methodological focus and sometimes the context, without unnecessary acronyms or exaggerated claims. The abstract is usually written last and summarizes the problem, objective, method, main results and principal contribution, with no references, long background or information absent from the thesis. Keywords reflect the central concepts.",
+   "hook": "**ملخص = م ه م ن إ:** مشكلة، هدف، منهج، نتائج، إسهام.",
+   "one": "الملخص آخر ما يُكتب وأول ما يُقرأ."
+  },
+  {
+   "id": "m17",
+   "title": "الاستشهاد والنزاهة والأشكال",
+   "count": "4 قواعد + 4 للأشكال",
+   "remember": "- **استشهد** لكل فكرة أو نتيجة أو بيانات أو تعريف ليس لك؛ **نمط واحد**؛ **تطابق النص والقائمة**.\n- **إعادة الصياغة:** اقرأ، افهم، اكتب **ببنيتك**، استشهد. **لا تختلق مراجع.**\n- **الأشكال/الجداول:** عنوان ذو معنى، **ترقيم**، **مذكورة في النص**، مفهومة وحدها؛ اشرح الاختصارات والوحدات.\n- **الملاحق:** ما يفيد الشفافية ويقطع الحجّة.",
+   "exam": "Cite every idea, result, dataset, definition, method or claim that is not your own, in one consistent style, and check that every in-text citation is in the reference list and vice versa. Paraphrasing means understanding the idea and writing it in your own structure, with a citation; never fabricate references. Figures and tables need a meaningful caption, consistent numbering, a citation in the text and explained abbreviations and units.",
+   "hook": "**افهم، أعد البناء، استشهد.**",
+   "one": "تغيير الكلمات وحده ليس إعادة صياغة."
+  },
+  {
+   "id": "m18",
+   "title": "المراجعة من الأكبر إلى الأصغر",
+   "count": "8 مراحل",
+   "remember": "1. **Argument** 2. **Alignment** 3. **Literature** 4. **Evidence** 5. **Discussion** 6. **Clarity** 7. **Language** 8. **Formatting**\n- **الحجّة والبنية أولاً**، ثم المواءمة، ثم الأسلوب والنحو.",
+   "exam": "Revision goes from the largest problems to the smallest: (1) argument, (2) alignment, (3) literature, (4) evidence, (5) discussion, (6) clarity, (7) language, (8) formatting. Check the argument and architecture before grammar and typography.",
+   "hook": "**حُجّة، مواءمة، أدب، دليل، مناقشة، وضوح، لغة، شكل** (من الكبير للصغير).",
+   "one": "لا تصحح الفواصل في فصل سيُحذف."
+  },
+  {
+   "id": "m19",
+   "title": "الذكاء الاصطناعي في المذكرة",
+   "count": "4 قواعد",
+   "remember": "1. صياغات بديلة ← **تحقق أن المعنى لم يتغير**.\n2. يكشف الغموض ← **القرار العلمي لك**.\n3. **لا بديل** عن قراءة الأدبيات الأولية.\n4. اتبع قواعد **الإفصاح**.\n- مراجع أو إحصاءات من AI **لا تُقبل دون تحقق**.",
+   "exam": "Generative AI may support brainstorming, language polishing and organization, but it does not replace the student's reasoning or responsibility. Verify that reworded text keeps its scientific meaning, make the final scientific decisions yourself, never use AI instead of reading primary literature, follow disclosure rules, and never accept AI-generated references, quotations or statistics without verifying the original source.",
+   "hook": "**تحقق، قرّر، اقرأ، أفصح.**",
+   "one": "AI مساعد، والمسؤولية لك."
+  },
+  {
+   "id": "m20",
+   "title": "المناقشة الشفهية للمذكرة",
+   "count": "8 مراحل + 3 مستويات أسئلة",
+   "remember": "- **لا صفحة بصفحة:** problem → gap → question/objectives → approach → key results → contribution → limitations → perspectives.\n- **3 مستويات:** **وقائعية** (ماذا فعلت؟)، **منهجية** (لماذا هذه الطريقة؟)، **نقدية** (ما الحدود؟).\n- الجواب: **دقيق، بالأدلة، صادق**.",
+   "exam": "The defense tells the scientific story, not the thesis page by page: problem → gap → question/objectives → approach → key results → contribution → limitations → perspectives. Prepare factual ('What did you do?'), methodological ('Why this method?') and critical ('What are the limitations or alternative explanations?') questions; answer precisely, with evidence, and honestly.",
+   "hook": "**ماذا؟ لماذا؟ وماذا لو؟**",
+   "one": "اعرض القصة، لا الفهرس."
+  },
+  {
+   "id": "m21",
+   "title": "خريطة التماسك",
+   "count": "8 روابط",
+   "remember": "- Problem ↔ **Question + Gap**\n- Gap ↔ **Objectives + Contribution**\n- Question ↔ **Methodology**\n- Objective ↔ **Experiment/analysis**\n- Experiment ↔ **Result**\n- Result ↔ **Discussion**\n- Discussion ↔ **Question**\n- Conclusion ↔ **Problem + contribution + limitations**",
+   "exam": "Coherence map: problem → research question and gap; gap → objectives and contribution; question → methodology; objective → experiment/analysis; experiment → result; result → discussion; discussion → research question; conclusion → problem, contribution and limitations.",
+   "hook": "**كل عنصر له شريك؛ عنصر بلا شريك يُحذف.**",
+   "one": "اسأل: بماذا يرتبط هذا؟"
+  },
+  {
+   "id": "m22",
+   "title": "سير العمل والمبدأ الأخير",
+   "count": "12 خطوة + مبدأ",
+   "remember": "- **المشكلة أولاً**؛ ثم الأدبيات، الثغرة، الأسئلة، المنهج، خريطة الأدلة، النتائج حسب الأسئلة، المناقشة.\n- **المقدمة والخاتمة العامتان في الآخر.**\n- **المبدأ:** الجودة = **قوة الاستدلال**، لا عدد الصفحات. «ما دور هذا العنصر في الإجابة عن سؤالي؟»",
+   "exam": "Practical workflow: define the problem first, build the literature matrix, draft and revise the gap, define questions and objectives, design methods that answer research needs, map evidence, present results following the questions, write the discussion, then write the General Introduction and Conclusion once the central chapters are stable, revise as one argument and audit consistency. Thesis quality comes from the strength of the reasoning, not from the number of pages.",
+   "hook": "**المقدمة تُكتب أخيراً.**",
+   "one": "كل عنصر يجب أن يخدم السؤال."
+  }
+ ],
+ "mistakes": [
+  "اعتبار **الموضوع** مشكلة («AI in education»).",
+  "ثغرة مبنية على «few studies» فقط، أو ثغرة **مخترعة** بلا أدبيات.",
+  "مراجعة **مقالاً بمقال** («Author A did…, Author B did…»).",
+  "عرض المصفوفة كما هي على أنها المراجعة.",
+  "منهج = **قائمة برامج ومعادلات** دون تبرير.",
+  "هدف خاص **بلا منهج ولا دليل**.",
+  "خلط النتائج بالمناقشة عشوائياً.",
+  "كتابة *proves* و*universally superior* (مبالغة).",
+  "خاتمة تضيف **نتائج جديدة** أو تنسخ النتائج.",
+  "تصحيح النحو قبل التأكد من **الحجّة والبنية**.",
+  "قبول مراجع اقترحها AI دون التحقق منها.",
+  "عرض المذكرة صفحة بصفحة يوم المناقشة."
+ ],
+ "think": [
+  {
+   "q": "لماذا ينصح الدرس بكتابة المقدمة العامة والخاتمة العامة بعد الفصول المركزية؟",
+   "a": "لأن المقدمة تعلن **الإسهامات** وتنظيم المذكرة، والخاتمة تلخّص **النتائج المثبتة**. لا نعرفهما بدقة إلا بعد **استقرار** المنهج والنتائج والمناقشة."
+  },
+  {
+   "q": "صنّف الثغرة: «Most evidence comes from controlled laboratory settings».",
+   "a": "**Contextual gap**: الأدلة مركّزة في سياق آخر (مخبر مضبوط) لا في الظروف الحقيقية."
+  },
+  {
+   "q": "لماذا «We developed a new method» إسهام ناقص؟",
+   "a": "لأن القارئ لا يعرف **ما الجديد** فيها، ولا **أي مشكلة** تعالج، ولا **ما الدليل** على فائدتها."
+  }
+ ],
+ "check": [
+  {
+   "id": "init-6-q1",
+   "type": "mcq",
+   "q": "Which is a research problem rather than a topic?",
+   "options": [
+    "Artificial intelligence in education",
+    "Machine learning",
+    "How can adaptive learning models improve early identification of at-risk students under limited data?",
+    "Data science today"
+   ],
+   "answer": 2,
+   "explain": "المشكلة فيها ظاهرة وسياق وصعوبة وحاجة للبحث."
+  },
+  {
+   "id": "init-6-q2",
+   "type": "short",
+   "q": "Name and explain the five types of research gap.",
+   "model": "Knowledge gap (an aspect is insufficiently understood); methodological gap (existing methods have a known limitation); evaluation gap (methods rarely compared under the same conditions); contextual gap (evidence concentrated in another population or setting); integration gap (components exist separately but have not been combined).",
+   "explain": "جدول Gap type في الدرس."
+  },
+  {
+   "id": "init-6-q3",
+   "type": "mcq",
+   "q": "\"Current approaches require large labeled datasets\" is an example of a:",
+   "options": [
+    "Knowledge gap",
+    "Methodological gap",
+    "Contextual gap",
+    "Integration gap"
+   ],
+   "answer": 1,
+   "explain": "حدّ معروف في الطرق الحالية = methodological gap."
+  },
+  {
+   "id": "init-6-q4",
+   "type": "mcq",
+   "q": "Are hypotheses mandatory in every Master's thesis?",
+   "options": [
+    "Yes, always",
+    "No, e.g., not in exploratory or design-oriented work",
+    "Only in computer science",
+    "Only in the conclusion"
+   ],
+   "answer": 1,
+   "explain": "الفرضيات عند اختبار علاقات أو فروق متوقعة، وليست إلزامية."
+  },
+  {
+   "id": "init-6-q5",
+   "type": "short",
+   "q": "Give the six columns of the literature matrix and its purpose.",
+   "model": "Source, Problem, Method, Data/Context, Main result, Limitation/gap. It helps detect patterns, contradictions, methodological differences and gaps; it is not the literature review itself.",
+   "explain": "المصفوفة أداة للتركيب."
+  },
+  {
+   "id": "init-6-q6",
+   "type": "mcq",
+   "q": "A critical state of the art mainly answers:",
+   "options": [
+    "Who did what?",
+    "What do these studies collectively tell us and what remains unresolved?",
+    "How many papers exist?",
+    "Which authors are famous?"
+   ],
+   "answer": 1,
+   "explain": "الوصفية: من فعل ماذا. النقدية: ماذا تقول مجتمعة، أين تتفق وتختلف ولماذا، وماذا بقي."
+  },
+  {
+   "id": "init-6-q7",
+   "type": "short",
+   "q": "What is the 'removal test' for the Results chapter?",
+   "model": "Remove the interpretation from the Results: if the remaining text no longer tells what was measured or observed, the Results are incomplete. Conversely, a Discussion that only repeats numbers is not a discussion.",
+   "explain": "يفصل بين عرض الأدلة وتفسيرها."
+  },
+  {
+   "id": "init-6-q8",
+   "type": "mcq",
+   "q": "Which sentence is appropriately cautious?",
+   "options": [
+    "The procedure solves variability and is universally superior.",
+    "The observed improvement suggests that the procedure may help reduce variability under the tested conditions.",
+    "This proves our method is the best.",
+    "Obviously our method works."
+   ],
+   "answer": 1,
+   "explain": "لغة حذرة محدودة بشروط التجربة."
+  },
+  {
+   "id": "init-6-q9",
+   "type": "short",
+   "q": "Give the structure of the General Conclusion.",
+   "model": "Return to the problem → summarize the central findings → state the contribution → acknowledge the principal limitations → propose realistic perspectives.",
+   "explain": "ليست نسخة مضغوطة من النتائج."
+  },
+  {
+   "id": "init-6-q10",
+   "type": "mcq",
+   "q": "When is the thesis abstract usually written?",
+   "options": [
+    "First",
+    "After the introduction",
+    "Last",
+    "During the defense"
+   ],
+   "answer": 2,
+   "explain": "«The abstract is usually written last»."
+  },
+  {
+   "id": "init-6-q11",
+   "type": "short",
+   "q": "What are the three levels of defense questions?",
+   "model": "Factual ('What did you do?'), methodological ('Why did you choose this method?') and critical ('What are the limitations or alternative explanations?').",
+   "explain": "والجواب القوي دقيق ومبني على الأدلة وصادق."
+  },
+  {
+   "id": "init-6-q12",
+   "type": "mcq",
+   "q": "In which order should revision proceed?",
+   "options": [
+    "Grammar first, then argument",
+    "From the largest problems (argument, alignment) to the smallest (language, formatting)",
+    "Formatting only",
+    "References only"
+   ],
+   "answer": 1,
+   "explain": "8 مراحل من الأكبر إلى الأصغر."
+  },
+  {
+   "id": "init-6-q13",
+   "type": "mcq",
+   "q": "'Proves that' should preferably be replaced by:",
+   "options": [
+    "Clearly shows",
+    "Supports / indicates / provides evidence that",
+    "Obviously demonstrates",
+    "Is the best"
+   ],
+   "answer": 1,
+   "explain": "جدول Avoid/Prefer."
+  },
+  {
+   "id": "init-6-q14",
+   "type": "short",
+   "q": "List four rules for responsible use of generative AI in the thesis.",
+   "model": "Use AI for alternative wording but verify the scientific meaning; use it to identify unclear passages but make the final decision yourself; never use it instead of reading the primary literature; follow the institution's disclosure rules. Never accept AI references or statistics without verification.",
+   "explain": "قسم Responsible use of generative AI."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "المذكرة هي…",
+   "back": "حجّة علمية واحدة عبر الفصول"
+  },
+  {
+   "front": "Topic مقابل Problem",
+   "back": "واسع مقابل محدد (ظاهرة، سياق، صعوبة، حاجة)"
+  },
+  {
+   "front": "أنواع الثغرة (5)",
+   "back": "Knowledge · Methodological · Evaluation · Contextual · Integration"
+  },
+  {
+   "front": "الفرضية",
+   "back": "عند اختبار علاقة متوقعة؛ ليست إلزامية"
+  },
+  {
+   "front": "مصفوفة الأدبيات (6)",
+   "back": "Source · Problem · Method · Data/Context · Main result · Limitation/gap"
+  },
+  {
+   "front": "مراجعة نقدية",
+   "back": "ماذا تقول مجتمعة؟ اتفاق؟ اختلاف؟ لماذا؟ ملاءمة؟ ماذا بقي؟"
+  },
+  {
+   "front": "فصول المذكرة (7)",
+   "back": "Intro · State of art · Methodology · Experiments · Results · Discussion · Conclusion"
+  },
+  {
+   "front": "المقدمة العامة (10)",
+   "back": "سياق · مجال · صعوبة · أدلة · ثغرة · سؤال · أهداف · منهج · إسهامات · تنظيم"
+  },
+  {
+   "front": "عناصر المنهجية (6)",
+   "back": "Data · Preprocessing · Model · Baseline · Evaluation · Reproducibility"
+  },
+  {
+   "front": "اختبار الحذف",
+   "back": "احذف التفسير من النتائج؛ إن لم يبقَ ما قيس فهي ناقصة"
+  },
+  {
+   "front": "أنواع الإسهام (6)",
+   "back": "methodological · empirical · theoretical · computational · practical · integrative"
+  },
+  {
+   "front": "الخاتمة العامة (5)",
+   "back": "مشكلة · نتائج · إسهام · حدود · آفاق"
+  },
+  {
+   "front": "الفقرة",
+   "back": "claim → evidence → interpretation → link"
+  },
+  {
+   "front": "علاقات الروابط (7)",
+   "back": "إضافة · تعارض · سبب · نتيجة · تقييد · مقارنة · تقدّم"
+  },
+  {
+   "front": "مراحل المراجعة (8)",
+   "back": "argument · alignment · literature · evidence · discussion · clarity · language · formatting"
+  },
+  {
+   "front": "أسئلة المناقشة (3)",
+   "back": "وقائعية · منهجية · نقدية"
+  },
+  {
+   "front": "الملخص في المذكرة ⭐",
+   "back": "يُكتب أخيراً: مشكلة، هدف، منهج، نتائج، إسهام؛ بلا مراجع"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Purpose and philosophy + Learning outcomes (6)",
+   "where": "← أعمق 9",
+   "ok": true
+  },
+  {
+   "src": "The thesis as a scientific argument + جدول العناصر (7)",
+   "where": "الشرح 1، للحفظ 1، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "From topic to research problem (weak/stronger)",
+   "where": "الشرح 2، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Research gap (5 أنواع)",
+   "where": "الشرح 3، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Questions, objectives, hypotheses (good/weak)",
+   "where": "الشرح 4، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Searching and managing the literature",
+   "where": "الشرح 5، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "The literature matrix",
+   "where": "الشرح 5، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Critical state of the art (descriptive vs synthesis)",
+   "where": "الشرح 5، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Thesis architecture + جدول الفصول",
+   "where": "الشرح 6، ← أعمق 10، للحفظ 7، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "General Introduction (10 مراحل)",
+   "where": "← أعمق 11، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Methodology chapter (6 عناصر)",
+   "where": "← أعمق 12، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "Presenting Results",
+   "where": "← أعمق 13",
+   "ok": true
+  },
+  {
+   "src": "Results vs Discussion + removal test",
+   "where": "الشرح 7، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "Strong Discussion + cautious/overclaiming",
+   "where": "الشرح 8، للحفظ 11",
+   "ok": true
+  },
+  {
+   "src": "Contributions and limitations",
+   "where": "الشرح 8، للحفظ 12",
+   "ok": true
+  },
+  {
+   "src": "General Conclusion + template",
+   "where": "الشرح 8، للحفظ 13",
+   "ok": true
+  },
+  {
+   "src": "Scientific paragraphs",
+   "where": "← أعمق 14، للحفظ 14",
+   "ok": true
+  },
+  {
+   "src": "Language and precision (avoid/prefer)",
+   "where": "← أعمق 14، للحفظ 14",
+   "ok": true
+  },
+  {
+   "src": "Coherence and transitions",
+   "where": "← أعمق 14، للحفظ 15",
+   "ok": true
+  },
+  {
+   "src": "Title, abstract, keywords",
+   "where": "← أعمق 15، للحفظ 16",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Citations, references, integrity",
+   "where": "← أعمق 16، للحفظ 17",
+   "ok": true
+  },
+  {
+   "src": "Figures, tables, equations, appendices",
+   "where": "← أعمق 16، للحفظ 17",
+   "ok": true
+  },
+  {
+   "src": "Revision (8 passes)",
+   "where": "← أعمق 17، للحفظ 18",
+   "ok": true
+  },
+  {
+   "src": "Responsible use of generative AI (4)",
+   "where": "← أعمق 18، للحفظ 19",
+   "ok": true
+  },
+  {
+   "src": "Preparing the defense (قصة + 3 مستويات)",
+   "where": "← أعمق 19، للحفظ 20",
+   "ok": true
+  },
+  {
+   "src": "Formulation bank (12 وظيفة)",
+   "where": "← أعمق 20",
+   "ok": true
+  },
+  {
+   "src": "Practical workflow (12 خطوة)",
+   "where": "← أعمق 21، للحفظ 22",
+   "ok": true
+  },
+  {
+   "src": "Coherence map (8)",
+   "where": "← أعمق 22، للحفظ 21",
+   "ok": true
+  },
+  {
+   "src": "Common mistakes (7)",
+   "where": "← أعمق 22، الأخطاء",
+   "ok": true
+  },
+  {
+   "src": "Practical exercises (4)",
+   "where": "← أعمق 23، مثال محلول",
+   "ok": true
+  },
+  {
+   "src": "Final submission checklist (16)",
+   "where": "← أعمق 23",
+   "ok": true
+  },
+  {
+   "src": "Selected literature + Final principle",
+   "where": "← أعمق 24، للحفظ 22",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الملف ثنائي اللغة (إنجليزي/فرنسي) وعنوانه العام «How to write a Master's thesis». كتبنا جمل «اكتبها في الامتحان» بالإنجليزية لأن آخر امتحان كان بالإنجليزية.",
+  "سير العمل مرقّم في الملف من 1 إلى 24 لأن كل خطوة إنجليزية تتبعها ترجمتها الفرنسية؛ الخطوات الفعلية 12.",
+  "الملف يذكر «Experiments or Study Design» في تسلسل الفصول، لكن جدول الفصول لا يعطيه سطراً خاصاً. وضعنا سؤاله في المخطط بين قوسين دون اختراع صياغة.",
+  "المثال المحلول (أمن IoT) من إعدادنا لتطبيق تمارين الدرس، وليس من الملف."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "المذكرة ليست فصولاً منفصلة، بل **حجّة واحدة**: مشكلة، ثغرة، سؤال، منهج، أدلة، إسهام.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "المذكرة حجّة واحدة: كل عنصر يقود إلى التالي (جدول Research element)",
+    "items": [
+     {
+      "t": "Problem",
+      "d": "ما المشكلة؟"
+     },
+     {
+      "t": "Gap",
+      "d": "ماذا ينقص؟"
+     },
+     {
+      "t": "Question",
+      "d": "ماذا سندرس؟"
+     },
+     {
+      "t": "Objective",
+      "d": "ماذا سننجز؟"
+     },
+     {
+      "t": "Method",
+      "d": "كيف؟"
+     },
+     {
+      "t": "Evidence",
+      "d": "ماذا حصلنا؟"
+     },
+     {
+      "t": "Contribution",
+      "d": "ما الجديد؟"
+     },
+     {
+      "t": "↺ Problem",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   },
+   {
+    "kind": "svg",
+    "caption": "هندسة المذكرة: 7 فصول، ولكل فصل سؤاله المركزي (الأسماء قد تختلف حسب المؤسسة)",
+    "svg": "<svg viewBox=\"0 0 360 219\" role=\"img\" aria-label=\"Thesis architecture: 7 chapters, each with its core question\" style=\"width:100%;max-width:520px;direction:ltr\"><defs><marker id=\"ah6\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"currentColor\"/></marker></defs><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><rect x=\"6\" y=\"8\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"81\" y=\"22.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"var(--btn-ink)\">General Introduction</text><text x=\"166\" y=\"22.5\" font-size=\"8\" font-style=\"italic\">Why is this research necessary?</text><path d=\"M81 30 V36\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"37\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"51.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">State of the Art</text><text x=\"166\" y=\"51.5\" font-size=\"8\" font-style=\"italic\">What is known / unresolved?</text><path d=\"M81 59 V65\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"66\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"80.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">Methodology / Approach</text><text x=\"166\" y=\"80.5\" font-size=\"8\" font-style=\"italic\">How will it be investigated?</text><path d=\"M81 88 V94\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"95\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"109.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">Experiments / Study design</text><text x=\"166\" y=\"109.5\" font-size=\"8\" font-style=\"italic\">(protocol of the study)</text><path d=\"M81 117 V123\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"124\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"138.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">Results</text><text x=\"166\" y=\"138.5\" font-size=\"8\" font-style=\"italic\">What was observed or obtained?</text><path d=\"M81 146 V152\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"153\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"167.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">Discussion</text><text x=\"166\" y=\"167.5\" font-size=\"8\" font-style=\"italic\">What do the results mean?</text><path d=\"M81 175 V181\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"182\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"81\" y=\"196.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"var(--btn-ink)\">General Conclusion</text><text x=\"166\" y=\"196.5\" font-size=\"8\" font-style=\"italic\">What has the thesis established?</text></g></svg>"
+   }
+  ],
+  "traps": [
+   "اعتبار **الموضوع** مشكلة («AI in education»).",
+   "ثغرة مبنية على «few studies» فقط، أو ثغرة **مخترعة** بلا أدبيات.",
+   "مراجعة **مقالاً بمقال** («Author A did…, Author B did…»)."
+  ],
+  "lesson": [
+   {
+    "h": "حجّة واحدة",
+    "md": "المقدمة تطرح المشكلة، الحالة الراهنة تبيّن ما يُعرف وما ينقص، المنهج يشرح كيف، النتائج تعطي الأدلة، المناقشة تفسّرها، والخاتمة تعود إلى السؤال.",
+    "v": 0
+   },
+   {
+    "h": "المشكلة والثغرة والسؤال",
+    "md": "المشكلة محددة: ظاهرة وسياق وصعوبة وحاجة. والثغرة أنواع: معرفية، منهجية، في التقييم، في السياق، أو في الدمج، وتنبع من الأدبيات. والسؤال محدد، والأهداف قابلة للملاحظة."
+   },
+   {
+    "h": "مراجعة الأدبيات",
+    "md": "ابحث بكلمات مفتاحية وشروط إدراج وإقصاء، ونظّم المصادر في **مصفوفة**: المصدر، المشكلة، المنهج، النتيجة، الحدّ. والمطلوب مراجعة **نقدية** تحلّل الأفكار، لا وصفية تسرد الباحثين."
+   },
+   {
+    "h": "هندسة الفصول",
+    "md": "لكل فصل سؤال واحد: المقدمة لماذا؟ الحالة الراهنة ماذا يُعرف؟ المنهجية كيف؟ النتائج ماذا لوحظ؟ المناقشة ماذا يعني؟ الخاتمة ماذا أثبتنا؟",
+    "v": 1
+   },
+   {
+    "h": "النتائج مقابل المناقشة",
+    "md": "النتائج **تعرض** الأدلة، والمناقشة **تفسّرها**. اختبار سريع: احذف التفسير من النتائج، إن لم يبقَ شيء فهي ناقصة. ولا تقل «يحل المشكلة» إن أثبتّ «قد يساعد»."
+   },
+   {
+    "h": "العنوان والملخص",
+    "md": "الملخص آخر ما يُكتب وأول ما يُقرأ. وراجع من الأكبر إلى الأصغر: المنطق، ثم البنية، ثم اللغة. والذكاء الاصطناعي مساعد، والمسؤولية لك."
+   }
+  ]
+ }
+}

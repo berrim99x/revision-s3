@@ -1,0 +1,587 @@
+{
+ "id": "ml-05",
+ "module": "ml",
+ "n": 5,
+ "title": "التعلم العميق (1): لماذا الآن، الخلية العصبية، دوال التفعيل، backpropagation، الخسارة والمُحسِّنات",
+ "titleSrc": "Chapter 3: Deep Learning — The Hype and Why · Neural Network Fundamentals (slides 2–14)",
+ "source": {
+  "file": "Chapter3-slides.pdf",
+  "pages": 33,
+  "teacher": "current",
+  "label": "Chapter 3 (part 1)"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "formulas",
+  "comparisons"
+ ],
+ "hasPastExam": false,
+ "pastExamNote": "",
+ "idea": "**التعلم العميق** = شبكات عصبية **بطبقات كثيرة** تستخرج السمات بنفسها، **طبقة بعد طبقة**، من الخام إلى المجرد.\n- **لماذا الآن؟** الأفكار قديمة (الثمانينات)، لكن جاءت **البيانات الضخمة** (الإنترنت) و**الحساب المتوازي** (GPU)، ثم الأدوات.\n- **اللبنات الأربع:** **الخلية** (مجموع موزون + bias)، **دالة التفعيل** (اللاخطية)، **backpropagation** (التدرجات بقاعدة السلسلة)، و**مُحسِّن** (GD، SGD، Adam) يحدّث الأوزان لتقليل **الخسارة**.",
+ "quick": [
+  "DL = many layers, hierarchical features",
+  "End-to-end, no hand-crafted features",
+  "Why now: data + GPU",
+  "Then: Adam, dropout, batch norm, libraries",
+  "DL vs ML: auto features, big data, black box",
+  "1943 McCulloch–Pitts · 1958 perceptron",
+  "1986 backprop · 1997 LSTM · 2012 AlexNet",
+  "y = φ(Σ wᵢxᵢ + b)",
+  "Sigmoid (0,1) · tanh (−1,1)",
+  "ReLU max(0,x) · Leaky ReLU",
+  "Softmax: multi-class",
+  "Vanishing gradient: sigmoid/tanh",
+  "IoT: ReLU in hidden layers",
+  "Forward → loss → backward → update",
+  "Chain rule",
+  "Batch · SGD · mini-batch",
+  "MSE · BCE · CCE · hinge",
+  "Momentum · RMSprop · Adam"
+ ],
+ "analogy": "الشبكة العصبية مثل **مصنع على خط إنتاج**:\n- كل **خلية** عامل يزن المدخلات (الأوزان = أهمية كل مدخل)، يضيف تعديلاً (bias)، ثم يقرر بقوة إشارته (التفعيل).\n- الطبقات الأولى تصنع **قطعاً بسيطة** (حواف)، والأخيرة **منتجاً كاملاً** (وجه، عطل).\n- **Backpropagation** = مراقب الجودة يبدأ من المنتج المعيب ويرجع **عاملاً عاملاً** ليحدد نصيب كل واحد من الخطأ، و**المُحسِّن** يعدّل كل عامل بقدر نصيبه.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ما هو التعلم العميق؟ (الشرائح 2–3)\n- **التعريف:** فرع من ML يستعمل **شبكات عصبية بطبقات متعددة** (ومن هنا «عميق») لاستخراج سمات **أعلى مستوى تدريجياً** من المدخل الخام.\n- **تمثيلات هرمية:** يتعلم السمات طبقة بعد طبقة، من المنخفض إلى المجرد.\n- **تعلم من الطرف إلى الطرف (end-to-end):** البيانات الخام تدخل والنتيجة تخرج، **دون** pipeline سمات يدوي.\n- **الحجم:** يتعامل مع بيانات ضخمة وأنماط معقدة تعجز عنها النماذج الكلاسيكية.\n- **لماذا مهم (5):** **أداء متفوق** (أحياناً فوق البشر في مهام محددة) · **تعلم السمات** آلياً · **قابلية التوسع** (يتحسن مع البيانات والحساب) · **تعدد الاستعمال** (رؤية، كلام، لغة، ألعاب) · **Transfer learning** (نقل المعرفة لمهام قريبة).\n\n### 2) لماذا الآن؟ (الشريحة 4)\nمعظم الأفكار كانت موجودة في الثمانينات والتسعينات. الانفجار جاء من:\n1. **البيانات:** الإنترنت أنتج مجموعات ضخمة من الصور والفيديو والنص والصوت.\n2. **الحساب:** **GPU** توازي العمليتين الأساسيتين: **ضرب المصفوفات والجمع** لكل خلايا الطبقة معاً.\nثم تبع ذلك **النظام البيئي**: مُحسِّنات أفضل (**Adam، RMSprop**)، تنظيم (**dropout، batch normalisation**)، ومكتبات (**TensorFlow، Torch، Keras، Theano، MxNet**).\n\n### 3) DL مقابل ML التقليدي (الشريحة 5)\n\n| الجانب | ML التقليدي | التعلم العميق |\n|---|---|---|\n| هندسة السمات | **يدوية** | **آلية** |\n| البيانات المطلوبة | أصغر | **كبيرة** |\n| الحساب | أقل | **أعلى** |\n| تعقيد النموذج | أبسط | أعقد |\n| البيانات غير المهيكلة | محدود | **ممتاز** |\n| التوسع | محدود | عالٍ جداً |\n| التفسير | **أوضح** | «**صندوق أسود**» |\n\n### 4) تاريخ مختصر (الشريحة 6)\n**1943** McCulloch و Pitts: نموذج للشبكات العصبية · **1958** Rosenblatt: **perceptron** · **1969** Minsky و Papert يكشفان **حدود الطبقة الواحدة** · **1986** **Backpropagation** (Hinton، Rumelhart، Williams) · **1989** LeCun يطبق **CNN** على الأرقام · **1997** Hochreiter و Schmidhuber: **LSTM** · **2006** Hinton: deep belief networks، بداية عصر DL · **2012** **AlexNet** يفوز بـ ImageNet.\n\n### 5) الخلية العصبية الاصطناعية (الشريحة 7)\n$$y = \\varphi\\left(\\sum_{i=1}^{n} w_i x_i + b\\right)$$\n- **Inputs** $x_i$: بيانات من خلايا أخرى · **Weights** $w_i$: **أهمية** كل مدخل · **Bias** $b$: **يزيح** الاستجابة · **Summation**: المجموع الموزون + bias · **Activation** $\\varphi$: **يضيف اللاخطية**.\n- دون تفعيل لاخطي، تكديس الطبقات يبقى **دالة خطية واحدة**: لا فائدة من العمق.\n\n### 6) دوال التفعيل (الشريحتان 8–9)\n\n| الاسم | الصيغة | المجال | ملاحظة |\n|---|---|---|---|\n| **Sigmoid** | $\\frac{1}{1 + e^{-x}}$ | (0, 1) | مخرج **ثنائي** |\n| **Tanh** | $\\frac{e^x - e^{-x}}{e^x + e^{-x}}$ | (−1, 1) | **متمركز حول الصفر** |\n| **ReLU** | $\\max(0, x)$ | [0, ∞) | **فعّال** حسابياً |\n| **Leaky ReLU** | $\\max(\\alpha x, x)$ | (−∞, ∞) | يعالج **dying ReLU** |\n| **Softmax** | $\\frac{e^{x_i}}{\\sum_j e^{x_j}}$ | (0, 1) | **متعدد الفئات** |\n\n- **Vanishing gradient** يصيب **sigmoid و tanh** عند المدخلات المتطرفة؛ ReLU ومشتقاتها تتجنبه.\n- **في IoT:** الاختيار يؤثر على **الأداء والكلفة الحسابية**. **ReLU** مفضلة على الأجهزة المحدودة (رخيصة وصديقة للتدرج)، والدوال المكلفة أو المشبعة (sigmoid، tanh) تُترك غالباً **لطبقة المخرج**.\n\n### 7) Backpropagation و gradient descent (الشريحة 10)\n- **الفكرة:** backpropagation **يحسب تدرج الخسارة** بالنسبة لكل وزن؛ ثم **مُحسِّن** (مثل gradient descent) يستعمل التدرجات **لتحديث** الأوزان.\n- **4 خطوات:** 1. **Forward pass** (المخرج) · 2. **حساب الخسارة** (مقارنة بالهدف) · 3. **Backward pass** (نشر الخطأ للخلف) · 4. **تحديث الأوزان** (خطوة **عكس** التدرج).\n- **قاعدة السلسلة (chain rule):** تدرج كل طبقة، **من الأخير إلى الأول**.\n- **Learning rate** $\\eta$: كبير = **غير مستقر**، صغير = **بطيء**.\n\n### 8) أنواع gradient descent (الشريحة 11)\n\n| النوع | عينات لكل تحديث | التحديث |\n|---|---|---|\n| **Batch GD** | **كل** البيانات | $\\theta := \\theta - \\eta \\nabla J(\\theta)$ |\n| **SGD** | **عينة واحدة** | $\\theta := \\theta - \\eta \\nabla J(\\theta; x^{(i)}, y^{(i)})$ |\n| **Mini-batch** | **دفعة صغيرة** | الحل الوسط، **الأكثر استعمالاً** |\n\nعينات أكثر في الخطوة ← **أنعم لكن أبطأ**؛ عينات أقل ← **أسرع لكن أكثر ضجيجاً**.\n\n### 9) دوال الخسارة (الشريحة 12)\n\n| الخسارة | الصيغة | الاستعمال |\n|---|---|---|\n| **MSE** | $\\frac{1}{n}\\sum (y - \\hat y)^2$ | انحدار |\n| **Binary cross-entropy** | $-[y \\log \\hat y + (1 - y)\\log(1 - \\hat y)]$ | ثنائي |\n| **Categorical cross-entropy** | $-\\sum y \\log \\hat y$ | متعدد الفئات |\n| **Hinge** | $\\max(0, 1 - y\\hat y)$ | نمط SVM |\n\nالتدريب = **تقليل الخسارة**، والاختيار **يتبع المهمة** (تصنيف أم انحدار).\n\n### 10) المُحسِّنات (الشريحة 13)\n- **Gradient Descent:** تحديث بسيط بـ $\\eta$ · **SGD:** عينة واحدة، **مشوش لكن رخيص** · **Mini-batch:** الافتراضي المعتاد.\n- **Momentum:** يعيد استعمال **التحديث السابق** للتسريع · **RMSprop:** **متوسط متحرك لمربعات التدرجات** · **Adam:** **يجمع Momentum و RMSprop**؛ معدل تعلم **متكيف لكل معامل**.\n\n### 11) اعتبارات IoT (الشريحة 14)\nالخسارة تتبع المهمة · المُحسِّنات قد تحتاج **تكييفاً للتعلم على الجهاز** · **سرعة التقارب مقابل الكلفة الحسابية** هي المقايضة المركزية · الحساب المحدود يحدد **أي مُحسِّن يمكن تحمله**.",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ما هو التعلم العميق؟ (الشرائح 2–3)\n- **التعريف:** فرع من ML يستعمل **شبكات عصبية بطبقات متعددة** (ومن هنا «عميق») لاستخراج سمات **أعلى مستوى تدريجياً** من المدخل الخام.\n- **تمثيلات هرمية:** يتعلم السمات طبقة بعد طبقة، من المنخفض إلى المجرد.\n- **تعلم من الطرف إلى الطرف (end-to-end):** البيانات الخام تدخل والنتيجة تخرج، **دون** pipeline سمات يدوي.\n- **الحجم:** يتعامل مع بيانات ضخمة وأنماط معقدة تعجز عنها النماذج الكلاسيكية.\n- **لماذا مهم (5):** **أداء متفوق** (أحياناً فوق البشر في مهام محددة) · **تعلم السمات** آلياً · **قابلية التوسع** (يتحسن مع البيانات والحساب) · **تعدد الاستعمال** (رؤية، كلام، لغة، ألعاب) · **Transfer learning** (نقل المعرفة لمهام قريبة).\n\n### 2) لماذا الآن؟ (الشريحة 4)\nمعظم الأفكار كانت موجودة في الثمانينات والتسعينات. الانفجار جاء من:\n1. **البيانات:** الإنترنت أنتج مجموعات ضخمة من الصور والفيديو والنص والصوت.\n2. **الحساب:** **GPU** توازي العمليتين الأساسيتين: **ضرب المصفوفات والجمع** لكل خلايا الطبقة معاً.\nثم تبع ذلك **النظام البيئي**: مُحسِّنات أفضل (**Adam، RMSprop**)، تنظيم (**dropout، batch normalisation**)، ومكتبات (**TensorFlow، Torch، Keras، Theano، MxNet**).\n\n### 3) DL مقابل ML التقليدي (الشريحة 5)\n\n| الجانب | ML التقليدي | التعلم العميق |\n|---|---|---|\n| هندسة السمات | **يدوية** | **آلية** |\n| البيانات المطلوبة | أصغر | **كبيرة** |\n| الحساب | أقل | **أعلى** |\n| تعقيد النموذج | أبسط | أعقد |\n| البيانات غير المهيكلة | محدود | **ممتاز** |\n| التوسع | محدود | عالٍ جداً |\n| التفسير | **أوضح** | «**صندوق أسود**» |\n\n### 4) تاريخ مختصر (الشريحة 6)\n**1943** McCulloch و Pitts: نموذج للشبكات العصبية · **1958** Rosenblatt: **perceptron** · **1969** Minsky و Papert يكشفان **حدود الطبقة الواحدة** · **1986** **Backpropagation** (Hinton، Rumelhart، Williams) · **1989** LeCun يطبق **CNN** على الأرقام · **1997** Hochreiter و Schmidhuber: **LSTM** · **2006** Hinton: deep belief networks، بداية عصر DL · **2012** **AlexNet** يفوز بـ ImageNet.\n\n### 5) الخلية العصبية الاصطناعية (الشريحة 7)\n$$y = \\varphi\\left(\\sum_{i=1}^{n} w_i x_i + b\\right)$$\n- **Inputs** $x_i$: بيانات من خلايا أخرى · **Weights** $w_i$: **أهمية** كل مدخل · **Bias** $b$: **يزيح** الاستجابة · **Summation**: المجموع الموزون + bias · **Activation** $\\varphi$: **يضيف اللاخطية**.\n- دون تفعيل لاخطي، تكديس الطبقات يبقى **دالة خطية واحدة**: لا فائدة من العمق.\n\n### 6) دوال التفعيل (الشريحتان 8–9)\n\n| الاسم | الصيغة | المجال | ملاحظة |\n|---|---|---|---|\n| **Sigmoid** | $\\frac{1}{1 + e^{-x}}$ | (0, 1) | مخرج **ثنائي** |\n| **Tanh** | $\\frac{e^x - e^{-x}}{e^x + e^{-x}}$ | (−1, 1) | **متمركز حول الصفر** |\n| **ReLU** | $\\max(0, x)$ | [0, ∞) | **فعّال** حسابياً |\n| **Leaky ReLU** | $\\max(\\alpha x, x)$ | (−∞, ∞) | يعالج **dying ReLU** |\n| **Softmax** | $\\frac{e^{x_i}}{\\sum_j e^{x_j}}$ | (0, 1) | **متعدد الفئات** |\n\n- **Vanishing gradient** يصيب **sigmoid و tanh** عند المدخلات المتطرفة؛ ReLU ومشتقاتها تتجنبه.\n- **في IoT:** الاختيار يؤثر على **الأداء والكلفة الحسابية**. **ReLU** مفضلة على الأجهزة المحدودة (رخيصة وصديقة للتدرج)، والدوال المكلفة أو المشبعة (sigmoid، tanh) تُترك غالباً **لطبقة المخرج**.\n\n### 7) Backpropagation و gradient descent (الشريحة 10)\n- **الفكرة:** backpropagation **يحسب تدرج الخسارة** بالنسبة لكل وزن؛ ثم **مُحسِّن** (مثل gradient descent) يستعمل التدرجات **لتحديث** الأوزان.\n- **4 خطوات:** 1. **Forward pass** (المخرج) · 2. **حساب الخسارة** (مقارنة بالهدف) · 3. **Backward pass** (نشر الخطأ للخلف) · 4. **تحديث الأوزان** (خطوة **عكس** التدرج).\n- **قاعدة السلسلة (chain rule):** تدرج كل طبقة، **من الأخير إلى الأول**.\n- **Learning rate** $\\eta$: كبير = **غير مستقر**، صغير = **بطيء**.\n\n### 8) أنواع gradient descent (الشريحة 11)\n\n| النوع | عينات لكل تحديث | التحديث |\n|---|---|---|\n| **Batch GD** | **كل** البيانات | $\\theta := \\theta - \\eta \\nabla J(\\theta)$ |\n| **SGD** | **عينة واحدة** | $\\theta := \\theta - \\eta \\nabla J(\\theta; x^{(i)}, y^{(i)})$ |\n| **Mini-batch** | **دفعة صغيرة** | الحل الوسط، **الأكثر استعمالاً** |\n\nعينات أكثر في الخطوة ← **أنعم لكن أبطأ**؛ عينات أقل ← **أسرع لكن أكثر ضجيجاً**.\n\n### 9) دوال الخسارة (الشريحة 12)\n\n| الخسارة | الصيغة | الاستعمال |\n|---|---|---|\n| **MSE** | $\\frac{1}{n}\\sum (y - \\hat y)^2$ | انحدار |\n| **Binary cross-entropy** | $-[y \\log \\hat y + (1 - y)\\log(1 - \\hat y)]$ | ثنائي |\n| **Categorical cross-entropy** | $-\\sum y \\log \\hat y$ | متعدد الفئات |\n| **Hinge** | $\\max(0, 1 - y\\hat y)$ | نمط SVM |\n\nالتدريب = **تقليل الخسارة**، والاختيار **يتبع المهمة** (تصنيف أم انحدار).\n\n### 10) المُحسِّنات (الشريحة 13)\n- **Gradient Descent:** تحديث بسيط بـ $\\eta$ · **SGD:** عينة واحدة، **مشوش لكن رخيص** · **Mini-batch:** الافتراضي المعتاد.\n- **Momentum:** يعيد استعمال **التحديث السابق** للتسريع · **RMSprop:** **متوسط متحرك لمربعات التدرجات** · **Adam:** **يجمع Momentum و RMSprop**؛ معدل تعلم **متكيف لكل معامل**.\n\n### 11) اعتبارات IoT (الشريحة 14)\nالخسارة تتبع المهمة · المُحسِّنات قد تحتاج **تكييفاً للتعلم على الجهاز** · **سرعة التقارب مقابل الكلفة الحسابية** هي المقايضة المركزية · الحساب المحدود يحدد **أي مُحسِّن يمكن تحمله**.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 12) أعمق: لماذا يختفي التدرج مع sigmoid؟\nمشتقة sigmoid: $\\sigma'(x) = \\sigma(x)(1 - \\sigma(x))$، **أقصاها 0.25** عند $x = 0$، وعند $x = 5$ تصبح ≈ **0.0066**. قاعدة السلسلة **تضرب** هذه المشتقات طبقة بعد طبقة: مع 10 طبقات، $0.25^{10} \\approx 10^{-6}$ ← الطبقات الأولى **لا تتعلم تقريباً**. مشتقة ReLU = **1** للموجب، فلا يتقلص التدرج. ثمنها: الخلية التي يصبح مدخلها **سالباً دائماً** تعطي 0 ومشتقة 0 ← **dying ReLU**؛ و Leaky ReLU تعطي ميلاً صغيراً $\\alpha$ للسالب فتبقى «حية».\n\n### 13) أعمق: لماذا يهم المُحسِّن على ESP32؟\n- **Adam** يخزن لكل معامل **قيمتين إضافيتين** (المتوسط m ومتوسط المربعات v): ذاكرة التدريب = المعاملات + التدرجات + **2** حالة مُحسِّن. هذا هو أصل الصيغة **4P** في الفصل 4 (الدرس 8)، وهو جواب السؤال القصير 2 في امتحان 2025/26 (لماذا التدريب يأخذ ذاكرة أكثر من الاستدلال).\n- **SGD** دون momentum لا يخزن شيئاً إضافياً ← أرخص للتعلم على الجهاز، لكنه أبطأ تقارباً.\n\n### 14) أعمق: الخسارة بالأرقام\n- BCE مع $y = 1$: إذا $\\hat y = 0.8$ ← $-\\ln 0.8 \\approx 0.223$ (خطأ صغير)؛ إذا $\\hat y = 0.1$ ← $-\\ln 0.1 \\approx 2.303$ (عقوبة **كبيرة** على الثقة الخاطئة). لذلك cross-entropy أنسب من MSE للتصنيف."
+ },
+ "example": {
+  "title": "مثال محلول: خلية واحدة، ثم خطوة gradient descent واحدة",
+  "src": "توضيح إضافي (أرقام من عندنا) مبني على الشرائح 7، 8، 10–12",
+  "md": "**المعطى:** $x = [1, 2]$، $w = [0.5, -0.25]$، $b = 0.1$.\n\n**1) Forward:** $z = 0.5(1) + (-0.25)(2) + 0.1 = 0.1$\n- ReLU: $\\max(0, 0.1) = 0.1$ · Sigmoid: $\\sigma(0.1) \\approx 0.525$ · Tanh: ≈ 0.0997.\n\n**2) الخسارة** (خلية خطية $\\hat y = z$، هدف $t = 1$، MSE لعينة واحدة): $L = (1 - 0.1)^2 = 0.81$.\n\n**3) Backward (قاعدة السلسلة):** $\\dfrac{\\partial L}{\\partial \\hat y} = -2(t - \\hat y) = -1.8$\n- $\\dfrac{\\partial L}{\\partial w_1} = -1.8 \\times x_1 = -1.8$ · $\\dfrac{\\partial L}{\\partial w_2} = -1.8 \\times 2 = -3.6$ · $\\dfrac{\\partial L}{\\partial b} = -1.8$.\n\n**4) Update** بـ $\\eta = 0.1$: $\\theta := \\theta - \\eta \\nabla$\n- $w_1 = 0.5 + 0.18 = 0.68$ · $w_2 = -0.25 + 0.36 = 0.11$ · $b = 0.1 + 0.18 = 0.28$.\n\n**5) التحقق:** $\\hat y = 0.68 + 0.22 + 0.28 = 1.18$ ← $L = (1 - 1.18)^2 = 0.0324$. الخسارة نزلت من 0.81 إلى 0.0324، لكننا **تجاوزنا** الهدف (1.18 > 1): علامة أن $\\eta$ كبير قليلاً لهذه المسألة.\n\n**6) عدد التحديثات في epoch** على 10,000 عينة: Batch GD = **1** · SGD = **10,000** · Mini-batch 32 = ⌈10000/32⌉ = **313**."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "الخلية العصبية (الشريحة 7)",
+   "nodes": [
+    {
+     "t": "Inputs xᵢ",
+     "d": "from sensors or neurons"
+    },
+    {
+     "t": "× weights wᵢ",
+     "d": "importance"
+    },
+    {
+     "t": "Σ + b",
+     "d": "weighted sum + bias"
+    },
+    {
+     "t": "Activation φ",
+     "d": "non-linearity"
+    },
+    {
+     "t": "Output y",
+     "d": "to next layer"
+    }
+   ]
+  },
+  {
+   "kind": "cycle",
+   "caption": "Backpropagation + gradient descent (الشريحة 10)",
+   "nodes": [
+    {
+     "t": "Forward pass",
+     "d": "compute output"
+    },
+    {
+     "t": "Compute loss",
+     "d": "compare with target"
+    },
+    {
+     "t": "Backward pass",
+     "d": "chain rule, last → first"
+    },
+    {
+     "t": "Update weights",
+     "d": "θ := θ − η∇J"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Deep learning",
+   "ar": "شبكات بطبقات متعددة تستخرج سمات أعلى مستوى تدريجياً."
+  },
+  {
+   "term": "End-to-end learning",
+   "ar": "من الخام إلى النتيجة دون سمات يدوية."
+  },
+  {
+   "term": "Transfer learning",
+   "ar": "نقل معرفة مهمة إلى مهمة قريبة."
+  },
+  {
+   "term": "Neuron",
+   "ar": "y = φ(Σ wᵢxᵢ + b)."
+  },
+  {
+   "term": "Bias",
+   "ar": "يزيح استجابة الخلية."
+  },
+  {
+   "term": "Activation function",
+   "ar": "تضيف اللاخطية."
+  },
+  {
+   "term": "ReLU",
+   "ar": "max(0, x): رخيصة، تتجنب vanishing gradient."
+  },
+  {
+   "term": "Leaky ReLU",
+   "ar": "max(αx, x): تعالج dying ReLU."
+  },
+  {
+   "term": "Vanishing gradient",
+   "ar": "تقلص التدرج عبر الطبقات (sigmoid، tanh)."
+  },
+  {
+   "term": "Backpropagation",
+   "ar": "حساب تدرج الخسارة لكل وزن بقاعدة السلسلة."
+  },
+  {
+   "term": "Learning rate η",
+   "ar": "حجم الخطوة: كبير غير مستقر، صغير بطيء."
+  },
+  {
+   "term": "Mini-batch GD",
+   "ar": "دفعة صغيرة لكل تحديث: الحل الوسط الأكثر استعمالاً."
+  },
+  {
+   "term": "Cross-entropy",
+   "ar": "خسارة التصنيف (ثنائية أو متعددة الفئات)."
+  },
+  {
+   "term": "Hinge loss",
+   "ar": "max(0, 1 − yŷ): نمط SVM."
+  },
+  {
+   "term": "Momentum",
+   "ar": "يعيد استعمال التحديث السابق للتسريع."
+  },
+  {
+   "term": "RMSprop",
+   "ar": "متوسط متحرك لمربعات التدرجات."
+  },
+  {
+   "term": "Adam",
+   "ar": "Momentum + RMSprop، معدل متكيف لكل معامل."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "تعريف DL وخصائصه",
+   "count": "تعريف + 3 خصائص",
+   "remember": "- شبكات بـ **طبقات متعددة** تستخرج سمات **أعلى مستوى تدريجياً** من الخام.\n- **هرمي**، **end-to-end**، **حجم** كبير.",
+   "exam": "Deep learning is a subset of machine learning that uses artificial neural networks with multiple layers to progressively extract higher-level features from raw input. It learns hierarchical representations (from low-level to abstract features), learns end-to-end from raw data without a hand-crafted feature pipeline, and scales to very large datasets and complex patterns.",
+   "hook": "**عميق = طبقات، كل طبقة أذكى من السابقة**.",
+   "one": "الشبكة تبني السمات بنفسها من البسيط إلى المجرد."
+  },
+  {
+   "id": "m2",
+   "title": "لماذا الآن؟",
+   "count": "2 سببان + النظام البيئي",
+   "remember": "1. **البيانات** (الإنترنت).\n2. **الحساب** (GPU توازي ضرب المصفوفات والجمع).\n+ Adam، RMSprop، dropout، batch norm، TensorFlow، Torch، Keras.",
+   "exam": "The core ideas existed by the 1980s-90s; deep learning exploded because of data (the internet produced enormous datasets of images, video, text and audio) and compute (GPUs parallelise matrix multiplication and addition across all neurons of a layer), followed by an ecosystem of better optimizers (Adam, RMSprop), regularisation (dropout, batch normalisation) and libraries (TensorFlow, Torch, Keras).",
+   "hook": "**وقود (بيانات) + محرك (GPU)**.",
+   "one": "ليس نظرية جديدة، بل بيانات وحساب."
+  },
+  {
+   "id": "m3",
+   "title": "DL مقابل ML التقليدي",
+   "count": "7 فروق",
+   "remember": "السمات: يدوية/**آلية** · البيانات: أصغر/**كبيرة** · الحساب: أقل/**أعلى** · التعقيد: أبسط/أعقد · غير مهيكلة: محدود/**ممتاز** · التوسع: محدود/عالٍ · التفسير: **أوضح**/صندوق أسود.",
+   "exam": "Traditional ML uses manual feature engineering, smaller datasets, lower computation, simpler and more interpretable models, and is limited on unstructured data. Deep learning learns features automatically, needs large datasets and more computation, uses more complex models, excels on unstructured data, is highly scalable, but behaves as a black box.",
+   "hook": "**DL يربح كل شيء إلا الشرح والكلفة**.",
+   "one": "DL أقوى مع البيانات الكبيرة لكنه أغلى وأقل تفسيراً."
+  },
+  {
+   "id": "m4",
+   "title": "الخلية ودوال التفعيل",
+   "count": "صيغة + 5 دوال",
+   "remember": "- $y = \\varphi(\\sum w_i x_i + b)$\n- Sigmoid (0,1) ثنائي · Tanh (−1,1) متمركز · **ReLU** max(0,x) فعّال · Leaky ReLU dying ReLU · Softmax متعدد.\n- vanishing gradient: sigmoid/tanh. IoT: **ReLU** في الطبقات الخفية.",
+   "exam": "An artificial neuron computes y = phi(sum(w_i x_i) + b): weights give the importance of each input, the bias shifts the response and the activation adds non-linearity. Sigmoid (range 0 to 1) for binary output; tanh (-1 to 1), zero-centred; ReLU = max(0, x), efficient; Leaky ReLU = max(alpha x, x), fixes dying ReLU; softmax for multi-class output. Sigmoid and tanh suffer from vanishing gradients for extreme inputs; ReLU is preferred on constrained IoT devices, and sigmoid/tanh are mostly kept for output layers.",
+   "hook": "**وزن، اجمع، أزح، فعّل**.",
+   "one": "التفعيل اللاخطي هو ما يعطي العمق معناه."
+  },
+  {
+   "id": "m5",
+   "title": "Backpropagation و GD",
+   "count": "4 خطوات + 3 أنواع",
+   "remember": "- Forward ← Loss ← Backward (**chain rule**) ← Update (عكس التدرج).\n- Batch (الكل) · SGD (عينة) · **Mini-batch** (دفعة، الأكثر استعمالاً).",
+   "exam": "Backpropagation computes the gradient of the loss with respect to every weight using the chain rule, layer by layer from the output backwards; an optimizer such as gradient descent then updates the weights against the gradient: theta := theta - eta * grad J(theta). Steps: forward pass, compute loss, backward pass, update weights. Batch GD uses the whole dataset per update, SGD one sample, mini-batch a small batch, the usual compromise: more samples per step are smoother but slower, fewer are faster but noisier.",
+   "hook": "**اذهب، قِس، ارجع، صحّح**.",
+   "one": "backprop يحسب التدرجات، والمُحسِّن يستعملها."
+  },
+  {
+   "id": "m6",
+   "title": "الخسائر والمُحسِّنات",
+   "count": "4 خسائر + 4 مُحسِّنات",
+   "remember": "- MSE انحدار · BCE ثنائي · CCE متعدد · Hinge SVM.\n- SGD (رخيص، مشوش) · Momentum (التحديث السابق) · RMSprop (متوسط مربعات التدرج) · **Adam** (الاثنان، متكيف لكل معامل).",
+   "exam": "Losses: MSE for regression, binary cross-entropy -(y log yhat + (1 - y) log(1 - yhat)) for binary classification, categorical cross-entropy -sum(y log yhat) for multi-class, hinge max(0, 1 - y yhat) for SVM-style models. Optimizers: gradient descent and SGD (cheap but noisy), momentum (reuses the previous update to accelerate), RMSprop (moving average of squared gradients) and Adam (combines momentum and RMSprop with a per-parameter adaptive learning rate). On IoT devices, convergence speed versus computational cost is the central trade-off.",
+   "hook": "**Adam = Momentum + RMSprop**.",
+   "one": "الخسارة تتبع المهمة، والمُحسِّن يتبع الميزانية."
+  }
+ ],
+ "mistakes": [
+  "قول إن DL جاء من نظرية جديدة: الدرس يقول إن الأفكار قديمة، والسبب **البيانات + GPU**.",
+  "قلب مجالي sigmoid و tanh: sigmoid **(0, 1)**، tanh **(−1, 1)**.",
+  "استعمال sigmoid في كل الطبقات الخفية على جهاز IoT: الأفضل **ReLU** (رخيصة، دون vanishing gradient).",
+  "الخلط بين backpropagation (يحسب التدرجات) والمُحسِّن (يحدّث الأوزان).",
+  "التحديث **مع** التدرج بدل **عكسه**: $\\theta - \\eta \\nabla J$.",
+  "قول إن Adam = SGD + dropout: الصحيح **Momentum + RMSprop**."
+ ],
+ "think": [
+  {
+   "q": "لماذا لا تكفي طبقات كثيرة دون دالة تفعيل؟",
+   "a": "لأن تركيب دوال خطية **دالة خطية**: $W_2(W_1 x) = (W_2 W_1)x$. فالشبكة العميقة دون تفعيل تساوي طبقة واحدة، ولا تستطيع تعلم علاقات غير خطية (حدود الطبقة الواحدة التي كشفها Minsky و Papert)."
+  },
+  {
+   "q": "لماذا mini-batch هو الافتراضي وليس SGD أو batch؟",
+   "a": "Batch GD يحتاج كل البيانات في الذاكرة لكل خطوة (بطيء ومكلف)، و SGD مشوش جداً ولا يستفيد من توازي GPU. Mini-batch يعطي تدرجاً **أنعم** من SGD و**أسرع** من batch، ويملأ GPU بضرب مصفوفات متوازي."
+  }
+ ],
+ "check": [
+  {
+   "id": "ml-05-q1",
+   "type": "mcq",
+   "q": "According to the course, deep learning exploded mainly because of:",
+   "options": [
+    "A new mathematical theory in 2010",
+    "Large datasets and GPU parallelism",
+    "The invention of the perceptron",
+    "Smaller models"
+   ],
+   "answer": 1,
+   "explain": "البيانات + الحساب (الشريحة 4)."
+  },
+  {
+   "id": "ml-05-q2",
+   "type": "mcq",
+   "q": "Which activation has range (−1, 1) and is zero-centred?",
+   "options": [
+    "Sigmoid",
+    "ReLU",
+    "Tanh",
+    "Softmax"
+   ],
+   "answer": 2,
+   "explain": "tanh."
+  },
+  {
+   "id": "ml-05-q3",
+   "type": "mcq",
+   "q": "Which activation is usually preferred in hidden layers on constrained IoT devices?",
+   "options": [
+    "Sigmoid",
+    "Tanh",
+    "ReLU",
+    "Softmax"
+   ],
+   "answer": 2,
+   "explain": "رخيصة وصديقة للتدرج (الشريحة 9)."
+  },
+  {
+   "id": "ml-05-q4",
+   "type": "tf",
+   "q": "Leaky ReLU is used to fix the dying ReLU problem.",
+   "answer": true,
+   "explain": "صحيح (الشريحة 8)."
+  },
+  {
+   "id": "ml-05-q5",
+   "type": "mcq",
+   "q": "Compute y for a neuron with x = [2, 1], w = [0.5, −1], b = 0.5 and ReLU.",
+   "options": [
+    "0",
+    "0.5",
+    "1.5",
+    "−0.5"
+   ],
+   "answer": 1,
+   "explain": "z = 1 − 1 + 0.5 = 0.5 ← ReLU = 0.5."
+  },
+  {
+   "id": "ml-05-q6",
+   "type": "mcq",
+   "q": "Which gradient-descent variant uses one sample per update?",
+   "options": [
+    "Batch GD",
+    "SGD",
+    "Mini-batch",
+    "Adam"
+   ],
+   "answer": 1,
+   "explain": "SGD = عينة واحدة."
+  },
+  {
+   "id": "ml-05-q7",
+   "type": "mcq",
+   "q": "Adam combines:",
+   "options": [
+    "SGD and dropout",
+    "Momentum and RMSprop",
+    "Batch norm and ReLU",
+    "Hinge and MSE"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 13."
+  },
+  {
+   "id": "ml-05-q8",
+   "type": "mcq",
+   "q": "The loss for multi-class classification is:",
+   "options": [
+    "MSE",
+    "Binary cross-entropy",
+    "Categorical cross-entropy",
+    "Hinge"
+   ],
+   "answer": 2,
+   "explain": "−Σ y log ŷ."
+  },
+  {
+   "id": "ml-05-q9",
+   "type": "tf",
+   "q": "Backpropagation itself updates the weights; no optimizer is needed.",
+   "answer": false,
+   "explain": "خطأ: backprop يحسب التدرجات، والمُحسِّن يحدّث الأوزان."
+  },
+  {
+   "id": "ml-05-q10",
+   "type": "mcq",
+   "q": "Which is NOT an advantage of deep learning over traditional ML according to the course?",
+   "options": [
+    "Automatic feature learning",
+    "Excellent on unstructured data",
+    "Better interpretability",
+    "High scalability"
+   ],
+   "answer": 2,
+   "explain": "DL «صندوق أسود»: التفسير لصالح ML التقليدي."
+  },
+  {
+   "id": "ml-05-q11",
+   "type": "short",
+   "q": "Describe the four steps of training with backpropagation and gradient descent, and the role of the learning rate.",
+   "model": "1 forward pass: compute the output; 2 compute the loss by comparing the output with the target; 3 backward pass: propagate the error and compute the gradient of the loss for every weight with the chain rule, from the last layer to the first; 4 update the weights by a step against the gradient, theta := theta - eta * grad J. The learning rate eta sets the step size: too high makes training unstable, too low makes it slow."
+  },
+  {
+   "id": "ml-05-q12",
+   "type": "short",
+   "q": "Why are ReLU-type activations preferred on resource-constrained devices?",
+   "model": "ReLU = max(0, x) is cheap to compute (a comparison, no exponential) and gradient-friendly: its derivative is 1 for positive inputs, so it avoids the vanishing gradient that affects sigmoid and tanh for extreme inputs. Costly or saturating functions like sigmoid and tanh are mostly reserved for output layers."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "تعريف DL",
+   "back": "طبقات متعددة تستخرج سمات أعلى مستوى تدريجياً من الخام"
+  },
+  {
+   "front": "لماذا الآن؟",
+   "back": "البيانات + GPU (ثم Adam، dropout، batch norm، المكتبات)"
+  },
+  {
+   "front": "5 أسباب لأهمية DL",
+   "back": "أداء، تعلم السمات، توسع، تعدد استعمال، transfer learning"
+  },
+  {
+   "front": "صيغة الخلية",
+   "back": "y = φ(Σ wᵢxᵢ + b)"
+  },
+  {
+   "front": "مجالات التفعيل",
+   "back": "Sigmoid (0,1) · Tanh (−1,1) · ReLU [0,∞) · Leaky (−∞,∞)"
+  },
+  {
+   "front": "vanishing gradient",
+   "back": "sigmoid و tanh عند المدخلات المتطرفة"
+  },
+  {
+   "front": "خطوات backprop",
+   "back": "Forward، Loss، Backward (chain rule)، Update"
+  },
+  {
+   "front": "Batch / SGD / Mini-batch",
+   "back": "الكل / عينة / دفعة (الأكثر استعمالاً)"
+  },
+  {
+   "front": "BCE",
+   "back": "−[y log ŷ + (1 − y) log(1 − ŷ)]"
+  },
+  {
+   "front": "Adam",
+   "back": "Momentum + RMSprop، معدل متكيف لكل معامل"
+  },
+  {
+   "front": "تواريخ مفتاحية",
+   "back": "1958 perceptron · 1986 backprop · 1997 LSTM · 2012 AlexNet"
+  },
+  {
+   "front": "المقايضة المركزية في IoT",
+   "back": "سرعة التقارب مقابل الكلفة الحسابية"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "What is DL (slide 2)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Why DL matters, 5 reasons (slide 3)",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Why now? data, compute, ecosystem (slide 4)",
+   "where": "الشرح 2، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "DL vs traditional ML table (slide 5)",
+   "where": "الشرح 3، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Brief history (slide 6)",
+   "where": "الشرح 4",
+   "ok": true
+  },
+  {
+   "src": "Artificial neuron (slide 7)",
+   "where": "الشرح 5، للحفظ 4، المخطط 1، المثال",
+   "ok": true
+  },
+  {
+   "src": "Activation functions table (slide 8)",
+   "where": "الشرح 6، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Activations in IoT (slide 9)",
+   "where": "الشرح 6",
+   "ok": true
+  },
+  {
+   "src": "Backpropagation and GD (slide 10)",
+   "where": "الشرح 7، للحفظ 5، المخطط 2، المثال",
+   "ok": true
+  },
+  {
+   "src": "GD variants (slide 11)",
+   "where": "الشرح 8، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Loss functions (slide 12)",
+   "where": "الشرح 9، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Optimization algorithms (slide 13)",
+   "where": "الشرح 10، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Considerations for IoT (slide 14)",
+   "where": "الشرح 11",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "لا يوجد سؤال من هذا الجزء في الاستجوابات أو امتحان 2025/26؛ لكن الشريحة 33 تضع «neuron، ReLU / softmax، backpropagation، SGD / mini-batch / Adam» ضمن «المصطلحات التي يجب تذكرها للتقييمات».",
+  "شرح vanishing gradient بالأرقام، ورابط Adam بذاكرة التدريب 4P، ومثال الخطوة الواحدة: من عندنا.",
+  "حدود الطبقة الواحدة (1969): الشريحة تذكرها دون تفصيل؛ المثال الشهير هو XOR (توضيح إضافي)."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "التعلم العميق شبكات بطبقات كثيرة تستخرج السمات **وحدها** من البيانات الخام. وتعلّمها: حساب أمامي، ثم خسارة، ثم backpropagation، ثم تحديث.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "الخلية العصبية (الشريحة 7)",
+    "items": [
+     {
+      "t": "Inputs xᵢ",
+      "d": "from sensors or neurons"
+     },
+     {
+      "t": "× weights wᵢ",
+      "d": "importance"
+     },
+     {
+      "t": "Σ + b",
+      "d": "weighted sum + bias"
+     },
+     {
+      "t": "Activation φ",
+      "d": "non-linearity"
+     },
+     {
+      "t": "Output y",
+      "d": "to next layer"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Backpropagation + gradient descent (الشريحة 10)",
+    "items": [
+     {
+      "t": "Forward pass",
+      "d": "compute output"
+     },
+     {
+      "t": "Compute loss",
+      "d": "compare with target"
+     },
+     {
+      "t": "Backward pass",
+      "d": "chain rule, last → first"
+     },
+     {
+      "t": "Update weights",
+      "d": "θ := θ − η∇J"
+     },
+     {
+      "t": "↺ Forward pass",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قول إن DL جاء من نظرية جديدة: الدرس يقول إن الأفكار قديمة، والسبب **البيانات + GPU**.",
+   "قلب مجالي sigmoid و tanh: sigmoid **(0, 1)**، tanh **(−1, 1)**.",
+   "استعمال sigmoid في كل الطبقات الخفية على جهاز IoT: الأفضل **ReLU** (رخيصة، دون vanishing gradient)."
+  ],
+  "lesson": [
+   {
+    "h": "لماذا الآن؟",
+    "md": "سببان: **البيانات** الكثيرة من الإنترنت، و**الحساب** بـ GPU التي توازي ضرب المصفوفات. ومعهما تقنيات مثل Adam و dropout وأطر مثل TensorFlow و Keras."
+   },
+   {
+    "h": "مقارنة DL و ML",
+    "md": "في ML التقليدي نصنع السمات يدوياً وتكفي بيانات أقل. وفي DL السمات **آلية**، ويحتاج بيانات وحساباً أكثر، وهو ممتاز للبيانات غير المهيكلة مثل الصور."
+   },
+   {
+    "h": "الخلية ودوال التفعيل",
+    "md": "الخلية: $y = \\varphi(\\sum w_i x_i + b)$. والـ Sigmoid بين 0 و 1، و Tanh بين −1 و 1، و **ReLU** فعّالة وهي الأكثر استعمالاً، و Softmax لعدة فئات.",
+    "v": 0
+   },
+   {
+    "h": "الـ Backpropagation",
+    "md": "نحسب الخسارة ثم نرجع للخلف بقاعدة السلسلة لنجد التدرجات، ثم نحدّث الأوزان عكس التدرج. والأكثر استعمالاً: الدفعات الصغيرة mini-batch.",
+    "v": 1
+   },
+   {
+    "h": "الخسائر والمحسّنات",
+    "md": "الخسارة MSE للانحدار، و BCE للثنائي، و CCE لعدة فئات. والمحسّنات: SGD رخيص ومشوّش، و Momentum يتذكر التحديث السابق، و **Adam** يجمع الفكرتين."
+   }
+  ]
+ }
+}

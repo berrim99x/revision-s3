@@ -1,0 +1,756 @@
+{
+ "id": "net-06",
+ "module": "net",
+ "n": 6,
+ "title": "IEEE 802.15.4 و LPWAN و LoRaWAN: الأجهزة، أوضاع beacon، الـ superframe، والفئات A/B/C",
+ "titleSrc": "Channel Access Protocols for IoT (part 2): IoT access network, IEEE 802.15.4 (FFD/RFD, topologies, PAN ID, PHY bands and frame, MAC functions, frames, addressing, beacon-enabled and non-beacon modes, superframe, CSMA/CA), LPWAN (definition, topologies, cellular vs non-cellular, entities, hybrid), MAC requirements, LoRa/LoRaWAN (layers, architecture, star-of-stars, MAC, format, messages, addressing, classes A/B/C, ADR, ABP/OTAA) — Cours_03 slides 56–112",
+ "source": {
+  "file": "Cours_03.pptx",
+  "pages": "slides 56–112",
+  "teacher": "files-2025-26",
+  "label": "Cours 03 · 56–112"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "comparisons",
+  "lists"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**صلة بامتحان 2025/26:** QCM 2 (**beacon-enabled mode**: الصحيح a، b، d؛ و c «إلزامي لكل شبكات 802.15.4» **خطأ**)، صح/خطأ 3 (**FFD** يمكن أن يكون coordinator أو router أو end device، و **RFD** جهاز نهائي فقط: **صحيح**)، وسؤال الحالة Q5.1 (اختيار التقنية **IEEE 802.15.4 + 6LoWPAN** وطوبولوجيا **mesh/star**، و **PAN ID** في حساب IID).",
+ "idea": "**IEEE 802.15.4** يعرّف **الطبقتين PHY و MAC** لشبكات LR-WPAN (قصيرة المدى، بطيئة، منخفضة الطاقة)، وفوقه تعمل ZigBee و Thread و 6LoWPAN. فيه نوعان من الأجهزة: **FFD** (كامل، قد يكون منسق الشبكة) و **RFD** (بسيط، جهاز نهائي فقط). ويعمل بوضعين: **beacon-enabled** (المنسق يرسل منارات، وزمن منظم في **superframe** فيه فترة نوم لتوفير الطاقة وفترات مضمونة **GTS**) أو **non-beacon** (CSMA/CA بلا تزامن). أما **LPWAN** فللمدى البعيد، وأشهرها **LoRaWAN**: طبقة MAC فوق تعديل **LoRa (CSS)**، بطوبولوجيا **star-of-stars**، ووصول **ALOHA**، و **3 فئات أجهزة A/B/C**.",
+ "quick": [
+  "IoT access network",
+  "WPAN vs LPWAN",
+  "IEEE 802.15.4",
+  "FFD",
+  "RFD",
+  "PAN coordinator",
+  "PAN ID",
+  "Star / peer-to-peer / cluster tree",
+  "Mesh-under vs route-over",
+  "27 channels",
+  "DSSS / O-QPSK",
+  "Preamble · SFD · PHR · PSDU",
+  "4 MAC frame types",
+  "EUI-64 vs 16-bit short",
+  "Beacon-enabled mode",
+  "Non-beacon mode",
+  "Superframe",
+  "CAP / CFP / GTS",
+  "Slotted vs unslotted CSMA/CA",
+  "NB · BE · CCA",
+  "LPWAN entities",
+  "Cellular vs non-cellular LPWA",
+  "LoRa (CSS, SF)",
+  "LoRaWAN",
+  "Star-of-stars",
+  "Network server",
+  "DevEUI · AppEUI · DevAddr",
+  "Class A / B / C",
+  "RX1 / RX2",
+  "Duty cycle",
+  "ADR",
+  "ABP / OTAA"
+ ],
+ "analogy": "**802.15.4 في وضع beacon مثل مدرسة بجرس.**\n- **المدير (PAN coordinator)** يدق **الجرس (beacon)** في بداية كل حصة: الكل يستيقظ معاً (تزامن).\n- **الاستراحة المفتوحة (CAP)**: التلاميذ يتسابقون على الكلام بأدب (**slotted CSMA/CA**).\n- **المقاعد المحجوزة (CFP / GTS)**: حتى 7 تلاميذ لهم دور مضمون (بيانات حرجة).\n- **العطلة (inactive period)**: الكل ينام لتوفير الطاقة.\n- **الأستاذ (FFD)** يستطيع أن يكون مديراً أو ناقلاً للرسائل؛ **التلميذ الصغير (RFD)** يتكلم مع الأستاذ فقط.\n\n**LoRaWAN مثل بريد القرى الجبلية:** ساعي البريد (البوابة) على قمة الجبل يسمع رسائل الحساسات من كيلومترات، ويرسلها كلها إلى **مكتب البريد المركزي (network server)** الذي يحذف المكرر ويوصل الرسالة لصاحبها (**application server**).",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) شبكة الوصول في IoT (الشريحتان 57–58)\n- «الشبكات» في IoT تعني عادة **شبكة الوصول** حيث الأجهزة والاستشعار والتشغيل. تربط الأجهزة **بالبوابات أو الموجهات**، ثم بشبكات IP الأساسية والسحابة (AWS).\n- صفاتها: لاسلكي **منخفض المعدل، قصير المدى**، أجهزة **ببطاريات**. أغلب التقنيات **LLN / LLLN**.\n- فئتان:\n  1. **WPAN**: قصيرة المدى (الشريحة تقول «hundreds of meters»، انظر ملاحظات المصدر)، **غالباً متوافقة مع IPv6**.\n  2. **LPWAN**: تغطية جغرافية واسعة، لكن **SNR أقل** ← **معدل أقل** و **MTU أصغر**.\n\n### 2) IEEE 802.15.4: معيار LR-WPAN (الشرائح 59–62) ⭐\n- معيار IEEE يعرّف **PHY و MAC** لـ **Low-Rate WPAN**، مع طبقة **LLC من IEEE 802.2**. تقنيات كثيرة (**ZigBee، Thread**، 6LoWPAN/RPL) تستعمل جزءاً من PHY و MAC الخاص به.\n- **أنواع الأجهزة:**\n\n| النوع | الوصف | الدور |\n|---|---|---|\n| **FFD** (Full Function Device) | **كل القدرات**: توجيه، ربط (association)، تكوين الشبكة | **PAN coordinator** (تزامن الشبكة وإعدادها) أو **coordinator** (تزامن محلي وتوجيه) أو جهاز نهائي |\n| **RFD** (Reduced Function Device) | **جهاز مبسط** | **جهاز نهائي فقط** (حساس، مفتاح)، **بلا توجيه**، يتزامن مع منسق |\n\n- المنسق يتصل بـ PAN coordinator، أو **يكوّن شبكته** إذا لم يجد واحداً.\n- **FFD يتصل بأي جهاز**، و **RFD يتصل بـ FFD فقط**.\n- **الطوبولوجيا:** **star**، **peer-to-peer**، أو **mesh**. تحتاج الشبكة **FFD واحداً على الأقل** كـ **PAN coordinator** (إعداد، صيانة، ربط الأجهزة).\n- **Mesh:** طبقة MAC في 802.15.4 **لا تعرّف التوجيه**؛ يُنفذ في **الطبقة 2 (mesh-under)** أو **الطبقة 3** («mesh-over»، عادة **IPv6 RPL**). ويدعم المعيار **cluster tree** (اتصال غير مباشر لتوسيع المدى).\n- **PAN ID:** كل شبكة 802.15.4 لها **معرّف فريد**، **تتشاركه كل العقد** في نفس الشبكة (مثال الدرس: شبكة mesh بـ **PAN ID = 1**، وهو نفس رقم سؤال الحالة في الامتحان).\n\n### 3) الطبقة الفيزيائية لـ 802.15.4 (الشريحتان 75–76)\n- **27 قناة** في **3 نطاقات**: **2.4 GHz** ISM العالمي، **915 MHz** ISM الأمريكي، **868 MHz** SRD الأوروبي (النطاقات تحت 1 GHz **إقليمية**).\n- الإصدار الأول **802.15.4-2003** بتعديل **DSSS**:\n\n| النطاق | القنوات | المعدل |\n|---|---|---|\n| 2.4 GHz | **16** | **250 kbps** |\n| 915 MHz | **10** | **40 kbps** |\n| 868 MHz | **1** | **20 kbps** |\n| **المجموع** | **27** | |\n\n- المراجعات اللاحقة (2006، 2011، 2015) أضافت **O-QPSK، BPSK، ASK مع PSSS** ← رفع المعدل الأقصى إلى **100 kbps (868 MHz)** و **250 kbps (915 MHz)**.\n- **إطار PHY:** **Synchronization header** = **Preamble 32 بت (4 بايت)** (بداية الإطار والتزامن) + **SFD** (المحتوى يبدأ الآن)؛ ثم **PHY header** (طول الإطار، أي حجم **PSDU**)؛ ثم **PSDU** (الحمولة = إطار MAC).\n\n### 4) طبقة MAC لـ 802.15.4 (الشرائح 77–80)\n- **وظائفها:** إدارة الوصول لقناة PHY (مشاركة التردد، جدولة الإطارات)، **beaconing** للمنسقات (لتنضم الأجهزة الجديدة)، **ربط وفك ربط (association / disassociation)** بالـ PAN، **الأمن** والاتصال الموثوق.\n- **4 أنواع إطارات** (تُحمل كحمولة PHY): **Data**، **Beacon** (من PAN coordinator)، **Acknowledgment**، **MAC command** (تحكم).\n- **بنية إطار MAC:** **Header** (Frame Control، **Sequence Number**، حقول العنونة) + **Payload** (حسب النوع) + **Footer** = **FCS** لكشف الأخطاء.\n- **العنونة:** كل جهاز له **عنوان موسّع 64 بت (EUI-64)** فريد؛ وللكفاءة يمكن تعيين **عنوان قصير 16 بت** داخل الـ PAN (حمل أقل، لكن قد تحد منه بروتوكولات الطبقات العليا).\n\n### 5) وضعا التشغيل: beacon-enabled و non-beacon (الشرائح 81–86) ⭐\n| | **Beacon-enabled** (متزامن) | **Non-beacon** (موزع) |\n|---|---|---|\n| المنارات | **PAN coordinator يرسل beacons دورية** | **لا يرسل beacons** |\n| البنية | **superframe** | بلا superframe |\n| الوصول | **slotted CSMA/CA** (CAP) + **GTS بلا تنافس** (CFP) | **unslotted CSMA/CA** فقط |\n| التزامن | نعم | **لا حاجة** |\n| الطاقة | **موفر** (نوم في الفترة الخاملة) | **أقل توفيراً** (الأجهزة تستمع أكثر) |\n| المزايا | يدعم التنافس وبلا تنافس | **أبسط وأسهل** |\n| يناسب | شبكات حساسات تحتاج تزامناً وتوفير طاقة | الشبكات **الصغيرة أو قليلة الحمل**، peer-to-peer |\n| العيوب | أعقد | **لا GTS** (لا CFP) |\n\n**الـ Superframe (الشرائح 83–85):**\n- يبدأ **بـ beacon** من PAN coordinator.\n- **Active period**: **16 slot**:\n  - **CAP** (Contention Access Period): الأجهزة تتنافس بـ **slotted CSMA/CA**.\n  - **CFP** (Contention-Free Period): حتى **7 GTS** (Guaranteed Time Slots) محجوزة للعقد التي تحتاج **عرض نطاق مضمون** (بيانات حرجة زمنياً)، **بلا تصادم**.\n- **Inactive period**: الأجهزة **تنام** لتوفير الطاقة.\n- **أدواره الأربعة:** 1. **التزامن** (كل الأجهزة نشطة/خاملة معاً)؛ 2. **تنظيم الوصول** (فترات نشطة وخاملة)؛ 3. **كفاءة الطاقة** (النوم)؛ 4. **إدارة المرور** (CAP و CFP).\n\n### 6) الوصول و CSMA/CA في 802.15.4 (الشرائح 87–90)\n- المعيار يستعمل **FDMA لتعريف القنوات**؛ وقناة تردد واحدة **تتشاركها كل عقد الشبكة**.\n- **نهجان للـ MAC:**\n  1. **Coordinator-based**: منسق مركزي يعطي التزامن وبنية الوصول: **بلا تنافس** (GTS) و**بالتنافس المتزامن** (slotted).\n  2. **Distributed**: peer-to-peer **بلا تزامن**، **تنافس فقط** (unslotted).\n- تجنب التصادم: **TDMA** (في الفترات المتزامنة) و **CSMA/CA** (للوصول الديناميكي).\n- **CSMA/CA في 802.15.4:** آلية backoff يتتبعها **NB** (عدد المحاولات)، و**BE** (backoff exponent) **يزيد بعد كل مرحلة**. قيمة الانتظار في المرحلة j عشوائية في $[0, W_j - 1]$. الوحدة الزمنية **aUnitBackoffPeriod** (ثابت PHY).\n- المرسل يقوم بـ **CCA (Clear Channel Assessment)** لمدة $t_{CCA}$؛ إذا كانت القناة مشغولة **يستمر في backoff**؛ إذا وصل NB إلى **حد أقصى** ← **فشل الإرسال**. الإطارات تُؤكَّد بـ ACK بعد زمن أكبر من **aTurnaroundTime**، والإرسالات المتتالية يفصلها **IFS**.\n\n### 7) LPWAN: التعريف والطوبولوجيا والمعمارية (الشرائح 63–71)\n- **LPWAN** لنشر IoT **واسع النطاق**: أجهزة منخفضة الطاقة تتصل **عبر مسافات واسعة بتكلفة ومعدل منخفضين**. بروتوكولات: **LoRa، SigFox، NB-IoT، LTE-M، IEEE 802.15.4k/g**. تختلف عن Wi-Fi و Bluetooth و ZigBee **بالتغطية الواسعة**، وتعمل معها في شبكات غير متجانسة. غالباً **مكدسات خاصة**، وتعتمد على **البوابات** لتوافق IP.\n- **الطوبولوجيا:**\n\n| | **Star (star-on-stars)** | **Mesh** (full أو partial) |\n|---|---|---|\n| المزايا | **قفزة واحدة** عبر بوابة مركزية؛ بسيط، كفء، **يوفر البطارية** | مسارات متعددة، توسع، اتصال ثنائي، **إصلاح ذاتي** |\n| العيوب | **عطل البوابة يفصل كل العقد** | تأخير أكبر، تعقيد وتكلفة، **طاقة أكثر** (multi-hop) |\n\n- **صنفان:** **غير مرخّص** (LoRa، SigFox) و **خلوي مرخّص 3GPP** (LTE-M، NB-IoT).\n- **كيانات LPWAN القياسية (5):** **الأجهزة** (جمع وإرسال)، **محطات الوصول القاعدية** (إدارة الروابط الراديوية)، **البوابات/المركّزات** (المرور بين المحطات وشبكة IoT)، **نواة الشبكة** (edge computing وتخزين)، **خوادم الشبكة والتطبيقات** (إدارة الأجهزة، توجيه، أمن، تخزين، تحليل). المعمارية الأساسية **star**.\n- **خلوي مقابل غير خلوي:**\n  - **خلوي**: يحتاج **ترخيصاً**، يستعمل بنية المشغلين، يحتاج رابطاً موثوقاً مع المحطة ← **المناطق الكثيفة** (مدن، أحياء، مناطق صناعية). المعايير: **EC-GSM-IoT، LTE-M (Cat. M1)، NB-IoT** في طيف LTE (**700 MHz–3.5 GHz**).\n  - **غير خلوي**: نطاقات **ISM غير مرخصة**، بلا بنية مشغل؛ الأجهزة ترسل مباشرة أو عبر بوابات. أمثلة: LoRa، **Sigfox، Weightless، RPMA، Symphony Link، Wize، DASH7**؛ **sub-GHz**، من **~100 bps إلى 250 kbps**، ومن **2 إلى 100 km** ← **المناطق النائية والجبلية**.\n- **معمارية هجينة:** عدة تقنيات LPWAN (LoRa + Sigfox) لتغطية أكبر؛ نواة الشبكة تدير التسجيل والمصادقة والموارد والمرور.\n\n### 8) متطلبات MAC في IoT (الشريحتان 73–74)\n- **Throughput** (أقصى إنتاجية بأقل حمل = طاقة أقل)، **Energy efficiency** (جداول نوم، التحكم في القدرة)، **Delay** (تأخير منخفض للتطبيقات الحساسة)، **Scalability** (شبكات كبيرة متغيرة، انضمام ومغادرة متكررة).\n- آليات الوصول تجمع عادة **الوصول العشوائي** و **المجدول**.\n\n### 9) LoRa و LoRaWAN (الشرائح 91–112)\n**أ) الطبقات:**\n- **LoRa (PHY):** طوّرته **Semtech** (انظر ملاحظات المصدر حول «فرنسا»). تعديل **CSS (Chirp Spread Spectrum)** ← مدى أطول، معدل أقل. **sub-GHz ISM** (868 MHz في أوروبا). المعدل يتحكم فيه **Spreading Factor (SF)**: **SF أصغر = أسرع لكن أقصر مدى**. أهم المعاملات: **bandwidth، spreading factor، frequency، coding rate (CR)**.\n- **LoRaWAN (Data Link / MAC):** من **LoRa Alliance**؛ **بروتوكول MAC سحابي** فوق LoRa، يعطي حلاً **من طرف إلى طرف** (مكدس كامل).\n\n**ب) المكونات:**\n| المكون | الدور |\n|---|---|\n| **End devices** | ببطاريات، حساسات/مشغلات، uplink و downlink مع البوابات؛ **3 فئات A، B، C** |\n| **Gateways** | **جسر** بين الأجهزة و Network Server، تمرير بتعديل LoRa |\n| **Network Server** | يدير الشبكة: **المصادقة، التشفير، توجيه البيانات** لخادم التطبيق، **حذف المكرر** |\n| **Application Server** | يفسر بيانات الحساسات ويولّد حمولة downlink |\n\n- **الطوبولوجيا: star-of-stars** (بلا عناصر توجيه): الأجهزة ← بوابة أو أكثر (star)؛ البوابات ← Network Server عبر **IP** (star)؛ Network Server ← Application servers عبر IP و APIs.\n- **أنواع الشبكات:** **عامة** (بنية مشغل) و **خاصة** (بواباتك وخوادمك: رخيصة للمساحات الصغيرة وسرية أكثر).\n\n**ج) الشبكة و MAC:**\n- حزم صغيرة، طاقة قليلة، **كيلومترات**، **قفزة واحدة** إلى البوابة. اتصال **آمن ثنائي الاتجاه**.\n- أجهزة LoRa تتكلم **مع أجهزة LoRa فقط**؛ **LoRa لا يدعم IP أصلياً**.\n- **MAC = ALOHA**: الإرسال **دون انتظار قناة خالية** ← توفير الطاقة (**لا تزامن**). مع تعديل CSS التصادمات **قليلة**.\n- كشف وتصحيح الأخطاء عبر **coding rate**؛ الأمن **AES**.\n\n**د) صيغة الإطار:**\n- **Uplink**: Preamble + PHY header (مع CRC) + PHY payload + **CRC**. **Downlink**: نفسه **بلا CRC الأخير**. الـ preamble رموز متكررة (12 في المثال) ثم رموز معكوسة (2.25).\n- **PHY payload لـ LoRaWAN:** **MAC header 1 بايت** (نوع الرسالة) + **MAC payload** + **4 بايت** (تسميها الشريحة CRC). **الإطار أقل من 250 بايت** حسب SF.\n- **MAC payload للبيانات:** **عنوان قصير للجهاز (4 بايت)**، **bitmap** (أعلام ACK، frame pending…)، **عداد** (كشف الفقد والتكرار)، **options** (أوامر MAC)، **port** (تعريف التطبيق).\n- **6 أنواع رسائل MAC (v1.0.x):** **Join request**، **Join accept** (التفعيل OTA)، **Unconfirmed data up/down**، **Confirmed data up/down**.\n- **الاتجاه:** أساساً **uplink** (عبر **عدة بوابات**)، و**downlink** عبر **بوابة واحدة** (لتوفير طاقة الجهاز). **Confirmed** (ACK وإعادة) مقابل **Unconfirmed** (الفقد يعالجه التطبيق).\n\n**هـ) العنونة (3 معرّفات):**\n- **DevEUI**: معرّف **عالمي للجهاز**، **EUI-64**.\n- **AppEUI**: معرّف **عالمي للتطبيق** (مزود التطبيق)، **EUI-64**.\n- **DevAddr**: عنوان **32 بت** = **NwkID 7 بت** + **NwkAddr 25 بت**.\n\n**و) فئات الأجهزة:**\n| الفئة | الاستقبال | الطاقة |\n|---|---|---|\n| **A** (**إلزامية**، الكل يبدأ بها) | **نافذتا استقبال قصيرتان RX1 و RX2 بعد كل uplink**؛ RX1 نفس القناة و SF، RX2 قناة و SF مستقلان؛ وصول **ALOHA** على قناة عشوائية؛ لا يعيد نفس النطاق الفرعي قبل **TOFF** (**duty cycle** مثلاً **1% في أوروبا**) | **الأكثر توفيراً** |\n| **B** (اختيارية) | **beacon** دوري من Network Server عبر البوابات للتزامن + **ping slots** في أوقات شبه عشوائية ← **تأخير downlink محدود** | متوسطة |\n| **C** (اختيارية) | **RX2 مفتوحة دائماً** حتى الـ uplink التالي ← استقبال **في أي وقت تقريباً** | **الأقل توفيراً** |\n\n- في Class A: الجهاز ينتظر ACK في RX1؛ إن لم يصل يفتح RX2؛ كل نافذة تبقى مفتوحة بقدر كشف preamble، وتمتد إذا كُشف.\n\n**ز) الآليات:**\n- **ADR (Adaptive Data Rate):** يتحكم فيه Network Server أو التطبيق؛ يضبط **DR و قدرة الإرسال** حسب القناة. إذا تجاوزت الإطارات غير المؤكدة حداً: **القدرة إلى الأقصى** و **DR ينخفض (SF يزيد)**.\n- **إعادة الإرسال:** الإطار المؤكد بلا ACK يُعاد **على قناة جديدة**.\n- **التفعيل:** **ABP** (Activation By Personalization: المفاتيح **مُعدّة مسبقاً**) أو **OTAA** (Over The Air Activation: المفاتيح **عبر تبادل مع الشبكة**، Join request / Join accept).\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) شبكة الوصول في IoT (الشريحتان 57–58)\n- «الشبكات» في IoT تعني عادة **شبكة الوصول** حيث الأجهزة والاستشعار والتشغيل. تربط الأجهزة **بالبوابات أو الموجهات**، ثم بشبكات IP الأساسية والسحابة (AWS).\n- صفاتها: لاسلكي **منخفض المعدل، قصير المدى**، أجهزة **ببطاريات**. أغلب التقنيات **LLN / LLLN**.\n- فئتان:\n  1. **WPAN**: قصيرة المدى (الشريحة تقول «hundreds of meters»، انظر ملاحظات المصدر)، **غالباً متوافقة مع IPv6**.\n  2. **LPWAN**: تغطية جغرافية واسعة، لكن **SNR أقل** ← **معدل أقل** و **MTU أصغر**.\n\n### 2) IEEE 802.15.4: معيار LR-WPAN (الشرائح 59–62) ⭐\n- معيار IEEE يعرّف **PHY و MAC** لـ **Low-Rate WPAN**، مع طبقة **LLC من IEEE 802.2**. تقنيات كثيرة (**ZigBee، Thread**، 6LoWPAN/RPL) تستعمل جزءاً من PHY و MAC الخاص به.\n- **أنواع الأجهزة:**\n\n| النوع | الوصف | الدور |\n|---|---|---|\n| **FFD** (Full Function Device) | **كل القدرات**: توجيه، ربط (association)، تكوين الشبكة | **PAN coordinator** (تزامن الشبكة وإعدادها) أو **coordinator** (تزامن محلي وتوجيه) أو جهاز نهائي |\n| **RFD** (Reduced Function Device) | **جهاز مبسط** | **جهاز نهائي فقط** (حساس، مفتاح)، **بلا توجيه**، يتزامن مع منسق |\n\n- المنسق يتصل بـ PAN coordinator، أو **يكوّن شبكته** إذا لم يجد واحداً.\n- **FFD يتصل بأي جهاز**، و **RFD يتصل بـ FFD فقط**.\n- **الطوبولوجيا:** **star**، **peer-to-peer**، أو **mesh**. تحتاج الشبكة **FFD واحداً على الأقل** كـ **PAN coordinator** (إعداد، صيانة، ربط الأجهزة).\n- **Mesh:** طبقة MAC في 802.15.4 **لا تعرّف التوجيه**؛ يُنفذ في **الطبقة 2 (mesh-under)** أو **الطبقة 3** («mesh-over»، عادة **IPv6 RPL**). ويدعم المعيار **cluster tree** (اتصال غير مباشر لتوسيع المدى).\n- **PAN ID:** كل شبكة 802.15.4 لها **معرّف فريد**، **تتشاركه كل العقد** في نفس الشبكة (مثال الدرس: شبكة mesh بـ **PAN ID = 1**، وهو نفس رقم سؤال الحالة في الامتحان).\n\n### 3) الطبقة الفيزيائية لـ 802.15.4 (الشريحتان 75–76)\n- **27 قناة** في **3 نطاقات**: **2.4 GHz** ISM العالمي، **915 MHz** ISM الأمريكي، **868 MHz** SRD الأوروبي (النطاقات تحت 1 GHz **إقليمية**).\n- الإصدار الأول **802.15.4-2003** بتعديل **DSSS**:\n\n| النطاق | القنوات | المعدل |\n|---|---|---|\n| 2.4 GHz | **16** | **250 kbps** |\n| 915 MHz | **10** | **40 kbps** |\n| 868 MHz | **1** | **20 kbps** |\n| **المجموع** | **27** | |\n\n- المراجعات اللاحقة (2006، 2011، 2015) أضافت **O-QPSK، BPSK، ASK مع PSSS** ← رفع المعدل الأقصى إلى **100 kbps (868 MHz)** و **250 kbps (915 MHz)**.\n- **إطار PHY:** **Synchronization header** = **Preamble 32 بت (4 بايت)** (بداية الإطار والتزامن) + **SFD** (المحتوى يبدأ الآن)؛ ثم **PHY header** (طول الإطار، أي حجم **PSDU**)؛ ثم **PSDU** (الحمولة = إطار MAC).\n\n### 4) طبقة MAC لـ 802.15.4 (الشرائح 77–80)\n- **وظائفها:** إدارة الوصول لقناة PHY (مشاركة التردد، جدولة الإطارات)، **beaconing** للمنسقات (لتنضم الأجهزة الجديدة)، **ربط وفك ربط (association / disassociation)** بالـ PAN، **الأمن** والاتصال الموثوق.\n- **4 أنواع إطارات** (تُحمل كحمولة PHY): **Data**، **Beacon** (من PAN coordinator)، **Acknowledgment**، **MAC command** (تحكم).\n- **بنية إطار MAC:** **Header** (Frame Control، **Sequence Number**، حقول العنونة) + **Payload** (حسب النوع) + **Footer** = **FCS** لكشف الأخطاء.\n- **العنونة:** كل جهاز له **عنوان موسّع 64 بت (EUI-64)** فريد؛ وللكفاءة يمكن تعيين **عنوان قصير 16 بت** داخل الـ PAN (حمل أقل، لكن قد تحد منه بروتوكولات الطبقات العليا).\n\n### 5) وضعا التشغيل: beacon-enabled و non-beacon (الشرائح 81–86) ⭐\n| | **Beacon-enabled** (متزامن) | **Non-beacon** (موزع) |\n|---|---|---|\n| المنارات | **PAN coordinator يرسل beacons دورية** | **لا يرسل beacons** |\n| البنية | **superframe** | بلا superframe |\n| الوصول | **slotted CSMA/CA** (CAP) + **GTS بلا تنافس** (CFP) | **unslotted CSMA/CA** فقط |\n| التزامن | نعم | **لا حاجة** |\n| الطاقة | **موفر** (نوم في الفترة الخاملة) | **أقل توفيراً** (الأجهزة تستمع أكثر) |\n| المزايا | يدعم التنافس وبلا تنافس | **أبسط وأسهل** |\n| يناسب | شبكات حساسات تحتاج تزامناً وتوفير طاقة | الشبكات **الصغيرة أو قليلة الحمل**، peer-to-peer |\n| العيوب | أعقد | **لا GTS** (لا CFP) |\n\n**الـ Superframe (الشرائح 83–85):**\n- يبدأ **بـ beacon** من PAN coordinator.\n- **Active period**: **16 slot**:\n  - **CAP** (Contention Access Period): الأجهزة تتنافس بـ **slotted CSMA/CA**.\n  - **CFP** (Contention-Free Period): حتى **7 GTS** (Guaranteed Time Slots) محجوزة للعقد التي تحتاج **عرض نطاق مضمون** (بيانات حرجة زمنياً)، **بلا تصادم**.\n- **Inactive period**: الأجهزة **تنام** لتوفير الطاقة.\n- **أدواره الأربعة:** 1. **التزامن** (كل الأجهزة نشطة/خاملة معاً)؛ 2. **تنظيم الوصول** (فترات نشطة وخاملة)؛ 3. **كفاءة الطاقة** (النوم)؛ 4. **إدارة المرور** (CAP و CFP).\n\n### 6) الوصول و CSMA/CA في 802.15.4 (الشرائح 87–90)\n- المعيار يستعمل **FDMA لتعريف القنوات**؛ وقناة تردد واحدة **تتشاركها كل عقد الشبكة**.\n- **نهجان للـ MAC:**\n  1. **Coordinator-based**: منسق مركزي يعطي التزامن وبنية الوصول: **بلا تنافس** (GTS) و**بالتنافس المتزامن** (slotted).\n  2. **Distributed**: peer-to-peer **بلا تزامن**، **تنافس فقط** (unslotted).\n- تجنب التصادم: **TDMA** (في الفترات المتزامنة) و **CSMA/CA** (للوصول الديناميكي).\n- **CSMA/CA في 802.15.4:** آلية backoff يتتبعها **NB** (عدد المحاولات)، و**BE** (backoff exponent) **يزيد بعد كل مرحلة**. قيمة الانتظار في المرحلة j عشوائية في $[0, W_j - 1]$. الوحدة الزمنية **aUnitBackoffPeriod** (ثابت PHY).\n- المرسل يقوم بـ **CCA (Clear Channel Assessment)** لمدة $t_{CCA}$؛ إذا كانت القناة مشغولة **يستمر في backoff**؛ إذا وصل NB إلى **حد أقصى** ← **فشل الإرسال**. الإطارات تُؤكَّد بـ ACK بعد زمن أكبر من **aTurnaroundTime**، والإرسالات المتتالية يفصلها **IFS**.\n\n### 7) LPWAN: التعريف والطوبولوجيا والمعمارية (الشرائح 63–71)\n- **LPWAN** لنشر IoT **واسع النطاق**: أجهزة منخفضة الطاقة تتصل **عبر مسافات واسعة بتكلفة ومعدل منخفضين**. بروتوكولات: **LoRa، SigFox، NB-IoT، LTE-M، IEEE 802.15.4k/g**. تختلف عن Wi-Fi و Bluetooth و ZigBee **بالتغطية الواسعة**، وتعمل معها في شبكات غير متجانسة. غالباً **مكدسات خاصة**، وتعتمد على **البوابات** لتوافق IP.\n- **الطوبولوجيا:**\n\n| | **Star (star-on-stars)** | **Mesh** (full أو partial) |\n|---|---|---|\n| المزايا | **قفزة واحدة** عبر بوابة مركزية؛ بسيط، كفء، **يوفر البطارية** | مسارات متعددة، توسع، اتصال ثنائي، **إصلاح ذاتي** |\n| العيوب | **عطل البوابة يفصل كل العقد** | تأخير أكبر، تعقيد وتكلفة، **طاقة أكثر** (multi-hop) |\n\n- **صنفان:** **غير مرخّص** (LoRa، SigFox) و **خلوي مرخّص 3GPP** (LTE-M، NB-IoT).\n- **كيانات LPWAN القياسية (5):** **الأجهزة** (جمع وإرسال)، **محطات الوصول القاعدية** (إدارة الروابط الراديوية)، **البوابات/المركّزات** (المرور بين المحطات وشبكة IoT)، **نواة الشبكة** (edge computing وتخزين)، **خوادم الشبكة والتطبيقات** (إدارة الأجهزة، توجيه، أمن، تخزين، تحليل). المعمارية الأساسية **star**.\n- **خلوي مقابل غير خلوي:**\n  - **خلوي**: يحتاج **ترخيصاً**، يستعمل بنية المشغلين، يحتاج رابطاً موثوقاً مع المحطة ← **المناطق الكثيفة** (مدن، أحياء، مناطق صناعية). المعايير: **EC-GSM-IoT، LTE-M (Cat. M1)، NB-IoT** في طيف LTE (**700 MHz–3.5 GHz**).\n  - **غير خلوي**: نطاقات **ISM غير مرخصة**، بلا بنية مشغل؛ الأجهزة ترسل مباشرة أو عبر بوابات. أمثلة: LoRa، **Sigfox، Weightless، RPMA، Symphony Link، Wize، DASH7**؛ **sub-GHz**، من **~100 bps إلى 250 kbps**، ومن **2 إلى 100 km** ← **المناطق النائية والجبلية**.\n- **معمارية هجينة:** عدة تقنيات LPWAN (LoRa + Sigfox) لتغطية أكبر؛ نواة الشبكة تدير التسجيل والمصادقة والموارد والمرور.\n\n### 8) متطلبات MAC في IoT (الشريحتان 73–74)\n- **Throughput** (أقصى إنتاجية بأقل حمل = طاقة أقل)، **Energy efficiency** (جداول نوم، التحكم في القدرة)، **Delay** (تأخير منخفض للتطبيقات الحساسة)، **Scalability** (شبكات كبيرة متغيرة، انضمام ومغادرة متكررة).\n- آليات الوصول تجمع عادة **الوصول العشوائي** و **المجدول**.\n\n### 9) LoRa و LoRaWAN (الشرائح 91–112)\n**أ) الطبقات:**\n- **LoRa (PHY):** طوّرته **Semtech** (انظر ملاحظات المصدر حول «فرنسا»). تعديل **CSS (Chirp Spread Spectrum)** ← مدى أطول، معدل أقل. **sub-GHz ISM** (868 MHz في أوروبا). المعدل يتحكم فيه **Spreading Factor (SF)**: **SF أصغر = أسرع لكن أقصر مدى**. أهم المعاملات: **bandwidth، spreading factor، frequency، coding rate (CR)**.\n- **LoRaWAN (Data Link / MAC):** من **LoRa Alliance**؛ **بروتوكول MAC سحابي** فوق LoRa، يعطي حلاً **من طرف إلى طرف** (مكدس كامل).\n\n**ب) المكونات:**\n| المكون | الدور |\n|---|---|\n| **End devices** | ببطاريات، حساسات/مشغلات، uplink و downlink مع البوابات؛ **3 فئات A، B، C** |\n| **Gateways** | **جسر** بين الأجهزة و Network Server، تمرير بتعديل LoRa |\n| **Network Server** | يدير الشبكة: **المصادقة، التشفير، توجيه البيانات** لخادم التطبيق، **حذف المكرر** |\n| **Application Server** | يفسر بيانات الحساسات ويولّد حمولة downlink |\n\n- **الطوبولوجيا: star-of-stars** (بلا عناصر توجيه): الأجهزة ← بوابة أو أكثر (star)؛ البوابات ← Network Server عبر **IP** (star)؛ Network Server ← Application servers عبر IP و APIs.\n- **أنواع الشبكات:** **عامة** (بنية مشغل) و **خاصة** (بواباتك وخوادمك: رخيصة للمساحات الصغيرة وسرية أكثر).\n\n**ج) الشبكة و MAC:**\n- حزم صغيرة، طاقة قليلة، **كيلومترات**، **قفزة واحدة** إلى البوابة. اتصال **آمن ثنائي الاتجاه**.\n- أجهزة LoRa تتكلم **مع أجهزة LoRa فقط**؛ **LoRa لا يدعم IP أصلياً**.\n- **MAC = ALOHA**: الإرسال **دون انتظار قناة خالية** ← توفير الطاقة (**لا تزامن**). مع تعديل CSS التصادمات **قليلة**.\n- كشف وتصحيح الأخطاء عبر **coding rate**؛ الأمن **AES**.\n\n**د) صيغة الإطار:**\n- **Uplink**: Preamble + PHY header (مع CRC) + PHY payload + **CRC**. **Downlink**: نفسه **بلا CRC الأخير**. الـ preamble رموز متكررة (12 في المثال) ثم رموز معكوسة (2.25).\n- **PHY payload لـ LoRaWAN:** **MAC header 1 بايت** (نوع الرسالة) + **MAC payload** + **4 بايت** (تسميها الشريحة CRC). **الإطار أقل من 250 بايت** حسب SF.\n- **MAC payload للبيانات:** **عنوان قصير للجهاز (4 بايت)**، **bitmap** (أعلام ACK، frame pending…)، **عداد** (كشف الفقد والتكرار)، **options** (أوامر MAC)، **port** (تعريف التطبيق).\n- **6 أنواع رسائل MAC (v1.0.x):** **Join request**، **Join accept** (التفعيل OTA)، **Unconfirmed data up/down**، **Confirmed data up/down**.\n- **الاتجاه:** أساساً **uplink** (عبر **عدة بوابات**)، و**downlink** عبر **بوابة واحدة** (لتوفير طاقة الجهاز). **Confirmed** (ACK وإعادة) مقابل **Unconfirmed** (الفقد يعالجه التطبيق).\n\n**هـ) العنونة (3 معرّفات):**\n- **DevEUI**: معرّف **عالمي للجهاز**، **EUI-64**.\n- **AppEUI**: معرّف **عالمي للتطبيق** (مزود التطبيق)، **EUI-64**.\n- **DevAddr**: عنوان **32 بت** = **NwkID 7 بت** + **NwkAddr 25 بت**.\n\n**و) فئات الأجهزة:**\n| الفئة | الاستقبال | الطاقة |\n|---|---|---|\n| **A** (**إلزامية**، الكل يبدأ بها) | **نافذتا استقبال قصيرتان RX1 و RX2 بعد كل uplink**؛ RX1 نفس القناة و SF، RX2 قناة و SF مستقلان؛ وصول **ALOHA** على قناة عشوائية؛ لا يعيد نفس النطاق الفرعي قبل **TOFF** (**duty cycle** مثلاً **1% في أوروبا**) | **الأكثر توفيراً** |\n| **B** (اختيارية) | **beacon** دوري من Network Server عبر البوابات للتزامن + **ping slots** في أوقات شبه عشوائية ← **تأخير downlink محدود** | متوسطة |\n| **C** (اختيارية) | **RX2 مفتوحة دائماً** حتى الـ uplink التالي ← استقبال **في أي وقت تقريباً** | **الأقل توفيراً** |\n\n- في Class A: الجهاز ينتظر ACK في RX1؛ إن لم يصل يفتح RX2؛ كل نافذة تبقى مفتوحة بقدر كشف preamble، وتمتد إذا كُشف.\n\n**ز) الآليات:**\n- **ADR (Adaptive Data Rate):** يتحكم فيه Network Server أو التطبيق؛ يضبط **DR و قدرة الإرسال** حسب القناة. إذا تجاوزت الإطارات غير المؤكدة حداً: **القدرة إلى الأقصى** و **DR ينخفض (SF يزيد)**.\n- **إعادة الإرسال:** الإطار المؤكد بلا ACK يُعاد **على قناة جديدة**.\n- **التفعيل:** **ABP** (Activation By Personalization: المفاتيح **مُعدّة مسبقاً**) أو **OTAA** (Over The Air Activation: المفاتيح **عبر تبادل مع الشبكة**، Join request / Join accept).\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 10) حل أسئلة الامتحان من هذا الدرس\n<span class=\"label-src\">من امتحان 2025/26</span>\n- **QCM 2: «Which of the following are true about beacon-enabled mode?»**\n  - a) Superframe structure defines active and inactive periods ✅ (الشريحة 83).\n  - b) Nodes sleep during inactive periods to save energy ✅ (الشريحتان 83–84).\n  - c) Beacon-enabled mode is **mandatory** for all IEEE 802.15.4 networks ❌: يوجد **وضع non-beacon** (الشريحة 81).\n  - d) PAN coordinator transmits periodic beacons for synchronization ✅ (الشريحة 82).\n  - **الجواب: a، b، d.**\n- **صح/خطأ 3: «FFD can act as a coordinator, a router, or an end device, whereas RFD is limited to being an end device»** = **True** (الشريحة 60).\n- **سؤال الحالة Q5.1:** «ما التقنية المناسبة؟» ← **IEEE 802.15.4 (PHY/MAC) + 6LoWPAN (تكييف IPv6)**؛ «الطوبولوجيا؟» ← **mesh** (روابط بين العقد في الشكل) مع **edge router** كـ PAN coordinator (FFD)، والعقد الطرفية قد تكون RFD.\n\n### 11) CSMA/CA في 802.15.4 بالأرقام\n[ناقص: يحتاج المصدر] صيغة $W_j$ في الشريحة 88 **صورة**. القيم **الافتراضية** في معيار IEEE 802.15.4 (للفهم):\n- $BE$ يبدأ من **macMinBE = 3**، والانتظار عشوائي في $[0, 2^{BE} - 1]$ وحدة **aUnitBackoffPeriod** (أي $W_j = 2^{BE}$).\n- بعد كل CCA مشغول: $NB \\leftarrow NB + 1$ و $BE \\leftarrow \\min(BE + 1, \\text{macMaxBE} = 5)$.\n- إذا تجاوز NB **macMaxCSMABackoffs = 4** ← **فشل الوصول للقناة**.\n- مثال: المحاولة 1: [0, 7]، المحاولة 2: [0, 15]، ثم [0, 31]، [0, 31]، [0, 31]، ثم فشل.\n- **الفرق مع 802.11:** في 802.15.4 **لا يُجمَّد** العداد بالاستماع المستمر (لتوفير الطاقة)، بل يُفحص القناة **مرة (CCA)** بعد انتهاء العد.\n\n### 12) مثال: تقسيم DevAddr\nDevAddr = **0x26011BDA** = `0010011 0000000010001101111011010` (32 بت).\n- أول **7 بت** = `0010011` = **0x13 = 19** ← **NwkID**.\n- الباقي **25 بت** = **0x011BDA** ← **NwkAddr**.\n- المعنى: الشبكة رقم 19، والجهاز رقم 72666 داخلها؛ و 25 بت تكفي لـ $2^{25} \\approx 33.5$ مليون جهاز لكل شبكة.\n\n### 13) أخطاء وتناقضات في الشرائح\n- **الشريحة 58:** WPAN «**hundreds of meters**» يتناقض مع Cours_00 الشريحة 93 (LR-WPAN **~10 m**). المعتمد لـ 802.15.4: **~10 m** (حتى عشرات الأمتار).\n- **الشريحة 61:** «mesh-over»: المصطلح المعتمد في Cours_04 والمراجع هو **route-over** (التوجيه في طبقة IP).\n- **الشريحة 92:** «Developed by Semtech Corporation **in France**»: LoRa طوّرته شركة **Cycleo** الفرنسية (Grenoble)، و**اشترتها Semtech** (شركة أمريكية) سنة 2012. و«**scattering coefficient**» ترجمة خاطئة لـ **spreading factor**.\n- **الشريحة 99:** «ALOHA, **a simplified version of CSMA/CA**» **خطأ**: ALOHA **لا يستمع للقناة إطلاقاً**، فهو أبسط من CSMA وليس نسخة من CSMA/CA. وعبارة «suitable for dense, **low-latency** deployments» مبالغة: LoRaWAN معروف بتأخير **غير مضمون** (خاصة Class A).\n- **الشريحة 103:** الحقل ذو **4 بايت** في نهاية PHY payload لـ LoRaWAN اسمه **MIC (Message Integrity Code)**، وهو **رمز سلامة مشفر (AES-CMAC)**، **ليس CRC**. الـ CRC موجود في **طبقة LoRa PHY** (الشريحة 100).\n"
+ },
+ "example": {
+  "title": "مثال محلول: صمم شبكة 802.15.4 لمبنى، واختر فئة LoRaWAN لعداد مياه",
+  "src": "course",
+  "md": "**الوضعية 1:** مبنى فيه 40 حساس حرارة (بطاريات)، 5 كواشف دخان يجب أن **تصل إنذاراتها في وقت مضمون**، وبوابة متصلة بالكهرباء.\n\n- **الأجهزة:** البوابة = **FFD** و **PAN coordinator**؛ موجهات في الممرات = **FFD (coordinators)**؛ الحساسات = **RFD** (أجهزة نهائية بلا توجيه).\n- **الوضع:** **beacon-enabled**: superframe بفترة **نوم** طويلة لتوفير البطارية؛ الحساسات تتنافس في **CAP (slotted CSMA/CA)**؛ كواشف الدخان تأخذ **GTS في CFP** (حتى 7) ← وقت مضمون بلا تصادم.\n- **الطوبولوجيا:** **cluster tree / mesh** لتغطية المبنى؛ كل العقد بنفس **PAN ID**.\n\n**الوضعية 2:** عداد مياه في قرية بعيدة، يرسل قراءة مرة في اليوم، ويستقبل أمر «إغلاق الصمام» نادراً، وبطاريته يجب أن تدوم 10 سنوات.\n- **LoRaWAN Class A**: الأكثر توفيراً؛ الأمر يصل في **RX1/RX2 بعد uplink اليوم التالي** (تأخير مقبول).\n- لو كان الأمر يجب أن يصل خلال دقائق ← **Class B** (ping slots). ولو كان الجهاز موصولاً بالكهرباء ← **Class C**.\n- التفعيل المفضل: **OTAA** (مفاتيح جلسة تُولّد عبر Join، أكثر أماناً من ABP الثابتة).\n\n**Answer (English, exam style):** *In the building, the mains-powered gateway is an FFD acting as PAN coordinator, the corridor routers are FFD coordinators, and the temperature sensors are RFDs (end devices without routing). The network runs in beacon-enabled mode: the superframe gives the sensors an inactive period to sleep, the sensors compete with slotted CSMA/CA in the CAP, and the smoke detectors receive guaranteed time slots (up to seven GTS) in the CFP, so their alarms are delivered without collision. For the remote water meter, LoRaWAN Class A is the best choice because it is the most energy-efficient: the valve command is delivered in the RX1 or RX2 window that follows the daily uplink. Class B would be needed for bounded downlink latency and Class C for a mains-powered device. OTAA activation is preferred because session keys are obtained through the join procedure.*"
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "Superframe في 802.15.4 (الشرائح 83–85)",
+   "nodes": [
+    {
+     "t": "Beacon",
+     "d": "PAN coordinator: synchronization"
+    },
+    {
+     "t": "CAP",
+     "d": "slotted CSMA/CA (contention)"
+    },
+    {
+     "t": "CFP",
+     "d": "up to 7 GTS (no contention)"
+    },
+    {
+     "t": "Inactive period",
+     "d": "all devices sleep"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "LoRaWAN: star-of-stars (الشرائح 95–96)",
+   "nodes": [
+    {
+     "t": "End devices",
+     "d": "LoRa (CSS), ALOHA, classes A/B/C"
+    },
+    {
+     "t": "Gateways",
+     "d": "bridge, forward over IP"
+    },
+    {
+     "t": "Network Server",
+     "d": "authentication, encryption, de-duplication, routing"
+    },
+    {
+     "t": "Application Server",
+     "d": "interprets data, builds downlink"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "إطار PHY في 802.15.4 (الشريحة 76)",
+   "nodes": [
+    {
+     "t": "Preamble",
+     "d": "32 bits: synchronization"
+    },
+    {
+     "t": "SFD",
+     "d": "start of frame"
+    },
+    {
+     "t": "PHY header",
+     "d": "frame length"
+    },
+    {
+     "t": "PSDU",
+     "d": "payload = MAC frame"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "LR-WPAN",
+   "ar": "شبكة شخصية لاسلكية منخفضة المعدل"
+  },
+  {
+   "term": "FFD",
+   "ar": "جهاز كامل الوظائف: منسق أو موجه أو نهائي"
+  },
+  {
+   "term": "RFD",
+   "ar": "جهاز مبسط: نهائي فقط، يتصل بـ FFD"
+  },
+  {
+   "term": "PAN coordinator",
+   "ar": "منسق الشبكة: إعدادها وتزامنها وربط الأجهزة"
+  },
+  {
+   "term": "PAN ID",
+   "ar": "معرّف الشبكة الفريد المشترك بين عقدها"
+  },
+  {
+   "term": "Cluster tree",
+   "ar": "شجرة عناقيد: اتصال غير مباشر لتوسيع المدى"
+  },
+  {
+   "term": "Mesh-under / route-over",
+   "ar": "توجيه في الطبقة 2 / في طبقة IP"
+  },
+  {
+   "term": "SFD",
+   "ar": "محدد بداية الإطار"
+  },
+  {
+   "term": "PSDU",
+   "ar": "حمولة الطبقة الفيزيائية"
+  },
+  {
+   "term": "FCS",
+   "ar": "تسلسل فحص الإطار لكشف الأخطاء"
+  },
+  {
+   "term": "Beacon-enabled mode",
+   "ar": "وضع متزامن بمنارات دورية و superframe"
+  },
+  {
+   "term": "Superframe",
+   "ar": "بنية زمنية: فترة نشطة (CAP + CFP) وفترة نوم"
+  },
+  {
+   "term": "GTS",
+   "ar": "فترة زمنية مضمونة (حتى 7) في CFP"
+  },
+  {
+   "term": "CCA",
+   "ar": "تقييم خلو القناة قبل الإرسال"
+  },
+  {
+   "term": "Backoff exponent (BE)",
+   "ar": "أس الانتظار العشوائي، يزيد بعد كل فشل"
+  },
+  {
+   "term": "Spreading factor (SF)",
+   "ar": "معامل النشر في LoRa: أكبر = أبعد وأبطأ"
+  },
+  {
+   "term": "Star-of-stars",
+   "ar": "نجوم متداخلة: أجهزة-بوابات-خادم"
+  },
+  {
+   "term": "Network server",
+   "ar": "خادم الشبكة: مصادقة، تشفير، حذف المكرر"
+  },
+  {
+   "term": "DevEUI / AppEUI",
+   "ar": "معرّف الجهاز / التطبيق العالمي (EUI-64)"
+  },
+  {
+   "term": "DevAddr",
+   "ar": "عنوان 32 بت: NwkID 7 + NwkAddr 25"
+  },
+  {
+   "term": "Duty cycle",
+   "ar": "نسبة زمن الإرسال المسموح (1% في أوروبا)"
+  },
+  {
+   "term": "ADR",
+   "ar": "ضبط تلقائي للمعدل وقدرة الإرسال"
+  },
+  {
+   "term": "ABP / OTAA",
+   "ar": "تفعيل بمفاتيح مسبقة / عبر الهواء"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "FFD مقابل RFD ⭐",
+   "count": "مقارنة",
+   "remember": "- **FFD**: كل القدرات (توجيه، ربط، تكوين الشبكة)؛ **PAN coordinator** أو **coordinator** أو نهائي؛ يتصل **بأي جهاز**.\n- **RFD**: مبسط، **جهاز نهائي فقط** (حساس، مفتاح)، **بلا توجيه**، يتصل **بـ FFD فقط**.\n- الشبكة تحتاج **FFD واحداً على الأقل** كـ PAN coordinator.",
+   "exam": "IEEE 802.15.4 defines two device types. A full function device (FFD) supports all capabilities (routing, association, network formation) and can act as the PAN coordinator, which sets up and synchronizes the network, as a coordinator providing local synchronization and routing, or as an end device; it can communicate with any device. A reduced function device (RFD) is a simplified device limited to the end-device role (e.g. a sensor or a switch), has no routing capability and communicates only with an FFD. Every network needs at least one FFD acting as PAN coordinator.",
+   "hook": "**«الأستاذ يدير ويوصل، والتلميذ يجيب فقط»**.",
+   "one": "كامل أم مبسط."
+  },
+  {
+   "id": "m2",
+   "title": "IEEE 802.15.4: نظرة عامة",
+   "count": "5 نقاط",
+   "remember": "- يعرّف **PHY + MAC** لـ **LR-WPAN** (+ LLC من 802.2)؛ أساس ZigBee و Thread و 6LoWPAN.\n- طوبولوجيا: **star، peer-to-peer، mesh، cluster tree**.\n- التوجيه **ليس** في MAC: mesh-under (L2) أو route-over (L3، RPL).\n- **PAN ID** فريد مشترك.\n- عناوين: **EUI-64** و**قصير 16 بت**.",
+   "exam": "IEEE 802.15.4 is the IEEE standard that defines the physical (PHY) and medium access control (MAC) layers of low-rate wireless personal area networks (LR-WPAN), with an LLC from IEEE 802.2; ZigBee, Thread and 6LoWPAN build on it. It supports star, peer-to-peer and mesh topologies, including the cluster tree. Its MAC does not define mesh routing, which is done either at layer 2 (mesh-under) or at layer 3 (route-over, e.g. RPL). Each PAN has a unique PAN ID shared by all its nodes, and devices are addressed by a unique 64-bit extended address (EUI-64) or by a 16-bit short address assigned inside the PAN.",
+   "hook": "**«طبقتان، أربع طوبولوجيات، معرّف واحد، عنوانان»**.",
+   "one": "الأساس الراديوي لـ 6LoWPAN."
+  },
+  {
+   "id": "m3",
+   "title": "PHY: 27 قناة في 3 نطاقات",
+   "count": "3 نطاقات",
+   "remember": "- **2.4 GHz**: 16 قناة، **250 kbps** (عالمي).\n- **915 MHz**: 10 قنوات، **40 kbps** (أمريكا).\n- **868 MHz**: قناة واحدة، **20 kbps** (أوروبا).\n- 2003: DSSS؛ لاحقاً O-QPSK، BPSK، ASK+PSSS ← 100 و 250 kbps.\n- إطار: Preamble (32 بت) + SFD + PHR (الطول) + PSDU.",
+   "exam": "The IEEE 802.15.4 physical layer specifies 27 channels in three bands: 16 channels at 250 kbps in the global 2.4 GHz ISM band, 10 channels at 40 kbps in the US 915 MHz ISM band, and 1 channel at 20 kbps in the European 868 MHz SRD band (802.15.4-2003, DSSS). Later revisions added O-QPSK, BPSK and ASK with PSSS, raising the sub-GHz rates to 100 kbps (868 MHz) and 250 kbps (915 MHz). The PHY frame has a synchronization header (32-bit preamble and start-of-frame delimiter), a PHY header carrying the frame length, and the PSDU payload.",
+   "hook": "**«16 + 10 + 1 = 27؛ 250، 40، 20»**.",
+   "one": "قنوات ومعدلات 802.15.4."
+  },
+  {
+   "id": "m4",
+   "title": "MAC: الوظائف والإطارات",
+   "count": "4 وظائف + 4 إطارات",
+   "remember": "- وظائف: الوصول للقناة · **beaconing** · **association/disassociation** · الأمن والموثوقية.\n- إطارات: **Data · Beacon · ACK · MAC command**.\n- بنية: Header (frame control، sequence number، عناوين) + Payload + Footer (**FCS**).",
+   "exam": "The 802.15.4 MAC layer manages access to the PHY channel (frequency sharing, frame scheduling), network beaconing by coordinators so that new devices can join, PAN association and disassociation, device security and reliable communication between MAC entities. It uses four frame types carried as PHY payload: data frames, beacon frames sent by PAN coordinators, acknowledgment frames and MAC command frames. Each frame has a header (frame control, sequence number, addressing fields), a payload that depends on the frame type, and a footer with a frame check sequence (FCS) for error detection.",
+   "hook": "**«بيانات، منارة، شكر، أمر»**.",
+   "one": "أربعة إطارات MAC."
+  },
+  {
+   "id": "m5",
+   "title": "Beacon-enabled مقابل Non-beacon ⭐",
+   "count": "مقارنة 6 نقاط",
+   "remember": "- **Beacon**: منارات دورية من PAN coordinator · superframe · **slotted CSMA/CA + GTS** · **نوم = توفير طاقة** · للحساسات المتزامنة.\n- **Non-beacon**: لا منارات · **unslotted CSMA/CA** · لا تزامن · **أبسط** · أقل توفيراً · **لا GTS** · للشبكات الصغيرة.\n- beacon **ليس إلزامياً** (فخ QCM 2).",
+   "exam": "IEEE 802.15.4 has two MAC modes. In beacon-enabled (synchronized) mode, the PAN coordinator periodically sends beacon frames that synchronize the devices and start a superframe; it is energy-efficient because nodes sleep during the inactive period, and it supports both contention-based access (slotted CSMA/CA) and contention-free access (GTS); it suits sensor networks that need synchronization and energy saving. In non-beacon-enabled (distributed) mode, there are no beacons and no superframe, devices use unslotted CSMA/CA without synchronization; it is simpler and suits small or lightly loaded networks, but it is less energy-efficient and offers no guaranteed time slots. Beacon-enabled mode is therefore not mandatory.",
+   "hook": "**«مدرسة بجرس أم سوق بلا مواعيد»**.",
+   "one": "متزامن موفر أم بسيط موزع."
+  },
+  {
+   "id": "m6",
+   "title": "الـ Superframe",
+   "count": "بنية + 4 أدوار",
+   "remember": "- يبدأ **بـ beacon**.\n- **Active period = 16 slot**: **CAP** (slotted CSMA/CA) + **CFP** (حتى **7 GTS**).\n- **Inactive period**: نوم.\n- أدوار: تزامن · تنظيم الوصول · كفاءة الطاقة · إدارة المرور.",
+   "exam": "In beacon-enabled mode, the superframe starts with a beacon sent by the PAN coordinator and is divided into an active period and an inactive period. The active period has 16 slots: the contention access period (CAP), where devices compete with slotted CSMA/CA, and the contention-free period (CFP), with up to seven guaranteed time slots (GTS) reserved for nodes that need dedicated bandwidth for time-critical data. During the inactive period devices sleep to save energy. The superframe therefore provides synchronization, organization of channel access, energy efficiency and traffic management.",
+   "hook": "**«جرس، 16 حصة (منافسة + 7 محجوزة)، ثم نوم»**.",
+   "one": "جدول زمني للقناة."
+  },
+  {
+   "id": "m7",
+   "title": "LPWAN: المعمارية والصنفان",
+   "count": "5 كيانات + مقارنة",
+   "remember": "- كيانات: أجهزة · محطات قاعدية · بوابات/مركّزات · نواة · خوادم الشبكة والتطبيق.\n- **خلوي** (LTE-M، NB-IoT، EC-GSM-IoT): مرخّص، بنية مشغل، مدن.\n- **غير خلوي** (LoRa، Sigfox، DASH7…): ISM، بلا مشغل، 100 bps–250 kbps، 2–100 km، مناطق نائية.\n- Star (بسيط، يوفر البطارية؛ عطل البوابة) مقابل mesh (مسارات، إصلاح ذاتي؛ طاقة وتأخير).",
+   "exam": "LPWANs connect low-power devices over wide areas at low cost and low data rate. A basic LPWAN architecture is a star network made of LPWAN devices, base access stations that manage radio links, gateways or concentrators, a network core, and network and application servers for device management, routing, security, storage and analytics. Cellular LPWANs (EC-GSM-IoT, LTE-M, NB-IoT) use licensed LTE spectrum and operator infrastructure, which suits dense urban areas. Non-cellular LPWANs (LoRa, Sigfox, Weightless, DASH7) use unlicensed sub-GHz ISM bands without operators, with about 100 bps to 250 kbps over 2 to 100 km, which suits remote areas. Star topologies are simple and save battery but depend on the gateway; mesh topologies offer multiple paths and self-healing at the cost of latency, complexity and energy.",
+   "hook": "**«مرخّص في المدينة، مجاني في الجبل»**.",
+   "one": "خلوي أم ISM."
+  },
+  {
+   "id": "m8",
+   "title": "LoRa و LoRaWAN: الطبقات والمكونات",
+   "count": "طبقتان + 4 مكونات",
+   "remember": "- **LoRa** = PHY (Semtech): **CSS**، sub-GHz (868 MHz)، **SF** أصغر = أسرع وأقصر.\n- **LoRaWAN** = MAC سحابي (LoRa Alliance)، end-to-end.\n- End devices · **Gateways** (جسر) · **Network Server** (مصادقة، تشفير، حذف مكرر) · **Application Server**.\n- **Star-of-stars**، قفزة واحدة، **ALOHA**، **AES**، لا IP أصلي.",
+   "exam": "LoRa is the physical layer developed by Semtech: it uses chirp spread spectrum modulation in unlicensed sub-GHz ISM bands (868 MHz in Europe), and the spreading factor sets the trade-off between data rate and range (a lower SF is faster but shorter). LoRaWAN, specified by the LoRa Alliance, is the cloud-based MAC layer on top of LoRa. Its components are battery-powered end devices (classes A, B, C), gateways that bridge the devices to the network server, the network server that handles authentication, encryption, de-duplication and routing, and application servers that interpret the data. It uses a star-of-stars topology with single-hop links, ALOHA-based access and AES security, and does not natively support IP.",
+   "hook": "**«LoRa راديو، LoRaWAN قواعد»**.",
+   "one": "طبقة فيزيائية + طبقة MAC."
+  },
+  {
+   "id": "m9",
+   "title": "فئات LoRaWAN: A و B و C",
+   "count": "3",
+   "remember": "- **A** (إلزامية): **RX1 و RX2 بعد كل uplink**؛ ALOHA؛ duty cycle (1%)؛ **الأكثر توفيراً**.\n- **B** (اختيارية): **beacons** + **ping slots** ← downlink بتأخير محدود.\n- **C** (اختيارية): **RX2 مفتوحة دائماً** ← استقبال شبه فوري؛ **الأقل توفيراً**.",
+   "exam": "LoRaWAN defines three device classes. Class A is mandatory and the most energy-efficient: devices sleep most of the time, transmit asynchronously with ALOHA, and after each uplink open two short receive windows, RX1 (same channel and spreading factor as the uplink) and RX2 (independent channel and SF); they must respect duty-cycle limits (e.g. 1% in Europe). Class B is optional: the network server sends periodic beacons through the gateways to synchronize the devices, which open ping slots at pseudo-random times, giving downlink with bounded latency. Class C is optional: the RX2 window stays open until the next uplink, so the device can receive almost at any time, but it is the least energy-efficient.",
+   "hook": "**«A يسمع بعد أن يتكلم، B يسمع في مواعيد، C يسمع دائماً»**.",
+   "one": "متى يستقبل الجهاز."
+  },
+  {
+   "id": "m10",
+   "title": "عنونة LoRaWAN، ADR، والتفعيل",
+   "count": "3 معرّفات + ADR + 2",
+   "remember": "- **DevEUI** (EUI-64، الجهاز) · **AppEUI** (EUI-64، التطبيق) · **DevAddr** 32 بت = **NwkID 7 + NwkAddr 25**.\n- **ADR**: يضبط DR والقدرة؛ فقد كثير ← قدرة قصوى و SF أكبر.\n- **ABP**: مفاتيح مسبقة؛ **OTAA**: Join request / accept.",
+   "exam": "LoRaWAN end points are identified by three identifiers: DevEUI, a global end-device identifier in IEEE EUI-64 format; AppEUI, a global application identifier (application provider), also EUI-64; and DevAddr, a 32-bit device address made of a 7-bit network identifier (NwkID) and a 25-bit network address (NwkAddr). Adaptive Data Rate (ADR), controlled by the network server, adjusts the data rate and transmission power to channel conditions; when too many uplinks are unacknowledged, power is raised to the maximum and the data rate is lowered (higher SF). Devices join the network by Activation By Personalization (ABP), with preconfigured keys, or Over-The-Air Activation (OTAA), where keys are obtained through join request and join accept messages.",
+   "hook": "**«هوية الجهاز، هوية التطبيق، عنوان في الشبكة (7 + 25)»**.",
+   "one": "من أنت، ولمن تعمل، وأين أنت."
+  },
+  {
+   "id": "m11",
+   "title": "متطلبات MAC في IoT",
+   "count": "4",
+   "remember": "**Throughput** (بأقل حمل) · **Energy efficiency** (نوم، تحكم بالقدرة) · **Delay** (منخفض) · **Scalability** (انضمام ومغادرة) ← مزيج وصول عشوائي ومجدول.",
+   "exam": "The MAC layer of IoT technologies must maximize throughput while minimizing overhead to save energy, be energy-efficient through sleep schedules and power control, guarantee low delay for time-sensitive applications, and scale to large and dynamic networks where devices join and leave frequently. To meet these requirements, IoT channel access mechanisms usually combine random access and scheduled access.",
+   "hook": "**«كثير، قليل الطاقة، سريع، ويكبر»**.",
+   "one": "أربعة أهداف لطبقة MAC."
+  }
+ ],
+ "mistakes": [
+  "قول إن **beacon-enabled إلزامي** في 802.15.4: يوجد **non-beacon** (فخ QCM 2، الخيار c).",
+  "قول إن **RFD** يمكن أن يوجه أو يكون منسقاً: RFD **جهاز نهائي فقط**.",
+  "الخلط بين **CAP** (تنافس، slotted CSMA/CA) و **CFP** (GTS بلا تنافس).",
+  "كتابة **16 GTS**: الفترة النشطة **16 slot**، والـ GTS **حتى 7** فقط.",
+  "قول إن LoRaWAN يستعمل **mesh**: يستعمل **star-of-stars** بقفزة واحدة.",
+  "قول إن **Class C** أكثر توفيراً: العكس؛ **Class A** هي الأكثر توفيراً.",
+  "الخلط بين **LoRa** (طبقة فيزيائية، CSS) و **LoRaWAN** (طبقة MAC وبروتوكول الشبكة)."
+ ],
+ "think": [
+  {
+   "q": "لماذا يرسل جهاز LoRaWAN الـ uplink عبر عدة بوابات، بينما يصله الـ downlink عبر بوابة واحدة؟",
+   "a": "الـ uplink **تلتقطه كل البوابات** التي في المدى (لا عنونة للبوابة)، وهذا يزيد الموثوقية، و **Network Server يحذف المكرر**. أما الـ downlink فيرسله الخادم عبر **أفضل بوابة واحدة** لأن الجهاز يستمع فقط في نوافذ قصيرة (RX1/RX2)، ولتوفير طاقته وطيف البوابات (الشريحة 101)."
+  },
+  {
+   "q": "لماذا يفضّل حساس بالبطارية وضع beacon-enabled، مع أنه أعقد؟",
+   "a": "لأن الـ superframe يعطي **فترة خاملة** ينام فيها الجميع **معاً**، والحساس يعرف متى يستيقظ (عند الـ beacon). في non-beacon يجب أن يستمع أكثر (المنسق لا يعطي مواعيد) فيستهلك طاقة أكبر (الشريحتان 82 و 86)."
+  },
+  {
+   "q": "لماذا تقلل LPWAN الـ MTU؟",
+   "a": "لأن **SNR منخفض** على المسافات البعيدة ← معدل إرسال منخفض جداً؛ والحزمة الكبيرة تأخذ زمن بث طويلاً (احتمال خطأ أكبر واستهلاك duty cycle). لذلك **MTU أصغر** (الشريحة 58؛ LoRaWAN أقل من 250 بايت)، وهذا سبب الحاجة إلى **ضغط الترويسات** (الدرس 8)."
+  }
+ ],
+ "check": [
+  {
+   "id": "net-06-q1",
+   "type": "tf",
+   "q": "In an IEEE 802.15.4 network, an FFD can act as a coordinator, a router, or an end device, whereas an RFD is limited to being an end device.",
+   "answer": true,
+   "explain": "⭐ صح/خطأ 3 في امتحان 2025/26 (الشريحة 60)."
+  },
+  {
+   "id": "net-06-q2",
+   "type": "mcq",
+   "q": "Which statement about beacon-enabled mode is FALSE?",
+   "options": [
+    "The superframe defines active and inactive periods",
+    "Nodes sleep during inactive periods to save energy",
+    "Beacon-enabled mode is mandatory for all IEEE 802.15.4 networks",
+    "The PAN coordinator transmits periodic beacons"
+   ],
+   "answer": 2,
+   "explain": "⭐ QCM 2: الصحيح a، b، d؛ يوجد وضع non-beacon (الشريحة 81)."
+  },
+  {
+   "id": "net-06-q3",
+   "type": "mcq",
+   "q": "How many channels does IEEE 802.15.4 define across its three bands?",
+   "options": [
+    "16",
+    "26",
+    "27",
+    "40"
+   ],
+   "answer": 2,
+   "explain": "16 (2.4 GHz) + 10 (915 MHz) + 1 (868 MHz) = 27 (الشريحة 75)."
+  },
+  {
+   "id": "net-06-q4",
+   "type": "mcq",
+   "q": "The data rate of the 2.4 GHz PHY of IEEE 802.15.4 is:",
+   "options": [
+    "20 kbps",
+    "40 kbps",
+    "250 kbps",
+    "1 Mbps"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 75."
+  },
+  {
+   "id": "net-06-q5",
+   "type": "mcq",
+   "q": "In the superframe, the contention-free period contains at most:",
+   "options": [
+    "7 GTS",
+    "16 GTS",
+    "4 GTS",
+    "27 GTS"
+   ],
+   "answer": 0,
+   "explain": "الشريحة 83: الفترة النشطة 16 slot، و CFP حتى 7 GTS."
+  },
+  {
+   "id": "net-06-q6",
+   "type": "mcq",
+   "q": "In non-beacon-enabled mode, devices access the channel using:",
+   "options": [
+    "slotted CSMA/CA and GTS",
+    "unslotted CSMA/CA",
+    "TDMA only",
+    "polling by the coordinator"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 86."
+  },
+  {
+   "id": "net-06-q7",
+   "type": "mcq",
+   "q": "Which is NOT one of the four IEEE 802.15.4 MAC frame types?",
+   "options": [
+    "Data frame",
+    "Beacon frame",
+    "RTS frame",
+    "MAC command frame"
+   ],
+   "answer": 2,
+   "explain": "الأنواع: data، beacon، acknowledgment، MAC command (الشريحة 78)."
+  },
+  {
+   "id": "net-06-q8",
+   "type": "mcq",
+   "q": "LoRaWAN uses which topology?",
+   "options": [
+    "Full mesh",
+    "Star-of-stars",
+    "Ring",
+    "Cluster tree"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 96."
+  },
+  {
+   "id": "net-06-q9",
+   "type": "mcq",
+   "q": "Which LoRaWAN class keeps RX2 open until the next uplink?",
+   "options": [
+    "Class A",
+    "Class B",
+    "Class C",
+    "All classes"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 110."
+  },
+  {
+   "id": "net-06-q10",
+   "type": "mcq",
+   "q": "The LoRaWAN DevAddr is a 32-bit address made of:",
+   "options": [
+    "a 7-bit NwkID and a 25-bit NwkAddr",
+    "a 16-bit PAN ID and a 16-bit short address",
+    "an 8-bit header and a 24-bit serial",
+    "a 64-bit EUI"
+   ],
+   "answer": 0,
+   "explain": "الشريحة 104."
+  },
+  {
+   "id": "net-06-q11",
+   "type": "tf",
+   "q": "In LoRa, a lower spreading factor gives a higher data rate but a shorter range.",
+   "answer": true,
+   "explain": "الشريحة 92."
+  },
+  {
+   "id": "net-06-q12",
+   "type": "mcq",
+   "q": "In OTAA, the end device:",
+   "options": [
+    "is preconfigured with its session keys",
+    "obtains its security keys through join request/accept exchanges",
+    "uses no encryption",
+    "joins through Class C beacons"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 112؛ ABP = مفاتيح مسبقة."
+  },
+  {
+   "id": "net-06-q13",
+   "type": "tf",
+   "q": "Each IEEE 802.15.4 PAN requires a unique PAN ID shared by all nodes within the same network.",
+   "answer": true,
+   "explain": "الشريحة 62."
+  },
+  {
+   "id": "net-06-q14",
+   "type": "short",
+   "q": "Name the four MAC requirements in IoT.",
+   "model": "High throughput with low overhead, energy efficiency (sleep schedules, power control), low delay for time-sensitive applications, and scalability for large dynamic networks."
+  },
+  {
+   "id": "net-06-q15",
+   "type": "short",
+   "q": "List the four components of a LoRaWAN network and the role of the network server.",
+   "model": "End devices, gateways, network server and application server; the network server manages the network: device authentication, data encryption, de-duplication of packets and routing data to the right application server."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "FFD / RFD ⭐",
+   "back": "منسق أو موجه أو نهائي، يتصل بالكل / نهائي فقط، بلا توجيه، مع FFD فقط"
+  },
+  {
+   "front": "802.15.4 يعرّف",
+   "back": "PHY + MAC لـ LR-WPAN"
+  },
+  {
+   "front": "27 قناة",
+   "back": "2.4 GHz: 16 × 250 kbps · 915: 10 × 40 kbps · 868: 1 × 20 kbps"
+  },
+  {
+   "front": "4 إطارات MAC",
+   "back": "Data · Beacon · ACK · MAC command"
+  },
+  {
+   "front": "عناوين 802.15.4",
+   "back": "EUI-64 (64 بت) + short (16 بت)"
+  },
+  {
+   "front": "Beacon vs Non-beacon ⭐",
+   "back": "superframe، slotted، GTS، نوم / unslotted، بسيط، لا GTS؛ beacon غير إلزامي"
+  },
+  {
+   "front": "Superframe",
+   "back": "Beacon · 16 slot (CAP + CFP حتى 7 GTS) · inactive"
+  },
+  {
+   "front": "LoRa / LoRaWAN",
+   "back": "PHY CSS (Semtech) / MAC سحابي (LoRa Alliance)"
+  },
+  {
+   "front": "مكونات LoRaWAN",
+   "back": "End devices · Gateways · Network Server · Application Server"
+  },
+  {
+   "front": "Class A · B · C",
+   "back": "RX1/RX2 بعد uplink · beacons + ping slots · RX2 دائماً"
+  },
+  {
+   "front": "DevEUI · AppEUI · DevAddr",
+   "back": "EUI-64 جهاز · EUI-64 تطبيق · 32 بت (7 + 25)"
+  },
+  {
+   "front": "ABP / OTAA",
+   "back": "مفاتيح مسبقة / Join عبر الهواء"
+  },
+  {
+   "front": "ADR",
+   "back": "يضبط DR والقدرة؛ فقد ← قدرة قصوى و SF أكبر"
+  },
+  {
+   "front": "خلوي vs غير خلوي LPWA",
+   "back": "مرخّص، مدن (LTE-M، NB-IoT) / ISM، نائية (LoRa، Sigfox)"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Slides 57–58: IoT access network, WPAN vs LPWAN (56 title only)",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Slides 59–62: IEEE 802.15.4 overview, FFD/RFD, topologies, PAN ID",
+   "where": "الشرح 2، للحفظ 1–2",
+   "ok": true
+  },
+  {
+   "src": "Slides 63–72: LPWAN definition, topologies, cellular vs non-cellular, entities, hybrid (64–65, 70, 72 images)",
+   "where": "الشرح 7، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Slides 73–74: MAC requirements in IoT (74 image)",
+   "where": "الشرح 8، للحفظ 11",
+   "ok": true
+  },
+  {
+   "src": "Slides 75–76: 802.15.4 PHY bands, channels, rates, PHY frame",
+   "where": "الشرح 3، المخطط 3، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Slides 77–80: MAC functions, frame types, frame format, addressing",
+   "where": "الشرح 4، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Slides 81–86: beacon-enabled and non-beacon modes, superframe",
+   "where": "الشرح 5، المثال، المخطط 1، للحفظ 5–6",
+   "ok": true
+  },
+  {
+   "src": "Slides 87–90: access, coordinator-based vs distributed MAC, 802.15.4 CSMA/CA (formula image)",
+   "where": "الشرح 6، أعمق 11",
+   "ok": true
+  },
+  {
+   "src": "Slides 91–100: LoRa/LoRaWAN layers, architecture, topology, network types, MAC, LoRa format (94 image)",
+   "where": "الشرح 9أ–د، المخطط 2، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Slides 101–104: directions, reliability, MAC messages, format, addressing",
+   "where": "الشرح 9د–هـ، أعمق 12، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "Slides 105–110: classes A, B, C (109 image)",
+   "where": "الشرح 9و، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "Slides 111–112: ADR, retransmissions, ABP/OTAA",
+   "where": "الشرح 9ز، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26: QCM 2, TF 3, Q5.1 (technology, topology)",
+   "where": "أعمق 10، السؤالان 1–2",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "**الشريحة 58:** WPAN «hundreds of meters» يتناقض مع Cours_00 (LR-WPAN ~10 m).",
+  "**الشريحة 61:** «mesh-over» = المصطلح المعتمد **route-over**.",
+  "**الشريحة 92:** LoRa طوّرته Cycleo (فرنسا) واشترتها Semtech؛ و«scattering coefficient» = spreading factor.",
+  "**الشريحة 99:** «ALOHA, a simplified version of CSMA/CA» خطأ: ALOHA لا يستمع للقناة. و«low-latency» مبالغة.",
+  "**الشريحة 103:** الحقل 4 بايت في نهاية PHY payload لـ LoRaWAN هو **MIC** (سلامة مشفرة)، وليس CRC.",
+  "**الشريحة 88:** صيغة $W_j$ صورة؛ القيم الافتراضية للمعيار (macMinBE = 3، macMaxBE = 5، macMaxCSMABackoffs = 4) في «أعمق 11» كتوضيح إضافي."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "المعيار **IEEE 802.15.4** يعرّف طبقتي PHY و MAC للشبكات القصيرة البطيئة قليلة الطاقة، وفوقه ZigBee و 6LoWPAN. والـ **LoRaWAN** شبكة بعيدة المدى بثلاث فئات أجهزة.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "Superframe في 802.15.4 (الشرائح 83–85)",
+    "items": [
+     {
+      "t": "Beacon",
+      "d": "PAN coordinator: synchronization"
+     },
+     {
+      "t": "CAP",
+      "d": "slotted CSMA/CA (contention)"
+     },
+     {
+      "t": "CFP",
+      "d": "up to 7 GTS (no contention)"
+     },
+     {
+      "t": "Inactive period",
+      "d": "all devices sleep"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "LoRaWAN: star-of-stars (الشرائح 95–96)",
+    "items": [
+     {
+      "t": "End devices",
+      "d": "LoRa (CSS), ALOHA, classes A/B/C"
+     },
+     {
+      "t": "Gateways",
+      "d": "bridge, forward over IP"
+     },
+     {
+      "t": "Network Server",
+      "d": "authentication, encryption, de-duplication, routing"
+     },
+     {
+      "t": "Application Server",
+      "d": "interprets data, builds downlink"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "إطار PHY في 802.15.4 (الشريحة 76)",
+    "items": [
+     {
+      "t": "Preamble",
+      "d": "32 bits: synchronization"
+     },
+     {
+      "t": "SFD",
+      "d": "start of frame"
+     },
+     {
+      "t": "PHY header",
+      "d": "frame length"
+     },
+     {
+      "t": "PSDU",
+      "d": "payload = MAC frame"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قول إن **beacon-enabled إلزامي** في 802.15.4: يوجد **non-beacon** (فخ QCM 2، الخيار c).",
+   "قول إن **RFD** يمكن أن يوجه أو يكون منسقاً: RFD **جهاز نهائي فقط**.",
+   "الخلط بين **CAP** (تنافس، slotted CSMA/CA) و **CFP** (GTS بلا تنافس)."
+  ],
+  "lesson": [
+   {
+    "h": "الجهازان FFD و RFD",
+    "md": "الجهاز FFD كامل القدرات: يوجّه ويربط، وقد يكون **منسق الشبكة**، ويتصل بأي جهاز. والجهاز RFD مبسّط: **جهاز نهائي فقط** مثل حساس، بلا توجيه، ويتصل بـ FFD فقط."
+   },
+   {
+    "h": "الطبقة المادية",
+    "md": "فيه 27 قناة: عند 2.4 GHz 16 قناة بسرعة 250 kbps، وعند 915 MHz 10 قنوات، وعند 868 MHz قناة واحدة. والطوبولوجيا: نجمة أو نظير لنظير أو شجرة. والتوجيه ليس في MAC.",
+    "v": 2
+   },
+   {
+    "h": "بمنارة أو بلا منارة",
+    "md": "مع المنارة: المنسق يرسل منارات دورية، ونستعمل superframe مع CSMA/CA بفترات، والأجهزة **تنام** فتوفر الطاقة. وبلا منارة: لا تزامن، و CSMA/CA بلا فترات."
+   },
+   {
+    "h": "الـ Superframe",
+    "md": "يبدأ بمنارة، ثم فترة نشاط من 16 فترة: جزء للتنافس CAP، وجزء محجوز CFP فيه حتى 7 فترات GTS. ثم فترة خمول ينام فيها الجميع.",
+    "v": 0
+   },
+   {
+    "h": "الـ LoRa و LoRaWAN",
+    "md": "الـ LoRa هي الطبقة المادية بتعديل CSS، وكلما صغر SF زادت السرعة وقصر المدى. و LoRaWAN هي MAC: أجهزة، ثم بوابات تمرّر، ثم خادم الشبكة، ثم خادم التطبيق.",
+    "v": 1
+   },
+   {
+    "h": "الفئات A و B و C",
+    "md": "الفئة A إلزامية: نافذتا استقبال بعد كل إرسال فقط، وهي **الأوفر طاقة**. والفئة B تضيف منارات ونوافذ مجدولة. والفئة C تستقبل **دائماً** فهي الأكثر استهلاكاً."
+   }
+  ]
+ }
+}

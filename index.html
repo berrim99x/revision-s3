@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>مراجعة S3 · ماستر 2 Cybersecurity &amp; IoT</title>
+  <meta name="claude:search" content="منصة مراجعة لامتحانات السداسي الثالث في ماستر الأمن السيبراني وإنترنت الأشياء. تعرض مهمة اليوم، جلسة موجّهة من 5 خطوات، صفحات دروس مع أسئلة وبطاقات، جدولاً شخصياً ودفتر أخطاء. واجهة عربية هادئة بألوان فاتحة وبطاقات مستديرة، تشبه تطبيق مراجعة أو مخطط دراسة.">
+  <meta name="description" content="منصة مراجعة مجانية لامتحانات السداسي الثالث: جدول شخصي، جلسات موجّهة، دفتر أخطاء، وتعمل دون إنترنت.">
+  <meta name="theme-color" content="#F3F5FA">
+  <meta name="color-scheme" content="light dark">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <script>
+    // المظهر قبل الرسم لتفادي الوميض
+    (function () {
+      var t = null;
+      try { t = (JSON.parse(localStorage.getItem('rp.v1') || '{}').settings || {}).theme; } catch (e) {}
+      if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <link rel="preload" href="assets/fonts/readex-pro-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/css/print.css">
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/marked.umd.js"></script>
+  <script type="module" src="assets/js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#view">انتقل إلى المحتوى</a>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#/" aria-label="مراجعة S3، الصفحة الرئيسية">
+        <span class="logo" aria-hidden="true">S3</span>
+        <span>مراجعة الماستر</span>
+      </a>
+      <nav class="topnav" aria-label="التنقل الرئيسي">
+        <a href="#/" data-tab="now">الآن</a>
+        <a href="#/modules" data-tab="modules">المقاييس</a>
+        <a href="#/mistakes" data-tab="mistakes">دفتر أخطائي</a>
+        <a href="#/plan" data-tab="plan">الجدول</a>
+        <a href="#/tips" data-tab="tips">نصائح</a>
+      </nav>
+      <div class="row" style="gap:8px">
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="تغيير المظهر"></button>
+        <a class="icon-btn" href="#/settings" aria-label="الإعدادات" data-icon="settings"></a>
+      </div>
+    </header>
+    <main id="view" tabindex="-1">
+      <noscript><p>هذه المنصة تحتاج JavaScript.</p></noscript>
+      <p class="muted center" style="padding-top:20vh">جاري التحميل…</p>
+    </main>
+    <nav class="bottomnav" aria-label="التنقل الرئيسي">
+      <a href="#/" data-tab="now"><span data-icon="now"></span><span>الآن</span></a>
+      <a href="#/modules" data-tab="modules"><span data-icon="modules"></span><span>المقاييس</span></a>
+      <a href="#/mistakes" data-tab="mistakes"><span data-icon="mistakes"></span><span>دفتر أخطائي</span></a>
+      <a href="#/plan" data-tab="plan"><span data-icon="plan"></span><span>الجدول</span></a>
+      <a href="#/tips" data-tab="tips"><span data-icon="tips"></span><span>نصائح</span></a>
+    </nav>
+  </div>
+</body>
+</html>

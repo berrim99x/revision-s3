@@ -1,0 +1,605 @@
+{
+ "id": "os-01",
+ "module": "os",
+ "n": 1,
+ "title": "أساسيات نواة لينكس: دور نظام التشغيل، طبقاته، فضاء المستخدم وفضاء النواة، الأوضاع والامتيازات",
+ "titleSrc": "Chapter 1: Basic Concepts of the Linux Kernel (1.1.1 – 1.1.6)",
+ "source": {
+  "file": "Chapter 1.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Chapter 1"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "comparisons",
+  "diagrams"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "امتحان 2025/26 سأل من هذا الدرس **سؤالي QCM مباشرة**: «Le mode noyau est nécessaire car… il protège le matériel» و«Un appel système provoque… un changement vers le mode noyau». والدرس هو أساس كل أسئلة المقاطعات والمشغّلات.",
+ "idea": "نظام التشغيل **وسيط** بين التطبيقات والعتاد. فكرة الدرس كلها **فصل**:\n1. **التطبيقات** تعمل بامتيازات محدودة (user space / user mode).\n2. **النواة** تعمل بامتيازات كاملة (kernel space / kernel mode) وتلمس العتاد.\n3. الطريق الوحيد المنظم بينهما = **استدعاء النظام (system call)**.\n\nهذا الفصل يحمي النظام: خطأ في تطبيق واحد لا يُسقط كل شيء.",
+ "quick": [
+  "OS = intermédiaire matériel ↔ applications",
+  "5 rôles : ressources, processus, mémoire, E/S, protection",
+  "Couches : applications → bibliothèques (glibc) → noyau → matériel",
+  "Linux = noyau monolithique modulaire (LKM)",
+  "User space = applications, droits restreints",
+  "Kernel space = noyau, accès complet",
+  "Appel système = passage contrôlé vers le noyau",
+  "Space = environnement mémoire ; mode = niveau de privilège du CPU",
+  "x86 : Ring 0 noyau, Ring 3 applications",
+  "Rings 1 et 2 non utilisés par Linux",
+  "ARM64 : EL0 applications, EL1 noyau",
+  "Privilège = dépend de l’architecture"
+ ],
+ "analogy": "**البنك:**\n- **الزبون (التطبيق)** لا يدخل الخزنة (العتاد) بنفسه.\n- يقدّم **طلباً عند الشبّاك** (استدعاء النظام).\n- **الموظف (النواة)** وحده يملك مفتاح الخزنة (kernel mode)، ينفّذ العملية ثم يعيد النتيجة للزبون.\n- لو أخطأ زبون، لا تُفتح الخزنة لأحد: هذه هي **الحماية**.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) دور نظام التشغيل (1.1.1)\n- **التعريف:** برنامج نظام أساسي يعمل **وسيطاً بين العتاد وبرامج التطبيقات**. يوفّر بيئة لتشغيل البرامج ويدير موارد العتاد ويتحكم فيها. بدونه يجب على كل تطبيق أن يكلّم العتاد مباشرة، فيصبح التطوير معقداً جداً.\n- **خمس مسؤوليات:**\n  1. **إدارة الموارد:** المعالج، الذاكرة الرئيسية، التخزين، أجهزة الإدخال/الإخراج، واجهات الاتصال. مثال: عدة برامج معاً ← النظام يقرر **كيف يوزّع وقت المعالج**.\n  2. **إدارة العمليات والمهام:** إنشاء وإنهاء العمليات، إدارة تنفيذها، وتوفير **الاتصال والتزامن** بينها.\n  3. **إدارة الذاكرة:** تتبّع الاستعمال وإعطاء كل عملية بيئة ذاكرة محكومة، عبر **الذاكرة الافتراضية** و**حماية الذاكرة** (تطبيق لا يقرأ ذاكرة تطبيق آخر).\n  4. **إدارة الإدخال/الإخراج:** التطبيقات لا تكلّم القرص أو لوحة المفاتيح أو المستشعر مباشرة؛ تستعمل واجهات النظام، و**النواة والمشغّلات (drivers)** تتعامل مع العتاد.\n  5. **الحماية والأمن:** النظام يقرر ما يُسمح لكل عملية، ويمنع التطبيقات العادية من تنفيذ **العمليات الممتازة** (privileged operations).\n- في لينكس، **النواة (Linux kernel)** هي المكوّن المركزي لهذه الوظائف.\n\n### 2) المعمارية العامة: طبقات (1.1.2)\n\n| الطبقة | ماذا فيها |\n|---|---|\n| **Applications** | متصفح، محرر، IDE، تطبيق IoT |\n| **Libraries / system services** | مثل **glibc** (مكتبة C): واجهات مريحة تنتهي غالباً **باستدعاء نظام** |\n| **Kernel** | القلب الممتاز: العمليات، الذاكرة، أنظمة الملفات، الشبكة، المشغّلات، المقاطعات، الأمن |\n| **Hardware** | CPU، RAM، التخزين، الشبكة، المؤقتات، الأجهزة الطرفية |\n\n- المعمارية **مفهومية** وليست وصفاً دقيقاً لكل نظام.\n- **لينكس = نواة أحادية (monolithic) بتصميم وحداتي (modular):** أغلب الخدمات الأساسية تعمل في فضاء النواة، و**الوحدات القابلة للتحميل (LKM)** تضيف مشغّلات وأنظمة ملفات أثناء التشغيل (الفصل 3، الدرس 6).\n\n### 3) فضاء المستخدم وفضاء النواة (1.1.3)\n- **User space:** بيئة **التطبيقات العادية** (متصفح، مترجم، shell، تطبيق IoT) **بامتيازات محدودة**: لا تصل للعتاد كيفما شاءت، ولا تعدّل ذاكرة النواة، ولا تنفذ تعليمات المعالج الممتازة.\n- **Kernel space:** بيئة **النواة**: تدير جداول الذاكرة، تكلّم العتاد، تعالج المقاطعات، تتحكم في الجدولة.\n- **الجسر:** عندما يحتاج تطبيق خدمة من النواة يستعمل **استدعاء النظام (system call)**: المعالج ينتقل **انتقالاً محكوماً** من تنفيذ المستخدم إلى تنفيذ النواة الممتاز، ثم **يعود** التنفيذ للتطبيق بعد انتهاء العملية.\n- **الفائدة:** الحماية والاستقرار، لأن البرامج العادية لا تصل بحرية إلى موارد النواة الحرجة.\n\n### 4) وضع المستخدم ووضع النواة (1.1.4)\n- **User mode:** امتيازات محدودة: لا تحكم مباشر في العتاد، لا تعديل لذاكرة النواة المحمية، لا تغيير لإعدادات المعالج الحرجة. ← **خطأ في تطبيق لا يهدد النظام كله**.\n- **Kernel mode:** امتيازات أعلى، لأن النواة يجب أن تدير الأجهزة، تضبط إدارة الذاكرة، تعالج المقاطعات، وتتحكم في المجدول.\n- **قاعدة مهمة:** التطبيق **لا يغيّر مستوى امتيازه بنفسه**؛ يطلب الخدمة **باستدعاء نظام**، فيدخل المعالج إلى النواة بآلية محكومة، ثم يعود إلى user mode.\n- مثال الدرس: تطبيق يقرأ ملفاً ← `read()` ← وضع النواة يقرأ من القرص ← النتيجة ← العودة إلى وضع المستخدم.\n\n### 5) الفرق بين «الفضاء» و«الوضع»\n\n| | **Space** (فضاء) | **Mode** (وضع) |\n|---|---|---|\n| يصف | **بيئة التنفيذ والذاكرة** الخاصة بالتطبيقات أو بالنواة | **مستوى الامتياز** الذي ينفّذ به المعالج **الآن** |\n| القيم | user space / kernel space | user mode / kernel mode |\n\n- المفهومان **مرتبطان جداً لكنهما ليسا متطابقين** (تحذير صريح في الدرس).\n\n### 6) مستويات الامتياز (1.1.5)\n- **التعريف:** آليات يوفّرها **المعالج** للتحكم فيما يُسمح للبرنامج أن يفعله؛ الهدف فصل برنامج النظام عالي الامتياز عن التطبيقات الأقل امتيازاً.\n- **x86: أربع حلقات (rings).** لينكس على x86/x86-64: **النواة في Ring 0**، **التطبيقات في Ring 3**. **الحلقتان 1 و 2 غير مستعملتين** عادة في لينكس.\n- **ARM (مهم في IoT):** مستويات استثناء **EL0 – EL3**. عادة: **تطبيقات لينكس في EL0** و**النواة في EL1**.\n- **المبدأ:** امتياز أعلى = وصول لموارد أحسّ. والمصطلحات **تعتمد على المعمارية**، لكن فكرة الفصل واحدة.\n\n### 7) النظرة الشاملة (1.1.6)\nApplication (user space / user mode) ← **System call** ← Kernel (kernel space / kernel mode: العمليات، الذاكرة، الملفات، المشغّلات، الشبكة، المقاطعات، المجدول، الأمن) ← Hardware.\n- كل المفاهيم القادمة (استدعاءات النظام، العمليات، تبديل السياق، الذاكرة، المقاطعات، الجدولة، خيوط النواة، التزامن، الوحدات) **تُفهم بالنسبة لهذا الفصل** بين التطبيقات والنواة والعتاد.",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) دور نظام التشغيل (1.1.1)\n- **التعريف:** برنامج نظام أساسي يعمل **وسيطاً بين العتاد وبرامج التطبيقات**. يوفّر بيئة لتشغيل البرامج ويدير موارد العتاد ويتحكم فيها. بدونه يجب على كل تطبيق أن يكلّم العتاد مباشرة، فيصبح التطوير معقداً جداً.\n- **خمس مسؤوليات:**\n  1. **إدارة الموارد:** المعالج، الذاكرة الرئيسية، التخزين، أجهزة الإدخال/الإخراج، واجهات الاتصال. مثال: عدة برامج معاً ← النظام يقرر **كيف يوزّع وقت المعالج**.\n  2. **إدارة العمليات والمهام:** إنشاء وإنهاء العمليات، إدارة تنفيذها، وتوفير **الاتصال والتزامن** بينها.\n  3. **إدارة الذاكرة:** تتبّع الاستعمال وإعطاء كل عملية بيئة ذاكرة محكومة، عبر **الذاكرة الافتراضية** و**حماية الذاكرة** (تطبيق لا يقرأ ذاكرة تطبيق آخر).\n  4. **إدارة الإدخال/الإخراج:** التطبيقات لا تكلّم القرص أو لوحة المفاتيح أو المستشعر مباشرة؛ تستعمل واجهات النظام، و**النواة والمشغّلات (drivers)** تتعامل مع العتاد.\n  5. **الحماية والأمن:** النظام يقرر ما يُسمح لكل عملية، ويمنع التطبيقات العادية من تنفيذ **العمليات الممتازة** (privileged operations).\n- في لينكس، **النواة (Linux kernel)** هي المكوّن المركزي لهذه الوظائف.\n\n### 2) المعمارية العامة: طبقات (1.1.2)\n\n| الطبقة | ماذا فيها |\n|---|---|\n| **Applications** | متصفح، محرر، IDE، تطبيق IoT |\n| **Libraries / system services** | مثل **glibc** (مكتبة C): واجهات مريحة تنتهي غالباً **باستدعاء نظام** |\n| **Kernel** | القلب الممتاز: العمليات، الذاكرة، أنظمة الملفات، الشبكة، المشغّلات، المقاطعات، الأمن |\n| **Hardware** | CPU، RAM، التخزين، الشبكة، المؤقتات، الأجهزة الطرفية |\n\n- المعمارية **مفهومية** وليست وصفاً دقيقاً لكل نظام.\n- **لينكس = نواة أحادية (monolithic) بتصميم وحداتي (modular):** أغلب الخدمات الأساسية تعمل في فضاء النواة، و**الوحدات القابلة للتحميل (LKM)** تضيف مشغّلات وأنظمة ملفات أثناء التشغيل (الفصل 3، الدرس 6).\n\n### 3) فضاء المستخدم وفضاء النواة (1.1.3)\n- **User space:** بيئة **التطبيقات العادية** (متصفح، مترجم، shell، تطبيق IoT) **بامتيازات محدودة**: لا تصل للعتاد كيفما شاءت، ولا تعدّل ذاكرة النواة، ولا تنفذ تعليمات المعالج الممتازة.\n- **Kernel space:** بيئة **النواة**: تدير جداول الذاكرة، تكلّم العتاد، تعالج المقاطعات، تتحكم في الجدولة.\n- **الجسر:** عندما يحتاج تطبيق خدمة من النواة يستعمل **استدعاء النظام (system call)**: المعالج ينتقل **انتقالاً محكوماً** من تنفيذ المستخدم إلى تنفيذ النواة الممتاز، ثم **يعود** التنفيذ للتطبيق بعد انتهاء العملية.\n- **الفائدة:** الحماية والاستقرار، لأن البرامج العادية لا تصل بحرية إلى موارد النواة الحرجة.\n\n### 4) وضع المستخدم ووضع النواة (1.1.4)\n- **User mode:** امتيازات محدودة: لا تحكم مباشر في العتاد، لا تعديل لذاكرة النواة المحمية، لا تغيير لإعدادات المعالج الحرجة. ← **خطأ في تطبيق لا يهدد النظام كله**.\n- **Kernel mode:** امتيازات أعلى، لأن النواة يجب أن تدير الأجهزة، تضبط إدارة الذاكرة، تعالج المقاطعات، وتتحكم في المجدول.\n- **قاعدة مهمة:** التطبيق **لا يغيّر مستوى امتيازه بنفسه**؛ يطلب الخدمة **باستدعاء نظام**، فيدخل المعالج إلى النواة بآلية محكومة، ثم يعود إلى user mode.\n- مثال الدرس: تطبيق يقرأ ملفاً ← `read()` ← وضع النواة يقرأ من القرص ← النتيجة ← العودة إلى وضع المستخدم.\n\n### 5) الفرق بين «الفضاء» و«الوضع»\n\n| | **Space** (فضاء) | **Mode** (وضع) |\n|---|---|---|\n| يصف | **بيئة التنفيذ والذاكرة** الخاصة بالتطبيقات أو بالنواة | **مستوى الامتياز** الذي ينفّذ به المعالج **الآن** |\n| القيم | user space / kernel space | user mode / kernel mode |\n\n- المفهومان **مرتبطان جداً لكنهما ليسا متطابقين** (تحذير صريح في الدرس).\n\n### 6) مستويات الامتياز (1.1.5)\n- **التعريف:** آليات يوفّرها **المعالج** للتحكم فيما يُسمح للبرنامج أن يفعله؛ الهدف فصل برنامج النظام عالي الامتياز عن التطبيقات الأقل امتيازاً.\n- **x86: أربع حلقات (rings).** لينكس على x86/x86-64: **النواة في Ring 0**، **التطبيقات في Ring 3**. **الحلقتان 1 و 2 غير مستعملتين** عادة في لينكس.\n- **ARM (مهم في IoT):** مستويات استثناء **EL0 – EL3**. عادة: **تطبيقات لينكس في EL0** و**النواة في EL1**.\n- **المبدأ:** امتياز أعلى = وصول لموارد أحسّ. والمصطلحات **تعتمد على المعمارية**، لكن فكرة الفصل واحدة.\n\n### 7) النظرة الشاملة (1.1.6)\nApplication (user space / user mode) ← **System call** ← Kernel (kernel space / kernel mode: العمليات، الذاكرة، الملفات، المشغّلات، الشبكة، المقاطعات، المجدول، الأمن) ← Hardware.\n- كل المفاهيم القادمة (استدعاءات النظام، العمليات، تبديل السياق، الذاكرة، المقاطعات، الجدولة، خيوط النواة، التزامن، الوحدات) **تُفهم بالنسبة لهذا الفصل** بين التطبيقات والنواة والعتاد.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 8) ماذا يحدث فعلاً عند استدعاء النظام؟\n1. التطبيق يستدعي دالة مكتبة (مثلاً `read()` في glibc).\n2. المكتبة تضع رقم الاستدعاء والمعاملات في السجلات ثم تنفّذ **تعليمة خاصة**: `syscall` على x86-64 أو `svc` على ARM64.\n3. المعالج **يرفع الامتياز** (Ring 3 ← Ring 0، أو EL0 ← EL1) ويقفز إلى **نقطة دخول ثابتة** في النواة: التطبيق لا يختار العنوان، وهذا سر الأمان.\n4. النواة تتحقق من المعاملات وتنفّذ الخدمة، ثم تعيد النتيجة **وتنزل** الامتياز.\n- الأداة `strace ./prog` تعرض كل استدعاءات النظام لبرنامج (مفيدة للفهم، ليست في الدرس).\n\n### 9) ARM بدقة (تصحيح للشكل)\n- في ARM **رقم EL الأكبر = امتياز أعلى**: EL0 تطبيقات، EL1 نواة، **EL2 hypervisor**، **EL3 secure monitor** (الأعلى). شكل الدرس يضع EL2 و EL3 في مكان الحلقتين 1 و 2 (كأنهما أقل امتيازاً من EL1)، وهذا غير دقيق.\n\n### 10) لماذا هذا مهم في الامتحان؟\n- QCM 2025/26: «Le mode noyau est nécessaire car…» ← **il protège le matériel**؛ الخيارات الخاطئة: يسرّع الحساب، يحذف المقاطعات، يمنع تعدد المهام.\n- «Un appel système provoque…» ← **un changement vers le mode noyau** (ليس مقاطعة عتادية: هو طلب **متزامن ومقصود** من البرنامج)."
+ },
+ "example": {
+  "title": "مثال محلول: تتبّع قراءة قيمة مستشعر من ملف",
+  "src": "توضيح إضافي مبني على مثال read() في 1.1.4",
+  "md": "**المعطى:** تطبيق IoT في user space يقرأ قيمة الحرارة من الملف `/tmp/temp.txt`.\n\n1. التطبيق (Ring 3 / EL0) يستدعي `read(fd, buf, 16)` من glibc.\n2. glibc تنفّذ تعليمة استدعاء النظام ← **انتقال محكوم** إلى kernel mode.\n3. النواة (Ring 0 / EL1) تتحقق من `fd`، تمر عبر نظام الملفات، والمشغّل يقرأ من القرص.\n4. النواة تنسخ البيانات إلى `buf` في ذاكرة التطبيق.\n5. **العودة إلى user mode** والتطبيق يكمل بالقيمة.\n\n**الخلاصة:** التطبيق لم يلمس القرص أبداً؛ النواة وحدها فعلت ذلك بامتيازها."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "طبقات نظام التشغيل (1.1.2)",
+   "nodes": [
+    {
+     "t": "Applications",
+     "d": "browser, editor, IoT app"
+    },
+    {
+     "t": "Libraries",
+     "d": "glibc, system services"
+    },
+    {
+     "t": "Kernel",
+     "d": "process, memory, FS, drivers, IRQ"
+    },
+    {
+     "t": "Hardware",
+     "d": "CPU, RAM, disk, network"
+    }
+   ]
+  },
+  {
+   "kind": "cycle",
+   "caption": "استدعاء النظام: ذهاب وإياب محكوم (1.1.4)",
+   "nodes": [
+    {
+     "t": "User mode",
+     "d": "app calls read()"
+    },
+    {
+     "t": "System call",
+     "d": "controlled entry"
+    },
+    {
+     "t": "Kernel mode",
+     "d": "access hardware"
+    },
+    {
+     "t": "Return",
+     "d": "back to user mode"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "مستويات الامتياز في لينكس (1.1.5)",
+   "nodes": [
+    {
+     "t": "Ring 0 / EL1",
+     "d": "Linux kernel"
+    },
+    {
+     "t": "Ring 1–2",
+     "d": "not used by Linux"
+    },
+    {
+     "t": "Ring 3 / EL0",
+     "d": "user applications"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Operating System",
+   "ar": "برنامج نظام وسيط بين العتاد والتطبيقات يدير الموارد ويحميها."
+  },
+  {
+   "term": "Kernel",
+   "ar": "القلب الممتاز لنظام التشغيل: العمليات، الذاكرة، الملفات، الشبكة، الأجهزة."
+  },
+  {
+   "term": "glibc",
+   "ar": "مكتبة C في لينكس؛ واجهات تنتهي باستدعاءات نظام."
+  },
+  {
+   "term": "Monolithic modular kernel",
+   "ar": "نواة أحادية (الخدمات في فضاء النواة) مع وحدات قابلة للتحميل."
+  },
+  {
+   "term": "User space",
+   "ar": "بيئة التطبيقات بامتيازات محدودة."
+  },
+  {
+   "term": "Kernel space",
+   "ar": "بيئة النواة: إدارة الذاكرة، العتاد، المقاطعات، الجدولة."
+  },
+  {
+   "term": "User mode",
+   "ar": "مستوى امتياز المعالج المحدود الذي تنفّذ فيه التطبيقات."
+  },
+  {
+   "term": "Kernel mode",
+   "ar": "مستوى الامتياز العالي الذي تنفّذ فيه النواة."
+  },
+  {
+   "term": "System call",
+   "ar": "واجهة محكومة يطلب بها التطبيق خدمة من النواة (انتقال إلى kernel mode)."
+  },
+  {
+   "term": "Privileged operation",
+   "ar": "تعليمة أو عملية لا يُسمح بها إلا في kernel mode."
+  },
+  {
+   "term": "Privilege levels",
+   "ar": "آليات المعالج لفصل البرامج حسب ما يُسمح لها."
+  },
+  {
+   "term": "Ring 0 / Ring 3",
+   "ar": "x86: النواة في 0، التطبيقات في 3."
+  },
+  {
+   "term": "Exception Levels (EL0–EL3)",
+   "ar": "ARM: EL0 تطبيقات، EL1 نواة (و EL2 hypervisor، EL3 الأعلى)."
+  },
+  {
+   "term": "Device driver",
+   "ar": "كود في النواة يتعامل مع جهاز عتادي نيابة عن التطبيقات."
+  },
+  {
+   "term": "Memory protection",
+   "ar": "منع عملية من الوصول لذاكرة عملية أخرى أو ذاكرة النواة."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "دور نظام التشغيل (5 مسؤوليات)",
+   "count": "تعريف + 5",
+   "remember": "- **وسيط** بين العتاد والتطبيقات.\n- الموارد، العمليات، الذاكرة، الإدخال/الإخراج، الحماية والأمن.",
+   "exam": "Le système d’exploitation est un logiciel système intermédiaire entre le matériel et les applications. Il gère les ressources (processeur, mémoire, stockage, E/S), les processus (création, exécution, communication, synchronisation), la mémoire (mémoire virtuelle et protection), les entrées/sorties via les pilotes, et assure la protection et la sécurité.",
+   "hook": "«ر ع ذ إ ح»: Ressources، processus (عمليات)، mémoire (ذاكرة)، E/S (إدخال/إخراج)، protection (حماية).",
+   "one": "وسيط + 5 مسؤوليات."
+  },
+  {
+   "id": "m2",
+   "title": "طبقات النظام ولينكس الأحادي الوحداتي",
+   "count": "4 طبقات + نوع النواة",
+   "remember": "- Applications ← Libraries (glibc) ← **Kernel** ← Hardware.\n- لينكس = **monolithic** (الخدمات في فضاء النواة) + **modular** (LKM).",
+   "exam": "Un système d’exploitation est organisé en couches : applications, bibliothèques et services système (par exemple la glibc), noyau, puis matériel. Linux est un noyau monolithique à conception modulaire : la plupart des services s’exécutent dans l’espace noyau, et des modules chargeables (LKM) ajoutent dynamiquement des pilotes ou des systèmes de fichiers.",
+   "hook": "سلّم من 4 درجات، والنواة هي الدرجة الوحيدة التي تلمس الأرض (العتاد).",
+   "one": "4 طبقات؛ لينكس أحادي بوحدات."
+  },
+  {
+   "id": "m3",
+   "title": "User space / kernel space + استدعاء النظام",
+   "count": "2 تعريفات + الجسر",
+   "remember": "- User space: تطبيقات، امتيازات **محدودة**.\n- Kernel space: النواة، ذاكرة + عتاد + مقاطعات + جدولة.\n- الجسر الوحيد: **system call** (انتقال محكوم ثم عودة).",
+   "exam": "L’espace utilisateur est l’environnement des applications, qui s’exécutent avec des privilèges restreints ; l’espace noyau est l’environnement du noyau, qui gère la mémoire, le matériel, les interruptions et l’ordonnancement. Une application demande un service au noyau par un appel système : le processeur effectue une transition contrôlée vers l’exécution privilégiée du noyau, puis revient à l’application.",
+   "hook": "شبّاك البنك: لا تدخل الخزنة، اطلب من الموظف.",
+   "one": "فصل + جسر واحد = system call."
+  },
+  {
+   "id": "m4",
+   "title": "لماذا وضع النواة؟ وماذا يُحدث استدعاء النظام؟",
+   "count": "جوابا QCM 2025/26",
+   "remember": "- وضع النواة ضروري لأنه **يحمي العتاد** (والنظام).\n- استدعاء النظام يحدث **انتقالاً إلى وضع النواة** (ليس مقاطعة عتادية ولا خطأ قاتلاً).",
+   "exam": "Le mode noyau est nécessaire car il protège le matériel : seules les instructions privilégiées exécutées par le noyau peuvent accéder au matériel. Un appel système provoque un changement vers le mode noyau ; l’application ne change jamais elle-même son niveau de privilège.",
+   "hook": "سؤالان مضمونان: «protège» و«changement vers le mode noyau».",
+   "one": "حماية + انتقال.",
+   "star": true
+  },
+  {
+   "id": "m5",
+   "title": "Space مقابل mode",
+   "count": "فرق واحد",
+   "remember": "- **Space** = بيئة التنفيذ **والذاكرة**.\n- **Mode** = مستوى **امتياز المعالج الآن**.\n- مرتبطان لكن **غير متطابقين**.",
+   "exam": "L’espace utilisateur/noyau décrit l’environnement d’exécution et de mémoire associé aux applications ou au noyau, tandis que le mode utilisateur/noyau décrit le niveau de privilège auquel le processeur s’exécute à un instant donné. Les deux notions sont liées mais ne sont pas identiques.",
+   "hook": "Space = «أين» (الذاكرة)، Mode = «بأي صلاحية» (المعالج).",
+   "one": "أين مقابل بأي صلاحية."
+  },
+  {
+   "id": "m6",
+   "title": "الحلقات و Exception Levels",
+   "count": "x86 + ARM",
+   "remember": "- x86: نواة **Ring 0**، تطبيقات **Ring 3**، الحلقتان 1–2 غير مستعملتين.\n- ARM64: تطبيقات **EL0**، نواة **EL1**.\n- المصطلحات تعتمد على المعمارية، والمبدأ واحد.",
+   "exam": "Les niveaux de privilège sont fournis par le processeur. Sur x86, Linux exécute le noyau en Ring 0 et les applications en Ring 3 ; les Rings 1 et 2 ne sont généralement pas utilisés. Sur ARM64 (AArch64), fréquent dans l’IoT, on parle de niveaux d’exception : les applications en EL0 et le noyau en EL1. Le principe de séparation est le même, l’implémentation dépend de l’architecture.",
+   "hook": "0 للنواة و 3 للتطبيقات في x86؛ وفي ARM العكس رقمياً: 0 للتطبيقات و 1 للنواة.",
+   "one": "Ring 0/3 و EL1/EL0."
+  }
+ ],
+ "mistakes": [
+  "القول إن التطبيق **يغيّر امتيازه بنفسه**: لا، يطلب عبر **system call** والمعالج ينقله بآلية محكومة.",
+  "خلط **space** و **mode**: الدرس يحذر صراحة أنهما غير متطابقين.",
+  "القول إن لينكس **microkernel**: هو **أحادي بتصميم وحداتي**.",
+  "عكس الحلقات: النواة في **Ring 0** (الأعلى امتيازاً)، والتطبيقات في **Ring 3**.",
+  "في ARM: التطبيقات **EL0** والنواة **EL1** (لا تعكسها بقياس x86).",
+  "اختيار «il accélère les calculs» لسؤال وضع النواة: الهدف **الحماية** لا السرعة."
+ ],
+ "think": [
+  {
+   "q": "لماذا لا تسمح المعالجات للتطبيق بأن يقفز مباشرة إلى أي عنوان في النواة؟",
+   "a": "لأن ذلك يسمح له بتنفيذ أي كود ممتاز. استدعاء النظام يدخل النواة من **نقطة دخول ثابتة** تحددها النواة، وهي التي تتحقق من المعاملات قبل أي عملية. هكذا يبقى الانتقال **محكوماً**."
+  },
+  {
+   "q": "على بوابة IoT بمعالج ARM، أين يعمل تطبيق جمع البيانات وأين يعمل مشغّل المستشعر؟",
+   "a": "التطبيق في **EL0** (user space / user mode)، والمشغّل جزء من النواة (غالباً وحدة LKM) في **EL1** (kernel space / kernel mode). التطبيق يطلب القراءة باستدعاء نظام."
+  }
+ ],
+ "check": [
+  {
+   "id": "os-01-q1",
+   "type": "mcq",
+   "q": "Le mode noyau est nécessaire car :",
+   "options": [
+    "il accélère les calculs",
+    "il protège le matériel",
+    "il supprime les interruptions",
+    "il évite le multitâche"
+   ],
+   "answer": 1,
+   "explain": "سؤال امتحان 2025/26 بالضبط: الحماية."
+  },
+  {
+   "id": "os-01-q2",
+   "type": "mcq",
+   "q": "Un appel système provoque :",
+   "options": [
+    "Une interruption matérielle",
+    "Un changement vers le mode noyau",
+    "Une exception fatale",
+    "Un redémarrage"
+   ],
+   "answer": 1,
+   "explain": "سؤال 2025/26: انتقال محكوم إلى وضع النواة."
+  },
+  {
+   "id": "os-01-q3",
+   "type": "mcq",
+   "q": "Sur x86-64, le noyau Linux s’exécute en :",
+   "options": [
+    "Ring 3",
+    "Ring 1",
+    "Ring 0",
+    "Ring 2"
+   ],
+   "answer": 2,
+   "explain": "النواة Ring 0، التطبيقات Ring 3."
+  },
+  {
+   "id": "os-01-q4",
+   "type": "mcq",
+   "q": "Sur ARM64, les applications Linux s’exécutent généralement en :",
+   "options": [
+    "EL0",
+    "EL1",
+    "EL2",
+    "EL3"
+   ],
+   "answer": 0,
+   "explain": "EL0 تطبيقات، EL1 نواة."
+  },
+  {
+   "id": "os-01-q5",
+   "type": "tf",
+   "q": "Une application peut passer elle-même en mode noyau sans appel système.",
+   "answer": false,
+   "explain": "خطأ: تطلب الخدمة عبر استدعاء نظام فقط."
+  },
+  {
+   "id": "os-01-q6",
+   "type": "tf",
+   "q": "Espace noyau et mode noyau désignent exactement la même chose.",
+   "answer": false,
+   "explain": "خطأ: space = بيئة وذاكرة، mode = امتياز المعالج."
+  },
+  {
+   "id": "os-01-q7",
+   "type": "mcq",
+   "q": "Linux est généralement décrit comme :",
+   "options": [
+    "un micro-noyau pur",
+    "un noyau monolithique à conception modulaire",
+    "un exonoyau",
+    "un hyperviseur"
+   ],
+   "answer": 1,
+   "explain": "monolithic + LKM."
+  },
+  {
+   "id": "os-01-q8",
+   "type": "mcq",
+   "q": "Quelle bibliothèque fournit en C les interfaces vers les services du noyau ?",
+   "options": [
+    "glibc",
+    "VFS",
+    "BIOS",
+    "systemd"
+   ],
+   "answer": 0,
+   "explain": "glibc بين التطبيقات والنواة."
+  },
+  {
+   "id": "os-01-q9",
+   "type": "tf",
+   "q": "Les Rings 1 et 2 sont normalement utilisés par Linux pour séparer noyau et applications.",
+   "answer": false,
+   "explain": "خطأ: غير مستعملتين عادة."
+  },
+  {
+   "id": "os-01-q10",
+   "type": "mcq",
+   "q": "Laquelle n’est PAS une responsabilité du SE ?",
+   "options": [
+    "Gestion de la mémoire",
+    "Gestion des E/S",
+    "Compilation du code des applications",
+    "Protection et sécurité"
+   ],
+   "answer": 2,
+   "explain": "الترجمة عمل المترجم، لا النظام."
+  },
+  {
+   "id": "os-01-q11",
+   "type": "short",
+   "q": "Pourquoi sépare-t-on l’espace utilisateur et l’espace noyau ?",
+   "model": "Pour la protection et la stabilité : les applications s’exécutent avec des privilèges restreints et ne peuvent ni accéder librement au matériel ni modifier la mémoire du noyau ; une erreur dans une application ne compromet donc pas tout le système. Le seul passage est l’appel système, contrôlé par le noyau."
+  },
+  {
+   "id": "os-01-q12",
+   "type": "short",
+   "q": "Décrire le chemin d’une lecture de fichier par une application.",
+   "model": "L’application appelle read() (glibc), qui déclenche un appel système : le processeur passe en mode noyau de façon contrôlée ; le noyau lit les données via le système de fichiers et le pilote, les copie dans le tampon de l’application, puis l’exécution revient en mode utilisateur."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Rôle du SE",
+   "back": "وسيط عتاد ↔ تطبيقات + 5 مسؤوليات"
+  },
+  {
+   "front": "5 responsabilités",
+   "back": "الموارد، العمليات، الذاكرة، E/S، الحماية"
+  },
+  {
+   "front": "Couches",
+   "back": "Applications → glibc → Kernel → Hardware"
+  },
+  {
+   "front": "Type de noyau Linux",
+   "back": "monolithique + modulaire (LKM)"
+  },
+  {
+   "front": "User space",
+   "back": "تطبيقات بامتيازات محدودة"
+  },
+  {
+   "front": "Kernel space",
+   "back": "النواة: ذاكرة، عتاد، مقاطعات، جدولة"
+  },
+  {
+   "front": "Appel système",
+   "back": "انتقال محكوم إلى kernel mode ثم عودة"
+  },
+  {
+   "front": "Space vs mode",
+   "back": "بيئة/ذاكرة مقابل امتياز المعالج الآن"
+  },
+  {
+   "front": "x86",
+   "back": "Ring 0 النواة، Ring 3 التطبيقات، 1–2 غير مستعملة"
+  },
+  {
+   "front": "ARM64",
+   "back": "EL0 تطبيقات، EL1 نواة"
+  },
+  {
+   "front": "Mode noyau nécessaire car…",
+   "back": "il protège le matériel"
+  },
+  {
+   "front": "Un appel système provoque…",
+   "back": "un changement vers le mode noyau"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "1.1.1 Role of an OS (5 responsibilities)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "1.1.2 General architecture, glibc, monolithic modular",
+   "where": "الشرح 2، للحفظ 2، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "1.1.3 User space and kernel space, system call",
+   "where": "الشرح 3، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "1.1.3 space vs mode warning",
+   "where": "الشرح 5، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "1.1.4 User mode / kernel mode, read() example",
+   "where": "الشرح 4، المثال، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "1.1.5 Privilege levels, x86 rings",
+   "where": "الشرح 6، للحفظ 6، المخطط 3",
+   "ok": true
+  },
+  {
+   "src": "1.1.5 ARM Exception Levels",
+   "where": "الشرح 6 و 9",
+   "ok": true
+  },
+  {
+   "src": "1.1.6 Overall view",
+   "where": "الشرح 7",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 QCM 1 and 7",
+   "where": "للحفظ 4، اختبر نفسك 1–2",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الفقرة 1.1.5 تكتب «**Arch64**»: الاسم الصحيح **AArch64** (أو ARM64).",
+  "شكل الحلقات (1.1.5) يضع EL2 و EL3 بجانب الحلقتين 1 و 2 تحت EL1، كأنهما أقل امتيازاً. في ARM **الرقم الأكبر = امتياز أعلى** (EL2 hypervisor، EL3 secure monitor). المعلومة المكتوبة في النص (تطبيقات EL0، نواة EL1) صحيحة.",
+  "عدة جمل في النص تقول «can be represented as:» ثم يأتي شكل فقط: رسمناها كمخططات في هذا الدرس."
+ ],
+ "brief": {
+  "minutes": 5,
+  "idea": "النواة وحدها تلمس العتاد، والتطبيقات تطلب منها عبر **system call**. هذا الفصل هو **الحماية**.",
+  "visuals": [
+   {
+    "kind": "layers",
+    "title": "طبقات النظام (1.1.2)",
+    "items": [
+     {
+      "t": "Applications",
+      "d": "browser, editor, IoT app"
+     },
+     {
+      "t": "Libraries",
+      "d": "glibc, system services"
+     },
+     {
+      "t": "Kernel",
+      "d": "process, memory, FS, drivers, IRQ",
+      "tone": "blue"
+     },
+     {
+      "t": "Hardware",
+      "d": "CPU, RAM, disk, network",
+      "tone": "gray"
+     }
+    ]
+   },
+   {
+    "kind": "compare",
+    "title": "فضاء المستخدم مقابل فضاء النواة",
+    "cols": [
+     {
+      "t": "User space",
+      "items": [
+       "التطبيقات",
+       "امتيازات **محدودة**",
+       "x86: Ring 3",
+       "ARM64: EL0"
+      ]
+     },
+     {
+      "t": "Kernel space",
+      "tone": "blue",
+      "items": [
+       "النواة",
+       "امتيازات **كاملة**: ذاكرة، عتاد، مقاطعات، جدولة",
+       "x86: Ring 0",
+       "ARM64: EL1"
+      ]
+     }
+    ],
+    "caption": "الجسر الوحيد بينهما: **system call**"
+   },
+   {
+    "kind": "flow",
+    "title": "ماذا يحدث في استدعاء النظام؟ (1.1.4)",
+    "items": [
+     {
+      "t": "التطبيق يستدعي `read()`",
+      "d": "user mode"
+     },
+     {
+      "t": "انتقال محكوم إلى kernel mode",
+      "d": "المعالج ينقله، التطبيق لا يغيّر امتيازه بنفسه"
+     },
+     {
+      "t": "النواة تنفّذ الطلب وتلمس العتاد",
+      "tone": "blue"
+     },
+     {
+      "t": "العودة إلى user mode بالنتيجة",
+      "tone": "green"
+     }
+    ]
+   }
+  ],
+  "points": [
+   {
+    "t": "وضع النواة ضروري لأنه **يحمي العتاد** (ليس لتسريع الحسابات).",
+    "star": true
+   },
+   {
+    "t": "استدعاء النظام = **انتقال إلى وضع النواة**، وليس مقاطعة عتادية ولا خطأ.",
+    "star": true
+   },
+   {
+    "t": "دور النظام: **وسيط** + 5 مسؤوليات: الموارد، العمليات، الذاكرة، الإدخال/الإخراج، الحماية."
+   },
+   {
+    "t": "لينكس **أحادي (monolithic) بتصميم وحداتي (LKM)**، ليس microkernel."
+   },
+   {
+    "t": "**Space** = أين (البيئة والذاكرة). **Mode** = بأي صلاحية يعمل المعالج الآن. مرتبطان وغير متطابقين."
+   }
+  ],
+  "traps": [
+   "عكس الحلقات: النواة في **Ring 0**، والتطبيقات في **Ring 3**.",
+   "في ARM: التطبيقات **EL0** والنواة **EL1**."
+  ],
+  "lesson": [
+   {
+    "h": "لماذا نحتاج نظام تشغيل؟",
+    "md": "التطبيقات لا تتعامل مع العتاد مباشرة. بينهما **نظام التشغيل**: وسيط يدير المعالج والذاكرة والتخزين والأجهزة، وينشئ العمليات، ويحمي النظام. ونظام التشغيل طبقات: التطبيقات، ثم المكتبات، ثم النواة، ثم العتاد.",
+    "v": 0
+   },
+   {
+    "h": "مكانان: فضاء المستخدم وفضاء النواة",
+    "md": "التطبيقات تعمل في **فضاء المستخدم** بامتيازات محدودة. النواة تعمل في **فضاء النواة** بامتيازات كاملة: تدير الذاكرة والعتاد والمقاطعات وتجدول المهام. هذا الفصل هو **الحماية**: خطأ في تطبيق واحد لا يُسقط النظام كله.",
+    "v": 1
+   },
+   {
+    "h": "الجسر الوحيد: استدعاء النظام",
+    "md": "حين يريد التطبيق قراءة ملف مثلاً، يستدعي `read()`. المعالج ينتقل **بطريقة محكومة** إلى وضع النواة، فتنفّذ النواة الطلب، ثم يعود التطبيق إلى وضع المستخدم. التطبيق لا يرفع امتيازه بنفسه أبداً. وهذا سؤال جاء في امتحان 2025/26.",
+    "v": 2
+   },
+   {
+    "h": "فضاء أم وضع؟",
+    "md": "**الفضاء** هو المكان: البيئة والذاكرة. **الوضع** هو الصلاحية التي يعمل بها المعالج الآن. مرتبطان لكن ليسا نفس الشيء، والدرس يحذّر من الخلط بينهما."
+   },
+   {
+    "h": "الحلقات ومستويات الاستثناء",
+    "md": "الامتيازات يوفّرها المعالج نفسه. في x86 تعمل النواة في الحلقة 0 والتطبيقات في الحلقة 3، ولا يستعمل لينكس الحلقتين 1 و 2. وفي ARM64، المنتشر في IoT، النواة في EL1 والتطبيقات في EL0."
+   },
+   {
+    "h": "لينكس: أحادي لكن وحداتي",
+    "md": "معظم خدمات لينكس تعمل داخل فضاء النواة نفسه، لذلك هو نواة **أحادية**. لكن يمكن إضافة وحدات وإزالتها أثناء التشغيل، لذلك نقول **أحادي بتصميم وحداتي**، وليس microkernel."
+   }
+  ]
+ }
+}

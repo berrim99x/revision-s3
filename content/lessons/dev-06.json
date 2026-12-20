@@ -1,0 +1,683 @@
+{
+ "id": "dev-06",
+ "module": "dev",
+ "n": 6,
+ "title": "دورة حياة تطبيق IoT: المنهجيات، الاختبار، النشر، الصيانة، DevOps، الأمن والأخلاقيات",
+ "titleSrc": "Chapters 2, 5, 6, 7, 8, 9, 10 (headings only) + Part A5 (security) of the 1-hour tests",
+ "source": {
+  "file": "Course_s_support.pdf + 1-hour exams (Embedded Systems / IoT / CPS)",
+  "pages": "Ch. 2–10 pp. 12–20",
+  "teacher": "current",
+  "label": "Ch. 2, 5–10 + tests"
+ },
+ "scope": "in",
+ "kinds": [
+  "concepts",
+  "lists",
+  "comparison"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**السؤال المؤكد:** Part A5 (نقطة واحدة) في امتحاني الساعة: «**ماذا يعالج كل إجراء أمني؟**» (TLS، device identity، secure boot، OTA؛ أو network authentication، authorization، secure key storage، logging). باقي الفصول **عناوين فقط** في ملف الأستاذ، ولم يأتِ منها سؤال في الأوراق التي لدينا؛ لذلك شرحنا كل عنوان **باختصار** للفهم والتعريف.",
+ "idea": "تطبيق IoT **لا ينتهي عند كتابة الكود**: يمر بـ **6 مراحل** (فكرة، تصميم، تطوير، اختبار، نشر، صيانة) بمنهجية مثل **Scrum** أو **Kanban**؛ يُختبر على **4 مستويات** (unit ← integration ← system ← acceptance)؛ يُنشر **محلياً أو في الـ cloud أو بينهما** مع حساب على **edge / fog / cloud**؛ يُراقب ويُحدَّث **OTA**؛ تؤتمته **DevOps** (Git، Jenkins، Ansible)؛ ويُحمى في **كل طبقة** مع احترام **الخصوصية**. أهم شيء للامتحان: **كل إجراء أمني ← أي تهديد يعالج**.",
+ "quick": [
+  "6 مراحل",
+  "Agile · Scrum · Kanban",
+  "Unit · integration · system · acceptance",
+  "Automated · manual · exploratory",
+  "On-premises · cloud · hybrid",
+  "Edge · fog · cloud",
+  "Monitoring · updating · backup",
+  "OTA آمن",
+  "DevOps: CI/CD",
+  "Git · Jenkins · Ansible",
+  "TLS",
+  "Device identity",
+  "Secure boot",
+  "Network authentication",
+  "Least privilege",
+  "TPM / SE",
+  "Audit trail",
+  "OWASP IoT Top 10",
+  "الخصوصية وتقليل البيانات"
+ ],
+ "analogy": "**تطبيق IoT = سيارة أجرة في مدينة.**\n- **دورة الحياة:** تصميم السيارة، صنعها، **اختبارها** (القطعة، ثم المحرك مع العلبة، ثم السيارة كلها، ثم يجربها الزبون)، **تسليمها**، ثم **الصيانة** طول عمرها.\n- **DevOps** = خط إنتاج آلي يصنع ويختبر ويسلّم كل تحسين بسرعة.\n- **الأمن:** قفل الأبواب (**authentication**)، مفتاح لكل سائق (**device identity**)، زجاج معتم (**TLS**)، فحص المحرك عند التشغيل (**secure boot**)، الصيانة الدورية (**OTA**)، و**الصندوق الأسود** (logging).",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 0) ما يوجد في ملف الأستاذ: عناوين فقط\n\n| الفصل | العناوين في ملف الأستاذ |\n|---|---|\n| **2. Development lifecycle** | 2.1 المراحل: **ideation، design، development، testing، deployment، maintenance** · 2.2 المنهجيات: **Agile، Scrum، Kanban** · 2.3 أداة تسيير المشاريع |\n| **5. Testing** | 5.1 المراحل: **unit، integration، system، acceptance** · 5.2 التقنيات: **automated، manual، exploratory** · 5.3 أدوات الاختبار |\n| **6. Deployment** | 6.1 الطرق: **on-premises، cloud، hybrid** · 6.2 المعماريات: **edge، fog، cloud computing** · 6.3 أدوات النشر |\n| **7. Maintenance** | 7.1 المهام: **monitoring، updating، backup** · 7.2 أدوات الإشراف والمراقبة · 7.3 أفضل الممارسات |\n| **8. Specific applications** | IIoT (صيانة تنبؤية، مراقبة الجودة)، IoMT (مراقبة المرضى)، smart home، الزراعة (الدرس 1) |\n| **9. DevOps** | 9.1 مبادئ DevOps لـ IoT · 9.2 الأدوات: **Git، Jenkins، Ansible** · 9.3 أفضل الممارسات |\n| **10. Ethics & security** | 10.1 مشاكل الأمن · 10.2 أفضل ممارسات الأمن · 10.3 القضايا الأخلاقية لبيانات IoT |\n\n- لا نص تحت هذه العناوين `[ناقص: يحتاج المصدر]`. **الأشياء المذكورة في العناوين نفسها** (أسماء المراحل والمنهجيات والأدوات) هي من الدرس؛ **شرحها** أدناه «توضيح إضافي».\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 1) دورة الحياة (الفصل 2.1): 6 مراحل\n1. **Ideation:** الفكرة والحاجة (مثلاً: السائقون يضيعون الوقت بحثاً عن مكان).\n2. **Design:** المتطلبات، المعمارية، اختيار العتاد والبروتوكولات، مخططات UML (الدرس 3).\n3. **Development:** برمجة الـ firmware والـ back-end والـ dashboard.\n4. **Testing:** التحقق على كل المستويات (القسم 3).\n5. **Deployment:** تركيب الأجهزة وتجهيزها (provisioning) وتشغيل الخدمات.\n6. **Maintenance:** المراقبة، التحديث OTA، النسخ الاحتياطي… حتى **سحب** الجهاز (operational lifecycle في الدرس 1).\n\n### 2) المنهجيات (الفصل 2.2) والأدوات (2.3)\n- **Agile:** تطوير **تكراري** على دفعات صغيرة، مع **تغذية راجعة** متكررة من الزبون، وقبول تغيّر المتطلبات.\n- **Scrum** (إطار Agile): **sprints** قصيرة (1–4 أسابيع)؛ أدوار: **Product Owner**، **Scrum Master**، **Developers**؛ قوائم: **product backlog** و **sprint backlog**؛ اجتماعات: sprint planning، **daily scrum**، sprint review، retrospective.\n- **Kanban:** **لوحة** أعمدة (To do ← In progress ← Done)، **حد للعمل الجاري (WIP limit)**، تدفق **مستمر** بلا sprints.\n- **أدوات تسيير المشاريع:** Jira، Trello، GitHub Projects.\n\n### 3) الاختبار (الفصل 5)\n| المستوى | ماذا نختبر | مثال Smart Parking |\n|---|---|---|\n| **Unit** | **دالة أو وحدة واحدة** معزولة | الدالة التي تحسب free = 6 − occupied |\n| **Integration** | **تعامل الوحدات معاً** | حساس + ESP32 + نشر MQTT يصل إلى الـ broker |\n| **System** | **النظام كله** من الطرف إلى الطرف | سيارة حقيقية تدخل، البوابة تُفتح، الـ dashboard يتحدّث |\n| **Acceptance** | **هل يلبي حاجة الزبون؟** (الزبون يقرر) | «البوابة لا تُفتح أبداً والموقف ممتلئ» |\n- **التقنيات:** **automated** (scripts تُعاد في كل تغيير، محاكيات، عميل MQTT للاختبار)، **manual** (إنسان ينفذ سيناريو)، **exploratory** (المختبر يستكشف بحرية ليجد ما لم يُتوقع).\n- **أدوات (أمثلة):** Unity (اختبار C)، pytest، `mosquitto_pub` / `mosquitto_sub`، MQTT Explorer، محاكي Wokwi، **hardware-in-the-loop**.\n\n### 4) النشر (الفصل 6)\n\n| | **On-premises** | **Cloud** | **Hybrid** |\n|---|---|---|---|\n| أين | خوادم **المؤسسة نفسها** | خوادم **مزوّد** (AWS، Azure…) | محلي **+** cloud |\n| مزايا | تحكم كامل، البيانات تبقى داخلياً، يعمل دون Internet | **توسّع** سهل، خدمات جاهزة، لا عتاد للصيانة | القرار الحرج محلياً، التحليل والتخزين الطويل في الـ cloud |\n| عيوب | تكلفة عتاد وصيانة، توسّع صعب | تبعية للمزوّد وللـ Internet، تكلفة شهرية، مكان البيانات | تعقيد أكبر (مكانان للإدارة) |\n\n**Edge، fog، cloud (6.2، المخطط 2):**\n\n| | **Edge** | **Fog** | **Cloud** |\n|---|---|---|---|\n| أين يتم الحساب | **على الجهاز** أو بجانبه | طبقة **وسطى**: gateways، خوادم محلية | **مراكز بيانات** بعيدة |\n| Latency | **الأقل** | متوسط | الأعلى |\n| القدرة والتخزين | الأقل | متوسط | **الأكبر** |\n| مثال (Smart Parking) | الـ ESP32 يقرر فتح البوابة | خادم الموقف يجمع عدة مواقف ويشغّل الـ broker | إحصاءات المدينة كلها وتقارير شهرية |\n\n- **أدوات النشر (أمثلة):** **Docker** (حاويات للـ broker والخدمات)، Kubernetes أو K3s، منصات **OTA** للـ firmware.\n\n### 5) الصيانة (الفصل 7)\n- **المهام:** **monitoring** (البطارية، RSSI، آخر ظهور، أخطاء، uptime)، **updating** (firmware **OTA** وثغرات)، **backup** (الإعدادات والبيانات).\n- **أدوات الإشراف (أمثلة):** Grafana، InfluxDB أو Prometheus، ThingsBoard، تنبيهات بالبريد.\n- **أفضل الممارسات:** تحديثات **موقّعة** و**تدريجية** (staged rollout: 5% ثم الكل) مع **إمكانية الرجوع (rollback)**؛ **جرد** الأجهزة؛ **تنبيهات** آلية؛ سجلات مركزية؛ اختبار استرجاع النسخ الاحتياطية.\n\n### 6) DevOps (الفصل 9)\n- **المبادئ:** تعاون **التطوير (Dev)** و**التشغيل (Ops)**؛ **أتمتة** البناء والاختبار والنشر (**CI/CD**)؛ **Infrastructure as Code**؛ **مراقبة مستمرة** وتغذية راجعة؛ تغييرات **صغيرة ومتكررة** (المخطط 3).\n- **الأدوات من عنوان الدرس:** **Git** = إدارة النسخ (version control)؛ **Jenkins** = خادم **CI/CD** يبني ويختبر وينشر آلياً عند كل commit؛ **Ansible** = أتمتة **الإعداد** (configuration management) لخوادم وgateways كثيرة.\n- **خصوصية IoT:** بناء الـ firmware آلياً، اختبار على عتاد حقيقي، **توقيع** الصورة، ثم **OTA تدريجي** للأسطول.\n\n### 7) الأمن (الفصل 10.1–10.2) وسؤالا الامتحانين\n**امتحان A، Part A5:** «explain what each of the following mitigates»:\n\n| الإجراء (امتحان A) | ماذا يعالج (التهديد) |\n|---|---|\n| **TLS** (تشفير النقل) | **التنصت** على الشبكة و**تعديل الرسائل** أو انتحال الخادم (**man-in-the-middle**): يضمن السرية والسلامة ويصادق الخادم |\n| **Device identity** (مفتاح/شهادة فريدة) | **انتحال جهاز** (spoofing) وأجهزة مزيفة تحقن بيانات؛ ومفتاح مسروق يكشف **جهازاً واحداً** لا كل الأسطول |\n| **Secure / verified boot** | تشغيل **firmware معدّل أو خبيث** (malware دائم): الـ bootloader يتحقق من **التوقيع** قبل التشغيل |\n| **Regular OTA updates** | استغلال **ثغرات معروفة** غير مصلحة طوال عمر الجهاز: تُصلح عن بعد (والتحديث نفسه موقّع) |\n\n**امتحان B، Part A5:** «state what threat it primarily addresses»:\n\n| الإجراء (امتحان B) | ماذا يعالج (التهديد) |\n|---|---|\n| **Network authentication** (WPA2-Enterprise، mutual auth) | **دخول أجهزة غير مرخصة** إلى الشبكة، و**نقاط وصول مزيفة** (mutual = الطرفان يثبتان هويتهما) |\n| **Authorization** (least privilege، role-based access) | **تجاوز الصلاحيات**: جهاز أو مستخدم موثَّق يفعل أكثر مما يحق له (حساس ينشر على `gate/cmd`)، ويحدّ **ضرر** الاختراق |\n| **Secure key storage** (TPM / SE أو flash محمي) | **استخراج المفاتيح** من جهاز مسروق أو مفكوك (قراءة الذاكرة) ثم **استنساخه** |\n| **Logging & audit trails** | **هجمات غير مكتشفة** و**الإنكار**: كشف، تحقيق بعد الحادث (forensics)، ومساءلة |\n\n- **مشاكل الأمن الشائعة في IoT (10.1):** قائمة **OWASP IoT Top 10** هي المرجع المعروف:\n\n| # | OWASP IoT Top 10 (2018) | بالعربية |\n|---|---|---|\n| 1 | Weak, guessable or hardcoded passwords | كلمات سر ضعيفة أو ثابتة في الكود |\n| 2 | Insecure network services | خدمات شبكة مفتوحة وغير آمنة |\n| 3 | Insecure ecosystem interfaces | واجهات web / API / cloud / mobile ضعيفة |\n| 4 | Lack of secure update mechanism | لا تحديث آمن |\n| 5 | Use of insecure or outdated components | مكونات قديمة فيها ثغرات |\n| 6 | Insufficient privacy protection | حماية خصوصية ناقصة |\n| 7 | Insecure data transfer and storage | نقل وتخزين بلا تشفير |\n| 8 | Lack of device management | لا إدارة للأجهزة في الميدان |\n| 9 | Insecure default settings | إعدادات افتراضية غير آمنة |\n| 10 | Lack of physical hardening | لا حماية مادية |\n\n### 8) الأخلاقيات (الفصل 10.3)\n- بيانات IoT **تكشف السلوك**: الاستهلاك الكهربائي يكشف متى أنت في البيت؛ الموقف يسجّل **لوحات السيارات** والأوقات؛ الأجهزة الطبية بيانات **حساسة**.\n- **مبادئ (مثل مبادئ GDPR):** **مشروعية وشفافية** (الناس يعرفون ماذا يُجمع)، **تحديد الغرض**، **تقليل البيانات (data minimisation)**، الدقة، **مدة حفظ محدودة**، **السلامة والسرية**، **المساءلة**.\n- **قضايا أخرى:** **الموافقة (consent)**، ملكية البيانات ومن يصل إليها، **المراقبة** (surveillance)، **التحيز** في القرارات الآلية، أثر الأجهزة على **البيئة** (النفايات الإلكترونية).\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 0) ما يوجد في ملف الأستاذ: عناوين فقط\n\n| الفصل | العناوين في ملف الأستاذ |\n|---|---|\n| **2. Development lifecycle** | 2.1 المراحل: **ideation، design، development، testing، deployment، maintenance** · 2.2 المنهجيات: **Agile، Scrum، Kanban** · 2.3 أداة تسيير المشاريع |\n| **5. Testing** | 5.1 المراحل: **unit، integration، system، acceptance** · 5.2 التقنيات: **automated، manual، exploratory** · 5.3 أدوات الاختبار |\n| **6. Deployment** | 6.1 الطرق: **on-premises، cloud، hybrid** · 6.2 المعماريات: **edge، fog، cloud computing** · 6.3 أدوات النشر |\n| **7. Maintenance** | 7.1 المهام: **monitoring، updating، backup** · 7.2 أدوات الإشراف والمراقبة · 7.3 أفضل الممارسات |\n| **8. Specific applications** | IIoT (صيانة تنبؤية، مراقبة الجودة)، IoMT (مراقبة المرضى)، smart home، الزراعة (الدرس 1) |\n| **9. DevOps** | 9.1 مبادئ DevOps لـ IoT · 9.2 الأدوات: **Git، Jenkins، Ansible** · 9.3 أفضل الممارسات |\n| **10. Ethics & security** | 10.1 مشاكل الأمن · 10.2 أفضل ممارسات الأمن · 10.3 القضايا الأخلاقية لبيانات IoT |\n\n- لا نص تحت هذه العناوين `[ناقص: يحتاج المصدر]`. **الأشياء المذكورة في العناوين نفسها** (أسماء المراحل والمنهجيات والأدوات) هي من الدرس؛ **شرحها** أدناه «توضيح إضافي».\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 1) دورة الحياة (الفصل 2.1): 6 مراحل\n1. **Ideation:** الفكرة والحاجة (مثلاً: السائقون يضيعون الوقت بحثاً عن مكان).\n2. **Design:** المتطلبات، المعمارية، اختيار العتاد والبروتوكولات، مخططات UML (الدرس 3).\n3. **Development:** برمجة الـ firmware والـ back-end والـ dashboard.\n4. **Testing:** التحقق على كل المستويات (القسم 3).\n5. **Deployment:** تركيب الأجهزة وتجهيزها (provisioning) وتشغيل الخدمات.\n6. **Maintenance:** المراقبة، التحديث OTA، النسخ الاحتياطي… حتى **سحب** الجهاز (operational lifecycle في الدرس 1).\n\n### 2) المنهجيات (الفصل 2.2) والأدوات (2.3)\n- **Agile:** تطوير **تكراري** على دفعات صغيرة، مع **تغذية راجعة** متكررة من الزبون، وقبول تغيّر المتطلبات.\n- **Scrum** (إطار Agile): **sprints** قصيرة (1–4 أسابيع)؛ أدوار: **Product Owner**، **Scrum Master**، **Developers**؛ قوائم: **product backlog** و **sprint backlog**؛ اجتماعات: sprint planning، **daily scrum**، sprint review، retrospective.\n- **Kanban:** **لوحة** أعمدة (To do ← In progress ← Done)، **حد للعمل الجاري (WIP limit)**، تدفق **مستمر** بلا sprints.\n- **أدوات تسيير المشاريع:** Jira، Trello، GitHub Projects.\n\n### 3) الاختبار (الفصل 5)\n| المستوى | ماذا نختبر | مثال Smart Parking |\n|---|---|---|\n| **Unit** | **دالة أو وحدة واحدة** معزولة | الدالة التي تحسب free = 6 − occupied |\n| **Integration** | **تعامل الوحدات معاً** | حساس + ESP32 + نشر MQTT يصل إلى الـ broker |\n| **System** | **النظام كله** من الطرف إلى الطرف | سيارة حقيقية تدخل، البوابة تُفتح، الـ dashboard يتحدّث |\n| **Acceptance** | **هل يلبي حاجة الزبون؟** (الزبون يقرر) | «البوابة لا تُفتح أبداً والموقف ممتلئ» |\n- **التقنيات:** **automated** (scripts تُعاد في كل تغيير، محاكيات، عميل MQTT للاختبار)، **manual** (إنسان ينفذ سيناريو)، **exploratory** (المختبر يستكشف بحرية ليجد ما لم يُتوقع).\n- **أدوات (أمثلة):** Unity (اختبار C)، pytest، `mosquitto_pub` / `mosquitto_sub`، MQTT Explorer، محاكي Wokwi، **hardware-in-the-loop**.\n\n### 4) النشر (الفصل 6)\n\n| | **On-premises** | **Cloud** | **Hybrid** |\n|---|---|---|---|\n| أين | خوادم **المؤسسة نفسها** | خوادم **مزوّد** (AWS، Azure…) | محلي **+** cloud |\n| مزايا | تحكم كامل، البيانات تبقى داخلياً، يعمل دون Internet | **توسّع** سهل، خدمات جاهزة، لا عتاد للصيانة | القرار الحرج محلياً، التحليل والتخزين الطويل في الـ cloud |\n| عيوب | تكلفة عتاد وصيانة، توسّع صعب | تبعية للمزوّد وللـ Internet، تكلفة شهرية، مكان البيانات | تعقيد أكبر (مكانان للإدارة) |\n\n**Edge، fog، cloud (6.2، المخطط 2):**\n\n| | **Edge** | **Fog** | **Cloud** |\n|---|---|---|---|\n| أين يتم الحساب | **على الجهاز** أو بجانبه | طبقة **وسطى**: gateways، خوادم محلية | **مراكز بيانات** بعيدة |\n| Latency | **الأقل** | متوسط | الأعلى |\n| القدرة والتخزين | الأقل | متوسط | **الأكبر** |\n| مثال (Smart Parking) | الـ ESP32 يقرر فتح البوابة | خادم الموقف يجمع عدة مواقف ويشغّل الـ broker | إحصاءات المدينة كلها وتقارير شهرية |\n\n- **أدوات النشر (أمثلة):** **Docker** (حاويات للـ broker والخدمات)، Kubernetes أو K3s، منصات **OTA** للـ firmware.\n\n### 5) الصيانة (الفصل 7)\n- **المهام:** **monitoring** (البطارية، RSSI، آخر ظهور، أخطاء، uptime)، **updating** (firmware **OTA** وثغرات)، **backup** (الإعدادات والبيانات).\n- **أدوات الإشراف (أمثلة):** Grafana، InfluxDB أو Prometheus، ThingsBoard، تنبيهات بالبريد.\n- **أفضل الممارسات:** تحديثات **موقّعة** و**تدريجية** (staged rollout: 5% ثم الكل) مع **إمكانية الرجوع (rollback)**؛ **جرد** الأجهزة؛ **تنبيهات** آلية؛ سجلات مركزية؛ اختبار استرجاع النسخ الاحتياطية.\n\n### 6) DevOps (الفصل 9)\n- **المبادئ:** تعاون **التطوير (Dev)** و**التشغيل (Ops)**؛ **أتمتة** البناء والاختبار والنشر (**CI/CD**)؛ **Infrastructure as Code**؛ **مراقبة مستمرة** وتغذية راجعة؛ تغييرات **صغيرة ومتكررة** (المخطط 3).\n- **الأدوات من عنوان الدرس:** **Git** = إدارة النسخ (version control)؛ **Jenkins** = خادم **CI/CD** يبني ويختبر وينشر آلياً عند كل commit؛ **Ansible** = أتمتة **الإعداد** (configuration management) لخوادم وgateways كثيرة.\n- **خصوصية IoT:** بناء الـ firmware آلياً، اختبار على عتاد حقيقي، **توقيع** الصورة، ثم **OTA تدريجي** للأسطول.\n\n### 7) الأمن (الفصل 10.1–10.2) وسؤالا الامتحانين\n**امتحان A، Part A5:** «explain what each of the following mitigates»:\n\n| الإجراء (امتحان A) | ماذا يعالج (التهديد) |\n|---|---|\n| **TLS** (تشفير النقل) | **التنصت** على الشبكة و**تعديل الرسائل** أو انتحال الخادم (**man-in-the-middle**): يضمن السرية والسلامة ويصادق الخادم |\n| **Device identity** (مفتاح/شهادة فريدة) | **انتحال جهاز** (spoofing) وأجهزة مزيفة تحقن بيانات؛ ومفتاح مسروق يكشف **جهازاً واحداً** لا كل الأسطول |\n| **Secure / verified boot** | تشغيل **firmware معدّل أو خبيث** (malware دائم): الـ bootloader يتحقق من **التوقيع** قبل التشغيل |\n| **Regular OTA updates** | استغلال **ثغرات معروفة** غير مصلحة طوال عمر الجهاز: تُصلح عن بعد (والتحديث نفسه موقّع) |\n\n**امتحان B، Part A5:** «state what threat it primarily addresses»:\n\n| الإجراء (امتحان B) | ماذا يعالج (التهديد) |\n|---|---|\n| **Network authentication** (WPA2-Enterprise، mutual auth) | **دخول أجهزة غير مرخصة** إلى الشبكة، و**نقاط وصول مزيفة** (mutual = الطرفان يثبتان هويتهما) |\n| **Authorization** (least privilege، role-based access) | **تجاوز الصلاحيات**: جهاز أو مستخدم موثَّق يفعل أكثر مما يحق له (حساس ينشر على `gate/cmd`)، ويحدّ **ضرر** الاختراق |\n| **Secure key storage** (TPM / SE أو flash محمي) | **استخراج المفاتيح** من جهاز مسروق أو مفكوك (قراءة الذاكرة) ثم **استنساخه** |\n| **Logging & audit trails** | **هجمات غير مكتشفة** و**الإنكار**: كشف، تحقيق بعد الحادث (forensics)، ومساءلة |\n\n- **مشاكل الأمن الشائعة في IoT (10.1):** قائمة **OWASP IoT Top 10** هي المرجع المعروف:\n\n| # | OWASP IoT Top 10 (2018) | بالعربية |\n|---|---|---|\n| 1 | Weak, guessable or hardcoded passwords | كلمات سر ضعيفة أو ثابتة في الكود |\n| 2 | Insecure network services | خدمات شبكة مفتوحة وغير آمنة |\n| 3 | Insecure ecosystem interfaces | واجهات web / API / cloud / mobile ضعيفة |\n| 4 | Lack of secure update mechanism | لا تحديث آمن |\n| 5 | Use of insecure or outdated components | مكونات قديمة فيها ثغرات |\n| 6 | Insufficient privacy protection | حماية خصوصية ناقصة |\n| 7 | Insecure data transfer and storage | نقل وتخزين بلا تشفير |\n| 8 | Lack of device management | لا إدارة للأجهزة في الميدان |\n| 9 | Insecure default settings | إعدادات افتراضية غير آمنة |\n| 10 | Lack of physical hardening | لا حماية مادية |\n\n### 8) الأخلاقيات (الفصل 10.3)\n- بيانات IoT **تكشف السلوك**: الاستهلاك الكهربائي يكشف متى أنت في البيت؛ الموقف يسجّل **لوحات السيارات** والأوقات؛ الأجهزة الطبية بيانات **حساسة**.\n- **مبادئ (مثل مبادئ GDPR):** **مشروعية وشفافية** (الناس يعرفون ماذا يُجمع)، **تحديد الغرض**، **تقليل البيانات (data minimisation)**، الدقة، **مدة حفظ محدودة**، **السلامة والسرية**، **المساءلة**.\n- **قضايا أخرى:** **الموافقة (consent)**، ملكية البيانات ومن يصل إليها، **المراقبة** (surveillance)، **التحيز** في القرارات الآلية، أثر الأجهزة على **البيئة** (النفايات الإلكترونية).\n\n### 9) كيف تجيب عن سؤال «ماذا يعالج؟» في سطرين\n<span class=\"label-extra\">توضيح إضافي</span> القالب: **الإجراء + التهديد بالاسم + كيف يمنعه**.\n- *TLS mitigates eavesdropping and tampering (man-in-the-middle) on the network by encrypting and authenticating the traffic.*\n- *Authorization (least privilege) limits what an authenticated device or user can do, so a compromised sensor cannot send gate commands.*\n- لا تكتب «it improves security» فقط: **سمِّ التهديد**.\n\n### 10) ربط الأمن بطبقات الدرس 1\n<span class=\"label-extra\">توضيح إضافي</span>\n| الطبقة | تهديد | إجراء |\n|---|---|---|\n| Device | استخراج المفاتيح، firmware خبيث، عبث مادي | TPM/SE، secure boot، علبة محمية |\n| Connectivity | تنصت، أجهزة دخيلة | TLS / DTLS، WPA2-Enterprise، mutual auth |\n| Edge / cloud | وصول غير مرخص، ثغرات | authorization، تحديثات، logging |\n| Application | حسابات مسروقة، تسريب بيانات | MFA، RBAC، تقليل البيانات |\n"
+ },
+ "reminders": [
+  {
+   "from": "الدرس 1",
+   "title": "Operational lifecycle و cross-cutting",
+   "src": "course",
+   "md": "الدرس 1: الأجهزة يجب أن **تُجهَّز، تُراقب، تُحدَّث، ثم تُسحب**؛ والتصميم الجيد يعالج في **كل الطبقات**: authentication/authorization، encryption، reliability، observability، safety."
+  }
+ ],
+ "example": {
+  "title": "مثال محلول: Part A5 كاملاً (النسختان) بلغة الورقة",
+  "src": "exam",
+  "md": "**Test A — what each item mitigates:**\n- **a) TLS:** *eavesdropping and tampering (man-in-the-middle) on the network: it encrypts the traffic and authenticates the server.*\n- **b) Device identity (unique key/certificate):** *device spoofing and fake devices injecting data; a stolen key compromises one device, not the whole fleet.*\n- **c) Secure/verified boot:** *running modified or malicious firmware: the bootloader checks the firmware signature before starting it.*\n- **d) Regular firmware updates (OTA):** *exploitation of known, unpatched vulnerabilities during the device lifetime.*\n\n**Test B — threat primarily addressed:**\n- **a) Network authentication (WPA2-Enterprise / mutual auth):** *unauthorised devices joining the network and rogue access points.*\n- **b) Authorization (least privilege / RBAC):** *privilege abuse: an authenticated user or device doing more than it should; it limits the damage of a compromise.*\n- **c) Secure key storage (TPM/SE or protected flash):** *extraction of keys from a captured device, which would allow cloning or impersonation.*\n- **d) Logging and audit trails:** *undetected attacks and repudiation: they support detection, investigation and accountability.*\n\n<span class=\"label-extra\">توضيح إضافي</span> الأسئلة من امتحاني الأستاذ؛ الأجوبة من صنعنا (لا حل رسمي لهذين الامتحانين)."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "مراحل دورة الحياة كما في عنوان الفصل 2.1",
+   "nodes": [
+    {
+     "t": "Ideation",
+     "d": "الفكرة والحاجة"
+    },
+    {
+     "t": "Design",
+     "d": "متطلبات، معمارية، UML"
+    },
+    {
+     "t": "Development",
+     "d": "firmware، back-end، dashboard"
+    },
+    {
+     "t": "Testing",
+     "d": "unit ← acceptance"
+    },
+    {
+     "t": "Deployment",
+     "d": "تركيب وتجهيز"
+    },
+    {
+     "t": "Maintenance",
+     "d": "مراقبة، OTA، backup"
+    }
+   ]
+  },
+  {
+   "kind": "svg",
+   "caption": "توضيح إضافي: أين يتم الحساب في معماريات النشر، من الأقرب إلى الأبعد",
+   "svg": "<svg viewBox=\"0 0 360 198\" role=\"img\" aria-label=\"Edge, fog and cloud computing: devices at the bottom, edge next to them, fog in the middle, cloud at the top\" style=\"width:100%;max-width:460px;direction:ltr\">\n<g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\" text-anchor=\"middle\">\n<rect x=\"8\" y=\"8\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"25\" font-size=\"12\" font-weight=\"700\">Cloud computing</text>\n<text x=\"180.0\" y=\"40\" font-size=\"10\" opacity=\".85\">remote data centres · most storage and power · highest latency</text>\n<rect x=\"8\" y=\"54\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"71\" font-size=\"12\" font-weight=\"700\">Fog computing</text>\n<text x=\"180.0\" y=\"86\" font-size=\"10\" opacity=\".85\">gateways and local servers between the devices and the cloud</text>\n<rect x=\"8\" y=\"100\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"117\" font-size=\"12\" font-weight=\"700\">Edge computing</text>\n<text x=\"180.0\" y=\"132\" font-size=\"10\" opacity=\".85\">on or next to the device · lowest latency</text>\n<rect x=\"8\" y=\"146\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--primary)\"/>\n<text x=\"180.0\" y=\"163\" font-size=\"12\" font-weight=\"700\" fill=\"var(--btn-ink)\">Devices</text>\n<text x=\"180.0\" y=\"178\" font-size=\"10\" fill=\"var(--btn-ink)\" opacity=\".85\">sensors · actuators · microcontrollers</text>\n</g></svg>"
+  },
+  {
+   "kind": "cycle",
+   "caption": "توضيح إضافي: حلقة DevOps المعروفة، مطبّقة على firmware الأجهزة",
+   "nodes": [
+    {
+     "t": "Plan",
+     "d": "backlog"
+    },
+    {
+     "t": "Code",
+     "d": "Git"
+    },
+    {
+     "t": "Build & test",
+     "d": "Jenkins (CI)"
+    },
+    {
+     "t": "Release",
+     "d": "صورة موقّعة"
+    },
+    {
+     "t": "Deploy",
+     "d": "OTA تدريجي، Ansible"
+    },
+    {
+     "t": "Monitor",
+     "d": "تنبيهات، سجلات"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "t": "Ideation",
+   "d": "مرحلة الفكرة"
+  },
+  {
+   "t": "Agile",
+   "d": "تكراري، تغذية راجعة"
+  },
+  {
+   "t": "Scrum / sprint",
+   "d": "دورة 1–4 أسابيع"
+  },
+  {
+   "t": "Kanban / WIP",
+   "d": "لوحة + حد للعمل الجاري"
+  },
+  {
+   "t": "Unit test",
+   "d": "وحدة واحدة"
+  },
+  {
+   "t": "Integration test",
+   "d": "وحدات معاً"
+  },
+  {
+   "t": "System test",
+   "d": "النظام كله"
+  },
+  {
+   "t": "Acceptance test",
+   "d": "الزبون يقبل"
+  },
+  {
+   "t": "Exploratory testing",
+   "d": "استكشاف حر"
+  },
+  {
+   "t": "On-premises",
+   "d": "خوادم المؤسسة"
+  },
+  {
+   "t": "Hybrid",
+   "d": "محلي + cloud"
+  },
+  {
+   "t": "Fog computing",
+   "d": "طبقة وسطى"
+  },
+  {
+   "t": "Staged rollout",
+   "d": "تحديث تدريجي"
+  },
+  {
+   "t": "CI/CD",
+   "d": "دمج ونشر مستمر"
+  },
+  {
+   "t": "Jenkins",
+   "d": "خادم CI/CD"
+  },
+  {
+   "t": "Ansible",
+   "d": "أتمتة الإعداد"
+  },
+  {
+   "t": "TLS",
+   "d": "تشفير ومصادقة النقل"
+  },
+  {
+   "t": "Secure boot",
+   "d": "تحقق من توقيع الـ firmware"
+  },
+  {
+   "t": "Least privilege",
+   "d": "أقل صلاحية لازمة"
+  },
+  {
+   "t": "TPM / SE",
+   "d": "شريحة لحفظ المفاتيح"
+  },
+  {
+   "t": "Audit trail",
+   "d": "سجل من فعل ماذا ومتى"
+  },
+  {
+   "t": "Data minimisation",
+   "d": "اجمع الضروري فقط"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "دورة الحياة والمنهجيات",
+   "count": "6 مراحل + 3 منهجيات",
+   "remember": "- **المراحل (عنوان 2.1):** ideation، design، development، testing، deployment، maintenance.\n- <span class=\"label-extra\">توضيح إضافي</span> **Agile** تكراري؛ **Scrum** sprints + 3 أدوار؛ **Kanban** لوحة + WIP limit.",
+   "exam": "The IoT application lifecycle has six stages: ideation, design, development, testing, deployment and maintenance. Agile methodologies develop the application iteratively in small increments with frequent feedback; Scrum organises the work in short sprints (one to four weeks) with a Product Owner, a Scrum Master and the developers, a product backlog and daily scrums; Kanban visualises the work on a board (to do, in progress, done) with work-in-progress limits and a continuous flow.",
+   "hook": "**«فكّر، صمّم، اكتب، جرّب، ركّب، اعتنِ»**.",
+   "one": "6 مراحل، ومنهجية تنظّمها."
+  },
+  {
+   "id": "m2",
+   "title": "الاختبار",
+   "count": "4 مستويات + 3 تقنيات",
+   "remember": "- **مستويات (عنوان 5.1):** unit، integration، system، acceptance.\n- **تقنيات (عنوان 5.2):** automated، manual، exploratory.\n- <span class=\"label-extra\">توضيح إضافي</span> مثال: دالة free ← حساس+MQTT ← الموقف كله ← «لا تُفتح وهو ممتلئ».",
+   "exam": "Testing stages: unit testing checks one function or module in isolation (the free-spot count), integration testing checks that modules work together (sensor, ESP32 and MQTT publication to the broker), system testing checks the complete system end to end (a car enters, the gate opens, the dashboard updates), and acceptance testing checks with the client that the requirements are met (the gate never opens when the parking is full). Tests can be automated (scripts, simulators, CI), manual, or exploratory (free exploration to find unexpected faults).",
+   "hook": "**«القطعة، القطع معاً، الكل، رأي الزبون»**.",
+   "one": "من الصغير إلى الكبير."
+  },
+  {
+   "id": "m3",
+   "title": "النشر: الطرق والمعماريات",
+   "count": "3 + 3",
+   "remember": "- **طرق (عنوان 6.1):** on-premises، cloud، hybrid.\n- **معماريات (عنوان 6.2):** edge (على الجهاز، أقل latency)، fog (gateways وخوادم محلية في الوسط)، cloud (مراكز بيانات، أكبر قدرة).",
+   "exam": "An IoT application can be deployed on-premises (on the organisation's own servers: full control and data kept inside, but hardware cost and harder scaling), in the cloud (scalable managed services, but dependence on the provider and on Internet access), or in a hybrid way (critical decisions locally, analytics and long-term storage in the cloud). Computation can be placed at the edge (on or next to the device, lowest latency), in the fog (gateways and local servers between the devices and the cloud) or in the cloud (remote data centres with the most storage and power but the highest latency).",
+   "hook": "**«قريب، وسط، بعيد»**.",
+   "one": "كلما ابتعد الحساب زادت القدرة وزاد التأخير."
+  },
+  {
+   "id": "m4",
+   "title": "الصيانة",
+   "count": "3 مهام + ممارسات",
+   "remember": "- **مهام (عنوان 7.1):** monitoring، updating، backup.\n- <span class=\"label-extra\">توضيح إضافي</span> **ممارسات:** OTA موقّع وتدريجي مع rollback، جرد، تنبيهات، سجلات، اختبار الاسترجاع.",
+   "exam": "Maintenance tasks are monitoring (battery, signal strength, last seen, errors), updating (signed OTA firmware and security patches) and backup (configurations and data). Good practices include signed, staged OTA rollouts with rollback, a device inventory, automatic alerts, centralised logs and regular restore tests.",
+   "hook": "**«راقب، حدّث، احفظ»**.",
+   "one": "الجهاز يحتاج رعاية طول عمره."
+  },
+  {
+   "id": "m5",
+   "title": "DevOps",
+   "count": "مبادئ + 3 أدوات",
+   "remember": "- <span class=\"label-extra\">توضيح إضافي</span> تعاون Dev + Ops، **أتمتة CI/CD**، infrastructure as code، مراقبة مستمرة، تغييرات صغيرة.\n- **أدوات (عنوان 9.2):** **Git** (نسخ)، **Jenkins** (CI/CD)، **Ansible** (أتمتة الإعداد).",
+   "exam": "DevOps applied to IoT brings development and operations together and automates the build, test and deployment chain (CI/CD), manages infrastructure as code and monitors the fleet continuously, with small and frequent changes. Git provides version control, Jenkins runs the continuous integration and delivery pipelines, and Ansible automates the configuration of servers and gateways; for devices, the pipeline ends with signed, staged OTA updates.",
+   "hook": "**«Git يحفظ، Jenkins يبني، Ansible يجهّز»**.",
+   "one": "أتمت كل شيء من الـ commit إلى الجهاز."
+  },
+  {
+   "id": "m6",
+   "star": true,
+   "title": "الأمن: امتحان A (ماذا يعالج؟)",
+   "count": "4",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **TLS** ← تنصت وتعديل (MITM).\n- **Device identity** ← انتحال جهاز، أجهزة مزيفة.\n- **Secure boot** ← firmware معدّل/خبيث.\n- **OTA** ← ثغرات معروفة غير مصلحة.",
+   "exam": "TLS mitigates eavesdropping and tampering (man-in-the-middle attacks) on the network by encrypting and authenticating the traffic. A unique device identity (key or certificate) mitigates device spoofing and fake devices injecting data, and limits a stolen key to one device. Secure or verified boot mitigates running modified or malicious firmware, because the signature is checked before execution. Regular OTA firmware updates mitigate the exploitation of known vulnerabilities over the device lifetime.",
+   "hook": "**«الطريق، الهوية، الإقلاع، الترقيع»**.",
+   "one": "لكل إجراء تهديد باسمه."
+  },
+  {
+   "id": "m7",
+   "star": true,
+   "title": "الأمن: امتحان B (أي تهديد؟)",
+   "count": "4",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **Network authentication** ← أجهزة دخيلة ونقاط وصول مزيفة.\n- **Authorization** ← تجاوز الصلاحيات، تقليل الضرر.\n- **Secure key storage** ← استخراج المفاتيح واستنساخ الجهاز.\n- **Logging** ← هجمات غير مكتشفة والإنكار.",
+   "exam": "Network authentication (WPA2-Enterprise or mutual authentication) addresses unauthorised devices joining the network and rogue access points. Authorization with least privilege or role-based access addresses privilege abuse: an authenticated device or user doing more than it is allowed to, and it limits the damage of a compromise. Secure key storage (TPM, secure element or protected flash) addresses the extraction of keys from a captured device, which would allow cloning or impersonation. Logging and audit trails address undetected attacks and repudiation by supporting detection, investigation and accountability.",
+   "hook": "**«من يدخل، ماذا يفعل، أين المفتاح، من فعل»**.",
+   "one": "دخول، صلاحية، مفتاح، أثر."
+  },
+  {
+   "id": "m8",
+   "title": "الأخلاقيات وبيانات IoT",
+   "count": "7 مبادئ",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\nمشروعية وشفافية، تحديد الغرض، **تقليل البيانات**، الدقة، مدة حفظ محدودة، سلامة وسرية، مساءلة. + الموافقة، الملكية، المراقبة، التحيز.",
+   "exam": "IoT data can reveal people's behaviour (presence at home, licence plates and times in a parking, health data), so their processing must be lawful and transparent, limited to a declared purpose, minimised to what is necessary, accurate, kept no longer than needed, secured and subject to accountability. Other ethical issues are consent, data ownership and access, surveillance and bias in automated decisions.",
+   "hook": "**«اجمع القليل، لغرض معلن، لمدة قصيرة، واحمِه»**.",
+   "one": "البيانات تخص أصحابها."
+  }
+ ],
+ "mistakes": [
+  "في سؤال «ماذا يعالج»: كتابة «يحسّن الأمن» دون **تسمية التهديد** (تنصت، انتحال، firmware خبيث…).",
+  "الخلط بين **authentication** (من أنت؟) و **authorization** (ماذا يحق لك؟).",
+  "قول إن TLS يحمي من **firmware خبيث**: هذا دور **secure boot**؛ TLS يحمي **النقل**.",
+  "الخلط بين **integration** test (وحدات معاً) و **system** test (النظام كله).",
+  "قول إن fog = cloud: الـ fog **طبقة وسطى** قريبة (gateways، خوادم محلية).",
+  "اعتبار Jenkins أداة نسخ (هذا Git) أو Ansible خادم CI (Ansible لأتمتة الإعداد)."
+ ],
+ "think": [
+  {
+   "q": "لماذا مفتاح فريد لكل جهاز أفضل من كلمة سر واحدة لكل الأسطول؟",
+   "a": "لأن سرقة مفتاح جهاز واحد لا تكشف إلا ذلك الجهاز، ويمكن إلغاؤه وحده؛ أما كلمة سر مشتركة فتكشف كل الأجهزة."
+  },
+  {
+   "q": "لماذا يجب أن يكون تحديث OTA نفسه موقّعاً؟",
+   "a": "وإلا صار باب التحديث طريقاً لتثبيت firmware خبيث؛ التوقيع + secure boot يضمنان أن الجهاز يقبل فقط firmware المصنع."
+  },
+  {
+   "q": "في Smart Parking، أي بيانات تثير مسألة أخلاقية؟",
+   "a": "إذا سُجّلت لوحات السيارات وأوقات الدخول والخروج فهي بيانات شخصية تكشف تحركات الناس: نحتاج الغرض، تقليل البيانات، ومدة حفظ محدودة."
+  },
+  {
+   "q": "لماذا staged rollout بدل تحديث كل الأجهزة مرة واحدة؟",
+   "a": "إذا كان في التحديث خطأ، يظهر على نسبة صغيرة فقط ويمكن الرجوع (rollback) قبل أن يتعطل الأسطول كله."
+  }
+ ],
+ "check": [
+  {
+   "id": "dev-06-q1",
+   "type": "mcq",
+   "q": "Which stage list matches the course heading for the IoT lifecycle?",
+   "options": [
+    "Plan, code, build, release",
+    "Ideation, design, development, testing, deployment, maintenance",
+    "Sense, transmit, process, act",
+    "Unit, integration, system, acceptance"
+   ],
+   "answer": 1,
+   "explain": "عنوان 2.1."
+  },
+  {
+   "id": "dev-06-q2",
+   "type": "mcq",
+   "q": "Testing that two modules (sensor driver and MQTT client) work together is:",
+   "options": [
+    "Unit testing",
+    "Integration testing",
+    "Acceptance testing",
+    "Exploratory testing"
+   ],
+   "answer": 1,
+   "explain": "وحدات معاً."
+  },
+  {
+   "id": "dev-06-q3",
+   "type": "mcq",
+   "q": "Which deployment architecture places computation in gateways and local servers between the devices and the cloud?",
+   "options": [
+    "Edge computing",
+    "Fog computing",
+    "On-premises only",
+    "Cloud computing"
+   ],
+   "answer": 1,
+   "explain": "طبقة وسطى."
+  },
+  {
+   "id": "dev-06-q4",
+   "type": "mcq",
+   "q": "Which tool from the course heading is used for continuous integration pipelines?",
+   "options": [
+    "Git",
+    "Jenkins",
+    "Ansible",
+    "Kanban"
+   ],
+   "answer": 1,
+   "explain": "Git نسخ، Jenkins CI/CD، Ansible إعداد."
+  },
+  {
+   "id": "dev-06-q5",
+   "type": "mcq",
+   "q": "What does TLS primarily mitigate?",
+   "options": [
+    "Malicious firmware at boot",
+    "Eavesdropping and tampering on the network",
+    "Key extraction from flash",
+    "Privilege abuse"
+   ],
+   "answer": 1,
+   "explain": "⭐ Part A5، النسخة A."
+  },
+  {
+   "id": "dev-06-q6",
+   "type": "mcq",
+   "q": "Secure (verified) boot mainly protects against:",
+   "options": [
+    "Running modified or malicious firmware",
+    "Network sniffing",
+    "Packet loss",
+    "Clock drift"
+   ],
+   "answer": 0,
+   "explain": "التحقق من التوقيع قبل التشغيل."
+  },
+  {
+   "id": "dev-06-q7",
+   "type": "short",
+   "q": "What threat does authorization with least privilege primarily address?",
+   "model": "Privilege abuse: an authenticated device or user doing more than it is allowed (e.g. a sensor sending gate commands); it limits the damage if one account or device is compromised.",
+   "explain": "⭐ Part A5، النسخة B."
+  },
+  {
+   "id": "dev-06-q8",
+   "type": "short",
+   "q": "What threat does secure key storage (TPM/SE or protected flash) address?",
+   "model": "Extraction of secret keys from a captured or stolen device (reading its memory), which would allow cloning or impersonating it.",
+   "explain": "⭐ Part A5، النسخة B."
+  },
+  {
+   "id": "dev-06-q9",
+   "type": "tf",
+   "q": "Logging and audit trails help detect attacks and support investigation and accountability.",
+   "answer": true,
+   "explain": "كشف، تحقيق، مساءلة."
+  },
+  {
+   "id": "dev-06-q10",
+   "type": "mcq",
+   "q": "In Scrum, work is organised in:",
+   "options": [
+    "Sprints of 1–4 weeks",
+    "A continuous flow with WIP limits only",
+    "One long phase per stage",
+    "Daily releases to production"
+   ],
+   "answer": 0,
+   "explain": "Kanban = تدفق مستمر + WIP."
+  },
+  {
+   "id": "dev-06-q11",
+   "type": "mcq",
+   "q": "Which is an example of data minimisation in a smart parking?",
+   "options": [
+    "Storing every licence plate forever",
+    "Counting occupied spots without recording plates",
+    "Sharing videos with advertisers",
+    "Logging drivers' phone numbers"
+   ],
+   "answer": 1,
+   "explain": "اجمع الضروري فقط."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "دورة الحياة",
+   "back": "ideation · design · development · testing · deployment · maintenance"
+  },
+  {
+   "front": "Scrum",
+   "back": "sprints · PO · Scrum Master · daily scrum"
+  },
+  {
+   "front": "Kanban",
+   "back": "لوحة · WIP limit · تدفق مستمر"
+  },
+  {
+   "front": "مستويات الاختبار",
+   "back": "unit · integration · system · acceptance"
+  },
+  {
+   "front": "تقنيات الاختبار",
+   "back": "automated · manual · exploratory"
+  },
+  {
+   "front": "طرق النشر",
+   "back": "on-premises · cloud · hybrid"
+  },
+  {
+   "front": "Edge / fog / cloud",
+   "back": "على الجهاز · وسط · بعيد"
+  },
+  {
+   "front": "مهام الصيانة",
+   "back": "monitoring · updating · backup"
+  },
+  {
+   "front": "Git · Jenkins · Ansible",
+   "back": "نسخ · CI/CD · إعداد"
+  },
+  {
+   "front": "TLS",
+   "back": "تنصت + تعديل (MITM)"
+  },
+  {
+   "front": "Device identity",
+   "back": "انتحال جهاز"
+  },
+  {
+   "front": "Secure boot",
+   "back": "firmware خبيث"
+  },
+  {
+   "front": "OTA",
+   "back": "ثغرات معروفة"
+  },
+  {
+   "front": "Network auth",
+   "back": "أجهزة دخيلة · AP مزيف"
+  },
+  {
+   "front": "Authorization",
+   "back": "تجاوز الصلاحيات"
+  },
+  {
+   "front": "Key storage",
+   "back": "استخراج المفاتيح · استنساخ"
+  },
+  {
+   "front": "Logging",
+   "back": "هجمات غير مكتشفة · إنكار"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Ch. 2 lifecycle stages, methodologies (Agile, Scrum, Kanban), project management tool",
+   "where": "الشرح 0–2، المخطط 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Ch. 5 testing stages, techniques, tools",
+   "where": "الشرح 3، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Ch. 6 deployment methods, architectures (edge, fog, cloud), tools",
+   "where": "الشرح 4، المخطط 2، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Ch. 7 maintenance tasks, supervision tools, best practices",
+   "where": "الشرح 5، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Ch. 8 specific applications (IIoT, IoMT, smart home, agriculture)",
+   "where": "الشرح 0 (والدرس 1 §1.3)",
+   "ok": true
+  },
+  {
+   "src": "Ch. 9 DevOps principles, Git / Jenkins / Ansible, best practices",
+   "where": "الشرح 6، المخطط 3، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Ch. 10.1–10.2 security issues and best practices",
+   "where": "الشرح 7، ← أعمق 9–10",
+   "ok": true
+  },
+  {
+   "src": "Test A, A5: TLS, device identity, secure boot, OTA",
+   "where": "الشرح 7، المثال المحلول، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Test B, A5: network auth, authorization, key storage, logging",
+   "where": "الشرح 7، المثال المحلول، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Ch. 10.3 ethical issues of IoT data",
+   "where": "الشرح 8، للحفظ 8",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الفصول 2 و5–10 في ملف الأستاذ **عناوين بلا نص** `[ناقص: يحتاج المصدر]`. أسماء المراحل والمنهجيات والأدوات من العناوين نفسها؛ الشرح «توضيح إضافي».",
+  "لم يأتِ في الأوراق المتوفرة أي سؤال عن Scrum أو الاختبار أو DevOps؛ السؤال المؤكد هو **Part A5** عن الأمن. إذا كانت لديك محاضرات لهذه الفصول، أرسلها لنضيف «من الدرس».",
+  "قائمة OWASP IoT Top 10 (2018) ومبادئ GDPR مراجع عامة معروفة، **ليست من ملف الأستاذ**."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "تطبيق IoT لا ينتهي عند كتابة الكود: يمر بـ **6 مراحل**، ويُختبر على 4 مستويات، ويُنشر ويُصان ويُحمى طوال حياته.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "مراحل دورة الحياة كما في عنوان الفصل 2.1",
+    "items": [
+     {
+      "t": "Ideation",
+      "d": "الفكرة والحاجة"
+     },
+     {
+      "t": "Design",
+      "d": "متطلبات، معمارية، UML"
+     },
+     {
+      "t": "Development",
+      "d": "firmware، back-end، dashboard"
+     },
+     {
+      "t": "Testing",
+      "d": "unit ← acceptance"
+     },
+     {
+      "t": "Deployment",
+      "d": "تركيب وتجهيز"
+     },
+     {
+      "t": "Maintenance",
+      "d": "مراقبة، OTA، backup"
+     }
+    ]
+   },
+   {
+    "kind": "svg",
+    "caption": "توضيح إضافي: أين يتم الحساب في معماريات النشر، من الأقرب إلى الأبعد",
+    "svg": "<svg viewBox=\"0 0 360 198\" role=\"img\" aria-label=\"Edge, fog and cloud computing: devices at the bottom, edge next to them, fog in the middle, cloud at the top\" style=\"width:100%;max-width:460px;direction:ltr\">\n<g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\" text-anchor=\"middle\">\n<rect x=\"8\" y=\"8\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"25\" font-size=\"12\" font-weight=\"700\">Cloud computing</text>\n<text x=\"180.0\" y=\"40\" font-size=\"10\" opacity=\".85\">remote data centres · most storage and power · highest latency</text>\n<rect x=\"8\" y=\"54\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"71\" font-size=\"12\" font-weight=\"700\">Fog computing</text>\n<text x=\"180.0\" y=\"86\" font-size=\"10\" opacity=\".85\">gateways and local servers between the devices and the cloud</text>\n<rect x=\"8\" y=\"100\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"117\" font-size=\"12\" font-weight=\"700\">Edge computing</text>\n<text x=\"180.0\" y=\"132\" font-size=\"10\" opacity=\".85\">on or next to the device · lowest latency</text>\n<rect x=\"8\" y=\"146\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--primary)\"/>\n<text x=\"180.0\" y=\"163\" font-size=\"12\" font-weight=\"700\" fill=\"var(--btn-ink)\">Devices</text>\n<text x=\"180.0\" y=\"178\" font-size=\"10\" fill=\"var(--btn-ink)\" opacity=\".85\">sensors · actuators · microcontrollers</text>\n</g></svg>"
+   },
+   {
+    "kind": "flow",
+    "title": "توضيح إضافي: حلقة DevOps المعروفة، مطبّقة على firmware الأجهزة",
+    "items": [
+     {
+      "t": "Plan",
+      "d": "backlog"
+     },
+     {
+      "t": "Code",
+      "d": "Git"
+     },
+     {
+      "t": "Build & test",
+      "d": "Jenkins (CI)"
+     },
+     {
+      "t": "Release",
+      "d": "صورة موقّعة"
+     },
+     {
+      "t": "Deploy",
+      "d": "OTA تدريجي، Ansible"
+     },
+     {
+      "t": "Monitor",
+      "d": "تنبيهات، سجلات"
+     },
+     {
+      "t": "↺ Plan",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "في سؤال «ماذا يعالج»: كتابة «يحسّن الأمن» دون **تسمية التهديد** (تنصت، انتحال، firmware خبيث…).",
+   "الخلط بين **authentication** (من أنت؟) و **authorization** (ماذا يحق لك؟).",
+   "قول إن TLS يحمي من **firmware خبيث**: هذا دور **secure boot**؛ TLS يحمي **النقل**."
+  ],
+  "lesson": [
+   {
+    "h": "المراحل والمنهجيات",
+    "md": "الفكرة، ثم التصميم، ثم التطوير، ثم الاختبار، ثم النشر، ثم الصيانة. والمنهجية Agile تكرارية: Scrum بدورات قصيرة وثلاثة أدوار، و Kanban بلوحة وحد للعمل الجاري.",
+    "v": 0
+   },
+   {
+    "h": "الاختبار",
+    "md": "أربعة مستويات: الوحدة، ثم التكامل، ثم النظام، ثم القبول. مثال: دالة العدّ، ثم الحساس مع MQTT، ثم الموقف كله، ثم «لا تُفتح البوابة وهو ممتلئ»."
+   },
+   {
+    "h": "النشر",
+    "md": "ثلاث طرق: محلياً، أو في السحابة، أو هجين. وأين نحسب؟ على الجهاز في الحافة بأقل تأخير، أو في fog على بوابات وخوادم محلية، أو في السحابة بأكبر قدرة.",
+    "v": 1
+   },
+   {
+    "h": "الصيانة و DevOps",
+    "md": "الصيانة: المراقبة والتحديث والنسخ الاحتياطي، مع OTA موقّع وتدريجي وقابل للتراجع. و DevOps تعاون التطوير والتشغيل مع أتمتة CI/CD، وأدواته Git و Jenkins و Ansible.",
+    "v": 2
+   },
+   {
+    "h": "الأمن",
+    "md": "التشفير TLS يمنع التنصت والتعديل، وهوية الجهاز تمنع الأجهزة المزيفة، والإقلاع الآمن يمنع firmware خبيث، والتحديث يسد الثغرات المعروفة، وحفظ المفاتيح الآمن يمنع استنساخ الجهاز."
+   },
+   {
+    "h": "الأخلاقيات",
+    "md": "الشفافية، وتحديد الغرض، و**تقليل البيانات**، والدقة، ومدة حفظ محدودة، والسرية، والمساءلة. ومعها الموافقة والملكية وخطر المراقبة والتحيز."
+   }
+  ]
+ }
+}

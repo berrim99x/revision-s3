@@ -1,0 +1,749 @@
+{
+ "id": "bc-06",
+ "module": "bc",
+ "n": 6,
+ "title": "بنية البلوكشين (2): التحقق، الأنواع، التوسّع، هجوم 51% و MEV",
+ "titleSrc": "Session 6 of 12 — Blockchain Structure II",
+ "source": {
+  "file": "session06_Blockchain_Structure_II.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 6"
+ },
+ "scope": "in",
+ "kinds": [
+  "comparison",
+  "process",
+  "concepts"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "امتحان 2025/26 (الأستاذ السابق) سأل في QCM عن **Sharding** (السؤال 5: تقنية توسّع تقسم الشبكة) و**Layer-2** (السؤال 8: تحسين التوسّع off-chain). هما معلّمان ⭐.",
+ "idea": "قبل قبول أي معاملة تفحصها العقدة **6 فحوص**. البلوكشين إما **مفتوح** (permissionless) أو **بإذن** (permissioned).\nالمشكلة الكبرى: **التوسّع** (trilemma). الحل إما في **Layer 1** (sharding) أو **Layer 2** (rollups، channels، sidechains). وأخطر التهديدات: **هجوم 51%** و **MEV**.",
+ "quick": [
+  "Transaction validation (6 checks)",
+  "Block validation",
+  "Permissionless vs Permissioned",
+  "TPS",
+  "Scalability trilemma",
+  "Sharding",
+  "Danksharding / EIP-4844",
+  "Layer 2",
+  "ZK-Rollup",
+  "Optimistic Rollup",
+  "Fraud proof",
+  "State channel",
+  "Lightning Network",
+  "Sidechain / two-way peg",
+  "Latency / Finality",
+  "51% attack",
+  "MEV",
+  "Sandwich attack"
+ ],
+ "analogy": "تخيّل **طريقاً سريعاً واحداً** مزدحماً (Layer 1):\n\n1. **توسيعه** (كتل أكبر) مكلف، ويقلل من يستطيع صيانته (اللامركزية).\n2. **تقسيمه إلى مسارات متوازية** = sharding.\n3. **بناء طرق جانبية** تمر بالسيارات ثم تعود للطريق الرئيسي بإيصال = Layer 2:\n   - **ZK-Rollup:** شاحنة تحمل ألف سيارة مع **شهادة رياضية** أن كلها قانونية.\n   - **Optimistic:** الشاحنة تمر، ومن يشكّ أمامه **7 أيام** للاعتراض.\n   - **State channel:** صديقان يتبادلان الأوراق بينهما، ويذهبان للبنك عند البداية والنهاية فقط.\n4. **الشرطي الفاسد في الكشك** يرى السيارات القادمة ويقفز أمامها = MEV.",
+ "explain": {
+  "simple": "### 1) التحقق من المعاملة: 6 فحوص\n<span class=\"label-src\">من الدرس</span>\n\nعندما تصل معاملة لعقدة، تفحصها **بالترتيب**. أي فشل = **رفض فوري**.\nلمعاملة tx من العنوان A بتوقيع σ و nonce n:\n1. **Format:** المعاملة سليمة الشكل (كل الحقول، الأنواع صحيحة، بلا overflow).\n2. **Signature:** $Verify(pk_A, H(tx), \\sigma) = 1$.\n3. **Nonce:** $n = nonce(A)$. يمنع **replay** ويفرض **الترتيب**.\n4. **Balance:** $balance(A) \\ge value + gas\\_limit \\times gas\\_price$.\n5. **Gas limit:** $gas\\_limit \\le block\\_gas\\_limit$.\n6. **(للعقود الذكية) تنفيذ EVM:** إذا حدث revert (نفاد gas، `require` فاشل، قسمة على صفر) ← التغييرات تُلغى **لكن الرسوم تُدفع**.\n\n**فرق مهم:**\n| | رفض في الفحوص 1–5 | فشل في EVM (الفحص 6) |\n|---|---|---|\n| تدخل الكتلة؟ | لا (ولا الـ mempool، ولا تُمرَّر) | **نعم** |\n| رسوم؟ | **لا** | **نعم** |\n| nonce يزيد؟ | لا | **نعم** |\n\n### 2) التحقق من الكتلة (مثال Bitcoin: 6 قواعد)\n1. hash الـ header **أقل من الـ target** (PoW صحيح).\n2. الـ timestamp ليس **أكثر من ساعتين** في المستقبل حسب ساعة العقدة.\n3. **Merkle Root** يطابق hash كل المعاملات.\n4. **كل معاملة** تنجح في الفحوص السابقة.\n5. الكتلة لا تتجاوز **حد الوزن** (block weight limit).\n6. **Coinbase** (مكافأة المعدّن) لا تتجاوز المكافأة المسموحة + كل الرسوم.\n\n### 3) Permissionless مقابل Permissioned\n- **Permissionless:** أي أحد يستطيع **(1) القراءة، (2) إرسال معاملات، (3) المشاركة في الإجماع**، بلا إذن. الأمن من **التشفير وآلية الإجماع** والحوافز.\n- **Permissioned:** يقيّد **واحداً أو أكثر** من: القراءة، الكتابة، التحقق، لقائمة مرخصة. **حوكمة** (مدير أو consortium) تتحكم في القائمة. الأمن يعتمد جزئياً على **هوية المشاركين**، فيمكن إجماع أخف.\n\n| البعد | **Permissionless** | **Permissioned** |\n|---|---|---|\n| من ينضم؟ | أي أحد | المدعوون/الموافق عليهم فقط |\n| من يتحقق؟ | أي عقدة تتبع البروتوكول | مجموعة مدققين معتمدة مسبقاً |\n| الإجماع | PoW، PoS، PoC (تحتاج **مقاومة Sybil**) | PBFT، Raft، Round-robin (أبسط وأسرع) |\n| السرعة | منخفضة–متوسطة (Bitcoin ≈ **7 TPS**، Ethereum **15–30 TPS**) | عالية (آلاف TPS غالباً) |\n| نموذج الثقة | **Trustless** (الرياضيات) | ثقة في **الهوية** والمسؤولية القانونية |\n| أمثلة | Bitcoin، Ethereum | Hyperledger Fabric، Corda، Quorum |\n\n### 4) التوسّع (Scalability) ⭐\n- **التعريف:** قدرة النظام على معالجة **حجم معاملات متزايد** بلا تدهور في الأداء. المقياس: **TPS**.\n- للمقارنة: Bitcoin ≈ **7** TPS، Ethereum ≈ **15–30**، Visa ≈ **24,000** (سعة مذكورة عادةً).\n- **3 قيود:** **حجم الكتلة**، **زمن الكتلة**، **زمن التحقق**.\n\n**Trilemma:** 3 أهداف: **Security**، **Decentralization**، **Scalability**. لا بلوكشين يحقق الثلاثة بشكل كامل: **تحسين اثنين يُضعف الثالث**.\n- Bitcoin و Ethereum: أمن + لامركزية.\n- EOS و Solana: يضحيان ببعض اللامركزية مقابل سرعة أكبر.\n\n### 5) Layer 1 مقابل Layer 2\n| **Layer 1 (On-Chain)**: تعديل البروتوكول نفسه | **Layer 2 (Off-Chain)**: معالجة خارج السلسلة ثم التسوية على L1 |\n|---|---|\n| **Sharding**: تقسيم الشبكة لسلاسل متوازية | **ZK-Rollups**: دفعة + برهان ZK ← L1 (zkSync، StarkNet) |\n| **Larger block size**: معاملات أكثر لكل كتلة (BCH) | **Optimistic Rollups**: دفعة + fraud proofs عند الاعتراض (Optimism، Arbitrum) |\n| **Faster consensus**: PoS، DPoS، PoH (Solana 50k+ TPS) | **State Channels**: قناة ثنائية؛ الفتح والإغلاق فقط على L1 (Lightning) |\n| **الخطر:** قد ينقص اللامركزية أو الأمن | **يرث أمن L1** دون تغييره |\n\n### 6) Sharding (Layer 1) ⭐\n- **Sharding** يقسم الشبكة إلى **شبكات فرعية متوازية (shards)**، كل واحدة تعالج **جزءاً مختلفاً** من المعاملات **في نفس الوقت**.\n- كل shard لها **حالتها** و**مدققوها**.\n- **بروتوكول تواصل بين الـ shards** لنقل الأصول والرسائل.\n- مع **k** shards: السرعة النظرية × **k** (إذا توزعت المعاملات بالتساوي).\n- **الصعوبة:** **ذرّية** المعاملة بين shardين: الخصم في واحدة والإضافة في الأخرى **ينجحان معاً أو يفشلان معاً**، بلا قفل عام ← نحتاج **two-phase commit** أو ما يشبهه (تأخير وتعقيد).\n\n### 7) حلول Layer 2 الأربعة ⭐\n1. **ZK-Rollup:** آلاف المعاملات off-chain على **sequencer**. يُنتج (1) **ملخصاً مضغوطاً** (state root الجديد) و(2) **برهان zero-knowledge** أن كل المعاملات صحيحة. فقط الملخص + البرهان يُرسلان لـ L1. عقد L1 يتحقق من البرهان (**سريع مهما كان عدد المعاملات**).\n2. **Optimistic Rollup:** يفترض أن كل المعاملات صحيحة («متفائل») **بلا برهان ZK**. أي أحد يستطيع **الاعتراض خلال ~7 أيام** بـ **fraud proof**.\n3. **State channel:** قناة بين طرفين (أو أكثر) بعد **قفل أموال** في عقد **multi-signature** على L1. تبادل **تحديثات موقّعة off-chain** (فورية ومجانية). في النهاية ترسل الحالة الأخيرة لـ L1. **فقط الفتح والإغلاق** على L1.\n4. **Sidechain:** سلسلة **مستقلة** متصلة بـ L1 عبر **two-way peg** (قفل على L1 ← إصدار على الـ sidechain؛ حرق على الـ sidechain ← فك القفل على L1). لها **إجماعها ومدققوها**؛ أمنها **لا يُورث** من L1.\n\n### 8) مقاييس الأداء\nTPS وحده **مضلّل**. نحتاج أيضاً:\n| المقياس | المعنى | أمثلة |\n|---|---|---|\n| **Latency** | من إرسال المعاملة إلى تأكيدها | Bitcoin ~60 دقيقة (6 كتل)، Ethereum ~12 ثانية (كتلة واحدة لكن احتمالي)، PBFT < 1 ثانية (حتمي) |\n| **Finality time** | حتى تصبح المعاملة **غير قابلة للإلغاء** نهائياً | PoW: **احتمالي** (كلما طال أكثر يقيناً)؛ BFT/PoA: **حتمي** (كتلة واحدة) |\n\n### 9) هجوم 51%\n- جهة واحدة أو مجموعة متواطئة تملك **أكثر من 50%** من قوة الإجماع (hash rate في PoW، stake في PoS).\n- **تستطيع 3 أشياء:** (1) **إعادة ترتيب أو استبعاد** معاملات من كتلها، (2) محاولة **double-spend** (تعدين تاريخ بديل سراً ثم كشفه)، (3) **رقابة** عناوين معينة.\n- **لا تستطيع شيئين:** (1) **سرقة** عملات الآخرين مباشرة (تزوير التوقيع مستحيل)، (2) **خلق عملات من لا شيء** (الكتل المخالفة ترفضها العقد الأمينة).\n\n### 10) MEV (Maximal Extractable Value)\n- **MEV** (سابقاً *Miner* Extractable Value، والآن *Maximal* ليشمل PoS) = **ربح إضافي** يستخرجه منتج الكتلة بتحكمه في **ترتيب المعاملات**.\n- **4 أساليب:** **front-run** (قبل معاملة مربحة)، **back-run** (بعدها)، **sandwich attack** (قبلها وبعدها)، **censor** (حذف معاملات المنافسين).\n",
+  "deep": "### 1) التحقق من المعاملة: 6 فحوص\n<span class=\"label-src\">من الدرس</span>\n\nعندما تصل معاملة لعقدة، تفحصها **بالترتيب**. أي فشل = **رفض فوري**.\nلمعاملة tx من العنوان A بتوقيع σ و nonce n:\n1. **Format:** المعاملة سليمة الشكل (كل الحقول، الأنواع صحيحة، بلا overflow).\n2. **Signature:** $Verify(pk_A, H(tx), \\sigma) = 1$.\n3. **Nonce:** $n = nonce(A)$. يمنع **replay** ويفرض **الترتيب**.\n4. **Balance:** $balance(A) \\ge value + gas\\_limit \\times gas\\_price$.\n5. **Gas limit:** $gas\\_limit \\le block\\_gas\\_limit$.\n6. **(للعقود الذكية) تنفيذ EVM:** إذا حدث revert (نفاد gas، `require` فاشل، قسمة على صفر) ← التغييرات تُلغى **لكن الرسوم تُدفع**.\n\n**فرق مهم:**\n| | رفض في الفحوص 1–5 | فشل في EVM (الفحص 6) |\n|---|---|---|\n| تدخل الكتلة؟ | لا (ولا الـ mempool، ولا تُمرَّر) | **نعم** |\n| رسوم؟ | **لا** | **نعم** |\n| nonce يزيد؟ | لا | **نعم** |\n\n### 2) التحقق من الكتلة (مثال Bitcoin: 6 قواعد)\n1. hash الـ header **أقل من الـ target** (PoW صحيح).\n2. الـ timestamp ليس **أكثر من ساعتين** في المستقبل حسب ساعة العقدة.\n3. **Merkle Root** يطابق hash كل المعاملات.\n4. **كل معاملة** تنجح في الفحوص السابقة.\n5. الكتلة لا تتجاوز **حد الوزن** (block weight limit).\n6. **Coinbase** (مكافأة المعدّن) لا تتجاوز المكافأة المسموحة + كل الرسوم.\n\n### 3) Permissionless مقابل Permissioned\n- **Permissionless:** أي أحد يستطيع **(1) القراءة، (2) إرسال معاملات، (3) المشاركة في الإجماع**، بلا إذن. الأمن من **التشفير وآلية الإجماع** والحوافز.\n- **Permissioned:** يقيّد **واحداً أو أكثر** من: القراءة، الكتابة، التحقق، لقائمة مرخصة. **حوكمة** (مدير أو consortium) تتحكم في القائمة. الأمن يعتمد جزئياً على **هوية المشاركين**، فيمكن إجماع أخف.\n\n| البعد | **Permissionless** | **Permissioned** |\n|---|---|---|\n| من ينضم؟ | أي أحد | المدعوون/الموافق عليهم فقط |\n| من يتحقق؟ | أي عقدة تتبع البروتوكول | مجموعة مدققين معتمدة مسبقاً |\n| الإجماع | PoW، PoS، PoC (تحتاج **مقاومة Sybil**) | PBFT، Raft، Round-robin (أبسط وأسرع) |\n| السرعة | منخفضة–متوسطة (Bitcoin ≈ **7 TPS**، Ethereum **15–30 TPS**) | عالية (آلاف TPS غالباً) |\n| نموذج الثقة | **Trustless** (الرياضيات) | ثقة في **الهوية** والمسؤولية القانونية |\n| أمثلة | Bitcoin، Ethereum | Hyperledger Fabric، Corda، Quorum |\n\n### 4) التوسّع (Scalability) ⭐\n- **التعريف:** قدرة النظام على معالجة **حجم معاملات متزايد** بلا تدهور في الأداء. المقياس: **TPS**.\n- للمقارنة: Bitcoin ≈ **7** TPS، Ethereum ≈ **15–30**، Visa ≈ **24,000** (سعة مذكورة عادةً).\n- **3 قيود:** **حجم الكتلة**، **زمن الكتلة**، **زمن التحقق**.\n\n**Trilemma:** 3 أهداف: **Security**، **Decentralization**، **Scalability**. لا بلوكشين يحقق الثلاثة بشكل كامل: **تحسين اثنين يُضعف الثالث**.\n- Bitcoin و Ethereum: أمن + لامركزية.\n- EOS و Solana: يضحيان ببعض اللامركزية مقابل سرعة أكبر.\n\n### 5) Layer 1 مقابل Layer 2\n| **Layer 1 (On-Chain)**: تعديل البروتوكول نفسه | **Layer 2 (Off-Chain)**: معالجة خارج السلسلة ثم التسوية على L1 |\n|---|---|\n| **Sharding**: تقسيم الشبكة لسلاسل متوازية | **ZK-Rollups**: دفعة + برهان ZK ← L1 (zkSync، StarkNet) |\n| **Larger block size**: معاملات أكثر لكل كتلة (BCH) | **Optimistic Rollups**: دفعة + fraud proofs عند الاعتراض (Optimism، Arbitrum) |\n| **Faster consensus**: PoS، DPoS، PoH (Solana 50k+ TPS) | **State Channels**: قناة ثنائية؛ الفتح والإغلاق فقط على L1 (Lightning) |\n| **الخطر:** قد ينقص اللامركزية أو الأمن | **يرث أمن L1** دون تغييره |\n\n### 6) Sharding (Layer 1) ⭐\n- **Sharding** يقسم الشبكة إلى **شبكات فرعية متوازية (shards)**، كل واحدة تعالج **جزءاً مختلفاً** من المعاملات **في نفس الوقت**.\n- كل shard لها **حالتها** و**مدققوها**.\n- **بروتوكول تواصل بين الـ shards** لنقل الأصول والرسائل.\n- مع **k** shards: السرعة النظرية × **k** (إذا توزعت المعاملات بالتساوي).\n- **الصعوبة:** **ذرّية** المعاملة بين shardين: الخصم في واحدة والإضافة في الأخرى **ينجحان معاً أو يفشلان معاً**، بلا قفل عام ← نحتاج **two-phase commit** أو ما يشبهه (تأخير وتعقيد).\n\n### 7) حلول Layer 2 الأربعة ⭐\n1. **ZK-Rollup:** آلاف المعاملات off-chain على **sequencer**. يُنتج (1) **ملخصاً مضغوطاً** (state root الجديد) و(2) **برهان zero-knowledge** أن كل المعاملات صحيحة. فقط الملخص + البرهان يُرسلان لـ L1. عقد L1 يتحقق من البرهان (**سريع مهما كان عدد المعاملات**).\n2. **Optimistic Rollup:** يفترض أن كل المعاملات صحيحة («متفائل») **بلا برهان ZK**. أي أحد يستطيع **الاعتراض خلال ~7 أيام** بـ **fraud proof**.\n3. **State channel:** قناة بين طرفين (أو أكثر) بعد **قفل أموال** في عقد **multi-signature** على L1. تبادل **تحديثات موقّعة off-chain** (فورية ومجانية). في النهاية ترسل الحالة الأخيرة لـ L1. **فقط الفتح والإغلاق** على L1.\n4. **Sidechain:** سلسلة **مستقلة** متصلة بـ L1 عبر **two-way peg** (قفل على L1 ← إصدار على الـ sidechain؛ حرق على الـ sidechain ← فك القفل على L1). لها **إجماعها ومدققوها**؛ أمنها **لا يُورث** من L1.\n\n### 8) مقاييس الأداء\nTPS وحده **مضلّل**. نحتاج أيضاً:\n| المقياس | المعنى | أمثلة |\n|---|---|---|\n| **Latency** | من إرسال المعاملة إلى تأكيدها | Bitcoin ~60 دقيقة (6 كتل)، Ethereum ~12 ثانية (كتلة واحدة لكن احتمالي)، PBFT < 1 ثانية (حتمي) |\n| **Finality time** | حتى تصبح المعاملة **غير قابلة للإلغاء** نهائياً | PoW: **احتمالي** (كلما طال أكثر يقيناً)؛ BFT/PoA: **حتمي** (كتلة واحدة) |\n\n### 9) هجوم 51%\n- جهة واحدة أو مجموعة متواطئة تملك **أكثر من 50%** من قوة الإجماع (hash rate في PoW، stake في PoS).\n- **تستطيع 3 أشياء:** (1) **إعادة ترتيب أو استبعاد** معاملات من كتلها، (2) محاولة **double-spend** (تعدين تاريخ بديل سراً ثم كشفه)، (3) **رقابة** عناوين معينة.\n- **لا تستطيع شيئين:** (1) **سرقة** عملات الآخرين مباشرة (تزوير التوقيع مستحيل)، (2) **خلق عملات من لا شيء** (الكتل المخالفة ترفضها العقد الأمينة).\n\n### 10) MEV (Maximal Extractable Value)\n- **MEV** (سابقاً *Miner* Extractable Value، والآن *Maximal* ليشمل PoS) = **ربح إضافي** يستخرجه منتج الكتلة بتحكمه في **ترتيب المعاملات**.\n- **4 أساليب:** **front-run** (قبل معاملة مربحة)، **back-run** (بعدها)، **sandwich attack** (قبلها وبعدها)، **censor** (حذف معاملات المنافسين).\n\n### 11) مثال الرفض مقابل الفشل\nAlice تريد إرسال **100 ETH** ورصيدها **50 ETH** ← رفض في **الفحص 4** ← لا تُمرَّر ولا تدخل الـ mempool، رصيدها و nonce لا يتغيران، **ولا رسوم**.\nأما المعاملة التي تمر بكل الفحوص ثم **تفشل في EVM**: تُضمَّن في كتلة، **تُدفع رسومها**، و**يزيد الـ nonce**.\n\n### 12) حادثة 2010 (سؤال الدرس: مثال حقيقي)\nفي **أغسطس 2010** عُدّنت كتلة فيها معاملة مخرجاتها حوالي **184 مليار bitcoin** (أكثر بكثير من سقف **21 مليون**) بسبب **integer overflow** في شيفرة التحقق. كل العقد قبلتها.\nخلال ساعات أصدر Satoshi Nakamoto ومطورون آخرون **نسخة مصححة**، وتنسقت الشبكة لتركها و**التخلي عن السلسلة** التي فيها الكتلة.\nالدرس: **أهمية قواعد التحقق** + قدرة المجتمع على **التنسيق للإصلاح الطارئ**.\n\n### 13) سلسلة توريد لـ 20 شركة (سؤال الدرس)\n**Permissioned، تقريباً بالتأكيد:**\n- الشركات **معروفة** ومسؤولة قانونياً وتوقّع اتفاقيات consortium.\n- لا حاجة لمقاومة مهاجمين **Sybil** مجهولين ← إجماع **BFT أخف**.\n- **سرعة أعلى** و **finality أسرع**.\n- **مشاركة انتقائية** للبيانات؛ السلسلة العامة تكشف كل شيء **للمنافسين**.\n\n### 14) لماذا لا يكفي تكبير الكتلة؟\nلو ضاعف Bitcoin حجم الكتلة: TPS من **7 إلى 14** تقريباً، لكن:\n- يتضاعف **نمو التخزين** للـ full nodes،\n- يتضاعف **عرض النطاق** لنشر الكتل،\n- يزيد **زمن التحقق**.\n← عدد أقل يستطيع تشغيل full node ← **لامركزية أقل**.\nالقاعدة: ما يزيد السرعة الخام يزيد **تكلفة المشاركة**، فتتركز قوة التحقق في عقد أغنى. (Solana مثلاً تطلب عتاداً عالي الأداء ومكلفاً.)\n\n### 15) Danksharding (خارطة Ethereum)\n- لا يقسم **تنفيذ** المعاملات، بل يقسم **طبقة توفر البيانات (data availability)**: مساحة بيانات كبيرة ورخيصة للـ rollups لتنشر دفعاتها المضغوطة.\n- **Data blobs (EIP-4844، مارس 2024)** = الخطوة الأولى: بضع مئات KB من مساحة بيانات **مؤقتة ورخيصة** لكل كتلة، خاصة بـ L2 ← انخفاض كبير في رسوم L2.\n\n### 16) zkSync Era\n- ZK-Rollup على Ethereum، رسومه **جزء صغير** من رسوم mainnet.\n- حتى لو كان الـ sequencer **خبيثاً** وأدخل معاملات باطلة: عقد L1 **يرفض البرهان الباطل**.\n- بيانات المعاملات منشورة على L1 ← المستخدمون يستطيعون **استرجاع أموالهم من عقد L1** حتى لو توقف الـ sequencer.\n\n### 17) Optimistic Rollups (Arbitrum، Optimism)\n- **ميزة:** بلا حساب برهان ZK المكلف ← **أرخص وأكثر مرونة** (يدعم أي حساب EVM).\n- **ثمن:** **تأخير 7 أيام للسحب** + الحاجة إلى **معترض أمين واحد على الأقل**.\n- إذا نجح الاعتراض: الدفعة الباطلة **تُلغى** وصاحبها **يُعاقب**.\n\n**سؤال الدرس (السحب السريع):** العائق = **نافذة الاعتراض 7 أيام**. **Liquidity bridge**: المزوّد يدفع للمستخدم **فوراً على mainnet** من أمواله، ثم ينتظر 7 أيام ليستلم من الـ rollup، مقابل **رسوم صغيرة**. لكن المستخدم يجب أن **يثق بالمزوّد** (افتراض ثقة جديد غير موجود في الـ rollup الأصلي).\n\n### 18) Lightning Network (state channels على Bitcoin)\n- فتح القناة: قفل Bitcoin في عنوان **2-of-2 multisig** on-chain، ثم مدفوعات فورية off-chain.\n- **التوجيه متعدد القفزات** (A يدفع B يدفع C) يستعمل عقوداً بقفل زمني **HTLCs** لضمان **الذرّية**.\n- يسمح بـ **micropayments** (مستحيلة on-chain بسبب الرسوم).\n- **حدود:** الأطراف يجب أن تكون **متصلة (online)**، وتقفل أموالها، ويناسب العلاقات **الثنائية** لا واحد-لكثيرين.\n\n### 19) Polygon PoS (sidechain)\nsidechain لـ Ethereum بمدققي PoS خاصين ورسوم منخفضة جداً. لكن إذا **تواطأ مدققو الـ sidechain** يستطيعون **سرقة الأموال المقفلة**. لذلك في DeFi عالي القيمة يُفضَّل **ZK-Rollups** (أمن موروث من Ethereum).\n\n### 20) «10,000 TPS» في بيان صحفي (سؤال الدرس)\nاسأل **4 أسئلة على الأقل**:\n1. تحويلات بسيطة أم **استدعاءات عقود معقدة**؟\n2. شبكة إنتاج **موزعة جغرافياً** أم اختبار محلي على **جهاز واحد**؟\n3. كم **عقدة/مدقق**؟ (10,000 TPS بـ 4 مدققين سهل؛ بـ 10,000 عقدة عالمية صعب جداً.)\n4. ما **زمن الـ finality**؟ (نظام يجمع 10 ثوانٍ قد يدّعي TPS عالياً لكن latency كل مستخدم 10 ثوانٍ.)\n\n### 21) هجمات 51% حقيقية\n**Ethereum Classic (ETC)** (PoW صغيرة) تعرضت لعدة هجمات في **2019 و 2020**، بـ double-spend بملايين الدولارات. السبب: **استئجار** أغلبية hash rate لساعات كان **أرخص** من القيمة المسروقة.\n← أمن PoW يرتبط بـ **hash power الكلي** (والقيمة السوقية): السلاسل الصغيرة **قابلة للهجوم اقتصادياً**.\n\n### 22) هجوم 51% على PoS (سؤال الدرس)\n- يحتاج **أكثر من 50%** من الـ stake للأغلبية، و**أكثر من 33%** فقط **لإيقاف الـ finality** في بروتوكولات PoS من نوع BFT.\n- على Ethereum: عشرات **مليارات** الدولارات من ETH.\n- إذا كُشف **double-voting (equivocation)**: **slashing** يدمر جزءاً كبيراً من حصته، والهجوم الناجح **يُسقط قيمة** ما يملكه هو نفسه.\n- لذلك يُقال إن PoS فيه **«skin in the game»** أكثر من PoW.\n\n### 23) Sandwich attack على DEX (مثال)\nAlice ترسل swap كبيراً على Uniswap (تشتري ETH بـ USDC). بوت MEV يرى المعاملة في الـ **mempool** ويرسل:\n1. **شراء ETH** خاصاً به (يرفع السعر) برسوم gas **أعلى** ليمر **قبل** Alice.\n2. معاملة **Alice** (تُنفّذ بسعر أسوأ).\n3. **بيع ETH** خاصاً به **بعد** Alice (بالسعر المرتفع أكثر).\nالبوت يربح **على حساب Alice** (slippage). البروتوكول **لا يمنعه** في السلاسل المفتوحة؛ هي ثغرة اقتصادية خاصة بالـ **mempool الشفاف**.\n\n### 24) حلول MEV (سؤال الدرس: «ضريبة خفية»)\n3 حلول قيد التطوير:\n1. **Private transaction submission** (مثل Flashbots Protect): المعاملة تذهب مباشرة لبناة الكتل، مخفية عن البوتات.\n2. **Commit-reveal:** تلتزم أولاً بـ **hash** المعاملة ثم تكشفها لاحقاً ← لا نافذة front-running.\n3. **Fair ordering protocols:** فرض ترتيب **وصول** المعاملات.\n**لا حل نهائي بعد**؛ مجال بحث نشط.\n"
+ },
+ "reminders": [
+  {
+   "from": "Session 4 (خارج الامتحان)",
+   "title": "Sybil resistance و BFT",
+   "src": "course",
+   "md": "**Sybil attack:** مهاجم يصنع هويات (عقد) كثيرة مزيفة ليكسب أصواتاً. في الشبكة المفتوحة لا نعدّ «رأساً لكل عقدة» بل نربط القوة **بمورد مكلف** (حساب في PoW، رهن في PoS). **BFT** (مثل PBFT): إجماع يتحمل عقداً خبيثة **أقل من الثلث** ($n \\ge 3f+1$)، ويعطي **finality حتمية** لكنه يحتاج قائمة مدققين معروفة."
+  },
+  {
+   "from": "Session 3 (خارج الامتحان)",
+   "title": "Zero-Knowledge Proof",
+   "src": "course",
+   "md": "برهان يُثبت أن عبارة صحيحة (مثلاً: «كل هذه المعاملات صحيحة») **دون كشف** أي شيء آخر. في البلوكشين: **التوسّع** (ZK-Rollups) و**الخصوصية** (zk-SNARKs في Zcash). التحقق منه **سريع** حتى لو غطى آلاف المعاملات."
+  }
+ ],
+ "example": {
+  "title": "مثال محلول: أين تُرفض هذه المعاملات؟",
+  "src": "course",
+  "md": "**المعطيات:** حساب A فيه **رصيد 1 ETH** و **nonce = 4**. حد gas الكتلة = 30,000,000.\n\n| # | المعاملة | النتيجة |\n|---|---|---|\n| a | nonce = 3، توقيع صحيح | **رفض في الفحص 3** (nonce مستعمل ← replay) |\n| b | nonce = 4، value = 0.99 ETH، gas_limit = 21,000، gas_price = 1 Gwei | $0.99 + 21000\\times10^{-9} = 0.990021 \\le 1$ ← **تمر الفحوص** |\n| c | nonce = 4، توقيع بمفتاح آخر | **رفض في الفحص 2** (التوقيع) |\n| d | nonce = 4، gas_limit = 40,000,000 | **رفض في الفحص 5** (أكبر من حد الكتلة) |\n| e | nonce = 4، استدعاء عقد ينفّذ `require(false)` | **يدخل الكتلة**، revert، **رسوم مدفوعة**، nonce يصبح 5 |\n\n**الطريقة:** طبّق الفحوص **بالترتيب**، وأول فحص يفشل هو سبب الرفض.\n<span class=\"label-extra\">توضيح إضافي</span> الأرقام من صنعنا؛ القواعد من §1 في الدرس."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "فحوص المعاملة بالترتيب: أول فشل = رفض فوري",
+   "nodes": [
+    {
+     "t": "1 Format",
+     "d": "الشكل"
+    },
+    {
+     "t": "2 Signature",
+     "d": "Verify = 1"
+    },
+    {
+     "t": "3 Nonce",
+     "d": "n = nonce(A)"
+    },
+    {
+     "t": "4 Balance",
+     "d": "≥ value + fee max"
+    },
+    {
+     "t": "5 Gas limit",
+     "d": "≤ block limit"
+    },
+    {
+     "t": "6 EVM",
+     "d": "revert = رسوم مدفوعة"
+    }
+   ]
+  },
+  {
+   "kind": "svg",
+   "caption": "Figure 1: معضلة التوسّع: تحسين اثنين يُضعف الثالث",
+   "svg": "<svg viewBox=\"0 0 360 250\" role=\"img\" aria-label=\"Scalability trilemma triangle: security at the top, decentralization bottom left, scalability bottom right; Bitcoin and Ethereum near security and decentralization, Solana and EOS near security and scalability\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\" text-anchor=\"middle\">\n<path d=\"M180 42 L40 206 L320 206 Z\" fill=\"var(--surface-2)\" stroke=\"var(--primary)\" stroke-width=\"2\"/>\n<text x=\"180\" y=\"16\" font-size=\"13\" font-weight=\"700\">Security</text><text x=\"180\" y=\"31\" font-size=\"9\" opacity=\".75\">attack-resistant</text>\n<text x=\"6\" y=\"226\" font-size=\"13\" font-weight=\"700\" text-anchor=\"start\">Decentralization</text><text x=\"6\" y=\"240\" font-size=\"9\" opacity=\".75\" text-anchor=\"start\">many nodes</text>\n<text x=\"354\" y=\"226\" font-size=\"13\" font-weight=\"700\" text-anchor=\"end\">Scalability</text><text x=\"354\" y=\"240\" font-size=\"9\" opacity=\".75\" text-anchor=\"end\">high TPS</text>\n<circle cx=\"125\" cy=\"125\" r=\"5\" fill=\"var(--primary)\"/><text x=\"125\" y=\"115\" font-size=\"10\">Bitcoin</text><text x=\"125\" y=\"141\" font-size=\"8.5\" opacity=\".8\">S+D, low TPS</text>\n<circle cx=\"150\" cy=\"168\" r=\"5\" fill=\"var(--primary)\"/><text x=\"150\" y=\"190\" font-size=\"10\">Ethereum · S+D, med TPS</text>\n<circle cx=\"235\" cy=\"125\" r=\"5\" fill=\"var(--primary)\"/><text x=\"235\" y=\"115\" font-size=\"10\">Solana</text><text x=\"235\" y=\"141\" font-size=\"8.5\" opacity=\".8\">S+Sc, med D</text>\n<circle cx=\"262\" cy=\"168\" r=\"5\" fill=\"var(--primary)\"/><text x=\"262\" y=\"160\" font-size=\"10\">EOS</text><text x=\"262\" y=\"190\" font-size=\"8.5\" opacity=\".8\">S+Sc, low D</text>\n<text x=\"180\" y=\"92\" font-size=\"9.5\" font-style=\"italic\" opacity=\".7\">ideal?</text>\n</g></svg>"
+  }
+ ],
+ "keywords": [
+  {
+   "t": "Transaction validation",
+   "d": "6 فحوص قبل قبول المعاملة"
+  },
+  {
+   "t": "Coinbase transaction",
+   "d": "معاملة مكافأة المعدّن في الكتلة"
+  },
+  {
+   "t": "Permissionless",
+   "d": "مفتوح: أي أحد يقرأ ويكتب ويتحقق"
+  },
+  {
+   "t": "Permissioned",
+   "d": "بإذن: قائمة مرخصة تتحكم فيها حوكمة"
+  },
+  {
+   "t": "Sybil resistance",
+   "d": "مقاومة الهويات المزيفة الكثيرة"
+  },
+  {
+   "t": "TPS",
+   "d": "معاملات في الثانية"
+  },
+  {
+   "t": "Scalability trilemma",
+   "d": "أمن، لامركزية، توسّع: لا تجتمع كاملة"
+  },
+  {
+   "t": "Sharding",
+   "d": "تقسيم الشبكة إلى shards متوازية"
+  },
+  {
+   "t": "Two-phase commit",
+   "d": "بروتوكول لضمان ذرّية العملية بين shardين"
+  },
+  {
+   "t": "Danksharding / Data blobs",
+   "d": "تقسيم توفر البيانات / EIP-4844 (2024)"
+  },
+  {
+   "t": "Layer 2",
+   "d": "معالجة off-chain ثم تسوية على L1"
+  },
+  {
+   "t": "Sequencer",
+   "d": "الخادم الذي يجمع معاملات الـ rollup"
+  },
+  {
+   "t": "ZK-Rollup",
+   "d": "دفعة + برهان صحة zero-knowledge"
+  },
+  {
+   "t": "Optimistic Rollup",
+   "d": "دفعة تُفترض صحيحة + fraud proof خلال 7 أيام"
+  },
+  {
+   "t": "Fraud proof",
+   "d": "دليل أن انتقال الحالة باطل"
+  },
+  {
+   "t": "Liquidity bridge",
+   "d": "مزوّد يدفع فوراً ويتحمل انتظار 7 أيام"
+  },
+  {
+   "t": "State channel",
+   "d": "قناة off-chain؛ الفتح والإغلاق فقط على L1"
+  },
+  {
+   "t": "HTLC",
+   "d": "عقد بقفل hash وقفل زمني لضمان الذرّية"
+  },
+  {
+   "t": "Sidechain / two-way peg",
+   "d": "سلسلة مستقلة / قفل-إصدار و حرق-فك"
+  },
+  {
+   "t": "Latency / Finality",
+   "d": "زمن التأكيد / زمن عدم القابلية للإلغاء"
+  },
+  {
+   "t": "51% attack",
+   "d": "التحكم في أغلبية قوة الإجماع"
+  },
+  {
+   "t": "Double-spend",
+   "d": "إنفاق نفس العملة مرتين"
+  },
+  {
+   "t": "Slashing",
+   "d": "تدمير حصة المدقق الغاش"
+  },
+  {
+   "t": "MEV",
+   "d": "ربح من التحكم في ترتيب المعاملات"
+  },
+  {
+   "t": "Front-run / Back-run / Sandwich",
+   "d": "قبل / بعد / قبل وبعد معاملة الضحية"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "فحوص المعاملة",
+   "count": "6 فحوص",
+   "remember": "1. **Format.**\n2. **Signature:** $Verify(pk_A, H(tx), \\sigma)=1$.\n3. **Nonce:** $n = nonce(A)$.\n4. **Balance:** $\\ge value + gas\\_limit \\times gas\\_price$.\n5. **Gas limit** $\\le$ block gas limit.\n6. **EVM execution** (للعقود): revert ← رسوم مدفوعة.",
+   "exam": "Transaction validation: (1) format check, (2) signature validity Verify(pk_A, H(tx), σ) = 1, (3) nonce check n = nonce(A) (prevents replay), (4) sufficient balance ≥ value + gas_limit × gas_price, (5) gas_limit ≤ block_gas_limit, (6) for contract calls, EVM execution: if it reverts, state changes roll back but fees are consumed.",
+   "hook": "**«شكل، توقيع، رقم، رصيد، حد، تنفيذ».**",
+   "one": "أول فحص يفشل يحدد سبب الرفض."
+  },
+  {
+   "id": "m2",
+   "title": "رفض مقابل فشل",
+   "count": "مقارنة من 2",
+   "remember": "- **رفض (1–5):** لا كتلة، لا mempool، **لا رسوم**، nonce ثابت.\n- **فشل EVM (6):** **في الكتلة**، **رسوم مدفوعة**، **nonce يزيد**.",
+   "exam": "A transaction rejected during validation (e.g., insufficient balance) is neither forwarded nor added to the mempool: no fee is paid and the nonce is unchanged. A transaction that passes all checks but reverts during EVM execution is included in a block: fees are charged and the nonce is incremented.",
+   "hook": "**الباب المغلق مجاني، والتعثر داخل البيت مدفوع.**",
+   "one": "الرفض مجاني، والفشل في التنفيذ مدفوع."
+  },
+  {
+   "id": "m3",
+   "title": "التحقق من كتلة Bitcoin",
+   "count": "6 قواعد",
+   "remember": "1. hash الـ header **< target**.\n2. timestamp **≤ ساعتين** في المستقبل.\n3. **Merkle Root** مطابق.\n4. كل معاملة **صحيحة**.\n5. **≤ حد الوزن**.\n6. **Coinbase ≤** مكافأة + رسوم.\n- مثال 2010: **184 مليار BTC** بسبب **overflow**.",
+   "exam": "A Bitcoin node checks that (1) the header hash is below the target, (2) the timestamp is at most 2 hours ahead, (3) the Merkle root matches the transactions, (4) every transaction is valid, (5) the block weight limit is respected and (6) the coinbase does not exceed the block reward plus fees.",
+   "hook": "**«عمل، وقت، شجرة، معاملات، وزن، مكافأة».**",
+   "one": "كتلة واحدة مخالفة تُرفض كلها."
+  },
+  {
+   "id": "m4",
+   "title": "Permissionless مقابل Permissioned",
+   "count": "6 أبعاد",
+   "remember": "- **من ينضم:** أي أحد / المعتمدون.\n- **من يتحقق:** أي عقدة / مدققون معتمدون.\n- **الإجماع:** PoW، PoS، PoC (Sybil) / PBFT، Raft، Round-robin.\n- **السرعة:** 7 و 15–30 TPS / آلاف.\n- **الثقة:** trustless / هوية ومسؤولية قانونية.\n- **أمثلة:** Bitcoin، Ethereum / Hyperledger Fabric، Corda، Quorum.",
+   "exam": "A permissionless blockchain lets anyone read, submit transactions and participate in consensus without authorization; security comes from cryptography and consensus (e.g., Bitcoin, Ethereum). A permissioned blockchain restricts reading, writing or validating to authorized participants controlled by a governance mechanism, which enables lighter consensus (PBFT, Raft) and higher throughput (e.g., Hyperledger Fabric, Corda, Quorum).",
+   "hook": "**ساحة عامة مقابل نادٍ خاص بالعضوية.**",
+   "one": "الفرق: هل تحتاج إذناً لتقرأ أو تكتب أو تتحقق؟"
+  },
+  {
+   "id": "m5",
+   "star": true,
+   "title": "التوسّع والـ Trilemma",
+   "count": "تعريف + 3 قيود + 3 أهداف",
+   "remember": "- **Scalability:** معالجة حجم متزايد **بلا تدهور**؛ المقياس **TPS**.\n- **3 قيود:** حجم الكتلة، زمن الكتلة، زمن التحقق.\n- **Trilemma:** Security، Decentralization، Scalability؛ **اثنان يُضعفان الثالث**.\n- 7 TPS (Bitcoin)، 15–30 (Ethereum)، ~24,000 (Visa).",
+   "exam": "Scalability is the ability to handle increasing transaction volume without degrading performance, measured in TPS (Bitcoin ≈ 7, Ethereum ≈ 15–30). It is constrained by block size, block time and validation time. The trilemma states that no blockchain can perfectly achieve security, decentralization and scalability at once: optimizing two weakens the third.",
+   "hook": "**«أمان، لا مركز، سرعة: اختر اثنين».**",
+   "one": "زيادة السرعة تزيد تكلفة المشاركة فتقلّ اللامركزية."
+  },
+  {
+   "id": "m6",
+   "star": true,
+   "title": "Sharding",
+   "count": "تعريف + فائدة + صعوبة",
+   "remember": "- يقسم الشبكة إلى **shards متوازية**، لكل واحدة **حالتها ومدققوها**.\n- **تواصل بين الـ shards** لنقل الأصول.\n- السرعة × **k** (توزيع متساوٍ).\n- **الصعوبة:** ذرّية المعاملات بين الـ shards (two-phase commit).\n- **Danksharding:** يقسم **توفر البيانات** للـ rollups؛ blobs = **EIP-4844 (2024)**.",
+   "exam": "Sharding is a Layer 1 scalability technique that partitions the network into parallel sub-networks (shards), each with its own state and validators, processing different transactions simultaneously; with k shards throughput can increase by about k. The main difficulty is the atomicity of cross-shard transactions (two-phase commit). It does not eliminate consensus.",
+   "hook": "**طريق واحد يصبح k مسارات، والصعوبة في تغيير المسار.**",
+   "one": "Sharding = توازي داخل Layer 1."
+  },
+  {
+   "id": "m7",
+   "star": true,
+   "title": "Layer 1 مقابل Layer 2",
+   "count": "3 + 4 حلول",
+   "remember": "- **L1** (تعديل البروتوكول): sharding، كتل أكبر، إجماع أسرع (PoS، DPoS، PoH) ← خطر على اللامركزية/الأمن.\n- **L2** (off-chain ثم تسوية على L1): **ZK-Rollups**، **Optimistic Rollups**، **State Channels**، (+ **Sidechains** بأمن مستقل) ← **يرث أمن L1**.",
+   "exam": "Layer 1 scaling modifies the base protocol (sharding, larger blocks, faster consensus) and may reduce decentralization or security. Layer 2 solutions process transactions off-chain and settle on Layer 1 (ZK-Rollups, Optimistic Rollups, state channels); they improve scalability off-chain while inheriting L1 security, without replacing the base chain or eliminating consensus.",
+   "hook": "**L1 = توسيع الطريق، L2 = طرق جانبية تعود للطريق الرئيسي.**",
+   "one": "Layer 2 لا يستبدل السلسلة الأساسية بل يبني فوقها."
+  },
+  {
+   "id": "m8",
+   "title": "ZK-Rollup مقابل Optimistic Rollup",
+   "count": "مقارنة من 2",
+   "remember": "- **ZK:** state root جديد + **برهان صحة ZK**؛ L1 يتحقق بسرعة؛ sequencer خبيث لا يستطيع شيئاً؛ مثال **zkSync، StarkNet**.\n- **Optimistic:** **بلا برهان**؛ اعتراض بـ **fraud proof خلال ~7 أيام**؛ أرخص ويدعم أي EVM؛ **سحب بعد 7 أيام** + معترض أمين واحد؛ مثال **Arbitrum، Optimism**.",
+   "exam": "A ZK-Rollup executes thousands of transactions off-chain and posts to L1 only the new state root and a zero-knowledge validity proof, which the L1 contract verifies quickly. An Optimistic Rollup posts batches without a proof and assumes they are valid; anyone can submit a fraud proof within a ~7-day window, which makes it cheaper but delays withdrawals by 7 days and requires at least one honest challenger.",
+   "hook": "**ZK = «أثبتُ قبل أن أمر»، Optimistic = «صدّقني، واعترض إن شئت».**",
+   "one": "الفرق: برهان مسبق أم اعتراض لاحق."
+  },
+  {
+   "id": "m9",
+   "title": "State channel و Sidechain",
+   "count": "مقارنة من 2",
+   "remember": "- **State channel:** قفل أموال في **multisig** على L1، تحديثات **موقّعة off-chain** (فورية، مجانية)، **الفتح والإغلاق فقط** على L1. مثال **Lightning** (2-of-2، HTLCs). حدود: online، أموال مقفلة، ثنائي.\n- **Sidechain:** سلسلة **مستقلة** + **two-way peg**؛ إجماع ومدققون خاصون؛ **أمن غير موروث** (تواطؤ = سرقة). مثال **Polygon PoS**.",
+   "exam": "A state channel lets parties lock funds in a multi-signature contract on L1, exchange signed state updates off-chain (instant and free) and submit only the final state; only opening and closing touch L1 (e.g., Lightning Network). A sidechain is an independent blockchain linked to L1 by a two-way peg, with its own consensus and validators, so its security is not inherited from L1 (e.g., Polygon PoS).",
+   "hook": "**القناة: دفتر بين صديقين. الـ sidechain: بلد مجاور بشرطته الخاصة.**",
+   "one": "القناة ترث أمن L1، والـ sidechain لا."
+  },
+  {
+   "id": "m10",
+   "title": "مقاييس الأداء",
+   "count": "TPS + 2",
+   "remember": "- **TPS وحده مضلل.**\n- **Latency:** إرسال ← تأكيد (Bitcoin ~60 د، Ethereum ~12 ث، PBFT < 1 ث).\n- **Finality:** حتى عدم القابلية للإلغاء؛ PoW **احتمالي**، BFT/PoA **حتمي**.\n- 4 أسئلة لادعاء TPS: نوع المعاملات، بيئة الاختبار، عدد العقد، زمن الـ finality.",
+   "exam": "TPS alone is misleading. Latency is the time from submission to confirmation (Bitcoin ~60 min for 6 blocks, Ethereum ~12 s, PBFT < 1 s). Finality time is the time until a transaction is irreversible: probabilistic in PoW, deterministic in BFT/PoA (one block).",
+   "hook": "**كم سيارة تمر (TPS)، كم تنتظر أنت (latency)، ومتى لا رجوع (finality).**",
+   "one": "اسأل دائماً: تحت أي شروط قيس الـ TPS؟"
+  },
+  {
+   "id": "m11",
+   "title": "هجوم 51%",
+   "count": "يستطيع 3 / لا يستطيع 2",
+   "remember": "- **> 50%** من hash rate أو stake.\n- **يستطيع:** 1) إعادة ترتيب/استبعاد، 2) **double-spend**، 3) **رقابة**.\n- **لا يستطيع:** 1) **سرقة** عملات الآخرين، 2) **خلق** عملات.\n- مثال: **ETC 2019–2020** (استئجار hash rate).\n- PoS: > 50% للأغلبية، **> 33%** لإيقاف الـ finality، **slashing**.",
+   "exam": "A 51% attack occurs when an entity controls more than 50% of the consensus power (hash rate or stake). It can reorder or exclude transactions, attempt double-spends and censor addresses, but it cannot steal other users' coins (signatures cannot be forged) or create coins from nothing (invalid blocks are rejected).",
+   "hook": "**«يرتّب، يكرّر، يمنع» لكن «لا يسرق، لا يطبع».**",
+   "one": "الأغلبية تتحكم في الترتيب لا في التوقيعات."
+  },
+  {
+   "id": "m12",
+   "title": "MEV",
+   "count": "تعريف + 4 أساليب + 3 حلول",
+   "remember": "- **MEV:** ربح من التحكم في **ترتيب المعاملات** (Miner ← Maximal).\n- **4:** front-run، back-run، **sandwich**، censor.\n- **3 حلول:** private submission (Flashbots Protect)، **commit-reveal**، fair ordering.\n- لا حل نهائي.",
+   "exam": "MEV (Maximal Extractable Value) is the extra profit block producers extract by controlling transaction ordering: front-running, back-running, sandwich attacks and censorship. Mitigations include private transaction submission (e.g., Flashbots Protect), commit-reveal schemes and fair ordering protocols; none fully solves it.",
+   "hook": "**الساندويتش: خبزة قبل الضحية، وخبزة بعدها.**",
+   "one": "الـ mempool الشفاف يفتح الباب للـ MEV."
+  }
+ ],
+ "mistakes": [
+  "القول إن **Layer 2 يستبدل** السلسلة الأساسية أو **يلغي الإجماع**: لا، يبني فوقها ويرث أمنها.",
+  "القول إن **Sharding يلغي الإجماع** أو **يزيد اللامركزية تلقائياً**: لا، هو تقنية توسّع تقسم الشبكة.",
+  "القول إن مهاجم 51% **يسرق** عملات الآخرين أو **يطبع** عملات: لا يستطيع.",
+  "الظن أن **الـ sidechain يرث أمن** Ethereum مثل الـ rollup: لا، له مدققوه.",
+  "الخلط بين **ZK-Rollup** (برهان صحة مسبق) و**Optimistic** (fraud proof لاحق خلال 7 أيام).",
+  "الحكم على بلوكشين بـ **TPS وحده** دون latency و finality وظروف القياس.",
+  "الظن أن المعاملة المرفوضة لنقص الرصيد **تدفع رسوماً**.",
+  "نسيان أن في PoS يكفي **> 33%** لإيقاف الـ finality."
+ ],
+ "think": [
+  {
+   "q": "شركة تبني نظام تتبع لسلسلة توريد مع 20 مورّداً. Permissioned أم permissionless؟",
+   "a": "**Permissioned**: الشركات معروفة ومسؤولة قانونياً، لا حاجة لمقاومة Sybil، إجماع BFT أخف وأسرع، finality أسرع، ومشاركة انتقائية للبيانات بدل كشفها للمنافسين."
+  },
+  {
+   "q": "لماذا لا يحل تكبير الكتلة مشكلة التوسّع كلياً؟",
+   "a": "يضاعف TPS لكنه يضاعف التخزين وعرض النطاق وزمن التحقق، فيقل من يستطيع تشغيل full node ← لامركزية أقل (الـ trilemma)."
+  },
+  {
+   "q": "مستخدم يريد سحب أمواله من Optimistic Rollup بسرعة. ما العائق وما الحل؟",
+   "a": "العائق: نافذة الاعتراض 7 أيام. الحل: liquidity bridge يدفع فوراً على mainnet وينتظر هو 7 أيام مقابل رسوم، لكن المستخدم يثق بالمزوّد."
+  },
+  {
+   "q": "شركة تدّعي 10,000 TPS. ماذا تسأل؟",
+   "a": "(1) تحويلات بسيطة أم عقود معقدة؟ (2) شبكة موزعة أم جهاز واحد؟ (3) كم عقدة؟ (4) ما زمن الـ finality؟"
+  },
+  {
+   "q": "ماذا يحتاج مهاجم 51% في PoS، وماذا يحدث لحصته؟",
+   "a": "أكثر من 50% من الـ stake (وأكثر من 33% لإيقاف الـ finality). إذا كُشف التصويت المزدوج تُحرق حصته (slashing)، والهجوم الناجح يُسقط قيمة ما يملكه."
+  }
+ ],
+ "check": [
+  {
+   "id": "bc-06-q1",
+   "type": "mcq",
+   "q": "A node receives a transaction whose sender has 50 ETH and tries to send 100 ETH. What happens?",
+   "options": [
+    "It is included in a block, reverts and the fee is charged",
+    "It is rejected at the balance check, not forwarded, and no fee is paid",
+    "It waits in the mempool until the balance increases",
+    "It is executed partially"
+   ],
+   "answer": 1,
+   "explain": "الرفض في الفحص 4 مجاني ولا يدخل الـ mempool."
+  },
+  {
+   "id": "bc-06-q2",
+   "type": "short",
+   "q": "List the six transaction validation checks in order.",
+   "model": "Format check; signature validity Verify(pk_A, H(tx), σ) = 1; nonce n = nonce(A); balance ≥ value + gas_limit × gas_price; gas_limit ≤ block_gas_limit; EVM execution for contract calls (revert → fees still consumed).",
+   "explain": "«شكل، توقيع، رقم، رصيد، حد، تنفيذ»."
+  },
+  {
+   "id": "bc-06-q3",
+   "type": "mcq",
+   "q": "Which consensus fits a permissioned blockchain best?",
+   "options": [
+    "Proof of Work",
+    "PBFT / Raft",
+    "Proof of Stake with open validators",
+    "Mining pools"
+   ],
+   "answer": 1,
+   "explain": "الهوية معروفة، فلا حاجة لمقاومة Sybil المكلفة."
+  },
+  {
+   "id": "bc-06-q4",
+   "type": "mcq",
+   "q": "Which statements about sharding are correct?",
+   "options": [
+    "It increases decentralization automatically",
+    "It eliminates the need for consensus",
+    "It is a scalability technique that divides the network into smaller parts",
+    "It is a Layer 2 solution"
+   ],
+   "answer": 2,
+   "explain": "⭐ نفس فكرة السؤال 5 في امتحان 2025/26 (الإجابات الصحيحة هناك: B و D)."
+  },
+  {
+   "id": "bc-06-q5",
+   "type": "mcq",
+   "q": "Which statement best describes Layer-2 solutions?",
+   "options": [
+    "They replace the base blockchain",
+    "They eliminate consensus mechanisms",
+    "They improve scalability off-chain",
+    "They reduce cryptographic security"
+   ],
+   "answer": 2,
+   "explain": "⭐ هذا هو السؤال 8 في امتحان 2025/26."
+  },
+  {
+   "id": "bc-06-q6",
+   "type": "short",
+   "q": "State the blockchain scalability trilemma.",
+   "model": "No blockchain can perfectly achieve security, decentralization and scalability at the same time: optimizing two of them weakens the third.",
+   "explain": "Bitcoin/Ethereum: S + D؛ Solana/EOS: S + Sc."
+  },
+  {
+   "id": "bc-06-q7",
+   "type": "mcq",
+   "q": "In an Optimistic Rollup, how is an invalid batch detected?",
+   "options": [
+    "A ZK validity proof is verified on L1",
+    "Anyone submits a fraud proof during a ~7-day challenge window",
+    "The sequencer signs each transaction",
+    "Validators re-execute every block on L1"
+   ],
+   "answer": 1,
+   "explain": "البرهان المسبق هو طريقة ZK-Rollup."
+  },
+  {
+   "id": "bc-06-q8",
+   "type": "tf",
+   "q": "A sidechain inherits the security of the main chain like a ZK-Rollup.",
+   "answer": false,
+   "explain": "للـ sidechain مدققوه؛ إذا تواطؤوا سرقوا الأموال المقفلة."
+  },
+  {
+   "id": "bc-06-q9",
+   "type": "mcq",
+   "q": "In a state channel, which operations require an L1 transaction?",
+   "options": [
+    "Every payment",
+    "Only opening and closing the channel",
+    "Only disputes",
+    "None"
+   ],
+   "answer": 1,
+   "explain": "التحديثات الموقّعة off-chain فورية ومجانية."
+  },
+  {
+   "id": "bc-06-q10",
+   "type": "mcq",
+   "q": "What can an attacker controlling 51% of the hash rate NOT do?",
+   "options": [
+    "Censor addresses",
+    "Attempt a double-spend",
+    "Steal coins from other users' addresses",
+    "Reorder transactions in its blocks"
+   ],
+   "answer": 2,
+   "explain": "لا يستطيع تزوير التوقيعات ولا خلق عملات."
+  },
+  {
+   "id": "bc-06-q11",
+   "type": "short",
+   "q": "Describe a sandwich attack in three steps.",
+   "model": "A MEV bot sees a large pending swap in the mempool; (1) it buys before the victim with a higher fee, pushing the price up; (2) the victim's trade executes at the worse price; (3) the bot sells right after at the elevated price and profits.",
+   "explain": "قبل، الضحية، بعد."
+  },
+  {
+   "id": "bc-06-q12",
+   "type": "mcq",
+   "q": "In BFT-style PoS, what share of stake is enough to stall finality?",
+   "options": [
+    "More than 10%",
+    "More than 33%",
+    "More than 66%",
+    "100%"
+   ],
+   "answer": 1,
+   "explain": "> 50% للأغلبية، و > 33% لإيقاف الـ finality."
+  },
+  {
+   "id": "bc-06-q13",
+   "type": "tf",
+   "q": "In PoW, finality is probabilistic; in BFT/PoA it is deterministic.",
+   "answer": true,
+   "explain": "PoW: كلما مرت كتل أكثر زاد اليقين."
+  },
+  {
+   "id": "bc-06-q14",
+   "type": "mcq",
+   "q": "What does EIP-4844 (data blobs) provide?",
+   "options": [
+    "Sharding of transaction execution",
+    "Cheap temporary data space per block for L2 rollups",
+    "A new consensus algorithm",
+    "Private mempools"
+   ],
+   "answer": 1,
+   "explain": "الخطوة الأولى في Danksharding (مارس 2024)."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "6 فحوص",
+   "back": "Format · Signature · Nonce · Balance · Gas limit · EVM"
+  },
+  {
+   "front": "رفض / فشل EVM",
+   "back": "مجاني، خارج الكتلة / مدفوع، داخل الكتلة، nonce+1"
+  },
+  {
+   "front": "كتلة Bitcoin (6)",
+   "back": "PoW · timestamp ≤ 2h · Merkle · txs · weight · coinbase"
+  },
+  {
+   "front": "Permissionless",
+   "back": "أي أحد: يقرأ، يكتب، يتحقق؛ PoW/PoS؛ trustless"
+  },
+  {
+   "front": "Permissioned",
+   "back": "قائمة مرخصة؛ PBFT/Raft؛ Fabric، Corda، Quorum"
+  },
+  {
+   "front": "TPS",
+   "back": "Bitcoin 7 · Ethereum 15–30 · Visa ~24,000"
+  },
+  {
+   "front": "Trilemma",
+   "back": "Security · Decentralization · Scalability: اختر اثنين"
+  },
+  {
+   "front": "Sharding",
+   "back": "L1؛ k shards متوازية؛ الصعوبة: الذرّية بين الـ shards"
+  },
+  {
+   "front": "ZK-Rollup",
+   "back": "state root + برهان صحة؛ zkSync، StarkNet"
+  },
+  {
+   "front": "Optimistic Rollup",
+   "back": "fraud proof خلال 7 أيام؛ Arbitrum، Optimism"
+  },
+  {
+   "front": "State channel",
+   "back": "multisig؛ off-chain؛ فتح وإغلاق فقط؛ Lightning"
+  },
+  {
+   "front": "Sidechain",
+   "back": "two-way peg؛ أمن مستقل؛ Polygon PoS"
+  },
+  {
+   "front": "Finality",
+   "back": "PoW احتمالي · BFT/PoA حتمي"
+  },
+  {
+   "front": "51% يستطيع",
+   "back": "ترتيب/استبعاد · double-spend · رقابة"
+  },
+  {
+   "front": "51% لا يستطيع",
+   "back": "سرقة التوقيعات · خلق عملات"
+  },
+  {
+   "front": "MEV",
+   "back": "front-run · back-run · sandwich · censor"
+  },
+  {
+   "front": "حلول MEV",
+   "back": "private submission · commit-reveal · fair ordering"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "§1 Transaction validation rules (6) + failure example",
+   "where": "الشرح 1، ← أعمق 11، المخطط 1، للحفظ 1–2",
+   "ok": true
+  },
+  {
+   "src": "§1.1 Bitcoin block validation (6 rules)",
+   "where": "الشرح 2، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "§1.1 Think: August 2010 overflow incident",
+   "where": "← أعمق 12",
+   "ok": true
+  },
+  {
+   "src": "§2 Permissionless / Permissioned definitions + comparison table",
+   "where": "الشرح 3، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "§2 Think: supply chain of 20 companies",
+   "where": "← أعمق 13، فكّر 1",
+   "ok": true
+  },
+  {
+   "src": "§3 Scalability definition + TPS + 3 constraints",
+   "where": "الشرح 4، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Figure 1: Trilemma",
+   "where": "الشرح 4، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "§3 Example: doubling the block size",
+   "where": "← أعمق 14، فكّر 2",
+   "ok": true
+  },
+  {
+   "src": "§4.1 Sharding + cross-shard atomicity",
+   "where": "الشرح 6، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "§4.1 Danksharding / EIP-4844",
+   "where": "← أعمق 15، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Figure 2: Layer 1 vs Layer 2",
+   "where": "الشرح 5، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "§5.1 ZK-Rollups + zkSync Era",
+   "where": "الشرح 7، ← أعمق 16، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "§5.2 Optimistic Rollups + Think: liquidity bridges",
+   "where": "الشرح 7، ← أعمق 17، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "§5.3 State channels + Lightning (HTLC)",
+   "where": "الشرح 7، ← أعمق 18، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "§5.4 Sidechains + Polygon PoS",
+   "where": "الشرح 7، ← أعمق 19، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "§6 Performance metrics (latency, finality) + Think: 10,000 TPS",
+   "where": "الشرح 8، ← أعمق 20، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "§7 51% attack (can / cannot) + ETC example",
+   "where": "الشرح 9، ← أعمق 21، للحفظ 11",
+   "ok": true
+  },
+  {
+   "src": "§7 Think: 51% in PoS (33%, slashing)",
+   "where": "← أعمق 22، للحفظ 11",
+   "ok": true
+  },
+  {
+   "src": "§8 MEV definition + sandwich example + Think: solutions",
+   "where": "الشرح 10، ← أعمق 23–24، للحفظ 12",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "جدول مقاييس الأداء في الدرس يذكر Latency و Finality time فقط (مع TPS في النص). لم نضف مقاييس أخرى.",
+  "المثال المحلول (الجدول a–e) من صنعنا للتدريب؛ القواعد من §1."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "العقدة تفحص كل معاملة **6 فحوص** قبل قبولها. والمشكلة الكبرى هي **التوسّع**، وحلّه في Layer 1 أو Layer 2. وأخطر التهديدات: **هجوم 51%** و **MEV**.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "فحوص المعاملة بالترتيب: أول فشل = رفض فوري",
+    "items": [
+     {
+      "t": "1 Format",
+      "d": "الشكل"
+     },
+     {
+      "t": "2 Signature",
+      "d": "Verify = 1"
+     },
+     {
+      "t": "3 Nonce",
+      "d": "n = nonce(A)"
+     },
+     {
+      "t": "4 Balance",
+      "d": "≥ value + fee max"
+     },
+     {
+      "t": "5 Gas limit",
+      "d": "≤ block limit"
+     },
+     {
+      "t": "6 EVM",
+      "d": "revert = رسوم مدفوعة"
+     }
+    ]
+   },
+   {
+    "kind": "svg",
+    "caption": "Figure 1: معضلة التوسّع: تحسين اثنين يُضعف الثالث",
+    "svg": "<svg viewBox=\"0 0 360 250\" role=\"img\" aria-label=\"Scalability trilemma triangle: security at the top, decentralization bottom left, scalability bottom right; Bitcoin and Ethereum near security and decentralization, Solana and EOS near security and scalability\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\" text-anchor=\"middle\">\n<path d=\"M180 42 L40 206 L320 206 Z\" fill=\"var(--surface-2)\" stroke=\"var(--primary)\" stroke-width=\"2\"/>\n<text x=\"180\" y=\"16\" font-size=\"13\" font-weight=\"700\">Security</text><text x=\"180\" y=\"31\" font-size=\"9\" opacity=\".75\">attack-resistant</text>\n<text x=\"6\" y=\"226\" font-size=\"13\" font-weight=\"700\" text-anchor=\"start\">Decentralization</text><text x=\"6\" y=\"240\" font-size=\"9\" opacity=\".75\" text-anchor=\"start\">many nodes</text>\n<text x=\"354\" y=\"226\" font-size=\"13\" font-weight=\"700\" text-anchor=\"end\">Scalability</text><text x=\"354\" y=\"240\" font-size=\"9\" opacity=\".75\" text-anchor=\"end\">high TPS</text>\n<circle cx=\"125\" cy=\"125\" r=\"5\" fill=\"var(--primary)\"/><text x=\"125\" y=\"115\" font-size=\"10\">Bitcoin</text><text x=\"125\" y=\"141\" font-size=\"8.5\" opacity=\".8\">S+D, low TPS</text>\n<circle cx=\"150\" cy=\"168\" r=\"5\" fill=\"var(--primary)\"/><text x=\"150\" y=\"190\" font-size=\"10\">Ethereum · S+D, med TPS</text>\n<circle cx=\"235\" cy=\"125\" r=\"5\" fill=\"var(--primary)\"/><text x=\"235\" y=\"115\" font-size=\"10\">Solana</text><text x=\"235\" y=\"141\" font-size=\"8.5\" opacity=\".8\">S+Sc, med D</text>\n<circle cx=\"262\" cy=\"168\" r=\"5\" fill=\"var(--primary)\"/><text x=\"262\" y=\"160\" font-size=\"10\">EOS</text><text x=\"262\" y=\"190\" font-size=\"8.5\" opacity=\".8\">S+Sc, low D</text>\n<text x=\"180\" y=\"92\" font-size=\"9.5\" font-style=\"italic\" opacity=\".7\">ideal?</text>\n</g></svg>"
+   }
+  ],
+  "traps": [
+   "القول إن **Layer 2 يستبدل** السلسلة الأساسية أو **يلغي الإجماع**: لا، يبني فوقها ويرث أمنها.",
+   "القول إن **Sharding يلغي الإجماع** أو **يزيد اللامركزية تلقائياً**: لا، هو تقنية توسّع تقسم الشبكة.",
+   "القول إن مهاجم 51% **يسرق** عملات الآخرين أو **يطبع** عملات: لا يستطيع."
+  ],
+  "lesson": [
+   {
+    "h": "الفحوص الستة",
+    "md": "الشكل، ثم التوقيع، ثم الـ nonce، ثم الرصيد يكفي للمبلغ والرسوم، ثم حد الـ gas، ثم التنفيذ في EVM. وأول فحص يفشل هو سبب الرفض.",
+    "v": 0
+   },
+   {
+    "h": "رفض أم فشل؟",
+    "md": "الرفض في الفحوص 1 إلى 5: لا كتلة ولا رسوم والـ nonce ثابت. أما الفشل في التنفيذ: المعاملة **في الكتلة** والرسوم مدفوعة والـ nonce يزيد."
+   },
+   {
+    "h": "الـ Trilemma",
+    "md": "الأمن واللامركزية والتوسّع: تحسين اثنين يُضعف الثالث. و Bitcoin تقريباً 7 TPS، و Ethereum بين 15 و 30، و Visa حوالي 24,000. وزيادة السرعة ترفع تكلفة المشاركة فتقلّ اللامركزية.",
+    "v": 1
+   },
+   {
+    "h": "الطبقة الأولى و Sharding",
+    "md": "الـ Layer 1 يعدّل البروتوكول نفسه. والـ Sharding يقسم الشبكة إلى أجزاء متوازية، لكل جزء حالته ومدققوه، والصعوبة في المعاملات بين الأجزاء."
+   },
+   {
+    "h": "Layer 2",
+    "md": "نعمل خارج السلسلة ثم نسوّي على L1 فنرث أمنه. ZK-Rollup يرسل **برهان صحة**، و Optimistic بلا برهان مع فترة اعتراض حوالي 7 أيام. والقناة مثل Lightning ترث أمن L1، والـ sidechain لها أمنها المستقل."
+   },
+   {
+    "h": "هجوم 51% و MEV",
+    "md": "صاحب الأغلبية يستطيع إعادة الترتيب والإنفاق المزدوج والرقابة، لكنه **لا يسرق ولا يخلق عملات**. والـ MEV ربح من ترتيب المعاملات، مثل هجوم sandwich، لأن الـ mempool شفاف."
+   }
+  ]
+ }
+}

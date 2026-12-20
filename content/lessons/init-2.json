@@ -1,0 +1,575 @@
+{
+ "id": "init-2",
+ "module": "init",
+ "n": 2,
+ "title": "LaTeX (2): المعادلات والصور والجداول والإحالات",
+ "titleSrc": "LaTeX 2: Math, figures, tables and cross-references",
+ "source": {
+  "file": "Exam 2025/26 + Devoir 2024/25 + First Semester Assignment + TP4, TP5",
+  "pages": 0,
+  "teacher": "current",
+  "label": "LaTeX 2/3"
+ },
+ "scope": "in",
+ "kinds": [
+  "code",
+  "errors",
+  "procedure"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "المعادلات جاءت في كل الأوراق الثلاث، والجداول المعقّدة (multicolumn / multirow) في ورقتين. هذا أثقل درس في علامات الامتحان.",
+ "idea": "الرياضيات تُكتب **داخل وضع رياضي** فقط: `$...$` في السطر، أو `equation` لمعادلة مرقّمة.\nالصور والجداول **عناصر عائمة** (floats) لها `\\caption` ثم `\\label`، ونحيل إليها بـ `\\ref`.",
+ "quick": [
+  "$...$",
+  "\\[ \\]",
+  "equation",
+  "align",
+  "\\frac",
+  "\\sum_{i=1}^{N}",
+  "\\label / \\ref / \\eqref",
+  "figure + \\includegraphics",
+  "table + tabular",
+  "\\multicolumn",
+  "\\multirow",
+  "\\cline"
+ ],
+ "analogy": "فكّر في **كتاب مدرسي**:\n\n1. المعادلة الصغيرة داخل الجملة مثل كلمة ← `$...$`.\n2. المعادلة المهمة في سطر وحدها ولها رقم (3.1) ← `equation`.\n3. الصورة والجدول لهما **بطاقة** تحتهما (التعليق `caption`) و**رقم** يُستعمل في النص «انظر الجدول 2.1» ← `\\label` و `\\ref`.\n4. خلية كبيرة في الجدول تأخذ مكان خليتين ← `\\multicolumn` أفقياً و `\\multirow` عمودياً.",
+ "explain": {
+  "simple": "### 1) أوضاع الرياضيات\n<span class=\"label-src\">من الامتحانات والفروض السابقة</span>\n\n| الطريقة | الشكل | رقم؟ |\n|---|---|---|\n| `$ ... $` | داخل السطر | لا |\n| `\\[ ... \\]` | سطر مستقل | لا |\n| `\\begin{equation} ... \\end{equation}` | سطر مستقل | **نعم** (1) أو (3.1) في report |\n| `\\begin{equation*}` / `\\begin{align*}` | سطر مستقل | لا (حزمة amsmath) |\n| `\\begin{align} ... \\end{align}` | عدة أسطر، المحاذاة عند `&` | نعم لكل سطر |\n\n**قاعدة الامتحان:** أي رمز رياضي في النص (`y_i`، `\\eta`، `\\lambda`، `\\mathcal{L}`، `R^n`) يجب أن يكون بين `$...$`. وإلا: **Missing $ inserted**.\n\n**لا تترك سطراً فارغاً** داخل `equation`: يعطي نفس الخطأ.\n\n### 2) أوامر الرياضيات الأساسية\n\n| تريد | اكتب | النتيجة |\n|---|---|---|\n| أس / مؤشر | `x^2`، `y_i`، `x^{2n}`، `w_{t+1}` | $x^2$، $y_i$، $x^{2n}$، $w_{t+1}$ |\n| كسر | `\\frac{1}{N}` | $\\frac{1}{N}$ |\n| مجموع | `\\sum_{i=1}^{N}` | $\\sum_{i=1}^{N}$ |\n| جذر | `\\sqrt{x}` | $\\sqrt{x}$ |\n| قبعة / خط | `\\hat{y}`، `\\bar{x}` | $\\hat{y}$، $\\bar{x}$ |\n| حروف يونانية | `\\alpha \\lambda \\eta \\sigma \\theta \\pi` | $\\alpha\\ \\lambda\\ \\eta\\ \\sigma\\ \\theta\\ \\pi$ |\n| شعاع / خط مزخرف | `\\mathbf{w}`، `\\mathcal{L}` | $\\mathbf{w}$، $\\mathcal{L}$ |\n| نص قائم | `\\mathrm{BCE}`، `\\text{total}` | $\\mathrm{BCE}$، $\\text{total}$ |\n| مجموعة الأعداد | `\\mathbb{R}^n` (حزمة amssymb) | $\\mathbb{R}^n$ |\n| نظيم مربّع | `\\|\\mathbf{w}\\|_2^2` | $\\|\\mathbf{w}\\|_2^2$ |\n| أقواس على قدر المحتوى | `\\left( ... \\right)`، `\\left[ ... \\right]` | |\n| تدرّج | `\\nabla` | $\\nabla$ |\n| فراغ | `\\,` `\\quad` `\\qquad` | |\n\n**أخطاء امتحان 2025/26:**\n- `\\|\\mathbf{w}\\|_2_2` ← **Double subscript**. الصحيح `_2^2`.\n- `\\R^n` ← أمر غير معرّف. الصحيح `$\\mathbb{R}^n$` مع amssymb.\n- `\\eta` و `\\mathcal{L}` في النص بلا `$`.\n\n### 3) الإحالات: `\\label` و `\\ref`\n1. ضع `\\label{eq:dice}` داخل المعادلة (أو بعد `\\caption`).\n2. في النص: `Equation~\\ref{eq:dice}` يعطي «Equation 3.2»، و `\\eqref{eq:dice}` يعطي «(3.2)» (amsmath).\n3. **نفس المفتاح بالضبط** في `\\label` و `\\ref`. خطأ الامتحان: `\\ref{fig:fundus_image}` و `\\label{fig:glaucoma_example}`.\n4. معادلة لها `\\ref` بلا `\\label` ← تظهر **??**.\n5. `~` قبل `\\ref` يمنع انفصال الكلمة عن رقمها.\n\n### 4) الصور\n```latex\n\\usepackage{graphicx}   % in the preamble\n...\n\\begin{figure}[h]\n\\centering\n\\includegraphics[width=0.6\\textwidth]{fundus_image.jpg}\n\\caption{Example of retinal fundus image used for glaucoma detection.}\n\\label{fig:fundus}\n\\end{figure}\n```\n- خطأ الامتحان: بيئة `figure` فيها `\\caption` و `\\label` لكن **بلا** `\\includegraphics`.\n- الموضع: `[h]` هنا، `[t]` أعلى، `[b]` أسفل، `[p]` صفحة خاصة، `[H]` هنا بالضبط (حزمة **float**).\n- **`\\label` بعد `\\caption`**، وإلا يأخذ رقماً خاطئاً.\n\n### 5) الجداول\n```latex\n\\begin{table}[h]\n\\centering\n\\caption{...}\n\\begin{tabular}{|l|c|c|}\n\\hline\nModel & Accuracy & AUC \\\\\n\\hline\nCNN & 0.91 & 0.95 \\\\\n\\hline\n\\end{tabular}\n\\label{tab:results}\n\\end{table}\n```\n- `table` = الإطار العائم (رقم + تعليق). `tabular` = الشبكة نفسها.\n- الأعمدة: `l` يسار، `c` وسط، `r` يمين، `p{4cm}` عرض ثابت. `|` خط عمودي، `||` خط مزدوج.\n- `&` يفصل الخلايا، `\\\\` ينهي الصف، `\\hline` خط أفقي كامل.\n- `\\cline{2-4}` خط تحت الأعمدة 2 إلى 4 فقط.\n- `\\multicolumn{2}{c|}{Espagne}`: خلية تأخذ **عمودين**.\n- `\\multirow{2}{*}{Transformer}` (حزمة **multirow**): خلية تأخذ **صفّين**، والصف التالي يبدأ بخلية فارغة `&`.\n- **أغلق `tabular` قبل `table`** (خطأ الامتحان: `\\end{tabular}` ناقص).\n\n### 6) الجدول الصحيح لامتحان 2025/26\nالصورة تُظهر 4 أعمدة (Notes) و Transformer على **صفّين**، والنص يقول `\\multirow{3}` بصف واحد فقط. الحل:\n```latex\n\\begin{tabular}{|l|c|c|c|}\n\\hline\nModel & Accuracy & AUC & Notes \\\\\n\\hline\nCNN & 0.91 & 0.95 & Baseline model \\\\\n\\hline\n\\multirow{2}{*}{Transformer} & 0.93 & 0.96 & Standard training \\\\\n\\cline{2-4}\n & 0.94 & 0.97 & Fine-tuned version \\\\\n\\hline\n\\end{tabular}\n```\n",
+  "deep": "### 1) أوضاع الرياضيات\n<span class=\"label-src\">من الامتحانات والفروض السابقة</span>\n\n| الطريقة | الشكل | رقم؟ |\n|---|---|---|\n| `$ ... $` | داخل السطر | لا |\n| `\\[ ... \\]` | سطر مستقل | لا |\n| `\\begin{equation} ... \\end{equation}` | سطر مستقل | **نعم** (1) أو (3.1) في report |\n| `\\begin{equation*}` / `\\begin{align*}` | سطر مستقل | لا (حزمة amsmath) |\n| `\\begin{align} ... \\end{align}` | عدة أسطر، المحاذاة عند `&` | نعم لكل سطر |\n\n**قاعدة الامتحان:** أي رمز رياضي في النص (`y_i`، `\\eta`، `\\lambda`، `\\mathcal{L}`، `R^n`) يجب أن يكون بين `$...$`. وإلا: **Missing $ inserted**.\n\n**لا تترك سطراً فارغاً** داخل `equation`: يعطي نفس الخطأ.\n\n### 2) أوامر الرياضيات الأساسية\n\n| تريد | اكتب | النتيجة |\n|---|---|---|\n| أس / مؤشر | `x^2`، `y_i`، `x^{2n}`، `w_{t+1}` | $x^2$، $y_i$، $x^{2n}$، $w_{t+1}$ |\n| كسر | `\\frac{1}{N}` | $\\frac{1}{N}$ |\n| مجموع | `\\sum_{i=1}^{N}` | $\\sum_{i=1}^{N}$ |\n| جذر | `\\sqrt{x}` | $\\sqrt{x}$ |\n| قبعة / خط | `\\hat{y}`، `\\bar{x}` | $\\hat{y}$، $\\bar{x}$ |\n| حروف يونانية | `\\alpha \\lambda \\eta \\sigma \\theta \\pi` | $\\alpha\\ \\lambda\\ \\eta\\ \\sigma\\ \\theta\\ \\pi$ |\n| شعاع / خط مزخرف | `\\mathbf{w}`، `\\mathcal{L}` | $\\mathbf{w}$، $\\mathcal{L}$ |\n| نص قائم | `\\mathrm{BCE}`، `\\text{total}` | $\\mathrm{BCE}$، $\\text{total}$ |\n| مجموعة الأعداد | `\\mathbb{R}^n` (حزمة amssymb) | $\\mathbb{R}^n$ |\n| نظيم مربّع | `\\|\\mathbf{w}\\|_2^2` | $\\|\\mathbf{w}\\|_2^2$ |\n| أقواس على قدر المحتوى | `\\left( ... \\right)`، `\\left[ ... \\right]` | |\n| تدرّج | `\\nabla` | $\\nabla$ |\n| فراغ | `\\,` `\\quad` `\\qquad` | |\n\n**أخطاء امتحان 2025/26:**\n- `\\|\\mathbf{w}\\|_2_2` ← **Double subscript**. الصحيح `_2^2`.\n- `\\R^n` ← أمر غير معرّف. الصحيح `$\\mathbb{R}^n$` مع amssymb.\n- `\\eta` و `\\mathcal{L}` في النص بلا `$`.\n\n### 3) الإحالات: `\\label` و `\\ref`\n1. ضع `\\label{eq:dice}` داخل المعادلة (أو بعد `\\caption`).\n2. في النص: `Equation~\\ref{eq:dice}` يعطي «Equation 3.2»، و `\\eqref{eq:dice}` يعطي «(3.2)» (amsmath).\n3. **نفس المفتاح بالضبط** في `\\label` و `\\ref`. خطأ الامتحان: `\\ref{fig:fundus_image}` و `\\label{fig:glaucoma_example}`.\n4. معادلة لها `\\ref` بلا `\\label` ← تظهر **??**.\n5. `~` قبل `\\ref` يمنع انفصال الكلمة عن رقمها.\n\n### 4) الصور\n```latex\n\\usepackage{graphicx}   % in the preamble\n...\n\\begin{figure}[h]\n\\centering\n\\includegraphics[width=0.6\\textwidth]{fundus_image.jpg}\n\\caption{Example of retinal fundus image used for glaucoma detection.}\n\\label{fig:fundus}\n\\end{figure}\n```\n- خطأ الامتحان: بيئة `figure` فيها `\\caption` و `\\label` لكن **بلا** `\\includegraphics`.\n- الموضع: `[h]` هنا، `[t]` أعلى، `[b]` أسفل، `[p]` صفحة خاصة، `[H]` هنا بالضبط (حزمة **float**).\n- **`\\label` بعد `\\caption`**، وإلا يأخذ رقماً خاطئاً.\n\n### 5) الجداول\n```latex\n\\begin{table}[h]\n\\centering\n\\caption{...}\n\\begin{tabular}{|l|c|c|}\n\\hline\nModel & Accuracy & AUC \\\\\n\\hline\nCNN & 0.91 & 0.95 \\\\\n\\hline\n\\end{tabular}\n\\label{tab:results}\n\\end{table}\n```\n- `table` = الإطار العائم (رقم + تعليق). `tabular` = الشبكة نفسها.\n- الأعمدة: `l` يسار، `c` وسط، `r` يمين، `p{4cm}` عرض ثابت. `|` خط عمودي، `||` خط مزدوج.\n- `&` يفصل الخلايا، `\\\\` ينهي الصف، `\\hline` خط أفقي كامل.\n- `\\cline{2-4}` خط تحت الأعمدة 2 إلى 4 فقط.\n- `\\multicolumn{2}{c|}{Espagne}`: خلية تأخذ **عمودين**.\n- `\\multirow{2}{*}{Transformer}` (حزمة **multirow**): خلية تأخذ **صفّين**، والصف التالي يبدأ بخلية فارغة `&`.\n- **أغلق `tabular` قبل `table`** (خطأ الامتحان: `\\end{tabular}` ناقص).\n\n### 6) الجدول الصحيح لامتحان 2025/26\nالصورة تُظهر 4 أعمدة (Notes) و Transformer على **صفّين**، والنص يقول `\\multirow{3}` بصف واحد فقط. الحل:\n```latex\n\\begin{tabular}{|l|c|c|c|}\n\\hline\nModel & Accuracy & AUC & Notes \\\\\n\\hline\nCNN & 0.91 & 0.95 & Baseline model \\\\\n\\hline\n\\multirow{2}{*}{Transformer} & 0.93 & 0.96 & Standard training \\\\\n\\cline{2-4}\n & 0.94 & 0.97 & Fine-tuned version \\\\\n\\hline\n\\end{tabular}\n```\n\n### 7) جداول TP: booktabs و p{}\n<span class=\"label-src\">من أوراق TP (تدريب)</span>\n\n- **booktabs**: `\\toprule`، `\\midrule`، `\\bottomrule` بدل `\\hline`، وبلا خطوط عمودية. شكل أنظف للمقالات.\n- النص الطويل في خلية: عمود `p{5cm}` يكسر السطر تلقائياً (جدول «Qualité et défaut du langage C» في TP5).\n\n### 8) مكان التعليق caption\n- في امتحان 2025/26 التعليق **فوق** الجدول (Table 2.1 فوق الشبكة).\n- في الفرض 2024/25 (Habsbourg) التعليق **تحت** الجدول.\n- القاعدة: انقل الصورة كما هي. إذا لم توجد صورة، التقليد الشائع: تعليق الجدول فوقه، وتعليق الصورة تحتها (توضيح إضافي).\n\n### 9) الترقيم في report\nفي صنف report، الترقيم يتبع الفصل: Figure 1.1، Table 2.1، المعادلة (3.2). لذلك تظهر في صورة الامتحان (3.1)–(3.3) و(4.1).\n\n### 10) معادلة برقم محدّد\nفي الفرض 2024/25 تظهر معادلة Gabor برقم (6). لا حاجة لتقليد الرقم عادة. إن طُلب: `\\tag{6}` داخل `equation` (amsmath).\n\n### 11) قائمة الصور والجداول\n`\\listoffigures` و `\\listoftables` بعد `\\tableofcontents`.\n"
+ },
+ "reminders": [],
+ "example": {
+  "title": "مثال محلول: الفرض 2024/25، التمرين 3 (6 نقاط): جدول Habsbourg",
+  "src": "exam",
+  "md": "**المسألة:** أعطِ الكود الذي يولّد جدولاً فيه «Espagne» على عمودين، «Maison d'Autriche» على عمودين، و«1556» يعبر الخط المزدوج، مع تعليق «Les Habsbourg en Espagne et en Autriche» وإحالة في النص.\n\n**الخطوات:**\n1. **عدّ الأعمدة:** 4 أعمدة، وخط مزدوج في الوسط ← `{|c|c||c|c|}`.\n2. **الصف 1:** خليتان كبيرتان ← `\\multicolumn{2}{|c||}{Espagne} & \\multicolumn{2}{c|}{Maison d'Autriche} \\\\`.\n3. **الصف 2:** «1556» تأخذ العمودين 2 و3 ← `\\multicolumn{2}{c|}{1556}`.\n4. **الصفّان 3 و4:** العمودان 1 و2 فارغان ← نبدأ بـ `& &`، والخط تحت العمودين 3–4 فقط ← `\\cline{3-4}`.\n5. **الإحالة:** `\\label{tab:hasb}` بعد `\\caption`، و`\\ref{tab:hasb}` في النص. المربع الأحمر حول «1» في الصورة يعني حزمة **hyperref**.\n\n```latex\nNous présentons sur le tableau~\\ref{tab:hasb} les Habsbourg en Espagne et en Autriche.\n\\begin{table}[ht]\n\\centering\n\\begin{tabular}{|c|c||c|c|}\n\\hline\n\\multicolumn{2}{|c||}{Espagne} & \\multicolumn{2}{c|}{Maison d'Autriche} \\\\\n\\hline\nPhilippe II & \\multicolumn{2}{c|}{1556} & Ferdinand I \\\\\n\\cline{3-4}\n & & 1564 & Maximilien II \\\\\n\\cline{3-4}\n & & 1576 & Rodolphe II \\\\\n\\cline{1-2}\nPhilippe III & 1598 & & \\\\\n\\hline\n\\end{tabular}\n\\caption{Les Habsbourg en Espagne et en Autriche}\n\\label{tab:hasb}\n\\end{table}\n```\n**جرّبناه بـ pdflatex** وأعطى شكل الصورة نفسه تقريباً (الخلايا والخطوط والمربع الأحمر حول الرقم)."
+ },
+ "diagrams": [
+  {
+   "kind": "svg",
+   "caption": "multicolumn يدمج أفقياً، multirow يدمج عمودياً، و cline خط جزئي",
+   "svg": "<svg viewBox=\"0 0 360 170\" role=\"img\" aria-label=\"multicolumn merges cells horizontally; multirow merges cells vertically\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" fill=\"currentColor\" text-anchor=\"middle\">\n<text x=\"85\" y=\"16\" font-weight=\"700\" fill=\"var(--primary)\">\\multicolumn{2}{c|}{A}</text>\n<rect x=\"10\" y=\"26\" width=\"150\" height=\"30\" fill=\"var(--primary-soft)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"85\" y=\"45\" fill=\"var(--primary)\">A  (2 columns)</text>\n<rect x=\"10\" y=\"56\" width=\"75\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"47\" y=\"75\">x</text>\n<rect x=\"85\" y=\"56\" width=\"75\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"122\" y=\"75\">y</text>\n<text x=\"272\" y=\"16\" font-weight=\"700\" fill=\"var(--primary)\">\\multirow{2}{*}{B}</text>\n<rect x=\"200\" y=\"26\" width=\"80\" height=\"60\" fill=\"var(--primary-soft)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"240\" y=\"60\" fill=\"var(--primary)\">B</text>\n<rect x=\"280\" y=\"26\" width=\"70\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"315\" y=\"45\">0.93</text>\n<rect x=\"280\" y=\"56\" width=\"70\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"315\" y=\"75\">0.94</text>\n<text x=\"275\" y=\"104\" font-size=\"10\">row 2 starts with an empty cell: &amp;</text>\n<text x=\"85\" y=\"104\" font-size=\"10\">one cell, spans 2 columns</text>\n<text x=\"180\" y=\"132\" font-size=\"10\" fill=\"var(--primary)\">\\cline{2-4} = line under columns 2 to 4 only</text>\n<text x=\"180\" y=\"152\" font-size=\"10\">\\hline = line under the whole row</text>\n</g></svg>"
+  }
+ ],
+ "keywords": [
+  {
+   "term": "$...$  /  \\( ... \\)",
+   "ar": "رياضيات داخل السطر"
+  },
+  {
+   "term": "\\[ ... \\]",
+   "ar": "معادلة في سطر مستقل بلا رقم"
+  },
+  {
+   "term": "equation / equation*",
+   "ar": "معادلة مرقّمة / بلا رقم"
+  },
+  {
+   "term": "align",
+   "ar": "عدة معادلات محاذاة عند &"
+  },
+  {
+   "term": "^ و _",
+   "ar": "أس ومؤشر (بأقواس إذا كان أكثر من حرف)"
+  },
+  {
+   "term": "\\frac{a}{b}",
+   "ar": "كسر"
+  },
+  {
+   "term": "\\sum_{i=1}^{N}",
+   "ar": "مجموع"
+  },
+  {
+   "term": "\\left( ... \\right)",
+   "ar": "أقواس تكبر مع المحتوى"
+  },
+  {
+   "term": "\\mathbf \\mathcal \\mathrm \\mathbb",
+   "ar": "شعاع / مزخرف / قائم / مجموعة أعداد"
+  },
+  {
+   "term": "\\text{...}",
+   "ar": "نص عادي داخل معادلة (amsmath)"
+  },
+  {
+   "term": "\\label / \\ref / \\eqref",
+   "ar": "تسمية ثم إحالة / إحالة بقوسين"
+  },
+  {
+   "term": "Float: figure / table",
+   "ar": "عنصر عائم له رقم وتعليق"
+  },
+  {
+   "term": "[h] [t] [b] [p] [H]",
+   "ar": "مكان العنصر العائم ([H] يحتاج float)"
+  },
+  {
+   "term": "\\includegraphics[width=...]{file}",
+   "ar": "إدراج صورة (graphicx)"
+  },
+  {
+   "term": "\\caption",
+   "ar": "تعليق الصورة أو الجدول"
+  },
+  {
+   "term": "tabular {|l|c|r|}",
+   "ar": "شبكة الجدول وأعمدتها"
+  },
+  {
+   "term": "& , \\\\ , \\hline",
+   "ar": "فاصل خلايا، نهاية صف، خط أفقي"
+  },
+  {
+   "term": "\\cline{i-j}",
+   "ar": "خط تحت أعمدة محددة"
+  },
+  {
+   "term": "\\multicolumn{n}{spec}{text}",
+   "ar": "خلية على عدة أعمدة"
+  },
+  {
+   "term": "\\multirow{n}{*}{text}",
+   "ar": "خلية على عدة صفوف (multirow)"
+  },
+  {
+   "term": "booktabs",
+   "ar": "\\toprule \\midrule \\bottomrule"
+  },
+  {
+   "term": "Missing $ inserted / Double subscript",
+   "ar": "رمز رياضي خارج $ / مؤشران متتاليان"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "star": true,
+   "title": "أوضاع الرياضيات",
+   "count": "5 طرق",
+   "remember": "1. `$...$` في السطر.\n2. `\\[...\\]` سطر مستقل بلا رقم.\n3. `equation` مرقّمة.\n4. `equation*` بلا رقم (amsmath).\n5. `align` عدة أسطر، المحاذاة عند `&`.\n- **لا سطر فارغ داخل equation.**",
+   "exam": "```latex\nwhere $\\eta$ denotes the learning rate.\n\\begin{equation}\n\\mathbf{w}_{t+1} = \\mathbf{w}_t - \\eta \\nabla \\mathcal{L}\n\\label{eq:gd}\n\\end{equation}\n```",
+   "hook": "**دولار للسطر، equation للرقم.**",
+   "one": "كل رمز رياضي يعيش داخل وضع رياضي."
+  },
+  {
+   "id": "m2",
+   "star": true,
+   "title": "الأوامر الرياضية الأكثر طلباً",
+   "count": "10 أوامر",
+   "remember": "1. `x^{2}` و `y_{i}`.\n2. `\\frac{1}{N}`.\n3. `\\sum_{i=1}^{N}`.\n4. `\\sqrt{}`.\n5. `\\hat{y}`.\n6. `\\mathbf{w}`.\n7. `\\mathcal{L}`.\n8. `\\mathrm{BCE}` / `\\text{total}`.\n9. `\\mathbb{R}^n`.\n10. `\\left( \\right)`.",
+   "exam": "```latex\n\\mathcal{L}_{\\mathrm{BCE}} = -\\frac{1}{N}\\sum_{i=1}^{N}\n\\left[ y_i \\log(p_i) + (1-y_i)\\log(1-p_i) \\right]\n```",
+   "hook": "**كسر، مجموع، قبعة، شعاع، خط مزخرف**: معادلات التعلّم العميق كلها منها.",
+   "one": "خمسة أوامر تكفي لكتابة كل معادلات الامتحانات السابقة."
+  },
+  {
+   "id": "m3",
+   "star": true,
+   "title": "أخطاء المعادلات في الامتحانات",
+   "count": "5 أخطاء",
+   "remember": "1. رمز خارج `$` ← Missing $ inserted.\n2. `_2_2` ← Double subscript، الصحيح `_2^2`.\n3. `\\R` غير معرّف ← `\\mathbb{R}`.\n4. سطر فارغ داخل equation.\n5. `\\ref` لمعادلة بلا `\\label`.",
+   "exam": "\\|\\mathbf{w}\\|_2_2 -> \\|\\mathbf{w}\\|_2^2;  over \\R^n -> over $\\mathbb{R}^n$;  add \\label{eq:dice}",
+   "hook": "**خارج، مكرر، مجهول، فارغ، بلا اسم.**",
+   "one": "أغلب نقاط المعادلات تضيع في 5 أخطاء متكررة."
+  },
+  {
+   "id": "m4",
+   "star": true,
+   "title": "label و ref و eqref",
+   "count": "3 قواعد",
+   "remember": "1. **نفس المفتاح** في `\\label` و `\\ref`.\n2. `\\label` **بعد** `\\caption`.\n3. `\\ref` = 3.2، و`\\eqref` = (3.2) (amsmath).\n- مرجع بلا label يظهر **??**.",
+   "exam": "```latex\nFigure~\\ref{fig:glaucoma_example} illustrates a sample fundus image.\nEquations~\\eqref{eq:bce}--\\eqref{eq:reg} are commonly used...\n```",
+   "hook": "**سمِّ ثم نادِ بنفس الاسم.**",
+   "one": "الإحالة تعمل فقط إذا تطابق الاسمان."
+  },
+  {
+   "id": "m5",
+   "star": true,
+   "title": "بيئة الصورة figure",
+   "count": "5 أسطر",
+   "remember": "1. `\\begin{figure}[h]`\n2. `\\centering`\n3. `\\includegraphics[width=...]{file}` (graphicx)\n4. `\\caption{...}`\n5. `\\label{fig:...}`\n- `[H]` يحتاج حزمة float.",
+   "exam": "```latex\n\\begin{figure}[h]\n\\centering\n\\includegraphics[width=0.6\\textwidth]{fundus_image.jpg}\n\\caption{Example of retinal fundus image used for glaucoma detection.}\n\\label{fig:glaucoma_example}\n\\end{figure}\n```",
+   "hook": "**وسّط، أدرج، علّق، سمِّ.**",
+   "one": "بيئة figure بلا \\includegraphics = إطار فارغ."
+  },
+  {
+   "id": "m6",
+   "star": true,
+   "title": "بنية الجدول",
+   "count": "table + tabular",
+   "remember": "- `table`: الإطار (رقم + caption + label).\n- `tabular{|l|c|r|}`: الشبكة.\n- `&` خلية، `\\\\` صف، `\\hline` خط.\n- `p{4cm}` عمود بعرض ثابت.\n- **أغلق tabular قبل table.**",
+   "exam": "```latex\n\\begin{table}[h]\n\\centering\n\\caption{Performance comparison on glaucoma datasets}\n\\begin{tabular}{|l|c|c|}\n\\hline\nModel & Accuracy & AUC \\\\\n\\hline\n\\end{tabular}\n\\label{tab:results}\n\\end{table}\n```",
+   "hook": "**الإطار يحمل الشبكة**، والشبكة تُغلق أولاً.",
+   "one": "table للرقم والتعليق، و tabular للخلايا."
+  },
+  {
+   "id": "m7",
+   "star": true,
+   "title": "multicolumn و multirow و cline",
+   "count": "3 أوامر",
+   "remember": "1. `\\multicolumn{2}{c|}{text}` ← عمودان (أفقياً).\n2. `\\multirow{2}{*}{text}` ← صفّان (حزمة multirow). الصف التالي يبدأ بـ `&` فارغ.\n3. `\\cline{2-4}` ← خط تحت أعمدة محددة.",
+   "exam": "```latex\n\\multirow{2}{*}{Transformer} & 0.93 & 0.96 & Standard training \\\\\n\\cline{2-4}\n & 0.94 & 0.97 & Fine-tuned version \\\\\n```",
+   "hook": "**column = عرض، row = طول.** multirow يترك مكاناً فارغاً تحته.",
+   "one": "عدد الصفوف في \\multirow يساوي عدد الصفوف التي تكتبها فعلاً."
+  },
+  {
+   "id": "m8",
+   "star": true,
+   "title": "معادلات الأوراق السابقة",
+   "count": "7 معادلات",
+   "remember": "1. **BCE** و **Dice** و **regularization** و **gradient descent** (امتحان 2025/26).\n2. **MSE** و **total loss** (الفرض).\n3. **MAE** و **TV** و **total = MAE + λTV** (الفرض، التمرين 2).\n4. **Gabor 2D** (فرض 2024/25).\n5. **MSE** و **softmax** و **align** (TP4).",
+   "exam": "```latex\nMAE = \\frac{1}{N}\\sum_{i=1}^{N} |y_i - \\hat{y}_i|\n\\qquad\nTV = \\sum_{i,j}\\sqrt{(x_{i+1,j}-x_{i,j})^2 + (x_{i,j+1}-x_{i,j})^2}\n```",
+   "hook": "**كل المعادلات دوال خسارة (loss)** في التعلّم العميق.",
+   "one": "الأستاذة تختار معادلات التعلّم العميق والصور الطبية."
+  },
+  {
+   "id": "m9",
+   "title": "booktabs ومكان التعليق",
+   "count": "3 أوامر + قاعدة",
+   "remember": "- `\\toprule`، `\\midrule`، `\\bottomrule` (حزمة booktabs).\n- انقل مكان `\\caption` كما في الصورة: فوق الجدول (2025/26) أو تحته (2024/25).",
+   "exam": "```latex\n\\begin{tabular}{p{5cm} p{6cm}}\n\\toprule\nQualité & Défaut \\\\\n\\midrule\n...\n\\bottomrule\n\\end{tabular}\n```",
+   "hook": "**أعلى، وسط، أسفل.**",
+   "one": "booktabs = جدول أنظف بلا خطوط عمودية."
+  }
+ ],
+ "mistakes": [
+  "ترك `y_i` أو `\\eta` أو `\\lambda` في النص بلا `$` ← **Missing $ inserted**.",
+  "كتابة `_2_2` بدل `_2^2` ← **Double subscript**.",
+  "استعمال `\\R` (غير معرّف) بدل `\\mathbb{R}` مع amssymb.",
+  "ترك سطر فارغ داخل `equation` (موجود في حل الأستاذة لمعادلة Gabor، ويعطي خطأ).",
+  "اختلاف المفتاح بين `\\label` و `\\ref`، أو `\\ref` لمعادلة بلا `\\label` ← **??**.",
+  "وضع `\\label` قبل `\\caption` فيأخذ رقم القسم لا رقم الصورة.",
+  "بيئة `figure` بلا `\\includegraphics`، أو `\\includegraphics` بلا حزمة graphicx.",
+  "نسيان `\\end{tabular}` قبل `\\end{table}`.",
+  "`\\multirow{3}` مع صف واحد فقط، أو نسيان الخلية الفارغة `&` في الصف التالي.",
+  "استعمال `\\multirow` بلا `\\usepackage{multirow}`، أو `\\text` و`\\eqref` بلا amsmath.",
+  "عدد الأعمدة في `{|l|c|c|}` أقل من عدد الخلايا في الصف (عمود Notes)."
+ ],
+ "think": [
+  {
+   "q": "في امتحان 2025/26 كتب الحل `\\multirow{2}` بدل `\\multirow{3}`. كيف نعرف الرقم الصحيح من الصورة؟",
+   "a": "في الصورة، Transformer يقابل **صفّين** (0.93 و 0.94). إذن `\\multirow{2}{*}{Transformer}`، والصف الثاني يبدأ بخلية فارغة. الصورة هي المرجع دائماً."
+  },
+  {
+   "q": "لماذا تظهر في الصورة المعادلات (3.1) و(3.2) و(3.3) وليس (1) (2) (3)؟",
+   "a": "لأن الصنف **report**: الترقيم يتبع الفصل. المعادلات في الفصل 3، فتأخذ 3.1 و3.2 و3.3."
+  },
+  {
+   "q": "ما الفرق بين `\\ref{eq:bce}` و `\\eqref{eq:bce}`؟",
+   "a": "`\\ref` يعطي الرقم وحده 3.1، و`\\eqref` يعطيه بين قوسين (3.1). `\\eqref` يحتاج amsmath."
+  }
+ ],
+ "check": [
+  {
+   "id": "init-2-q1",
+   "type": "mcq",
+   "q": "Which code gives $\\|\\mathbf{w}\\|_2^2$?",
+   "options": [
+    "\\|\\mathbf{w}\\|_2_2",
+    "\\|\\mathbf{w}\\|_2^2",
+    "\\|w\\|^2_^2",
+    "||w||22"
+   ],
+   "answer": 1,
+   "explain": "_2_2 يعطي خطأ Double subscript."
+  },
+  {
+   "id": "init-2-q2",
+   "type": "mcq",
+   "q": "In the text, «where \\eta denotes the learning rate» produces:",
+   "options": [
+    "The Greek letter η",
+    "Missing $ inserted",
+    "A warning only",
+    "The word eta"
+   ],
+   "answer": 1,
+   "explain": "\\eta أمر رياضي. يجب $\\eta$."
+  },
+  {
+   "id": "init-2-q3",
+   "type": "tf",
+   "q": "A blank line inside an `equation` environment is allowed.",
+   "answer": false,
+   "explain": "خطأ: يعطي Missing $ inserted. جرّبناه."
+  },
+  {
+   "id": "init-2-q4",
+   "type": "mcq",
+   "q": "In a figure environment, `\\label` should come:",
+   "options": [
+    "Before \\begin{figure}",
+    "Before \\caption",
+    "After \\caption",
+    "After \\end{figure}"
+   ],
+   "answer": 2,
+   "explain": "بعد \\caption حتى يأخذ رقم الصورة."
+  },
+  {
+   "id": "init-2-q5",
+   "type": "mcq",
+   "q": "Which package provides `\\multirow`?",
+   "options": [
+    "array",
+    "multirow",
+    "booktabs",
+    "graphicx"
+   ],
+   "answer": 1,
+   "explain": "حزمة multirow. \\multicolumn موجود في LaTeX دون حزمة."
+  },
+  {
+   "id": "init-2-q6",
+   "type": "short",
+   "q": "Write the table rows where «Transformer» spans 2 rows with values (0.93, 0.96, Standard training) and (0.94, 0.97, Fine-tuned version) in a 4-column table.",
+   "model": "```latex\n\\multirow{2}{*}{Transformer} & 0.93 & 0.96 & Standard training \\\\\n\\cline{2-4}\n & 0.94 & 0.97 & Fine-tuned version \\\\\n\\hline\n```",
+   "explain": "multirow{2}، خلية فارغة في الصف الثاني، و\\cline{2-4} بين الصفّين."
+  },
+  {
+   "id": "init-2-q7",
+   "type": "mcq",
+   "q": "`Equation~\\ref{eq:dice}` prints ?? . The most likely cause is:",
+   "options": [
+    "Missing amsmath",
+    "The Dice equation has no \\label{eq:dice}",
+    "The ~ character",
+    "Wrong document class"
+   ],
+   "answer": 1,
+   "explain": "هذا خطأ امتحان 2025/26: المعادلة بلا \\label."
+  },
+  {
+   "id": "init-2-q8",
+   "type": "short",
+   "q": "Write the LaTeX code of the numbered equation: MAE = (1/N) Σ_{i=1}^{N} |y_i − ŷ_i|, with the label eq:mae.",
+   "model": "```latex\n\\begin{equation}\nMAE = \\frac{1}{N}\\sum_{i=1}^{N} |y_i - \\hat{y}_i|\n\\label{eq:mae}\n\\end{equation}\n```",
+   "explain": "equation + \\frac + \\sum_{i=1}^{N} + \\hat{y}_i + \\label."
+  },
+  {
+   "id": "init-2-q9",
+   "type": "mcq",
+   "q": "Which command writes the set of real numbers $\\mathbb{R}^n$?",
+   "options": [
+    "\\R^n",
+    "$\\mathbb{R}^n$ with amssymb",
+    "$\\mathcal{R}^n$",
+    "\\real{n}"
+   ],
+   "answer": 1,
+   "explain": "\\R غير معرّف في LaTeX. \\mathbb يحتاج amssymb."
+  },
+  {
+   "id": "init-2-q10",
+   "type": "mcq",
+   "q": "`\\multicolumn{2}{|c||}{Espagne}` means:",
+   "options": [
+    "Two rows, centered",
+    "One cell spanning two columns, centered, with a single line left and a double line right",
+    "Two separate cells",
+    "A cell 2 cm wide"
+   ],
+   "answer": 1,
+   "explain": "الوسيط الأول عدد الأعمدة، الثاني شكل العمود الجديد، الثالث النص."
+  },
+  {
+   "id": "init-2-q11",
+   "type": "tf",
+   "q": "`\\cline{3-4}` draws a horizontal line under columns 3 and 4 only.",
+   "answer": true,
+   "explain": "صحيح. \\hline يرسم تحت الصف كله."
+  },
+  {
+   "id": "init-2-q12",
+   "type": "mcq",
+   "q": "Which environment aligns several numbered equations at `&`?",
+   "options": [
+    "equation",
+    "align",
+    "center",
+    "tabular"
+   ],
+   "answer": 1,
+   "explain": "align من amsmath، وكل سطر يأخذ رقماً (TP4)."
+  },
+  {
+   "id": "init-2-q13",
+   "type": "tf",
+   "q": "In the 2025/2026 exam, the table also had to be closed with `\\end{tabular}` before `\\end{table}`.",
+   "answer": true,
+   "explain": "صحيح: \\end{tabular} كان ناقصاً في الملف."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "معادلة في السطر / مرقّمة",
+   "back": "$...$ / \\begin{equation}...\\end{equation}"
+  },
+  {
+   "front": "بلا رقم",
+   "back": "\\[ ... \\] أو equation* أو align*"
+  },
+  {
+   "front": "كسر ومجموع",
+   "back": "\\frac{1}{N} · \\sum_{i=1}^{N}"
+  },
+  {
+   "front": "$\\mathbb{R}^n$",
+   "back": "\\mathbb{R}^n مع amssymb"
+  },
+  {
+   "front": "$\\|\\mathbf{w}\\|_2^2$",
+   "back": "\\|\\mathbf{w}\\|_2^2 (لا _2_2)"
+  },
+  {
+   "front": "\\ref مقابل \\eqref",
+   "back": "3.2 مقابل (3.2)، و\\eqref يحتاج amsmath"
+  },
+  {
+   "front": "ترتيب figure",
+   "back": "\\centering → \\includegraphics → \\caption → \\label"
+  },
+  {
+   "front": "[H]",
+   "back": "هنا بالضبط، يحتاج حزمة float"
+  },
+  {
+   "front": "& و \\\\ و \\hline",
+   "back": "خلية · نهاية صف · خط أفقي"
+  },
+  {
+   "front": "\\multicolumn{n}{spec}{text}",
+   "back": "خلية على n أعمدة"
+  },
+  {
+   "front": "\\multirow{n}{*}{text}",
+   "back": "خلية على n صفوف (multirow) + & فارغ في الصفوف التالية"
+  },
+  {
+   "front": "\\cline{2-4}",
+   "back": "خط تحت الأعمدة 2 إلى 4 فقط"
+  },
+  {
+   "front": "Missing $ inserted",
+   "back": "رمز رياضي في النص، أو سطر فارغ داخل equation"
+  },
+  {
+   "front": "Double subscript",
+   "back": "مؤشران متتاليان مثل _2_2"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Exam 2025/26: BCE، Dice (\\label ناقص)، regularization (_2_2)، gradient descent (\\eta و \\mathcal{L} بلا $)، \\R^n",
+   "where": "الشرح 1–3، للحفظ 2، 3، 8",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Exam 2025/26: الصورة (\\includegraphics ناقص، fig:fundus_image ≠ fig:glaucoma_example)",
+   "where": "الشرح 3–4، للحفظ 4–5",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Exam 2025/26: الجدول (multirow{2}، عمود Notes، \\cline{2-4}، \\end{tabular} ناقص)",
+   "where": "الشرح 5–6، للحفظ 6–7، سؤال 6",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Exam 2025/26: \\eqref و --",
+   "where": "الشرح 3، للحفظ 4",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Devoir 2024/25 Ex2.4: معادلة Gabor 2D + itemize لشرح الرموز",
+   "where": "للحفظ 8، الشرح ← أعمق 10",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Devoir 2024/25 Ex3: جدول Habsbourg (multicolumn، cline، caption، label، hyperref)",
+   "where": "مثال محلول، للحفظ 7",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Assignment Ex1: MSE، y_i بلا $، \\cite{eq1:loss} بدل \\ref{eq:loss}، \\text، \\[ \\qquad \\]، lambda و w_j بلا $",
+   "where": "الشرح 1–3، للحفظ 3، 8",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "Assignment Ex2: MAE (2.1)، TV (2.2)، total (2.3)، Figure 3.1",
+   "where": "للحفظ 8، سؤال 8",
+   "ok": true,
+   "star": true
+  },
+  {
+   "src": "TP4: \\[ \\]، equation + \\ref، \\eqref، softmax، align",
+   "where": "الشرح 1–3، سؤال 12",
+   "ok": true
+  },
+  {
+   "src": "TP5: جدول «Qualité et défaut du langage C» + caption",
+   "where": "الشرح ← أعمق 7، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "TP1: جدول booktabs",
+   "where": "الشرح ← أعمق 7",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "حل الأستاذة لمعادلة Gabor (الفرض 2024/25) يترك أسطراً فارغة داخل `equation`. جرّبناه: يعطي خطأ Missing $ inserted. احذف الأسطر الفارغة.",
+  "حل امتحان 2025/26 كتب التصحيح `$\\R^n$`. لكن `\\R` غير معرّف في LaTeX حتى داخل $. الصحيح `$\\mathbb{R}^n$` مع amssymb، أو تعريف `\\newcommand{\\R}{\\mathbb{R}}`.",
+  "حل امتحان 2025/26 يستعمل `[H]` للجدول المصحّح، والحزمة float موجودة في الملف الأصلي، فهذا صحيح.",
+  "كل كتل الشيفرة في هذا الدرس جُرّبت بـ pdflatex (TeX Live 2023) دون أخطاء."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "الرياضيات داخل **وضع رياضي** فقط. والصور والجداول عناصر عائمة لها `\\caption` ثم `\\label`، ونحيل إليها بـ `\\ref`.",
+  "visuals": [
+   {
+    "kind": "svg",
+    "caption": "multicolumn يدمج أفقياً، multirow يدمج عمودياً، و cline خط جزئي",
+    "svg": "<svg viewBox=\"0 0 360 170\" role=\"img\" aria-label=\"multicolumn merges cells horizontally; multirow merges cells vertically\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" fill=\"currentColor\" text-anchor=\"middle\">\n<text x=\"85\" y=\"16\" font-weight=\"700\" fill=\"var(--primary)\">\\multicolumn{2}{c|}{A}</text>\n<rect x=\"10\" y=\"26\" width=\"150\" height=\"30\" fill=\"var(--primary-soft)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"85\" y=\"45\" fill=\"var(--primary)\">A  (2 columns)</text>\n<rect x=\"10\" y=\"56\" width=\"75\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"47\" y=\"75\">x</text>\n<rect x=\"85\" y=\"56\" width=\"75\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"122\" y=\"75\">y</text>\n<text x=\"272\" y=\"16\" font-weight=\"700\" fill=\"var(--primary)\">\\multirow{2}{*}{B}</text>\n<rect x=\"200\" y=\"26\" width=\"80\" height=\"60\" fill=\"var(--primary-soft)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"240\" y=\"60\" fill=\"var(--primary)\">B</text>\n<rect x=\"280\" y=\"26\" width=\"70\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"315\" y=\"45\">0.93</text>\n<rect x=\"280\" y=\"56\" width=\"70\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"315\" y=\"75\">0.94</text>\n<text x=\"275\" y=\"104\" font-size=\"10\">row 2 starts with an empty cell: &amp;</text>\n<text x=\"85\" y=\"104\" font-size=\"10\">one cell, spans 2 columns</text>\n<text x=\"180\" y=\"132\" font-size=\"10\" fill=\"var(--primary)\">\\cline{2-4} = line under columns 2 to 4 only</text>\n<text x=\"180\" y=\"152\" font-size=\"10\">\\hline = line under the whole row</text>\n</g></svg>"
+   }
+  ],
+  "traps": [
+   "ترك `y_i` أو `\\eta` أو `\\lambda` في النص بلا `$` ← **Missing $ inserted**.",
+   "كتابة `_2_2` بدل `_2^2` ← **Double subscript**.",
+   "استعمال `\\R` (غير معرّف) بدل `\\mathbb{R}` مع amssymb."
+  ],
+  "lesson": [
+   {
+    "h": "أوضاع الرياضيات",
+    "md": "داخل السطر نكتب بين علامتي دولار، ولسطر مستقل بلا رقم نضعها بين `\\[` و `\\]`، ولمعادلة مرقّمة البيئة equation، ولعدة أسطر align مع المحاذاة عند `&`. ولا سطر فارغ داخل equation."
+   },
+   {
+    "h": "الأوامر الأكثر طلباً",
+    "md": "الأس والمؤشر `x^{2}` و `y_{i}`، والكسر `\\frac{1}{N}`، والمجموع `\\sum_{i=1}^{N}`، والجذر `\\sqrt{}`، و `\\mathbf{w}` و `\\mathbb{R}`. وكلمة عادية داخل معادلة: `\\text{total}`."
+   },
+   {
+    "h": "أخطاء المعادلات",
+    "md": "رمز رياضي خارج الوضع الرياضي يعطي الخطأ `Missing $ inserted`. والمؤشر المكرر `_2_2` خطأ، والصحيح `_2^2`. والأمر `\\R` غير معرّف، نكتب `\\mathbb{R}`."
+   },
+   {
+    "h": "الإحالات",
+    "md": "نفس المفتاح في `\\label` و `\\ref`، و `\\label` يأتي **بعد** `\\caption`. والأمر `\\ref` يعطي 3.2، و `\\eqref` يعطي (3.2). ومرجع بلا label يظهر علامتي استفهام."
+   },
+   {
+    "h": "الصورة والجدول",
+    "md": "الصورة: figure ثم `\\centering` ثم `\\includegraphics` ثم caption ثم label. الجدول: table هو الإطار، و tabular هو الشبكة، و `&` تفصل الخلايا، و `\\\\` تنهي الصف. وأغلق tabular قبل table."
+   },
+   {
+    "h": "دمج الخلايا",
+    "md": "الأمر `\\multicolumn{2}{c|}{text}` يدمج **أفقياً**، و `\\multirow{2}{*}{text}` يدمج **عمودياً** ويحتاج حزمة multirow، والصف التالي يبدأ بخلية فارغة. و `\\cline{2-4}` يرسم خطاً تحت أعمدة محددة.",
+    "v": 0
+   }
+  ]
+ }
+}

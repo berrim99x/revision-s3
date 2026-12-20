@@ -1,0 +1,583 @@
+{
+ "id": "dev-03",
+ "module": "dev",
+ "n": 3,
+ "title": "تصميم نظام IoT كامل: طريقة الامتحان (Smart Parking) ومخطط النشر UML",
+ "titleSrc": "Chapter 3 — IoT Application Design (headings only) + 2025/26 final exam, typical solution (Smart Parking)",
+ "source": {
+  "file": "Course_s_support.pdf + IoT Exam 2026 S1 – solution",
+  "pages": "Ch. 3 p. 13 + solution pp. 1–5",
+  "teacher": "current",
+  "label": "Chapter 3 + exam"
+ },
+ "scope": "in",
+ "kinds": [
+  "procedure",
+  "cases",
+  "exercises"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**هذا هو امتحان 2025/26 كله:** تمرين تصميم واحد على **20 نقطة** (Smart Parking): قائمة الأشياء 2، السلوك العام 2، سلوك كل شيء 4، الاتصال والبروتوكولات 2، **مخطط النشر 5**، رسم المعمارية ووصفها **5**. الأستاذ لم يتغير، فتوقّع تمريناً من **نفس الشكل** بحالة أخرى (موقف، بيت بلاستيكي، بيت ذكي…).",
+ "idea": "تمرين التصميم يُحل دائماً **بنفس 6 خطوات**: 1) **من هم الأشياء** (sensors، actuators، controller، PC)، 2) **السلوك العام** للنظام، 3) **سلوك كل شيء** وحده، 4) **الاتصال**: Wi-Fi + **MQTT** و**topics**، 5) **مخطط النشر UML**: أين يوجد كل عتاد وكل برنامج، 6) **المعمارية بالطبقات** (Perception، Network، Application) ودور كل طبقة. تعلّم الحل النموذجي لموقف السيارات، ثم طبّقه على أي حالة.",
+ "quick": [
+  "6 خطوات = 20 نقطة",
+  "Things / sensors / actuators",
+  "ESP32 / ESP8266",
+  "free = 6 − occupied",
+  "الدخول: free > 0",
+  "الخروج: مسموح دائماً",
+  "FULL",
+  "PC: مراقبة + أوامر",
+  "Auto / Manual / emergency stop",
+  "Wi-Fi + MQTT",
+  "4 topics",
+  "«device»",
+  "«executionEnvironment»",
+  "«artifact»",
+  "Communication path",
+  "3 طبقات (4 مقبولة)",
+  "جمع ← نقل ← معالجة ← تحكم",
+  "أخطاء المخطط الرسمي"
+ ],
+ "analogy": "**تمرين التصميم = مخطط بناء بيت.**\n- **قائمة الأشياء** = قائمة المواد (أبواب، نوافذ، أسلاك).\n- **السلوك** = كيف يُستعمل البيت (من يدخل، متى يُغلق الباب).\n- **البروتوكولات** = شبكة الكهرباء والهاتف بين الغرف.\n- **مخطط النشر** = **خريطة الطوابق**: أين يوضع كل جهاز، وأي برنامج يعمل فوقه.\n- **المعمارية** = **مقطع عمودي** للبيت: الأساس (الحساسات)، الجدران (الشبكة)، السقف (التطبيق).",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 0) ماذا يوجد في ملف الأستاذ عن التصميم؟\n- الفصل 3 **IoT Application Design** = **3 عناوين فقط**: 3.1 Basic principles of IoT application design، 3.2 **Data modeling techniques: UML, etc.**، 3.3 IoT application development platforms. `[ناقص: يحتاج المصدر]`\n- لذلك هذا الدرس مبني على **الحل النموذجي للأستاذ** لامتحان 2025/26 (نفس الأستاذ هذه السنة).\n\n<span class=\"label-src\">من الحل النموذجي للأستاذ (2025/26)</span>\n\n### 1) نص التمرين (Smart Parking، 20 نقطة)\n> Drivers enter a small parking area with **six places**. Each place can be **empty or occupied**. Cars enter through a **barrier gate**. The gate **must not open if the parking is full**. It should open only when **at least one place is empty**. When a car wants to **exit**, the gate must open to allow it out. The whole system must be **monitored and controlled from a PC**.\n\n![رسم الموقف من ورقة الامتحان: 6 أماكن، بوابة واحدة للدخول والخروج](content/exams/img/dev-2526-parking.png)\n\n### 2) الأسئلة الستة وسلم التنقيط\n\n| السؤال | المطلوب | النقاط |\n|---|---|---|\n| **Q1** | Things, sensors, actuators, microcontroller | **2** |\n| **Q2** | General behaviour | **2** |\n| **Q3** | Specific behaviour of each thing | **4** |\n| **Q4** | Connectivity and protocols | **2** |\n| **Q5** | Deployment diagram | **5** |\n| **Q6** | Draw the IoT architecture (2) + describe it (3) | **5** |\n| | **المجموع** | **20** |\n\n### 3) Q1: قائمة الأشياء (2 نقاط)\n- **Things (أشياء IoT):** **Smart Parking Controller** (العقدة الرئيسية) و **Monitoring PC** (dashboard / تحكم).\n- **Sensors:**\n  - **6 حساسات حضور** (واحد لكل مكان): IR أو ultrasonic أو magnetic (مشغول / فارغ).\n  - **كاشف سيارة عند الدخول** (IR / ultrasonic): سيارة تنتظر الدخول.\n  - **كاشف سيارة عند الخروج** (IR / ultrasonic): سيارة تغادر.\n- **Actuators / outputs:** **محرك أو servo البوابة** (فتح / غلق)، **LEDs** (FULL / AVAILABLE أو LED لكل مكان)، **buzzer** (تنبيه عند الامتلاء).\n- **Microcontroller + اتصال:** **ESP32 / ESP8266 (NodeMCU)** بـ Wi-Fi، أو Arduino + وحدة Wi-Fi.\n\n### 4) Q2: السلوك العام (2 نقاط)\n1. النظام **يعدّ دائماً** الأماكن الفارغة (من **0 إلى 6**).\n2. إذا كان الموقف **ممتلئاً** (0 فارغ) ← **لا تُفتح** البوابة للدخول.\n3. إذا وُجد **مكان فارغ على الأقل** وكُشفت سيارة عند الدخول ← **افتح**، ثم **أغلق** بعد مرور السيارة.\n4. **الخروج:** سيارة عند الخروج ← **افتح** لتخرج، ثم **أغلق**.\n5. الـ **PC يعرض:** حالة كل مكان + عدد الفارغ + حالة البوابة، و**يرسل أوامر** (open / close / manual mode).\n\n### 5) Q3: سلوك كل شيء (4 نقاط)\n**A) كل مكان (Spot1…Spot6):** الحساس يقرأ **occupied = 1، empty = 0** ويرسل الحالة إلى الـ controller. (اختياري) LED: **أخضر** فارغ، **أحمر** مشغول.\n\n**B) الـ controller (ESP32 / NodeMCU):**\n- يقرأ **6 حساسات أماكن** + حساسي **الدخول** و**الخروج**.\n- يحسب: $free = 6 - occupied\\_count$.\n- **طلب دخول** (حساس الدخول): إذا $free > 0$ ← **افتح**؛ وإلا ← أبقِ البوابة مغلقة + اعرض **«FULL»**.\n- **طلب خروج** (حساس الخروج): **افتح** (الخروج **مسموح دائماً**).\n- **ينشر** إلى الـ PC: حالات الأماكن، عدد الفارغ، حالة البوابة.\n- **يستقبل** أوامر الـ PC: فتح/غلق يدوي، reset، الوضع **auto / manual**.\n\n**C) البوابة (actuator):** servo أو محرك DC + driver. **OPEN** لبضع ثوان (أو حتى يُظهر الحساس أن السيارة مرّت)، ثم **CLOSE**.\n\n**D) الـ Monitoring PC:**\n- **Dashboard:** Spot1..Spot6 (فارغ/مشغول)، عدد الأماكن الفارغة، البوابة (مفتوحة/مغلقة).\n- **أوامر:** فتح/غلق البوابة، التبديل **Auto / Manual**، **emergency stop**.\n\n### 6) Q4: الاتصال والبروتوكولات (2 نقاط)\n- **Wi-Fi** من الـ ESP32 / ESP8266 إلى الـ **router**.\n- **البروتوكول: MQTT** (publish / subscribe).\n- **أمثلة topics:** `parking/spots`، `parking/free`، `parking/gate/state`، `parking/gate/cmd`.\n\n### 7) Q5: مخطط النشر (5 نقاط)\n- المطلوب في الورقة: «**Model the system behavior using the deployment diagram**».\n- مخطط الأستاذ (من صورة الحل): «device» **Parking Area** فيها «device» 6 Spot Sensors، «device» Entrance Sensor، «device» Exit Sensor، «artifact» Gate Motor / Servo؛ «device» **IoT Controller** فيها ESP32 / ESP8266 و «artifact» **Parking System Logic**؛ «device» **Network** فيها «executionEnvironment» **MQTT / HTTP Broker**؛ «device» **Monitoring PC** فيها «artifact» **Application / Web Dashboard**. الروابط: «GPIO» من Parking Area إلى الـ controller، «LAN» / «MQTT» / «HTTP» بين الـ controller والـ PC والـ broker.\n- **قواعد المخطط والنسخة المصحّحة** في القسمين 9 و10 أسفله (المخطط 2).\n\n### 8) Q6: المعمارية (2 رسم + 3 وصف)\n- السؤال: ارسم المعمارية، ثم **صِف** كيف تُجمع المعلومة، تُنقل، وتُعالج للتحكم في البوابة، و**دور كل طبقة**.\n- **الحل النموذجي: 3 طبقات** («**4 layers is also accepted**»):\n  1. **Perception layer (sensing / actuation):** حساسات الأماكن (6)، حساسا الدخول/الخروج؛ محرك/servo البوابة، LEDs.\n  2. **Network / transport layer:** اتصال **Wi-Fi**؛ رسائل **MQTT أو HTTP** بين الـ controller والـ PC / الـ broker.\n  3. **Application layer:** منطق الـ controller (**عدّ الأماكن الفارغة، القرارات**)؛ **MQTT broker** + تنسيق البيانات (**JSON**) + **التخزين**؛ **dashboard** الـ PC (مراقبة، تحكم، تنبيه **«FULL»**)؛ **سياسات / إحصاءات**: ساعات الذروة، تقارير، سجلات الصيانة.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 9) قواعد مخطط النشر UML (للسؤال Q5)\nالملف لا يشرح UML (العنوان 3.2 فقط)، وهذا الحد الأدنى الذي يكفيك:\n\n| العنصر | الشكل | المعنى | في Smart Parking |\n|---|---|---|---|\n| **Node «device»** | صندوق ثلاثي الأبعاد | **عتاد مادي** يملك موارد | ESP32، الحساسات، الـ servo، الـ PC، الخادم |\n| **Node «executionEnvironment»** | صندوق داخل device | **برنامج منصة** يستضيف برامج أخرى | Mosquitto broker، نظام التشغيل، المتصفح |\n| **«artifact»** | مستطيل بأيقونة ورقة | **ملف برمجي** يُنشر (firmware، تطبيق، script) | `parking_logic.bin`، الـ web dashboard |\n| **Communication path** | خط بين nodes + اسم البروتوكول | قناة اتصال | «GPIO»، «I2C»، «Wi-Fi · MQTT»، «LAN» |\n| **Deployment** | artifact **داخل** node (أو سهم «deploy») | أين يعمل البرنامج | الـ firmware داخل الـ ESP32 |\n\n- **مخطط النشر = بنية** (أين يوجد كل عتاد وبرنامج). **السلوك** (ترتيب الأحداث) يُرسم عادة بـ **sequence diagram** أو **state machine**. أجب بما طُلب: ارسم مخطط النشر.\n- **طريقة الرسم في 4 خطوات:** 1) صندوق «device» لكل عتاد، 2) «executionEnvironment» داخل الجهاز إن وُجد (broker، OS)، 3) «artifact» داخل الجهاز الذي ينفّذه، 4) خطوط بين الأجهزة مكتوب عليها **البروتوكول**.\n\n### 10) المخطط المصحَّح وأخطاء المخطط الرسمي\nالمخطط 2 نسختنا المصحّحة. أخطاء في صورة الحل الرسمي (لا تنقلها):\n\n| في المخطط الرسمي | المشكلة | الصواب |\n|---|---|---|\n| «artifact» Gate Motor / Servo | المحرك **عتاد**، والـ artifact **ملف برمجي** | «device» Gate servo |\n| خط «GPIO» / «Wi-Fi» بين Parking Area و Network | الحساسات لا تتصل بالشبكة؛ GPIO **سلك محلي** إلى الـ controller | الحساسات ← «GPIO» ← الـ controller فقط |\n| «device» Network | «الشبكة» ليست جهازاً؛ الـ broker يعمل على **خادم** أو PC | «device» Server (أو Router/Gateway) |\n| الطباعة «<<artifact>» | قوس ناقص | «artifact» |\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 0) ماذا يوجد في ملف الأستاذ عن التصميم؟\n- الفصل 3 **IoT Application Design** = **3 عناوين فقط**: 3.1 Basic principles of IoT application design، 3.2 **Data modeling techniques: UML, etc.**، 3.3 IoT application development platforms. `[ناقص: يحتاج المصدر]`\n- لذلك هذا الدرس مبني على **الحل النموذجي للأستاذ** لامتحان 2025/26 (نفس الأستاذ هذه السنة).\n\n<span class=\"label-src\">من الحل النموذجي للأستاذ (2025/26)</span>\n\n### 1) نص التمرين (Smart Parking، 20 نقطة)\n> Drivers enter a small parking area with **six places**. Each place can be **empty or occupied**. Cars enter through a **barrier gate**. The gate **must not open if the parking is full**. It should open only when **at least one place is empty**. When a car wants to **exit**, the gate must open to allow it out. The whole system must be **monitored and controlled from a PC**.\n\n![رسم الموقف من ورقة الامتحان: 6 أماكن، بوابة واحدة للدخول والخروج](content/exams/img/dev-2526-parking.png)\n\n### 2) الأسئلة الستة وسلم التنقيط\n\n| السؤال | المطلوب | النقاط |\n|---|---|---|\n| **Q1** | Things, sensors, actuators, microcontroller | **2** |\n| **Q2** | General behaviour | **2** |\n| **Q3** | Specific behaviour of each thing | **4** |\n| **Q4** | Connectivity and protocols | **2** |\n| **Q5** | Deployment diagram | **5** |\n| **Q6** | Draw the IoT architecture (2) + describe it (3) | **5** |\n| | **المجموع** | **20** |\n\n### 3) Q1: قائمة الأشياء (2 نقاط)\n- **Things (أشياء IoT):** **Smart Parking Controller** (العقدة الرئيسية) و **Monitoring PC** (dashboard / تحكم).\n- **Sensors:**\n  - **6 حساسات حضور** (واحد لكل مكان): IR أو ultrasonic أو magnetic (مشغول / فارغ).\n  - **كاشف سيارة عند الدخول** (IR / ultrasonic): سيارة تنتظر الدخول.\n  - **كاشف سيارة عند الخروج** (IR / ultrasonic): سيارة تغادر.\n- **Actuators / outputs:** **محرك أو servo البوابة** (فتح / غلق)، **LEDs** (FULL / AVAILABLE أو LED لكل مكان)، **buzzer** (تنبيه عند الامتلاء).\n- **Microcontroller + اتصال:** **ESP32 / ESP8266 (NodeMCU)** بـ Wi-Fi، أو Arduino + وحدة Wi-Fi.\n\n### 4) Q2: السلوك العام (2 نقاط)\n1. النظام **يعدّ دائماً** الأماكن الفارغة (من **0 إلى 6**).\n2. إذا كان الموقف **ممتلئاً** (0 فارغ) ← **لا تُفتح** البوابة للدخول.\n3. إذا وُجد **مكان فارغ على الأقل** وكُشفت سيارة عند الدخول ← **افتح**، ثم **أغلق** بعد مرور السيارة.\n4. **الخروج:** سيارة عند الخروج ← **افتح** لتخرج، ثم **أغلق**.\n5. الـ **PC يعرض:** حالة كل مكان + عدد الفارغ + حالة البوابة، و**يرسل أوامر** (open / close / manual mode).\n\n### 5) Q3: سلوك كل شيء (4 نقاط)\n**A) كل مكان (Spot1…Spot6):** الحساس يقرأ **occupied = 1، empty = 0** ويرسل الحالة إلى الـ controller. (اختياري) LED: **أخضر** فارغ، **أحمر** مشغول.\n\n**B) الـ controller (ESP32 / NodeMCU):**\n- يقرأ **6 حساسات أماكن** + حساسي **الدخول** و**الخروج**.\n- يحسب: $free = 6 - occupied\\_count$.\n- **طلب دخول** (حساس الدخول): إذا $free > 0$ ← **افتح**؛ وإلا ← أبقِ البوابة مغلقة + اعرض **«FULL»**.\n- **طلب خروج** (حساس الخروج): **افتح** (الخروج **مسموح دائماً**).\n- **ينشر** إلى الـ PC: حالات الأماكن، عدد الفارغ، حالة البوابة.\n- **يستقبل** أوامر الـ PC: فتح/غلق يدوي، reset، الوضع **auto / manual**.\n\n**C) البوابة (actuator):** servo أو محرك DC + driver. **OPEN** لبضع ثوان (أو حتى يُظهر الحساس أن السيارة مرّت)، ثم **CLOSE**.\n\n**D) الـ Monitoring PC:**\n- **Dashboard:** Spot1..Spot6 (فارغ/مشغول)، عدد الأماكن الفارغة، البوابة (مفتوحة/مغلقة).\n- **أوامر:** فتح/غلق البوابة، التبديل **Auto / Manual**، **emergency stop**.\n\n### 6) Q4: الاتصال والبروتوكولات (2 نقاط)\n- **Wi-Fi** من الـ ESP32 / ESP8266 إلى الـ **router**.\n- **البروتوكول: MQTT** (publish / subscribe).\n- **أمثلة topics:** `parking/spots`، `parking/free`، `parking/gate/state`، `parking/gate/cmd`.\n\n### 7) Q5: مخطط النشر (5 نقاط)\n- المطلوب في الورقة: «**Model the system behavior using the deployment diagram**».\n- مخطط الأستاذ (من صورة الحل): «device» **Parking Area** فيها «device» 6 Spot Sensors، «device» Entrance Sensor، «device» Exit Sensor، «artifact» Gate Motor / Servo؛ «device» **IoT Controller** فيها ESP32 / ESP8266 و «artifact» **Parking System Logic**؛ «device» **Network** فيها «executionEnvironment» **MQTT / HTTP Broker**؛ «device» **Monitoring PC** فيها «artifact» **Application / Web Dashboard**. الروابط: «GPIO» من Parking Area إلى الـ controller، «LAN» / «MQTT» / «HTTP» بين الـ controller والـ PC والـ broker.\n- **قواعد المخطط والنسخة المصحّحة** في القسمين 9 و10 أسفله (المخطط 2).\n\n### 8) Q6: المعمارية (2 رسم + 3 وصف)\n- السؤال: ارسم المعمارية، ثم **صِف** كيف تُجمع المعلومة، تُنقل، وتُعالج للتحكم في البوابة، و**دور كل طبقة**.\n- **الحل النموذجي: 3 طبقات** («**4 layers is also accepted**»):\n  1. **Perception layer (sensing / actuation):** حساسات الأماكن (6)، حساسا الدخول/الخروج؛ محرك/servo البوابة، LEDs.\n  2. **Network / transport layer:** اتصال **Wi-Fi**؛ رسائل **MQTT أو HTTP** بين الـ controller والـ PC / الـ broker.\n  3. **Application layer:** منطق الـ controller (**عدّ الأماكن الفارغة، القرارات**)؛ **MQTT broker** + تنسيق البيانات (**JSON**) + **التخزين**؛ **dashboard** الـ PC (مراقبة، تحكم، تنبيه **«FULL»**)؛ **سياسات / إحصاءات**: ساعات الذروة، تقارير، سجلات الصيانة.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 9) قواعد مخطط النشر UML (للسؤال Q5)\nالملف لا يشرح UML (العنوان 3.2 فقط)، وهذا الحد الأدنى الذي يكفيك:\n\n| العنصر | الشكل | المعنى | في Smart Parking |\n|---|---|---|---|\n| **Node «device»** | صندوق ثلاثي الأبعاد | **عتاد مادي** يملك موارد | ESP32، الحساسات، الـ servo، الـ PC، الخادم |\n| **Node «executionEnvironment»** | صندوق داخل device | **برنامج منصة** يستضيف برامج أخرى | Mosquitto broker، نظام التشغيل، المتصفح |\n| **«artifact»** | مستطيل بأيقونة ورقة | **ملف برمجي** يُنشر (firmware، تطبيق، script) | `parking_logic.bin`، الـ web dashboard |\n| **Communication path** | خط بين nodes + اسم البروتوكول | قناة اتصال | «GPIO»، «I2C»، «Wi-Fi · MQTT»، «LAN» |\n| **Deployment** | artifact **داخل** node (أو سهم «deploy») | أين يعمل البرنامج | الـ firmware داخل الـ ESP32 |\n\n- **مخطط النشر = بنية** (أين يوجد كل عتاد وبرنامج). **السلوك** (ترتيب الأحداث) يُرسم عادة بـ **sequence diagram** أو **state machine**. أجب بما طُلب: ارسم مخطط النشر.\n- **طريقة الرسم في 4 خطوات:** 1) صندوق «device» لكل عتاد، 2) «executionEnvironment» داخل الجهاز إن وُجد (broker، OS)، 3) «artifact» داخل الجهاز الذي ينفّذه، 4) خطوط بين الأجهزة مكتوب عليها **البروتوكول**.\n\n### 10) المخطط المصحَّح وأخطاء المخطط الرسمي\nالمخطط 2 نسختنا المصحّحة. أخطاء في صورة الحل الرسمي (لا تنقلها):\n\n| في المخطط الرسمي | المشكلة | الصواب |\n|---|---|---|\n| «artifact» Gate Motor / Servo | المحرك **عتاد**، والـ artifact **ملف برمجي** | «device» Gate servo |\n| خط «GPIO» / «Wi-Fi» بين Parking Area و Network | الحساسات لا تتصل بالشبكة؛ GPIO **سلك محلي** إلى الـ controller | الحساسات ← «GPIO» ← الـ controller فقط |\n| «device» Network | «الشبكة» ليست جهازاً؛ الـ broker يعمل على **خادم** أو PC | «device» Server (أو Router/Gateway) |\n| الطباعة «<<artifact>» | قوس ناقص | «artifact» |\n\n### 11) تفاصيل topics الـ MQTT\n<span class=\"label-extra\">توضيح إضافي</span>\n\n| Topic | من ينشر (publish) | من يشترك (subscribe) | مثال payload |\n|---|---|---|---|\n| `parking/spots` | الـ controller | الـ PC | `{\"s1\":1,\"s2\":0,\"s3\":1,\"s4\":1,\"s5\":0,\"s6\":1}` |\n| `parking/free` | الـ controller | الـ PC | `2` |\n| `parking/gate/state` | الـ controller | الـ PC | `\"open\"` أو `\"closed\"` |\n| `parking/gate/cmd` | الـ **PC** | الـ **controller** | `\"open\"`، `\"close\"`، `\"auto\"`، `\"manual\"`، `\"stop\"` |\n\n- **topics الحالة** (spots، free، gate/state) تُنشر بعلامة **retained**: الـ dashboard الذي يتصل الآن يستلم **آخر قيمة** فوراً.\n- **topic الأوامر** (`gate/cmd`) **بلا retained**: وإلا أعاد الـ broker أمر «open» قديماً لكل controller يعيد الاتصال، ففتحت البوابة وحدها.\n- **QoS 1** للأوامر (يصل مرة على الأقل) + أوامر **idempotent** («open» لا «toggle»، الدرس 1).\n\n### 12) منطق الـ controller كـ pseudocode\n<span class=\"label-extra\">توضيح إضافي</span>\n\n```text\nloop:\n    occupied = spot1 + spot2 + ... + spot6        # 1 = occupied, 0 = empty\n    free = 6 - occupied\n    if mode == AUTO:\n        if exit_detected:                          # exit is always allowed\n            open_gate(); wait_until_passed(); close_gate()\n        else if entrance_detected:\n            if free > 0:\n                open_gate(); wait_until_passed(); close_gate()\n            else:\n                keep_gate_closed(); show(\"FULL\"); buzzer_on()\n    publish(\"parking/spots\", spot_states)          # retained\n    publish(\"parking/free\", free)                  # retained\n    publish(\"parking/gate/state\", gate_state)      # retained\n\non_message(\"parking/gate/cmd\", cmd):\n    open | close | auto | manual | stop (emergency) -> act and publish the new state\n```\n\n- **السلامة:** `close_gate()` لا يُنفّذ إذا كان حساس البوابة يرى سيارة تحتها.\n- **الأولوية للخروج** عند وصول سيارتين معاً: البوابة **واحدة** للدخول والخروج في الرسم، والخروج **يحرّر** مكاناً.\n\n### 13) تسلسل الدخول (المخطط 1)\n<span class=\"label-extra\">توضيح إضافي</span> سيارة تصل والموقف فيه مكانان فارغان ($free = 2$): حساس الدخول ← الـ controller يتحقق $2 > 0$ ← الـ servo يفتح ← السيارة تمر ← الـ servo يغلق ← الـ controller ينشر `parking/gate/state = \"closed\"` ← عندما تقف السيارة في مكان: `parking/free = 1`. لو كان $free = 0$: البوابة **تبقى مغلقة**، LED «FULL»، buzzer، ولا تغيير في العدّ.\n\n### 14) مبادئ تصميم عامة (العنوان 3.1)\n<span class=\"label-extra\">توضيح إضافي</span> العنوان 3.1 بلا نص. هذه مبادئ **من الفصل 1 نفسه** تصلح جواباً عاماً:\n1. **ابدأ بقائمة الأسئلة الخمسة** (ماذا نقيس، ما الأفعال، أين الحساب، التهديدات، دورة الحياة).\n2. **ضع القرار الحرج قرب الجهاز** (edge): أسرع، ويعمل دون شبكة.\n3. **أرسل أقل:** متوسط، عتبة، أحداث (الدرس 2).\n4. **الأمن والموثوقية في كل طبقة:** مصادقة، تشفير، QoS، retries، idempotency، observability.\n5. **صمّم للعمر الطويل:** provisioning، تحديث OTA، مراقبة.\n\n### 15) منصات التطوير (العنوان 3.3)\n<span class=\"label-extra\">توضيح إضافي</span> العنوان بلا نص `[ناقص: يحتاج المصدر]`. أمثلة معروفة: **Arduino IDE** (المستعمل في الـ Lab)، **PlatformIO**، **ESP-IDF** (لبرمجة ESP32)، **Node-RED** (مذكور في عنوان الفصل 4)، ومنصات cloud مثل **ThingsBoard** أو **AWS IoT Core**.\n"
+ },
+ "reminders": [
+  {
+   "from": "الدرس 1",
+   "title": "3 طبقات أو 5",
+   "src": "course",
+   "md": "الدرس: Device، Connectivity، Edge/gateway، Cloud/back-end، Application. الحل النموذجي: **Perception، Network، Application** (و4 مقبولة). Edge و cloud يدخلان في Application."
+  },
+  {
+   "from": "الدرس 2",
+   "title": "Sensor أم actuator؟",
+   "src": "course",
+   "md": "**Sensor يقيس** (حضور، حرارة). **Actuator ينفذ** (servo، relay، fan). الـ **LED** و الـ **buzzer** مخرجات (outputs) يضعها الحل النموذجي مع الـ actuators."
+  }
+ ],
+ "example": {
+  "title": "مثال محلول بنفس الطريقة: بيت بلاستيكي ذكي (تدريب)",
+  "src": "extra",
+  "md": "**الحالة (من صنعنا، مبنية على مثال الدرس 2):** بيت بلاستيكي يجب أن تبقى حرارته **تحت 30 °C**؛ تُشغَّل مروحة إذا ارتفعت، ومضخة ري إذا جفّت التربة. المزارع يراقب ويتحكم من **هاتفه**.\n\n**Q1 Things:** Greenhouse controller (ESP32)، Farmer smartphone app. **Sensors:** BME280 (T، H، P)، soil-moisture sensor. **Actuators:** relay + fan، relay + irrigation pump، LED تنبيه.\n\n**Q2 General behaviour:** يقيس كل 5 دقائق ويرسل المتوسط؛ إذا T > 30 °C ← شغّل المروحة (مع hysteresis)؛ إذا الرطوبة تحت عتبة ← شغّل المضخة لمدة محددة؛ التطبيق يعرض القيم ويرسل أوامر (fan on/off، pump on/off، auto/manual).\n\n**Q3 Each thing:** الحساسات تقيس؛ الـ ESP32 يحسب المتوسط، يقرر محلياً، ينشر، ويستقبل الأوامر؛ الـ relays تنفذ؛ التطبيق يعرض وينبّه.\n\n**Q4 Protocols:** Wi-Fi + MQTT. Topics: `greenhouse/temp`، `greenhouse/soil`، `greenhouse/fan/state`، `greenhouse/fan/cmd`، `greenhouse/pump/cmd`.\n\n**Q5 Deployment:** «device» BME280 و soil sensor ←«I2C» / «ADC»← «device» ESP32 [«artifact» greenhouse.bin] ←«Wi-Fi · MQTT»← «device» Server [«executionEnvironment» MQTT broker] ←«Internet · MQTT»← «device» Smartphone [«artifact» mobile app].\n\n**Q6 Layers:** Perception (BME280، soil sensor، relays) ← Network (Wi-Fi، MQTT) ← Application (منطق العتبات، broker، التخزين، تطبيق الهاتف، التنبيهات)."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "توضيح إضافي: تسلسل دخول سيارة عندما يوجد مكان فارغ",
+   "nodes": [
+    {
+     "t": "Entrance sensor",
+     "d": "سيارة تنتظر"
+    },
+    {
+     "t": "free > 0 ?",
+     "d": "الـ controller يتحقق"
+    },
+    {
+     "t": "Servo OPEN",
+     "d": "البوابة تُفتح"
+    },
+    {
+     "t": "Car passes",
+     "d": "الحساس يؤكد المرور"
+    },
+    {
+     "t": "Servo CLOSE",
+     "d": "ثم نشر الحالة إلى الـ PC"
+    }
+   ]
+  },
+  {
+   "kind": "svg",
+   "caption": "مخطط النشر المصحَّح (من صنعنا): العتاد «device»، البرنامج «artifact» داخل الجهاز الذي ينفّذه، والـ broker «executionEnvironment»",
+   "svg": "<svg viewBox=\"0 0 360 384\" role=\"img\" aria-label=\"Corrected deployment diagram of the smart parking: three field devices connected by GPIO to the ESP32 controller device which holds the parking logic firmware artifact; the controller talks over Wi-Fi and MQTT to a server device that hosts the Mosquitto broker execution environment; the monitoring PC device holds the web dashboard artifact and talks to the broker over LAN and MQTT\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><polygon points=\"6,30 12,24 120,24 114,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"114,30 120,24 120,74 114,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"6\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"60.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"60.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">6 × spot sensor</text><text x=\"60.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">IR · ultrasonic</text><polygon points=\"124,30 130,24 238,24 232,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"232,30 238,24 238,74 232,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"124\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"178.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"178.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Entry + exit</text><text x=\"178.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">car detectors</text><polygon points=\"242,30 248,24 356,24 350,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"350,30 356,24 356,74 350,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"242\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"296.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"296.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Gate servo</text><text x=\"296.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">LEDs · buzzer</text><line x1=\"60\" y1=\"80\" x2=\"139\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><line x1=\"178\" y1=\"80\" x2=\"180\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><line x1=\"296\" y1=\"80\" x2=\"221\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"104\" y=\"106\" font-size=\"8.5\" text-anchor=\"middle\">«GPIO»</text><text x=\"262\" y=\"106\" font-size=\"8.5\" text-anchor=\"middle\">«GPIO / PWM»</text><polygon points=\"84,124 90,118 282,118 276,124\" fill=\"var(--primary)\" opacity=\".55\"/><polygon points=\"276,124 282,118 282,210 276,216\" fill=\"var(--primary)\" opacity=\".75\"/><rect x=\"84\" y=\"124\" width=\"192\" height=\"92\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"180.0\" y=\"136\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\" fill=\"var(--btn-ink)\">«device»</text><text x=\"180.0\" y=\"149\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">IoT controller (ESP32)</text><rect x=\"100\" y=\"160\" width=\"160\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><path d=\"M246 164 h7 l4 4 v9 h-11 z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\".8\"/><text x=\"174.0\" y=\"173\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«artifact»</text><text x=\"174.0\" y=\"186\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">parking_logic.bin</text><path d=\"M180 216 V240 H90 V262\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"186\" y=\"236\" font-size=\"8.5\">«Wi-Fi · MQTT»</text><polygon points=\"6,262 12,256 178,256 172,262\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"172,262 178,256 178,348 172,354\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"6\" y=\"262\" width=\"166\" height=\"92\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"89.0\" y=\"274\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"89.0\" y=\"287\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Server / gateway</text><rect x=\"18\" y=\"298\" width=\"142\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\" stroke-dasharray=\"3 2\"/><text x=\"89.0\" y=\"311\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«executionEnvironment»</text><text x=\"89.0\" y=\"324\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Mosquitto broker</text><polygon points=\"188,262 194,256 356,256 350,262\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"350,262 356,256 356,348 350,354\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"188\" y=\"262\" width=\"162\" height=\"92\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"269.0\" y=\"274\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"269.0\" y=\"287\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Monitoring PC</text><rect x=\"200\" y=\"298\" width=\"138\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><path d=\"M324 302 h7 l4 4 v9 h-11 z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\".8\"/><text x=\"263.0\" y=\"311\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«artifact»</text><text x=\"263.0\" y=\"324\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Web dashboard</text><line x1=\"172\" y1=\"320\" x2=\"188\" y2=\"320\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"180\" y=\"374\" font-size=\"8.5\" text-anchor=\"middle\">«LAN · MQTT» between the server and the PC</text></g></svg>"
+  }
+ ],
+ "keywords": [
+  {
+   "t": "Thing",
+   "d": "شيء IoT: controller أو PC"
+  },
+  {
+   "t": "Presence sensor",
+   "d": "IR · ultrasonic · magnetic"
+  },
+  {
+   "t": "Barrier gate",
+   "d": "بوابة بذراع، servo أو محرك DC"
+  },
+  {
+   "t": "NodeMCU",
+   "d": "لوحة ESP8266 مع Wi-Fi"
+  },
+  {
+   "t": "free count",
+   "d": "free = 6 − occupied"
+  },
+  {
+   "t": "Auto / Manual",
+   "d": "وضع آلي أو أوامر الـ PC"
+  },
+  {
+   "t": "Emergency stop",
+   "d": "أمر توقف طارئ"
+  },
+  {
+   "t": "Topic",
+   "d": "عنوان رسالة MQTT"
+  },
+  {
+   "t": "Deployment diagram",
+   "d": "أين يوجد العتاد والبرامج"
+  },
+  {
+   "t": "Node",
+   "d": "مورد حساب في UML"
+  },
+  {
+   "t": "«device»",
+   "d": "عتاد مادي"
+  },
+  {
+   "t": "«executionEnvironment»",
+   "d": "منصة برمجية تستضيف برامج"
+  },
+  {
+   "t": "«artifact»",
+   "d": "ملف برمجي يُنشر"
+  },
+  {
+   "t": "Communication path",
+   "d": "خط بين nodes مع البروتوكول"
+  },
+  {
+   "t": "Dashboard",
+   "d": "لوحة الـ PC"
+  },
+  {
+   "t": "Retained message",
+   "d": "الـ broker يحفظ آخر قيمة"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "star": true,
+   "title": "هيكل تمرين التصميم",
+   "count": "6 أسئلة = 20",
+   "remember": "1. **Things** (2)\n2. **General behaviour** (2)\n3. **Specific behaviour of each thing** (4)\n4. **Connectivity & protocols** (2)\n5. **Deployment diagram** (5)\n6. **Architecture:** رسم (2) + وصف (3)",
+   "exam": "A complete IoT design answer covers six parts: the list of things, sensors, actuators and microcontroller; the general behaviour of the system; the specific behaviour of each thing; connectivity and protocols (with MQTT topics); a UML deployment diagram; and the layered IoT architecture, drawn and described layer by layer.",
+   "hook": "**«من؟ ماذا يفعل الكل؟ ماذا يفعل كل واحد؟ كيف يتكلمون؟ أين يسكنون؟ في أي طابق؟»**.",
+   "one": "6 خطوات ثابتة لكل حالة."
+  },
+  {
+   "id": "m2",
+   "star": true,
+   "title": "Q1: أشياء Smart Parking",
+   "count": "2 things + 3 sensors + 3 outputs + MCU",
+   "remember": "- **Things:** Smart Parking Controller، Monitoring PC.\n- **Sensors:** 6 presence (IR / ultrasonic / magnetic)، entrance detector، exit detector.\n- **Actuators / outputs:** gate motor/servo، LEDs (FULL / AVAILABLE)، buzzer.\n- **MCU:** ESP32 / ESP8266 (NodeMCU) أو Arduino + Wi-Fi module.",
+   "exam": "Things: the Smart Parking Controller (main IoT node) and the Monitoring PC (dashboard and control). Sensors: six presence sensors, one per spot (IR, ultrasonic or magnetic), an entrance car detector and an exit car detector (IR or ultrasonic). Actuators and outputs: the barrier gate motor or servo, LED indicators (FULL/AVAILABLE or one per spot) and a buzzer when the parking is full. Microcontroller: ESP32 or ESP8266 (NodeMCU) with Wi-Fi, or an Arduino with a Wi-Fi module.",
+   "hook": "**«2 عقول، 8 عيون، 3 أيادٍ»**: controller و PC؛ 6 + 2 حساسات؛ servo و LEDs و buzzer.",
+   "one": "عدّ كل حساس وكل مخرج باسمه."
+  },
+  {
+   "id": "m3",
+   "star": true,
+   "title": "Q2: السلوك العام",
+   "count": "5 قواعد",
+   "remember": "1. يعدّ الفارغ دائماً (0–6).\n2. ممتلئ ← لا دخول.\n3. ≥ 1 فارغ + سيارة عند الدخول ← افتح ثم أغلق بعد المرور.\n4. سيارة عند الخروج ← افتح ثم أغلق.\n5. الـ PC يعرض (الأماكن، العدد، البوابة) ويرسل أوامر (open / close / manual).",
+   "exam": "The system always counts the available spots (0 to 6). If the parking is full (0 free), the gate does not open for entry. If at least one spot is free and a car is detected at the entrance, the gate opens and closes after the car passes. When a car is detected at the exit, the gate opens to let it leave and then closes. The PC displays each spot status, the free count and the gate state, and can send commands (open, close, manual mode).",
+   "hook": "**«عُدّ، امنع إذا امتلأ، افتح إذا وُجد، الخروج دائماً، والـ PC يرى ويأمر»**.",
+   "one": "الدخول مشروط، الخروج حر."
+  },
+  {
+   "id": "m4",
+   "star": true,
+   "title": "Q3: منطق الـ controller والبوابة والـ PC",
+   "count": "4 أشياء",
+   "remember": "- **Spot:** occupied = 1، empty = 0 ← إلى الـ controller.\n- **Controller:** free = 6 − occupied؛ دخول: free > 0 ← open، وإلا FULL؛ خروج: open دائماً؛ **ينشر** الحالات و**يستقبل** الأوامر.\n- **Gate:** OPEN بضع ثوان أو حتى المرور، ثم CLOSE.\n- **PC:** dashboard + أوامر (open/close، auto/manual، emergency stop).",
+   "exam": "Each spot sensor reads occupied = 1 or empty = 0 and sends it to the controller. The controller reads the six spot sensors and the entrance and exit sensors, computes free = 6 − occupied_count, opens the gate on an entry request only if free > 0 (otherwise it keeps the gate closed and shows FULL), always opens it on an exit request, publishes the spot states, free count and gate state, and receives PC commands (manual open/close, reset, auto/manual mode). The gate actuator (servo or DC motor with a driver) opens for a few seconds or until the car has passed, then closes. The monitoring PC shows the spots, the free count and the gate state, and sends open/close, auto/manual and emergency-stop commands.",
+   "hook": "**free = 6 − occupied** هو قلب الحل.",
+   "one": "العدّ يقرر الدخول."
+  },
+  {
+   "id": "m5",
+   "star": true,
+   "title": "Q4: الاتصال و topics",
+   "count": "Wi-Fi + MQTT + 4 topics",
+   "remember": "- **Wi-Fi** من الـ ESP32 إلى الـ router.\n- **MQTT** (publish/subscribe).\n- `parking/spots`، `parking/free`، `parking/gate/state` (الـ controller ينشر)، `parking/gate/cmd` (الـ PC ينشر).",
+   "exam": "The ESP32 (or ESP8266) connects to the router over Wi-Fi and uses MQTT (publish/subscribe) through a broker. The controller publishes parking/spots, parking/free and parking/gate/state; the PC publishes commands on parking/gate/cmd, to which the controller subscribes.",
+   "hook": "**«3 تقارير صاعدة، أمر واحد نازل»**.",
+   "one": "الحالة تصعد، الأمر ينزل."
+  },
+  {
+   "id": "m6",
+   "star": true,
+   "title": "Q5: عناصر مخطط النشر",
+   "count": "4 عناصر",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **«device»** = عتاد (ESP32، حساس، servo، PC، server).\n- **«executionEnvironment»** = منصة برمجية داخل جهاز (broker، OS).\n- **«artifact»** = ملف برمجي منشور (firmware، dashboard).\n- **Communication path** = خط + بروتوكول («GPIO»، «Wi-Fi · MQTT»، «LAN»).",
+   "exam": "A UML deployment diagram shows nodes and what is deployed on them. Physical hardware is drawn as «device» nodes (the six spot sensors, the entry and exit detectors, the gate servo, the ESP32 controller, the server and the monitoring PC). Software platforms are «executionEnvironment» nodes inside a device (the MQTT broker on the server). Deployable software files are «artifact»s placed inside the node that runs them (the parking logic firmware on the ESP32, the web dashboard on the PC). Communication paths connect the nodes and are labelled with the protocol: GPIO between the sensors or servo and the controller, Wi-Fi/MQTT between the controller and the broker, LAN/MQTT between the broker and the PC.",
+   "hook": "**«صندوق للعتاد، ورقة للبرنامج، خط عليه اسم اللغة»**.",
+   "one": "العتاد device، البرنامج artifact."
+  },
+  {
+   "id": "m7",
+   "star": true,
+   "title": "Q6: الطبقات الثلاث في الموقف",
+   "count": "3 طبقات",
+   "remember": "1. **Perception:** 6 حساسات + دخول/خروج؛ servo، LEDs.\n2. **Network:** Wi-Fi؛ MQTT أو HTTP بين الـ controller والـ PC / الـ broker.\n3. **Application:** منطق العدّ والقرار؛ broker + JSON + تخزين؛ dashboard (مراقبة، تحكم، FULL)؛ إحصاءات (ذروة، تقارير، صيانة).",
+   "exam": "The perception layer collects the data and acts: the six spot sensors and the entrance and exit detectors sense the cars, and the gate servo and the LEDs perform the actions. The network layer transmits the information: the controller sends MQTT (or HTTP) messages over Wi-Fi to the broker and the PC. The application layer processes it: the controller logic counts the free spots and decides whether to open the gate, the MQTT broker distributes the data (JSON) and it is stored, and the PC dashboard monitors the parking, sends control commands, raises the FULL alert and produces statistics such as peak hours, reports and maintenance logs.",
+   "hook": "**«يحس، ينقل، يقرر ويعرض»**.",
+   "one": "جمع ← نقل ← معالجة ← تحكم."
+  },
+  {
+   "id": "m8",
+   "title": "أخطاء المخطط الرسمي (لا تنقلها)",
+   "count": "3",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n1. المحرك «artifact» ← يجب **«device»**.\n2. خط بين الحساسات و Network ← الحساسات تتصل **بالـ controller فقط** (GPIO).\n3. «device» Network ← ضع الـ broker على **Server** أو PC.",
+   "exam": "In a correct deployment diagram the gate servo is a «device», not an «artifact»; field sensors are connected to the controller through GPIO and not directly to the network; and the MQTT broker runs as an «executionEnvironment» on a real node such as a server or the PC.",
+   "hook": "**«المحرك يُلمس، فهو device»**.",
+   "one": "ما يُلمس device، وما يُنسخ artifact."
+  }
+ ],
+ "mistakes": [
+  "نسيان **الميكروكنترولر** في قائمة Q1: الحل النموذجي يطلبه صراحة (ESP32 / ESP8266).",
+  "كتابة السلوك العام دون **العدّ** (free = 6 − occupied): هو أساس قرار الدخول.",
+  "منع **الخروج** عندما يكون الموقف ممتلئاً: الخروج **مسموح دائماً**.",
+  "وضع topics دون تحديد **من ينشر ومن يشترك**: الحالة من الـ controller، الأوامر من الـ PC.",
+  "في مخطط النشر: رسم المحرك أو الحساس كـ **«artifact»**؛ الـ artifact **ملف برمجي**.",
+  "رسم المعمارية دون **وصف** دور كل طبقة: الوصف **3 نقاط** من 5.",
+  "جعل الـ PC يتحكم مباشرة في الـ servo: القرار على الـ **controller**، والـ PC يرسل أوامر عبر MQTT."
+ ],
+ "think": [
+  {
+   "q": "سيارتان تدخلان متتاليتين والموقف فيه مكان فارغ واحد. لماذا قد تدخل الثانية خطأً؟",
+   "a": "لأن free يُحسب من حساسات الأماكن، والسيارة الأولى لم تقف بعد في مكانها. الحل: عدّاد للسيارات التي دخلت ولم تقف (in transit)، و free = 6 − occupied − in_transit."
+  },
+  {
+   "q": "الرسم فيه بوابة واحدة للدخول والخروج. ماذا تفعل إذا وصلت سيارة للدخول وأخرى للخروج معاً؟",
+   "a": "الأولوية للخروج: يحرّر مكاناً ولا يخالف أي قاعدة، ثم يُعاد فحص free للداخلة."
+  },
+  {
+   "q": "لماذا لا نجعل topic الأوامر retained؟",
+   "a": "لأن الـ broker يعيد آخر رسالة retained لكل مشترك جديد؛ controller يعيد الاتصال سيستلم «open» قديماً ويفتح البوابة دون طلب."
+  },
+  {
+   "q": "الورقة تقول «Model the system behavior using the deployment diagram». هل مخطط النشر يصف السلوك؟",
+   "a": "لا، هو مخطط بنية (أين العتاد والبرامج). السلوك يوصف بـ sequence أو state diagram. لكن أجب بما طُلب وارسم مخطط النشر، ويمكن إضافة سطر عن تسلسل الدخول."
+  }
+ ],
+ "check": [
+  {
+   "id": "dev-03-q1",
+   "type": "mcq",
+   "q": "In the smart parking solution, how is the number of free places computed?",
+   "options": [
+    "free = occupied − 6",
+    "free = 6 − occupied_count",
+    "free = entrance − exit",
+    "free = 6 / occupied"
+   ],
+   "answer": 1,
+   "explain": "free = 6 − occupied_count."
+  },
+  {
+   "id": "dev-03-q2",
+   "type": "tf",
+   "q": "When the parking is full, the gate must not open for a car that wants to exit.",
+   "answer": false,
+   "explain": "exit always allowed."
+  },
+  {
+   "id": "dev-03-q3",
+   "type": "mcq",
+   "q": "Which device is an actuator in the smart parking system?",
+   "options": [
+    "Ultrasonic sensor",
+    "Entrance detector",
+    "Barrier gate servo",
+    "Monitoring PC"
+   ],
+   "answer": 2,
+   "explain": "servo = actuator."
+  },
+  {
+   "id": "dev-03-q4",
+   "type": "mcq",
+   "q": "Which MQTT topic does the PC publish to?",
+   "options": [
+    "parking/spots",
+    "parking/free",
+    "parking/gate/state",
+    "parking/gate/cmd"
+   ],
+   "answer": 3,
+   "explain": "الأوامر تنزل من الـ PC."
+  },
+  {
+   "id": "dev-03-q5",
+   "type": "mcq",
+   "q": "In a UML deployment diagram, the firmware running on the ESP32 is drawn as:",
+   "options": [
+    "«device»",
+    "«artifact»",
+    "«executionEnvironment»",
+    "a communication path"
+   ],
+   "answer": 1,
+   "explain": "ملف برمجي = artifact."
+  },
+  {
+   "id": "dev-03-q6",
+   "type": "mcq",
+   "q": "In a UML deployment diagram, the gate servo motor is best drawn as:",
+   "options": [
+    "«artifact»",
+    "«device»",
+    "«executionEnvironment»",
+    "a use case"
+   ],
+   "answer": 1,
+   "explain": "عتاد = device (المخطط الرسمي أخطأ)."
+  },
+  {
+   "id": "dev-03-q7",
+   "type": "mcq",
+   "q": "The MQTT broker running on a server is best drawn as:",
+   "options": [
+    "«executionEnvironment» inside a «device»",
+    "an «artifact» outside any node",
+    "a «device» called Network",
+    "an actor"
+   ],
+   "answer": 0,
+   "explain": "منصة برمجية داخل جهاز."
+  },
+  {
+   "id": "dev-03-q8",
+   "type": "short",
+   "q": "List the four MQTT topics of the typical solution and say who publishes each one.",
+   "model": "parking/spots, parking/free and parking/gate/state are published by the controller (the PC subscribes); parking/gate/cmd is published by the PC (the controller subscribes).",
+   "explain": "⭐ Q4 (2 نقاط)."
+  },
+  {
+   "id": "dev-03-q9",
+   "type": "short",
+   "q": "Give the role of each layer of the IoT architecture in the smart parking.",
+   "model": "Perception: spot, entrance and exit sensors collect data; the servo and LEDs act. Network: Wi-Fi with MQTT or HTTP carries the messages between the controller, the broker and the PC. Application: the controller logic counts free spots and decides, the broker and storage handle the data (JSON), and the PC dashboard monitors, controls, raises FULL alerts and produces statistics.",
+   "explain": "⭐ Q6 (3 نقاط للوصف)."
+  },
+  {
+   "id": "dev-03-q10",
+   "type": "tf",
+   "q": "According to the typical solution, a 4-layer architecture is also accepted.",
+   "answer": true,
+   "explain": "«4 layers is also accepted»."
+  },
+  {
+   "id": "dev-03-q11",
+   "type": "mcq",
+   "q": "How many points did the deployment diagram carry in the 2025/26 exam?",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": 3,
+   "explain": "Q5 = 5 نقاط."
+  },
+  {
+   "id": "dev-03-q12",
+   "type": "short",
+   "q": "What does the controller do when a car is detected at the entrance and free = 0?",
+   "model": "It keeps the gate closed and shows FULL (LED, and the buzzer if present); the free count does not change.",
+   "explain": "else → keep gate closed + show FULL."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "نقاط تمرين 2025/26",
+   "back": "2 · 2 · 4 · 2 · 5 · 2+3"
+  },
+  {
+   "front": "Things",
+   "back": "Smart Parking Controller · Monitoring PC"
+  },
+  {
+   "front": "Sensors",
+   "back": "6 presence · entrance · exit"
+  },
+  {
+   "front": "Actuators / outputs",
+   "back": "gate servo · LEDs · buzzer"
+  },
+  {
+   "front": "MCU",
+   "back": "ESP32 / ESP8266 (NodeMCU)"
+  },
+  {
+   "front": "قانون العدّ",
+   "back": "free = 6 − occupied"
+  },
+  {
+   "front": "الدخول",
+   "back": "free > 0 → open، وإلا FULL"
+  },
+  {
+   "front": "الخروج",
+   "back": "open دائماً ثم close"
+  },
+  {
+   "front": "أوامر الـ PC",
+   "back": "open/close · auto/manual · emergency stop"
+  },
+  {
+   "front": "Topics",
+   "back": "parking/spots · free · gate/state · gate/cmd"
+  },
+  {
+   "front": "«device»",
+   "back": "عتاد"
+  },
+  {
+   "front": "«executionEnvironment»",
+   "back": "منصة برمجية (broker، OS)"
+  },
+  {
+   "front": "«artifact»",
+   "back": "ملف برمجي (firmware، dashboard)"
+  },
+  {
+   "front": "3 طبقات",
+   "back": "perception · network · application"
+  },
+  {
+   "front": "Application layer في الموقف",
+   "back": "logic · broker+JSON+storage · dashboard · statistics"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Ch. 3 headings: 3.1 principles, 3.2 UML, 3.3 platforms (no content)",
+   "where": "الشرح 0، ← أعمق 14 و15 [ناقص]",
+   "ok": true
+  },
+  {
+   "src": "Exam statement + drawing (six places, barrier gate, PC)",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Q1 list of things, sensors, actuators, microcontroller",
+   "where": "الشرح 3، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Q2 general behaviour",
+   "where": "الشرح 4، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Q3 A spots, B controller, C gate, D monitoring PC",
+   "where": "الشرح 5، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Q4 Wi-Fi, MQTT, topics",
+   "where": "الشرح 6، ← أعمق 11، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Q5 deployment diagram (official image)",
+   "where": "الشرح 7، 9، 10، المخطط 2، للحفظ 6 و8",
+   "ok": true
+  },
+  {
+   "src": "Q6 architecture: 3 layers (4 accepted) + roles",
+   "where": "الشرح 8، للحفظ 7",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الفصل 3 في ملف الأستاذ **عناوين فقط**: `[ناقص: يحتاج المصدر]`. الدرس مبني على **الحل النموذجي** لامتحانه 2025/26.",
+  "مخطط النشر الرسمي فيه أخطاء: **Gate Motor / Servo** مرسوم «artifact» (وهو عتاد)، **خط GPIO / Wi-Fi** من Parking Area إلى Network، و **«device» Network** بدل خادم حقيقي. الجدول في القسم 10 يعطي الصواب.",
+  "صيغة السؤال «**Model the system behavior using the deployment diagram**» غير دقيقة: مخطط النشر يصف **البنية**، والسلوك يوصف بمخطط sequence أو state.",
+  "في الحل الرسمي الرقم **«5-»** مكرر (مخطط النشر ثم رسم المعمارية)؛ رقّمناهما Q5 و Q6.",
+  "صورة الطبقات في الحل مكتوب فيها «**APPLICATION LAYE**» (حرف ناقص).",
+  "الرسم فيه **بوابة واحدة** للدخول والخروج، بينما الحل يذكر حساسين منفصلين (entrance و exit): هذا معقول (حساس على كل جهة من البوابة)."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "تمرين التصميم يُحل دائماً **بنفس 6 خطوات**: الأشياء، السلوك العام، سلوك كل شيء، الاتصال، مخطط النشر، ثم المعمارية. والمثال الدائم: الموقف الذكي.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "توضيح إضافي: تسلسل دخول سيارة عندما يوجد مكان فارغ",
+    "items": [
+     {
+      "t": "Entrance sensor",
+      "d": "سيارة تنتظر"
+     },
+     {
+      "t": "free > 0 ?",
+      "d": "الـ controller يتحقق"
+     },
+     {
+      "t": "Servo OPEN",
+      "d": "البوابة تُفتح"
+     },
+     {
+      "t": "Car passes",
+      "d": "الحساس يؤكد المرور"
+     },
+     {
+      "t": "Servo CLOSE",
+      "d": "ثم نشر الحالة إلى الـ PC"
+     }
+    ]
+   },
+   {
+    "kind": "svg",
+    "caption": "مخطط النشر المصحَّح (من صنعنا): العتاد «device»، البرنامج «artifact» داخل الجهاز الذي ينفّذه، والـ broker «executionEnvironment»",
+    "svg": "<svg viewBox=\"0 0 360 384\" role=\"img\" aria-label=\"Corrected deployment diagram of the smart parking: three field devices connected by GPIO to the ESP32 controller device which holds the parking logic firmware artifact; the controller talks over Wi-Fi and MQTT to a server device that hosts the Mosquitto broker execution environment; the monitoring PC device holds the web dashboard artifact and talks to the broker over LAN and MQTT\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><polygon points=\"6,30 12,24 120,24 114,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"114,30 120,24 120,74 114,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"6\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"60.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"60.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">6 × spot sensor</text><text x=\"60.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">IR · ultrasonic</text><polygon points=\"124,30 130,24 238,24 232,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"232,30 238,24 238,74 232,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"124\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"178.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"178.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Entry + exit</text><text x=\"178.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">car detectors</text><polygon points=\"242,30 248,24 356,24 350,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"350,30 356,24 356,74 350,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"242\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"296.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"296.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Gate servo</text><text x=\"296.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">LEDs · buzzer</text><line x1=\"60\" y1=\"80\" x2=\"139\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><line x1=\"178\" y1=\"80\" x2=\"180\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><line x1=\"296\" y1=\"80\" x2=\"221\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"104\" y=\"106\" font-size=\"8.5\" text-anchor=\"middle\">«GPIO»</text><text x=\"262\" y=\"106\" font-size=\"8.5\" text-anchor=\"middle\">«GPIO / PWM»</text><polygon points=\"84,124 90,118 282,118 276,124\" fill=\"var(--primary)\" opacity=\".55\"/><polygon points=\"276,124 282,118 282,210 276,216\" fill=\"var(--primary)\" opacity=\".75\"/><rect x=\"84\" y=\"124\" width=\"192\" height=\"92\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"180.0\" y=\"136\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\" fill=\"var(--btn-ink)\">«device»</text><text x=\"180.0\" y=\"149\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">IoT controller (ESP32)</text><rect x=\"100\" y=\"160\" width=\"160\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><path d=\"M246 164 h7 l4 4 v9 h-11 z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\".8\"/><text x=\"174.0\" y=\"173\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«artifact»</text><text x=\"174.0\" y=\"186\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">parking_logic.bin</text><path d=\"M180 216 V240 H90 V262\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"186\" y=\"236\" font-size=\"8.5\">«Wi-Fi · MQTT»</text><polygon points=\"6,262 12,256 178,256 172,262\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"172,262 178,256 178,348 172,354\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"6\" y=\"262\" width=\"166\" height=\"92\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"89.0\" y=\"274\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"89.0\" y=\"287\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Server / gateway</text><rect x=\"18\" y=\"298\" width=\"142\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\" stroke-dasharray=\"3 2\"/><text x=\"89.0\" y=\"311\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«executionEnvironment»</text><text x=\"89.0\" y=\"324\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Mosquitto broker</text><polygon points=\"188,262 194,256 356,256 350,262\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"350,262 356,256 356,348 350,354\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"188\" y=\"262\" width=\"162\" height=\"92\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"269.0\" y=\"274\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"269.0\" y=\"287\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Monitoring PC</text><rect x=\"200\" y=\"298\" width=\"138\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><path d=\"M324 302 h7 l4 4 v9 h-11 z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\".8\"/><text x=\"263.0\" y=\"311\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«artifact»</text><text x=\"263.0\" y=\"324\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Web dashboard</text><line x1=\"172\" y1=\"320\" x2=\"188\" y2=\"320\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"180\" y=\"374\" font-size=\"8.5\" text-anchor=\"middle\">«LAN · MQTT» between the server and the PC</text></g></svg>"
+   }
+  ],
+  "traps": [
+   "نسيان **الميكروكنترولر** في قائمة Q1: الحل النموذجي يطلبه صراحة (ESP32 / ESP8266).",
+   "كتابة السلوك العام دون **العدّ** (free = 6 − occupied): هو أساس قرار الدخول.",
+   "منع **الخروج** عندما يكون الموقف ممتلئاً: الخروج **مسموح دائماً**."
+  ],
+  "lesson": [
+   {
+    "h": "الأشياء",
+    "md": "المتحكم ESP32 وحاسوب المراقبة. والحساسات: 6 حساسات حضور، وكاشف دخول، وكاشف خروج. والمخرجات: محرك البوابة، والأضواء، والجرس."
+   },
+   {
+    "h": "السلوك العام",
+    "md": "النظام يعدّ الأماكن الفارغة دائماً. إذا امتلأ فلا دخول. وإذا وُجد مكان وجاءت سيارة نفتح ثم نغلق بعد المرور. وعند الخروج نفتح دائماً. والحاسوب يعرض ويرسل الأوامر.",
+    "v": 0
+   },
+   {
+    "h": "منطق كل شيء",
+    "md": "كل مكان يرسل 1 إذا كان مشغولاً و 0 إذا كان فارغاً. والمتحكم يحسب الفارغ = 6 ناقص المشغول، ويفتح إذا كان أكبر من صفر وإلا يعرض FULL. والبوابة تفتح بضع ثوان ثم تُغلق."
+   },
+   {
+    "h": "الاتصال",
+    "md": "المتحكم يتصل بالموجّه عبر Wi-Fi، ويستعمل MQTT. هو ينشر `parking/spots` و `parking/free` وحالة البوابة، والحاسوب ينشر `parking/gate/cmd`."
+   },
+   {
+    "h": "مخطط النشر",
+    "md": "العتاد يُكتب «device»، والمنصة داخل جهاز مثل الـ broker تُكتب «executionEnvironment»، والبرنامج المنشور مثل firmware يُكتب «artifact». والحساسات تتصل **بالمتحكم فقط**.",
+    "v": 1
+   },
+   {
+    "h": "الطبقات الثلاث",
+    "md": "الإدراك: الحساسات والبوابة والأضواء. والشبكة: Wi-Fi و MQTT. والتطبيق: منطق العدّ والقرار، والتخزين، ولوحة المراقبة، والإحصاءات. وتنبّه: المخطط الرسمي فيه أخطاء فلا تنقلها."
+   }
+  ]
+ }
+}

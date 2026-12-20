@@ -1,0 +1,722 @@
+{
+ "id": "sec-07",
+ "module": "sec",
+ "n": 7,
+ "title": "إدارة الهوية والوصول (2): إخفاء الهوية والتحقق التشفيري",
+ "titleSrc": "Anonymization & Cryptographic Verification (anonymization vs pseudonymization, k-anonymity, l-diversity, differential privacy, synthetic data; Dolev-Yao, ProVerif, Tamarin, game-based proofs, EasyCrypt, CryptoVerif, F*, HACL*, Jasmin, ctgrind, dudect, NIST ACVP, Wycheproof)",
+ "source": {
+  "file": "session07_IAM_II_Anonymization_CV.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 7 of 12"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "comparisons",
+  "formulas"
+ ],
+ "hasPastExam": false,
+ "pastExamNote": "لم يأتِ هذا الدرس في امتحان 2025/26. فيه **تعاريف رسمية** (k-anonymity، ℓ-diversity، $(\\varepsilon,\\delta)$-DP) و**هرم من 5 مستويات** مع **أدوات** لكل مستوى: مادة جاهزة لـ QCM («أي أداة في أي مستوى؟») وأسئلة «عرّف/قارن».",
+ "idea": "نصفان مستقلان:\n1. **إخفاء الهوية (Anonymization):** كيف نشارك البيانات **دون كشف أصحابها**: الفرق بين anonymization و pseudonymization، ثم **k-anonymity** ← **ℓ-diversity** ← **Differential Privacy** (ضمان رياضي)، و**البيانات الاصطناعية**.\n2. **التحقق التشفيري (Cryptographic verification):** كيف **نثبت** أن البروتوكول والكود آمنان فعلاً: **هرم من 5 مستويات** من test vectors حتى التحقق الرمزي (ProVerif، Tamarin).",
+ "quick": [
+  "Anonymization = irreversible",
+  "Pseudonymization = reversible (mapping)",
+  "GDPR",
+  "Quasi-identifiers",
+  "k-anonymity",
+  "Homogeneity attack",
+  "ℓ-diversity",
+  "t-closeness",
+  "(ε, δ)-DP",
+  "e^ε bound",
+  "Laplace mechanism: Lap(S/ε)",
+  "Sensitivity S",
+  "Synthetic data",
+  "5-level assurance hierarchy",
+  "Test vectors: ACVP, Wycheproof",
+  "Side channels: ctgrind, dudect",
+  "Verified code: F*, HACL*, Jasmin",
+  "Game-based: EasyCrypt, CryptoVerif",
+  "Symbolic: ProVerif, Tamarin",
+  "Dolev-Yao attacker",
+  "Game hops",
+  "Lucky Thirteen"
+ ],
+ "analogy": "**إخفاء الهوية مثل صورة جماعية مموهة:**\n- **Pseudonymization** = تغطية الأسماء بأرقام، لكن دفتر «رقم ← اسم» ما زال في الدرج.\n- **k-anonymity** = كل شخص يبدو مثل **k − 1** آخرين على الأقل (نفس العمر التقريبي، نفس الحي).\n- **الهجوم بالتجانس** = إذا كان **كل** أفراد المجموعة مرضى بنفس المرض، فلا فائدة من حجمها.\n- **Differential privacy** = نضيف **ضجيجاً محسوباً** للنتيجة، فلا يتغير الجواب تقريباً سواء كنت في البيانات أم لا.\n\n**التحقق التشفيري مثل فحص جسر:**\n- **test vectors** = نمرر سيارات معروفة الوزن ونرى النتيجة.\n- **side-channel** = نسمع هل يصدر الجسر صوتاً يكشف ما يحمله.\n- **verified implementation** = نثبت أن الجسر المبني **يطابق المخطط** تماماً.\n- **game-based** = نثبت أن **مادة البناء** قوية بشرط افتراض فيزيائي.\n- **symbolic** = نثبت أن **تصميم الطريق كله** لا يسمح بمرور غير مسموح، مع افتراض أن المادة لا تنكسر.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n## الجزء الأول: إخفاء الهوية\n\n### 1) Anonymization مقابل Pseudonymization\n| | **Anonymization** | **Pseudonymization** |\n|---|---|---|\n| **العمل** | إزالة/تحويل المعرّفات **بلا رجعة** | استبدال المعرّف **ببديل ثابت** (pseudonym) |\n| **الرجوع للهوية** | **مستحيل** لأي أحد، حتى صاحب البيانات | **ممكن** لمن يملك جدول الربط |\n| **GDPR** | **خارج** نطاق القانون | **ما زالت بيانات شخصية** منظمة (الخطر قلّ فقط) |\n\n- **مثال:** منصة IoT تستبدل الرقم التسلسلي للجهاز بـ token عشوائي، **وتحتفظ بجدول** token ← serial ← هذا **pseudonymization** لا anonymization.\n\n### 2) k-Anonymity و ℓ-Diversity\n- **Quasi-identifiers:** خصائص **لا تعرّف وحدها** (الرمز البريدي، العمر، الجنس) لكنها **مجتمعة** تضيّق الفرد.\n- **k-anonymity:** لكل تركيبة من quasi-identifiers يوجد **k سجلات على الأقل** بنفس التركيبة ← لا يمكن تمييز فرد عن **k − 1** آخرين.\n- **مثال العدادات الذكية:** نعمم العنوان إلى **حي بريدي**، والوقت إلى **نوافذ 6 ساعات**، حتى تغطي كل تركيبة (حي، نافذة) **20 منزلاً على الأقل** (k = 20). البيانات تبقى مفيدة للاتجاهات الإقليمية (مع أن السلاسل الزمنية الدقيقة قد تبقى كاشفة بطرق أخرى).\n- **الهجوم بالتجانس (homogeneity attack):** إذا كانت السجلات **الـ k كلها** تحمل **نفس القيمة الحساسة** (مثلاً كلها استهلاك عالٍ يدل على **جهاز طبي**)، فمن يعرف أن شخصاً في المجموعة **يعرف قيمته بيقين**: حجم المجموعة لا يفيد.\n- **ℓ-diversity:** كل مجموعة تحوي **ℓ قيماً متمايزة ممثلة جيداً** على الأقل لكل خاصية حساسة ← يعالج التجانس مباشرة.\n- **حدود ℓ-diversity:** هجمات **skewness** و **similarity** ← تحسينات مثل **t-closeness**.\n- **الدرس العام:** هذه الضمانات **مرتبطة بنموذج هجوم محدد**، وتظهر هجمات جديدة خارجها. أما **Differential Privacy** فيعطي **حداً رسمياً قابلاً للقياس** يصمد **مهما كانت معرفة المهاجم الخلفية** ← لذلك يُفضَّل في الأنظمة الحديثة.\n\n### 3) Differential Privacy\n- **التعريف:** آلية عشوائية $M$ تحقق $(\\varepsilon, \\delta)$-DP إذا لكل مجموعتي بيانات $D_1$ و $D_2$ **تختلفان في سجل فرد واحد**، ولكل مجموعة مخرجات $S$:\n$$\\Pr[M(D_1) \\in S] \\le e^{\\varepsilon} \\cdot \\Pr[M(D_2) \\in S] + \\delta$$\n- **Pure ε-DP:** $\\delta = 0$.\n- **المعنى:** وجود أو غياب **أي فرد** يغير توزيع المخرجات **بعامل محدود** $e^{\\varepsilon}$ (مع هامش صغير $\\delta$) ← صعب إحصائياً معرفة هل بياناته موجودة أصلاً.\n\n**آلية Laplace (استعلامات IoT التجميعية):** «كم حساساً في هذا الحي أبلغ عن شذوذ اليوم؟»\n- نحسب العدد الحقيقي ونضيف ضجيجاً من $\\mathrm{Lap}(S/\\varepsilon)$ (توزيع Laplace بمقياس $S/\\varepsilon$).\n- $S$ = **حساسية** الاستعلام = أقصى تغير يسببه فرد واحد؛ هنا $S = 1$ (حساس واحد يغير العدد بـ 1 على الأكثر).\n- **$\\varepsilon$ أصغر ← ضجيج أكثر ← خصوصية أقوى**؛ $\\varepsilon$ أكبر ← ضجيج أقل ← خصوصية أضعف: **مقايضة قابلة للضبط**.\n\n**البيانات الاصطناعية (Synthetic data):** ندرب نموذجاً إحصائياً/ML على البيانات الحقيقية الحساسة (غالباً **تحت DP**)، ثم نولد سجلات **اصطناعية** تحفظ الخصائص الإحصائية **دون أي سجل لشخص حقيقي**. تتجاوز شرط حجم المجموعة في k-anonymity، والثمن: **الدقة** حسب جودة النموذج.\n\n## الجزء الثاني: التحقق التشفيري\n\n### 4) لماذا نحتاج إثباتات؟\n- تصميم بروتوكول أو برمجة شيفرة **لا يكفي**: التاريخ مليء بمخططات بدت سليمة ثم كُسرت بأخطاء دقيقة في **التصميم أو التنفيذ أو الافتراضات**.\n- التحقق التشفيري **يثبت** (لا يجادل فقط) أن البروتوكول/الكود يحقق خصائصه.\n- **لماذا لا يكفي ذكر الخاصية (IND-CPA، IND-CCA2، unforgeability)؟** قد تقوم على **حدس خاطئ**. الإثبات بالاختزال (reduction) يجعل **الافتراضات صريحة**، فإذا تغيرت (مثل تهديد الكم، الجلسة 5) نقيّم الأثر **بدقة** لا بالتخمين.\n\n### 5) هرم الضمان التشفيري (الشكل 1): 5 مستويات\n| المستوى | النوع | الأدوات | ماذا يُثبت | الحد الرئيسي |\n|---|---|---|---|---|\n| **1** (الأسهل) | **Test vectors** | **NIST ACVP**، **Wycheproof** | مخرجات صحيحة لمدخلات عادية **وعدائية** | لا يثبت أمان التوقيت أو خصائص أعمق |\n| **2** | **Side-channel analysis** | **ctgrind**، **dudect** | لا تفرعات/وصول ذاكرة **يعتمد على السر** (ملاحَظ) | لا يثبت منطق البروتوكول ولا الصحة الوظيفية |\n| **3** | **Verified implementation** | **F\\***، **HACL\\***، **Jasmin** | الكود **يطابق المواصفة**؛ آمن للذاكرة؛ مستقل عن السر | تغطية الخوارزميات **غير كاملة** بعد |\n| **4** | **Game-based proofs** | **EasyCrypt**، **CryptoVerif** | الأمان **يُختزل لافتراض صعوبة** | يحد عادة **تفاعلاً واحداً** لا بروتوكولاً متعدد الجلسات |\n| **5** (الأقوى) | **Symbolic verification** | **ProVerif**، **Tamarin** | خصائص البروتوكول صحيحة **لكل التنفيذات** تحت Dolev-Yao | التشفير **صندوق أسود مثالي**؛ لا يكشف ضعف البدائيات |\n\n- نشر ناضج: **المستويان 1–2 على الأقل**؛ الأنظمة عالية الضمان (بنى حرجة، IoT طويل العمر): **3–5**.\n- **لا مستوى يغني عن غيره:** بروتوكول مُتحقق رمزياً فوق تنفيذ **غير مُتحقق وغير ثابت الزمن** يحقق أقل بكثير مما يوحي به الهرم: **السلسلة بقوة أضعف حلقة**.\n\n### 6) التحقق الرمزي (المستوى 5)\n- **نموذج Dolev-Yao:** الشبكة = **مهاجم واحد قادر على كل شيء** في الرسائل: يعترض، يحجب، يعيد (replay)، يعيد الترتيب، يحقن. **لكن** البدائيات التشفيرية **صناديق سوداء مثالية**: لا يكسر التشفير ولا يزور التواقيع، ويركّب ويفكك الرسائل التي يملكها بحرية.\n- **ProVerif:** البروتوكول بلغة **applied pi-calculus** (الأطراف الصادقة = عمليات ترسل وتستقبل على قنوات يتحكم فيها المهاجم). الخصائص = استعلامات **reachability** أو **correspondence**، تُترجم إلى **Horn clauses** وتُحل **آلياً**. لا اشتقاق لـ«حقيقة سيئة» ← **مُثبت**؛ يوجد ← يحاول بناء **أثر هجوم (attack trace)**، وقد يقول «لا يمكن الإثبات» لأن التحليل **تقريبي**.\n  - **مثال:** مسودات **TLS 1.3** نُمذجت في ProVerif و Tamarin وتُحقق من **forward secrecy** والمصادقة، وساعد ذلك في كشف عيوب مسودات سابقة.\n- **Tamarin:** البروتوكول = **قواعد إعادة كتابة multiset** على حالة من الحقائق، ومهاجم Dolev-Yao مدمج. وضع **آلي** + **تفاعلي** (المستخدم يوجه شجرة الإثبات ويضيف lemmas). يدعم **نظريات معادلية** (جبر Diffie-Hellman، XOR) و**observational equivalence** (هل نسختان من البروتوكول متمايزتان لأي مهاجم؟) ← مفيد لخصائص **الخصوصية** مثل **unlinkability**.\n  - **مثال:** بروتوكول **5G AKA** (مصادقة الأجهزة بـ SIM) حُلل بـ Tamarin فظهرت **linkability**: مهاجم نشط يتعرف على **نفس الجهاز** عبر الجلسات **دون كسر أي بدائية**.\n- **ما لا تكشفه الأدوات الرمزية:** أي هجوم على **البدائية أو تنفيذها**: **timing side-channel** في AES، **padding oracle**، مولد أرقام عشوائية **ضعيف** يعطي nonces متوقعة.\n\n### 7) الإثباتات الحسابية بالألعاب (المستوى 4)\n- **Security game:** تفاعل رسمي بين **challenger** (يشغل المخطط) و**adversary** (يحاول كسره). اللعبة تشفّر خاصية (مثلاً **IND-CPA**: لا مهاجم فعال يميز تشفير رسالتين اختارهما بميزة غير مهملة).\n- **Security reduction:** أي مهاجم يربح بميزة غير مهملة يمكن استعماله **كدالة فرعية لحل مسألة صعبة** ← الأمان مربوط **بافتراض صعوبة** محدد.\n- **Game hops:** مثال **AES-GCM** آمن كـ AEAD: نستبدل AES **بتبديل عشوائي حقيقي**، ثم نحد احتمال التزوير بخصائص **GHASH**، ونحد الفرق في كل قفزة بحدود PRP/PRF. اللعبة الأخيرة «المثالية» آمنة بوضوح ← المخطط الأصلي آمن **حتى مجموع الحدود**.\n- **EasyCrypt:** مساعد إثبات؛ المشفّر **يكتب** البروتوكول والألعاب والاختزال، ثم إثباتاً **تتحقق منه الآلة**.\n- **CryptoVerif:** **يؤتمت** البحث عن قفزات الألعاب؛ استُعمل لتحليل **TLS 1.3، Signal، SSH**.\n- **لماذا الرمزي أعلى في الهرم رغم أن الحسابي لا يفترض تشفيراً مثالياً؟** الهرم يعكس **النطاق** لا القوة المطلقة: الألعاب تثبت **البدائيات وتركيبها** (عادة تفاعل واحد)، والرمزي يثبت **منطق البروتوكول كاملاً** عبر **كل تسلسلات الرسائل** وجلسات متعددة. **متكاملان**.\n\n### 8) التنفيذات المُتحقق منها (المستوى 3)\n- **Verified implementation:** إثبات آلي أن **سلوك الكود الفعلي** يطابق مواصفة رسمية: **لا مدخل ممكن** يجعله ينحرف (لا مجرد نجاح الاختبارات).\n- **F\\*:** لغة برمجة بأنواع معتمدة (dependently-typed) لكتابة البرامج مع إثباتات صحتها وأمانها، تُستخرج إلى **C أو assembly**.\n- **HACL\\*:** مكتبة بدائيات (ChaCha20-Poly1305، Curve25519، Ed25519، SHA-2...) مكتوبة ومُتحقق منها في F\\*: **صحة وظيفية، أمان ذاكرة، واستقلال عن السر** (لا تفرع ولا وصول ذاكرة يعتمد على السر). مستعملة في **Firefox (NSS)** و**نواة Linux**.\n- **Jasmin:** لغة ومترجم لكود **assembly** تشفيري مع إثباتات. السبب: مترجم C قد يحول كوداً **ثابت الزمن** إلى assembly **غير ثابت الزمن** (يضيف تفرعات عند التحسين)؛ Jasmin **يحفظ** ثبات الزمن عبر الترجمة.\n\n### 9) أدوات تحليل القنوات الجانبية (المستوى 2)\n- **ctgrind:** مبني على **Valgrind**؛ نعلّم المدخلات السرية «**undefined**»، فيبلغ عن أي شرط تفرع أو عنوان ذاكرة **يعتمد عليها** ← اختبار آلي لثبات الزمن على مستوى الملف التنفيذي.\n- **dudect:** **إحصائي**: يشغل الدالة مرات كثيرة بفئتين من المدخلات ويطبق **Welch's t-test** على توزيعات الزمن. **بلا instrumentation**، ويقيس العتاد الحقيقي (**cache**، **branch predictor**).\n- **متكاملان:** ctgrind يلتقط التفرعات والوصول المعتمد على السر في الملف؛ dudect يكشف تسريبات من **تأثيرات العتاد** التي لا يراها نموذج ctgrind.\n- **مثال حقيقي:** هجوم **Lucky Thirteen** على CBC MAC-then-encrypt في TLS استغل **فرق توقيت صغيراً** في التحقق من MAC يعتمد على طول الحشو ← ساهم في الانتقال إلى **AEAD** (الجلسة 2).\n\n### 10) Test vectors (المستوى 1)\n- **Test vector:** زوج مدخل/مخرج موثق **يجب** أن يعيده أي تنفيذ صحيح. يتحقق من **الصحة الوظيفية** لا من **الأمان** (هل يحسب بأمان وبلا تسريب؟).\n- **NIST ACVP:** بروتوكول عبر الإنترنت لاختبار التنفيذات آلياً مقابل خوارزميات NIST؛ متجهات مولدة آلياً تشمل **Monte Carlo tests** (المخرجات تُعاد كمدخلات ← تكشف أخطاء إدارة الحالة). شرط مسبق لـ **FIPS 140-3** ← مطلوب فعلياً للبيع للحكومة الأمريكية.\n- **Wycheproof (Google):** آلاف المتجهات لأخطاء التنفيذ المعروفة: RSA بحشو مشوه (**Bleichenbacher oracle**)، ECDSA بقيم حدية، ECDH بـ **نقاط منحنى غير صالحة**، حالات حدية لـ nonce و tag في GCM.\n- **الفرق:** ACVP = الصحة على مدخلات **عادية**؛ Wycheproof = المتانة أمام مدخلات **عدائية**.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n## الجزء الأول: إخفاء الهوية\n\n### 1) Anonymization مقابل Pseudonymization\n| | **Anonymization** | **Pseudonymization** |\n|---|---|---|\n| **العمل** | إزالة/تحويل المعرّفات **بلا رجعة** | استبدال المعرّف **ببديل ثابت** (pseudonym) |\n| **الرجوع للهوية** | **مستحيل** لأي أحد، حتى صاحب البيانات | **ممكن** لمن يملك جدول الربط |\n| **GDPR** | **خارج** نطاق القانون | **ما زالت بيانات شخصية** منظمة (الخطر قلّ فقط) |\n\n- **مثال:** منصة IoT تستبدل الرقم التسلسلي للجهاز بـ token عشوائي، **وتحتفظ بجدول** token ← serial ← هذا **pseudonymization** لا anonymization.\n\n### 2) k-Anonymity و ℓ-Diversity\n- **Quasi-identifiers:** خصائص **لا تعرّف وحدها** (الرمز البريدي، العمر، الجنس) لكنها **مجتمعة** تضيّق الفرد.\n- **k-anonymity:** لكل تركيبة من quasi-identifiers يوجد **k سجلات على الأقل** بنفس التركيبة ← لا يمكن تمييز فرد عن **k − 1** آخرين.\n- **مثال العدادات الذكية:** نعمم العنوان إلى **حي بريدي**، والوقت إلى **نوافذ 6 ساعات**، حتى تغطي كل تركيبة (حي، نافذة) **20 منزلاً على الأقل** (k = 20). البيانات تبقى مفيدة للاتجاهات الإقليمية (مع أن السلاسل الزمنية الدقيقة قد تبقى كاشفة بطرق أخرى).\n- **الهجوم بالتجانس (homogeneity attack):** إذا كانت السجلات **الـ k كلها** تحمل **نفس القيمة الحساسة** (مثلاً كلها استهلاك عالٍ يدل على **جهاز طبي**)، فمن يعرف أن شخصاً في المجموعة **يعرف قيمته بيقين**: حجم المجموعة لا يفيد.\n- **ℓ-diversity:** كل مجموعة تحوي **ℓ قيماً متمايزة ممثلة جيداً** على الأقل لكل خاصية حساسة ← يعالج التجانس مباشرة.\n- **حدود ℓ-diversity:** هجمات **skewness** و **similarity** ← تحسينات مثل **t-closeness**.\n- **الدرس العام:** هذه الضمانات **مرتبطة بنموذج هجوم محدد**، وتظهر هجمات جديدة خارجها. أما **Differential Privacy** فيعطي **حداً رسمياً قابلاً للقياس** يصمد **مهما كانت معرفة المهاجم الخلفية** ← لذلك يُفضَّل في الأنظمة الحديثة.\n\n### 3) Differential Privacy\n- **التعريف:** آلية عشوائية $M$ تحقق $(\\varepsilon, \\delta)$-DP إذا لكل مجموعتي بيانات $D_1$ و $D_2$ **تختلفان في سجل فرد واحد**، ولكل مجموعة مخرجات $S$:\n$$\\Pr[M(D_1) \\in S] \\le e^{\\varepsilon} \\cdot \\Pr[M(D_2) \\in S] + \\delta$$\n- **Pure ε-DP:** $\\delta = 0$.\n- **المعنى:** وجود أو غياب **أي فرد** يغير توزيع المخرجات **بعامل محدود** $e^{\\varepsilon}$ (مع هامش صغير $\\delta$) ← صعب إحصائياً معرفة هل بياناته موجودة أصلاً.\n\n**آلية Laplace (استعلامات IoT التجميعية):** «كم حساساً في هذا الحي أبلغ عن شذوذ اليوم؟»\n- نحسب العدد الحقيقي ونضيف ضجيجاً من $\\mathrm{Lap}(S/\\varepsilon)$ (توزيع Laplace بمقياس $S/\\varepsilon$).\n- $S$ = **حساسية** الاستعلام = أقصى تغير يسببه فرد واحد؛ هنا $S = 1$ (حساس واحد يغير العدد بـ 1 على الأكثر).\n- **$\\varepsilon$ أصغر ← ضجيج أكثر ← خصوصية أقوى**؛ $\\varepsilon$ أكبر ← ضجيج أقل ← خصوصية أضعف: **مقايضة قابلة للضبط**.\n\n**البيانات الاصطناعية (Synthetic data):** ندرب نموذجاً إحصائياً/ML على البيانات الحقيقية الحساسة (غالباً **تحت DP**)، ثم نولد سجلات **اصطناعية** تحفظ الخصائص الإحصائية **دون أي سجل لشخص حقيقي**. تتجاوز شرط حجم المجموعة في k-anonymity، والثمن: **الدقة** حسب جودة النموذج.\n\n## الجزء الثاني: التحقق التشفيري\n\n### 4) لماذا نحتاج إثباتات؟\n- تصميم بروتوكول أو برمجة شيفرة **لا يكفي**: التاريخ مليء بمخططات بدت سليمة ثم كُسرت بأخطاء دقيقة في **التصميم أو التنفيذ أو الافتراضات**.\n- التحقق التشفيري **يثبت** (لا يجادل فقط) أن البروتوكول/الكود يحقق خصائصه.\n- **لماذا لا يكفي ذكر الخاصية (IND-CPA، IND-CCA2، unforgeability)؟** قد تقوم على **حدس خاطئ**. الإثبات بالاختزال (reduction) يجعل **الافتراضات صريحة**، فإذا تغيرت (مثل تهديد الكم، الجلسة 5) نقيّم الأثر **بدقة** لا بالتخمين.\n\n### 5) هرم الضمان التشفيري (الشكل 1): 5 مستويات\n| المستوى | النوع | الأدوات | ماذا يُثبت | الحد الرئيسي |\n|---|---|---|---|---|\n| **1** (الأسهل) | **Test vectors** | **NIST ACVP**، **Wycheproof** | مخرجات صحيحة لمدخلات عادية **وعدائية** | لا يثبت أمان التوقيت أو خصائص أعمق |\n| **2** | **Side-channel analysis** | **ctgrind**، **dudect** | لا تفرعات/وصول ذاكرة **يعتمد على السر** (ملاحَظ) | لا يثبت منطق البروتوكول ولا الصحة الوظيفية |\n| **3** | **Verified implementation** | **F\\***، **HACL\\***، **Jasmin** | الكود **يطابق المواصفة**؛ آمن للذاكرة؛ مستقل عن السر | تغطية الخوارزميات **غير كاملة** بعد |\n| **4** | **Game-based proofs** | **EasyCrypt**، **CryptoVerif** | الأمان **يُختزل لافتراض صعوبة** | يحد عادة **تفاعلاً واحداً** لا بروتوكولاً متعدد الجلسات |\n| **5** (الأقوى) | **Symbolic verification** | **ProVerif**، **Tamarin** | خصائص البروتوكول صحيحة **لكل التنفيذات** تحت Dolev-Yao | التشفير **صندوق أسود مثالي**؛ لا يكشف ضعف البدائيات |\n\n- نشر ناضج: **المستويان 1–2 على الأقل**؛ الأنظمة عالية الضمان (بنى حرجة، IoT طويل العمر): **3–5**.\n- **لا مستوى يغني عن غيره:** بروتوكول مُتحقق رمزياً فوق تنفيذ **غير مُتحقق وغير ثابت الزمن** يحقق أقل بكثير مما يوحي به الهرم: **السلسلة بقوة أضعف حلقة**.\n\n### 6) التحقق الرمزي (المستوى 5)\n- **نموذج Dolev-Yao:** الشبكة = **مهاجم واحد قادر على كل شيء** في الرسائل: يعترض، يحجب، يعيد (replay)، يعيد الترتيب، يحقن. **لكن** البدائيات التشفيرية **صناديق سوداء مثالية**: لا يكسر التشفير ولا يزور التواقيع، ويركّب ويفكك الرسائل التي يملكها بحرية.\n- **ProVerif:** البروتوكول بلغة **applied pi-calculus** (الأطراف الصادقة = عمليات ترسل وتستقبل على قنوات يتحكم فيها المهاجم). الخصائص = استعلامات **reachability** أو **correspondence**، تُترجم إلى **Horn clauses** وتُحل **آلياً**. لا اشتقاق لـ«حقيقة سيئة» ← **مُثبت**؛ يوجد ← يحاول بناء **أثر هجوم (attack trace)**، وقد يقول «لا يمكن الإثبات» لأن التحليل **تقريبي**.\n  - **مثال:** مسودات **TLS 1.3** نُمذجت في ProVerif و Tamarin وتُحقق من **forward secrecy** والمصادقة، وساعد ذلك في كشف عيوب مسودات سابقة.\n- **Tamarin:** البروتوكول = **قواعد إعادة كتابة multiset** على حالة من الحقائق، ومهاجم Dolev-Yao مدمج. وضع **آلي** + **تفاعلي** (المستخدم يوجه شجرة الإثبات ويضيف lemmas). يدعم **نظريات معادلية** (جبر Diffie-Hellman، XOR) و**observational equivalence** (هل نسختان من البروتوكول متمايزتان لأي مهاجم؟) ← مفيد لخصائص **الخصوصية** مثل **unlinkability**.\n  - **مثال:** بروتوكول **5G AKA** (مصادقة الأجهزة بـ SIM) حُلل بـ Tamarin فظهرت **linkability**: مهاجم نشط يتعرف على **نفس الجهاز** عبر الجلسات **دون كسر أي بدائية**.\n- **ما لا تكشفه الأدوات الرمزية:** أي هجوم على **البدائية أو تنفيذها**: **timing side-channel** في AES، **padding oracle**، مولد أرقام عشوائية **ضعيف** يعطي nonces متوقعة.\n\n### 7) الإثباتات الحسابية بالألعاب (المستوى 4)\n- **Security game:** تفاعل رسمي بين **challenger** (يشغل المخطط) و**adversary** (يحاول كسره). اللعبة تشفّر خاصية (مثلاً **IND-CPA**: لا مهاجم فعال يميز تشفير رسالتين اختارهما بميزة غير مهملة).\n- **Security reduction:** أي مهاجم يربح بميزة غير مهملة يمكن استعماله **كدالة فرعية لحل مسألة صعبة** ← الأمان مربوط **بافتراض صعوبة** محدد.\n- **Game hops:** مثال **AES-GCM** آمن كـ AEAD: نستبدل AES **بتبديل عشوائي حقيقي**، ثم نحد احتمال التزوير بخصائص **GHASH**، ونحد الفرق في كل قفزة بحدود PRP/PRF. اللعبة الأخيرة «المثالية» آمنة بوضوح ← المخطط الأصلي آمن **حتى مجموع الحدود**.\n- **EasyCrypt:** مساعد إثبات؛ المشفّر **يكتب** البروتوكول والألعاب والاختزال، ثم إثباتاً **تتحقق منه الآلة**.\n- **CryptoVerif:** **يؤتمت** البحث عن قفزات الألعاب؛ استُعمل لتحليل **TLS 1.3، Signal، SSH**.\n- **لماذا الرمزي أعلى في الهرم رغم أن الحسابي لا يفترض تشفيراً مثالياً؟** الهرم يعكس **النطاق** لا القوة المطلقة: الألعاب تثبت **البدائيات وتركيبها** (عادة تفاعل واحد)، والرمزي يثبت **منطق البروتوكول كاملاً** عبر **كل تسلسلات الرسائل** وجلسات متعددة. **متكاملان**.\n\n### 8) التنفيذات المُتحقق منها (المستوى 3)\n- **Verified implementation:** إثبات آلي أن **سلوك الكود الفعلي** يطابق مواصفة رسمية: **لا مدخل ممكن** يجعله ينحرف (لا مجرد نجاح الاختبارات).\n- **F\\*:** لغة برمجة بأنواع معتمدة (dependently-typed) لكتابة البرامج مع إثباتات صحتها وأمانها، تُستخرج إلى **C أو assembly**.\n- **HACL\\*:** مكتبة بدائيات (ChaCha20-Poly1305، Curve25519، Ed25519، SHA-2...) مكتوبة ومُتحقق منها في F\\*: **صحة وظيفية، أمان ذاكرة، واستقلال عن السر** (لا تفرع ولا وصول ذاكرة يعتمد على السر). مستعملة في **Firefox (NSS)** و**نواة Linux**.\n- **Jasmin:** لغة ومترجم لكود **assembly** تشفيري مع إثباتات. السبب: مترجم C قد يحول كوداً **ثابت الزمن** إلى assembly **غير ثابت الزمن** (يضيف تفرعات عند التحسين)؛ Jasmin **يحفظ** ثبات الزمن عبر الترجمة.\n\n### 9) أدوات تحليل القنوات الجانبية (المستوى 2)\n- **ctgrind:** مبني على **Valgrind**؛ نعلّم المدخلات السرية «**undefined**»، فيبلغ عن أي شرط تفرع أو عنوان ذاكرة **يعتمد عليها** ← اختبار آلي لثبات الزمن على مستوى الملف التنفيذي.\n- **dudect:** **إحصائي**: يشغل الدالة مرات كثيرة بفئتين من المدخلات ويطبق **Welch's t-test** على توزيعات الزمن. **بلا instrumentation**، ويقيس العتاد الحقيقي (**cache**، **branch predictor**).\n- **متكاملان:** ctgrind يلتقط التفرعات والوصول المعتمد على السر في الملف؛ dudect يكشف تسريبات من **تأثيرات العتاد** التي لا يراها نموذج ctgrind.\n- **مثال حقيقي:** هجوم **Lucky Thirteen** على CBC MAC-then-encrypt في TLS استغل **فرق توقيت صغيراً** في التحقق من MAC يعتمد على طول الحشو ← ساهم في الانتقال إلى **AEAD** (الجلسة 2).\n\n### 10) Test vectors (المستوى 1)\n- **Test vector:** زوج مدخل/مخرج موثق **يجب** أن يعيده أي تنفيذ صحيح. يتحقق من **الصحة الوظيفية** لا من **الأمان** (هل يحسب بأمان وبلا تسريب؟).\n- **NIST ACVP:** بروتوكول عبر الإنترنت لاختبار التنفيذات آلياً مقابل خوارزميات NIST؛ متجهات مولدة آلياً تشمل **Monte Carlo tests** (المخرجات تُعاد كمدخلات ← تكشف أخطاء إدارة الحالة). شرط مسبق لـ **FIPS 140-3** ← مطلوب فعلياً للبيع للحكومة الأمريكية.\n- **Wycheproof (Google):** آلاف المتجهات لأخطاء التنفيذ المعروفة: RSA بحشو مشوه (**Bleichenbacher oracle**)، ECDSA بقيم حدية، ECDH بـ **نقاط منحنى غير صالحة**، حالات حدية لـ nonce و tag في GCM.\n- **الفرق:** ACVP = الصحة على مدخلات **عادية**؛ Wycheproof = المتانة أمام مدخلات **عدائية**.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 11) مثال k-anonymity والهجوم بالتجانس بالأرقام\n| الحي | نافذة الوقت | فئة الاستهلاك (حساسة) |\n|---|---|---|\n| D1 | 00–06 | low · mid · high |\n| D1 | 06–12 | **high · high · high** |\n| D2 | 00–06 | low · low · mid |\n\n- كل مجموعة فيها **3 سجلات** ← الجدول **3-anonymous**.\n- لكن مجموعة (D1، 06–12) **متجانسة**: كل قيمها «high». من يعرف أن جاره في D1 والقراءة بين 06 و 12 **يعرف** أن استهلاكه عالٍ ← **تسريب** رغم k = 3.\n- **ℓ-diversity:** أقل عدد قيم متمايزة في مجموعة = **1** ← الجدول **ليس 2-diverse**. نصلحه بتعميم أكبر (دمج النوافذ) أو بتعديل المجموعات.\n\n### 12) Laplace بالأرقام\n- الحساسية $S = 1$:\n  - $\\varepsilon = 1$ ← مقياس $b = 1$.\n  - $\\varepsilon = 0.5$ ← $b = 2$ (الانحراف المعياري $b\\sqrt{2} \\approx 2.83$).\n  - $\\varepsilon = 0.1$ ← $b = 10$ (انحراف ≈ 14.1): خصوصية قوية جداً ودقة أقل.\n- **معنى $e^{\\varepsilon}$:** مع $\\varepsilon = \\ln 3 \\approx 1.10$ ← احتمال أي مخرج يتغير **بثلاثة أضعاف على الأكثر** بإضافة/حذف شخص؛ ومع $\\varepsilon = 0.1$ ← بـ **1.105** فقط (شبه لا فرق).\n\n### 13) كيف تتذكر ترتيب الهرم؟\n- من الأسفل للأعلى: **اختبر ← استمع ← طابق ← اختزل ← نمذج**.\n  - **اختبر** (test vectors) ← **استمع** للتوقيت (side-channel) ← **طابق** الكود مع المواصفة (verified) ← **اختزل** لمسألة صعبة (games) ← **نمذج** البروتوكول كاملاً (symbolic).\n"
+ },
+ "example": {
+  "title": "مثال محلول: نشر بيانات عدادات ذكية + اختيار أدوات التحقق",
+  "src": "course",
+  "md": "**المسألة:** شركة كهرباء تريد: (أ) نشر بيانات استهلاك للباحثين، (ب) إجابة استعلام «كم منزلاً تجاوز 10 kWh اليوم؟»، (ج) التأكد أن مكتبة التشفير في عداداتها سليمة.\n\n**الحل خطوة بخطوة:**\n1. **(أ) لا تكفي إزالة الأسماء مع جدول ربط** ← هذا **pseudonymization** وما زال تحت GDPR.\n2. **k-anonymity:** عمم العنوان إلى **حي** والوقت إلى **نوافذ 6 ساعات** حتى يحوي كل (حي، نافذة) **k = 20** منزلاً.\n3. **افحص التجانس:** إذا كانت قيم مجموعة كلها «استهلاك طبي عالٍ» ← طبّق **ℓ-diversity** (ℓ قيم متمايزة على الأقل في كل مجموعة).\n4. **(ب) Differential privacy:** الحساسية $S = 1$؛ مع $\\varepsilon = 0.5$ نضيف ضجيجاً من $\\mathrm{Lap}(1/0.5) = \\mathrm{Lap}(2)$. $\\varepsilon$ أصغر = خصوصية أقوى ودقة أقل.\n5. **بديل:** **بيانات اصطناعية** من نموذج مدرب تحت DP: لا سجل لمنزل حقيقي.\n6. **(ج) الهرم:** على الأقل **المستوى 1** (ACVP للصحة، Wycheproof للمدخلات العدائية) و**المستوى 2** (ctgrind/dudect لثبات الزمن). ولأن العدادات تعمل 20 سنة (بنية حرجة) ← استعمل **مكتبة مُتحقق منها** مثل **HACL\\*** (المستوى 3)، وبروتوكول اتصال **مُحلَّل بـ ProVerif/Tamarin** (المستوى 5).\n\n**الدرس:** الخصوصية «بحجم المجموعة» تحمي من هجمات **محددة**، و DP يعطي **حداً رياضياً**؛ والأمان التشفيري يحتاج **كل الطبقات** لأن السلسلة بقوة **أضعف حلقة**."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "تطور تقنيات إخفاء الهوية",
+   "nodes": [
+    {
+     "t": "Pseudonymization",
+     "d": "reversible mapping"
+    },
+    {
+     "t": "k-anonymity",
+     "d": "≥ k records per QI combination"
+    },
+    {
+     "t": "ℓ-diversity",
+     "d": "≥ ℓ sensitive values per group"
+    },
+    {
+     "t": "Differential privacy",
+     "d": "formal bound e^ε, any background"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "هرم الضمان التشفيري (الشكل 1): من الأسهل إلى الأقوى",
+   "nodes": [
+    {
+     "t": "1. Test vectors",
+     "d": "NIST ACVP, Wycheproof"
+    },
+    {
+     "t": "2. Side channels",
+     "d": "ctgrind, dudect"
+    },
+    {
+     "t": "3. Verified code",
+     "d": "F*, HACL*, Jasmin"
+    },
+    {
+     "t": "4. Game-based proofs",
+     "d": "EasyCrypt, CryptoVerif"
+    },
+    {
+     "t": "5. Symbolic",
+     "d": "ProVerif, Tamarin (Dolev-Yao)"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Anonymization",
+   "ar": "إزالة المعرّفات بلا رجعة"
+  },
+  {
+   "term": "Pseudonymization",
+   "ar": "استبدال المعرّف ببديل مع إمكانية الرجوع بجدول الربط"
+  },
+  {
+   "term": "Quasi-identifier",
+   "ar": "خاصية لا تعرّف وحدها لكنها تضيّق الفرد مع غيرها"
+  },
+  {
+   "term": "k-anonymity",
+   "ar": "كل تركيبة quasi-identifiers يشترك فيها k سجلات على الأقل"
+  },
+  {
+   "term": "Homogeneity attack",
+   "ar": "كل سجلات المجموعة لها نفس القيمة الحساسة"
+  },
+  {
+   "term": "ℓ-diversity",
+   "ar": "ℓ قيم حساسة متمايزة على الأقل في كل مجموعة"
+  },
+  {
+   "term": "t-closeness",
+   "ar": "تحسين بعد ℓ-diversity ضد skewness و similarity"
+  },
+  {
+   "term": "Differential privacy",
+   "ar": "وجود فرد واحد يغير المخرجات بعامل e^ε على الأكثر"
+  },
+  {
+   "term": "Sensitivity (S)",
+   "ar": "أقصى تغير يسببه فرد واحد في الاستعلام"
+  },
+  {
+   "term": "Laplace mechanism",
+   "ar": "إضافة ضجيج Lap(S/ε) للنتيجة"
+  },
+  {
+   "term": "Synthetic data",
+   "ar": "سجلات اصطناعية من نموذج مدرب على البيانات الحقيقية"
+  },
+  {
+   "term": "Dolev-Yao model",
+   "ar": "مهاجم يتحكم في كل الرسائل لكن التشفير مثالي"
+  },
+  {
+   "term": "ProVerif",
+   "ar": "تحقق رمزي آلي بـ applied pi-calculus و Horn clauses"
+  },
+  {
+   "term": "Tamarin",
+   "ar": "تحقق رمزي بقواعد multiset rewriting، آلي وتفاعلي"
+  },
+  {
+   "term": "Security game / reduction",
+   "ar": "لعبة بين challenger ومهاجم، واختزال لمسألة صعبة"
+  },
+  {
+   "term": "EasyCrypt / CryptoVerif",
+   "ar": "إثبات ألعاب يدوي-آلي / بحث آلي عن قفزات الألعاب"
+  },
+  {
+   "term": "F* / HACL* / Jasmin",
+   "ar": "لغة إثبات / مكتبة مُتحقق منها / assembly ثابت الزمن"
+  },
+  {
+   "term": "ctgrind / dudect",
+   "ar": "كشف التفرعات المعتمدة على السر / اختبار t إحصائي للتوقيت"
+  },
+  {
+   "term": "NIST ACVP / Wycheproof",
+   "ar": "اختبار آلي ضد معايير NIST / متجهات للمدخلات العدائية"
+  },
+  {
+   "term": "Constant-time",
+   "ar": "تنفيذ لا يتغير زمنه أو وصوله للذاكرة حسب السر"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "Anonymization مقابل Pseudonymization",
+   "count": "تعريفان + القانون",
+   "remember": "- **Anonymization:** بلا رجعة، **لا أحد** يعيد الهوية ← **خارج GDPR**.\n- **Pseudonymization:** بديل ثابت، **جدول الربط** يعيدها ← **بيانات شخصية منظمة**.\n- token + جدول ربط = **pseudonymization**.",
+   "exam": "Anonymization irreversibly removes or transforms identifying information so nobody, including the data controller, can recover the identity; properly anonymized data falls outside GDPR. Pseudonymization replaces identifiers with a consistent pseudonym, so whoever holds the mapping can re-identify; it remains regulated personal data. Replacing a device serial number with a token while keeping a lookup table is pseudonymization.",
+   "hook": "**Pseudo = مزيف لكن الدفتر موجود**.",
+   "one": "إذا وُجد جدول ربط فهي pseudonymization لا anonymization."
+  },
+  {
+   "id": "m2",
+   "title": "k-anonymity والهجوم بالتجانس و ℓ-diversity",
+   "count": "تعريفان + هجوم",
+   "remember": "- **k-anonymity:** ≥ **k** سجلات لكل تركيبة quasi-identifiers ← لا تمييز عن **k − 1**.\n- **Homogeneity:** كل الـ k لهم نفس القيمة الحساسة ← تُعرف بيقين.\n- **ℓ-diversity:** ≥ **ℓ** قيم حساسة متمايزة في كل مجموعة.\n- حدودها ← **t-closeness**.",
+   "exam": "A dataset is k-anonymous if every combination of quasi-identifiers is shared by at least k records, so no individual is distinguishable from k - 1 others. The homogeneity attack works when all k records in a group share the same sensitive value: knowing someone is in the group reveals the value. l-diversity requires at least l well-represented distinct sensitive values in every group; skewness and similarity attacks motivated t-closeness.",
+   "hook": "**k = عدد الوجوه المتشابهة، ℓ = عدد الأسرار المختلفة بينها**.",
+   "one": "الحجم لا يكفي إذا كانت المجموعة كلها بنفس السر."
+  },
+  {
+   "id": "m3",
+   "title": "Differential privacy",
+   "count": "معادلة + معنى",
+   "remember": "$$\\Pr[M(D_1) \\in S] \\le e^{\\varepsilon}\\Pr[M(D_2) \\in S] + \\delta$$\n- $D_1, D_2$ تختلفان في **فرد واحد**؛ pure DP: $\\delta = 0$.\n- يصمد **مهما كانت معرفة المهاجم الخلفية** (عكس k-anonymity).",
+   "exam": "A randomized mechanism M is (epsilon, delta)-differentially private if for any two datasets D1 and D2 differing in one individual's record and any output set S: Pr[M(D1) in S] <= e^epsilon * Pr[M(D2) in S] + delta (pure DP when delta = 0). Any single individual changes the output distribution by at most a factor e^epsilon, so it is hard to tell whether their data was included, regardless of the attacker's background knowledge.",
+   "hook": "**فرد واحد = فرق صغير محسوب**.",
+   "one": "DP يضمن رياضياً أن وجودك لا يغير النتيجة إلا قليلاً."
+  },
+  {
+   "id": "m4",
+   "title": "آلية Laplace والبيانات الاصطناعية",
+   "count": "صيغة + مقايضة + بديل",
+   "remember": "- ضجيج $\\mathrm{Lap}(S/\\varepsilon)$؛ العدّ ← $S = 1$.\n- $\\varepsilon$ **أصغر** ← ضجيج **أكثر** ← خصوصية **أقوى**.\n- **Synthetic data:** نموذج (تحت DP) يولد سجلات بلا أشخاص حقيقيين؛ الثمن: الدقة.",
+   "exam": "The Laplace mechanism answers a query with the true value plus noise drawn from Lap(S/epsilon), where S is the query's sensitivity (S = 1 for a count, since one sensor changes it by at most 1). Smaller epsilon means more noise and stronger privacy; larger epsilon means less noise and weaker privacy. Synthetic data trains a model on the sensitive data, often under DP, and generates artificial records with the same statistics and no real individual, at the cost of fidelity.",
+   "hook": "**ε صغير = ضجيج كبير = سر محفوظ**.",
+   "one": "نضيف ضجيجاً بمقياس S/ε لنحمي الأفراد في النتائج التجميعية."
+  },
+  {
+   "id": "m5",
+   "title": "هرم الضمان: المستويات والأدوات",
+   "count": "5 مستويات",
+   "remember": "1. **Test vectors:** ACVP، Wycheproof.\n2. **Side channels:** ctgrind، dudect.\n3. **Verified implementation:** F\\*، HACL\\*، Jasmin.\n4. **Game-based proofs:** EasyCrypt، CryptoVerif.\n5. **Symbolic:** ProVerif، Tamarin.\n- نضج: **1–2** على الأقل؛ عالي الضمان: **3–5**.",
+   "exam": "The cryptographic assurance hierarchy has five levels: (1) test vectors (NIST ACVP, Wycheproof) confirm correct outputs; (2) side-channel analysis (ctgrind, dudect) checks for secret-dependent branches, memory accesses or timing; (3) verified implementations (F*, HACL*, Jasmin) prove the code matches its specification; (4) game-based computational proofs (EasyCrypt, CryptoVerif) reduce security to hardness assumptions; (5) symbolic protocol verification (ProVerif, Tamarin) proves protocol properties for all executions in the Dolev-Yao model. Mature deployments target at least levels 1-2, high-assurance systems levels 3-5.",
+   "hook": "**اختبر، استمع، طابق، اختزل، نمذج**.",
+   "one": "خمسة مستويات من الاختبار البسيط إلى إثبات البروتوكول كاملاً."
+  },
+  {
+   "id": "m6",
+   "title": "حد كل مستوى",
+   "count": "5 حدود",
+   "remember": "1. لا يثبت أمان التوقيت.\n2. لا يثبت المنطق ولا الصحة الوظيفية.\n3. تغطية الخوارزميات ناقصة.\n4. تفاعل واحد عادة، لا جلسات متعددة.\n5. التشفير صندوق أسود ← لا يرى ضعف البدائية.\n- **السلسلة بقوة أضعف حلقة.**",
+   "exam": "Key limitations: test vectors cannot prove timing safety or deeper security; side-channel tools cannot prove protocol logic or functional correctness; verified implementations still have incomplete algorithm coverage; game-based proofs typically bound a single interaction rather than full multi-session protocols; symbolic tools use a black-box crypto model and cannot detect primitive-level weaknesses. No single level replaces the others: the stack is only as strong as its weakest layer.",
+   "hook": "**كل مستوى أعمى عن شيء يراه غيره**.",
+   "one": "لا مستوى يكفي وحده لأن كل واحد يغطي جزءاً."
+  },
+  {
+   "id": "m7",
+   "title": "Dolev-Yao و ProVerif و Tamarin",
+   "count": "نموذج + أداتان + مثالان",
+   "remember": "- **Dolev-Yao:** المهاجم يعترض، يحجب، يعيد، يرتب، يحقن؛ **التشفير مثالي**.\n- **ProVerif:** applied **pi-calculus** ← **Horn clauses** ← آلي؛ مثال **TLS 1.3**.\n- **Tamarin:** **multiset rewriting**، آلي + **تفاعلي**، DH و XOR، **observational equivalence**؛ مثال **5G AKA (linkability)**.",
+   "exam": "In the Dolev-Yao model a single attacker controls every message (intercept, block, replay, reorder, inject) but cryptographic primitives are perfect black boxes. ProVerif encodes protocols in the applied pi-calculus and solves reachability or correspondence queries via Horn clauses automatically; it was used on TLS 1.3 drafts. Tamarin uses multiset rewriting rules, supports interactive proofs, Diffie-Hellman and XOR theories and observational equivalence; it revealed linkability in 5G AKA.",
+   "hook": "**Pro = pi، Tam = rewriting**.",
+   "one": "الأدوات الرمزية تثبت منطق البروتوكول ضد مهاجم يملك الشبكة."
+  },
+  {
+   "id": "m8",
+   "title": "الإثباتات بالألعاب",
+   "count": "لعبة + اختزال + أداتان",
+   "remember": "- **Game:** challenger مقابل adversary (مثلاً IND-CPA).\n- **Reduction:** مهاجم ناجح ← يحل **مسألة صعبة**.\n- **Game hops:** AES ← تبديل عشوائي ← حد GHASH ← لعبة مثالية.\n- **EasyCrypt** (إثبات تتحقق منه الآلة) · **CryptoVerif** (آلي؛ TLS 1.3، Signal، SSH).",
+   "exam": "A security game is a formal interaction between a challenger running the scheme and an adversary trying to break it, encoding a property such as IND-CPA. A reduction shows that any efficient adversary with non-negligible advantage can be used to solve a hard problem. Proofs proceed by game hops (e.g. AES-GCM: replace AES by a random permutation, bound forgeries with GHASH) until an ideal game. EasyCrypt checks user-written proofs; CryptoVerif automates the hop search and was applied to TLS 1.3, Signal and SSH.",
+   "hook": "**من اللعبة الحقيقية إلى المثالية بقفزات صغيرة**.",
+   "one": "نربط أمان المخطط بصعوبة مسألة معروفة."
+  },
+  {
+   "id": "m9",
+   "title": "التنفيذ المُتحقق وأدوات القنوات الجانبية",
+   "count": "3 + 2",
+   "remember": "- **F\\*:** برامج + إثباتات ← C/asm.\n- **HACL\\*:** صحة + أمان ذاكرة + **استقلال عن السر**؛ في Firefox و Linux.\n- **Jasmin:** يحفظ **ثبات الزمن** عبر الترجمة.\n- **ctgrind:** Valgrind، السر «undefined».\n- **dudect:** **Welch's t-test** على الزمن، عتاد حقيقي.",
+   "exam": "F* is a dependently typed language for programs with proofs, extractable to C or assembly. HACL* is an F*-verified crypto library with proofs of functional correctness, memory safety and secret independence, deployed in Firefox (NSS) and the Linux kernel. Jasmin preserves constant-time properties through compilation to assembly. ctgrind, built on Valgrind, marks secrets as undefined and reports dependent branches or addresses; dudect applies Welch's t-test to timing distributions of two input classes on real hardware.",
+   "hook": "**Valgrind يرى الكود، dudect يسمع الساعة**.",
+   "one": "نثبت أن الكود يطابق المواصفة ولا يسرب السر بالتوقيت."
+  },
+  {
+   "id": "m10",
+   "title": "Test vectors: ACVP و Wycheproof",
+   "count": "تعريف + أداتان",
+   "remember": "- **Test vector:** مدخل/مخرج موثق ← **صحة** لا **أمان**.\n- **ACVP:** NIST، **Monte Carlo**، شرط لـ **FIPS 140-3**.\n- **Wycheproof:** Google، مدخلات **عدائية** (Bleichenbacher، نقاط منحنى غير صالحة، GCM).",
+   "exam": "A test vector is a documented input-output pair that any correct implementation must reproduce; it validates functional correctness, not security. NIST ACVP tests implementations automatically against NIST algorithms with generated vectors including Monte Carlo tests and is a prerequisite for FIPS 140-3. Google's Wycheproof provides thousands of adversarial vectors for known pitfalls: malformed RSA padding (Bleichenbacher), edge-case ECDSA signatures, invalid ECDH curve points, GCM nonce and tag cases.",
+   "hook": "**ACVP = الطريق العادي، Wycheproof = الطريق المفخخ**.",
+   "one": "المتجهات تثبت الصحة، و Wycheproof يختبر المدخلات العدائية."
+  }
+ ],
+ "mistakes": [
+  "اعتبار البيانات بعد استبدال المعرّف بـ token **مجهولة الهوية** مع الاحتفاظ بالجدول: هي **pseudonymized** وما زالت تحت GDPR.",
+  "قول إن k-anonymity كبير يحمي دائماً: **الهجوم بالتجانس** يكشف القيمة إذا تشابهت القيم الحساسة.",
+  "عكس اتجاه ε: **ε أصغر = خصوصية أقوى** (ضجيج أكثر)، لا العكس.",
+  "نسيان الحساسية: مقياس Laplace هو $S/\\varepsilon$ لا $1/\\varepsilon$ دائماً.",
+  "قول إن ProVerif/Tamarin يكشفان **timing attack** أو padding oracle: لا، التشفير عندهما **صندوق أسود مثالي**.",
+  "قول إن test vectors **تثبت الأمان**: تثبت **الصحة الوظيفية** فقط.",
+  "الخلط بين الأدوات والمستويات: ctgrind/dudect = **2**، F\\*/HACL\\*/Jasmin = **3**، EasyCrypt/CryptoVerif = **4**، ProVerif/Tamarin = **5**."
+ ],
+ "think": [
+  {
+   "q": "k-anonymity محقق تماماً، فكيف يتسرب شيء بالهجوم بالتجانس؟",
+   "a": "إذا كانت السجلات الـ k في مجموعة **كلها بنفس القيمة الحساسة** (مثلاً استهلاك يدل على جهاز طبي)، فمن يعرف أن شخصاً في تلك المجموعة **يعرف قيمته بيقين**. حجم المجموعة لا يساعد ← **ℓ-diversity**."
+  },
+  {
+   "q": "لماذا يضع الهرم الأدوات الرمزية أعلى من إثباتات الألعاب الحسابية؟",
+   "a": "الهرم يعكس **النطاق** لا القوة المطلقة: الألعاب تثبت **البدائيات وتركيبها** (عادة تفاعل واحد) تحت افتراضات حسابية؛ الرمزي يثبت **منطق البروتوكول كاملاً** عبر كل تسلسلات الرسائل وجلسات متعددة ضد مهاجم قوي. **متكاملان**."
+  },
+  {
+   "q": "ما نوع الهجمات الذي لا تستطيع ProVerif و Tamarin كشفه بنيوياً؟",
+   "a": "كل هجوم على **البدائية أو تنفيذها**: قناة جانبية زمنية في AES، padding oracle، مولد عشوائي ضعيف يعطي nonces متوقعة. هذه تتجاوز البروتوكول بمهاجمة التشفير الذي يعتبره النموذج الرمزي **صندوقاً أسود مثالياً**؛ لذلك نحتاج المستويات 1–3."
+  }
+ ],
+ "check": [
+  {
+   "id": "sec-07-q1",
+   "type": "mcq",
+   "q": "A platform replaces device serial numbers with random tokens and keeps a token-to-serial table. This is:",
+   "options": [
+    "Anonymization",
+    "Pseudonymization",
+    "Differential privacy",
+    "k-anonymity"
+   ],
+   "answer": 1,
+   "explain": "قابل للرجوع بالجدول."
+  },
+  {
+   "id": "sec-07-q2",
+   "type": "tf",
+   "q": "Properly anonymized data falls outside the scope of the GDPR, while pseudonymized data remains regulated.",
+   "answer": true,
+   "explain": "صحيح كما في الدرس."
+  },
+  {
+   "id": "sec-07-q3",
+   "type": "mcq",
+   "q": "In a k-anonymous dataset, each individual is indistinguishable from at least:",
+   "options": [
+    "k others",
+    "k − 1 others",
+    "k + 1 others",
+    "ℓ others"
+   ],
+   "answer": 1,
+   "explain": "k سجلات بنفس التركيبة ← الفرد + k − 1 آخرين."
+  },
+  {
+   "id": "sec-07-q4",
+   "type": "mcq",
+   "q": "Which attack does ℓ-diversity directly patch?",
+   "options": [
+    "Replay attack",
+    "Homogeneity attack",
+    "Padding oracle",
+    "Linkability in 5G"
+   ],
+   "answer": 1,
+   "explain": "يفرض تنوع القيم الحساسة في كل مجموعة."
+  },
+  {
+   "id": "sec-07-q5",
+   "type": "mcq",
+   "q": "For a counting query (sensitivity S = 1) with ε = 0.5, the Laplace noise scale is:",
+   "options": [
+    "0.5",
+    "1",
+    "2",
+    "5"
+   ],
+   "answer": 2,
+   "explain": "S/ε = 1/0.5 = 2."
+  },
+  {
+   "id": "sec-07-q6",
+   "type": "tf",
+   "q": "Increasing ε in differential privacy adds more noise and gives stronger privacy.",
+   "answer": false,
+   "explain": "خطأ: ε أكبر = ضجيج أقل وخصوصية أضعف."
+  },
+  {
+   "id": "sec-07-q7",
+   "type": "mcq",
+   "q": "In the Dolev-Yao model, the attacker CANNOT:",
+   "options": [
+    "Replay messages",
+    "Inject messages",
+    "Break encryption without the key",
+    "Reorder messages"
+   ],
+   "answer": 2,
+   "explain": "البدائيات مثالية؛ يتحكم فقط في الرسائل."
+  },
+  {
+   "id": "sec-07-q8",
+   "type": "mcq",
+   "q": "Which tool belongs to level 2 (side-channel analysis)?",
+   "options": [
+    "Tamarin",
+    "dudect",
+    "EasyCrypt",
+    "Wycheproof"
+   ],
+   "answer": 1,
+   "explain": "dudect (و ctgrind) = المستوى 2."
+  },
+  {
+   "id": "sec-07-q9",
+   "type": "mcq",
+   "q": "HACL* provides machine-checked proofs of:",
+   "options": [
+    "Only performance",
+    "Functional correctness, memory safety and secret independence",
+    "Protocol unlinkability",
+    "FIPS 140-3 certification"
+   ],
+   "answer": 1,
+   "explain": "مكتبة مُتحقق منها في F*."
+  },
+  {
+   "id": "sec-07-q10",
+   "type": "mcq",
+   "q": "Why does Jasmin target assembly rather than C?",
+   "options": [
+    "Assembly is easier to read",
+    "C compilers may turn constant-time C into non-constant-time assembly",
+    "C has no cryptographic libraries",
+    "To support the Dolev-Yao model"
+   ],
+   "answer": 1,
+   "explain": "التحسينات قد تضيف تفرعات."
+  },
+  {
+   "id": "sec-07-q11",
+   "type": "tf",
+   "q": "Test vectors validate functional correctness but not security properties such as timing safety.",
+   "answer": true,
+   "explain": "صحيح."
+  },
+  {
+   "id": "sec-07-q12",
+   "type": "mcq",
+   "q": "Which analysis revealed linkability in the 5G AKA protocol?",
+   "options": [
+    "ProVerif on TLS",
+    "Tamarin",
+    "dudect",
+    "NIST ACVP"
+   ],
+   "answer": 1,
+   "explain": "Tamarin، دون كسر أي بدائية."
+  },
+  {
+   "id": "sec-07-q13",
+   "type": "mcq",
+   "q": "Wycheproof differs from NIST ACVP mainly because it tests:",
+   "options": [
+    "Normal inputs only",
+    "Robustness against adversarial inputs (known pitfalls)",
+    "Protocol logic",
+    "Hardware timing"
+   ],
+   "answer": 1,
+   "explain": "متجهات لأخطاء معروفة: Bleichenbacher، نقاط غير صالحة..."
+  },
+  {
+   "id": "sec-07-q14",
+   "type": "short",
+   "q": "Define (ε, δ)-differential privacy and explain the role of ε.",
+   "model": "A randomized mechanism M is (ε, δ)-DP if for any datasets D1, D2 differing in one individual's record and any output set S: Pr[M(D1) ∈ S] ≤ e^ε · Pr[M(D2) ∈ S] + δ (pure DP when δ = 0). ε bounds how much one individual can change the output distribution: smaller ε means more noise (e.g. Laplace with scale S/ε) and stronger privacy, larger ε less noise and weaker privacy."
+  },
+  {
+   "id": "sec-07-q15",
+   "type": "short",
+   "q": "Why is no single level of the assurance hierarchy sufficient?",
+   "model": "Each level has a blind spot: test vectors do not prove timing safety, side-channel tools do not prove logic or correctness, verified implementations have incomplete coverage, game-based proofs usually bound one interaction, and symbolic tools treat crypto as a perfect black box. A symbolically verified protocol on a non-constant-time implementation is weak, because the stack is only as strong as its weakest layer."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Anonymization vs Pseudonymization",
+   "back": "بلا رجعة، خارج GDPR · جدول ربط، بيانات شخصية"
+  },
+  {
+   "front": "k-anonymity",
+   "back": "≥ k سجلات لكل تركيبة QI · لا تمييز عن k − 1"
+  },
+  {
+   "front": "Homogeneity attack",
+   "back": "كل المجموعة بنفس القيمة الحساسة ← ℓ-diversity"
+  },
+  {
+   "front": "(ε, δ)-DP",
+   "back": "Pr[M(D1)∈S] ≤ e^ε·Pr[M(D2)∈S] + δ"
+  },
+  {
+   "front": "Laplace mechanism",
+   "back": "Lap(S/ε) · ε صغير = خصوصية أقوى"
+  },
+  {
+   "front": "Synthetic data",
+   "back": "نموذج (تحت DP) يولد سجلات بلا أشخاص حقيقيين"
+  },
+  {
+   "front": "المستوى 1",
+   "back": "Test vectors: NIST ACVP (FIPS 140-3)، Wycheproof"
+  },
+  {
+   "front": "المستوى 2",
+   "back": "ctgrind (Valgrind) · dudect (Welch's t-test)"
+  },
+  {
+   "front": "المستوى 3",
+   "back": "F* · HACL* (Firefox, Linux) · Jasmin (constant-time asm)"
+  },
+  {
+   "front": "المستوى 4",
+   "back": "EasyCrypt · CryptoVerif · game hops · reduction"
+  },
+  {
+   "front": "المستوى 5",
+   "back": "ProVerif (pi-calculus) · Tamarin (multiset rewriting) · Dolev-Yao"
+  },
+  {
+   "front": "Lucky Thirteen",
+   "back": "فرق توقيت في MAC حسب الحشو ← الانتقال إلى AEAD"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Where We Are",
+   "where": "الفكرة",
+   "ok": true
+  },
+  {
+   "src": "1 Definition: Anonymization vs Pseudonymization + GDPR example",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "1.1 k-anonymity + smart-meter example",
+   "where": "الشرح 2، للحفظ 2، أعمق 11",
+   "ok": true
+  },
+  {
+   "src": "Think about it: homogeneity attack",
+   "where": "الشرح 2، فكّر 1",
+   "ok": true
+  },
+  {
+   "src": "Definition: ℓ-diversity + Think about it (t-closeness, lesson)",
+   "where": "الشرح 2، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "1.2 (ε, δ)-differential privacy",
+   "where": "الشرح 3، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Example: Laplace mechanism",
+   "where": "الشرح 3، للحفظ 4، أعمق 12",
+   "ok": true
+  },
+  {
+   "src": "Example: synthetic data",
+   "where": "الشرح 3، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "2 Why proofs are necessary + Think about it",
+   "where": "الشرح 4",
+   "ok": true
+  },
+  {
+   "src": "Figure 1: five-level assurance hierarchy",
+   "where": "الشرح 5، المخطط 2، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "3 Dolev-Yao model",
+   "where": "الشرح 6، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "3.1 ProVerif + TLS 1.3 example",
+   "where": "الشرح 6، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "3.2 Tamarin + 5G AKA example",
+   "where": "الشرح 6، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Think about it: what symbolic tools cannot detect",
+   "where": "الشرح 6، فكّر 3",
+   "ok": true
+  },
+  {
+   "src": "4 Security game framework + game hops (AES-GCM)",
+   "where": "الشرح 7، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "EasyCrypt + CryptoVerif",
+   "where": "الشرح 7، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Think about it: why symbolic is higher",
+   "where": "الشرح 7، فكّر 2",
+   "ok": true
+  },
+  {
+   "src": "5 Verified implementations: F*, HACL*, Jasmin",
+   "where": "الشرح 8، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "6 Side-channel tools: ctgrind, dudect + Lucky Thirteen",
+   "where": "الشرح 9، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "7 Test vectors: ACVP, Wycheproof",
+   "where": "الشرح 10، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "8 Comparing the five levels (table)",
+   "where": "الشرح 5، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Session Summary",
+   "where": "الفكرة",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "عنوان الملف «IAM II: Anonymization & CV» بينما الجلسة نفسها عنوانها «Anonymization & Cryptographic Verification»: CV = Cryptographic Verification.",
+  "خاتمة الجلسة 12 تصف الجلستين 6–7 بـ «anonymization, multi-party computation»، لكن الجلسة 7 لا تذكر MPC إطلاقاً (تتكلم عن التحقق التشفيري). اعتمدنا محتوى الجلسة 7 نفسها.",
+  "مثال الجدول (k = 3 والتجانس) وأرقام Laplace (b = 2، 10) من عندنا للفهم، وموسومة «توضيح إضافي»."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "نصفان: **إخفاء الهوية**: كيف نشارك البيانات دون كشف أصحابها؟ و**التحقق التشفيري**: كيف نتأكد أن التشفير مكتوب وصحيح وآمن؟",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "تطور تقنيات إخفاء الهوية",
+    "items": [
+     {
+      "t": "Pseudonymization",
+      "d": "reversible mapping"
+     },
+     {
+      "t": "k-anonymity",
+      "d": "≥ k records per QI combination"
+     },
+     {
+      "t": "ℓ-diversity",
+      "d": "≥ ℓ sensitive values per group"
+     },
+     {
+      "t": "Differential privacy",
+      "d": "formal bound e^ε, any background"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "هرم الضمان التشفيري (الشكل 1): من الأسهل إلى الأقوى",
+    "items": [
+     {
+      "t": "1. Test vectors",
+      "d": "NIST ACVP, Wycheproof"
+     },
+     {
+      "t": "2. Side channels",
+      "d": "ctgrind, dudect"
+     },
+     {
+      "t": "3. Verified code",
+      "d": "F*, HACL*, Jasmin"
+     },
+     {
+      "t": "4. Game-based proofs",
+      "d": "EasyCrypt, CryptoVerif"
+     },
+     {
+      "t": "5. Symbolic",
+      "d": "ProVerif, Tamarin (Dolev-Yao)"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "اعتبار البيانات بعد استبدال المعرّف بـ token **مجهولة الهوية** مع الاحتفاظ بالجدول: هي **pseudonymized** وما زالت تحت GDPR.",
+   "قول إن k-anonymity كبير يحمي دائماً: **الهجوم بالتجانس** يكشف القيمة إذا تشابهت القيم الحساسة.",
+   "عكس اتجاه ε: **ε أصغر = خصوصية أقوى** (ضجيج أكثر)، لا العكس."
+  ],
+  "lesson": [
+   {
+    "h": "الإخفاء والاسم المستعار",
+    "md": "الإخفاء التام بلا رجعة، فلا أحد يعيد الهوية، ولذلك يخرج من GDPR. والاسم المستعار بديل ثابت يمكن عكسه بالمفتاح، فيبقى بيانات شخصية.",
+    "v": 0
+   },
+   {
+    "h": "طريقة k-anonymity",
+    "md": "كل تركيبة من أشباه المعرّفات تتكرر في $k$ سجلات على الأقل. لكن إذا كانت القيمة الحساسة نفسها في كل المجموعة يكشفها **هجوم التجانس**، والحل ℓ-diversity."
+   },
+   {
+    "h": "الخصوصية التفاضلية",
+    "md": "النتيجة تكاد لا تتغير إذا أضفنا أو حذفنا **فرداً واحداً**. نضيف ضجيج Laplace بحجم الحساسية على $\\varepsilon$، وكلما صغر $\\varepsilon$ زاد الضجيج وزادت الخصوصية."
+   },
+   {
+    "h": "هرم الضمان",
+    "md": "من الأسهل إلى الأقوى: متجهات الاختبار، ثم أدوات القنوات الجانبية، ثم التنفيذ المتحقق منه، ثم إثبات البروتوكول، ثم الإثبات بالألعاب. ولكل مستوى حد لا يثبته.",
+    "v": 1
+   },
+   {
+    "h": "نموذج Dolev-Yao",
+    "md": "المهاجم يتحكم في الشبكة: يعترض ويحجب ويعيد ويحقن، لكن التشفير مثالي. وأداتا ProVerif و Tamarin تفحصان البروتوكول بهذا النموذج آلياً."
+   },
+   {
+    "h": "الألعاب ومتجهات الاختبار",
+    "md": "الإثبات باللعبة: لو نجح المهاجم لحلّ مسألة صعبة، وهذا هو الاختزال. ومتجهات الاختبار مثل ACVP و Wycheproof تثبت **الصحة** لا الأمان."
+   }
+  ]
+ }
+}

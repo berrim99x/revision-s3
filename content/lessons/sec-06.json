@@ -1,0 +1,779 @@
+{
+ "id": "sec-06",
+ "module": "sec",
+ "n": 6,
+ "title": "إدارة الهوية والوصول (1): المصادقة، التفويض، دورة حياة الهوية، والشهادات على نطاق الأسطول",
+ "titleSrc": "Identity & Access Management I (authentication, authorization, identity management, certificate management at fleet scale, federated identity, zero trust)",
+ "source": {
+  "file": "session06_IAM_I.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 6 of 12"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "comparisons",
+  "process"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**في امتحان 2025/26 (الأستاذ السابق):** QCM 9 (المصادقة يمكن أن تستعمل **شهادات أو tokens أو كلمات مرور**)، سؤال قصير 5 (**replay attack** وعلاجه بـ **nonce** و timestamp و session token)، والقسم C: دور **PKI** في مصادقة IoT، و**mutual authentication** كعلاج لهجوم على البيت الذكي. كلها موجودة هنا بتفصيل أكبر.",
+ "idea": "**IAM** يجيب عن سؤالين مستقلين:\n- **المصادقة (Authentication):** من أنت؟ (كلمة مرور، MFA، mTLS، بصمة، challenge-response، TOTP).\n- **التفويض (Authorization):** ماذا يُسمح لك أن تفعل؟ (RBAC، ABAC، OAuth 2.0 tokens).\nثم **دورة حياة الهوية** (إنشاء ← استعمال ← تدوير ← إلغاء)، و**إدارة الشهادات آلياً** (EST)، و**Zero Trust**: لا ثقة بسبب الموقع في الشبكة.",
+ "quick": [
+  "Authentication vs authorization",
+  "Know / Have / Are",
+  "MFA = 2+ categories",
+  "Default passwords (Mirai)",
+  "Mutual authentication",
+  "mTLS (5 steps)",
+  "Remote attestation",
+  "Fuzzy extractor (R, P)",
+  "Challenge-response: r = MAC(K, c)",
+  "Fresh nonce",
+  "TOTP: C = ⌊(T − T0)/X⌋",
+  "RBAC",
+  "Least privilege",
+  "ABAC",
+  "OAuth 2.0 access token",
+  "Scopes + expiry",
+  "JWT",
+  "Identity lifecycle",
+  "Secure element / TPM",
+  "Factory CA in HSM",
+  "EST (RFC 7030)",
+  "EST-coaps (RFC 9148)",
+  "Short-lived certificates",
+  "Renew at ~2/3 validity",
+  "Federated identity",
+  "Zero trust",
+  "BeyondCorp"
+ ],
+ "analogy": "**مبنى شركة:**\n- **المصادقة** = حارس الباب يتأكد **من أنت** (بطاقتك + وجهك + رمز سري).\n- **التفويض** = بعد الدخول، بطاقتك تفتح **مكتبك فقط**، لا غرفة الخزنة.\n- **mTLS** = أنت تتأكد أن الحارس حقيقي، والحارس يتأكد أنك موظف حقيقي.\n- **Challenge-response** = الحارس يسألك سؤالاً **جديداً كل مرة**، فلا ينفع تسجيل جوابك القديم.\n- **OAuth token** = بطاقة زائر: تفتح باباً واحداً وتنتهي **اليوم**؛ إن سُرقت فالضرر محدود.\n- **دورة الحياة** = بطاقة تُطبع يوم التوظيف، تُجدد، وتُلغى يوم المغادرة.\n- **Zero Trust** = حتى داخل المبنى، كل باب يطلب بطاقتك من جديد.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) المصادقة مقابل التفويض ⭐\n| | **Authentication** (المصادقة) | **Authorization** (التفويض) |\n|---|---|---|\n| **السؤال** | «من (أو ما) أنت؟» | «ماذا يُسمح لك أن تفعل؟» |\n| **العمل** | التحقق من **هوية مُدّعاة** | منح أو رفض **أفعال محددة** لهوية **مصادَق عليها** |\n\n- **مستقلان منطقياً:** يمكن مصادقة مستخدم بشكل ممتاز وعدم منحه أي صلاحية، أو مصادقته **بضعف** ومنحه صلاحيات **واسعة** (تركيبة **خطيرة**).\n\n**العوامل الثلاثة (الشكل 1):**\n| العامل | أمثلة | الضعف |\n|---|---|---|\n| **شيء تعرفه** (Know) | كلمة مرور، PIN، سؤال أمان | يُخمَّن، يُصطاد (phishing)، يُسرَّب |\n| **شيء تملكه** (Have) | token عتادي / تطبيق TOTP، بطاقة ذكية، مفتاح مربوط بالجهاز | يضيع، يُسرق، يُستنسخ |\n| **شيء أنت هو** (Are) | بصمة، قزحية/وجه، نمط الصوت | **لا يمكن إلغاؤه أو إعادة إصداره** |\n\n- **MFA / 2FA:** عاملان أو أكثر **من فئات مختلفة** (لا نفس الفئة مرتين). هذا ما يجعلها أقوى فعلاً.\n\n### 2) المصادقة البسيطة (عامل واحد)\n- تتحقق من عامل واحد، غالباً **ما تعرفه** (كلمة مرور).\n- **لماذا ضعيفة خصوصاً في IoT؟** المصنعون يشحنون **نفس كلمة المرور الافتراضية** لكل خط الإنتاج (**Mirai**، الجلسة 1)، الأجهزة **بلا واجهة** لإدخال كلمة قوية، والمستخدمون **نادراً ما يغيرون** الافتراضية.\n\n### 3) المصادقة المتبادلة (Mutual Authentication) ⭐\n- **One-way:** طرف واحد يثبت هويته (المتصفح يتحقق من شهادة الخادم، والخادم لا يتحقق من المتصفح).\n- **Mutual:** **الطرفان** يثبتان هويتهما قبل اعتبار الجلسة قائمة.\n\n**mTLS (الشكل 2):**\n1. Device ← **ClientHello**.\n2. Server ← **ServerHello + شهادة الخادم**.\n3. Server ← **CertificateRequest** (يطلب شهادة الجهاز).\n4. Device ← **شهادة الجهاز + إثبات امتلاك المفتاح الخاص**.\n5. الطرفان **يتحققان من سلسلة شهادات** الآخر ← جلسة مصادق عليها في الاتجاهين.\n\n- **لماذا تحتاجها بوابات IoT؟** مع TLS أحادي الاتجاه، الخلفية لا تتحقق من الجهاز ← **جهاز مزيف** يتصل و**يحقن قياسات كاذبة**. في IoT الصناعي والبنى الحرجة: «هل هذا الخادم الحقيقي؟» و«هل هذا جهاز مخوَّل؟» **بنفس الأهمية**.\n- **ماذا يثبت mTLS وماذا لا يثبت؟** يثبت أن الطرف **يملك المفتاح الخاص** لشهادة صادرة من CA موثوق. **لا يثبت** أن الـ firmware سليم الآن، ولا أن الجهاز لم يُعبث به بعد إصدار الشهادة، ولا أن الشهادة **لم تُلغَ** (إلا إذا فُحص الإلغاء). المصادقة = هوية **في لحظة**، لا ثقة **مستمرة** ← لذلك نضيف **remote attestation** فوقها لا بدلها.\n\n### 4) المصادقة البيومترية و Fuzzy Extractor\n- قراءات البصمة **لا تتطابق بتاً ببت** بين التسجيل والتحقق (ضجيج الحساس، تغير طبيعي).\n- **Fuzzy extractor:** من قراءة التسجيل $w$ يُخرج **مفتاحاً ثابتاً عشوائياً** $R$ و**بيانات مساعدة عامة** $P$. عند التحقق، من قراءة قريبة $w'$ (ضمن حد خطأ) نعيد بناء **نفس** $R$ من $w'$ و $P$، رغم أن $w' \\neq w$. و $P$ وحده يكشف **قدراً صغيراً محدوداً** فقط عن $R$ أو $w$.\n- **لا نخزن البصمة الخام أبداً:** البصمة **لا تُعاد** (لديك عدد ثابت من الأصابع مدى الحياة). نخزن فقط $P$ و **hash لـ $R$**؛ تسريب القاعدة لا يكشف بصمات قابلة للاستعمال.\n\n### 5) Challenge-Response و TOTP ⭐\n**Challenge-response:**\n1. المتحقق يرسل **تحدياً عشوائياً جديداً** $c$ (غير متوقع، لا يتكرر).\n2. المدعي يحسب $r = \\mathrm{MAC}(K, c)$ بمفتاح متماثل مشترك $K$، ويرسل $r$.\n3. المتحقق يحسب $\\mathrm{MAC}(K, c)$ بنفسه ويقارن.\n- لأن $c$ **جديد كل مرة**، الرد المسجل **لا يُعاد استعماله** (ضد **replay**). إذا أعاد المتحقق نفس $c$، يصير المخطط **كلمة مرور ثابتة قابلة للإعادة**.\n\n**TOTP (Time-based One-Time Password):**\n- سر مشترك $K$ (يُنشأ مرة عند التسجيل) والوقت $T$ (Unix).\n- **العداد:** $C = \\lfloor (T - T_0)/X \\rfloor$، عادة $X = 30$ ثانية.\n- **الرمز:** $OTP = \\mathrm{Truncate}(\\mathrm{HMAC}(K, C)) \\bmod 10^d$، عادة $d = 6$ أرقام.\n- يتغير كل $X$ ثانية، ويُحسب مستقلاً عند الطرفين **دون أي اتصال شبكي** وقت التحقق (يكفي $K$ وساعة متزامنة).\n- **في IoT:** عامل «ما تملكه» خفيف للأجهزة **المقيدة أو المتقطعة الاتصال**، مثلاً فني يوافق على **firmware rollback** في الميدان: هاتفه والجهاز يحسبان نفس الرمز.\n- **إذا سُرقت قاعدة أسرار TOTP؟** المهاجم يولّد رموزاً **صحيحة لكل الحسابات إلى الأبد**، لأن $K$ **سر متماثل** لا hash أحادي الاتجاه. أما تسريب كلمات مرور **مُجزأة (hashed)** فيسمح فقط بالتخمين offline. لذلك أسرار TOTP تحتاج حماية المفاتيح الطويلة: **تشفير عند التخزين** ووصول مقيد.\n\n### 6) التفويض: RBAC و ABAC\n- **RBAC (Role-Based Access Control):** الصلاحيات تُعطى **للأدوار**، والهويات تُعطى أدواراً.\n  - رسمياً: $role\\_perms: R \\to 2^P$ و $identity\\_roles: I \\to 2^R$؛ الهوية $i$ تملك الصلاحية $p$ إذا $p \\in role\\_perms(r)$ لدور ما $r \\in identity\\_roles(i)$.\n- **مثال:** بدل منح «دفع تحديثات firmware» لـ 50 فنياً واحداً واحداً، ننشئ دور **Firmware Administrator** ونسند الفنيين إليه. إذا تغير فريق فني ← نغير دوره فقط.\n- **Least privilege:** كل دور يحمل **أقل الصلاحيات الضرورية** (دور الفني لا يعدل الفواتير ولا يحذف الأساطيل).\n- **حدود RBAC:** الشروط **السياقية الدقيقة**: «الفني يدفع التحديثات لكن **لأجهزة منطقته فقط** و**في نوافذ الصيانة**». في RBAC تحتاج أدواراً ضيقة كثيرة جداً (منطقة × نافذة زمنية) ← **ABAC** يقيّم سياسات على **خصائص** المستخدم والمورد والسياق.\n\n### 7) OAuth 2.0 (تفويض بالـ tokens)\n- **Access token:** خادم التفويض يصدره للعميل بعد **المصادقة والموافقة**، ويحمل **نطاقات (scopes)** و**وقت انتهاء**.\n- إذا كان **مستقلاً وموقعاً** (مثل **JWT**)، خادم الموارد (API السحابة) يتحقق من **التوقيع والنطاقات والانتهاء محلياً** دون سؤال خادم التفويض في كل طلب.\n- **مثال القفل الذكي:** صاحب البيت يريد أن يسمح لتطبيق المصنع بفتح الباب عن بعد **دون إعطائه كلمة مروره**. مع **authorization-code flow** يصادق مباشرة مع منصة القفل، فتصدر للتطبيق token محدوداً: «**يطلب الفتح، لا يغير الإعدادات، لا يضيف أقفالاً**». التطبيق **لا يرى** الاعتماد الطويل الأمد أبداً.\n- **token مسروق مقابل كلمة مرور مسروقة:** token «فتح فقط» ينتهي بعد **24 ساعة** ← ضرر محدود في **النطاق والمدة**. كلمة المرور المسروقة ← وصول **كامل وغير محدود المدة** حتى يغيرها صاحبها. النطاق والانتهاء **يحدّان نصف قطر الانفجار (blast radius)**.\n\n### 8) إدارة الهوية: دورة الحياة\n| المرحلة | المعنى |\n|---|---|\n| **Provisioning** | إنشاء الهوية واعتماداتها (مثلاً **عند التصنيع**) |\n| **Active use** | أحداث المصادقة والتفويض أثناء التشغيل |\n| **Credential rotation** | استبدال المفاتيح/الشهادات **دورياً أو عند الحاجة** |\n| **Deprovisioning** | **إلغاء دائم** لكل وصول عند التقاعد أو الإيقاف أو الاختراق |\n\n- **التزويد على نطاق التصنيع:** زوج مفاتيح **يُولَّد داخل secure element أو TPM** لكل وحدة (المفتاح الخاص **لا يخرج أبداً**)، و**factory CA** مفتاحها محمي في **HSM** توقع شهادة الجهاز **قبل خروجه من المصنع** ← لا خطوة تزويد لاحقة أقل تحكماً.\n- **إفلاس المصنع وإيقاف خلفيته:** الأجهزة تفقد القدرة على **تجديد الشهادات** وفحص **الإلغاء** ← إما تتوقف (**fail closed**) أو، أسوأ، تستمر بشهادات **منتهية** (**fail open**). الهوية **التزام تشغيلي مستمر**، والأجهزة الطويلة العمر تحتاج **خطة لتوقف المورد**.\n\n### 9) إدارة الشهادات على نطاق الأسطول ⭐\n- **EST (Enrollment over Secure Transport, RFC 7030):** الجهاز يطلب شهادة جديدة من CA **آلياً عبر TLS**، ويصادق الطلب بشهادة **هوية التصنيع** الموجودة ← لا تسجيل يدوي لكل جهاز.\n- **EST-coaps (RFC 9148):** نسخة EST للأجهزة **المقيدة** فوق **CoAP**.\n- **لماذا يفشل اليدوي؟** مقبول بالكاد لبضع مئات من خوادم مركز بيانات، و**مستحيل عملياً** لمليون حساس ميداني.\n- **Short-lived certificates:** صلاحية **ساعات أو أيام** مع تجديد آلي متكرر ← شهادة الجهاز المخترق **تنتهي بسرعة** فتضيق نافذة المهاجم. ننقل العبء من **بنية الإلغاء** (CRL/OCSP، الجلسة 3) إلى **بنية التجديد**.\n- **خطأ صامت في التجديد (5% من الأسطول، صلاحية سنة):** بعد سنة تنتهي شهاداتها ← تفقد الاتصال، أو (إذا كان المتحقق سيئ الإعداد) تستمر بشهادات منتهية. الدرس: **مراقبة وتنبيه** على فشل التجديد، والتجديد **قبل الانتهاء بوقت** (عادة عند **ثلثي** الصلاحية) لترك نافذة إصلاح.\n\n### 10) الهوية الموحدة و Zero Trust\n- **Federated identity:** هوية أُنشئت عند منظمة (**identity provider**) يثق بها طرف آخر (**relying party**) دون إدارة اعتماداتها بنفسه، عبر **تأكيد أو token موقّع** يتحقق منه تشفيرياً. مهم في أنظمة IoT تجمع **المصنع، مشغل المنصة، والمدمجين**.\n- **Zero Trust:** **لا ثقة** في أي طلب **بسبب موقعه** في الشبكة («داخل» الشبكة). **كل** طلب من **كل** جهاز ومستخدم يُصادق ويُفوَّض **فردياً ومستمراً**، حسب الهوية المتحقق منها والسياق الحالي.\n  - **جواب لمشكلة الحركة الجانبية (lateral movement)** في دراسة الكاميرا (الجلسة 1): الشبكة المسطحة وثقت بأي جهاز داخلها. مع Zero Trust، حتى الجهاز المتصل يجب أن يُصادق ويُفوض **لكل مورد**.\n  - **مثال حقيقي:** **BeyondCorp** من Google (بدأ حوالي **2011** بعد اختراق **Operation Aurora** 2009–2010)، ويُكيّف اليوم لـ IoT الصناعي و OT.\n  - **التكلفة على حساس مقيد:** مصادقة كل رسالة صغيرة مكلفة حسابياً واتصالياً ← في IoT نطبقها **على مستوى الجلسة** (mTLS) لا كل رسالة.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) المصادقة مقابل التفويض ⭐\n| | **Authentication** (المصادقة) | **Authorization** (التفويض) |\n|---|---|---|\n| **السؤال** | «من (أو ما) أنت؟» | «ماذا يُسمح لك أن تفعل؟» |\n| **العمل** | التحقق من **هوية مُدّعاة** | منح أو رفض **أفعال محددة** لهوية **مصادَق عليها** |\n\n- **مستقلان منطقياً:** يمكن مصادقة مستخدم بشكل ممتاز وعدم منحه أي صلاحية، أو مصادقته **بضعف** ومنحه صلاحيات **واسعة** (تركيبة **خطيرة**).\n\n**العوامل الثلاثة (الشكل 1):**\n| العامل | أمثلة | الضعف |\n|---|---|---|\n| **شيء تعرفه** (Know) | كلمة مرور، PIN، سؤال أمان | يُخمَّن، يُصطاد (phishing)، يُسرَّب |\n| **شيء تملكه** (Have) | token عتادي / تطبيق TOTP، بطاقة ذكية، مفتاح مربوط بالجهاز | يضيع، يُسرق، يُستنسخ |\n| **شيء أنت هو** (Are) | بصمة، قزحية/وجه، نمط الصوت | **لا يمكن إلغاؤه أو إعادة إصداره** |\n\n- **MFA / 2FA:** عاملان أو أكثر **من فئات مختلفة** (لا نفس الفئة مرتين). هذا ما يجعلها أقوى فعلاً.\n\n### 2) المصادقة البسيطة (عامل واحد)\n- تتحقق من عامل واحد، غالباً **ما تعرفه** (كلمة مرور).\n- **لماذا ضعيفة خصوصاً في IoT؟** المصنعون يشحنون **نفس كلمة المرور الافتراضية** لكل خط الإنتاج (**Mirai**، الجلسة 1)، الأجهزة **بلا واجهة** لإدخال كلمة قوية، والمستخدمون **نادراً ما يغيرون** الافتراضية.\n\n### 3) المصادقة المتبادلة (Mutual Authentication) ⭐\n- **One-way:** طرف واحد يثبت هويته (المتصفح يتحقق من شهادة الخادم، والخادم لا يتحقق من المتصفح).\n- **Mutual:** **الطرفان** يثبتان هويتهما قبل اعتبار الجلسة قائمة.\n\n**mTLS (الشكل 2):**\n1. Device ← **ClientHello**.\n2. Server ← **ServerHello + شهادة الخادم**.\n3. Server ← **CertificateRequest** (يطلب شهادة الجهاز).\n4. Device ← **شهادة الجهاز + إثبات امتلاك المفتاح الخاص**.\n5. الطرفان **يتحققان من سلسلة شهادات** الآخر ← جلسة مصادق عليها في الاتجاهين.\n\n- **لماذا تحتاجها بوابات IoT؟** مع TLS أحادي الاتجاه، الخلفية لا تتحقق من الجهاز ← **جهاز مزيف** يتصل و**يحقن قياسات كاذبة**. في IoT الصناعي والبنى الحرجة: «هل هذا الخادم الحقيقي؟» و«هل هذا جهاز مخوَّل؟» **بنفس الأهمية**.\n- **ماذا يثبت mTLS وماذا لا يثبت؟** يثبت أن الطرف **يملك المفتاح الخاص** لشهادة صادرة من CA موثوق. **لا يثبت** أن الـ firmware سليم الآن، ولا أن الجهاز لم يُعبث به بعد إصدار الشهادة، ولا أن الشهادة **لم تُلغَ** (إلا إذا فُحص الإلغاء). المصادقة = هوية **في لحظة**، لا ثقة **مستمرة** ← لذلك نضيف **remote attestation** فوقها لا بدلها.\n\n### 4) المصادقة البيومترية و Fuzzy Extractor\n- قراءات البصمة **لا تتطابق بتاً ببت** بين التسجيل والتحقق (ضجيج الحساس، تغير طبيعي).\n- **Fuzzy extractor:** من قراءة التسجيل $w$ يُخرج **مفتاحاً ثابتاً عشوائياً** $R$ و**بيانات مساعدة عامة** $P$. عند التحقق، من قراءة قريبة $w'$ (ضمن حد خطأ) نعيد بناء **نفس** $R$ من $w'$ و $P$، رغم أن $w' \\neq w$. و $P$ وحده يكشف **قدراً صغيراً محدوداً** فقط عن $R$ أو $w$.\n- **لا نخزن البصمة الخام أبداً:** البصمة **لا تُعاد** (لديك عدد ثابت من الأصابع مدى الحياة). نخزن فقط $P$ و **hash لـ $R$**؛ تسريب القاعدة لا يكشف بصمات قابلة للاستعمال.\n\n### 5) Challenge-Response و TOTP ⭐\n**Challenge-response:**\n1. المتحقق يرسل **تحدياً عشوائياً جديداً** $c$ (غير متوقع، لا يتكرر).\n2. المدعي يحسب $r = \\mathrm{MAC}(K, c)$ بمفتاح متماثل مشترك $K$، ويرسل $r$.\n3. المتحقق يحسب $\\mathrm{MAC}(K, c)$ بنفسه ويقارن.\n- لأن $c$ **جديد كل مرة**، الرد المسجل **لا يُعاد استعماله** (ضد **replay**). إذا أعاد المتحقق نفس $c$، يصير المخطط **كلمة مرور ثابتة قابلة للإعادة**.\n\n**TOTP (Time-based One-Time Password):**\n- سر مشترك $K$ (يُنشأ مرة عند التسجيل) والوقت $T$ (Unix).\n- **العداد:** $C = \\lfloor (T - T_0)/X \\rfloor$، عادة $X = 30$ ثانية.\n- **الرمز:** $OTP = \\mathrm{Truncate}(\\mathrm{HMAC}(K, C)) \\bmod 10^d$، عادة $d = 6$ أرقام.\n- يتغير كل $X$ ثانية، ويُحسب مستقلاً عند الطرفين **دون أي اتصال شبكي** وقت التحقق (يكفي $K$ وساعة متزامنة).\n- **في IoT:** عامل «ما تملكه» خفيف للأجهزة **المقيدة أو المتقطعة الاتصال**، مثلاً فني يوافق على **firmware rollback** في الميدان: هاتفه والجهاز يحسبان نفس الرمز.\n- **إذا سُرقت قاعدة أسرار TOTP؟** المهاجم يولّد رموزاً **صحيحة لكل الحسابات إلى الأبد**، لأن $K$ **سر متماثل** لا hash أحادي الاتجاه. أما تسريب كلمات مرور **مُجزأة (hashed)** فيسمح فقط بالتخمين offline. لذلك أسرار TOTP تحتاج حماية المفاتيح الطويلة: **تشفير عند التخزين** ووصول مقيد.\n\n### 6) التفويض: RBAC و ABAC\n- **RBAC (Role-Based Access Control):** الصلاحيات تُعطى **للأدوار**، والهويات تُعطى أدواراً.\n  - رسمياً: $role\\_perms: R \\to 2^P$ و $identity\\_roles: I \\to 2^R$؛ الهوية $i$ تملك الصلاحية $p$ إذا $p \\in role\\_perms(r)$ لدور ما $r \\in identity\\_roles(i)$.\n- **مثال:** بدل منح «دفع تحديثات firmware» لـ 50 فنياً واحداً واحداً، ننشئ دور **Firmware Administrator** ونسند الفنيين إليه. إذا تغير فريق فني ← نغير دوره فقط.\n- **Least privilege:** كل دور يحمل **أقل الصلاحيات الضرورية** (دور الفني لا يعدل الفواتير ولا يحذف الأساطيل).\n- **حدود RBAC:** الشروط **السياقية الدقيقة**: «الفني يدفع التحديثات لكن **لأجهزة منطقته فقط** و**في نوافذ الصيانة**». في RBAC تحتاج أدواراً ضيقة كثيرة جداً (منطقة × نافذة زمنية) ← **ABAC** يقيّم سياسات على **خصائص** المستخدم والمورد والسياق.\n\n### 7) OAuth 2.0 (تفويض بالـ tokens)\n- **Access token:** خادم التفويض يصدره للعميل بعد **المصادقة والموافقة**، ويحمل **نطاقات (scopes)** و**وقت انتهاء**.\n- إذا كان **مستقلاً وموقعاً** (مثل **JWT**)، خادم الموارد (API السحابة) يتحقق من **التوقيع والنطاقات والانتهاء محلياً** دون سؤال خادم التفويض في كل طلب.\n- **مثال القفل الذكي:** صاحب البيت يريد أن يسمح لتطبيق المصنع بفتح الباب عن بعد **دون إعطائه كلمة مروره**. مع **authorization-code flow** يصادق مباشرة مع منصة القفل، فتصدر للتطبيق token محدوداً: «**يطلب الفتح، لا يغير الإعدادات، لا يضيف أقفالاً**». التطبيق **لا يرى** الاعتماد الطويل الأمد أبداً.\n- **token مسروق مقابل كلمة مرور مسروقة:** token «فتح فقط» ينتهي بعد **24 ساعة** ← ضرر محدود في **النطاق والمدة**. كلمة المرور المسروقة ← وصول **كامل وغير محدود المدة** حتى يغيرها صاحبها. النطاق والانتهاء **يحدّان نصف قطر الانفجار (blast radius)**.\n\n### 8) إدارة الهوية: دورة الحياة\n| المرحلة | المعنى |\n|---|---|\n| **Provisioning** | إنشاء الهوية واعتماداتها (مثلاً **عند التصنيع**) |\n| **Active use** | أحداث المصادقة والتفويض أثناء التشغيل |\n| **Credential rotation** | استبدال المفاتيح/الشهادات **دورياً أو عند الحاجة** |\n| **Deprovisioning** | **إلغاء دائم** لكل وصول عند التقاعد أو الإيقاف أو الاختراق |\n\n- **التزويد على نطاق التصنيع:** زوج مفاتيح **يُولَّد داخل secure element أو TPM** لكل وحدة (المفتاح الخاص **لا يخرج أبداً**)، و**factory CA** مفتاحها محمي في **HSM** توقع شهادة الجهاز **قبل خروجه من المصنع** ← لا خطوة تزويد لاحقة أقل تحكماً.\n- **إفلاس المصنع وإيقاف خلفيته:** الأجهزة تفقد القدرة على **تجديد الشهادات** وفحص **الإلغاء** ← إما تتوقف (**fail closed**) أو، أسوأ، تستمر بشهادات **منتهية** (**fail open**). الهوية **التزام تشغيلي مستمر**، والأجهزة الطويلة العمر تحتاج **خطة لتوقف المورد**.\n\n### 9) إدارة الشهادات على نطاق الأسطول ⭐\n- **EST (Enrollment over Secure Transport, RFC 7030):** الجهاز يطلب شهادة جديدة من CA **آلياً عبر TLS**، ويصادق الطلب بشهادة **هوية التصنيع** الموجودة ← لا تسجيل يدوي لكل جهاز.\n- **EST-coaps (RFC 9148):** نسخة EST للأجهزة **المقيدة** فوق **CoAP**.\n- **لماذا يفشل اليدوي؟** مقبول بالكاد لبضع مئات من خوادم مركز بيانات، و**مستحيل عملياً** لمليون حساس ميداني.\n- **Short-lived certificates:** صلاحية **ساعات أو أيام** مع تجديد آلي متكرر ← شهادة الجهاز المخترق **تنتهي بسرعة** فتضيق نافذة المهاجم. ننقل العبء من **بنية الإلغاء** (CRL/OCSP، الجلسة 3) إلى **بنية التجديد**.\n- **خطأ صامت في التجديد (5% من الأسطول، صلاحية سنة):** بعد سنة تنتهي شهاداتها ← تفقد الاتصال، أو (إذا كان المتحقق سيئ الإعداد) تستمر بشهادات منتهية. الدرس: **مراقبة وتنبيه** على فشل التجديد، والتجديد **قبل الانتهاء بوقت** (عادة عند **ثلثي** الصلاحية) لترك نافذة إصلاح.\n\n### 10) الهوية الموحدة و Zero Trust\n- **Federated identity:** هوية أُنشئت عند منظمة (**identity provider**) يثق بها طرف آخر (**relying party**) دون إدارة اعتماداتها بنفسه، عبر **تأكيد أو token موقّع** يتحقق منه تشفيرياً. مهم في أنظمة IoT تجمع **المصنع، مشغل المنصة، والمدمجين**.\n- **Zero Trust:** **لا ثقة** في أي طلب **بسبب موقعه** في الشبكة («داخل» الشبكة). **كل** طلب من **كل** جهاز ومستخدم يُصادق ويُفوَّض **فردياً ومستمراً**، حسب الهوية المتحقق منها والسياق الحالي.\n  - **جواب لمشكلة الحركة الجانبية (lateral movement)** في دراسة الكاميرا (الجلسة 1): الشبكة المسطحة وثقت بأي جهاز داخلها. مع Zero Trust، حتى الجهاز المتصل يجب أن يُصادق ويُفوض **لكل مورد**.\n  - **مثال حقيقي:** **BeyondCorp** من Google (بدأ حوالي **2011** بعد اختراق **Operation Aurora** 2009–2010)، ويُكيّف اليوم لـ IoT الصناعي و OT.\n  - **التكلفة على حساس مقيد:** مصادقة كل رسالة صغيرة مكلفة حسابياً واتصالياً ← في IoT نطبقها **على مستوى الجلسة** (mTLS) لا كل رسالة.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 11) TOTP بالأرقام (متجه اختبار RFC 6238)\n- السر: «12345678901234567890» (ASCII)، HMAC-SHA1، $T_0 = 0$، $X = 30$.\n- $T = 59$ ثانية ← $C = \\lfloor 59/30 \\rfloor = 1$ ← الرمز بـ 8 أرقام **94287082**، وبـ 6 أرقام **287082** (آخر 6 أرقام من نفس القيمة).\n- $T = 1\\,700\\,000\\,000$ ← $C = 56\\,666\\,666$ (الباقي 20 ثانية): كل التوقيتات من 1 699 999 980 إلى 1 700 000 009 تعطي **نفس الرمز**.\n- **Truncate:** نأخذ آخر 4 بتات من HMAC كإزاحة (offset)، نقرأ 4 بايتات من هناك، نحذف البت الأعلى، ثم $\\bmod 10^d$.\n- **مشكلة الساعة:** إذا انحرفت ساعة الجهاز أكثر من 30 ثانية، الرمز خاطئ. لذلك يقبل المتحقق عادة **نافذة** صغيرة (C − 1، C، C + 1).\n\n### 12) ربط Replay بما في الدرس (سؤال امتحان 2025/26)\n- **Replay attack:** المهاجم يلتقط حزماً صالحة **ويعيد إرسالها** للحصول على وصول.\n- **العلاج:** **nonce جديد** (هو بالضبط التحدي $c$ في challenge-response)، **timestamp** (هو فكرة العداد $C$ في TOTP)، و **session tokens** قصيرة العمر (مثل OAuth tokens بوقت انتهاء).\n\n### 13) PKI في مصادقة IoT (سؤال القسم C في 2025/26)\n- **PKI** = أزواج مفاتيح + **شهادات** تصدرها **CA** موثوقة + **سلسلة ثقة** (root ← intermediate ← device). الجهاز يثبت هويته بامتلاك المفتاح الخاص لشهادته (كما في خطوة 4 من mTLS)، والطرف الآخر يتحقق من السلسلة حتى root موثوق ← **يمنع انتحال الهوية**.\n- هذه الجلسة تضيف **الجانب التشغيلي**: التزويد في المصنع، EST، الشهادات القصيرة، والتجديد.\n"
+ },
+ "example": {
+  "title": "مثال محلول: تصميم IAM لأسطول أقفال ذكية",
+  "src": "course",
+  "md": "**المسألة (تجمع أمثلة الدرس):** شركة أقفال ذكية تريد: (1) منع الأجهزة المزيفة من الاتصال بالسحابة، (2) السماح لتطبيق الهاتف بالفتح دون كلمة مرور المالك، (3) أن يوافق فني ميداني على **firmware rollback** دون شبكة، (4) إدارة مليون شهادة. صمم الحل.\n\n**الحل خطوة بخطوة:**\n1. **الأجهزة المزيفة ← mTLS:** الخادم يطلب **شهادة الجهاز** (CertificateRequest) ويتحقق من سلسلتها. شهادة كل جهاز صدرت في **المصنع**: المفتاح الخاص وُلد داخل **secure element**، وقّعتها **factory CA** في **HSM**. ونضيف **remote attestation** لأن mTLS لا يثبت سلامة firmware الآن.\n2. **التطبيق ← OAuth 2.0 (authorization-code):** المالك يصادق مع منصة القفل مباشرة، والتطبيق يأخذ **token** بنطاق «**unlock فقط**» وينتهي بعد **24 ساعة**. لو سُرق: لا تغيير إعدادات، ولا وصول دائم.\n3. **الفني بلا شبكة ← TOTP:** هاتف الفني والقفل يحسبان $OTP = \\mathrm{Truncate}(\\mathrm{HMAC}(K, \\lfloor T/30 \\rfloor)) \\bmod 10^6$ بساعتين متزامنتين. ونحمي أسرار $K$ في الخلفية **بتشفير عند التخزين**، لأن تسريبها = رموز صحيحة للأبد.\n4. **مليون شهادة ← EST / EST-coaps:** تجديد آلي يصادق بشهادة التصنيع، شهادات **قصيرة العمر**، تجديد عند **ثلثي** الصلاحية، و**تنبيه** عند فشل التجديد.\n5. **الصلاحيات الداخلية ← RBAC + least privilege:** دور «Firmware Administrator» للفنيين؛ ولشرط «منطقته وفي نافذة الصيانة فقط» نستعمل **ABAC**.\n\n**الدرس:** المصادقة (1، 3) والتفويض (2، 5) **مشكلتان مختلفتان**، والشهادات (4) عمل **مستمر** لا إعداد لمرة واحدة."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "Mutual TLS (الشكل 2): الطرفان يثبتان هويتهما",
+   "nodes": [
+    {
+     "t": "1. ClientHello",
+     "d": "device → server"
+    },
+    {
+     "t": "2. ServerHello",
+     "d": "+ server certificate"
+    },
+    {
+     "t": "3. CertificateRequest",
+     "d": "server asks for client cert"
+    },
+    {
+     "t": "4. Device certificate",
+     "d": "+ proof of private key"
+    },
+    {
+     "t": "5. Verify chains",
+     "d": "mutually authenticated session"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "Challenge-response ضد replay",
+   "nodes": [
+    {
+     "t": "Verifier",
+     "d": "fresh random challenge c"
+    },
+    {
+     "t": "Claimant",
+     "d": "r = MAC(K, c)"
+    },
+    {
+     "t": "Verifier",
+     "d": "recompute MAC(K, c), compare"
+    },
+    {
+     "t": "Replay?",
+     "d": "old r fails: c is new"
+    }
+   ]
+  },
+  {
+   "kind": "cycle",
+   "caption": "دورة حياة الهوية",
+   "nodes": [
+    {
+     "t": "Provisioning",
+     "d": "key in SE/TPM, factory CA"
+    },
+    {
+     "t": "Active use",
+     "d": "authN + authZ events"
+    },
+    {
+     "t": "Rotation",
+     "d": "EST renewal, short-lived certs"
+    },
+    {
+     "t": "Deprovisioning",
+     "d": "revoke all access"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Authentication",
+   "ar": "المصادقة: التحقق من هوية مُدّعاة"
+  },
+  {
+   "term": "Authorization",
+   "ar": "التفويض: منح أو رفض أفعال لهوية مصادق عليها"
+  },
+  {
+   "term": "MFA / 2FA",
+   "ar": "عاملان أو أكثر من فئات مختلفة"
+  },
+  {
+   "term": "Mutual authentication / mTLS",
+   "ar": "الطرفان يثبتان هويتهما بالشهادات"
+  },
+  {
+   "term": "Remote attestation",
+   "ar": "إثبات أن firmware الجهاز سليم الآن"
+  },
+  {
+   "term": "Fuzzy extractor",
+   "ar": "يستخرج مفتاحاً ثابتاً R من قراءة بيومترية مشوشة مع بيانات مساعدة P"
+  },
+  {
+   "term": "Challenge-response",
+   "ar": "رد MAC على تحدٍ عشوائي جديد"
+  },
+  {
+   "term": "Nonce",
+   "ar": "قيمة عشوائية تُستعمل مرة واحدة"
+  },
+  {
+   "term": "Replay attack",
+   "ar": "إعادة إرسال رسائل صالحة ملتقطة"
+  },
+  {
+   "term": "TOTP",
+   "ar": "رمز لمرة واحدة من HMAC(K, عداد الوقت)"
+  },
+  {
+   "term": "RBAC",
+   "ar": "التحكم بالوصول حسب الدور"
+  },
+  {
+   "term": "ABAC",
+   "ar": "التحكم بالوصول حسب خصائص المستخدم والمورد والسياق"
+  },
+  {
+   "term": "Least privilege",
+   "ar": "أقل صلاحيات ضرورية"
+  },
+  {
+   "term": "OAuth 2.0 access token",
+   "ar": "رمز وصول بنطاقات ووقت انتهاء"
+  },
+  {
+   "term": "JWT",
+   "ar": "token مستقل وموقّع يُتحقق منه محلياً"
+  },
+  {
+   "term": "Identity lifecycle",
+   "ar": "إنشاء، استعمال، تدوير، إلغاء"
+  },
+  {
+   "term": "HSM / TPM / secure element",
+   "ar": "عتاد آمن يحفظ المفاتيح"
+  },
+  {
+   "term": "EST (RFC 7030)",
+   "ar": "تسجيل الشهادات آلياً عبر TLS"
+  },
+  {
+   "term": "EST-coaps (RFC 9148)",
+   "ar": "EST فوق CoAP للأجهزة المقيدة"
+  },
+  {
+   "term": "Federated identity",
+   "ar": "هوية من مزود يثق بها طرف آخر"
+  },
+  {
+   "term": "Zero trust",
+   "ar": "لا ثقة بسبب الموقع؛ تحقق من كل طلب"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "Authentication مقابل Authorization",
+   "count": "تعريفان + استقلال",
+   "remember": "- **AuthN:** «من أنت؟» ← التحقق من الهوية.\n- **AuthZ:** «ماذا يُسمح لك؟» ← أفعال لهوية مصادق عليها.\n- **مستقلان:** مصادقة ضعيفة + تفويض واسع = **خطر**.",
+   "exam": "Authentication answers 'who (or what) are you?' by verifying a claimed identity. Authorization answers 'what are you allowed to do?' by granting or denying specific actions to an already-authenticated identity. They are logically independent: weak authentication combined with broad authorization is dangerous.",
+   "hook": "**N = Name (من)، Z = Zone (أين يُسمح)**.",
+   "one": "المصادقة تثبت الهوية، والتفويض يحدد الصلاحيات."
+  },
+  {
+   "id": "m2",
+   "title": "العوامل الثلاثة و MFA",
+   "count": "3 فئات + ضعف كل فئة",
+   "remember": "- **Know:** كلمة مرور، PIN ← تُخمَّن، تُصطاد، تُسرَّب.\n- **Have:** token، بطاقة ذكية، مفتاح مربوط بالجهاز ← يضيع، يُسرق، يُستنسخ.\n- **Are:** بصمة، وجه، صوت ← **لا يُلغى ولا يُعاد**.\n- **MFA:** 2+ من **فئات مختلفة**.",
+   "exam": "Authentication factors fall into three categories: something you know (password, PIN; can be guessed, phished or leaked), something you have (hardware token or TOTP app, smart card, device-bound key; can be lost, stolen or cloned) and something you are (fingerprint, iris or face, voice; cannot be revoked or reissued). Multi-factor authentication requires two or more independent factors from different categories.",
+   "hook": "**أعرف، أملك، أكون**.",
+   "one": "MFA قوية لأنها تجمع فئات مختلفة لا نفس الفئة مرتين."
+  },
+  {
+   "id": "m3",
+   "title": "mTLS: الخطوات وما يثبته",
+   "count": "5 خطوات + حد",
+   "remember": "1. ClientHello ← 2. ServerHello + شهادة ← 3. **CertificateRequest** ← 4. شهادة الجهاز + **إثبات المفتاح الخاص** ← 5. تحقق متبادل من السلاسل.\n- يمنع **جهازاً مزيفاً** يحقن قياسات.\n- **لا يثبت** سلامة firmware ولا عدم الإلغاء ← أضف **remote attestation**.",
+   "exam": "In mutual TLS the server presents its certificate and also sends a CertificateRequest; the device returns its certificate and proves possession of the private key, and both verify each other's certificate chain. This stops rogue devices from injecting false telemetry. It proves possession of a key certified by a trusted CA at a point in time, not that the firmware is uncompromised or the certificate unrevoked, so remote attestation is layered on top.",
+   "hook": "**الخطوة 3 هي الفرق**: الخادم يطلب شهادتك.",
+   "one": "mTLS = الطرفان يقدمان شهادات، لكنه لا يضمن سلامة الجهاز المستمرة."
+  },
+  {
+   "id": "m4",
+   "title": "Fuzzy extractor",
+   "count": "مدخل + مخرجان + تخزين",
+   "remember": "- من $w$ (التسجيل): مفتاح ثابت $R$ + بيانات مساعدة عامة $P$.\n- من $w'$ قريب + $P$ ← **نفس** $R$.\n- نخزن $P$ و $H(R)$ فقط، **أبداً** البصمة الخام (لا تُلغى).",
+   "exam": "Biometric readings are never bit-for-bit identical. A fuzzy extractor takes an enrollment reading w and outputs a stable uniformly random key R and public helper data P; at verification, from a noisy reading w' close to w and P, the same R is reconstructed. P alone leaks only a small bounded amount of information. Only P and a hash of R are stored, never the raw template, because a biometric cannot be reset.",
+   "hook": "**بصمة مشوشة + ورقة مساعدة = نفس المفتاح**.",
+   "one": "يحول القراءة البيومترية المتغيرة إلى مفتاح ثابت دون تخزين البصمة."
+  },
+  {
+   "id": "m5",
+   "title": "Challenge-response و TOTP",
+   "count": "معادلتان",
+   "remember": "- **CR:** تحدٍ **جديد** $c$ ← $r = \\mathrm{MAC}(K, c)$ ← المتحقق يعيد الحساب. ضد **replay**.\n- **TOTP:** $C = \\lfloor (T - T_0)/X \\rfloor$ ($X = 30$ s) ← $OTP = \\mathrm{Truncate}(\\mathrm{HMAC}(K, C)) \\bmod 10^d$ ($d = 6$). **بلا شبكة**.\n- سرقة قاعدة $K$ ← رموز صحيحة **للأبد** ← شفّرها.",
+   "exam": "Challenge-response: the verifier sends a fresh unpredictable challenge c, the claimant returns r = MAC(K, c) with a shared symmetric key, and the verifier recomputes it; since c is never reused, a recorded response cannot be replayed. TOTP: both sides compute C = floor((T - T0)/X), typically X = 30 s, and OTP = Truncate(HMAC(K, C)) mod 10^d, typically 6 digits, with no network round-trip. A leaked TOTP secret database lets an attacker generate valid codes indefinitely, so secrets need encryption at rest.",
+   "hook": "**CR = سؤال جديد كل مرة · TOTP = السؤال هو الساعة**.",
+   "one": "التحدي الجديد أو الوقت يمنعان إعادة استعمال الرد القديم."
+  },
+  {
+   "id": "m6",
+   "title": "RBAC و ABAC و least privilege",
+   "count": "تعريف + مثال + حد",
+   "remember": "- **RBAC:** صلاحيات ← **أدوار** ← هويات ($role\\_perms$، $identity\\_roles$).\n- مثال: دور **Firmware Administrator** بدل 50 منحاً فردياً.\n- **Least privilege:** أقل الصلاحيات.\n- **حد RBAC:** شروط سياقية (منطقة + نافذة زمنية) ← **ABAC**.",
+   "exam": "In RBAC permissions are assigned to roles and identities are assigned roles; an identity holds a permission if one of its roles carries it. Example: a Firmware Administrator role instead of fifty individual grants. Each role should follow least privilege. RBAC struggles with fine-grained context-dependent conditions such as 'only devices in your region during maintenance windows'; ABAC evaluates policies over attributes of the user, resource and context.",
+   "hook": "**R = Role، A = Attributes (من، ماذا، أين، متى)**.",
+   "one": "RBAC للوظائف الثابتة، و ABAC للشروط السياقية."
+  },
+  {
+   "id": "m7",
+   "title": "OAuth 2.0 access token",
+   "count": "محتوى + تحقق + فائدة",
+   "remember": "- يصدره **خادم التفويض** بعد مصادقة وموافقة: **scopes + expiry**.\n- **JWT** موقّع ← تحقق **محلي** دون سؤال خادم التفويض.\n- مثال القفل: «unlock فقط، 24 ساعة»؛ التطبيق **لا يرى** كلمة المرور.\n- سرقته ← ضرر محدود (**blast radius**).",
+   "exam": "An OAuth 2.0 access token is issued by an authorization server after authentication and consent; it encodes scopes and an expiry time. When self-contained and signed (a JWT), the resource server verifies signature, scopes and expiry locally. In the smart-lock example the app receives a token that can only request unlock for 24 hours and never sees the owner's password, so a stolen token limits damage in scope and time, unlike a stolen password.",
+   "hook": "**بطاقة زائر: باب واحد، يوم واحد**.",
+   "one": "token محدود النطاق والمدة بدل كلمة المرور الكاملة."
+  },
+  {
+   "id": "m8",
+   "title": "دورة حياة الهوية والتزويد في المصنع",
+   "count": "4 مراحل + طريقة",
+   "remember": "- **Provisioning ← Active use ← Rotation ← Deprovisioning**.\n- المفتاح يُولد **داخل SE/TPM**، و **factory CA** في **HSM** توقع الشهادة قبل الخروج.\n- توقف المورد ← fail closed أو fail open ← **خطة مسبقة**.",
+   "exam": "An identity lifecycle spans provisioning (creating the identity and credentials, e.g. at manufacturing), active use, credential rotation and deprovisioning (permanently revoking access when retired or compromised). At scale, each unit's key pair is generated inside its secure element or TPM and a factory CA protected in an HSM signs the device certificate before shipping. If the vendor's backend disappears, devices fail closed or keep running with expired certificates, so identity management is an ongoing dependency.",
+   "hook": "**وُلد، عاش، تجدد، تقاعد**.",
+   "one": "الهوية لها دورة حياة كاملة، لا إعداد لمرة واحدة."
+  },
+  {
+   "id": "m9",
+   "title": "إدارة الشهادات على نطاق الأسطول",
+   "count": "EST + قصيرة العمر + مراقبة",
+   "remember": "- **EST (RFC 7030):** طلب شهادة **آلياً عبر TLS** مصادق بشهادة التصنيع.\n- **EST-coaps (RFC 9148):** للأجهزة المقيدة فوق CoAP.\n- **Short-lived certs:** ساعات/أيام ← الإلغاء أقل أهمية.\n- جدد عند **~ثلثي** الصلاحية و**نبّه** عند الفشل.",
+   "exam": "EST (Enrollment over Secure Transport, RFC 7030) lets a device request a new certificate from a CA automatically over TLS, authenticating with its manufacturing-time certificate; EST-coaps (RFC 9148) adapts it to constrained CoAP devices. Manual certificate management is impossible for millions of devices. Short-lived certificates (hours or days) limit a compromised device's window and shift the burden from revocation to renewal. Renewal failures must be monitored and renewal attempted well before expiry, around two-thirds of the validity period.",
+   "hook": "**EST = Enroll Securely Today**، وجدد قبل أن تنتهي.",
+   "one": "الشهادات تُدار آلياً، وتُجدد مبكراً مع مراقبة الفشل."
+  },
+  {
+   "id": "m10",
+   "title": "Federated identity و Zero Trust",
+   "count": "تعريفان + مثال + تكلفة",
+   "remember": "- **Federated:** identity provider ← token موقّع ← relying party يثق دون إدارة الاعتمادات.\n- **Zero trust:** لا ثقة بسبب **الموقع**؛ كل طلب يُصادق ويُفوَّض **فردياً ومستمراً**.\n- يمنع **lateral movement**؛ مثال **BeyondCorp**.\n- في IoT: على مستوى **الجلسة** (mTLS) لا كل رسالة.",
+   "exam": "Federated identity lets an identity established with one organization (identity provider) be trusted by another (relying party) through a signed assertion or token, without the relying party managing credentials. Under zero trust no request is trusted because of its network location; every request from every device and user is authenticated and authorized individually and continuously. It blocks lateral movement (Google BeyondCorp is the best-known example); for constrained IoT it is applied at session level, e.g. with mTLS, rather than per message.",
+   "hook": "**Zero trust = كل باب يطلب البطاقة من جديد**.",
+   "one": "الثقة تأتي من الهوية والسياق، لا من كونك داخل الشبكة."
+  }
+ ],
+ "mistakes": [
+  "الخلط بين **authentication** و **authorization**: الأولى «من أنت»، والثانية «ماذا تفعل».",
+  "اعتبار كلمة مرور + PIN **MFA**: كلاهما «ما تعرفه»؛ MFA تحتاج **فئات مختلفة**.",
+  "قول إن mTLS يثبت أن الجهاز **غير مخترق**: يثبت فقط امتلاك المفتاح في لحظة؛ السلامة تحتاج **remote attestation**.",
+  "تخزين البصمة **الخام** أو حتى قالبها: نخزن $P$ و $H(R)$ فقط لأن البصمة لا تُلغى.",
+  "قول إن تسريب أسرار TOTP مثل تسريب كلمات مرور مُجزأة: TOTP **أخطر** لأن $K$ سر متماثل يولد رموزاً صحيحة للأبد.",
+  "قول إن OAuth يعطي التطبيق كلمة مرور المستخدم: العكس، يعطيه **token محدود** ولا يرى كلمة المرور.",
+  "اعتبار Zero Trust «بلا مصادقة داخل الشبكة»: العكس تماماً، **كل** طلب يُتحقق منه مهما كان مصدره."
+ ],
+ "think": [
+  {
+   "q": "ما الذي يجيب عنه نجاح جهاز في مصافحة mTLS، وما الذي لا يجيب عنه؟",
+   "a": "يجيب: الطرف **يملك المفتاح الخاص** لشهادة صادرة من CA موثوق. لا يجيب: هل firmware سليم **الآن**؟ هل عُبث بالجهاز بعد الإصدار؟ هل أُلغيت الشهادة (إلا إن فحصنا)؟ المصادقة هوية **في لحظة**، لذلك نضيف **remote attestation**."
+  },
+  {
+   "q": "شركة المصنع أفلست وأُغلقت خلفية الهوية. ماذا يحدث للأجهزة المنشورة مع الوقت، ولو لم يهاجمها أحد؟",
+   "a": "تفقد **تجديد الشهادات** وفحص **الإلغاء**؛ إما تتوقف (**fail closed**) أو تستمر بشهادات **منتهية** (**fail open**). الهوية **تبعية تشغيلية مستمرة**، والأجهزة الطويلة العمر تحتاج خطة **لتوقف المورد**."
+  },
+  {
+   "q": "لماذا لا نطبق Zero Trust على كل رسالة يرسلها حساس مقيد؟",
+   "a": "لأن مصادقة وتفويض **كل** رسالة صغيرة متكررة يكلف حساباً واتصالاً لا يتحمله الجهاز. نطبقه **على مستوى الجلسة** (mTLS يفتح جلسة مصادق عليها) توازناً بين المبدأ والميزانية الحقيقية."
+  }
+ ],
+ "check": [
+  {
+   "id": "sec-06-q1",
+   "type": "mcq",
+   "q": "Which question does authorization answer?",
+   "options": [
+    "Who are you?",
+    "What are you allowed to do?",
+    "Where are you located?",
+    "Is the channel encrypted?"
+   ],
+   "answer": 1,
+   "explain": "التفويض = الصلاحيات."
+  },
+  {
+   "id": "sec-06-q2",
+   "type": "mcq",
+   "q": "Which combination is true multi-factor authentication?",
+   "options": [
+    "Password + PIN",
+    "Password + security question",
+    "Password + TOTP code from a phone app",
+    "Fingerprint + face scan"
+   ],
+   "answer": 2,
+   "explain": "ما تعرفه + ما تملكه = فئتان مختلفتان."
+  },
+  {
+   "id": "sec-06-q3",
+   "type": "tf",
+   "q": "A weakness of biometric factors is that they cannot be revoked or reissued.",
+   "answer": true,
+   "explain": "صحيح: لا يمكن تغيير بصمتك."
+  },
+  {
+   "id": "sec-06-q4",
+   "type": "mcq",
+   "q": "In mTLS, which message is added compared with one-way TLS?",
+   "options": [
+    "ClientHello",
+    "ServerHello",
+    "CertificateRequest from the server",
+    "Finished"
+   ],
+   "answer": 2,
+   "explain": "الخادم يطلب شهادة الجهاز (الخطوة 3)."
+  },
+  {
+   "id": "sec-06-q5",
+   "type": "tf",
+   "q": "Completing an mTLS handshake proves that the device firmware is currently uncompromised.",
+   "answer": false,
+   "explain": "خطأ: يثبت امتلاك المفتاح فقط؛ نحتاج remote attestation."
+  },
+  {
+   "id": "sec-06-q6",
+   "type": "mcq",
+   "q": "What does a fuzzy-extractor system store?",
+   "options": [
+    "The raw fingerprint image",
+    "Helper data P and a hash of R",
+    "The key R in clear",
+    "Nothing at all"
+   ],
+   "answer": 1,
+   "explain": "P و H(R) فقط."
+  },
+  {
+   "id": "sec-06-q7",
+   "type": "mcq",
+   "q": "Challenge-response defeats replay because:",
+   "options": [
+    "The key changes every message",
+    "The challenge is fresh and never reused",
+    "The response is encrypted with RSA",
+    "The verifier stores all responses"
+   ],
+   "answer": 1,
+   "explain": "رد قديم لا يطابق تحدياً جديداً."
+  },
+  {
+   "id": "sec-06-q8",
+   "type": "mcq",
+   "q": "With T0 = 0 and X = 30 s, the TOTP counter at T = 1,700,000,000 is:",
+   "options": [
+    "56,666,666",
+    "56,666,667",
+    "1,700,000,000",
+    "30"
+   ],
+   "answer": 0,
+   "explain": "⌊1 700 000 000 / 30⌋ = 56 666 666 (الباقي 20)."
+  },
+  {
+   "id": "sec-06-q9",
+   "type": "tf",
+   "q": "TOTP verification requires a network round-trip to the authentication server at verification time.",
+   "answer": false,
+   "explain": "خطأ: الطرفان يحسبان الرمز مستقلين بـ K وساعة متزامنة."
+  },
+  {
+   "id": "sec-06-q10",
+   "type": "mcq",
+   "q": "'A technician may push updates only to devices in their region during maintenance windows' is best expressed with:",
+   "options": [
+    "RBAC",
+    "ABAC",
+    "DAC",
+    "A TOTP code"
+   ],
+   "answer": 1,
+   "explain": "شروط على خصائص المستخدم والمورد والسياق."
+  },
+  {
+   "id": "sec-06-q11",
+   "type": "mcq",
+   "q": "An OAuth 2.0 access token typically encodes:",
+   "options": [
+    "The user's password",
+    "Scopes and an expiry time",
+    "The CA private key",
+    "The device MAC address"
+   ],
+   "answer": 1,
+   "explain": "نطاقات + وقت انتهاء، وغالباً موقّع (JWT)."
+  },
+  {
+   "id": "sec-06-q12",
+   "type": "mcq",
+   "q": "EST (RFC 7030) is used to:",
+   "options": [
+    "Encrypt sensor data at rest",
+    "Automatically enroll and renew device certificates over TLS",
+    "Detect intrusions",
+    "Hash evidence"
+   ],
+   "answer": 1,
+   "explain": "تسجيل وتجديد آلي للشهادات."
+  },
+  {
+   "id": "sec-06-q13",
+   "type": "tf",
+   "q": "Under zero trust, a device already inside the plant network is trusted by default.",
+   "answer": false,
+   "explain": "خطأ: لا ثقة بسبب الموقع."
+  },
+  {
+   "id": "sec-06-q14",
+   "type": "short",
+   "q": "Compare the damage of a stolen OAuth token (scope: unlock, 24 h) with a stolen account password.",
+   "model": "The token only allows unlock requests and expires within 24 hours, so the attacker cannot change settings, add locks or keep access. A stolen password gives full, unlimited-scope and unlimited-duration access until the owner notices and changes it. Scope restriction and built-in expiry limit the blast radius."
+  },
+  {
+   "id": "sec-06-q15",
+   "type": "short",
+   "q": "What is a replay attack and how can it be mitigated?",
+   "model": "An attacker captures valid packets or authentication responses and retransmits them later to gain unauthorized access. Mitigations: fresh nonces/challenges (challenge-response r = MAC(K, c) with a new c each time), timestamps or time-based codes such as TOTP, and short-lived session tokens."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "AuthN vs AuthZ",
+   "back": "من أنت؟ · ماذا يُسمح لك؟ · مستقلان"
+  },
+  {
+   "front": "Know / Have / Are",
+   "back": "يُسرَّب · يُسرق · لا يُلغى · MFA = فئات مختلفة"
+  },
+  {
+   "front": "mTLS",
+   "back": "CertificateRequest + شهادة الجهاز + إثبات المفتاح · لا يثبت سلامة firmware"
+  },
+  {
+   "front": "Fuzzy extractor",
+   "back": "w ← (R, P) · w' + P ← R · نخزن P و H(R)"
+  },
+  {
+   "front": "Challenge-response",
+   "back": "r = MAC(K, c) · c جديد ← ضد replay"
+  },
+  {
+   "front": "TOTP",
+   "back": "C = ⌊(T − T0)/30⌋ · OTP = Truncate(HMAC(K, C)) mod 10⁶"
+  },
+  {
+   "front": "RBAC / ABAC",
+   "back": "أدوار ثابتة · خصائص وسياق (منطقة، وقت)"
+  },
+  {
+   "front": "OAuth 2.0 token",
+   "back": "scopes + expiry · JWT تحقق محلي · blast radius صغير"
+  },
+  {
+   "front": "Identity lifecycle",
+   "back": "Provisioning ← Use ← Rotation ← Deprovisioning"
+  },
+  {
+   "front": "EST / EST-coaps",
+   "back": "RFC 7030 عبر TLS · RFC 9148 فوق CoAP"
+  },
+  {
+   "front": "Short-lived certificates",
+   "back": "ساعات/أيام · تجديد عند ~2/3 · مراقبة الفشل"
+  },
+  {
+   "front": "Zero trust",
+   "back": "لا ثقة بالموقع · كل طلب · BeyondCorp · جلسة في IoT"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Where We Are",
+   "where": "الفكرة",
+   "ok": true
+  },
+  {
+   "src": "1 Definition: Authentication vs Authorization",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Figure 1: three factors + MFA",
+   "where": "الشرح 1، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "1.1 Simple authentication weak for IoT",
+   "where": "الشرح 2",
+   "ok": true
+  },
+  {
+   "src": "1.2 Mutual authentication + Figure 2 (mTLS)",
+   "where": "الشرح 3، المخطط 1، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Example: IoT gateways need mutual authentication",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "Think about it: what mTLS answers",
+   "where": "الشرح 3، فكّر 1، تأكد 5",
+   "ok": true
+  },
+  {
+   "src": "1.3 Biometrics + fuzzy extractor + storage example",
+   "where": "الشرح 4، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "1.4 Challenge-response",
+   "where": "الشرح 5، المخطط 2، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Definition: TOTP + IoT example",
+   "where": "الشرح 5، للحفظ 5، أعمق 11",
+   "ok": true
+  },
+  {
+   "src": "Think about it: TOTP secret database compromise",
+   "where": "الشرح 5، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "2 RBAC (formal) + fleet example + least privilege",
+   "where": "الشرح 6، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Think about it: RBAC limits → ABAC",
+   "where": "الشرح 6، تأكد 10",
+   "ok": true
+  },
+  {
+   "src": "2.1 OAuth 2.0 token + smart-lock example",
+   "where": "الشرح 7، للحفظ 7، المثال المحلول",
+   "ok": true
+  },
+  {
+   "src": "Think about it: stolen token vs password",
+   "where": "الشرح 7، تأكد 14",
+   "ok": true
+  },
+  {
+   "src": "3 Identity lifecycle + manufacturing provisioning",
+   "where": "الشرح 8، المخطط 3، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Think about it: vendor goes out of business",
+   "where": "الشرح 8، فكّر 2",
+   "ok": true
+  },
+  {
+   "src": "4 EST + why manual fails + EST-coaps",
+   "where": "الشرح 9، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "Example: short-lived certificates",
+   "where": "الشرح 9، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "Think about it: silent renewal failure (5%)",
+   "where": "الشرح 9، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "4.1 Federated identity",
+   "where": "الشرح 10، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "4.2 Zero trust + BeyondCorp + Think about it (cost)",
+   "where": "الشرح 10، للحفظ 10، فكّر 3",
+   "ok": true
+  },
+  {
+   "src": "Session Summary",
+   "where": "الفكرة",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "عنوان التذييل في الصفحتين 5–7 مكتوب «4 CERTIFICATE MANAGEMENT AT FLEET SCALE» حتى في قسم الهوية (3) وقسم Zero Trust (4.2): ترويسة آلية فقط.",
+  "متجه اختبار TOTP (السر 12345678901234567890 ← 94287082) من RFC 6238 وتحققنا منه بالحساب؛ موسوم «توضيح إضافي».",
+  "أقسام «أعمق 12–13» تربط هذه الجلسة بأسئلة امتحان 2025/26 (replay و PKI)، والجلسة 3 (الشهادات) خارج امتحان هذه السنة."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "إدارة الهوية تجيب عن سؤالين مستقلين: **المصادقة**: من أنت؟ و**التفويض**: ماذا يُسمح لك؟ ثم نتابع هوية كل جهاز طوال حياته.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "Mutual TLS (الشكل 2): الطرفان يثبتان هويتهما",
+    "items": [
+     {
+      "t": "1. ClientHello",
+      "d": "device → server"
+     },
+     {
+      "t": "2. ServerHello",
+      "d": "+ server certificate"
+     },
+     {
+      "t": "3. CertificateRequest",
+      "d": "server asks for client cert"
+     },
+     {
+      "t": "4. Device certificate",
+      "d": "+ proof of private key"
+     },
+     {
+      "t": "5. Verify chains",
+      "d": "mutually authenticated session"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Challenge-response ضد replay",
+    "items": [
+     {
+      "t": "Verifier",
+      "d": "fresh random challenge c"
+     },
+     {
+      "t": "Claimant",
+      "d": "r = MAC(K, c)"
+     },
+     {
+      "t": "Verifier",
+      "d": "recompute MAC(K, c), compare"
+     },
+     {
+      "t": "Replay?",
+      "d": "old r fails: c is new"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "دورة حياة الهوية",
+    "items": [
+     {
+      "t": "Provisioning",
+      "d": "key in SE/TPM, factory CA"
+     },
+     {
+      "t": "Active use",
+      "d": "authN + authZ events"
+     },
+     {
+      "t": "Rotation",
+      "d": "EST renewal, short-lived certs"
+     },
+     {
+      "t": "Deprovisioning",
+      "d": "revoke all access"
+     },
+     {
+      "t": "↺ Provisioning",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "الخلط بين **authentication** و **authorization**: الأولى «من أنت»، والثانية «ماذا تفعل».",
+   "اعتبار كلمة مرور + PIN **MFA**: كلاهما «ما تعرفه»؛ MFA تحتاج **فئات مختلفة**.",
+   "قول إن mTLS يثبت أن الجهاز **غير مخترق**: يثبت فقط امتلاك المفتاح في لحظة؛ السلامة تحتاج **remote attestation**."
+  ],
+  "lesson": [
+   {
+    "h": "المصادقة والتفويض",
+    "md": "المصادقة تتحقق من الهوية، والتفويض يحدد الأفعال المسموحة لهوية مصادق عليها. وهما مستقلان: مصادقة ضعيفة مع تفويض واسع = **خطر**."
+   },
+   {
+    "h": "العوامل الثلاثة",
+    "md": "ما تعرفه مثل كلمة السر، تُخمَّن وتُسرَّب. وما تملكه مثل token، يضيع ويُسرق. وما أنت عليه مثل البصمة، **لا يُلغى** إذا سُرق. والـ MFA يجمع عاملين مختلفين."
+   },
+   {
+    "h": "المصادقة المتبادلة mTLS",
+    "md": "الخادم يرسل شهادته ويطلب شهادة الجهاز، والجهاز يرسل شهادته ويثبت أنه يملك المفتاح الخاص. فيثبت الطرفان هويتهما معاً.",
+    "v": 0
+   },
+   {
+    "h": "التحدي والرد",
+    "md": "المتحقق يرسل تحدياً **جديداً** في كل مرة، والجهاز يرد بـ MAC عليه بالمفتاح المشترك، فلا تنفع إعادة رد قديم. و TOTP مثله لكن التحدي هو الوقت.",
+    "v": 1
+   },
+   {
+    "h": "التفويض RBAC و ABAC",
+    "md": "في RBAC الصلاحيات تُعطى **للأدوار** والأدوار للهويات. وفي ABAC القرار حسب السمات والسياق. والقاعدة: **أقل صلاحية** ممكنة. والـ OAuth يعطي token بمجال ومدة صلاحية."
+   },
+   {
+    "h": "دورة حياة الهوية",
+    "md": "التزويد في المصنع، ثم الاستعمال، ثم تجديد المفاتيح، ثم الإلغاء عند نهاية الخدمة. والمفتاح يُولَّد داخل عنصر أمن ولا يخرج. وللأسطول الكبير نطلب الشهادات آلياً عبر EST.",
+    "v": 2
+   }
+  ]
+ }
+}

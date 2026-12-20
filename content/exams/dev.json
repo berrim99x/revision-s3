@@ -1,0 +1,2506 @@
+{
+ "module": "dev",
+ "paperHeader": {
+  "lines": [
+   "Echahid Hamma Lakhdar University of El-Oued",
+   "Faculty of Exact Sciences",
+   "Department of Computer Science",
+   "2nd Year Master – IoT & Cybersecurity"
+  ],
+  "course": "Module: Developing IoT application",
+  "duration": "Duration: 1 hour 30 minutes"
+ },
+ "style": {
+  "title": "أسلوب امتحان Déve d'applic IoT",
+  "sub": "الأساس: فرضا هذا العام (Embedded Systems / IoT / CPS). نهائي 2025/26 (تمرين تصميم) احتياط. حقائق من الأوراق، ثم ما نتوقعه.",
+  "basis": "حللنا **3 أوراق** للأستاذ نفسه (لم يتغير): **فرضا هذا العام 2026/27** (نسختان A و B، 60 دقيقة، بلا حل؛ أكّدتَ أنهما من هذا العام) و**نهائي 2025/2026** مع الحل النموذجي. ملف الدرس فيه **الفصل 1 فقط** مكتوباً، وأغلب أسئلة الفرض من خارجه.",
+  "facts": [
+   "**الفرض (هذا العام) = 3 أجزاء ثابتة، 60 دقيقة، /20:** Part A مفاهيم **8** (5 أسئلة: 2، 2، 2، 1، 1)، Part B بروتوكولات وبيانات **6** (3 × 2)، Part C تحكم وجدولة **6** (3 × 2).",
+   "**النسختان متوازيتان سؤالاً بسؤال:** CPS ↔ embedded system؛ MQTT/HTTP ↔ I2C/SPI؛ latency/jitter/throughput ↔ sampling rate/resolution؛ UART newline ↔ watchdog؛ الأمن بأربعة إجراءات في الاثنين؛ topics/QoS ↔ payload/ACK/JSON؛ معدل البيانات في الاثنين؛ timestamps ↔ seq؛ hysteresis ↔ moving average؛ utilization في الاثنين؛ بيانات ضائعة ↔ طاقة.",
+   "**قوالب الأسئلة ثابتة (5):** تعريف + مثال + 4 عناصر `Define X… identify (i)…(iv)`؛ مقارنة بسببين لكل طرف `two reasons for each`؛ الفرق مع سيناريو لكل واحد `one scenario for each`؛ لماذا + فائدتان + عيب `two benefits and one drawback`؛ ماذا يعالج كل إجراء أمني.",
+   "**حسابات في كل نسخة:** معدل البيانات (B/s، kbit/s، تجميع) و **U** مع Rate Monotonic؛ والتعليمات تطلب `Show your work`.",
+   "**النهائي 2025/26 كان مختلفاً:** تمرين تصميم واحد (Smart Parking) على 20: الأشياء 2، السلوك 2، سلوك كل شيء 4، البروتوكولات 2، **مخطط النشر 5**، المعمارية 5.",
+   "اللغة **الإنجليزية** في الأوراق الثلاث."
+  ],
+  "inferences": [
+   "النهائي في 05/01 (1h30) يُرجَّح أن يتبع **أسلوب الفرض** (نفس الأستاذ، نفس السنة، نفس عنوان المقياس)، ربما بنفس الأجزاء الثلاثة مع أسئلة أكثر أو أطول بسبب المدة.",
+   "بما أن النسختين **أزواج متوازية**، توقّع **أزواجاً مجاورة**: hard/soft real-time، polling/interrupts، debouncing، Wi-Fi/LoRaWAN، QoS 2، تأخير سالب في السجل، عمر البطارية. كلها مشروحة (الدرس 5، أعمق 13 إلى 15) ومتدرَّب عليها في المقترحين A و C.",
+   "تمرين التصميم (2025/26) **أقل احتمالاً** هذا العام لكنه ممكن: الدرس 3 والمقترح D يغطيانه.",
+   "الأسئلة تأتي من **محاضرات القسم** لا من ملف الدرس (الفصل 1 فقط): لا تعتمد على الملف وحده."
+  ],
+  "table": {
+   "title": "ماذا جاء في الأوراق الثلاث؟",
+   "head": [
+    "الموضوع",
+    "النقاط",
+    "الدرس",
+    "الورقة"
+   ],
+   "rows": [
+    [
+     "CPS أو embedded system (تعريف + مثال + 4 عناصر)",
+     "2",
+     "5",
+     "الفرضان"
+    ],
+    [
+     "MQTT/HTTP أو I2C/SPI",
+     "2",
+     "4، 5",
+     "الفرضان"
+    ],
+    [
+     "latency/jitter/throughput أو sampling/resolution",
+     "2",
+     "5، 2",
+     "الفرضان"
+    ],
+    [
+     "UART newline أو watchdog",
+     "1",
+     "5",
+     "الفرضان"
+    ],
+    [
+     "الأمن: ماذا يعالج كل إجراء",
+     "1",
+     "6",
+     "الفرضان"
+    ],
+    [
+     "topics/QoS أو payload/ACK/JSON",
+     "2",
+     "4",
+     "الفرضان"
+    ],
+    [
+     "حساب معدل البيانات",
+     "2",
+     "4",
+     "الفرضان"
+    ],
+    [
+     "الطوابع الزمنية أو seq",
+     "2",
+     "4",
+     "الفرضان"
+    ],
+    [
+     "hysteresis أو moving average",
+     "2",
+     "2",
+     "الفرضان"
+    ],
+    [
+     "utilization + Rate Monotonic",
+     "2",
+     "5",
+     "الفرضان"
+    ],
+    [
+     "البيانات الضائعة أو الطاقة",
+     "2",
+     "4، 5",
+     "الفرضان"
+    ],
+    [
+     "Things / sensors / actuators / MCU",
+     "2",
+     "3",
+     "نهائي 2025/26"
+    ],
+    [
+     "السلوك العام + سلوك كل شيء",
+     "6",
+     "3",
+     "نهائي 2025/26"
+    ],
+    [
+     "Wi-Fi + MQTT + topics",
+     "2",
+     "3، 4",
+     "نهائي 2025/26"
+    ],
+    [
+     "مخطط النشر UML",
+     "5",
+     "3",
+     "نهائي 2025/26"
+    ],
+    [
+     "المعمارية بالطبقات (رسم + وصف)",
+     "5",
+     "1، 3",
+     "نهائي 2025/26"
+    ]
+   ]
+  },
+  "methodTitle": "طريقة الإجابة في هذا المقياس",
+  "method": [
+   "**وزّع الوقت:** في 60 دقيقة: Part A نحو 25 دقيقة، B نحو 18، C نحو 17. في 1h30 بنفس النسبة.",
+   "**عُدّ المطلوب قبل الكتابة:** `two… and one…` = 3 عناصر؛ رقّمها (1)، (2) في جوابك حتى يراها المصحّح. نسيان **العيب** أو **الثمن** يضيّع جزءاً من النقطة.",
+   "**قالب التعريف + مثال + 4 عناصر:** جملة تعريف، ثم مثال **واحد تعرفه** (البيت البلاستيكي)، ثم 4 أسطر بنفس ترتيب السؤال.",
+   "**قالب المقارنة:** `Choose X when… because…`: الميزة + لماذا تهم في IoT، لا كلمة `fast` وحدها.",
+   "**الحسابات:** الصيغة ← الأرقام ← الوحدة. معدل البيانات = حجم الرسالة × عدد الرسائل في الثانية؛ للتحويل إلى kbit/s اضرب في 8 ثم اقسم على 1000؛ ثم $U = \\sum C/T$ والحد (0.828 لمهمتين، 0.780 لثلاث). اذكر **الفرضية** إذا كان السؤال غامضاً.",
+   "**التحكم:** hysteresis = عتبتان + «بينهما نحتفظ بالحالة»؛ moving average = تذبذب أقل لكن **تأخير**.",
+   "**الأمن:** لكل إجراء «ماذا يفعل المهاجم لو غاب؟» ← التهديد بالاسم، سطر لكل إجراء.",
+   "**إذا جاء تمرين تصميم:** الترتيب الثابت things ← السلوك ← سلوك كل شيء ← topics ← مخطط النشر ← الطبقات (الدرس 3)."
+  ]
+ },
+ "papers": [
+  {
+   "id": "dev-past-test-a",
+   "kind": "past",
+   "year": "فرض 2026/27 (صورة 29/11/2026)",
+   "lang": "EN",
+   "minutes": 60,
+   "wantsLabel": "ماذا يُطلب بالضبط؟",
+   "paperHeader": {
+    "lines": [
+     "Embedded Systems / IoT / CPS",
+     "1-hour Exam"
+    ],
+    "course": "Embedded Systems / IoT / CPS — Exam",
+    "duration": "Duration: 60 minutes · Total: 20 points"
+   },
+   "intro": "Answer all questions. Show your work for numerical/derivation questions. Unless stated otherwise, assume reliable links and negligible processing delay. Write clearly. Illegible answers may not be graded.",
+   "title": "فرض هذا العام 2026/27، النسخة A: Embedded Systems / IoT / CPS",
+   "titleSrc": "Embedded Systems / IoT / CPS — 1-hour Exam (version A)",
+   "source": "صورتان: photo_2026-11-29_14-41-29.jpg (الصفحة 1: Part A و B) و photo_1_2026-12-17….jpg (الصفحة 2: Part C). مدة 60 دقيقة، على 20.",
+   "official": "لا يوجد حل رسمي: كل الأجوبة من صنعنا، والحسابات متحقق منها ببرنامج. النقاط من الورقة؛ توزيعها داخل السؤال مقترح منا.",
+   "summary": "3 أجزاء: Part A مفاهيم (8): CPS، MQTT مقابل HTTP، latency/jitter/throughput، UART newline، أساسيات الأمن. Part B بروتوكولات وبيانات (6): topics و retained و QoS، حساب معدل البيانات، الطوابع الزمنية. Part C تحكم وجدولة (6): hysteresis، utilization، البيانات الضائعة.",
+   "questions": [
+    {
+     "id": "a1",
+     "title": "Part A – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**Part A: Concepts (8 points)**\n\n**1. (2 pts)** Define *cyber-physical system (CPS)*. Give one concrete example and briefly identify: (i) the physical process, (ii) the sensors, (iii) the controller, and (iv) the actuators.",
+     "wants": "- **تعريف** CPS (حساب + شبكة + عملية فيزيائية في حلقة).\n- **مثال واحد** محدد، ثم **4 عناصر** بالترتيب (i)…(iv).",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "Definition: computation + networking integrated with a physical process, feedback loop",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "Concrete example",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "(i) physical process",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "(ii) sensors",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "(iii) controller",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "(iv) actuators",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "A **cyber-physical system** tightly integrates computation and networking with a physical process: embedded computers monitor and control the process through feedback loops, and the physical process in turn affects the computations.\n\n**Example: automatic greenhouse ventilation.** (i) Physical process: the air temperature (and humidity) inside the greenhouse. (ii) Sensors: a BME280 temperature/humidity sensor. (iii) Controller: an ESP32 running a hysteresis rule (fan ON at 29 °C, OFF at 27 °C). (iv) Actuators: a relay driving the ventilation fan (and an irrigation pump).",
+     "explain": "- **الفكرة ببساطة:** CPS = نظام **يرى** العالم الحقيقي (حساسات)، **يقرر** (controller)، ثم **يغيّره** (actuators)، والتغيير يُقاس من جديد: **حلقة مغلقة**.\n- «cyber» = الحساب والشبكة؛ «physical» = الشيء الحقيقي (حرارة، حركة، ماء).\n- **كيف تملأ (i) إلى (iv):** (i) ما الذي نريد التحكم فيه؟ حرارة الهواء. (ii) بماذا نقيسه؟ BME280. (iii) من يقرر؟ ESP32 بقاعدة. (iv) بماذا نؤثر؟ مروحة عبر relay.\n- **فخ:** لا تخلط الحساس بالعملية الفيزيائية: الحرارة هي العملية، والـ BME280 هو الحساس.\n- اختر مثالاً **تعرفه من الدرس** (البيت البلاستيكي). أمثلة أخرى: cruise control، منظم أنسولين.",
+     "official": []
+    },
+    {
+     "id": "a2",
+     "title": "Part A – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**2. (2 pts)** In an IoT system, compare **MQTT** and **HTTP/REST** for telemetry. Provide *two* advantages of MQTT and *two* advantages of HTTP in practice.",
+     "wants": "- **ميزتان لـ MQTT + ميزتان لـ HTTP**، «in practice» = فوائد عملية لا تعريفات.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "MQTT: small overhead, persistent connection, constrained devices / weak links",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "MQTT: publish/subscribe push to many consumers, QoS, retained, LWT",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "HTTP: universal support (languages, browsers, proxies, firewalls, curl)",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "HTTP: request/response for commands, queries, REST API integration, no broker",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "**MQTT advantages:** (1) very small header over a persistent TCP connection, so frequent small telemetry messages cost little bandwidth and energy, which suits constrained devices and weak links; (2) publish/subscribe through a broker pushes each message immediately to many consumers (dashboard, database, alerts) without the device knowing them, with built-in QoS levels, retained messages and Last Will.\n\n**HTTP/REST advantages:** (1) universal support: every language, browser, proxy and firewall handles it, and it is easy to test and debug (curl, browser); (2) its request/response model fits commands, configuration, queries of historical data and integration with cloud REST APIs, without running a broker.",
+     "explain": "- **الفكرة ببساطة:** HTTP = **تطلب وتنتظر رداً** (مثل فتح صفحة ويب). MQTT = الجهاز **ينشر** رسالته في topic عند وسيط (broker)، وكل من اشترك يستلمها.\n- **لماذا MQTT للقياسات؟** الجهاز يرسل قيماً صغيرة كثيرة: رأس MQTT صغير والاتصال يبقى مفتوحاً، فلا نعيد فتح اتصال ونرسل رأس HTTP طويلاً كل مرة.\n- **لماذا HTTP؟** كل شيء يفهمه (متصفح، أي لغة، curl)، ومناسب لـ «أعطني بيانات الأسبوع» أو «غيّر الإعداد».\n- **الصيغة:** ميزة + لماذا تهم في IoT. لا تكتب «MQTT is fast» فقط.",
+     "official": []
+    },
+    {
+     "id": "a3",
+     "title": "Part A – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**3. (2 pts)** Explain the difference between **latency**, **jitter**, and **throughput**. For each, state one scenario in embedded/IoT where it is the most important metric.",
+     "wants": "- **3 تعريفات** متمايزة + **سيناريو لكل واحد** يكون فيه هو الأهم.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "Latency: definition + scenario (emergency stop, gate)",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.75,
+       "t": "Jitter: definition (variation) + scenario (periodic control loop)",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Throughput: definition (data per unit time) + scenario (camera, OTA)",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "- **Latency** is the time between an event (or sending a message) and the response (or its reception). Most important for an emergency stop button or a gate that must open as a car arrives.\n- **Jitter** is the variation of that latency (or of a period) from one occurrence to the next. Most important in a periodic control loop that assumes samples exactly every 10 ms, or in motor control and audio.\n- **Throughput** is the amount of data transferred or processed per unit of time (bytes/s, samples/s). Most important for camera streaming, high-rate vibration monitoring or OTA firmware downloads.",
+     "explain": "- **تشبيه الحافلة:** latency = كم تتأخر الحافلة لتصل؛ jitter = هل تتأخر **كل مرة بنفس المدة** أم مرة دقيقتين ومرة 10؛ throughput = **كم راكباً** تنقل في الساعة.\n- **بالأرقام:** رسائل تصل بعد 40، 42، 41 ms ← latency نحو 41 ms و jitter صغير. تصل بعد 10، 90، 35 ms ← jitter كبير.\n- **لاختيار السيناريو** اسأل: ما الذي يفسد التطبيق لو ساء؟ توقف طارئ ← latency. حلقة تحكم دورية ← jitter. كاميرا أو تحديث firmware ← throughput.",
+     "official": []
+    },
+    {
+     "id": "a4",
+     "title": "Part A – Q4",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "dev-05",
+      "dev-02"
+     ],
+     "statement": "**4. (1 pt)** A device sends text lines over UART/USB serial. Why is it common to terminate each message with a newline (`\\n`)? State *two* benefits and *one* potential drawback.",
+     "wants": "- **لماذا** (framing) + **فائدتان** + **عيب واحد**.",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "UART is a byte stream: newline delimits messages (framing)",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "Benefit: line-by-line parsing and resynchronisation",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "Benefit: human-readable, easy logging / CSV",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "Drawback: newline inside data breaks framing; text larger than binary",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "UART/USB serial carries a continuous stream of bytes with no message boundaries, so the newline acts as a frame delimiter. **Benefits:** (1) the receiver can read and parse one complete message per line (readline) and resynchronise after a corrupted or partial line by skipping to the next newline; (2) the output stays human-readable in a serial monitor and can be logged directly as text/CSV. **Drawback:** if the data can contain a newline (or binary bytes) the framing breaks unless it is escaped, and text lines are larger than a compact binary encoding.",
+     "explain": "- **الفكرة ببساطة:** UART يرسل **بايتات متتالية بلا فواصل**، مثل شخص يملي أرقاماً دون توقف: «2351236». الـ `\\n` هو «النقطة» التي تقول: انتهت الرسالة.\n- **مثال:** `23.5\\n24.1\\n` ← المستقبل يقرأ سطراً سطراً: 23.5 ثم 24.1. لو وصل سطر ناقص، ننتظر الـ `\\n` التالي ونكمل (resynchronisation).\n- **العيب:** إذا احتوت البيانات نفسها `\\n` يختلط التقسيم، والنص أكبر من binary.\n- الـ Lab نفسه يستعمل `Serial.println` (الدرس 2): كل قياس في سطر.",
+     "official": []
+    },
+    {
+     "id": "a5",
+     "title": "Part A – Q5",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "dev-06"
+     ],
+     "statement": "**5. (1 pt)** Security basics: explain what each of the following mitigates in an IoT deployment.\n\na) TLS (transport encryption)\n\nb) Device identity (unique key/certificate)\n\nc) Secure/verified boot\n\nd) Regular firmware updates (OTA)",
+     "wants": "- لكل إجراء: **التهديد بالاسم** (تنصت، انتحال، firmware خبيث، ثغرات معروفة).",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "TLS: eavesdropping and tampering / MITM",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "Device identity: spoofing / fake devices, per-device revocation",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "Secure boot: modified or malicious firmware",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "OTA: known unpatched vulnerabilities",
+       "l": "dev-06"
+      }
+     ],
+     "answer": "a) **TLS** mitigates eavesdropping and tampering on the network (man-in-the-middle): traffic is encrypted and integrity-protected, and the server is authenticated.\n\nb) **Device identity** mitigates device spoofing and fake devices injecting data; a stolen key compromises one device only and can be revoked.\n\nc) **Secure/verified boot** mitigates running modified or malicious firmware: the signature is checked before the firmware starts.\n\nd) **Regular OTA updates** mitigate the exploitation of known, unpatched vulnerabilities over the device lifetime.",
+     "explain": "- **الطريقة:** لكل إجراء اسأل: «ماذا يفعل المهاجم لو غاب هذا الإجراء؟» ذلك هو التهديد.\n- بلا TLS ← يقرأ الرسائل أو يغيّرها في الطريق. بلا هوية لكل جهاز ← يرسل بيانات مزيفة باسم جهاز. بلا secure boot ← يشغّل firmware معدّلاً. بلا OTA ← تبقى الثغرات المعروفة مفتوحة.\n- نقطة واحدة لأربعة أجزاء: سطر لكل واحد يكفي.",
+     "official": []
+    },
+    {
+     "id": "b1",
+     "title": "Part B – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**Part B: Protocols and data handling (6 points)**\n\n**1. (2 pts)** Consider a publish/subscribe telemetry system.\n\na) Define *topic*. Give an example topic hierarchy for a campus with buildings, rooms, and sensors.\n\nb) What is a *retained message* used for?\n\nc) Briefly describe QoS 0 vs QoS 1 in MQTT.",
+     "wants": "- (a) تعريف + **تسلسل مستويات** campus/building/room/sensor مع أمثلة.\n- (b) آخر قيمة لمشترك جديد.\n- (c) at most once مقابل at least once (PUBACK).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "a) topic definition",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "a) hierarchy example (+ wildcard)",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "b) retained: last known value for new subscribers",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "c) QoS 0 at most once vs QoS 1 at least once with PUBACK",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) A **topic** is a hierarchical string, with levels separated by \"/\", that names the subject of a message; the broker forwards each published message to the clients subscribed to a matching topic. Example hierarchy: `campus/<building>/<room>/<sensor>`, e.g. `campus/B1/R101/temperature`, `campus/B1/R101/humidity`, `campus/B2/R205/co2`; `campus/B1/+/temperature` subscribes to all room temperatures of building B1 and `campus/#` to everything.\n\nb) A **retained message** is stored by the broker as the last value of the topic and sent immediately to every new subscriber, so a dashboard gets the last known state without waiting for the next update.\n\nc) **QoS 0** (at most once): the message is sent once without acknowledgement; it may be lost, never duplicated. **QoS 1** (at least once): the receiver answers PUBACK and the sender retransmits until it is acknowledged; it is not lost but may be duplicated.",
+     "explain": "- **topic = عنوان الرسالة**، مثل مسار ملف: `campus/B1/R101/temperature`. الـ broker يرسل الرسالة لكل من اشترك في هذا العنوان.\n- **لماذا مستويات؟** لنشترك في مجموعة كاملة: `campus/B1/+/temperature` (كل غرف B1)، `campus/#` (كل شيء). `+` = مستوى واحد، `#` = كل ما بعده.\n- **retained** = الـ broker يحفظ **آخر رسالة** في الـ topic ويعطيها فوراً لأي مشترك جديد: تفتح لوحة التحكم فترى الحرارة الحالية دون انتظار القياس القادم.\n- **QoS 0** = ترسل وتنسى (قد تضيع). **QoS 1** = تنتظر PUBACK وتعيد الإرسال حتى يصل (لا تضيع لكن قد تتكرر).",
+     "official": []
+    },
+    {
+     "id": "b2",
+     "title": "Part B – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**2. (2 pts)** A sensor node samples at 20 Hz and sends one message per sample. Each message payload contains: timestamp (4 bytes), value (4 bytes float), and a device id (2 bytes). Transport adds 14 bytes overhead per message.\n\na) Compute the data rate in bytes/s.\n\nb) Compute the data rate in kbit/s.\n\nc) If you batch 10 samples per message (same overhead once per batch), what is the new data rate in bytes/s?",
+     "wants": "- **أظهر الحساب** (التعليمات تطلب ذلك): حجم الرسالة ← × 20 ← × 8 / 1000 ← التجميع.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "a) (4 + 4 + 2 + 14) × 20 = 480 B/s",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "b) 480 × 8 / 1000 = 3.84 kbit/s",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "c) (10 × 10 + 14) × 2 = 228 B/s (assumption stated)",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) One message = 4 + 4 + 2 bytes of payload + 14 bytes of overhead = 24 bytes; 20 messages/s → 24 × 20 = **480 bytes/s**.\n\nb) 480 × 8 = 3840 bit/s = **3.84 kbit/s** (1 kbit = 1000 bit).\n\nc) One message per 10 samples → 20 / 10 = 2 messages/s. Each message = 10 × 10 bytes of payload + 14 bytes of overhead = 114 bytes → 114 × 2 = **228 bytes/s** (about 48% of the original). If the device id is sent only once per batch: 10 × 8 + 2 + 14 = 96 bytes → 192 bytes/s.",
+     "explain": "- **القاعدة:** معدل البيانات = **حجم الرسالة الواحدة × عدد الرسائل في الثانية**. 20 Hz = 20 رسالة في الثانية.\n- حجم الرسالة = payload (4 + 4 + 2 = 10) + overhead (14) = 24 bytes ← 24 × 20 = 480 B/s. ثم kbit/s: × 8 (البايت = 8 bits) ثم ÷ 1000.\n- **التجميع:** 10 عيّنات في رسالة ← رسالتان فقط في الثانية، والـ overhead يُدفع **مرة لكل 10 عيّنات** بدل 10 مرات: هذا سبب الانخفاض.\n- **فرضيتنا:** الـ payload كاملاً يتكرر لكل عيّنة (228). اكتب الفرضية في الورقة. وبـ 1 kbit = 1024 bit تصبح (b) 3.75 kbit/s.",
+     "official": []
+    },
+    {
+     "id": "b3",
+     "title": "Part B – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**3. (2 pts)** You log data on the PC as CSV with columns `pc_timestamp`, `device_ms`, `value`.\n\na) Why might `pc_timestamp` and `device_ms` drift relative to each other?\n\nb) Give one method to estimate end-to-end delay using these columns.\n\nc) Suggest one improvement to make the log more robust for later analysis.",
+     "wants": "- (a) **سببان** على الأقل للانحراف.\n- (b) **طريقة** حساب واضحة.\n- (c) **حقل أو ممارسة** واحدة.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "a) two independent clocks (oscillator error), reboot/wrap, NTP, variable delays",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "b) (pc − pc0) − (dev − dev0) relative to a reference, or synced clocks, or RTT/2",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "c) seq number, device id, synced UTC timestamp, reboot events",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) They come from two independent clocks: each oscillator has a small frequency error that changes with temperature, so they run at slightly different rates; `device_ms` also restarts at zero after a reboot and wraps around, the PC clock may be adjusted by NTP, and transmission delays vary (buffers, Wi-Fi retries).\n\nb) Take the first row as a reference and compute, for each row, (pc_timestamp − pc_timestamp₀) − (device_ms − device_ms₀): this is the delay relative to the first message (assumed to have the minimum delay). Alternatively, synchronise the device clock (NTP) and send its UTC time, then delay = pc_timestamp − device_time, or measure the round-trip time with an echo and use RTT/2.\n\nc) Add a per-device sequence number and the device id (and a synchronised UTC device timestamp); this detects losses, duplicates and reboots.",
+     "explain": "- **الفكرة:** `pc_timestamp` = ساعة الحاسوب (وقت حقيقي). `device_ms` = عدّاد الجهاز **منذ تشغيله**. ساعتان مستقلتان.\n- **لماذا تنحرفان؟** كل ساعة تعتمد على بلّورة (oscillator) غير دقيقة تماماً، فتسير إحداهما أسرع قليلاً؛ و `device_ms` يعود إلى 0 بعد إعادة التشغيل.\n- **مثال على (b):** الصف الأول مرجع: pc = 1000، dev = 0. صف لاحق: pc = 2015، dev = 1000 ← (2015 − 1000) − (1000 − 0) = **15 ms** تأخير إضافي مقارنة بالرسالة الأولى.\n- **فخ:** لا تحسب pc_timestamp − device_ms مباشرة: أصلان مختلفان.",
+     "official": []
+    },
+    {
+     "id": "c1",
+     "title": "Part C – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-02"
+     ],
+     "statement": "**Part C: Control and scheduling (6 points)**\n\n**1. (2 pts)** A simple threshold controller turns a fan ON when temperature exceeds 28 °C and OFF when it drops below 28 °C.\n\na) Explain why this can cause oscillation (chattering) around the threshold.\n\nb) Propose a hysteresis-based rule using ON at 29 °C and OFF at 27 °C.\n\nc) Briefly state one downside of using too *wide* a hysteresis band.",
+     "wants": "- (a) لماذا التذبذب: ضجيج + تقلبات صغيرة حول 28.\n- (b) **القاعدة كاملة** بما فيها «بين العتبتين نحتفظ بالحالة».\n- (c) **عيب** المجال العريض.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "a) noise and small fluctuations cross 28 °C repeatedly → rapid toggling, relay wear",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.75,
+       "t": "b) ON when T ≥ 29 °C, OFF when T ≤ 27 °C, keep state in between",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.5,
+       "t": "c) larger temperature swings, less precise control",
+       "l": "dev-02"
+      }
+     ],
+     "answer": "a) With a single threshold, measurement noise and small temperature fluctuations around 28 °C make the reading cross the threshold again and again; the fan itself changes the temperature slightly, so the controller toggles ON/OFF rapidly (chattering), which wears the relay and fan and wastes energy.\n\nb) Hysteresis rule: if the fan is OFF and T ≥ 29 °C → turn it ON; if the fan is ON and T ≤ 27 °C → turn it OFF; while 27 °C < T < 29 °C, keep the previous state.\n\nc) A band that is too wide lets the temperature swing over a large range before the controller reacts (for example far above 29 °C or far below 27 °C), so the regulation is less precise and slower.",
+     "explain": "- **الفكرة:** عتبة واحدة = «المروحة تعمل إذا تجاوزت 28». الحرارة الحقيقية حول 28 تتأرجح: 27.9، 28.1، 27.95، 28.05… ← المروحة تعمل، تتوقف، تعمل (chattering).\n- **Hysteresis = عتبتان:** تشغيل عند 29، إيقاف عند 27، و**بينهما لا نغيّر شيئاً**، مثل منظّم الثلاجة.\n- **مثال:** OFF و 28.5 ← تبقى OFF؛ 29.2 ← ON؛ 28 ← تبقى ON؛ 26.9 ← OFF.\n- **عيب المجال العريض:** الحرارة تتأرجح أكثر قبل أن نتدخل.\n- مثال محسوب في الدرس 2: عتبة واحدة = 6 تبديلات، hysteresis = تبديلان.",
+     "official": []
+    },
+    {
+     "id": "c2",
+     "title": "Part C – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**2. (2 pts)** A microcontroller runs two periodic tasks:\n\n| Task | Period | Worst-case execution time (WCET) | Deadline |\n|---|---|---|---|\n| T1 | 10 ms | 2 ms | 10 ms |\n| T2 | 25 ms | 6 ms | 25 ms |\n\na) Compute CPU utilization U.\n\nb) Based on utilization only, is this likely schedulable under a fixed-priority preemptive scheduler? Briefly justify.",
+     "wants": "- (a) $U = \\sum C/T$ بالأرقام.\n- (b) «utilization only» = قارن بحد **Liu & Layland** لـ RM (0.828 لمهمتين).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "a) U = 2/10 + 6/25 = 0.2 + 0.24 = 0.44",
+       "l": "dev-05"
+      },
+      {
+       "pts": 1,
+       "t": "b) yes: 0.44 ≤ 2(√2 − 1) ≈ 0.828 (RM, D = T)",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "a) $U = \\frac{2}{10} + \\frac{6}{25} = 0.20 + 0.24 = 0.44$ (44% of the CPU).\n\nb) Yes. With deadlines equal to periods, rate-monotonic priorities (T1 higher, shorter period) and preemption, the Liu & Layland sufficient bound for two tasks is $2(\\sqrt{2} - 1) \\approx 0.828$. Since U = 0.44 ≤ 0.828 (and U < 1), the task set is schedulable. (Check: the worst-case response time of T2 is 6 + 1 × 2 = 8 ms ≤ 25 ms.)",
+     "explain": "- **الفكرة:** T1 تحتاج 2 ms كل 10 ms ← تأخذ 2/10 = 20% من المعالج. T2 تأخذ 6/25 = 24%. المجموع U = 44%.\n- U أكبر من 1 (أكثر من 100%) = مستحيل. U ≤ 1 ضروري لكنه لا يكفي مع الأولويات الثابتة.\n- **Rate Monotonic:** الفترة الأقصر تأخذ الأولوية الأعلى (T1). حد Liu & Layland لمهمتين = 0.828: إذا كان U تحته فالجدولة **مضمونة**.\n- 0.44 ≤ 0.828 ← «yes, schedulable». الحد **كافٍ**: تحته نقول ذلك بثقة.",
+     "official": []
+    },
+    {
+     "id": "c3",
+     "title": "Part C – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**3. (2 pts)** A device transmits a measurement every 500 ms. The network occasionally drops packets.\n\na) Give one application-layer strategy to detect missing data.\n\nb) Give one strategy to handle missing data in downstream analytics/control.",
+     "wants": "- (a) **كشف**: seq أو timeout.\n- (b) **معالجة**: علّم كمفقود ثم interpolation/hold، أو fail-safe في التحكم.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "a) sequence numbers (gaps) or receive timeout / heartbeat",
+       "l": "dev-04"
+      },
+      {
+       "pts": 1,
+       "t": "b) mark missing, interpolate or hold with a flag; fail-safe if stale",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) Add a per-message sequence number (and a timestamp): a gap in the sequence (41, 42, 44) reveals a lost measurement. Alternatively, the receiver expects one message every 500 ms and marks a sample missing if nothing arrives within a timeout (e.g. 1 s).\n\nb) In analytics, mark the sample as missing (NaN, not 0) and interpolate between neighbours or hold the last valid value with a flag, excluding it from averages. In control, use the last valid value only for a short time and switch to a safe state if the data become stale; the device can also buffer data and retransmit when acknowledged.",
+     "explain": "- **كشف الضياع:** نرقّم الرسائل (seq): 41، 42، 44 ← 43 ضاعت. أو: رسالة كل 500 ms، فإذا مرت ثانية بلا شيء ← مفقودة (timeout).\n- **المعالجة:** لا تضع 0 مكان القيمة المفقودة (المتوسط يصبح خاطئاً). ضع «مفقود» (NaN) ثم interpolation (بين الجارين) أو آخر قيمة صالحة مع علامة.\n- **في التحكم:** آخر قيمة لفترة قصيرة فقط، ثم **وضع آمن** إذا قدمت البيانات.\n- «application-layer» = داخل الرسالة أو التطبيق (seq، timeout)، لا في الراديو.",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "dev-past-test-b",
+   "kind": "past",
+   "year": "فرض 2026/27",
+   "lang": "EN",
+   "minutes": 60,
+   "wantsLabel": "ماذا يُطلب بالضبط؟",
+   "paperHeader": {
+    "lines": [
+     "Embedded Systems / IoT / CPS",
+     "1-hour Exam"
+    ],
+    "course": "Embedded Systems / IoT / CPS — Exam",
+    "duration": "Duration: 60 minutes · Total: 20 points"
+   },
+   "intro": "Answer all questions. Show your work for numerical/derivation questions. Unless stated otherwise, assume reliable links and negligible processing delay. Write clearly. Illegible answers may not be graded.",
+   "title": "فرض هذا العام 2026/27، النسخة B: Embedded Systems / IoT / CPS",
+   "titleSrc": "Embedded Systems / IoT / CPS — 1-hour Exam (version B)",
+   "source": "صورتان: photo_2_2026-12-17….jpg (الصفحة 1: Part A و B) و photo_3_2026-12-17….jpg (الصفحة 2: Part C). نفس الترويسة والتعليمات، 60 دقيقة، على 20.",
+   "official": "لا يوجد حل رسمي: كل الأجوبة من صنعنا، والحسابات متحقق منها ببرنامج. النقاط من الورقة؛ توزيعها داخل السؤال مقترح منا.",
+   "summary": "نفس هيكل النسخة A بأسئلة موازية: Part A (8): النظام المدمج، I2C مقابل SPI، sampling rate مقابل resolution، watchdog، الأمن. Part B (6): payload/metadata و ACK و JSON، معدل البيانات، seq. Part C (6): moving average، Rate Monotonic بثلاث مهام، الطاقة.",
+   "questions": [
+    {
+     "id": "a1",
+     "title": "Part A – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**Part A: Concepts (8 points)**\n\n**1. (2 pts)** What is an *embedded system*? Give one real-world example and briefly identify: (i) the main constraints, (ii) the inputs, (iii) the outputs, and (iv) the timing requirements.",
+     "wants": "- **تعريف** + **مثال واحد** + **4 عناصر**: قيود، مدخلات، مخرجات، توقيت.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "Definition: MCU + firmware in a larger device, dedicated function, limited resources, real-time",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "Concrete example",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "(i) constraints",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "(ii) inputs",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "(iii) outputs",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "(iv) timing requirements",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "An **embedded system** is a computer system, usually a microcontroller with dedicated firmware, built into a larger device to perform a specific function, with limited resources and often real-time constraints.\n\n**Example: a greenhouse monitoring node (ESP32 + BME280).** (i) Constraints: battery energy, small RAM/flash and CPU, low cost, outdoor environment. (ii) Inputs: temperature, humidity and pressure from the BME280 over I2C, and commands received over Wi-Fi. (iii) Outputs: the fan relay, MQTT messages and a status LED. (iv) Timing requirements: one measurement every 5 minutes; the fan must react within a few seconds of the threshold being crossed; the transmission must finish within the wake-up window.",
+     "explain": "- **الفكرة ببساطة:** نظام مدمج = **حاسوب صغير مخفي داخل جهاز** يؤدي **مهمة واحدة**: الغسالة، الميكروويف، عقدة ESP32. ليس حاسوباً عاماً مثل الـ PC.\n- **الأربعة:** (i) القيود: ماذا ينقصه؟ (بطارية، ذاكرة صغيرة، ثمن). (ii) المدخلات: ماذا يقرأ؟ (حساسات، أوامر). (iii) المخرجات: ماذا يفعل؟ (relay، رسالة، LED). (iv) التوقيت: متى يجب أن يتم ذلك؟\n- **فخ:** «timing requirements» تريد **أرقاماً** (كل 5 دقائق، خلال ثوانٍ)، لا كلمة «fast».\n- نفس عقدة الدرس 2: تعرف مدخلاتها ومخرجاتها جيداً.",
+     "official": []
+    },
+    {
+     "id": "a2",
+     "title": "Part A – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**2. (2 pts)** Compare **I²C** and **SPI** as sensor buses on a microcontroller. Provide *two* reasons you might choose I²C and *two* reasons you might choose SPI.",
+     "wants": "- **سببان لـ I2C + سببان لـ SPI** (لا تعريفات فقط).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "I2C: two shared wires, addressed devices, fewer pins",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "I2C: ACK, simple wiring, enough for slow sensors",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "SPI: much faster (MHz), full-duplex",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "SPI: simple protocol without addressing; displays, SD, fast ADC",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "**Choose I²C** (1) when several sensors must share only two wires (SDA, SCL), each with its own address, which saves microcontroller pins; (2) when built-in acknowledgements, simple wiring and a moderate speed (100–400 kHz) are enough, as for slow temperature/humidity sensors such as the BME280.\n\n**Choose SPI** (1) when high speed (tens of MHz) and full-duplex transfers are needed, e.g. displays, SD cards or fast ADCs; (2) when you want a simple protocol without addressing or arbitration, with the master fully controlling the clock; the cost is one chip-select line per device.",
+     "explain": "- **الفكرة:** كلاهما طريقة لربط الحساس بالمتحكم بأسلاك.\n- **I2C:** سلكان فقط (SDA للبيانات، SCL للساعة) **مشتركان** بين كل الحساسات، ولكل حساس **عنوان** (BME280 = 0x76). مثل خط هاتف واحد لعائلة: تنادي الشخص باسمه.\n- **SPI:** أسلاك أكثر (MOSI، MISO، SCK، و**CS لكل جهاز**)، لكنه **أسرع بكثير** ويرسل ويستقبل معاً (full-duplex). مثل خط خاص لكل شخص.\n- للحفظ: «I2C يوفّر الأسلاك، SPI يوفّر الوقت».",
+     "official": []
+    },
+    {
+     "id": "a3",
+     "title": "Part A – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-02"
+     ],
+     "statement": "**3. (2 pts)** Explain the difference between **sampling rate** and **resolution** for an ADC. Give one scenario where sampling rate dominates and one where resolution dominates.",
+     "wants": "- **الفرق** (زمن مقابل قيمة) + **سيناريو لكل واحد**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Sampling rate: samples per second, time detail (Nyquist)",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.5,
+       "t": "Resolution: bits / smallest detectable change",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.5,
+       "t": "Scenario where sampling rate dominates (vibration, audio, motor current)",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.5,
+       "t": "Scenario where resolution dominates (slow precise measurement)",
+       "l": "dev-02"
+      }
+     ],
+     "answer": "The **sampling rate** is how many samples the ADC takes per second (Hz); it decides which fast variations can be seen in time (it must exceed twice the highest signal frequency, Nyquist). The **resolution** is the number of bits per sample (2ⁿ levels, LSB ≈ Vref / 2ⁿ); it decides the smallest change of amplitude that can be detected.\n\n**Sampling rate dominates:** vibration monitoring of a motor or audio, where the signal changes hundreds or thousands of times per second.\n\n**Resolution dominates:** a slowly varying but precise measurement, e.g. a weighing scale, body temperature or soil moisture, where one sample per second is enough but small differences matter.",
+     "explain": "- **تشبيه التصوير:** sampling rate = **كم صورة في الثانية**. resolution = **دقة كل صورة**.\n- **بالأرقام:** ADC بـ 12 bits ← 4096 مستوى؛ مع 3.3 V كل مستوى يساوي نحو 0.81 mV: هذا أصغر تغيّر نراه.\n- **Nyquist:** لترى اهتزازاً بـ 200 Hz يجب أن تأخذ أكثر من 400 عيّنة في الثانية.\n- **السيناريو:** إشارة **سريعة** (اهتزاز، صوت) ← sampling rate. إشارة **بطيئة دقيقة** (ميزان، حرارة الجسم) ← resolution.\n- جدول المقارنة في الدرس 2 (أعمق 12).",
+     "official": []
+    },
+    {
+     "id": "a4",
+     "title": "Part A – Q4",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**4. (1 pt)** A firmware uses a watchdog timer. Why can a watchdog improve reliability? State *two* benefits and *one* risk or drawback if configured poorly.",
+     "wants": "- **لماذا** + **فائدتان** + **خطر واحد**.",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "Why: resets the MCU when the firmware hangs and stops feeding it",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "Benefit: automatic recovery without a human",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "Benefit: higher availability / logged reset reason",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "Risk: too short timeout → reset loops; feeding from an ISR hides hangs",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "A watchdog is a hardware timer that the firmware must refresh periodically; if the firmware hangs (infinite loop, deadlock, blocked peripheral) it stops refreshing it and the watchdog resets the microcontroller. **Benefits:** (1) automatic recovery without human intervention, essential for remote IoT devices; (2) higher availability, and the reset reason can be logged for diagnosis. **Risk:** a timeout that is too short causes spurious resets or reset loops during long but normal operations (Wi-Fi connection, flash write); feeding it from a timer interrupt hides real hangs.",
+     "explain": "- **الفكرة:** الـ watchdog = **منبّه** يجب أن يطفئه البرنامج كل فترة: «أنا حي». إذا تعلّق البرنامج ولم يطفئه ← يعيد تشغيل المتحكم.\n- **لماذا في IoT؟** الجهاز على سطح أو في حقل: لا أحد يضغط زر reset.\n- **الخطر:** مهلة قصيرة جداً (200 ms) مع عملية عادية طويلة (اتصال Wi-Fi لـ 3 s) ← إعادة تشغيل بلا سبب، وقد تتكرر بلا نهاية. وتغذيته من مقاطعة timer تُخفي التعلّق.\n- لا تنسَ **الخطر**: جزء من النقطة.",
+     "official": []
+    },
+    {
+     "id": "a5",
+     "title": "Part A – Q5",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "dev-06"
+     ],
+     "statement": "**5. (1 pt)** Security basics: for each item below, state what threat it primarily addresses in an IoT product.\n\na) Network authentication (e.g., WPA2-Enterprise / mutual auth)\n\nb) Authorization (least privilege / role-based access)\n\nc) Secure key storage (TPM/SE or protected flash)\n\nd) Logging and audit trails",
+     "wants": "- لكل إجراء **التهديد الرئيسي** بالاسم.",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "Network authentication: unauthorised devices, rogue access points",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "Authorization: privilege abuse / limit damage",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "Secure key storage: key extraction, cloning",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "Logging: undetected attacks, repudiation",
+       "l": "dev-06"
+      }
+     ],
+     "answer": "a) **Network authentication** addresses unauthorised devices joining the network and rogue access points (with mutual authentication both sides prove their identity).\n\nb) **Authorization** (least privilege / RBAC) addresses privilege abuse: an authenticated device or user doing more than it is allowed to; it limits the damage of a compromise.\n\nc) **Secure key storage** addresses the extraction of secret keys from a captured device (memory dumping), which would allow cloning or impersonation.\n\nd) **Logging and audit trails** address undetected attacks and repudiation: they support detection, investigation (forensics) and accountability.",
+     "explain": "- **authentication = من أنت؟** يمنع جهازاً غريباً من الدخول. **authorization = ماذا يحق لك؟** حساس الحرارة لا يحق له فتح الباب.\n- **secure key storage:** لو سرق المهاجم الجهاز وقرأ ذاكرته، يأخذ المفتاح فيستنسخ الجهاز؛ شريحة آمنة (SE أو TPM) تمنع ذلك.\n- **logs:** بلا سجل لا نعرف أن هجوماً وقع، ولا من فعل ماذا.",
+     "official": []
+    },
+    {
+     "id": "b1",
+     "title": "Part B – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**Part B: Protocols and data handling (6 points)**\n\n**1. (2 pts)** You are designing a device-to-cloud link.\n\na) Define *payload* vs *metadata*. Give one example of each for a temperature reading.\n\nb) What is an *acknowledgement (ACK)* used for in reliable communication?\n\nc) Briefly explain one trade-off between sending JSON vs a compact binary format.",
+     "wants": "- (a) تعريفان + مثال لكل واحد **لقراءة حرارة**.\n- (b) دور الـ ACK.\n- (c) **trade-off** واحد بوضوح (حجم مقابل قابلية القراءة).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "a) payload = data itself; metadata = data about data",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "a) examples: 23.5 / timestamp, device id, unit",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "b) ACK confirms reception; no ACK before timeout → retransmit",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "c) JSON readable but larger; binary compact but needs a schema",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) The **payload** is the application data itself; **metadata** is data that describes it. For a temperature reading: payload = 23.5; metadata = the timestamp (or device id, unit °C, sequence number).\n\nb) An **ACK** is sent by the receiver to confirm that a message arrived; if the sender gets no ACK before a timeout it retransmits, which makes the link reliable and reveals losses (at the cost of extra traffic, delay and possible duplicates).\n\nc) **JSON** is human-readable, self-describing and easy to debug and integrate, but larger and heavier to parse (`{\"id\":7,\"t\":1712345678,\"v\":23.5}` = 32 bytes); a **compact binary** format is much smaller (10 bytes here), saving bandwidth and energy, but both sides need the same schema and it is harder to debug and evolve.",
+     "explain": "- **payload** = المعلومة نفسها (23.5). **metadata** = معلومات **عن** المعلومة: متى (timestamp)، من (device id)، بأي وحدة (°C).\n- **ACK** = «وصلتني»، مثل إيصال استلام. إذا لم يأتِ خلال مهلة ← نعيد الإرسال.\n- **JSON** = نص يقرؤه الإنسان، **binary** = بايتات خام صغيرة. بالأرقام: 32 bytes مقابل 10 لنفس القراءة.\n- قارن بالأرقام إن استطعت: يقنع المصحّح.",
+     "official": []
+    },
+    {
+     "id": "b2",
+     "title": "Part B – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**2. (2 pts)** A node sends a packet every 100 ms. Each packet contains: header (6 bytes), sequence number (2 bytes), sensor value (2 bytes), CRC (2 bytes). The radio adds 9 bytes of overhead per packet.\n\na) Compute the data rate in bytes/s.\n\nb) Compute the data rate in kbit/s.\n\nc) If you instead send one packet every 500 ms containing 5 sensor values (still one header, one sequence number, one CRC, and one radio overhead), what is the new data rate in bytes/s?",
+     "wants": "- **أظهر الجمع** ثم الضرب: 21 B × 10، ثم × 8 / 1000، ثم الحزمة الجديدة 29 B × 2.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "a) (6 + 2 + 2 + 2 + 9) × 10 = 210 B/s",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "b) 210 × 8 / 1000 = 1.68 kbit/s",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "c) (6 + 2 + 5 × 2 + 2 + 9) × 2 = 58 B/s",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) One packet = 6 + 2 + 2 + 2 + 9 = 21 bytes; one packet every 100 ms = 10 packets/s → 21 × 10 = **210 bytes/s**.\n\nb) 210 × 8 = 1680 bit/s = **1.68 kbit/s**.\n\nc) One packet every 500 ms = 2 packets/s; packet = 6 + 2 + 5 × 2 + 2 + 9 = 29 bytes → 29 × 2 = **58 bytes/s** (about 28% of the original), because the header, sequence number, CRC and radio overhead are paid once for five values.",
+     "explain": "- نفس قاعدة النسخة A: **حجم الحزمة × عدد الحزم في الثانية**.\n- «كل 100 ms» = 1000 ÷ 100 = **10 حزم في الثانية**؛ «كل 500 ms» = **حزمتان في الثانية**.\n- الحزمة = 6 + 2 + 2 + 2 + 9 = 21 bytes ← 210 B/s. في (c) تتغير القيم فقط: 5 × 2 = 10 bytes بدل 2 ← 29 bytes × 2 = 58 B/s.\n- بـ 1024: (b) تصبح 1.64 kbit/s.",
+     "official": []
+    },
+    {
+     "id": "b3",
+     "title": "Part B – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**3. (2 pts)** You store measurements with columns `server_time`, `seq`, `value`.\n\na) Why can packets arrive out of order even if the device sends them in order?\n\nb) How can `seq` help you detect loss and reordering?\n\nc) Give one additional field you would add to improve debugging/traceability.",
+     "wants": "- (a) **سبب** لعدم الترتيب.\n- (b) **فجوة** = ضياع، **أصغر** = إعادة ترتيب (+ مكرر = نسخة).\n- (c) **حقل** واحد مفيد.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "a) retransmissions, different queues/paths, parallel processing",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "b) gaps → loss; smaller than previous → reordering; duplicates",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "c) device_id / device timestamp / firmware version / gateway id / RSSI",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) A lost packet may be retransmitted after later packets were already delivered; packets can also go through different queues or paths in gateways and networks, and the server may process them in parallel, so `server_time` does not follow the sending order.\n\nb) The device numbers its packets consecutively: a gap (41, 42, 44) shows that 43 was lost; a number smaller than the previous one (44 then 43) shows reordering, so the data are sorted by `seq`; a repeated number shows a duplicate to discard.\n\nc) Add the `device_id` (and/or a device timestamp, firmware version, gateway id or RSSI) to know which device and path produced each row.",
+     "explain": "- **لماذا يختل الترتيب؟** حزمة ضاعت ثم **أُعيد إرسالها** بعد التي تليها، أو مرت بطريق أبطأ.\n- **seq = رقم تسلسلي** يضعه الجهاز: 41، 42، 44 ← 43 ضاعت؛ 44 ثم 43 ← وصلت بغير ترتيب؛ 43 مرتين ← نسخة مكررة.\n- رتّب دائماً بـ **seq** لا بـ server_time.",
+     "official": []
+    },
+    {
+     "id": "c1",
+     "title": "Part C – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-02",
+      "dev-05"
+     ],
+     "statement": "**Part C: Control and scheduling (6 points)**\n\n**1. (2 pts)** A sensor reading is noisy, causing a relay to switch frequently when using a single threshold.\n\na) Explain one reason noise causes frequent switching.\n\nb) Propose a simple digital filter (e.g., moving average over N samples) and describe how it helps.\n\nc) State one downside of filtering for a fast control loop.",
+     "wants": "- (a) **سبب** واحد واضح.\n- (b) **صيغة** المتوسط المتحرك + **كيف يساعد**.\n- (c) **عيب**: التأخير.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "a) random fluctuations cross the threshold when the true value is near it",
+       "l": "dev-02"
+      },
+      {
+       "pts": 1,
+       "t": "b) moving average formula + reduces noise so only real changes cross",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.5,
+       "t": "c) delay / lag, sluggish or unstable fast loop",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "a) Noise adds random fluctuations to the reading; when the true value is close to the threshold, these fluctuations push the reading above and below it repeatedly, so the relay toggles at every crossing.\n\nb) Moving average over the last N samples: $y_k = \\frac{x_k + x_{k-1} + \\dots + x_{k-N+1}}{N}$. Averaging cancels part of the random noise (for independent noise its variance is divided by N), so the filtered value crosses the threshold only when the real signal does; combined with hysteresis the relay no longer chatters.\n\nc) Filtering adds delay (about (N − 1)/2 samples for a moving average), so a fast control loop reacts later, which can make it sluggish, cause overshoot or even instability.",
+     "explain": "- **الفكرة:** بدل قراءة واحدة نأخذ **متوسط آخر N قراءات**. الضجيج عشوائي (مرة فوق، مرة تحت) فيُلغي بعضه بعضاً.\n- **مثال N = 3:** 29.7، 30.3، 29.8 ← المتوسط نحو 29.93: القراءة الخام تجاوزت 30 مرة، والمتوسط بقي تحتها.\n- **العيب:** المتوسط يحتاج عدة قراءات ليتبع التغيّر الحقيقي ← **تأخير** (نحو (N − 1)/2 عيّنة). في حلقة سريعة (محرك) هذا خطير.\n- مثال الدرس 2: 5 تبديلات على القيم الخام، تبديل واحد على MA3.",
+     "official": []
+    },
+    {
+     "id": "c2",
+     "title": "Part C – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**2. (2 pts)** A microcontroller runs three periodic tasks:\n\n| Task | Period | WCET | Deadline |\n|---|---|---|---|\n| T1 | 5 ms | 1 ms | 5 ms |\n| T2 | 20 ms | 3 ms | 20 ms |\n| T3 | 50 ms | 8 ms | 50 ms |\n\na) Compute CPU utilization U.\n\nb) If priorities follow Rate Monotonic (shorter period = higher priority), which task has the highest priority and why?",
+     "wants": "- (a) U بالأرقام.\n- (b) **اسم المهمة + لماذا** (أقصر فترة).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "a) U = 1/5 + 3/20 + 8/50 = 0.51",
+       "l": "dev-05"
+      },
+      {
+       "pts": 1,
+       "t": "b) T1: shortest period (5 ms) → highest RM priority",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "a) $U = \\frac{1}{5} + \\frac{3}{20} + \\frac{8}{50} = 0.20 + 0.15 + 0.16 = 0.51$.\n\nb) **T1** has the highest priority, because Rate Monotonic assigns priorities by period (shorter period = higher rate = higher priority) and T1 has the shortest period, 5 ms; then T2 (20 ms) and T3 (50 ms). (Also: 0.51 ≤ 3(2^{1/3} − 1) ≈ 0.78, so the set is schedulable under RM.)",
+     "explain": "- **U = مجموع C/T:** 1/5 = 0.20، 3/20 = 0.15، 8/50 = 0.16 ← 0.51.\n- **RM:** الأولوية حسب **الفترة** لا حسب WCET: الفترة الأقصر = تتكرر أكثر = تُخدم أولاً. T1 (5 ms) ثم T2 (20) ثم T3 (50).\n- **فخ:** لا تعطِ الأولوية لـ T3 لأن WCET عنده أكبر.",
+     "official": []
+    },
+    {
+     "id": "c3",
+     "title": "Part C – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05",
+      "dev-02"
+     ],
+     "statement": "**3. (2 pts)** A battery-powered device must sleep most of the time and wake up to transmit.\n\na) Give one strategy to reduce energy consumption in the communication subsystem.\n\nb) Give one trade-off that strategy introduces for latency or reliability.",
+     "wants": "- (a) **استراتيجية** واحدة واضحة.\n- (b) **ثمنها** على latency أو reliability.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "a) duty-cycling the radio, batching, send on change, local processing",
+       "l": "dev-05"
+      },
+      {
+       "pts": 1,
+       "t": "b) higher latency / missed downlink, or fewer retries, lost batch",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "a) Duty-cycle the radio: keep it off and wake up only to send a batch of samples (or only when a value changes significantly), instead of transmitting every sample.\n\nb) Latency increases: data wait until the next wake-up or until the batch is full, and commands sent to the device can only be received while it is awake. Reliability can also decrease: there is less time for acknowledgements and retries, and losing one batch loses several samples.",
+     "explain": "- **أكبر مستهلك للطاقة هو الراديو** عند الإرسال، بينما النوم العميق يستهلك جزءاً صغيراً جداً.\n- **الاستراتيجية:** الراديو **مطفأ** أغلب الوقت، يستيقظ، يرسل دفعة، ينام (duty cycling).\n- **الثمن:** البيانات تنتظر الاستيقاظ (latency)، والأوامر لا تصل والجهاز نائم، وضياع دفعة = ضياع عدة قيم (reliability).\n- الدرس 2: دورة deep sleep كل 5 دقائق مثال مباشر.",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "dev-past-2526",
+   "kind": "past",
+   "year": "2025/2026",
+   "lang": "EN",
+   "minutes": 90,
+   "wantsLabel": "ماذا يُطلب بالضبط؟",
+   "title": "امتحان السداسي الأول 2025/2026 (نفس الأستاذ): Smart Parking",
+   "titleSrc": "IoT Exam 2026 S1 – Developing IoT application (typical solution)",
+   "source": "ملف الحل النموذجي I0Nyy….pdf: 5 صفحات، ترويسة University Echahid Hamma Lakhdar El Oued، Master 2 (2025-2026)، Module: Developing IoT application – typical solution.",
+   "official": "يوجد حل نموذجي (typical solution) للأستاذ نفسه، ونقاط كل سؤال من الورقة. توزيع النقاط داخل كل سؤال مقترح منا. صورة مخطط النشر الرسمية فيها أخطاء: الجواب هنا بنسختنا المصحّحة مع ذكر الفرق.",
+   "summary": "تمرين تصميم واحد على 20 نقطة: موقف سيارات ذكي (6 أماكن، بوابة، مراقبة وتحكم من PC) في 6 أسئلة: الأشياء 2، السلوك العام 2، سلوك كل شيء 4، الاتصال والبروتوكولات 2، مخطط النشر 5، المعمارية رسماً 2 ووصفاً 3.",
+   "questions": [
+    {
+     "id": "q1",
+     "title": "Question 1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-03",
+      "dev-02"
+     ],
+     "statement": "**Exercise: 20 pts — Smart Parking**\n\nDrivers enter a small parking area with six places. Each place can be empty or occupied. Cars enter through a barrier gate. The gate must not open if the parking is full. It should open only when at least one place is empty.\n\nWhen a car wants to exit, the gate must open to allow it out. The whole system must be monitored and controlled from a pc.\n\n![Drawing of the parking from the exam paper: six places and one barrier gate marked PARKING ENTRANCE/EXIT](content/exams/img/dev-2526-parking.png)\n\n**1-** Add the list of things, microcontrollers, and any device with the name in the following drawing (2 pts).",
+     "wants": "- **4 مجموعات:** things، sensors، actuators/outputs، microcontroller.\n- **سمِّ كل جهاز** (IR، ultrasonic، servo…) و**عدّه** (6 حساسات أماكن).\n- «in the following drawing»: يمكنك كتابة الأسماء على الرسم نفسه.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Things: parking controller + monitoring PC",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.75,
+       "t": "Sensors: 6 spot sensors + entrance + exit detectors (with type)",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.5,
+       "t": "Actuators / outputs: gate motor/servo, LEDs, buzzer",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.25,
+       "t": "Microcontroller: ESP32 / ESP8266 (NodeMCU) or Arduino + Wi-Fi",
+       "l": "dev-03"
+      }
+     ],
+     "answer": "**Things (IoT objects):** Smart Parking Controller (main IoT node); Monitoring PC (dashboard / control).\n\n**Sensors:**\n- 6 × presence sensors, one per spot: IR, ultrasonic or magnetic sensor (occupied / empty).\n- Entrance car detector at the gate: IR / ultrasonic (car waiting to enter).\n- Exit car detector at the gate: IR / ultrasonic (car leaving).\n\n**Actuators / outputs:** barrier gate motor / servo (open / close); LED indicators (FULL / AVAILABLE, or one per spot); buzzer (warning when full).\n\n**Microcontroller + communication:** ESP32 / ESP8266 (NodeMCU) with Wi-Fi, or an Arduino with a Wi-Fi module.",
+     "explain": "- هذا نص الحل النموذجي. لاحظ أن الأستاذ يعدّ **الـ PC «thing»** أيضاً.\n- **LEDs و buzzer** مخرجات (outputs) وضعها مع الـ actuators.\n- لا تنسَ **الميكروكنترولر**: السؤال يذكره بالاسم.",
+     "official": []
+    },
+    {
+     "id": "q2",
+     "title": "Question 2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-03"
+     ],
+     "statement": "**2-** General behavior (2 pts).",
+     "wants": "- **قواعد النظام كله** في جمل قصيرة: العدّ، الامتلاء، الدخول، الخروج، دور الـ PC.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Counts free spots (0 to 6) continuously",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.5,
+       "t": "Full → gate stays closed for entry",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.5,
+       "t": "Free ≥ 1 and car at entrance → open, close after the car passes",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.25,
+       "t": "Exit → open, then close",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.25,
+       "t": "PC displays spots, free count, gate state and sends commands",
+       "l": "dev-03"
+      }
+     ],
+     "answer": "- The system always counts the available spots (0 to 6).\n- If the parking is full (0 free) → do not open the gate for entry.\n- If at least 1 spot is free and a car is detected at the entrance → open the gate, then close it after the car passes.\n- For exit: when a car is detected at the exit → open the gate to let it leave, then close.\n- The PC displays each spot status + the free count + the gate state, and can send commands (open / close / manual mode).",
+     "explain": "خمس قواعد = خمس جمل. **الخروج مسموح دائماً**، حتى لو كان الموقف ممتلئاً.",
+     "official": []
+    },
+    {
+     "id": "q3",
+     "title": "Question 3",
+     "pts": 4,
+     "tag": "in",
+     "lessons": [
+      "dev-03"
+     ],
+     "statement": "**3-** Specific Behavior of Each Thing (4 pts): write about the behaviour, the microcontroller, sensors, actuators, monitoring PC.",
+     "wants": "- **4 فقرات:** الأماكن، الـ controller (أهمها: free = 6 − occupied والقرارات)، البوابة، الـ PC.\n- لكل فقرة: ماذا **يقرأ/يستقبل**، ماذا **يحسب/يقرر**، ماذا **يرسل/ينفذ**.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "A) Spots: occupied = 1 / empty = 0 sent to the controller (+ optional LED)",
+       "l": "dev-03"
+      },
+      {
+       "pts": 1.5,
+       "t": "B) Controller: reads 8 sensors, free = 6 − occupied, entry/exit logic, publishes, receives commands",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.75,
+       "t": "C) Gate: servo/DC motor; OPEN a few seconds or until passed, then CLOSE",
+       "l": "dev-03"
+      },
+      {
+       "pts": 1,
+       "t": "D) PC: dashboard (spots, free, gate) + commands (open/close, auto/manual, emergency stop)",
+       "l": "dev-03"
+      }
+     ],
+     "answer": "**A) Each parking spot (Spot1…Spot6):** the sensor reads occupied = 1, empty = 0 and sends the status to the controller; optional spot LED: green empty / red occupied.\n\n**B) Smart Parking Controller (ESP32 / NodeMCU):** reads the 6 spot sensors + the entrance and exit sensors; computes free = 6 − occupied_count; entry request (entrance sensor triggered): if free > 0 → open the gate, else keep it closed and show \"FULL\"; exit request (exit sensor triggered): open the gate (exit is always allowed); publishes the data to the PC (spot states, free count, gate state); receives commands from the PC (manual open/close, reset, auto/manual mode).\n\n**C) Gate system (actuator):** servo motor or DC motor + driver; OPEN for a few seconds (or until the sensor shows that the car has passed), then CLOSE.\n\n**D) Monitoring PC:** the dashboard shows Spot1..Spot6 (empty / occupied), the number of free places and the gate (open / closed); it sends control commands: open / close the gate, switch Auto / Manual, emergency stop.",
+     "explain": "- **أثقل جزء (1.5 مقترحة):** منطق الـ controller.\n- يمكنك إضافة سطر **سلامة**: لا تُغلق البوابة وسيارة تحتها (ليس في الحل النموذجي، لكنه يُظهر فهماً).",
+     "official": []
+    },
+    {
+     "id": "q4",
+     "title": "Question 4",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04",
+      "dev-03"
+     ],
+     "statement": "**4-** Connectivity and Protocols (2 pts).",
+     "wants": "- **الرابط** (Wi-Fi إلى الـ router) + **البروتوكول** (MQTT، publish/subscribe) + **أمثلة topics**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Wi-Fi from the ESP32 to the router",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "MQTT publish/subscribe (broker)",
+       "l": "dev-04"
+      },
+      {
+       "pts": 1,
+       "t": "Topics: parking/spots, parking/free, parking/gate/state, parking/gate/cmd",
+       "l": "dev-03"
+      }
+     ],
+     "answer": "- Wi-Fi from the ESP32 / ESP8266 to the router.\n- Protocol: MQTT (publish/subscribe) through a broker.\n- Topics example: `parking/spots`, `parking/free`, `parking/gate/state` (published by the controller), `parking/gate/cmd` (published by the PC, subscribed by the controller).",
+     "explain": "الحل النموذجي لا يذكر من ينشر ومن يشترك؛ إضافته تجعل الجواب أوضح. (اختياري: state topics **retained**، والأوامر QoS 1 بلا retained.)",
+     "official": []
+    },
+    {
+     "id": "q5",
+     "title": "Question 5",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "dev-03"
+     ],
+     "statement": "**5-** Deployment diagram (5 pts): Model the system behavior using the deployment diagram.",
+     "wants": "- مخطط **نشر UML**: «device» لكل عتاد، «executionEnvironment» للـ broker، «artifact» لكل برنامج داخل الجهاز الذي ينفّذه، و**خطوط عليها البروتوكول**.\n- 5 نقاط: ارسمه **بعناية** واكتب الأسماء.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "«device» nodes: sensors, gate servo, controller, server, PC",
+       "l": "dev-03"
+      },
+      {
+       "pts": 1,
+       "t": "«artifact»s inside the right nodes (firmware on ESP32, dashboard on PC)",
+       "l": "dev-03"
+      },
+      {
+       "pts": 1,
+       "t": "MQTT broker as «executionEnvironment» on a server or PC",
+       "l": "dev-03"
+      },
+      {
+       "pts": 1,
+       "t": "Communication paths labelled: GPIO, Wi-Fi/MQTT, LAN",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.5,
+       "t": "Coherent layout and names matching questions 1–4",
+       "l": "dev-03"
+      }
+     ],
+     "answer": "<svg viewBox=\"0 0 360 384\" role=\"img\" aria-label=\"Corrected deployment diagram of the smart parking: three field devices connected by GPIO to the ESP32 controller device which holds the parking logic firmware artifact; the controller talks over Wi-Fi and MQTT to a server device that hosts the Mosquitto broker execution environment; the monitoring PC device holds the web dashboard artifact and talks to the broker over LAN and MQTT\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><polygon points=\"6,30 12,24 120,24 114,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"114,30 120,24 120,74 114,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"6\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"60.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"60.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">6 × spot sensor</text><text x=\"60.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">IR · ultrasonic</text><polygon points=\"124,30 130,24 238,24 232,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"232,30 238,24 238,74 232,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"124\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"178.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"178.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Entry + exit</text><text x=\"178.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">car detectors</text><polygon points=\"242,30 248,24 356,24 350,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"350,30 356,24 356,74 350,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"242\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"296.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"296.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Gate servo</text><text x=\"296.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">LEDs · buzzer</text><line x1=\"60\" y1=\"80\" x2=\"139\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><line x1=\"178\" y1=\"80\" x2=\"180\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><line x1=\"296\" y1=\"80\" x2=\"221\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"104\" y=\"106\" font-size=\"8.5\" text-anchor=\"middle\">«GPIO»</text><text x=\"262\" y=\"106\" font-size=\"8.5\" text-anchor=\"middle\">«GPIO / PWM»</text><polygon points=\"84,124 90,118 282,118 276,124\" fill=\"var(--primary)\" opacity=\".55\"/><polygon points=\"276,124 282,118 282,210 276,216\" fill=\"var(--primary)\" opacity=\".75\"/><rect x=\"84\" y=\"124\" width=\"192\" height=\"92\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"180.0\" y=\"136\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\" fill=\"var(--btn-ink)\">«device»</text><text x=\"180.0\" y=\"149\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">IoT controller (ESP32)</text><rect x=\"100\" y=\"160\" width=\"160\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><path d=\"M246 164 h7 l4 4 v9 h-11 z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\".8\"/><text x=\"174.0\" y=\"173\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«artifact»</text><text x=\"174.0\" y=\"186\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">parking_logic.bin</text><path d=\"M180 216 V240 H90 V262\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"186\" y=\"236\" font-size=\"8.5\">«Wi-Fi · MQTT»</text><polygon points=\"6,262 12,256 178,256 172,262\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"172,262 178,256 178,348 172,354\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"6\" y=\"262\" width=\"166\" height=\"92\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"89.0\" y=\"274\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"89.0\" y=\"287\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Server / gateway</text><rect x=\"18\" y=\"298\" width=\"142\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\" stroke-dasharray=\"3 2\"/><text x=\"89.0\" y=\"311\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«executionEnvironment»</text><text x=\"89.0\" y=\"324\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Mosquitto broker</text><polygon points=\"188,262 194,256 356,256 350,262\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"350,262 356,256 356,348 350,354\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"188\" y=\"262\" width=\"162\" height=\"92\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"269.0\" y=\"274\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"269.0\" y=\"287\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Monitoring PC</text><rect x=\"200\" y=\"298\" width=\"138\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><path d=\"M324 302 h7 l4 4 v9 h-11 z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\".8\"/><text x=\"263.0\" y=\"311\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«artifact»</text><text x=\"263.0\" y=\"324\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Web dashboard</text><line x1=\"172\" y1=\"320\" x2=\"188\" y2=\"320\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"180\" y=\"374\" font-size=\"8.5\" text-anchor=\"middle\">«LAN · MQTT» between the server and the PC</text></g></svg>\n\n- «device» 6 × spot sensor, «device» entry + exit detectors and «device» gate servo (+ LEDs, buzzer) are connected to the «device» IoT controller (ESP32) through «GPIO» (PWM for the servo).\n- The «artifact» parking_logic.bin (firmware) is deployed on the ESP32.\n- The ESP32 communicates over «Wi-Fi · MQTT» with a «device» server hosting the «executionEnvironment» Mosquitto MQTT broker.\n- The «device» monitoring PC hosts the «artifact» web dashboard and communicates with the broker over «LAN · MQTT».",
+     "explain": "- هذا **مخططنا المصحّح**. مخطط الأستاذ يضع: «device» Parking Area (فيها الحساسات و«artifact» Gate Motor)، «device» IoT Controller (ESP32 و«artifact» Parking System Logic)، «device» Network فيها «executionEnvironment» MQTT/HTTP Broker، و«device» Monitoring PC فيها «artifact» Application / Web Dashboard.\n- **الفكرة نفسها**؛ الفروق في الأخطاء أسفله. الأستاذ يقبل على الأرجح شكله، لكن الصحيح UML هو هذا.",
+     "official": [
+      "**Gate Motor / Servo** مرسوم «artifact» في الحل الرسمي؛ المحرك **عتاد** = «device».",
+      "خط «GPIO» / «Wi-Fi» من Parking Area إلى **Network**: الحساسات لا تتصل بالشبكة مباشرة، بل بالـ controller عبر GPIO.",
+      "«device» **Network**: الشبكة ليست جهازاً؛ الـ broker يعمل على **خادم** أو PC.",
+      "صيغة السؤال «Model the system **behavior** using the deployment diagram» غير دقيقة: مخطط النشر يصف **البنية**. ارسم ما طُلب."
+     ]
+    },
+    {
+     "id": "q6",
+     "title": "Question 6",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "dev-01",
+      "dev-03"
+     ],
+     "statement": "**5-** Draw the IoT Architecture (2 pts).\n\nDescribe how an IoT architecture can be applied to this parking system. Explain how information is collected, transmitted, and processed to control the gate, and identify the role of each IoT layer. (3 pts)",
+     "wants": "- **رسم** 3 طبقات (أو 4 أو 5) بأسمائها.\n- **وصف:** لكل طبقة **ماذا فيها** و**دورها**، وتسلسل المعلومة: **جمع ← نقل ← معالجة ← تحكم في البوابة**.",
+     "rubric": [
+      {
+       "pts": 2,
+       "t": "Drawing: Perception, Network, Application layers (4 also accepted), labelled",
+       "l": "dev-01"
+      },
+      {
+       "pts": 1,
+       "t": "Perception: spot / entrance / exit sensors collect; servo and LEDs act",
+       "l": "dev-03"
+      },
+      {
+       "pts": 1,
+       "t": "Network: Wi-Fi, MQTT or HTTP messages between controller, broker and PC",
+       "l": "dev-03"
+      },
+      {
+       "pts": 1,
+       "t": "Application: counting and decisions, broker + JSON + storage, dashboard, alerts, statistics",
+       "l": "dev-03"
+      }
+     ],
+     "answer": "*(Drawing: three stacked boxes, from bottom to top: Perception layer → Network layer → Application layer; 4 layers is also accepted.)*\n\n1. **Perception layer (sensing / actuation):** the 6 spot sensors and the entrance / exit sensors **collect** the information; the gate motor / servo and the LEDs **act**.\n2. **Network / transport layer:** the controller **transmits** the information over Wi-Fi as MQTT (or HTTP) messages between the controller and the PC / broker.\n3. **Application layer:** the controller logic **processes** it (counting free spots, deciding to open or keep the gate closed); the MQTT broker, data formatting (JSON) and storage; the PC dashboard (monitoring, control, \"FULL\" alerts); policies / statistics: peak hours, reports, maintenance logs.",
+     "explain": "- **ورقة الامتحان رقّمت هذا السؤال «5-» مرة ثانية**؛ سمّيناه السؤال 6.\n- الحل النموذجي يقبل **4 طبقات**؛ الدرس يعرض **5** (edge و cloud منفصلتان). أي واحدة صحيحة إذا وصفت الأدوار.",
+     "official": [
+      "الرقم **«5-»** مكرر في الورقة (مخطط النشر ثم المعمارية).",
+      "صورة الطبقات في الحل مكتوب فيها «APPLICATION **LAYE**»."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dev-mock-a",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 60,
+   "level": "نفس شكل فرض هذا العام بالضبط (60 دقيقة)",
+   "paperHeader": {
+    "lines": [
+     "Echahid Hamma Lakhdar University of El-Oued",
+     "Faculty of Exact Sciences",
+     "Department of Computer Science",
+     "2nd Year Master – IoT & Cybersecurity"
+    ],
+    "course": "Embedded Systems / IoT / CPS — practice exam",
+    "duration": "Duration: 60 minutes · Total: 20 points"
+   },
+   "title": "الامتحان المقترح A: نسخة ثالثة من الفرض (60 دقيقة)",
+   "titleSrc": "Proposed Exam A – Embedded Systems / IoT / CPS, third version (1 hour)",
+   "summary": "نفس هيكل الفرض ونقاطه بالضبط (A: 2، 2، 2، 1، 1 · B: 2، 2، 2 · C: 2، 2، 2) لكن بالأزواج المجاورة: عقدة الحساس، Wi-Fi مقابل LoRaWAN، hard مقابل soft real-time، debouncing، الـ broker والـ wildcards و QoS 2، معدل بيانات جديد، تأخير سالب في السجل، moving average بالأرقام، 3 مهام قرب الحد، وعمر البطارية.",
+   "intro": "Answer all questions. Show your work for numerical/derivation questions. Unless stated otherwise, assume reliable links and negligible processing delay. Write clearly. Illegible answers may not be graded.",
+   "questions": [
+    {
+     "id": "a1",
+     "title": "Part A – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-02"
+     ],
+     "statement": "**Part A: Concepts (8 points)**\n\n**1. (2 pts)** Define an *IoT sensor node*. Give one concrete example and briefly identify: (i) the sensor(s), (ii) the processing unit, (iii) the communication interface, and (iv) the power source.",
+     "wants": "- **تعريف** العقدة (حساس + معالجة + اتصال + طاقة) + **مثال** + **4 عناصر** بالترتيب.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "Definition: sensor + processing + communication + power, more than a sensor",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.25,
+       "t": "Concrete example",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.25,
+       "t": "(i) sensors",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.25,
+       "t": "(ii) processing unit",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.25,
+       "t": "(iii) communication interface",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.25,
+       "t": "(iv) power source",
+       "l": "dev-02"
+      }
+     ],
+     "answer": "An **IoT sensor node** is a complete device that does more than measure: it combines one or more sensors with a processing unit, a communication interface and a power supply, so it can read, process and transmit data by itself.\n\n**Example: the greenhouse node of the course.** (i) Sensor: BME280 (temperature, humidity, pressure). (ii) Processing unit: the ESP32 microcontroller (reads over I2C, averages, applies thresholds). (iii) Communication interface: the ESP32 Wi-Fi radio (or BLE). (iv) Power source: a battery (or USB / solar panel with a battery).",
+     "explain": "- **الفرق الذي يريده الأستاذ:** الـ BME280 وحده **حساس**؛ الـ BME280 + ESP32 + الاتصال + المعالجة + الطاقة = **عقدة** (sensor node). هذا من الدرس حرفياً.\n- نفس قالب سؤال CPS/embedded: تعريف ← مثال ← 4 عناصر. احفظ القالب، والموضوع يتغير.",
+     "official": []
+    },
+    {
+     "id": "a2",
+     "title": "Part A – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-01",
+      "dev-05"
+     ],
+     "statement": "**2. (2 pts)** Compare **Wi-Fi** and **LoRaWAN** for connecting IoT devices. Provide *two* reasons you might choose Wi-Fi and *two* reasons you might choose LoRaWAN.",
+     "wants": "- **سببان لكل واحد** (لا تعريفات فقط)، كل سبب مع **حالة استعمال**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Wi-Fi: high data rate (camera, OTA)",
+       "l": "dev-01"
+      },
+      {
+       "pts": 0.5,
+       "t": "Wi-Fi: existing infrastructure, direct IP/Internet, MQTT/HTTP",
+       "l": "dev-01"
+      },
+      {
+       "pts": 0.5,
+       "t": "LoRaWAN: long range (km)",
+       "l": "dev-01"
+      },
+      {
+       "pts": 0.5,
+       "t": "LoRaWAN: very low power, years on battery, few small messages",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "**Choose Wi-Fi** (1) when the device needs a high data rate, e.g. a camera, frequent telemetry or OTA firmware downloads; (2) when a Wi-Fi network already exists (home, building, campus) and the device can reach the Internet directly over IP with MQTT or HTTP, without a special gateway or operator.\n\n**Choose LoRaWAN** (1) when devices are spread over a large area (kilometres: farm, city, large campus) where Wi-Fi does not reach; (2) when devices run on batteries for months or years and send only a few small messages per hour, because LoRaWAN is designed for very low power and low data rates.",
+     "explain": "- **تشبيه:** Wi-Fi = طريق سريع **قصير** (داخل البيت، بيانات كثيرة، طاقة أكبر). LoRaWAN = طريق ريفي **طويل جداً** وبطيء (كيلومترات، رسائل قليلة صغيرة، بطارية سنوات).\n- جدول التقنيات في الدرس 1: LoRaWAN = «مدى طويل وطاقة منخفضة وبيانات قليلة».\n- **فخ:** لا تقل إن LoRaWAN مناسب للكاميرا: معدله صغير جداً.",
+     "official": []
+    },
+    {
+     "id": "a3",
+     "title": "Part A – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**3. (2 pts)** Explain the difference between **hard** and **soft** real-time requirements. For each, give one scenario in embedded/IoT systems and state what happens when a deadline is missed.",
+     "wants": "- **تعريفان** متمايزان + **سيناريو لكل واحد** + **نتيجة تفويت المهلة**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Real-time: correctness depends on the time of the result (deadline)",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.75,
+       "t": "Hard: a miss is a failure / danger + scenario",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.75,
+       "t": "Soft: occasional misses only degrade quality + scenario",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "In a real-time system, a result is correct only if it is produced before its deadline.\n\n- **Hard real-time:** missing even one deadline is a system failure and can be dangerous. Scenario: an industrial machine must stop within 10 ms after the emergency button is pressed (or an airbag must fire within milliseconds); a late reaction can injure someone.\n- **Soft real-time:** occasional deadline misses are tolerated and only degrade the quality of service. Scenario: a dashboard that should refresh the temperature every second; if one update is late, the display is briefly stale but nothing breaks.",
+     "explain": "- **الفكرة:** في الزمن الحقيقي، الجواب الصحيح **المتأخر** قد يكون خاطئاً.\n- **Hard** = التأخير **ولو مرة** = كارثة (وسادة هوائية، توقف طارئ). **Soft** = التأخير أحياناً = إزعاج فقط (لوحة تحكم، فيديو يتقطع).\n- الدرس 5، أعمق 13.",
+     "official": []
+    },
+    {
+     "id": "a4",
+     "title": "Part A – Q4",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**4. (1 pt)** A device counts presses of a mechanical push-button. Why is it necessary to *debounce* the button input? State *two* benefits and *one* potential drawback.",
+     "wants": "- **لماذا** (الارتداد) + **فائدتان** + **عيب واحد**.",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "Why: contacts bounce for a few ms, one press read as several",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "Benefit: one press = one event, correct count",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "Benefit: fewer spurious interrupts / CPU load",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "Drawback: added delay, may miss very fast presses",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "When a mechanical button is pressed, its contacts bounce: they open and close several times during a few milliseconds, so the microcontroller can read one press as several presses. Debouncing accepts a change only after the input has been stable for about 20–50 ms (in software) or filters it with an RC circuit and a Schmitt trigger (in hardware). **Benefits:** (1) one physical press produces exactly one event, so the count is correct; (2) fewer spurious interrupts and less wasted CPU time. **Drawback:** it adds a small delay (the debounce time), and a debounce time that is too long can miss very fast legitimate presses or make the button feel slow.",
+     "explain": "- **الفكرة:** الزر الميكانيكي مثل كرة تسقط: **ترتد** عدة مرات قبل أن تستقر. المتحكم سريع جداً فيرى كل ارتداد ضغطة.\n- **الحل:** «لا أصدّق التغيير إلا إذا بقي ثابتاً 20 إلى 50 ms».\n- نفس فكرة الـ hysteresis: لا نتفاعل مع تقلبات سريعة صغيرة. الدرس 5، أعمق 15.",
+     "official": []
+    },
+    {
+     "id": "a5",
+     "title": "Part A – Q5",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "dev-06"
+     ],
+     "statement": "**5. (1 pt)** Security basics: for each measure below, state what threat it primarily addresses in an IoT product.\n\na) A unique password per device (no default password)\n\nb) Signed firmware updates\n\nc) Disabling debug ports (JTAG/UART) in production\n\nd) Encrypting data stored on the device",
+     "wants": "- لكل إجراء **التهديد** بالاسم (OWASP IoT Top 10 في الدرس 6).",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "a) guessing/default credentials, botnets (I1)",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "b) malicious or modified update (I4)",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "c) physical access: firmware/key extraction (I10)",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "d) data theft from a lost or captured device (I7)",
+       "l": "dev-06"
+      }
+     ],
+     "answer": "a) **Unique passwords** address attackers logging in with known default or weak credentials, which allows mass takeover of devices (botnets such as Mirai).\n\nb) **Signed firmware updates** address the installation of a modified or malicious firmware through the update channel: the device rejects an image whose signature is not valid.\n\nc) **Disabling debug ports** addresses physical attacks: someone with the device in hand could read the firmware and keys or take control through JTAG/UART.\n\nd) **Encrypting stored data** addresses the theft of data (credentials, measurements, personal data) from a lost, stolen or captured device.",
+     "explain": "- **نفس الطريقة:** «ماذا يفعل المهاجم لو غاب الإجراء؟»\n- كلها في قائمة OWASP IoT Top 10 (الدرس 6): I1 كلمات مرور ضعيفة، I4 تحديث غير آمن، I7 نقل وتخزين غير آمنين، I10 لا حماية مادية.",
+     "official": []
+    },
+    {
+     "id": "b1",
+     "title": "Part B – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**Part B: Protocols and data handling (6 points)**\n\n**1. (2 pts)** Consider an MQTT telemetry system.\n\na) What is the role of the *broker*? Give one advantage of decoupling publishers and subscribers.\n\nb) Explain the wildcards `+` and `#`, with one example each based on the topic `campus/B1/R101/temperature`.\n\nc) Briefly describe QoS 2 and compare it with QoS 1.",
+     "wants": "- (a) دور الوسيط + **ميزة**.\n- (b) **مثال لكل رمز**.\n- (c) exactly once مقابل at least once + **ثمنه**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "a) broker receives and forwards by topic + advantage",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "b) + = one level, # = all remaining levels, examples",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "c) QoS 2 exactly once (4-message handshake) vs QoS 1 at least once; cost",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) The **broker** receives every published message and forwards it to all clients subscribed to a matching topic. Publishers and subscribers never talk to each other directly, so a new consumer (database, alert service) can be added without changing the devices.\n\nb) `+` matches exactly one level: `campus/B1/+/temperature` receives the temperature of every room of building B1. `#` matches all remaining levels and must be last: `campus/B1/#` receives every message of building B1 (all rooms, all sensors).\n\nc) **QoS 2** (exactly once) uses a four-message handshake (PUBLISH, PUBREC, PUBREL, PUBCOMP), so each message is delivered once and only once. **QoS 1** (at least once) needs only PUBLISH and PUBACK: it is never lost but may be duplicated. QoS 2 is the most reliable but adds more messages, delay and energy.",
+     "explain": "- **الـ broker = مكتب البريد:** الجهاز يضع الرسالة بعنوان (topic)، والمكتب يوزعها على المشتركين. الجهاز لا يعرف من يقرأ.\n- **`+` = خانة واحدة** («أي غرفة»)، **`#` = كل ما بعده**.\n- QoS: 0 = مرة على الأكثر، 1 = مرة على الأقل، 2 = مرة واحدة بالضبط. الدرس 4.",
+     "official": []
+    },
+    {
+     "id": "b2",
+     "title": "Part B – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**2. (2 pts)** A node samples at 5 Hz and sends one message per sample. Each payload contains: timestamp (4 bytes), temperature (4-byte float), humidity (4-byte float) and a device id (2 bytes). Transport adds 20 bytes of overhead per message.\n\na) Compute the data rate in bytes/s.\n\nb) Compute the data rate in kbit/s.\n\nc) If you batch 5 samples per message, with the device id sent only once per message and the overhead once per message, what is the new data rate in bytes/s?",
+     "wants": "- **أظهر الحساب:** حجم الرسالة ← × 5 ← × 8 / 1000 ← حجم الدفعة.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "a) (4 + 4 + 4 + 2 + 20) × 5 = 170 B/s",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "b) 170 × 8 / 1000 = 1.36 kbit/s",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "c) (5 × 12 + 2 + 20) × 1 = 82 B/s",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) One message = 4 + 4 + 4 + 2 bytes of payload + 20 bytes of overhead = 34 bytes; 5 messages/s → 34 × 5 = **170 bytes/s**.\n\nb) 170 × 8 = 1360 bit/s = **1.36 kbit/s**.\n\nc) 5 samples per message at 5 Hz → 1 message/s. Message = 5 × (4 + 4 + 4) + 2 + 20 = 82 bytes → **82 bytes/s** (about 48% of the original).",
+     "explain": "- **القاعدة:** حجم الرسالة × عدد الرسائل في الثانية. 5 Hz = 5 رسائل في الثانية.\n- في (c) كل عيّنة تحتفظ بـ timestamp وقيمتين (12 bytes)، والـ id والـ overhead **مرة واحدة**.",
+     "official": []
+    },
+    {
+     "id": "b3",
+     "title": "Part B – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**3. (2 pts)** A server logs `seq`, `device_time` (the device clock, synchronized at boot) and `server_time`:\n\n| seq | device_time | server_time |\n|---|---|---|\n| 7 | 10:00:00.000 | 10:00:00.120 |\n| 8 | 10:00:01.000 | 10:00:01.095 |\n| 9 | 10:00:02.000 | 10:00:01.990 |\n\na) Compute the apparent end-to-end delay of each message.\n\nb) Explain why message 9 shows an impossible value, and what it reveals.\n\nc) Suggest one method to obtain reliable delay measurements.",
+     "wants": "- (a) **3 فروق**.\n- (b) **تأخير سالب** = الساعتان غير متزامنتين.\n- (c) **طريقة**: NTP دوري أو RTT/2.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "a) 120 ms, 95 ms, −10 ms",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "b) negative delay impossible: clock offset/drift since boot sync",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "c) periodic NTP sync, or RTT/2 with an echo, or relative delays",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) Delay = server_time − device_time: seq 7 → **120 ms**, seq 8 → **95 ms**, seq 9 → **−10 ms**.\n\nb) A message cannot arrive before it is sent, so a negative delay is impossible. It shows that the two clocks are not synchronized: the device clock has drifted ahead of the server clock (by at least 10 ms) since it was synchronized at boot, so all the apparent delays are biased by this offset.\n\nc) Synchronize the device clock periodically with NTP (not only at boot) and log the offset, or measure the round-trip time with an echo message and use RTT/2 as the one-way delay.",
+     "explain": "- **الفكرة:** التأخير = وقت الوصول − وقت الإرسال، لكن الوقتين من **ساعتين مختلفتين**. إذا تقدمت ساعة الجهاز، يظهر التأخير أصغر من الحقيقة، وقد يصبح **سالباً**.\n- **فخ:** لا تقل «الرسالة 9 وصلت قبل إرسالها». قل: **الساعتان غير متزامنتين** (drift بعد مزامنة الإقلاع).\n- الدرس 4: الطوابع الزمنية و NTP.",
+     "official": []
+    },
+    {
+     "id": "c1",
+     "title": "Part C – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-02",
+      "dev-05"
+     ],
+     "statement": "**Part C: Control and scheduling (6 points)**\n\n**1. (2 pts)** A relay is ON when the temperature is above 30 °C and OFF otherwise. It is OFF at the start. The readings are:\n\n| Sample | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |\n|---|---|---|---|---|---|---|---|---|\n| T (°C) | 29.4 | 30.2 | 29.5 | 30.1 | 29.4 | 30.4 | 31.3 | 31.7 |\n\na) How many times does the relay switch with the raw readings?\n\nb) Compute a 3-sample moving average from sample 3 to sample 8, and count the switches when the same rule is applied to the filtered value.\n\nc) The real temperature rise starts at sample 6. At which sample does each controller react? What does this show?",
+     "wants": "- (a) **حالات** ثم العدد.\n- (b) **6 متوسطات** ثم العدد.\n- (c) **عيّنة رد الفعل** لكل واحد + **التأخير**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "a) OFF, ON, OFF, ON, OFF, ON, ON, ON → 5 switches",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.75,
+       "t": "b) 29.70, 29.93, 29.67, 29.97, 30.37, 31.13 → 1 switch",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.75,
+       "t": "c) raw reacts at 6, filtered at 7: filtering removes chattering but adds delay",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "a) Raw states: OFF, ON, OFF, ON, OFF, ON, ON, ON → **5 switches** (chattering caused by noise around 30 °C).\n\nb) Moving averages (samples 3 to 8): (29.4 + 30.2 + 29.5)/3 = **29.70**, then **29.93**, **29.67**, **29.97**, **30.37**, **31.13**. Filtered states: OFF, OFF, OFF, OFF, ON, ON → **1 switch**, at sample 7.\n\nc) The raw controller reacts at sample 6, the filtered one at sample 7: the moving average removes the false switches but reacts one sample later. Filtering trades noise immunity for delay.",
+     "explain": "- **احسب بهدوء:** المتوسط عند العيّنة k = (القيمة k + القيمتان قبلها) ÷ 3.\n- **العيّنة 6 (29.97):** قريبة من 30 لكنها **تحتها** ← لا يتغير شيء. هذا فخ السؤال.\n- الخلاصة للحفظ: **moving average يزيل التذبذب لكنه يؤخر** (الدرس 2 والدرس 5، أعمق 9).",
+     "official": []
+    },
+    {
+     "id": "c2",
+     "title": "Part C – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**2. (2 pts)** A microcontroller runs three periodic tasks (deadline = period):\n\n| Task | Period | WCET |\n|---|---|---|\n| T1 | 10 ms | 3 ms |\n| T2 | 15 ms | 4 ms |\n| T3 | 30 ms | 6 ms |\n\na) Compute CPU utilization U.\n\nb) Give the Rate Monotonic priority order and conclude, using the Liu & Layland bound, whether the set is schedulable.",
+     "wants": "- (a) U بالأرقام.\n- (b) **ترتيب** + مقارنة بـ **0.780** (3 مهام).",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "a) U = 0.30 + 0.267 + 0.20 ≈ 0.767",
+       "l": "dev-05"
+      },
+      {
+       "pts": 1,
+       "t": "b) T1 > T2 > T3; 0.767 ≤ 0.780 → schedulable",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "a) $U = \\frac{3}{10} + \\frac{4}{15} + \\frac{6}{30} = 0.300 + 0.267 + 0.200 \\approx 0.767$.\n\nb) Rate Monotonic gives the highest priority to the shortest period: **T1 (10 ms) > T2 (15 ms) > T3 (30 ms)**. The Liu & Layland bound for three tasks is $3(2^{1/3} - 1) \\approx 0.780$. Since 0.767 ≤ 0.780, the set is schedulable under RM, although it is very close to the bound. (Check: worst-case response times are 3, 7 and 20 ms, all within their deadlines.)",
+     "explain": "- **احسب بثلاثة أرقام بعد الفاصلة:** 4/15 = 0.267. لو قرّبت إلى 0.27 تحصل على 0.77، ما زال تحت 0.780.\n- **احفظ الحدود:** مهمتان 0.828، ثلاث 0.780.\n- قريب جداً من الحد: لو زاد WCET قليلاً يصبح الحد غير كافٍ ← زمن الاستجابة (الدرس 5، أعمق 10).",
+     "official": []
+    },
+    {
+     "id": "c3",
+     "title": "Part C – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-02",
+      "dev-05"
+     ],
+     "statement": "**3. (2 pts)** A battery node (2000 mAh) wakes up every 10 minutes and transmits for 2 s at 80 mA; the rest of the time it sleeps at 0.05 mA.\n\na) Compute its average current and its battery life (ignore self-discharge).\n\nb) It now transmits every minute instead. Compute the new battery life and state the trade-off.",
+     "wants": "- (a) **متوسط مرجّح بالزمن** ثم السعة ÷ المتوسط.\n- (b) نفس الحساب + **الثمن**.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "a) (80 × 2 + 0.05 × 598)/600 ≈ 0.317 mA → about 6300 h ≈ 263 days",
+       "l": "dev-02"
+      },
+      {
+       "pts": 1,
+       "t": "b) (80 × 2 + 0.05 × 58)/60 ≈ 2.72 mA → about 737 h ≈ 31 days; fresher data vs battery life",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "a) Cycle = 600 s: 2 s at 80 mA and 598 s at 0.05 mA. Average current = (80 × 2 + 0.05 × 598) / 600 = (160 + 29.9) / 600 ≈ **0.317 mA**. Battery life ≈ 2000 / 0.3165 ≈ **6300 h ≈ 263 days**.\n\nb) Cycle = 60 s: (80 × 2 + 0.05 × 58) / 60 = 162.9 / 60 ≈ **2.72 mA** → 2000 / 2.715 ≈ **737 h ≈ 31 days**. Trade-off: data are ten times fresher (lower latency, events seen sooner) but the battery lasts about 8.6 times less.",
+     "explain": "- **الفكرة:** المتوسط = (تيار الإرسال × مدته + تيار النوم × مدته) ÷ طول الدورة. ثم عمر البطارية = السعة (mAh) ÷ المتوسط (mA) = ساعات.\n- **لاحظ:** الإرسال (160 mA·s) يأكل أغلب الطاقة؛ لذلك تقليل عدد مرات الإرسال هو أقوى توفير.\n- نفس طريقة مثال duty cycle في الدرس 2.",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "dev-mock-b",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "level": "شكل الفرض (A، B، C) بمدة 1h30 + أسئلة من ملف الأستاذ",
+   "title": "الامتحان المقترح B: مفاهيم، بروتوكولات، تحكم وجدولة",
+   "titleSrc": "Proposed Exam B – Concepts, protocols and data, control and scheduling",
+   "summary": "نفس هيكل فرضَي هذا العام (Part A 8، Part B 6، Part C 6) لكن مع أسئلة من ملف الأستاذ (الفصل 1) وأرقام جديدة: topics مزرعة، معدل بيانات مع تجميع، تنظيف سجل seq، hysteresis، وثلاث مهام فيها حالة يكون الحد فيها غير كافٍ.",
+   "intro": "Answer all questions. Show your work for numerical questions. Unless stated otherwise, assume reliable links and negligible processing delay.",
+   "questions": [
+    {
+     "id": "a1",
+     "title": "Part A – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-01"
+     ],
+     "statement": "**Part A: Concepts (8 points)**\n\n**1. (2 pts)** According to the course, what is an IoT application? Name its four components and explain what \"closing the loop\" means.",
+     "wants": "- تعريف الدرس + **4 مكونات** + **الحلقة** (observation ← understanding ← intervention).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Definition: physical things with sensing, computing, communication",
+       "l": "dev-01"
+      },
+      {
+       "pts": 1,
+       "t": "Four components",
+       "l": "dev-01"
+      },
+      {
+       "pts": 0.5,
+       "t": "Closing the loop",
+       "l": "dev-01"
+      }
+     ],
+     "answer": "IoT refers to systems in which physical objects are equipped with sensing, computing and communication capabilities, so they collect data, exchange it over networks and trigger actions. An IoT application combines (1) connected devices: sensors to measure and actuators to act, (2) communication over short- or long-range networks, (3) data processing at the edge and/or in the cloud, and (4) user interaction: dashboards, apps, alerts, automation rules. It is useful when it closes the loop between observation (data collection), understanding (analysis) and intervention (control), making services safer, more efficient and more responsive.",
+     "explain": "من الدرس 1 حرفياً تقريباً.",
+     "official": []
+    },
+    {
+     "id": "a2",
+     "title": "Part A – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-02"
+     ],
+     "statement": "**2. (2 pts)** Give the four basic functions of the perception layer, and explain the difference between a sensor and an IoT sensor node using the course example.",
+     "wants": "- 4 وظائف + الفرق بمثال **BME280 / ESP32**.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Sensing, identification, local processing, actuation",
+       "l": "dev-02"
+      },
+      {
+       "pts": 1,
+       "t": "BME280 = sensor; BME280 + ESP32 + communication + processing + power = node",
+       "l": "dev-02"
+      }
+     ],
+     "answer": "The perception layer performs sensing (measuring physical quantities), identification (RFID, NFC, QR codes, device identifiers), local processing (filtering, converting, aggregating raw measurements) and actuation (physical action in response to a command).\n\nIn the course greenhouse example, the BME280 is a sensor, whereas the BME280 together with the ESP32, the communication interface, the processing capabilities and the power supply forms an IoT sensor node.",
+     "explain": "الدرس 2، للحفظ 1 و 7.",
+     "official": []
+    },
+    {
+     "id": "a3",
+     "title": "Part A – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-01",
+      "dev-03"
+     ],
+     "statement": "**3. (2 pts)** Give the three benefits of an edge gateway listed in the course, and one situation in a smart parking where the decision must be taken locally.",
+     "wants": "- 3 فوائد من الدرس + **حالة واحدة** محلية مع السبب.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "Latency/bandwidth, offline + local safety, simpler security boundary",
+       "l": "dev-01"
+      },
+      {
+       "pts": 0.5,
+       "t": "Local decision: opening the gate (fast, works offline)",
+       "l": "dev-03"
+      }
+     ],
+     "answer": "Gateways reduce latency and bandwidth usage, enable offline operation and local safety rules, and simplify security boundaries (one hardened gateway instead of many exposed devices). In a smart parking, the decision to open the barrier for an arriving car must be local (on the controller): it must be immediate and must still work if the network or the cloud is unreachable.",
+     "explain": "الدرس 1، للحفظ 5.",
+     "official": []
+    },
+    {
+     "id": "a4",
+     "title": "Part A – Q4",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**4. (1 pt)** Explain the difference between latency and jitter, with one IoT example for each.",
+     "wants": "- تعريفان متمايزان + مثالان.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Latency: delay + example",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Jitter: variation of delay + example",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "Latency is the delay between an event and the response (e.g. 300 ms between pressing an emergency stop and the motor stopping). Jitter is the variation of that delay from one time to the next (e.g. periodic messages expected every 100 ms arrive after 98, 103, 100, 99 ms).",
+     "explain": "الدرس 5.",
+     "official": []
+    },
+    {
+     "id": "a5",
+     "title": "Part A – Q5",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "dev-06"
+     ],
+     "statement": "**5. (1 pt)** State what each of the following primarily addresses: (a) secure boot, (b) TLS, (c) least-privilege authorization, (d) audit logs.",
+     "wants": "- **تهديد بالاسم** لكل واحد.",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "Secure boot: malicious firmware",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "TLS: eavesdropping/tampering",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "Authorization: privilege abuse",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "Logs: undetected attacks, repudiation",
+       "l": "dev-06"
+      }
+     ],
+     "answer": "(a) Running modified or malicious firmware. (b) Eavesdropping and tampering on the network (man-in-the-middle). (c) Privilege abuse: a device or user doing more than allowed, limiting the damage of a compromise. (d) Undetected attacks and repudiation (detection, investigation, accountability).",
+     "explain": "الدرس 6.",
+     "official": []
+    },
+    {
+     "id": "b1",
+     "title": "Part B – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**Part B: Protocols and data handling (6 points)**\n\n**1. (2 pts)** A farm has fields F1…F4; each field has soil-moisture, temperature and valve devices.\n\na) Propose an MQTT topic hierarchy and give two example topics.\n\nb) Write the subscription that receives the soil moisture of all fields, and the one that receives everything from field F2.\n\nc) Which QoS would you use for the command that opens a valve, and should it be retained? Justify.",
+     "wants": "- (a) `farm/<field>/<device>/<measure>`.\n- (b) `+` و `#` في المكان الصحيح.\n- (c) QoS 1، **بلا retained**، أمر idempotent.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "a) hierarchy + examples",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "b) farm/+/soil/moisture and farm/F2/#",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "c) QoS 1, not retained, idempotent command",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) `farm/<field>/<device>/<measure>`, e.g. `farm/F1/soil/moisture`, `farm/F3/valve/cmd`, `farm/F3/valve/state`.\n\nb) All soil moisture: `farm/+/soil/moisture`. Everything from F2: `farm/F2/#`.\n\nc) QoS 1, so the command is not lost (it is acknowledged and retransmitted if needed); possible duplicates are harmless if the command is idempotent (\"open\", not \"toggle\"). It must not be retained, otherwise the broker would resend an old \"open\" to the valve controller whenever it reconnects.",
+     "explain": "الدرس 4 + الدرس 3 (لماذا لا retained للأوامر).",
+     "official": []
+    },
+    {
+     "id": "b2",
+     "title": "Part B – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**2. (2 pts)** A node samples at 10 Hz and sends one message per sample. Payload: timestamp (4 bytes), value (2 bytes), device id (2 bytes), sequence number (2 bytes). Transport overhead: 18 bytes per message.\n\na) Compute the data rate in bytes/s.\n\nb) Compute it in kbit/s.\n\nc) The node now sends one message every 20 samples: each sample keeps its timestamp, value and sequence number, while the device id and the overhead are sent once per message. New data rate in bytes/s?",
+     "wants": "- أظهر **حجم الرسالة** ثم **عدد الرسائل في الثانية**.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "a) (4 + 2 + 2 + 2 + 18) × 10 = 280 B/s",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "b) 2.24 kbit/s",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "c) (20 × 8 + 2 + 18) × 0.5 = 90 B/s",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) Message = 4 + 2 + 2 + 2 + 18 = 28 bytes; 10 messages/s → **280 bytes/s**.\n\nb) 280 × 8 / 1000 = **2.24 kbit/s**.\n\nc) Message = 20 × (4 + 2 + 2) + 2 + 18 = 180 bytes; one message every 20 samples = 10 / 20 = 0.5 message/s → 180 × 0.5 = **90 bytes/s** (about 32% of the original).",
+     "explain": "0.5 رسالة/ثانية = رسالة كل **2 s**: هذا هو التأخير الإضافي الأقصى.",
+     "official": []
+    },
+    {
+     "id": "b3",
+     "title": "Part B – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**3. (2 pts)** A server receives, in this order, packets with sequence numbers 101, 102, 104, 103, 103, 106. Identify the lost, reordered and duplicated packets, and explain how you would clean this log.",
+     "wants": "- **3 تشخيصات** + **خطوات التنظيف**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Lost: 105",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "Reordered: 103 after 104",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "Duplicate: 103",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "Clean: sort by seq, drop duplicate, mark 105 missing",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "- **Lost:** 105 (gap between 104 and 106).\n- **Reordered:** 103 arrived after 104.\n- **Duplicated:** 103 arrived twice (probably a retransmission).\n\n**Cleaning:** sort the rows by seq, keep one copy of 103, and insert 105 as a missing sample (NaN with a flag), then interpolate or leave it out of the averages.",
+     "explain": "الدرس 4، للحفظ 8.",
+     "official": []
+    },
+    {
+     "id": "c1",
+     "title": "Part C – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-02"
+     ],
+     "statement": "**Part C: Control and scheduling (6 points)**\n\n**1. (2 pts)** A greenhouse fan uses hysteresis: ON when T ≥ 31 °C, OFF when T ≤ 29 °C. The fan is OFF at the start. The readings are:\n\n| Sample | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |\n|---|---|---|---|---|---|---|---|---|\n| T (°C) | 29.5 | 30.2 | 30.8 | 31.1 | 30.4 | 29.6 | 28.9 | 29.4 |\n\na) Give the fan state after each sample and the number of switches.\n\nb) Why is this rule better than a single threshold at 30 °C for a fan?",
+     "wants": "- (a) **جدول الحالات** + العدد.\n- (b) **التذبذب** حول العتبة الواحدة.",
+     "rubric": [
+      {
+       "pts": 1.25,
+       "t": "a) OFF, OFF, OFF, ON, ON, ON, OFF, OFF; 2 switches",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.75,
+       "t": "b) avoids chattering near the threshold",
+       "l": "dev-02"
+      }
+     ],
+     "answer": "a) OFF, OFF, OFF, **ON** (31.1 ≥ 31), ON, ON (29.6 is still above 29), **OFF** (28.9 ≤ 29), OFF → **2 switches**.\n\nb) With a single threshold, noise and small fluctuations around 30 °C would switch the fan on and off repeatedly (chattering), wearing the relay; the band 29–31 °C keeps the state between the two thresholds.",
+     "explain": "العيّنة 6 (29.6) هي الفخ: **بين العتبتين** فلا تتغير الحالة.",
+     "official": []
+    },
+    {
+     "id": "c2",
+     "title": "Part C – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**2. (2 pts)** Three periodic tasks (deadline = period): T1 (period 4 ms, WCET 1 ms), T2 (10 ms, 2 ms), T3 (20 ms, 5 ms).\n\na) Compute U and give the Rate Monotonic priority order. Is the set schedulable according to the Liu & Layland bound?\n\nb) The WCET of T3 grows to 9 ms. What does the utilization test say now? Compute the worst-case response time of T3 to conclude.",
+     "wants": "- (a) U + ترتيب + مقارنة بـ 0.780.\n- (b) U = 0.9: **الحد لا يحكم** ← response time.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "a) U = 0.70 ≤ 0.780 → schedulable; T1 > T2 > T3",
+       "l": "dev-05"
+      },
+      {
+       "pts": 1,
+       "t": "b) U = 0.90: inconclusive; R3 = 18 ≤ 20 → schedulable",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "a) $U = \\frac{1}{4} + \\frac{2}{10} + \\frac{5}{20} = 0.25 + 0.20 + 0.25 = 0.70$. RM priority: T1 (4 ms) > T2 (10 ms) > T3 (20 ms). Since 0.70 ≤ 3(2^{1/3} − 1) ≈ 0.780, the set is schedulable.\n\nb) U = 0.25 + 0.20 + 0.45 = 0.90: it is above 0.780 but below 1, so the utilization test is inconclusive. Response time of T3: $R = 9 + \\lceil R/4 \\rceil \\cdot 1 + \\lceil R/10 \\rceil \\cdot 2$. Starting from R = 12: 9 + 3 + 4 = 16; then 9 + 4 + 4 = 17; then 9 + 5 + 4 = 18; then 9 + 5 + 4 = 18 (stable). R₃ = 18 ms ≤ 20 ms, so the set is still schedulable.",
+     "explain": "هذا يبيّن أن حد Liu & Layland **كافٍ لا ضروري** (الدرس 5، أعمق 10).",
+     "official": []
+    },
+    {
+     "id": "c3",
+     "title": "Part C – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05",
+      "dev-04"
+     ],
+     "statement": "**3. (2 pts)** A battery node wakes up every 10 minutes to send its data. (a) Give one way to further reduce its energy and its trade-off. (b) How can the server detect that the node is dead?",
+     "wants": "- (a) استراتيجية + **ثمن**.\n- (b) **timeout** أو **LWT** أو heartbeat.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "a) batching / send on change / binary payload + trade-off",
+       "l": "dev-05"
+      },
+      {
+       "pts": 1,
+       "t": "b) timeout > 2 periods, LWT or heartbeat",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) Send only when the value changes significantly (or batch several readings per transmission): fewer radio activations save energy, but data reach the server later and a lost message loses several readings.\n\nb) The server expects a message every 10 minutes and declares the node offline if nothing arrives for, e.g., 2 × 10 = 20 minutes (timeout); with a persistent MQTT connection, a Last Will message published by the broker also signals an ungraceful disconnection.",
+     "explain": "مع النوم الطويل، الـ timeout أنسب من LWT (الجهاز لا يبقى متصلاً).",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "dev-mock-c",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "level": "شكل الفرض (A، B، C) بمدة 1h30 وأسئلة تطبيقية",
+   "paperHeader": {
+    "lines": [
+     "Echahid Hamma Lakhdar University of El-Oued",
+     "Faculty of Exact Sciences",
+     "Department of Computer Science",
+     "2nd Year Master – IoT & Cybersecurity"
+    ],
+    "course": "Embedded Systems / IoT / CPS — practice exam",
+    "duration": "Duration: 1 hour 30 minutes · Total: 20 points"
+   },
+   "title": "الامتحان المقترح C: شكل الفرض بأسئلة تطبيقية",
+   "titleSrc": "Proposed Exam C – Concepts, protocols and data, control and scheduling (applied)",
+   "summary": "نفس الأجزاء الثلاثة بنقاطها (8، 6، 6) لكن الأسئلة تطبيقية: embedded مقابل IoT مقابل CPS، polling مقابل interrupts، حساب ADC، تعارض عناوين I2C، OWASP؛ حاويات النفايات بـ LoRaWAN، معدل بيانات مع تجميع، JSON مقابل binary في اليوم؛ تصميم الـ watchdog، RM بمهمتين، ومعالجة محلية.",
+   "intro": "Answer all questions. Show your work for numerical questions. Unless stated otherwise, assume reliable links and negligible processing delay.",
+   "questions": [
+    {
+     "id": "a1",
+     "title": "Part A – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05",
+      "dev-01"
+     ],
+     "statement": "**Part A: Concepts (8 points)**\n\n**1. (2 pts)** Explain the difference between an *embedded system*, an *IoT device* and a *cyber-physical system*. Give one example of an embedded system that is not an IoT device, and one IoT system that is also a CPS.",
+     "wants": "- **3 تعريفات قصيرة** بالفرق بينها + **مثالان** مطلوبان بالضبط.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Embedded: dedicated computer inside a device",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "IoT device: embedded + network connectivity, data exchange",
+       "l": "dev-01"
+      },
+      {
+       "pts": 0.5,
+       "t": "CPS: closed feedback loop with a physical process",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Two correct examples",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "- An **embedded system** is a dedicated computer (microcontroller + firmware) inside a device, performing a specific function with limited resources.\n- An **IoT device** is an embedded system that is also connected to a network and exchanges data with other devices or the cloud (telemetry, commands).\n- A **cyber-physical system** integrates computation and networking with a physical process in a feedback loop: it measures the process, decides, and acts on it.\n\n**Embedded but not IoT:** the controller of a microwave oven or of a non-connected washing machine. **IoT and CPS:** the smart greenhouse, where connected sensors measure the temperature, the ESP32 decides and the fan acts on the air, closing the loop.",
+     "explain": "- **الدوائر المتداخلة:** كل جهاز IoT فيه نظام مدمج، لكن ليس كل نظام مدمج متصلاً. و CPS = عندما **تُغلق الحلقة** مع العالم الفيزيائي (قياس ← قرار ← فعل).\n- ميكروويف بلا اتصال = مدمج فقط. حساس يرسل الحرارة فقط دون أي فعل = IoT لكنه ليس CPS كاملاً.",
+     "official": []
+    },
+    {
+     "id": "a2",
+     "title": "Part A – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**2. (2 pts)** Compare **polling** and **interrupts** for handling inputs on a microcontroller. Provide *two* advantages of interrupts and *two* advantages of polling, with one input of the smart greenhouse suited to each.",
+     "wants": "- **ميزتان لكل واحد** + **مدخل مناسب لكل واحد**.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Interrupts: fast reaction, no missed short events",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Interrupts: CPU can sleep until the event (energy)",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Polling: simple, predictable, no ISR concurrency issues",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.5,
+       "t": "Polling: fits slow periodic measurements; examples",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "**Interrupts:** (1) the CPU reacts immediately when the event happens and does not miss short events; (2) the CPU can sleep until the event wakes it up, which saves energy. Suited input: a leak sensor or an emergency-stop button.\n\n**Polling:** (1) it is simple and its timing is predictable, with no interrupt service routine and no shared-variable concurrency problems; (2) it is enough for slow, periodic measurements, where reading at a fixed rate is what we want anyway. Suited input: the BME280 temperature read every 5 minutes.",
+     "explain": "- **تشبيه:** polling = تذهب إلى الباب كل دقيقة لترى هل جاء أحد. interrupt = **جرس الباب**: ترتاح حتى يرنّ.\n- الحدث المفاجئ والقصير ← interrupt. القياس الدوري البطيء ← polling. الدرس 5، أعمق 14.",
+     "official": []
+    },
+    {
+     "id": "a3",
+     "title": "Part A – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-02"
+     ],
+     "statement": "**3. (2 pts)** The ESP32 has a 12-bit ADC with Vref = 3.3 V.\n\na) Give the number of levels and the resolution (LSB) in mV.\n\nb) What voltage corresponds to a raw value of 1024?\n\nc) What is the minimum sampling rate needed to observe a 200 Hz vibration? Which ADC property matters most here?",
+     "wants": "- (a) $2^{12}$ و Vref ÷ $2^{12}$.\n- (b) raw × Vref ÷ 4096.\n- (c) **Nyquist** + **sampling rate**.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "a) 4096 levels, 3.3 / 4096 ≈ 0.81 mV",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.5,
+       "t": "b) 1024 × 3.3 / 4096 = 0.825 V",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.75,
+       "t": "c) more than 400 Hz (Nyquist); sampling rate dominates",
+       "l": "dev-02"
+      }
+     ],
+     "answer": "a) $2^{12}$ = **4096 levels**; LSB = 3.3 / 4096 ≈ **0.81 mV**.\n\nb) V = 1024 × 3.3 / 4096 = **0.825 V**.\n\nc) By the Nyquist criterion the sampling rate must exceed 2 × 200 = **400 Hz** (in practice several times more). Here the **sampling rate** matters most, because the signal changes quickly.",
+     "explain": "- **الفكرة:** الـ ADC يقسّم 0 إلى 3.3 V إلى 4096 درجة سلّم. كل درجة ≈ 0.81 mV.\n- 1024 = ربع 4096 ← ربع 3.3 V = 0.825 V. (تحقق ذهني سريع.)\n- الدرس 2، أعمق 11 و 12.",
+     "official": []
+    },
+    {
+     "id": "a4",
+     "title": "Part A – Q4",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "dev-02",
+      "dev-05"
+     ],
+     "statement": "**4. (1 pt)** Two BME280 sensors must be connected to the same I²C bus of an ESP32. Why is this a problem with the default configuration? Give *two* solutions and *one* drawback.",
+     "wants": "- **لماذا** (نفس العنوان) + **حلّان** + **عيب**.",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "Same address 0x76 → conflict",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.25,
+       "t": "Solution: SDO to get 0x77 on the second sensor",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.25,
+       "t": "Solution: second I2C bus or an I2C multiplexer",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.25,
+       "t": "Drawback: extra pins/component, wiring",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "On I²C every device is selected by its address; two BME280 with the same default address (0x76) would both answer, so the master cannot address them separately. **Solutions:** (1) connect the SDO pin of the second sensor so that it uses address 0x77; (2) put the second sensor on the ESP32's second I²C bus (other pins) or behind an I²C multiplexer. **Drawback:** extra wiring and pins (or an extra component and code to select the multiplexer channel), and the address change must be reflected in the firmware (`begin(0x77)`).",
+     "explain": "- **الفكرة:** على I2C ننادي الجهاز **باسمه** (عنوانه). جهازان بنفس الاسم = فوضى.\n- 0x76 أو 0x77 حسب الطرف SDO: هذا في شرح كود الـ Lab (الدرس 2).\n- <span class=\"label-extra\">توضيح إضافي</span> الـ multiplexer (مثل TCA9548A) ليس في الدرس: يكفي ذكر حل SDO وحل الناقل الثاني.",
+     "official": []
+    },
+    {
+     "id": "a5",
+     "title": "Part A – Q5",
+     "pts": 1,
+     "tag": "in",
+     "lessons": [
+      "dev-06"
+     ],
+     "statement": "**5. (1 pt)** For each OWASP IoT risk below, give one countermeasure.\n\na) Weak, guessable or hardcoded passwords\n\nb) Lack of a secure update mechanism\n\nc) Insecure data transfer\n\nd) Lack of physical hardening",
+     "wants": "- **إجراء واحد** لكل خطر (العكس من السؤال المعتاد).",
+     "rubric": [
+      {
+       "pts": 0.25,
+       "t": "a) unique strong credentials per device, forced change",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "b) signed OTA updates, rollback protection",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "c) TLS / encryption + authentication",
+       "l": "dev-06"
+      },
+      {
+       "pts": 0.25,
+       "t": "d) disable debug ports, secure boot, tamper-resistant case",
+       "l": "dev-06"
+      }
+     ],
+     "answer": "a) Unique, strong credentials per device (or certificates), with no hardcoded password and a forced change at first use.\n\nb) Signed OTA firmware updates verified by the device (secure boot), with rollback protection.\n\nc) Encrypt and authenticate the traffic with TLS (e.g. MQTT over TLS, port 8883).\n\nd) Disable debug ports (JTAG/UART) in production, use secure boot and protected key storage, and a tamper-resistant enclosure.",
+     "explain": "- **عكس سؤال الفرض:** هناك «إجراء ← تهديد»، هنا «تهديد ← إجراء». نفس المعرفة.\n- القائمة كاملة في الدرس 6 (OWASP IoT Top 10، 2018).",
+     "official": []
+    },
+    {
+     "id": "b1",
+     "title": "Part B – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-01",
+      "dev-04"
+     ],
+     "statement": "**Part B: Protocols and data handling (6 points)**\n\n**1. (2 pts)** A university installs 40 battery-powered smart bins over a large campus. Each bin measures its fill level and must report when it is 80 % full.\n\na) Which communication technology would you choose? Justify with two arguments.\n\nb) Propose three MQTT topics (after the network server) with their QoS and retained choices.",
+     "wants": "- (a) **LoRaWAN** + **حجتان** (المدى، الطاقة).\n- (b) **3 topics** + QoS + retained لكل واحد.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "a) LoRaWAN (or NB-IoT): long range over the campus, years on battery, few small messages",
+       "l": "dev-01"
+      },
+      {
+       "pts": 1,
+       "t": "b) level (retained), full event (QoS 1), battery or config; correct QoS/retained",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) **LoRaWAN**: (1) its range of several kilometres covers the whole campus with a few gateways, even where there is no Wi-Fi; (2) it is designed for very low power and few small messages, so a bin that sends its level a few times per day can run for years on a battery.\n\nb) `campus/bins/<id>/level` (fill %, QoS 0, **retained**, so the dashboard always shows the last level); `campus/bins/<id>/full` (event when ≥ 80 %, **QoS 1**, not retained, so the alert is not lost); `campus/bins/<id>/battery` (QoS 0, **retained**). The LoRaWAN network server converts the radio uplinks into these MQTT messages.",
+     "explain": "- **لماذا ليس Wi-Fi؟** الحرم كبير، والحاويات بعيدة عن الشبكة، وتعمل ببطارية: Wi-Fi يستهلك كثيراً ومداه قصير.\n- **retained للحالة** (المستوى، البطارية)، **QoS 1 للحدث المهم** (ممتلئة). الدرس 4.",
+     "official": []
+    },
+    {
+     "id": "b2",
+     "title": "Part B – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**2. (2 pts)** A node sends a packet every 250 ms: header 4 bytes, sequence number 2 bytes, three sensor values of 2 bytes each, CRC 2 bytes; the radio adds 11 bytes per packet.\n\na) Compute the data rate in bytes/s and in kbit/s.\n\nb) The node now sends one packet per second containing the 4 latest samples (12 values), with one header, one sequence number, one CRC and one radio overhead. What is the new data rate?",
+     "wants": "- **حجم الحزمة** ← عدد الحزم في الثانية ← الضرب.",
+     "rubric": [
+      {
+       "pts": 1.25,
+       "t": "a) 25 B × 4 = 100 B/s = 0.8 kbit/s",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "b) 43 B × 1 = 43 B/s",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) Packet = 4 + 2 + 3 × 2 + 2 + 11 = 25 bytes; every 250 ms = 4 packets/s → **100 bytes/s** = 100 × 8 / 1000 = **0.8 kbit/s**.\n\nb) Packet = 4 + 2 + 12 × 2 + 2 + 11 = 43 bytes; 1 packet/s → **43 bytes/s** (43% of the original).",
+     "explain": "- «3 values» = 3 × 2 bytes؛ «4 samples» = 4 × 3 = 12 قيمة.\n- 250 ms = ربع ثانية ← 4 حزم في الثانية.",
+     "official": []
+    },
+    {
+     "id": "b3",
+     "title": "Part B – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**3. (2 pts)** A reading is sent once per minute, either as the JSON text `{\"id\":7,\"t\":1712345678,\"v\":23.5}` or as a binary record (id 2 bytes, time 4 bytes, value 4-byte float).\n\na) Give the size of each format and the payload volume per day for each (ignore protocol overhead).\n\nb) Give one advantage of each format.",
+     "wants": "- (a) **32 و 10 bytes** ثم × 1440.\n- (b) **ميزة لكل واحد**.",
+     "rubric": [
+      {
+       "pts": 1.25,
+       "t": "a) 32 B and 10 B; 1440 × 32 = 46 080 B (45 KiB), 1440 × 10 = 14 400 B",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.75,
+       "t": "b) JSON readable/self-describing; binary compact",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "a) The JSON text has **32 bytes** (one byte per character); the binary record has 2 + 4 + 4 = **10 bytes**. One message per minute = 1440 messages/day → JSON: 1440 × 32 = **46 080 bytes/day** (45 KiB); binary: 1440 × 10 = **14 400 bytes/day**, about 3.2 times less.\n\nb) **JSON:** human-readable and self-describing, easy to debug and to integrate with web tools and databases. **Binary:** much smaller, so it saves bandwidth, airtime and energy, which matters on LoRaWAN or on battery.",
+     "explain": "- **عدّ الحروف:** كل حرف في JSON = byte، بما فيها `{` و `\"` و `:` و `,`.\n- 24 × 60 = **1440** دقيقة في اليوم: رقم يتكرر، احفظه.\n- الدرس 4: JSON مقابل binary.",
+     "official": []
+    },
+    {
+     "id": "c1",
+     "title": "Part C – Q1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**Part C: Control and scheduling (6 points)**\n\n**1. (2 pts)** The main loop of a node normally takes at most 120 ms per iteration, but reconnecting to Wi-Fi can block for up to 3 s.\n\na) The watchdog timeout is set to 200 ms. What happens when the Wi-Fi drops?\n\nb) Propose a better configuration: the timeout and where the watchdog should be fed.",
+     "wants": "- (a) **إعادة تشغيل** أثناء كل إعادة اتصال (وقد تتكرر).\n- (b) **مهلة أطول من أطول عملية عادية** + **مكان التغذية**.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "a) reconnection > 200 ms → spurious reset, reset loop while the network is down",
+       "l": "dev-05"
+      },
+      {
+       "pts": 1,
+       "t": "b) timeout above the longest normal blocking (e.g. 5 s) or non-blocking reconnect; feed once per loop iteration after the tasks, not in a timer ISR",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "a) A reconnection blocks the loop for up to 3 s, longer than 200 ms, so the watchdog is not fed and resets the microcontroller although the firmware is working. While the network stays down, the node reboots again and again (reset loop) and never runs normally.\n\nb) Choose a timeout larger than the longest legitimate blocking operation with a margin (e.g. 5 s), or make the reconnection non-blocking (retry in small steps and keep looping). Feed the watchdog once per main-loop iteration, after all tasks have run, and never from a timer interrupt, which would keep feeding it even if the loop is stuck.",
+     "explain": "- **الفكرة:** المهلة يجب أن تكون **أطول من أطول عمل عادي** وأقصر مما نقبله كتعلّق.\n- هذا تطبيق مباشر لـ «الخطر» في سؤال watchdog بالفرض (النسخة B). الدرس 5.",
+     "official": []
+    },
+    {
+     "id": "c2",
+     "title": "Part C – Q2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-05"
+     ],
+     "statement": "**2. (2 pts)** Two periodic tasks (deadline = period): T1 (period 8 ms, WCET 2 ms) and T2 (period 12 ms, WCET 4 ms).\n\na) Compute U, give the Rate Monotonic priorities and conclude with the Liu & Layland bound.\n\nb) Compute the worst-case response time of T2.",
+     "wants": "- (a) U + ترتيب + **0.828**.\n- (b) $R_2 = C_2 + \\lceil R_2/T_1 \\rceil C_1$.",
+     "rubric": [
+      {
+       "pts": 1.25,
+       "t": "a) U ≈ 0.583 ≤ 0.828; T1 > T2; schedulable",
+       "l": "dev-05"
+      },
+      {
+       "pts": 0.75,
+       "t": "b) R2 = 4 + ⌈6/8⌉ × 2 = 6 ms ≤ 12",
+       "l": "dev-05"
+      }
+     ],
+     "answer": "a) $U = \\frac{2}{8} + \\frac{4}{12} = 0.250 + 0.333 = 0.583$. RM: **T1 (8 ms) has a higher priority than T2 (12 ms)**. 0.583 ≤ 2(√2 − 1) ≈ 0.828, so the set is schedulable.\n\nb) $R_2 = 4 + \\lceil R_2 / 8 \\rceil \\cdot 2$: start with R = 4 → 4 + 1 × 2 = 6 → 4 + ⌈6/8⌉ × 2 = 6 (stable). **R₂ = 6 ms ≤ 12 ms** ✓.",
+     "explain": "- **زمن الاستجابة = عملي + ما يقاطعني من الأعلى أولوية.** T1 يقاطع T2 مرة واحدة خلال 6 ms ← 4 + 2 = 6.\n- الدرس 5، أعمق 10.",
+     "official": []
+    },
+    {
+     "id": "c3",
+     "title": "Part C – Q3",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-02"
+     ],
+     "statement": "**3. (2 pts)** A node reads 22.4, 22.9, 22.6, 22.7 and 22.4 °C during one period.\n\na) Compute the average it should send and give one benefit of sending it instead of the five readings.\n\nb) Write a threshold rule that turns the stream into events, and state one risk of sending only averages or events.",
+     "wants": "- (a) **المتوسط** + **فائدة**.\n- (b) **قاعدة If … then …** + **خطر**.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "a) 113.0 / 5 = 22.6 °C; less traffic and energy",
+       "l": "dev-02"
+      },
+      {
+       "pts": 1,
+       "t": "b) If T > threshold then send an alert; risk: short spike hidden / later detection",
+       "l": "dev-02"
+      }
+     ],
+     "answer": "a) Sum = 113.0 → average = 113.0 / 5 = **22.6 °C**. Sending one value instead of five reduces communication overhead, network traffic and energy.\n\nb) Rule: \"If T > 25 °C, then send a high-temperature alert event\" (otherwise send nothing, or only the periodic average). Risk: a short spike can be hidden by the average, and the server sees the change later and has less detail for analysis.",
+     "explain": "- **من الدرس 2 مباشرة:** المعالجة المحلية (متوسط، عتبة) تقلل الحركة والطاقة.\n- العتبة 25 °C من اختيارنا: أي عتبة منطقية مقبولة إذا صغت القاعدة «If … then …».",
+     "official": []
+    }
+   ]
+  },
+  {
+   "id": "dev-mock-d",
+   "kind": "mock",
+   "lang": "EN",
+   "minutes": 90,
+   "level": "احتياط: شكل نهائي 2025/26 (تمرين تصميم)",
+   "title": "الامتحان المقترح D (احتياط): خزان ماء ذكي",
+   "titleSrc": "Proposed Exam D – Smart Water Tank (design exercise)",
+   "summary": "احتياط إذا جاء النهائي بشكل 2025/26: تمرين تصميم على 20 نقطة بنفس الأسئلة الستة ونفس النقاط (2، 2، 4، 2، 5، 5)، على حالة جديدة فيها hysteresis وقواعد سلامة.",
+   "intro": "Answer all questions on your paper. Name every device you use.",
+   "questions": [
+    {
+     "id": "q1",
+     "title": "Question 1",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-03",
+      "dev-02"
+     ],
+     "statement": "**Exercise (20 pts): Smart Water Tank**\n\nA building has a water tank on its roof (height 2 m), filled by an electric pump from a ground reservoir. The pump must start when the water level in the tank falls below 20 % and stop when it reaches 90 %. The pump must never run when the ground reservoir is empty (dry-run protection). A leak sensor under the tank must stop the pump and raise an alarm. The caretaker monitors the tank and controls the pump from a smartphone application (manual mode, emergency stop).\n\n**1-** Give the list of things, sensors, actuators and the microcontroller of this system, with the name and type of each device. (2 pts)",
+     "wants": "- نفس Q1 في 2025/26: **things، sensors، actuators، MCU** بالأسماء والأنواع.",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Things: tank controller + smartphone app",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.75,
+       "t": "Sensors: level (ultrasonic), reservoir float switch, leak sensor (+ flow)",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.5,
+       "t": "Actuators: pump relay/contactor, buzzer / alarm light",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.25,
+       "t": "MCU: ESP32 with Wi-Fi",
+       "l": "dev-03"
+      }
+     ],
+     "answer": "**Things:** the Tank Controller (main IoT node, on the roof) and the caretaker's smartphone application (monitoring / control).\n\n**Sensors:** an ultrasonic level sensor at the top of the tank (distance to the water → level %); a float switch in the ground reservoir (water present / empty); a water-leak sensor under the tank; optionally a flow sensor on the pipe (confirms that the pump really pumps).\n\n**Actuators / outputs:** a relay or contactor driving the pump; a buzzer and an alarm light.\n\n**Microcontroller:** ESP32 with Wi-Fi (or ESP8266 / NodeMCU).",
+     "explain": "الـ flow sensor اختياري لكنه يكشف تشغيل المضخة على الفراغ حتى لو تعطل الـ float switch.",
+     "official": []
+    },
+    {
+     "id": "q2",
+     "title": "Question 2",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-03",
+      "dev-02"
+     ],
+     "statement": "**2-** Describe the general behavior of the system. (2 pts)",
+     "wants": "- **القواعد:** 20% ← تشغيل، 90% ← إيقاف، بينهما نحتفظ بالحالة، الخزان الأرضي فارغ ← إيقاف، تسرب ← إيقاف + إنذار، دور التطبيق.",
+     "rubric": [
+      {
+       "pts": 0.75,
+       "t": "Start below 20 %, stop at 90 %, keep state in between (hysteresis)",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.5,
+       "t": "Dry-run protection: reservoir empty → pump OFF",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.5,
+       "t": "Leak → pump OFF + alarm + notification",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.25,
+       "t": "App displays and sends commands; safety rules cannot be overridden",
+       "l": "dev-03"
+      }
+     ],
+     "answer": "- The controller measures the level continuously. If level < 20 % (and the reservoir has water and there is no leak) → start the pump; when level ≥ 90 % → stop it; between 20 % and 90 % the pump keeps its current state (hysteresis), so it does not switch on and off continuously.\n- If the ground reservoir is empty → stop the pump immediately (dry-run protection) and notify.\n- If a leak is detected → stop the pump, sound the alarm and notify the caretaker.\n- The app displays the level, the pump state, the reservoir state and the alarms, and sends commands (pump ON/OFF in manual mode, auto/manual, emergency stop); manual commands never override the safety rules.",
+     "explain": "20/90 هو **hysteresis** نفسه (الدرس 2): عتبتان والمضخة لا تتذبذب.",
+     "official": []
+    },
+    {
+     "id": "q3",
+     "title": "Question 3",
+     "pts": 4,
+     "tag": "in",
+     "lessons": [
+      "dev-03",
+      "dev-02",
+      "dev-05"
+     ],
+     "statement": "**3-** Give the specific behavior of each thing (sensors, controller, actuators, smartphone application). The level sensor is mounted at the top of the 2 m tank and measures the distance d to the water: give the formula of the level in % and the distances that correspond to 20 % and 90 %. (4 pts)",
+     "wants": "- **فقرة لكل شيء** + **الصيغة**: level = (H − d) / H × 100 مع H = 200 cm، ثم d عند 20% و 90%.",
+     "rubric": [
+      {
+       "pts": 1,
+       "t": "Level sensor: level = (200 − d)/200 × 100; 20 % ↔ d = 160 cm, 90 % ↔ d = 20 cm",
+       "l": "dev-02"
+      },
+      {
+       "pts": 0.5,
+       "t": "Float switch and leak sensor: digital inputs, leak as interrupt",
+       "l": "dev-02"
+      },
+      {
+       "pts": 1.5,
+       "t": "Controller: hysteresis logic, safety interlocks, publish states, receive commands, watchdog",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.5,
+       "t": "Pump relay and buzzer behaviour",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.5,
+       "t": "App: dashboard, commands, notifications",
+       "l": "dev-03"
+      }
+     ],
+     "answer": "**Level sensor (ultrasonic):** measures the distance d (cm) to the water every 10 s; the controller computes level = (200 − d) / 200 × 100. Level 20 % ↔ d = 160 cm; level 90 % ↔ d = 20 cm (e.g. d = 100 cm → 50 %).\n\n**Float switch (reservoir):** 1 = water present, 0 = empty. **Leak sensor:** 1 = water on the floor; it is read as an interrupt so that the reaction is immediate.\n\n**Tank controller (ESP32):** reads the sensors, applies the hysteresis rule (ON below 20 %, OFF at 90 %), applies the safety interlocks (reservoir empty or leak → pump OFF, alarm), publishes the level, pump state and alarms, receives the app commands (manual ON/OFF, auto/manual, emergency stop) and uses a watchdog to recover from a hang.\n\n**Pump relay:** ON/OFF as ordered by the controller (OFF by default after a reset). **Buzzer / light:** ON while an alarm is active.\n\n**Smartphone app:** shows the level (gauge and history), the pump and reservoir states and the alarms, sends commands and receives push notifications.",
+     "explain": "- **تحقق:** d = 160 ← (200 − 160)/200 = 20%؛ d = 20 ← 180/200 = 90%.\n- «OFF بعد reset» = **fail-safe**.",
+     "official": []
+    },
+    {
+     "id": "q4",
+     "title": "Question 4",
+     "pts": 2,
+     "tag": "in",
+     "lessons": [
+      "dev-04"
+     ],
+     "statement": "**4-** Connectivity and protocols: give the link, the protocol and the MQTT topics. For each topic say who publishes it and whether it should be retained. (2 pts)",
+     "wants": "- **Wi-Fi + MQTT (TLS)** + **4 topics** على الأقل + **الناشر** + **retained أم لا** (والأمر QoS 1 بلا retained).",
+     "rubric": [
+      {
+       "pts": 0.5,
+       "t": "Wi-Fi to the building router, Internet to a cloud broker, MQTT over TLS",
+       "l": "dev-04"
+      },
+      {
+       "pts": 1,
+       "t": "Topics with publisher",
+       "l": "dev-04"
+      },
+      {
+       "pts": 0.5,
+       "t": "Retained for states; command not retained, QoS 1",
+       "l": "dev-04"
+      }
+     ],
+     "answer": "Wi-Fi from the ESP32 to the building router, then the Internet to a cloud MQTT broker (MQTT over TLS, port 8883), so the caretaker can use the app from anywhere.\n\n| Topic | Publisher | Retained |\n|---|---|---|\n| `building1/tank/level` | controller | yes (last level) |\n| `building1/tank/pump/state` | controller | yes |\n| `building1/tank/alarm` | controller | yes (current alarm), QoS 1 |\n| `building1/tank/pump/cmd` | app | **no** (QoS 1, idempotent \"on\"/\"off\"/\"auto\"/\"stop\") |",
+     "explain": "أمر retained قديم قد يشغّل المضخة عند إعادة الاتصال: لذلك **لا retained** للأوامر.",
+     "official": []
+    },
+    {
+     "id": "q5",
+     "title": "Question 5",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "dev-03"
+     ],
+     "statement": "**5-** Draw the UML deployment diagram of the system. (5 pts)",
+     "wants": "- «device» لكل عتاد، «artifact» داخل الجهاز الذي ينفّذه، «executionEnvironment» للـ broker، **خطوط بأسماء البروتوكولات**.",
+     "rubric": [
+      {
+       "pts": 1.5,
+       "t": "«device» nodes: sensors, relay, ESP32, server, smartphone",
+       "l": "dev-03"
+      },
+      {
+       "pts": 1,
+       "t": "«artifact»s: firmware on ESP32, app on smartphone",
+       "l": "dev-03"
+      },
+      {
+       "pts": 1,
+       "t": "Broker as «executionEnvironment» on the server",
+       "l": "dev-03"
+      },
+      {
+       "pts": 1,
+       "t": "Paths: GPIO, Wi-Fi/Internet MQTT-TLS",
+       "l": "dev-03"
+      },
+      {
+       "pts": 0.5,
+       "t": "Coherence with Q1–Q4",
+       "l": "dev-03"
+      }
+     ],
+     "answer": "<svg viewBox=\"0 0 360 384\" role=\"img\" aria-label=\"Deployment diagram of the smart water tank: level, float and leak sensors and the pump relay connected by GPIO to the ESP32 controller with its firmware artifact; the controller talks MQTT over Wi-Fi and the Internet to a cloud server hosting the broker; the smartphone app talks to the broker\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><polygon points=\"6,30 12,24 120,24 114,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"114,30 120,24 120,74 114,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"6\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"60.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"60.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Level sensor</text><text x=\"60.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">ultrasonic, top</text><polygon points=\"124,30 130,24 238,24 232,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"232,30 238,24 238,74 232,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"124\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"178.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"178.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Float + leak</text><text x=\"178.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">reservoir · floor</text><polygon points=\"242,30 248,24 356,24 350,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"350,30 356,24 356,74 350,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"242\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"296.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"296.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Pump relay</text><text x=\"296.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">buzzer</text><line x1=\"60\" y1=\"80\" x2=\"139\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><line x1=\"178\" y1=\"80\" x2=\"180\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><line x1=\"296\" y1=\"80\" x2=\"221\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"104\" y=\"106\" font-size=\"8.5\" text-anchor=\"middle\">«GPIO»</text><text x=\"262\" y=\"106\" font-size=\"8.5\" text-anchor=\"middle\">«GPIO»</text><polygon points=\"84,124 90,118 282,118 276,124\" fill=\"var(--primary)\" opacity=\".55\"/><polygon points=\"276,124 282,118 282,210 276,216\" fill=\"var(--primary)\" opacity=\".75\"/><rect x=\"84\" y=\"124\" width=\"192\" height=\"92\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"180.0\" y=\"136\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\" fill=\"var(--btn-ink)\">«device»</text><text x=\"180.0\" y=\"149\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">Tank controller (ESP32)</text><rect x=\"100\" y=\"160\" width=\"160\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><path d=\"M246 164 h7 l4 4 v9 h-11 z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\".8\"/><text x=\"174.0\" y=\"173\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«artifact»</text><text x=\"174.0\" y=\"186\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">tank_ctrl.bin</text><path d=\"M180 216 V240 H90 V262\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"186\" y=\"236\" font-size=\"8.5\">«Wi-Fi · Internet · MQTT/TLS»</text><polygon points=\"6,262 12,256 178,256 172,262\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"172,262 178,256 178,348 172,354\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"6\" y=\"262\" width=\"166\" height=\"92\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"89.0\" y=\"274\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"89.0\" y=\"287\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Cloud server</text><rect x=\"18\" y=\"298\" width=\"142\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\" stroke-dasharray=\"3 2\"/><text x=\"89.0\" y=\"311\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«executionEnvironment»</text><text x=\"89.0\" y=\"324\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">MQTT broker</text><polygon points=\"188,262 194,256 356,256 350,262\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"350,262 356,256 356,348 350,354\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"188\" y=\"262\" width=\"162\" height=\"92\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"269.0\" y=\"274\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"269.0\" y=\"287\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Smartphone</text><rect x=\"200\" y=\"298\" width=\"138\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><path d=\"M324 302 h7 l4 4 v9 h-11 z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\".8\"/><text x=\"263.0\" y=\"311\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«artifact»</text><text x=\"263.0\" y=\"324\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Tank app</text><line x1=\"172\" y1=\"320\" x2=\"188\" y2=\"320\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"180\" y=\"374\" font-size=\"8.5\" text-anchor=\"middle\">«Internet · MQTT/TLS» between the two nodes above</text></g></svg>\n\n- Field «device»s (level sensor, float + leak sensors, pump relay + buzzer) are wired to the «device» tank controller (ESP32) through «GPIO».\n- The «artifact» tank_ctrl.bin runs on the ESP32.\n- The ESP32 talks MQTT over TLS (Wi-Fi then Internet) to a «device» cloud server hosting the «executionEnvironment» MQTT broker.\n- The «device» smartphone hosts the «artifact» tank app, connected to the broker over the Internet (MQTT/TLS).",
+     "explain": "لا تجعل المضخة «artifact» (خطأ المخطط الرسمي في 2025/26).",
+     "official": []
+    },
+    {
+     "id": "q6",
+     "title": "Question 6",
+     "pts": 5,
+     "tag": "in",
+     "lessons": [
+      "dev-01",
+      "dev-03"
+     ],
+     "statement": "**6-** Draw the IoT architecture of this system (2 pts), then explain how information is collected, transmitted and processed to control the pump, and the role of each layer (3 pts).",
+     "wants": "- رسم 3 طبقات + **التسلسل**: جمع ← نقل ← معالجة ← تحكم، مع دور كل طبقة **في هذه الحالة**.",
+     "rubric": [
+      {
+       "pts": 2,
+       "t": "Drawing: Perception, Network, Application (4–5 layers accepted)",
+       "l": "dev-01"
+      },
+      {
+       "pts": 1,
+       "t": "Perception: sensors collect; relay and buzzer act",
+       "l": "dev-03"
+      },
+      {
+       "pts": 1,
+       "t": "Network: Wi-Fi + Internet, MQTT over TLS",
+       "l": "dev-04"
+      },
+      {
+       "pts": 1,
+       "t": "Application: hysteresis and safety logic, broker, storage, app, statistics",
+       "l": "dev-03"
+      }
+     ],
+     "answer": "*(Drawing: Perception layer → Network layer → Application layer, from bottom to top.)*\n\n1. **Perception:** the level, float and leak sensors **collect** the data; the pump relay and the buzzer **act**.\n2. **Network:** the ESP32 **transmits** the level, states and alarms over Wi-Fi and the Internet as MQTT messages over TLS, and receives the commands.\n3. **Application:** the controller logic **processes** the data (hysteresis 20 %/90 %, dry-run and leak interlocks) and decides to start or stop the pump; the broker distributes the messages; the storage keeps the level history and pump running hours; the app displays, controls and notifies; statistics give the daily consumption and maintenance needs.",
+     "explain": "لاحظ أن **القرار الحرج** (إيقاف المضخة عند تسرب) على الـ ESP32، لا في الـ cloud: يعمل حتى لو انقطع الـ Internet (الدرس 1: edge).",
+     "official": []
+    }
+   ]
+  }
+ ]
+}

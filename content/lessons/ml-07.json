@@ -1,0 +1,606 @@
+{
+ "id": "ml-07",
+ "module": "ml",
+ "n": 7,
+ "title": "قياس حجم النموذج (1): المعاملات، الدقة العددية، الذاكرة، FLOPs و MACs، والذروة وزمن الاستدلال على المتحكم",
+ "titleSrc": "Chapter 4: Foundations of Model Complexity · FLOPs, MACs and Efficiency (sections 1, 4.1–4.2; slides 2–11, 23–24) + interrogation formula boxes",
+ "source": {
+  "file": "Chapter4.pdf + Chapter4-slides.pdf · second_exam.pdf · 2026/27 photo",
+  "pages": 41,
+  "teacher": "current",
+  "label": "Chapter 4 (part 1) + exercise method"
+ },
+ "scope": "in",
+ "kinds": [
+  "formulas",
+  "calculations"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**أهم درس للنقاط:** تمرين الامتحان النهائي 2025/26 (12+ نقطة تقريباً)، second_exam، واستجواب 2026/27 كلها: **عدّ المعاملات طبقة طبقة ← ذاكرة المعاملات ← ذروة التفعيلات ← المجموع مقارنة بـ SRAM ← FLOPs ← زمن/FPS**. هذا الدرس يعطيك الطريقة كاملة.",
+ "idea": "كل حساب في المقياس يبدأ من **رقم واحد: P** (عدد المعاملات القابلة للتعلم = أوزان + bias):\n1. **العدّ طبقة طبقة:** Dense = $(N_{prev} + 1) \\times N_{cur}$، Conv = $(F_W F_H C_{in} + 1) \\times C_{out}$.\n2. **الذاكرة = P × بايتات الدقة** (FP32 = 4، FP16 = 2، INT8 = 1)، ثم **+ ذروة التفعيلات** للاستدلال.\n3. **الحساب = FLOPs ≈ 2 × MACs**؛ الالتفاف يكلف بحجم **المخرج**.\n4. **الزمن = FLOPs ÷ سرعة الجهاز**، و **FPS = سرعة الجهاز ÷ FLOPs**.",
+ "quick": [
+  "P = weights + biases",
+  "Bias = intercept, one per neuron",
+  "FP32 4 B · FP16/BF16 2 B · INT8 1 B",
+  "100M params: 400 / 200 / 100 MB",
+  "Dense: (N_prev + 1) × N_cur",
+  "Conv: (F_W·F_H·C_in + 1) × C_out",
+  "Conv params independent of map size",
+  "Pooling: 0 params",
+  "MLP 13-5-4-3: 109",
+  "CNN 28×28: 34,826 (head 16,010)",
+  "P ∝ d²",
+  "H' = ⌊(H + 2p − K)/s⌋ + 1",
+  "FLOPs ≈ 2 × MACs",
+  "Dense FLOPs: 2·N_in·N_out",
+  "Conv FLOPs: 2·O_W·O_H·F_W·F_H·C_in·C_out",
+  "Softmax: 3·N_classes",
+  "M_total = M_params + peak activation",
+  "Ping-pong: A = (In + Out)·b",
+  "Latency = FLOPs / (FLOP/s)",
+  "FPS = (FLOP/s) / FLOPs",
+  "Depthwise: K·K·C · Pointwise: C_in·C_out"
+ ],
+ "analogy": "النموذج مثل **مطبخ مطعم صغير**:\n- **المعاملات** = الوصفات المكتوبة في الدفتر (ثابتة، تُخزن في **Flash**).\n- **التفعيلات** = الأطباق قيد التحضير على **الطاولة** (SRAM): لا تحتاج كل أطباق اليوم معاً، بل **أكبر لحظة ازدحام** فقط (الذروة)، حيث الطبق الداخل والطبق الخارج على الطاولة معاً (ping-pong).\n- **FLOPs** = عدد حركات الطباخ، و **سرعة الجهاز** = حركاته في الثانية؛ فالزمن = الحركات ÷ السرعة.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) المعاملات P: نقطة البداية (الشرائح 2–3)\n- **تعقيد النموذج** يُقاس بـ **P = عدد المعاملات القابلة للتعلم** (أوزان + bias). P يحدد: **سعة التعلم**، **الذاكرة الأساسية**، و**الحمل الحسابي** للتدريب والاستدلال. **كل تقدير في الفصل يُشتق من P**.\n- **الأوزان** تضرب إشارات الدخل: تمثل **أهمية** كل اتصال وتُعدل أثناء التدريب.\n- **Bias** = **نقطة تقاطع (intercept)**: يسمح للمخرج بالتحرك حتى عندما كل المدخلات صفر. مستقل عن البيانات، و**عدده = عدد الخلايا** التي يخدمها: $Z = W_0 + W_1X_1 + \\dots + W_nX_n$ ($W_0$ = bias).\n\n### 2) الدقة العددية تحدد البايتات (الشريحة 4)\n\n| الدقة | bits | بايت/معامل | 100M معامل |\n|---|---|---|---|\n| **FP32** | 32 | **4** | 400 MB |\n| **FP16 / BF16** | 16 | **2** | 200 MB |\n| **INT8** | 8 | **1** | 100 MB |\n\n**الذاكرة = P × بايتات الدقة.** التكميم (quantization) يبادل الدقة العددية بالحجم: **أول رافعة** على الجهاز المحدود.\n\n### 3) صيغ العدّ (الشريحتان 5–6)\n- **Dense (FC):** $$(N_{previous} + 1) \\times N_{current}$$ كل خلية دخل ترتبط بكل خلية خرج، و **+1 = bias** كل خلية خرج. تكبر بـ **جداء** الأحجام، فتسيطر عندما يكون الدخل كبيراً.\n- **Conv:** $$F_W \\times F_H \\times C_{in} \\times C_{out} \\;(+\\,C_{out}\\text{ bias})$$ ($C_{out}$ = **عدد المرشحات**). العدد **مستقل عن حجم الخريطة**: نفس المرشح يُشارك على كل الصورة.\n- **Pooling (max أو average):** **صفر معاملات** (غير معلمي).\n\n### 4) دراستا حالة (الشرائح 7–10)\n**MLP: 13 ← 5 ← 4 ← 3**\n\n| الانتقال | الأوزان | bias |\n|---|---|---|\n| Input ← Hidden 1 | 13 × 5 = 65 | 5 |\n| Hidden 1 ← Hidden 2 | 5 × 4 = 20 | 4 |\n| Hidden 2 ← Output | 4 × 3 = 12 | 3 |\n| **المجموع** | **97** | **12** |\n\n**P = 97 + 12 = 109.**\n\n**CNN بكتلتين** (مدخل 28 × 28 × 1، Conv 3 × 3 بـ 32 ← AvgPool 2 × 2 ← Conv 3 × 3 بـ 64 ← AvgPool 2 × 2 ← Flatten ← Softmax 10):\n\n| المرحلة | الحساب | المعاملات |\n|---|---|---|\n| Conv2D (32) | ((3 × 3 × 1) + 1) × 32 | **320** |\n| AvgPool | غير معلمي | 0 |\n| Conv2D (64) | ((3 × 3 × 32) + 1) × 64 | **18,496** |\n| AvgPool | غير معلمي | 0 |\n| Flatten | 5 × 5 × 64 = 1600 | 0 |\n| Softmax (Dense) | (1600 + 1) × 10 | **16,010** |\n| **المجموع** | | **34,826** |\n\n- استخراج السمات = **18,816** فقط؛ رأس التصنيف = **16,010** (قرابة **النصف**) لأن **Flatten يهدم المحلية المكانية**.\n- **لماذا P مهم على نطاق واسع (الشريحة 11):** P يحدد حجم بيانات التدريب الأدنى وميزانية الحساب. في Transformer، $P \\propto d_{model}^2$: **مضاعفة** $d_{model}$ تضرب تلك المعاملات في **4 تقريباً**.\n\n### 5) FLOPs و MACs (الشريحتان 23–24)\n- **FLOP** = عملية رياضية واحدة على أعداد عشرية. المسرّعات تنفذ **MAC** = ضرب + تراكم (جمع). **التقريب:** $$FLOPs \\approx 2 \\times MACs$$\n- FLOPs هي «**العملة**» لتقدير **السرعة، الطاقة، والكلفة**.\n\n| الطبقة | FLOPs (forward، تقريبي) |\n|---|---|\n| Dense | $2 \\times N_{in} \\times N_{out}$ |\n| Conv | $2 \\times O_W \\times O_H \\times F_W \\times F_H \\times C_{in} \\times C_{out}$ |\n| Softmax | $3 \\times N_{classes}$ |\n\n- $O_W, O_H$ = أبعاد **خريطة المخرج**: كلفة الالتفاف **تكبر بحجم المخرج**، لا بالمرشح فقط.",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) المعاملات P: نقطة البداية (الشرائح 2–3)\n- **تعقيد النموذج** يُقاس بـ **P = عدد المعاملات القابلة للتعلم** (أوزان + bias). P يحدد: **سعة التعلم**، **الذاكرة الأساسية**، و**الحمل الحسابي** للتدريب والاستدلال. **كل تقدير في الفصل يُشتق من P**.\n- **الأوزان** تضرب إشارات الدخل: تمثل **أهمية** كل اتصال وتُعدل أثناء التدريب.\n- **Bias** = **نقطة تقاطع (intercept)**: يسمح للمخرج بالتحرك حتى عندما كل المدخلات صفر. مستقل عن البيانات، و**عدده = عدد الخلايا** التي يخدمها: $Z = W_0 + W_1X_1 + \\dots + W_nX_n$ ($W_0$ = bias).\n\n### 2) الدقة العددية تحدد البايتات (الشريحة 4)\n\n| الدقة | bits | بايت/معامل | 100M معامل |\n|---|---|---|---|\n| **FP32** | 32 | **4** | 400 MB |\n| **FP16 / BF16** | 16 | **2** | 200 MB |\n| **INT8** | 8 | **1** | 100 MB |\n\n**الذاكرة = P × بايتات الدقة.** التكميم (quantization) يبادل الدقة العددية بالحجم: **أول رافعة** على الجهاز المحدود.\n\n### 3) صيغ العدّ (الشريحتان 5–6)\n- **Dense (FC):** $$(N_{previous} + 1) \\times N_{current}$$ كل خلية دخل ترتبط بكل خلية خرج، و **+1 = bias** كل خلية خرج. تكبر بـ **جداء** الأحجام، فتسيطر عندما يكون الدخل كبيراً.\n- **Conv:** $$F_W \\times F_H \\times C_{in} \\times C_{out} \\;(+\\,C_{out}\\text{ bias})$$ ($C_{out}$ = **عدد المرشحات**). العدد **مستقل عن حجم الخريطة**: نفس المرشح يُشارك على كل الصورة.\n- **Pooling (max أو average):** **صفر معاملات** (غير معلمي).\n\n### 4) دراستا حالة (الشرائح 7–10)\n**MLP: 13 ← 5 ← 4 ← 3**\n\n| الانتقال | الأوزان | bias |\n|---|---|---|\n| Input ← Hidden 1 | 13 × 5 = 65 | 5 |\n| Hidden 1 ← Hidden 2 | 5 × 4 = 20 | 4 |\n| Hidden 2 ← Output | 4 × 3 = 12 | 3 |\n| **المجموع** | **97** | **12** |\n\n**P = 97 + 12 = 109.**\n\n**CNN بكتلتين** (مدخل 28 × 28 × 1، Conv 3 × 3 بـ 32 ← AvgPool 2 × 2 ← Conv 3 × 3 بـ 64 ← AvgPool 2 × 2 ← Flatten ← Softmax 10):\n\n| المرحلة | الحساب | المعاملات |\n|---|---|---|\n| Conv2D (32) | ((3 × 3 × 1) + 1) × 32 | **320** |\n| AvgPool | غير معلمي | 0 |\n| Conv2D (64) | ((3 × 3 × 32) + 1) × 64 | **18,496** |\n| AvgPool | غير معلمي | 0 |\n| Flatten | 5 × 5 × 64 = 1600 | 0 |\n| Softmax (Dense) | (1600 + 1) × 10 | **16,010** |\n| **المجموع** | | **34,826** |\n\n- استخراج السمات = **18,816** فقط؛ رأس التصنيف = **16,010** (قرابة **النصف**) لأن **Flatten يهدم المحلية المكانية**.\n- **لماذا P مهم على نطاق واسع (الشريحة 11):** P يحدد حجم بيانات التدريب الأدنى وميزانية الحساب. في Transformer، $P \\propto d_{model}^2$: **مضاعفة** $d_{model}$ تضرب تلك المعاملات في **4 تقريباً**.\n\n### 5) FLOPs و MACs (الشريحتان 23–24)\n- **FLOP** = عملية رياضية واحدة على أعداد عشرية. المسرّعات تنفذ **MAC** = ضرب + تراكم (جمع). **التقريب:** $$FLOPs \\approx 2 \\times MACs$$\n- FLOPs هي «**العملة**» لتقدير **السرعة، الطاقة، والكلفة**.\n\n| الطبقة | FLOPs (forward، تقريبي) |\n|---|---|\n| Dense | $2 \\times N_{in} \\times N_{out}$ |\n| Conv | $2 \\times O_W \\times O_H \\times F_W \\times F_H \\times C_{in} \\times C_{out}$ |\n| Softmax | $3 \\times N_{classes}$ |\n\n- $O_W, O_H$ = أبعاد **خريطة المخرج**: كلفة الالتفاف **تكبر بحجم المخرج**، لا بالمرشح فقط.\n\n<span class=\"label-src\">من الاستجوابات</span>\n\n### 6) طريقة التمرين كما في الامتحانات (صيغ مأخوذة من نص الأسئلة)\n**أ) حجم المخرج** (صندوق استجواب 2026/27):\n$$H' = \\left\\lfloor \\frac{H + 2p - K_h}{s} \\right\\rfloor + 1$$\nمع $3 \\times 3$ و $p = 0$، $s = 1$: 128 ← **126** · MaxPool 2 × 2، s = 2: 126 ← **63**، و 61 ← **30** (الحذف). مع $p = 1$: $s = 1$ يحافظ على H، و $s = 2$ يقسمها على 2.\n\n**ب) ذاكرة المعاملات:** $M_{params} = P \\times b / 1024$ KB ($b$ = 4 لـ FP32، 1 لـ INT8).\n\n**ج) ذاكرة التفعيلات (الذروة):** طريقتان في الامتحانات، **استعمل ما يعرّفه السؤال**:\n- **أكبر خريطة مخرج** (second_exam وحل نهائي 2025/26): $M_{hidden} = \\max(H' W' C_{out}) \\times b$.\n- **Ping-pong** (استجواب 2026/27): $A_i = (In_i + Out_i) \\times b$، و $A_{peak} = \\max_i A_i$.\n\nفي ping-pong، **مدخل ومخرج** الطبقة موجودان معاً في الذاكرة. **الذروة = الأكبر، لا مجموع كل الطبقات.**\n\n**د) المجموع والقرار:** $M_{total} = M_{params} + M_{peak}$ ← قارن مع **SRAM** (520 KB في ESP32، 512 KB في ESP32-S3). (في استجواب 2026/27 الأوزان في **Flash** والـ arena وحدها في SRAM.)\n\n**هـ) الزمن و FPS:**\n$$Latency = \\frac{FLOPs}{\\text{FLOP/s}}$$\n$$FPS = \\frac{\\text{FLOP/s}}{FLOPs}$$\nمثال 2025/26: 39.04 MFLOPs ÷ 10 MFLOPS = **3.904 s**، وبـ INT8 (80 MOPS) = **0.488 s**.\n\n**و) الطبقات الخفيفة** (صندوق 2026/27، bias = False):\n\n| الطبقة | المعاملات | MACs |\n|---|---|---|\n| **Standard** | $K_h K_w C_{in} C_{out}$ | $H'W' C_{out} K_h K_w C_{in}$ |\n| **Depthwise** | $K_h K_w C$ | $H'W' C K_h K_w$ |\n| **Pointwise** | $C_{in} C_{out}$ | $H'W' C_{out} C_{in}$ |\n| **GDConv** | $H W C$ | $H W C$ |\n| **Linear** | $C_{in} C_{out}$ | $C_{in} C_{out}$ |\n\n- **Depthwise:** مرشح واحد **لكل قناة** ($C_{in} = C_{out} = C$)، لا يخلط القنوات.\n- **Pointwise:** مرشح **1 × 1** يخلط القنوات.\n- **GDConv:** depthwise بحجم الخريطة كلها ($K = H$) فيصبح المخرج **1 × 1**.\n- **Linear pointwise:** pointwise **بلا ReLU** (طبقة التضمين الأخيرة).\n- **أثر stride:** لا يغير **أبداً** عدد المعاملات؛ يغير $H', W'$ فقط. $s = 2$ يقسم MACs والمخرج على **4**، والتوفير **ينتقل للطبقة التالية**. مثال: L1 بـ $s = 1$ تكلف $96^2 \\cdot 32 \\cdot 3^2 \\cdot 3 = 7,962,624$ MACs بدل **1,990,656**.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 7) أعمق: لماذا هذه القيم كبيرة جداً؟\n- في نموذج 2025/26، **Dense** تأخذ 86,403 من 91,203 معاملاً (**95%**) لكن FLOPs قليلة (0.17M)، بينما **Conv2** تأخذ 4,640 معاملاً فقط لكن **34.29M FLOPs** (88%). **المعاملات تحدد الذاكرة، والمخرج الكبير يحدد الحساب.**\n- **الذروة** تأتي عادة من **الطبقة الأولى** (أكبر خريطة: 126 × 126 × 16 = 992.25 KB)، لذلك تقليل مرشحات L1 (pruning) أو **stride 2** في البداية أنجع وسيلة لخفض RAM.\n- **Depthwise + pointwise** بدل conv عادية 3 × 3: المعاملات $9C + C \\cdot C_{out}$ بدل $9 C \\cdot C_{out}$، أي أقل بنحو **8–9 مرات** عندما $C_{out}$ كبير. هذا سر شبكات MobileNet/MicroFaceNet."
+ },
+ "example": {
+  "title": "مثال محلول: CNN الفصل 4 (34,826 معاملاً) على ESP32",
+  "src": "توضيح إضافي: نفس شبكة الفصل 4، والأسئلة على نمط الامتحان (أرقام FLOPs والذاكرة من عندنا)",
+  "md": "**الأبعاد:** 28 ← Conv 3 × 3 ← **26 × 26 × 32** ← AvgPool ← 13 × 13 × 32 ← Conv 3 × 3 ← **11 × 11 × 64** ← AvgPool ← 5 × 5 × 64 = 1600 ← Dense 10.\n\n**1) المعاملات:** 320 + 18,496 + 16,010 = **34,826**.\n\n**2) ذاكرة المعاملات FP32:** 34,826 × 4 = 139,304 B ÷ 1024 = **136.04 KB**.\n\n**3) ذروة التفعيل** (أكبر خريطة مخرج): 26 × 26 × 32 × 4 = 86,528 B = **84.5 KB**.\n\n**4) المجموع:** 136.04 + 84.5 = **220.54 KB < 520 KB** ✓ يدخل في ESP32.\n\n**5) FLOPs:**\n- Conv1: 2 × 26 × 26 × 3 × 3 × 1 × 32 = **389,376**\n- Conv2: 2 × 11 × 11 × 3 × 3 × 32 × 64 = **4,460,544**\n- Dense: 2 × 1600 × 10 = **32,000** · Softmax: 3 × 10 = 30\n- المجموع = **4,881,950 ≈ 4.88 MFLOPs**\n\n**6) الزمن** بسرعة 10 MFLOPS: 4.88/10 ≈ **0.488 s** (≈ 2 صورة/ثانية).\n\n**7) INT8:** (34,826 + 26 × 26 × 32) B ÷ 1024 = **55.13 KB** (القسمة على 4 بالضبط)."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "طريقة تمرين الذاكرة والحساب (كل الامتحانات)",
+   "nodes": [
+    {
+     "t": "1. Shapes",
+     "d": "H' = ⌊(H+2p−K)/s⌋+1"
+    },
+    {
+     "t": "2. Params / layer",
+     "d": "conv, dense formulas"
+    },
+    {
+     "t": "3. M_params",
+     "d": "P × b / 1024"
+    },
+    {
+     "t": "4. Peak activation",
+     "d": "largest map or In+Out"
+    },
+    {
+     "t": "5. M_total vs SRAM",
+     "d": "fits or not"
+    },
+    {
+     "t": "6. FLOPs",
+     "d": "≈ 2 × MACs"
+    },
+    {
+     "t": "7. Latency / FPS",
+     "d": "FLOPs ÷ FLOP/s"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "CNN الفصل 4: المعاملات (الشريحة 10)",
+   "nodes": [
+    {
+     "t": "Conv 32",
+     "d": "320"
+    },
+    {
+     "t": "AvgPool",
+     "d": "0"
+    },
+    {
+     "t": "Conv 64",
+     "d": "18,496"
+    },
+    {
+     "t": "AvgPool",
+     "d": "0"
+    },
+    {
+     "t": "Dense 10",
+     "d": "16,010"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Trainable parameters P",
+   "ar": "الأوزان + bias: أساس كل تقديرات الذاكرة والحساب."
+  },
+  {
+   "term": "Bias (intercept)",
+   "ar": "يزيح المخرج حتى لو كانت المدخلات صفراً؛ واحد لكل خلية."
+  },
+  {
+   "term": "Precision (FP32/FP16/INT8)",
+   "ar": "4 / 2 / 1 بايت لكل معامل."
+  },
+  {
+   "term": "Dense parameters",
+   "ar": "(N_prev + 1) × N_cur."
+  },
+  {
+   "term": "Conv parameters",
+   "ar": "(F_W·F_H·C_in + 1) × C_out، مستقل عن حجم الخريطة."
+  },
+  {
+   "term": "Non-parametric layer",
+   "ar": "طبقة بلا معاملات (pooling، flatten)."
+  },
+  {
+   "term": "FLOP",
+   "ar": "عملية واحدة على أعداد عشرية."
+  },
+  {
+   "term": "MAC",
+   "ar": "ضرب + تراكم؛ FLOPs ≈ 2 × MACs."
+  },
+  {
+   "term": "Output shape",
+   "ar": "H' = ⌊(H + 2p − K)/s⌋ + 1."
+  },
+  {
+   "term": "Peak activation memory",
+   "ar": "أكبر ذاكرة تفعيلات في لحظة واحدة، لا مجموع الطبقات."
+  },
+  {
+   "term": "Ping-pong arena",
+   "ar": "مدخل ومخرج الطبقة معاً: A = (In + Out)·b."
+  },
+  {
+   "term": "Depthwise conv",
+   "ar": "مرشح لكل قناة: K·K·C معاملاً."
+  },
+  {
+   "term": "Pointwise conv",
+   "ar": "1 × 1 يخلط القنوات: C_in·C_out."
+  },
+  {
+   "term": "GDConv",
+   "ar": "depthwise بحجم الخريطة كلها، مخرج 1 × 1."
+  },
+  {
+   "term": "Latency",
+   "ar": "FLOPs ÷ سرعة الجهاز (FLOP/s)."
+  },
+  {
+   "term": "FPS",
+   "ar": "سرعة الجهاز ÷ FLOPs لكل صورة."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "P والدقة",
+   "count": "تعريف + جدول",
+   "remember": "- **P = أوزان + bias**؛ يحدد السعة والذاكرة والحساب.\n- bias = intercept، **واحد لكل خلية**.\n- FP32 **4**، FP16/BF16 **2**، INT8 **1** بايت ← 100M = 400/200/100 MB.",
+   "exam": "Model complexity is measured by the number of trainable parameters P (weights and biases); P determines the model capacity, the baseline memory and the computational load. Weights encode the importance of each connection; the bias is an intercept that shifts the output even when all inputs are zero, one per neuron. Memory = P x bytes per parameter: FP32 = 4 bytes, FP16/BF16 = 2, INT8 = 1 (100M parameters: 400 MB, 200 MB, 100 MB).",
+   "hook": "**P × 4 للـ FP32، P × 1 للـ INT8**.",
+   "one": "كل شيء يبدأ من عدد المعاملات وحجم كل واحد."
+  },
+  {
+   "id": "m2",
+   "title": "صيغ عدّ المعاملات",
+   "count": "3 صيغ",
+   "remember": "- Dense: $(N_{prev} + 1) \\times N_{cur}$\n- Conv: $(F_W F_H C_{in} + 1) \\times C_{out}$ (مستقل عن حجم الخريطة).\n- Pooling / Flatten: **0**.",
+   "exam": "Dense layer: (N_previous + 1) x N_current, where +1 is the bias of each output neuron. Convolutional layer: F_W x F_H x C_in x C_out weights plus C_out biases, i.e. (F_W F_H C_in + 1) x C_out; it is independent of the input feature-map size because the same filter is shared across the image. Pooling and flatten layers are non-parametric (0 parameters).",
+   "hook": "**Dense: (دخل + 1) × خرج · Conv: (مرشح × قنوات + 1) × مرشحات**.",
+   "one": "الالتفاف يدفع ثمن المرشح فقط، والكثيف يدفع ثمن كل اتصال."
+  },
+  {
+   "id": "m3",
+   "title": "دراستا الحالة",
+   "count": "109 و 34,826",
+   "remember": "- MLP 13-5-4-3: 97 وزن + 12 bias = **109**.\n- CNN 28 × 28: 320 + 18,496 + 16,010 = **34,826**؛ الرأس 16,010 ≈ النصف (Flatten يهدم المحلية).",
+   "exam": "MLP 13-5-4-3: weights 13x5 + 5x4 + 4x3 = 97, biases 5 + 4 + 3 = 12, total 109. Two-block CNN on 28x28x1: Conv 3x3x32: (9 + 1) x 32 = 320; Conv 3x3x64: (3x3x32 + 1) x 64 = 18,496; average pooling 0; flatten 5x5x64 = 1600; dense softmax (1600 + 1) x 10 = 16,010; total 34,826. Feature extraction uses only 18,816 parameters while the dense head takes nearly half, because flattening destroys spatial locality.",
+   "hook": "**109 و 34,826**.",
+   "one": "الرأس الكثيف بعد Flatten هو أغلى جزء في CNN صغيرة."
+  },
+  {
+   "id": "m4",
+   "title": "FLOPs و MACs",
+   "count": "تقريب + 3 صيغ",
+   "remember": "- $FLOPs \\approx 2 \\times MACs$\n- Dense: $2 N_{in} N_{out}$\n- Conv: $2 O_W O_H F_W F_H C_{in} C_{out}$ (بحجم **المخرج**)\n- Softmax: $3 N_{classes}$",
+   "exam": "A FLOP is one floating-point operation; accelerators perform MACs (one multiply plus one accumulate), so FLOPs = 2 x MACs. Forward FLOPs: dense layer 2 x N_in x N_out; convolution 2 x O_W x O_H x F_W x F_H x C_in x C_out, where O_W and O_H are the output-map dimensions, so the cost scales with the output size; softmax 3 x N_classes. FLOPs are used to estimate speed, energy and cost.",
+   "hook": "**MAC = ضرب + جمع = 2 FLOPs**.",
+   "one": "حساب الالتفاف يكبر بحجم الخريطة الخارجة."
+  },
+  {
+   "id": "m5",
+   "title": "ذاكرة الاستدلال والقرار",
+   "count": "4 خطوات",
+   "remember": "1. $H' = \\lfloor (H + 2p - K)/s \\rfloor + 1$\n2. $M_{params} = P \\times b / 1024$\n3. الذروة: **أكبر خريطة** أو **ping-pong** (In + Out)·b\n4. $M_{total} = M_{params} + M_{peak}$ ← قارن بـ SRAM.",
+   "exam": "Output size: H' = floor((H + 2p - K) / s) + 1. Parameter memory: M_params = P x b / 1024 KB (b = 4 for FP32, 1 for INT8). Peak activation memory: the largest output feature map x b, or with the ping-pong model A_i = (In_i + Out_i) x b and A_peak = max over layers (the maximum, not the sum). Total inference memory: M_total = M_params + M_peak, compared with the available SRAM to decide whether the model can be deployed.",
+   "hook": "**وصفات + أكبر ازدحام على الطاولة**.",
+   "one": "المعاملات كلها، لكن التفعيلات في الذروة فقط."
+  },
+  {
+   "id": "m6",
+   "title": "الزمن و FPS والطبقات الخفيفة",
+   "count": "صيغتان + 4 طبقات",
+   "remember": "- Latency = FLOPs ÷ FLOP/s · FPS = FLOP/s ÷ FLOPs.\n- Depthwise $K^2 C$ · Pointwise $C_{in}C_{out}$ · GDConv $HWC$ · Linear $C_{in}C_{out}$.\n- stride لا يغير المعاملات؛ $s = 2$ يقسم MACs على 4.",
+   "exam": "Latency = total FLOPs / device throughput (FLOP/s), and the maximum frame rate is FPS = throughput / FLOPs per frame. Lightweight layers (no bias): depthwise conv K_h K_w C parameters and H'W'C K_h K_w MACs; pointwise (1x1) conv C_in C_out parameters and H'W'C_out C_in MACs; global depthwise conv H W C parameters (output 1x1); linear pointwise C_in C_out. Stride never changes the parameter count; a stride of 2 divides H'W', the MACs and the output activation by 4, and the saving propagates to the next layer.",
+   "hook": "**الزمن = العمل ÷ السرعة**.",
+   "one": "stride يقلل الحساب والذاكرة دون أن يمس المعاملات."
+  }
+ ],
+ "mistakes": [
+  "نسيان **+1 (bias)** في صيغة conv أو dense، أو إضافته عندما يقول السؤال **bias = False** (استجواب 2026/27).",
+  "ضرب عدد معاملات conv في حجم الخريطة: المعاملات **مستقلة** عن H و W.",
+  "جمع تفعيلات **كل** الطبقات: الذروة = **الأكبر** فقط.",
+  "استعمال $C_{in}$ في FLOPs طبقة Dense بدل حجم الـ Flatten (مثلاً 28,800 = 30 × 30 × 32).",
+  "نسيان العامل **2** في FLOPs (أو مضاعفته مرتين عندما يعطي السؤال MACs).",
+  "القسمة على 1000 بدل **1024** في KB، أو الخلط بين **MFLOPs** (الحجم) و**MFLOPS** (السرعة).",
+  "حساب MaxPool على 61: الناتج **30** (الحذف)، لا 30.5 ولا 31."
+ ],
+ "think": [
+  {
+   "q": "لماذا تأخذ طبقة Dense معظم المعاملات لكن الالتفاف يأخذ معظم الحساب؟",
+   "a": "Dense تربط **كل** قيمة من الـ Flatten (28,800) بكل مخرج، فمعاملاتها ضخمة، لكن كل معامل يُستعمل **مرة واحدة**. مرشح الالتفاف صغير (3 × 3 × C)، لكنه يُطبق على **كل موقع** من الخريطة (61 × 61 مرة)، فكل معامل يُستعمل آلاف المرات ← حساب كبير."
+  },
+  {
+   "q": "النموذج FP32 لا يدخل SRAM. هل يكفي تقليل معاملات Dense؟",
+   "a": "غالباً **لا**: في امتحان 2025/26، الذروة (992.25 KB) أكبر من المعاملات (356.26 KB) ووحدها تتجاوز 520 KB. يجب خفض **أكبر خريطة** (مرشحات أقل في L1 بالـ pruning، أو INT8 يقسمها على 4، أو stride 2)."
+  }
+ ],
+ "check": [
+  {
+   "id": "ml-07-q1",
+   "type": "mcq",
+   "q": "Parameters of a Conv2D layer with 3×3 kernels, 16 input channels and 32 filters (with bias):",
+   "options": [
+    "4,608",
+    "4,640",
+    "4,624",
+    "9,248"
+   ],
+   "answer": 1,
+   "explain": "(3 × 3 × 16 + 1) × 32 = 145 × 32 = 4,640."
+  },
+  {
+   "id": "ml-07-q2",
+   "type": "mcq",
+   "q": "Parameters of a Dense layer from 14,400 inputs to 3 outputs (with bias):",
+   "options": [
+    "43,200",
+    "43,203",
+    "43,201",
+    "14,403"
+   ],
+   "answer": 1,
+   "explain": "(14,400 + 1) × 3 = 43,203."
+  },
+  {
+   "id": "ml-07-q3",
+   "type": "mcq",
+   "q": "Output of Conv2D 3×3, stride 1, padding 0 on a 63×63×8 input with 16 filters:",
+   "options": [
+    "61×61×16",
+    "63×63×16",
+    "31×31×16",
+    "61×61×8"
+   ],
+   "answer": 0,
+   "explain": "(63 − 3)/1 + 1 = 61، والقنوات = عدد المرشحات."
+  },
+  {
+   "id": "ml-07-q4",
+   "type": "tf",
+   "q": "The parameter count of a convolutional layer grows with the size of its input image.",
+   "answer": false,
+   "explain": "خطأ: مستقل عن حجم الخريطة (مشاركة المرشح)."
+  },
+  {
+   "id": "ml-07-q5",
+   "type": "mcq",
+   "q": "How many bytes does a model with 1,000,000 parameters take in FP16?",
+   "options": [
+    "1 MB",
+    "2 MB",
+    "4 MB",
+    "8 MB"
+   ],
+   "answer": 1,
+   "explain": "2 بايت × 10⁶."
+  },
+  {
+   "id": "ml-07-q6",
+   "type": "mcq",
+   "q": "FLOPs of a Dense layer 1600 → 10:",
+   "options": [
+    "16,000",
+    "16,010",
+    "32,000",
+    "3,200"
+   ],
+   "answer": 2,
+   "explain": "2 × 1600 × 10."
+  },
+  {
+   "id": "ml-07-q7",
+   "type": "mcq",
+   "q": "A layer performs 5 million MACs. Its FLOPs are approximately:",
+   "options": [
+    "2.5 M",
+    "5 M",
+    "10 M",
+    "25 M"
+   ],
+   "answer": 2,
+   "explain": "FLOPs ≈ 2 × MACs."
+  },
+  {
+   "id": "ml-07-q8",
+   "type": "mcq",
+   "q": "A model needs 39 MFLOPs per inference on a device running at 10 MFLOPS. Latency:",
+   "options": [
+    "0.39 s",
+    "3.9 s",
+    "39 s",
+    "0.256 s"
+   ],
+   "answer": 1,
+   "explain": "39 ÷ 10 = 3.9 s."
+  },
+  {
+   "id": "ml-07-q9",
+   "type": "mcq",
+   "q": "Parameters of a depthwise 3×3 convolution on 64 channels (no bias):",
+   "options": [
+    "576",
+    "36,864",
+    "4,096",
+    "192"
+   ],
+   "answer": 0,
+   "explain": "K·K·C = 9 × 64 = 576."
+  },
+  {
+   "id": "ml-07-q10",
+   "type": "tf",
+   "q": "Changing the stride from 1 to 2 halves the number of parameters of a convolution.",
+   "answer": false,
+   "explain": "خطأ: stride لا يغير المعاملات؛ يقسم MACs والمخرج على 4."
+  },
+  {
+   "id": "ml-07-q11",
+   "type": "short",
+   "q": "A model has P = 22,267 parameters in FP32 and its largest output map is 126×126×8. Compute the total inference memory and say if it fits in 520 KB.",
+   "model": "M_params = 22,267 x 4 / 1024 = 86.98 KB. Peak activation = 126 x 126 x 8 x 4 / 1024 = 496.125 KB. M_total = 86.98 + 496.13 = 583.11 KB > 520 KB, so it does not fit in FP32 (INT8 would divide it by 4: 145.78 KB, which fits)."
+  },
+  {
+   "id": "ml-07-q12",
+   "type": "short",
+   "q": "Define FLOPs and MACs and give the FLOPs formulas of a dense and a convolutional layer.",
+   "model": "A FLOP is a single floating-point operation; a MAC (multiply-accumulate) is one multiplication plus one addition, so FLOPs = 2 x MACs. Dense layer: FLOPs = 2 x N_in x N_out. Convolution: FLOPs = 2 x O_W x O_H x F_W x F_H x C_in x C_out, where O_W x O_H is the output feature-map size."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "بايتات FP32 / FP16 / INT8",
+   "back": "4 / 2 / 1"
+  },
+  {
+   "front": "معاملات Dense",
+   "back": "(N_prev + 1) × N_cur"
+  },
+  {
+   "front": "معاملات Conv",
+   "back": "(F_W·F_H·C_in + 1) × C_out"
+  },
+  {
+   "front": "معاملات Pooling",
+   "back": "0"
+  },
+  {
+   "front": "MLP 13-5-4-3",
+   "back": "97 + 12 = 109"
+  },
+  {
+   "front": "CNN الفصل 4",
+   "back": "320 + 18,496 + 16,010 = 34,826"
+  },
+  {
+   "front": "حجم المخرج",
+   "back": "⌊(H + 2p − K)/s⌋ + 1"
+  },
+  {
+   "front": "FLOPs Conv",
+   "back": "2·O_W·O_H·F_W·F_H·C_in·C_out"
+  },
+  {
+   "front": "FLOPs Dense / Softmax",
+   "back": "2·N_in·N_out / 3·N"
+  },
+  {
+   "front": "M_total",
+   "back": "M_params + ذروة التفعيل (أكبر خريطة أو In + Out)"
+  },
+  {
+   "front": "Latency / FPS",
+   "back": "FLOPs ÷ FLOP/s / FLOP/s ÷ FLOPs"
+  },
+  {
+   "front": "Depthwise / Pointwise",
+   "back": "K²·C / C_in·C_out"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "P as the measure of complexity (slide 2, §1)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Weights and biases (slide 3, §1.1)",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Precision table FP32/FP16/INT8 (slide 4)",
+   "where": "الشرح 2، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Dense formula (slide 5, §1.2)",
+   "where": "الشرح 3، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Conv formula (slide 6, §1.2)",
+   "where": "الشرح 3، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "MLP case study 109 (slide 7, §1.3)",
+   "where": "الشرح 4، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "CNN case study 34,826 (slides 8–10, §1.4)",
+   "where": "الشرح 4، للحفظ 3، المثال، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "Why P matters at scale, P ∝ d² (slide 11, §1.5)",
+   "where": "الشرح 4",
+   "ok": true
+  },
+  {
+   "src": "FLOP, MAC, FLOPs ≈ 2 MACs (slide 23, §4.1)",
+   "where": "الشرح 5، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "FLOPs formulas table (slide 24, §4.2)",
+   "where": "الشرح 5، للحفظ 4، المثال",
+   "ok": true
+  },
+  {
+   "src": "Exam method: output shape, peak activation, total memory, latency",
+   "where": "أعمق 6، للحفظ 5–6، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "2026/27 box: depthwise, pointwise, GDConv, ping-pong, stride impact",
+   "where": "أعمق 6، للحفظ 6",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "صيغ حجم المخرج، ping-pong، depthwise/pointwise/GDConv، والـ FPS **ليست في الفصل 4**؛ مصدرها صناديق الصيغ في نص استجواب 2026/27 و second_exam. لهذا وضعناها تحت «من الاستجوابات».",
+  "الامتحانات تعرف ذروة التفعيل بطريقتين (أكبر خريطة مخرج في 2025/26، In + Out في 2026/27): اتبع تعريف السؤال.",
+  "الفصل 4 (الشريحة 38) ينصح «Track peak memory, not only totals»: هذا هو منطق سؤال الذروة.",
+  "أرقام FLOPs والذاكرة لشبكة الفصل 4 في المثال من حسابنا (الفصل يعطي المعاملات فقط)."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "هل يدخل النموذج في المتحكم؟ نعدّ **المعاملات**، ثم نضربها في حجم القيمة، ثم نضيف **ذروة** التفعيلات، ثم نحسب **FLOPs** والزمن. وهذا تمرين كل امتحان.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "طريقة تمرين الذاكرة والحساب (كل الامتحانات)",
+    "items": [
+     {
+      "t": "1. Shapes",
+      "d": "H' = ⌊(H+2p−K)/s⌋+1"
+     },
+     {
+      "t": "2. Params / layer",
+      "d": "conv, dense formulas"
+     },
+     {
+      "t": "3. M_params",
+      "d": "P × b / 1024"
+     },
+     {
+      "t": "4. Peak activation",
+      "d": "largest map or In+Out"
+     },
+     {
+      "t": "5. M_total vs SRAM",
+      "d": "fits or not"
+     },
+     {
+      "t": "6. FLOPs",
+      "d": "≈ 2 × MACs"
+     },
+     {
+      "t": "7. Latency / FPS",
+      "d": "FLOPs ÷ FLOP/s"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "CNN الفصل 4: المعاملات (الشريحة 10)",
+    "items": [
+     {
+      "t": "Conv 32",
+      "d": "320"
+     },
+     {
+      "t": "AvgPool",
+      "d": "0"
+     },
+     {
+      "t": "Conv 64",
+      "d": "18,496"
+     },
+     {
+      "t": "AvgPool",
+      "d": "0"
+     },
+     {
+      "t": "Dense 10",
+      "d": "16,010"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "نسيان **+1 (bias)** في صيغة conv أو dense، أو إضافته عندما يقول السؤال **bias = False** (استجواب 2026/27).",
+   "ضرب عدد معاملات conv في حجم الخريطة: المعاملات **مستقلة** عن H و W.",
+   "جمع تفعيلات **كل** الطبقات: الذروة = **الأكبر** فقط."
+  ],
+  "lesson": [
+   {
+    "h": "المعاملات والدقة",
+    "md": "المعاملات = الأوزان + الانحياز، وانحياز واحد لكل خلية. وحجم القيمة: FP32 أربعة بايت، و FP16 اثنان، و INT8 واحد. فنموذج 100 مليون معامل: 400 أو 200 أو 100 MB.",
+    "v": 0
+   },
+   {
+    "h": "صيغ العدّ",
+    "md": "الطبقة الكثيفة: $(N_{prev} + 1) \\times N_{cur}$. والالتفاف: $(F_W F_H C_{in} + 1) \\times C_{out}$، ولا يعتمد على حجم الخريطة. والتجميع والتسطيح بلا معاملات.",
+    "v": 1
+   },
+   {
+    "h": "دراستا الحالة",
+    "md": "الشبكة `13-5-4-3` فيها 97 وزناً و 12 انحيازاً، المجموع 109. والـ CNN على صور 28 × 28 فيها 34,826 معاملاً، ونصفها تقريباً في الرأس بعد Flatten."
+   },
+   {
+    "h": "الحساب FLOPs",
+    "md": "نستعمل $FLOPs \\approx 2 \\times MACs$. للكثيفة $2 N_{in} N_{out}$، وللالتفاف $2 O_W O_H F_W F_H C_{in} C_{out}$ بحجم **المخرج**."
+   },
+   {
+    "h": "ذاكرة الاستدلال",
+    "md": "نحسب حجم كل خريطة: $H' = \\lfloor (H + 2p - K)/s \\rfloor + 1$. ثم ذاكرة المعاملات، ثم الذروة: أكبر خريطة أو مدخل ومخرج معاً بطريقة ping-pong. والمجموع يجب أن يدخل في RAM."
+   },
+   {
+    "h": "الزمن والطبقات الخفيفة",
+    "md": "الزمن = FLOPs ÷ سرعة الجهاز، و FPS هو العكس. والالتفاف depthwise ثم pointwise أخف بكثير من الالتفاف العادي، ولهذا تستعمله النماذج الصغيرة."
+   }
+  ]
+ }
+}

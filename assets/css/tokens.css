@@ -1,0 +1,105 @@
+/* =========================================================
+   Design System — الاتجاه ب: دفتر هادئ
+   كل الألوان والمسافات والخطوط هنا فقط. لا تكتب لوناً مباشراً في ملف آخر.
+   كل أزواج (نص/خلفية) تم فحصها: تباين ≥ 4.5:1 (WCAG AA).
+   ========================================================= */
+:root {
+  color-scheme: light;
+
+  /* ألوان أساسية — نهاري */
+  --bg: #F3F5FA;            /* خلفية الصفحة */
+  --surface: #FFFFFF;       /* البطاقات */
+  --surface-2: #EEF1F7;     /* داخل البطاقات، حقول، كتل LTR */
+  --ink: #0E1A33;           /* النص الأساسي */
+  --ink-2: #4F5B73;         /* نص ثانوي (6.0:1) */
+  --line: #E1E6F0;
+  --line-strong: #C9D1E0;
+  --primary: #2747D6;       /* الأزرار والروابط (7.1:1 مع الأبيض) */
+  --primary-soft: #E8EDFF;  /* خلفية الشارات الزرقاء */
+  --btn-bg: #2747D6;
+  --btn-ink: #FFFFFF;
+  --focus: #2747D6;
+  --shadow: 0 1px 2px rgba(14, 26, 51, 0.06), 0 8px 24px rgba(14, 26, 51, 0.06);
+  --shadow-lg: 0 1px 2px rgba(14, 26, 51, 0.06), 0 12px 32px rgba(14, 26, 51, 0.08);
+
+  /* حالات */
+  --ok: #116B33;   --ok-bg: #E2F5E8;    /* 🟢 فاهم */
+  --mid: #9A4A06;  --mid-bg: #FDF0DC;   /* 🟡 متوسط */
+  --bad: #B91C1C;  --bad-bg: #FCE5E5;   /* 🔴 نبدأ من الأساس */
+  --star: #9A4A06; --star-bg: #FDF0DC;  /* ⭐ جاءت في الامتحان */
+  --out-bg: #E9ECF2; --out-ink: #3B4558; /* شارة "خارج الامتحان" الرمادية */
+  --memo: #7E22CE; --memo-bg: #F2E6FC;  /* خطاف الحفظ */
+
+  /* لون كل مقياس: نص + خلفية خفيفة */
+  --m-init: #0F766E; --m-init-bg: #DDF4F1;
+  --m-bc:   #9A4A06; --m-bc-bg:   #FDF0DC;
+  --m-dev:  #116B33; --m-dev-bg:  #E2F5E8;
+  --m-eth:  #7E22CE; --m-eth-bg:  #F2E6FC;
+  --m-net:  #1D4ED8; --m-net-bg:  #E3EBFD;
+  --m-sec:  #B91C1C; --m-sec-bg:  #FCE5E5;
+  --m-ml:   #BE185D; --m-ml-bg:   #FCE4EF;
+  --m-os:   #334155; --m-os-bg:   #E7EBF0;
+
+  /* الخطوط: عائلة واحدة للعربية واللاتينية + Mono للأوامر */
+  --font: 'Readex Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-base: 17px;   /* حجم القراءة: بين 16 و18 */
+  --fs-md: 19px;
+  --fs-lg: 22px;
+  --fs-xl: 26px;
+  --fs-2xl: 28px;
+  --lh: 1.8;         /* تباعد الأسطر للعربية */
+  --lh-tight: 1.35;
+
+  /* المسافات (مضاعفات 4) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px;
+  --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px;
+
+  /* الأشكال */
+  --radius: 20px;     /* البطاقات */
+  --radius-md: 14px;  /* الأزرار والحقول */
+  --radius-sm: 10px;  /* الشارات والكتل الصغيرة */
+  --pill: 999px;
+  --hair: 1px solid var(--line);
+
+  /* أحجام */
+  --tap: 44px;        /* أصغر هدف لمس */
+  --maxw: 760px;      /* عرض القراءة على الكمبيوتر */
+  --nav-h: 84px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0A1120;
+  --surface: #121B2E;
+  --surface-2: #18233A;
+  --ink: #E6EBF5;
+  --ink-2: #9AA6BD;
+  --line: #22304A;
+  --line-strong: #2E3E5C;
+  --primary: #8FA8FF;
+  --primary-soft: rgba(143, 168, 255, 0.14);
+  --btn-bg: #8FA8FF;
+  --btn-ink: #0A1120;
+  --focus: #8FA8FF;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.25);
+
+  --ok: #4ADE80;   --ok-bg: rgba(74, 222, 128, 0.12);
+  --mid: #FBBF24;  --mid-bg: rgba(251, 191, 36, 0.12);
+  --bad: #FCA5A5;  --bad-bg: rgba(252, 165, 165, 0.12);
+  --star: #FBBF24; --star-bg: rgba(251, 191, 36, 0.14);
+  --out-bg: #1A2438; --out-ink: #9AA6BD;
+  --memo: #D8B4FE; --memo-bg: rgba(216, 180, 254, 0.12);
+
+  --m-init: #5EEAD4; --m-init-bg: rgba(94, 234, 212, 0.12);
+  --m-bc:   #FBBF24; --m-bc-bg:   rgba(251, 191, 36, 0.12);
+  --m-dev:  #4ADE80; --m-dev-bg:  rgba(74, 222, 128, 0.12);
+  --m-eth:  #D8B4FE; --m-eth-bg:  rgba(216, 180, 254, 0.12);
+  --m-net:  #93C5FD; --m-net-bg:  rgba(147, 197, 253, 0.12);
+  --m-sec:  #FCA5A5; --m-sec-bg:  rgba(252, 165, 165, 0.12);
+  --m-ml:   #F9A8D4; --m-ml-bg:   rgba(249, 168, 212, 0.12);
+  --m-os:   #CBD5E1; --m-os-bg:   rgba(203, 213, 225, 0.12);
+}

@@ -1,0 +1,27 @@
+/* ===== الطباعة: الجدول، ورقة المراجعة السريعة، أوراق الامتحان (A4) ===== */
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  :root, [data-theme="dark"] {
+    --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #F3F3F3; --ink: #000000; --ink-2: #333333;
+    --line: #BBBBBB; --line-strong: #888888; --primary: #000000; --primary-soft: #F3F3F3;
+    --shadow: none; --shadow-lg: none; --btn-bg: #000000; --btn-ink: #FFFFFF;
+  }
+  .card, .mem, .qa, .list-card, .day, .kw, .cover, .numbered > li { box-shadow: none !important; border: 1px solid #BBBBBB; }
+  body { font-size: 11.5pt; line-height: 1.6; background: #fff; color: #000; }
+  .topbar, .bottomnav, .topnav, .no-print, .skip, .toast { display: none !important; }
+  main#view { max-width: none; padding: 0; }
+  .card, .mem, .qa, .list-card, .table-wrap { break-inside: avoid; }
+  .day { break-inside: avoid; padding: 6pt 0; }
+  a { text-decoration: none; color: #000; }
+  details.qa:not(.print-open) .ans { display: none; }
+  .print-only { display: block !important; }
+  .page-break { break-before: page; }
+  table { min-width: 0; font-size: 10pt; }
+  .a4 { box-shadow: none !important; border: 0; padding: 0; max-width: none; margin: 0; font-size: 11pt; }
+  .a4 pre { font-size: 8.6pt; white-space: pre-wrap; break-inside: auto; border: 1px solid #DDD; }
+  .a4-q { break-inside: auto; }
+  .a4-q h3 { break-after: avoid; }
+  .paper img, .a4 img { max-height: 250mm; break-inside: avoid; }
+  details.qa[open] .ans { display: flex; }
+}
+.print-only { display: none; }

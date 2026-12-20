@@ -1,0 +1,775 @@
+{
+ "id": "net-10",
+ "module": "net",
+ "n": 10,
+ "title": "تقييم الأداء وحدود شبكات IoT واللاسلكي: المحاكاة، المقاييس (PDR، التأخير، RSSI) و NS-3",
+ "titleSrc": "Performance Evaluation and Limitations of IoT and Wireless Networks: modelling and simulation, model analysis, discrete-event simulation, simulation frameworks, IoT traffic patterns, tools and platforms, IoT simulation importance and challenges, NB-IoT parameters, choosing a simulator, NS-3 / OMNeT++ / CupCarbon / Matlab, emulators, test-beds, QoS vs QoE, MAC metrics, LPWAN metrics, limitations of IoT networks, limitations of wireless networks — LAB.pptx slides 1–69 (+ NS-3 script, exam 2025/26 Q5.3)",
+ "source": {
+  "file": "LAB.pptx",
+  "pages": "slides 1–69",
+  "teacher": "files-2025-26",
+  "label": "LAB · 1–69 (الفصل 5)"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "comparisons",
+  "calculations"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**في امتحان 2025/26:** Q5.3 «**Develop an NS3 script to simulate the access network**» (جزء من سؤال الحالة على 5 نقاط). هذا **متعلق بالـ TP** (TP3: NS-3 + LrWpan + 6LoWPAN) لكنه جاء في الامتحان، لذلك وضعنا هنا **هيكل السكربت** و**نسخة مصححة** من الحل الرسمي. باقي هذا الفصل (المحاكاة، QoS/QoE، PDR، RSSI، الحدود) **لم يأتِ** في 2025/26، لكنه فصل كامل في البرنامج.",
+ "idea": "قبل نشر شبكة IoT نقيس أداءها **بالنمذجة والمحاكاة** لأن التجربة الحقيقية مكلفة. أغلب المحاكيات **discrete-event** (قائمة أحداث مرتبة زمنياً)، مثل **NS-3** و **OMNeT++** و **Cooja**. نقيس الأداء بـ **QoS** (موضوعي: throughput، latency، **PDR**) و **QoE** (ذاتي: **MOS**). وللشبكات LPWAN: **RSSI، SNR، ToA، PER**. ثم نعرف **حدود** IoT (التوسع، الموثوقية، التوافق، الطاقة، موت العقد) و**حدود اللاسلكي** (المدى، التداخل، التلاشي، hidden/exposed node، الأمن).",
+ "quick": [
+  "Modelling & simulation",
+  "Abstraction · replication · focus",
+  "Qualitative vs quantitative",
+  "Simulation vs analytical",
+  "Discrete-event simulation",
+  "Trace-driven vs stochastic",
+  "Event list",
+  "Event-driven vs process-oriented",
+  "Periodic · event-driven · streaming",
+  "D2D · D2C/C2D · intermittent",
+  "Contiki · TinyOS · RIOT",
+  "IaaS · PaaS · FaaS · SaaS",
+  "NS-3 · OMNeT++ · CupCarbon · Matlab",
+  "Cooja (Contiki)",
+  "FIT IoT-LAB",
+  "QoS (ITU 1994) vs QoE (MOS)",
+  "Latency = TR − TS",
+  "PDR = Nrx / Ntx",
+  "RSSI = Pt + G − PL",
+  "SNR · ToA · PER · SER",
+  "Energy holes",
+  "Fading · multipath",
+  "Hidden / exposed node",
+  "Handoff",
+  "NS-3: LrWpan + SixLowPan"
+ ],
+ "analogy": "**تقييم الشبكة مثل تجربة جسر قبل بنائه.**\n- لا نبني الجسر لنرى هل يسقط: نصنع **نموذجاً مصغراً** (model) ونجربه على **الحاسوب** (simulation).\n- **المحاكاة بالأحداث** = دفتر مواعيد: «في الثانية 2 تصل سيارة، في 2.5 يمر قطار»؛ الحاسوب يقفز من حدث إلى الحدث التالي.\n- **المحاكي** (NS-3) = جسر على الورق؛ **المحاكي-المقلد (emulator)** مثل Cooja = جسر بمواد حقيقية مصغرة يشغل البرنامج الحقيقي؛ **testbed** (FIT IoT-LAB) = جسر حقيقي في مختبر.\n- **QoS** = ما تقيسه الآلات (الوزن، السرعة)؛ **QoE** = رأي الناس عند العبور (**MOS** من 1 إلى 5).\n- **PDR** = كم سيارة وصلت من كل 100 انطلقت.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) النمذجة والمحاكاة (الشرائح 4–7)\n- **M&S** أداتان لفهم سلوك الشبكة وتقييم أدائها في سيناريوهات مختلفة. لماذا؟ **تعقيد الشبكات** (بروتوكولات جديدة دائماً)، **التكلفة** (والتجربة قد تضر المستخدمين)، و**صعوبة الوصول** (حجم الشبكة أو مرحلة التطوير).\n- **Abstraction**: النموذج يبسط الواقع ويركز على ما يهمنا. **Replication**: المحاكاة تعيد سلوك النظام بإطار حسابي مبني على النموذج. **Focus**: ركز على **مجموعة محدودة** من الخصائص لتجنب التعقيد.\n- **تحليل النموذج:**\n  - **Qualitative**: التحقق من الخصائص **البنيوية والسلوكية**.\n  - **Quantitative**: حساب **مقاييس الأداء** بالمحاكاة أو بالطرق التحليلية.\n\n| | **Simulation** | **Analytical methods** |\n|---|---|---|\n| الطريقة | إعادة تطور النموذج **خطوة بخطوة** | **حساب رياضي** لمؤشرات الأداء |\n| الميزة | **عامة** لكل الأنظمة | **أسرع** |\n| العيب | **بطيئة** ونتائجها معقدة التحليل | محدودة بأنواع معينة من النماذج |\n\n- في التحليل الكمي نقارن نتائج عدة محاكاة ونعدل المعاملات **حتى تتحقق المتطلبات**.\n\n### 2) محاكاة الشبكات و DES (الشرائح 8–11)\n- محاكاة الشبكة **أدق** من الطرق التحليلية التقليدية؛ تُستعمل للبحث والتطوير والتعليم. المحاكي = **صندوق أسود**: معاملات تدخل ونتائج تخرج. يمكن أن تكون **محلية أو موزعة**.\n- لماذا؟ **التحقق من النماذج**، **تحليل السلوك**، **دراسة أثر التغييرات**، **دعم البحث**.\n- **Discrete-Event Simulation (DES)**: الأحداث تقع في **لحظات محددة**؛ مناسبة لـ IoT لأن الإرسال والأحداث **متقطعة**.\n  - **الأنواع:** **Trace-driven** (بيانات حقيقية) / **Stochastic** (توزيعات احتمالية).\n  - **المكونات:** **Event list** (أحداث مرتبة زمنياً) ← **Event processing** (بالترتيب الزمني، يحدّث الحالة ويجدول أحداثاً جديدة) ← **Termination** (القائمة فارغة، أو الوقت الأقصى، أو حالة مستقرة).\n  - **المقاربات:** **Event-driven** (الأحداث وأثرها) / **Process-oriented** (الأحداث مجمعة في عمليات).\n- **إطار محاكاة IoT:** **Modeling** (نماذج تحليلية/وظيفية)، **Validation** (كمي، نوعي، cross-validation)، **Abstraction** (لتجاوز حدود الأجهزة الحقيقية). يسمح بتصميم البروتوكولات وتقييمها، فهم السلوك، و**توفير الموارد**.\n\n### 3) أنماط مرور IoT (الشرائح 12–14)\n| النمط | الوصف | مثال |\n|---|---|---|\n| **Periodic** | إرسال في فترات ثابتة؛ دفعات صغيرة منتظمة | ترموستات كل 5 دقائق |\n| **Event-driven** | إرسال عند حدث فقط؛ مرور **متقطع (bursty)** غير متوقع | كاميرا عند الحركة، حساس باب |\n| **Continuous streaming** | تدفق مستمر في الزمن الحقيقي؛ **عرض نطاق عالٍ** | كاميرا IP، حساسات صوت |\n| **Peer-to-peer (D2D)** | الأجهزة مباشرة، غالباً بلا خادم (mesh)؛ تبادل محلي صغير | مصابيح ذكية |\n| **D2C / C2D** | مع السحابة للتخزين والتحليل والتحكم؛ أكبر عند **تحديث firmware** | متتبع صحي |\n| **Low-power intermittent** | إرسال متقطع لتوفير الطاقة (LoRaWAN، Zigbee، BLE) | أجهزة LPWAN |\n\n### 4) أدوات ومنصات التطوير (الشرائح 15–17)\n- **العتاد:** وحدات معالجة (**MCU، microprocessor، SoC، FPGA**)؛ منصات (**Arduino، UDOO، Raspberry Pi**).\n- **البرمجيات:** **RTOS** للتنفيذ في الوقت؛ RTOS خاصة بـ IoT: **Contiki، TinyOS، LiteOS، RIOT**. ومبادرات مثل **Open Auto Alliance** (Android لـ **IoV**).\n- **منصات السحابة:** توسع ومرونة، معالجة موزعة، تحديثات سهلة، تكلفة أقل؛ لكن **تعتمد على الاتصال**. النماذج: **IaaS** (آلات افتراضية)، **PaaS** (بيئة مدارة)، **FaaS** (دوال خفيفة)، **SaaS** (برامج عبر الشبكة). أمثلة: **Yaler** (اكتشاف الأجهزة)، **Axeda** (M2M)، **OpenIoT** («Sensing as a Service»).\n- **الأجهزة القابلة للارتداء:** **Tizen** (محاكي wearable) و **Salesforce** (بيئة و APIs).\n\n### 5) أهمية محاكاة IoT وتحدياتها (الشريحتان 18–19)\n- **الأهمية:** **Scalability** (آلاف الأجهزة بلا نشر)، **Cost-effectiveness**، **Risk mitigation** (اختبار الأمن بأمان)، **Prototyping**، **Interoperability testing**، **Real-world scenarios**، **Research**، **Training**.\n- **التحديات:** **Security** (نمذجة المهاجم)، **Energy consumption** (تمثيل الطاقة ومصادرها)، **Heterogeneity** (أجهزة ومعايير مختلفة)، **Scalability** (النمو الأسي).\n\n### 6) معاملات محاكاة NB-IoT (الشريحة 20)\n| المعامل | القيمة في الدرس |\n|---|---|\n| الطاقة المنخفضة | **eDRX**، **Power Saving Mode** |\n| التأخير | **أكثر من 10 ثوانٍ** |\n| معدل البيانات | **25 kbps** نزولاً، **64 kbps** صعوداً |\n| Link budget | **أكثر من 164 dB** (أفضل بـ 20 dB من GPRS) |\n| التعديل | UL: π/4-QPSK، π/2-BPSK، QPSK · DL: QPSK |\n| الوصول المتعدد | DL: **OFDMA** · UL: **SC-FDMA** |\n| Duplex | **FDD Half Duplex Type B** |\n| أخرى | التحكم في قدرة الإرسال الصاعد، **HARQ** |\n\n### 7) اختيار المحاكي وخطوات المحاكاة (الشرائح 21–23)\n- **NS-3 و OMNeT++**: محاكاة واسعة مع **تخصيص كبير للبروتوكولات**. **NetSim و CupCarbon**: تحليل بروتوكولات IoT مع **عرض مرئي**. **Matlab/Simulink**: **معالجة الإشارة** والنمذجة السريعة. **GNS3**: طوبولوجيات شبكات آمنة.\n- **خطوات محاكاة جهاز IoT:** 1. **اختر الأداة** (OMNeT++، Matlab، NS-3، CupCarbon، **Cooja**). 2. **عرّف الطوبولوجيا**. 3. **اضبط خصائص الجهاز**: البروتوكولات (CoAP، LoRaWAN، MQTT، Zigbee)، **أنماط البيانات**، **قيود الموارد** (ذاكرة، طاقة، معالجة). 4. **حاكِ أنماط المرور**. 5. **شغّل المحاكاة**. 6. **حلل النتائج**.\n\n### 8) المحاكيات مفتوحة المصدر (الشرائح 24–30)\n- **مزايا المحاكي:** **Control**، **Configurability**، **Manageability**، **Integration**، **Repeatability**، **Scalability**. الأنواع: مفتوحة المصدر، ومبنية على **أنظمة تشغيل IoT**.\n\n| المحاكي | الوصف | بروتوكولات IoT | أفضل لـ |\n|---|---|---|---|\n| **NS-3** | discrete-event مفتوح، **قابلية توسع عالية**، تصميم معياري | 6LoWPAN، RPL، LoRaWAN، MQTT، Zigbee | اختبار البروتوكولات، الشبكات الكبيرة (عرض: **NetAnim، PyViz**) |\n| **OMNeT++** | معياري، بروتوكولات كثيرة عبر **INET**، أدوات **GUI** | Zigbee، RPL، CoAP، LoRaWAN، 6LoWPAN، MQTT | بروتوكولات مخصصة، التوجيه |\n| **CupCarbon** | **المدن الذكية**، **الطاقة**، عرض **2D/3D**، Python | Zigbee، Sigfox، LoRa، Wi-Fi، 6LoWPAN | شبكات المدن الذكية |\n| **Matlab/Simulink** | تصميم رسومي، ربط مع Raspberry Pi/Arduino | LoRa، Wi-Fi، Zigbee، Bluetooth | النماذج الأولية ومعالجة الإشارة |\n\n### 9) المحاكيات-المقلدات (emulators) و test-beds (الشرائح 31–34)\n- **Emulator**: يقلد **سلوك** الأجهزة والشبكات الحقيقية (**Authenticity**) مع Configurability، Manageability، Repeatability. أمثلة: **Cooja** (لـ **Contiki OS** و WSN: حساسات، **RPL**، تحديث firmware)، **MAMMotH** (زمن حقيقي، صغير وكبير)، **NetSim**، **NCTUns**.\n- **Test-bed**: بيئة **حقيقية** مضبوطة: واقعية، تفاعل في الزمن الحقيقي، توسع، إدارة عن بعد. أمثلة: **MBTAAS**، **WHYNET** (شبكات كبيرة غير متجانسة)، **FIT IoT-LAB** (أكثر من **3000 عقدة** و **200 روبوت متنقل**).\n\n### 10) QoS مقابل QoE (الشرائح 35–39)\n| | **QoS** | **QoE** |\n|---|---|---|\n| الطبيعة | **موضوعي** وقابل للقياس | **ذاتي**: «القبول العام للخدمة كما يراه المستخدم» (ITU-T) |\n| التعريف | **ITU سنة 1994** | يشمل عوامل تقنية **وإنسانية** (ثقافة، نفسية، اقتصاد) |\n| أين يقاس | في الطبقات (التطبيق، الشبكة) | في طبقة التطبيق/الواجهة، بتقييم المستخدمين |\n| المقاييس | التطبيق: frame rate، resolution، codec · الشبكة: **data rate / throughput**، **latency / determinism**، **overhead / payload** (مثل MTU 1280 والتجزئة) | **MOS**، رضا المستخدم، **time-to-content** |\n\n- **علاقة QoE-QoS**: نماذج **خطية، لوغاريتمية، تعلم آلي** تتنبأ بـ QoE من QoS (مكلفة وتتأثر بالبيئة).\n\n### 11) مقاييس طبقة MAC (الشرائح 41–44)\n- **هدف MAC:** تقليل **التصادمات وإعادة الإرسال** ← throughput وتأخير وطاقة أفضل.\n- **Medium access delay (latency)**: الزمن بين خروج الإطار من الذاكرة المؤقتة واستقباله في القفزة التالية؛ يُقرّب بالفرق بين توليد البيانات واستقبال ACK. عام: **Latency = TR − TS**.\n- **Reliability / PDR**: الضياع من **التصادمات** أو **عدم موثوقية الرابط**. $PDR = \\frac{N_{rx}}{N_{tx}} \\times 100\\%$؛ يجب أن يكون **عالياً**.\n- **Duplicates**: الحزمة تصل لكن **ACK يضيع** ← إعادة إرسال ← نسخة مكررة (الروابط **غير المتماثلة** تزيدها). العلاج: **أرقام تسلسل**.\n- **تقليل التصادمات:** **carrier sensing**، **نافذة تنافس متكيفة**، توزيع **الفترات الزمنية والترددات**.\n\n### 12) مقاييس LPWAN (LoRa/LoRaWAN، الشرائح 45–47)\n- **RSSI** (قوة الإشارة المستقبلة): **RSSI = Transmit power + antenna gain − path loss** (path loss بالـ dB حسب المسافة والتردد والبيئة).\n- **PER** (دقة الإرسال)، **PDR** (موثوقية الشبكة)، **SER** (موثوقية الرموز).\n- **SNR**: جودة الإشارة مقارنة بالضجيج.\n- **ToA (Time on Air)**: مدة احتلال الإرسال للهواء.\n- **Latency = TR − TS**. **Accuracy** (خدمات الموقع). **Data rate / throughput**. **Battery / energy efficiency**.\n\n### 13) حدود شبكات IoT (الشرائح 50–57)\n| المجموعة | المشاكل |\n|---|---|\n| **المشاكل الأساسية** | **Scalability** (إضافة أجهزة دون إضرار بـ QoS) · **Reliability** (تأخير، ضياع، قرارات خاطئة) · **Interoperability** (WiFi، NFC، GSM…) · **Performance** (صعوبة تقييم كل المكونات) |\n| **الإدارة والديناميكية** | **Management** (بروتوكولات خفيفة، مراقبة M2M) · **Changing topology** (عقد تنضم وتغادر) · **Context awareness** (طاقة متبقية، جودة الرابط، ذاكرة) · **Congestion / load balancing** (self-healing، **data fusion** لحذف المكرر) |\n| **خاصة بالتوجيه** | **Limited resources** (قفزات متعددة، حزم صغيرة) · **Heterogeneity** · **Node death** (**energy holes**) · **Latency** (عمر البيانات قصير) · **Multipath** (توازن، تحمل أعطال) · **Security** (الحركة، مصادقة وتفويض) |\n\n### 14) حدود الشبكات اللاسلكية (الشرائح 58–68)\n- **البيئة الفيزيائية:** **المدى والتغطية** (ضعف مع المسافة والعوائق، يختلف حسب التقنية والتردد 2.4 مقابل 5 GHz)؛ **Interference** (أجهزة أخرى، شبكات مجاورة، الميكروويف)؛ **Fading** (إضعاف وتشويه بسبب الانعكاس والانكسار، **multipath fading**).\n- **الأداء والطاقة:** عرض نطاق وسرعة **أقل من السلكي** (الشبكات الكبيرة تعتمد على **backbone سلكي**)؛ **ازدحام** في الأماكن المكتظة؛ **طاقة أكثر** من السلكي (وتحديات **WIPT**)؛ **تأخير أعلى** وموثوقية أقل؛ **ندرة الطيف** (mmWave و THz: نطاق واسع لكن ضياع كبير وتغطية صغيرة) ← **cognitive radio**.\n- **الوصول والأمن:** **ثغرات أمنية** (تنصت، سرقة بيانات؛ **WPA3** لكن إعداد سيئ وكلمات سر ضعيفة)؛ **Mobility** (**handoff** بين نقاط الوصول)؛ **Hidden node** (عقدتان لا تسمعان بعضهما ترسلان معاً ← تصادم) و **Exposed node** (عقدة تؤجل بلا داعٍ) (انظر الدرس 5)؛ **Scalability** محدودة بعرض النطاق؛ **التنظيم والقوانين** (توزيع الترددات، الخصوصية).\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) النمذجة والمحاكاة (الشرائح 4–7)\n- **M&S** أداتان لفهم سلوك الشبكة وتقييم أدائها في سيناريوهات مختلفة. لماذا؟ **تعقيد الشبكات** (بروتوكولات جديدة دائماً)، **التكلفة** (والتجربة قد تضر المستخدمين)، و**صعوبة الوصول** (حجم الشبكة أو مرحلة التطوير).\n- **Abstraction**: النموذج يبسط الواقع ويركز على ما يهمنا. **Replication**: المحاكاة تعيد سلوك النظام بإطار حسابي مبني على النموذج. **Focus**: ركز على **مجموعة محدودة** من الخصائص لتجنب التعقيد.\n- **تحليل النموذج:**\n  - **Qualitative**: التحقق من الخصائص **البنيوية والسلوكية**.\n  - **Quantitative**: حساب **مقاييس الأداء** بالمحاكاة أو بالطرق التحليلية.\n\n| | **Simulation** | **Analytical methods** |\n|---|---|---|\n| الطريقة | إعادة تطور النموذج **خطوة بخطوة** | **حساب رياضي** لمؤشرات الأداء |\n| الميزة | **عامة** لكل الأنظمة | **أسرع** |\n| العيب | **بطيئة** ونتائجها معقدة التحليل | محدودة بأنواع معينة من النماذج |\n\n- في التحليل الكمي نقارن نتائج عدة محاكاة ونعدل المعاملات **حتى تتحقق المتطلبات**.\n\n### 2) محاكاة الشبكات و DES (الشرائح 8–11)\n- محاكاة الشبكة **أدق** من الطرق التحليلية التقليدية؛ تُستعمل للبحث والتطوير والتعليم. المحاكي = **صندوق أسود**: معاملات تدخل ونتائج تخرج. يمكن أن تكون **محلية أو موزعة**.\n- لماذا؟ **التحقق من النماذج**، **تحليل السلوك**، **دراسة أثر التغييرات**، **دعم البحث**.\n- **Discrete-Event Simulation (DES)**: الأحداث تقع في **لحظات محددة**؛ مناسبة لـ IoT لأن الإرسال والأحداث **متقطعة**.\n  - **الأنواع:** **Trace-driven** (بيانات حقيقية) / **Stochastic** (توزيعات احتمالية).\n  - **المكونات:** **Event list** (أحداث مرتبة زمنياً) ← **Event processing** (بالترتيب الزمني، يحدّث الحالة ويجدول أحداثاً جديدة) ← **Termination** (القائمة فارغة، أو الوقت الأقصى، أو حالة مستقرة).\n  - **المقاربات:** **Event-driven** (الأحداث وأثرها) / **Process-oriented** (الأحداث مجمعة في عمليات).\n- **إطار محاكاة IoT:** **Modeling** (نماذج تحليلية/وظيفية)، **Validation** (كمي، نوعي، cross-validation)، **Abstraction** (لتجاوز حدود الأجهزة الحقيقية). يسمح بتصميم البروتوكولات وتقييمها، فهم السلوك، و**توفير الموارد**.\n\n### 3) أنماط مرور IoT (الشرائح 12–14)\n| النمط | الوصف | مثال |\n|---|---|---|\n| **Periodic** | إرسال في فترات ثابتة؛ دفعات صغيرة منتظمة | ترموستات كل 5 دقائق |\n| **Event-driven** | إرسال عند حدث فقط؛ مرور **متقطع (bursty)** غير متوقع | كاميرا عند الحركة، حساس باب |\n| **Continuous streaming** | تدفق مستمر في الزمن الحقيقي؛ **عرض نطاق عالٍ** | كاميرا IP، حساسات صوت |\n| **Peer-to-peer (D2D)** | الأجهزة مباشرة، غالباً بلا خادم (mesh)؛ تبادل محلي صغير | مصابيح ذكية |\n| **D2C / C2D** | مع السحابة للتخزين والتحليل والتحكم؛ أكبر عند **تحديث firmware** | متتبع صحي |\n| **Low-power intermittent** | إرسال متقطع لتوفير الطاقة (LoRaWAN، Zigbee، BLE) | أجهزة LPWAN |\n\n### 4) أدوات ومنصات التطوير (الشرائح 15–17)\n- **العتاد:** وحدات معالجة (**MCU، microprocessor، SoC، FPGA**)؛ منصات (**Arduino، UDOO، Raspberry Pi**).\n- **البرمجيات:** **RTOS** للتنفيذ في الوقت؛ RTOS خاصة بـ IoT: **Contiki، TinyOS، LiteOS، RIOT**. ومبادرات مثل **Open Auto Alliance** (Android لـ **IoV**).\n- **منصات السحابة:** توسع ومرونة، معالجة موزعة، تحديثات سهلة، تكلفة أقل؛ لكن **تعتمد على الاتصال**. النماذج: **IaaS** (آلات افتراضية)، **PaaS** (بيئة مدارة)، **FaaS** (دوال خفيفة)، **SaaS** (برامج عبر الشبكة). أمثلة: **Yaler** (اكتشاف الأجهزة)، **Axeda** (M2M)، **OpenIoT** («Sensing as a Service»).\n- **الأجهزة القابلة للارتداء:** **Tizen** (محاكي wearable) و **Salesforce** (بيئة و APIs).\n\n### 5) أهمية محاكاة IoT وتحدياتها (الشريحتان 18–19)\n- **الأهمية:** **Scalability** (آلاف الأجهزة بلا نشر)، **Cost-effectiveness**، **Risk mitigation** (اختبار الأمن بأمان)، **Prototyping**، **Interoperability testing**، **Real-world scenarios**، **Research**، **Training**.\n- **التحديات:** **Security** (نمذجة المهاجم)، **Energy consumption** (تمثيل الطاقة ومصادرها)، **Heterogeneity** (أجهزة ومعايير مختلفة)، **Scalability** (النمو الأسي).\n\n### 6) معاملات محاكاة NB-IoT (الشريحة 20)\n| المعامل | القيمة في الدرس |\n|---|---|\n| الطاقة المنخفضة | **eDRX**، **Power Saving Mode** |\n| التأخير | **أكثر من 10 ثوانٍ** |\n| معدل البيانات | **25 kbps** نزولاً، **64 kbps** صعوداً |\n| Link budget | **أكثر من 164 dB** (أفضل بـ 20 dB من GPRS) |\n| التعديل | UL: π/4-QPSK، π/2-BPSK، QPSK · DL: QPSK |\n| الوصول المتعدد | DL: **OFDMA** · UL: **SC-FDMA** |\n| Duplex | **FDD Half Duplex Type B** |\n| أخرى | التحكم في قدرة الإرسال الصاعد، **HARQ** |\n\n### 7) اختيار المحاكي وخطوات المحاكاة (الشرائح 21–23)\n- **NS-3 و OMNeT++**: محاكاة واسعة مع **تخصيص كبير للبروتوكولات**. **NetSim و CupCarbon**: تحليل بروتوكولات IoT مع **عرض مرئي**. **Matlab/Simulink**: **معالجة الإشارة** والنمذجة السريعة. **GNS3**: طوبولوجيات شبكات آمنة.\n- **خطوات محاكاة جهاز IoT:** 1. **اختر الأداة** (OMNeT++، Matlab، NS-3، CupCarbon، **Cooja**). 2. **عرّف الطوبولوجيا**. 3. **اضبط خصائص الجهاز**: البروتوكولات (CoAP، LoRaWAN، MQTT، Zigbee)، **أنماط البيانات**، **قيود الموارد** (ذاكرة، طاقة، معالجة). 4. **حاكِ أنماط المرور**. 5. **شغّل المحاكاة**. 6. **حلل النتائج**.\n\n### 8) المحاكيات مفتوحة المصدر (الشرائح 24–30)\n- **مزايا المحاكي:** **Control**، **Configurability**، **Manageability**، **Integration**، **Repeatability**، **Scalability**. الأنواع: مفتوحة المصدر، ومبنية على **أنظمة تشغيل IoT**.\n\n| المحاكي | الوصف | بروتوكولات IoT | أفضل لـ |\n|---|---|---|---|\n| **NS-3** | discrete-event مفتوح، **قابلية توسع عالية**، تصميم معياري | 6LoWPAN، RPL، LoRaWAN، MQTT، Zigbee | اختبار البروتوكولات، الشبكات الكبيرة (عرض: **NetAnim، PyViz**) |\n| **OMNeT++** | معياري، بروتوكولات كثيرة عبر **INET**، أدوات **GUI** | Zigbee، RPL، CoAP، LoRaWAN، 6LoWPAN، MQTT | بروتوكولات مخصصة، التوجيه |\n| **CupCarbon** | **المدن الذكية**، **الطاقة**، عرض **2D/3D**، Python | Zigbee، Sigfox، LoRa، Wi-Fi، 6LoWPAN | شبكات المدن الذكية |\n| **Matlab/Simulink** | تصميم رسومي، ربط مع Raspberry Pi/Arduino | LoRa، Wi-Fi، Zigbee، Bluetooth | النماذج الأولية ومعالجة الإشارة |\n\n### 9) المحاكيات-المقلدات (emulators) و test-beds (الشرائح 31–34)\n- **Emulator**: يقلد **سلوك** الأجهزة والشبكات الحقيقية (**Authenticity**) مع Configurability، Manageability، Repeatability. أمثلة: **Cooja** (لـ **Contiki OS** و WSN: حساسات، **RPL**، تحديث firmware)، **MAMMotH** (زمن حقيقي، صغير وكبير)، **NetSim**، **NCTUns**.\n- **Test-bed**: بيئة **حقيقية** مضبوطة: واقعية، تفاعل في الزمن الحقيقي، توسع، إدارة عن بعد. أمثلة: **MBTAAS**، **WHYNET** (شبكات كبيرة غير متجانسة)، **FIT IoT-LAB** (أكثر من **3000 عقدة** و **200 روبوت متنقل**).\n\n### 10) QoS مقابل QoE (الشرائح 35–39)\n| | **QoS** | **QoE** |\n|---|---|---|\n| الطبيعة | **موضوعي** وقابل للقياس | **ذاتي**: «القبول العام للخدمة كما يراه المستخدم» (ITU-T) |\n| التعريف | **ITU سنة 1994** | يشمل عوامل تقنية **وإنسانية** (ثقافة، نفسية، اقتصاد) |\n| أين يقاس | في الطبقات (التطبيق، الشبكة) | في طبقة التطبيق/الواجهة، بتقييم المستخدمين |\n| المقاييس | التطبيق: frame rate، resolution، codec · الشبكة: **data rate / throughput**، **latency / determinism**، **overhead / payload** (مثل MTU 1280 والتجزئة) | **MOS**، رضا المستخدم، **time-to-content** |\n\n- **علاقة QoE-QoS**: نماذج **خطية، لوغاريتمية، تعلم آلي** تتنبأ بـ QoE من QoS (مكلفة وتتأثر بالبيئة).\n\n### 11) مقاييس طبقة MAC (الشرائح 41–44)\n- **هدف MAC:** تقليل **التصادمات وإعادة الإرسال** ← throughput وتأخير وطاقة أفضل.\n- **Medium access delay (latency)**: الزمن بين خروج الإطار من الذاكرة المؤقتة واستقباله في القفزة التالية؛ يُقرّب بالفرق بين توليد البيانات واستقبال ACK. عام: **Latency = TR − TS**.\n- **Reliability / PDR**: الضياع من **التصادمات** أو **عدم موثوقية الرابط**. $PDR = \\frac{N_{rx}}{N_{tx}} \\times 100\\%$؛ يجب أن يكون **عالياً**.\n- **Duplicates**: الحزمة تصل لكن **ACK يضيع** ← إعادة إرسال ← نسخة مكررة (الروابط **غير المتماثلة** تزيدها). العلاج: **أرقام تسلسل**.\n- **تقليل التصادمات:** **carrier sensing**، **نافذة تنافس متكيفة**، توزيع **الفترات الزمنية والترددات**.\n\n### 12) مقاييس LPWAN (LoRa/LoRaWAN، الشرائح 45–47)\n- **RSSI** (قوة الإشارة المستقبلة): **RSSI = Transmit power + antenna gain − path loss** (path loss بالـ dB حسب المسافة والتردد والبيئة).\n- **PER** (دقة الإرسال)، **PDR** (موثوقية الشبكة)، **SER** (موثوقية الرموز).\n- **SNR**: جودة الإشارة مقارنة بالضجيج.\n- **ToA (Time on Air)**: مدة احتلال الإرسال للهواء.\n- **Latency = TR − TS**. **Accuracy** (خدمات الموقع). **Data rate / throughput**. **Battery / energy efficiency**.\n\n### 13) حدود شبكات IoT (الشرائح 50–57)\n| المجموعة | المشاكل |\n|---|---|\n| **المشاكل الأساسية** | **Scalability** (إضافة أجهزة دون إضرار بـ QoS) · **Reliability** (تأخير، ضياع، قرارات خاطئة) · **Interoperability** (WiFi، NFC، GSM…) · **Performance** (صعوبة تقييم كل المكونات) |\n| **الإدارة والديناميكية** | **Management** (بروتوكولات خفيفة، مراقبة M2M) · **Changing topology** (عقد تنضم وتغادر) · **Context awareness** (طاقة متبقية، جودة الرابط، ذاكرة) · **Congestion / load balancing** (self-healing، **data fusion** لحذف المكرر) |\n| **خاصة بالتوجيه** | **Limited resources** (قفزات متعددة، حزم صغيرة) · **Heterogeneity** · **Node death** (**energy holes**) · **Latency** (عمر البيانات قصير) · **Multipath** (توازن، تحمل أعطال) · **Security** (الحركة، مصادقة وتفويض) |\n\n### 14) حدود الشبكات اللاسلكية (الشرائح 58–68)\n- **البيئة الفيزيائية:** **المدى والتغطية** (ضعف مع المسافة والعوائق، يختلف حسب التقنية والتردد 2.4 مقابل 5 GHz)؛ **Interference** (أجهزة أخرى، شبكات مجاورة، الميكروويف)؛ **Fading** (إضعاف وتشويه بسبب الانعكاس والانكسار، **multipath fading**).\n- **الأداء والطاقة:** عرض نطاق وسرعة **أقل من السلكي** (الشبكات الكبيرة تعتمد على **backbone سلكي**)؛ **ازدحام** في الأماكن المكتظة؛ **طاقة أكثر** من السلكي (وتحديات **WIPT**)؛ **تأخير أعلى** وموثوقية أقل؛ **ندرة الطيف** (mmWave و THz: نطاق واسع لكن ضياع كبير وتغطية صغيرة) ← **cognitive radio**.\n- **الوصول والأمن:** **ثغرات أمنية** (تنصت، سرقة بيانات؛ **WPA3** لكن إعداد سيئ وكلمات سر ضعيفة)؛ **Mobility** (**handoff** بين نقاط الوصول)؛ **Hidden node** (عقدتان لا تسمعان بعضهما ترسلان معاً ← تصادم) و **Exposed node** (عقدة تؤجل بلا داعٍ) (انظر الدرس 5)؛ **Scalability** محدودة بعرض النطاق؛ **التنظيم والقوانين** (توزيع الترددات، الخصوصية).\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 15) حسابات المقاييس (أمثلة)\n- **PDR:** أرسل المستشعر **200** حزمة ووصلت **184** ← $PDR = \\frac{184}{200} \\times 100 = 92\\%$؛ نسبة الضياع = **8%**.\n- **Latency:** $T_S = 2.000$ s، $T_R = 2.035$ s ← **35 ms**.\n- **Throughput:** 184 حزمة × 50 بايت × 8 = **73 600 بت** خلال 60 s ← ≈ **1226.7 bit/s** (≈ 1.23 kbit/s).\n- **RSSI:** $P_t = 14$ dBm، كسب الهوائي **2 dBi**، path loss **120 dB** ← $14 + 2 - 120 = -104$ dBm.\n- **ToA في LoRa** يزيد كلما **زاد SF** أو **كبرت الحمولة** (الدرس لا يعطي الصيغة).\n\n### 16) NS-3 لسؤال Q5.3 (متعلق بالـ TP) ⭐\n<span class=\"label-src\">من امتحان 2025/26</span> «Develop an NS3 script to simulate the access network». الدرس **لا يشرح** كتابة السكربت؛ هذا من **TP3** (NS-3 + LrWpanHelper + SixLowPanHelper). نضعه لأنه جاء في الامتحان.\n\n**الهيكل الذي يجب أن تكتبه (8 خطوات):**\n1. **Nodes**: `NodeContainer` (عقدة 0 = edge router/PAN coordinator، والباقي مستشعرات).\n2. **Mobility**: مواقع ثابتة (`ConstantPositionMobilityModel`).\n3. **IEEE 802.15.4**: `LrWpanHelper::Install` + **ربط بـ PAN ID 1** وعناوين قصيرة.\n4. **IPv6 stack**: `InternetStackHelper`.\n5. **6LoWPAN**: `SixLowPanHelper::Install` على أجهزة LrWpan.\n6. **العناوين**: `Ipv6AddressHelper` ببادئة الوصول **2001:11::/64**.\n7. **التطبيقات**: `UdpEchoServer` على العقدة 0 و `UdpEchoClient` على المستشعرات.\n8. **التشغيل**: `Simulator::Run()` ثم `Destroy()`.\n\n**ملاحظات على الحل الرسمي:**\n- `#include \"ns3/csma-module.h\"` **غير مستعمل** (كان سيلزم فقط لو حاكينا شبكة النواة Ethernet والخادم).\n- التعليق «prefix **2001:db8:2000::/64** (as defined in Q2)» **غير متسق**: Q5.2 عرّف شبكة الوصول **2001:11::/64**.\n- **لا يوجد ربط بالـ PAN**: السؤال Q5.1c يستعمل **PAN ID 1** وعناوين قصيرة، فيلزم `CreateAssociatedPan(devices, 1)` (ns-3.40 وما بعده) أو `AssociateToPan(devices, 1)` (ns-3.37 وما قبله).\n- **عقدتان فقط** بينما الشكل فيه edge router و 5 أجهزة؛ مقبول كتبسيط، لكن الأفضل 6 عقد.\n- ترتيب `InternetStackHelper` و `SixLowPanHelper` **لا يهم** هنا (المثال الرسمي في ns-3 يثبّت IPv6 أولاً)، و `GetAddress(0, 1)` صحيح: **الفهرس 1 = العنوان العام** (0 = link-local).\n\n**نسخة مصححة** (مكتوبة على واجهات ns-3 الحديثة ومطابقة لمثال ns-3 الرسمي example-ping-lr-wpan؛ لم نشغلها هنا لأن ns-3 غير مثبت):\n\n```cpp\n#include \"ns3/core-module.h\"\n#include \"ns3/internet-module.h\"\n#include \"ns3/sixlowpan-module.h\"\n#include \"ns3/lr-wpan-module.h\"\n#include \"ns3/applications-module.h\"\n#include \"ns3/mobility-module.h\"\n\nusing namespace ns3;\n\nint main(int argc, char* argv[])\n{\n    // 1. Nodes: node 0 = edge router / PAN coordinator, nodes 1..5 = sensors\n    NodeContainer nodes;\n    nodes.Create(6);\n\n    // 2. Static positions, 10 m apart (all in radio range)\n    MobilityHelper mobility;\n    mobility.SetPositionAllocator(\"ns3::GridPositionAllocator\",\n        \"MinX\", DoubleValue(0.0), \"MinY\", DoubleValue(0.0),\n        \"DeltaX\", DoubleValue(10.0), \"DeltaY\", DoubleValue(10.0),\n        \"GridWidth\", UintegerValue(3), \"LayoutType\", StringValue(\"RowFirst\"));\n    mobility.SetMobilityModel(\"ns3::ConstantPositionMobilityModel\");\n    mobility.Install(nodes);\n\n    // 3. IEEE 802.15.4 PHY/MAC, PAN ID 1 with 16-bit short addresses\n    LrWpanHelper lrWpan;\n    NetDeviceContainer lrDevices = lrWpan.Install(nodes);\n    lrWpan.CreateAssociatedPan(lrDevices, 1);   // ns-3.37 and older: AssociateToPan(lrDevices, 1)\n\n    // 4. IPv6 stack\n    InternetStackHelper stack;\n    stack.Install(nodes);\n\n    // 5. 6LoWPAN adaptation layer on top of the 802.15.4 devices\n    SixLowPanHelper sixlowpan;\n    NetDeviceContainer sixDevices = sixlowpan.Install(lrDevices);\n\n    // 6. Access-network prefix 2001:11::/64 (as in Q5.2)\n    Ipv6AddressHelper ipv6;\n    ipv6.SetBase(Ipv6Address(\"2001:11::\"), Ipv6Prefix(64));\n    Ipv6InterfaceContainer ifaces = ipv6.Assign(sixDevices);\n\n    // 7. UDP echo: server on node 0, clients on sensors 1..5\n    uint16_t port = 9;\n    UdpEchoServerHelper server(port);\n    ApplicationContainer serverApp = server.Install(nodes.Get(0));\n    serverApp.Start(Seconds(1.0));\n    serverApp.Stop(Seconds(20.0));\n\n    UdpEchoClientHelper client(ifaces.GetAddress(0, 1), port);  // index 1 = global address of node 0\n    client.SetAttribute(\"MaxPackets\", UintegerValue(5));\n    client.SetAttribute(\"Interval\", TimeValue(Seconds(2.0)));\n    client.SetAttribute(\"PacketSize\", UintegerValue(50));     // try 200 to see fragmentation\n    for (uint32_t i = 1; i < nodes.GetN(); ++i)\n    {\n        ApplicationContainer app = client.Install(nodes.Get(i));\n        app.Start(Seconds(2.0 + 0.1 * i));\n        app.Stop(Seconds(20.0));\n    }\n\n    // 8. Run\n    Simulator::Stop(Seconds(21.0));\n    Simulator::Run();\n    Simulator::Destroy();\n    return 0;\n}\n```\n\n- لرؤية **التجزئة** (الدرس 8) غيّر `PacketSize` إلى **200**: لن تدخل الحزمة في إطار واحد.\n- لقياس **PDR والتأخير** (القسم 11) أضف `FlowMonitorHelper` كما في TP3.\n\n### 17) أخطاء وملاحظات على الشرائح\n- **الشريحة 20:** «Frequency Range: **1, 2, 3, 5, 8, … MHz**»: هذه **أرقام نطاقات 3GPP** (bands B1، B2…) وليست ميغاهرتز. و«л/4-QPSK» خطأ ترميز: **π/4-QPSK** و **π/2-BPSK**.\n- **الشريحة 42:** «from the device to the gateway **and back**» ثم «TR − TS»: الذهاب والعودة = **RTT**، أما TR − TS فهو **تأخير اتجاه واحد**. حدد ما تقصده في الامتحان.\n- **الشريحة 30:** جدول المقارنة **أعمدته مزاحة** في الملف (NetSim، GNS3)؛ اعتمدنا الأسطر الواضحة فقط.\n- **الشريحة 43:** صيغة PDR **صورة**؛ أعدنا كتابتها من تعريف $N_{rx}$ و $N_{tx}$ في النص.\n- **الشرائح 3، 25، 40–41، 45، 48–49، 61، 67:** صور أو عناوين بلا نص (مثل «Metrics for IoT Routing Protocol» بلا محتوى) [ناقص: يحتاج المصدر].\n"
+ },
+ "example": {
+  "title": "مثال محلول: تقييم شبكة مستشعرات بالمقاييس",
+  "src": "extra",
+  "md": "**المعطيات:** محاكاة NS-3 لـ 5 مستشعرات ترسل إلى البوابة. النتائج: أُرسلت **200** حزمة (50 بايت)، استُقبلت **184**، متوسط $T_R - T_S$ = **35 ms**، مدة القياس **60 s**. في رابط LoRa: $P_t$ = 14 dBm، كسب 2 dBi، path loss 120 dB.\n\n1. **PDR** = 184 / 200 × 100 = **92%** (ضياع 8%).\n2. **Latency** = **35 ms** (اتجاه واحد).\n3. **Throughput** = 184 × 50 × 8 / 60 ≈ **1226.7 bit/s**.\n4. **RSSI** = 14 + 2 − 120 = **−104 dBm**.\n5. **التفسير:** 8% ضياع يعني تصادمات أو روابط ضعيفة ← نجرب: تقليل عدد العقد في نفس القناة، زيادة فترة الإرسال، أو زيادة قدرة الإرسال (TP3 يطلب رسم PDR مقابل عدد العقد).\n\n**Answer (English):** *PDR = Nrx / Ntx × 100 = 184 / 200 × 100 = 92 %; latency = TR − TS = 35 ms; throughput = 184 × 50 × 8 / 60 ≈ 1226.7 bit/s; RSSI = Pt + G − PL = 14 + 2 − 120 = −104 dBm.*"
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "Discrete-event simulation (الشريحة 10)",
+   "nodes": [
+    {
+     "t": "Event list",
+     "d": "time-ordered events"
+    },
+    {
+     "t": "Take next event",
+     "d": "jump to its time"
+    },
+    {
+     "t": "Process",
+     "d": "update state, schedule new events"
+    },
+    {
+     "t": "Stop",
+     "d": "list empty · max time · steady state"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "خطوات محاكاة جهاز IoT (الشريحتان 22–23)",
+   "nodes": [
+    {
+     "t": "Select tool",
+     "d": "NS-3, OMNeT++, Cooja…"
+    },
+    {
+     "t": "Topology",
+     "d": "devices + links"
+    },
+    {
+     "t": "Device properties",
+     "d": "protocols, data pattern, constraints"
+    },
+    {
+     "t": "Traffic patterns",
+     "d": "real-world-like flows"
+    },
+    {
+     "t": "Run",
+     "d": "performance, protocol behaviour"
+    },
+    {
+     "t": "Analyze",
+     "d": "PDR, delay, throughput"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "هيكل سكربت NS-3 لشبكة 6LoWPAN (Q5.3، متعلق بالـ TP)",
+   "nodes": [
+    {
+     "t": "Nodes + mobility",
+     "d": "NodeContainer, ConstantPosition"
+    },
+    {
+     "t": "LrWpanHelper",
+     "d": "802.15.4 + PAN ID 1"
+    },
+    {
+     "t": "InternetStackHelper",
+     "d": "IPv6"
+    },
+    {
+     "t": "SixLowPanHelper",
+     "d": "adaptation layer"
+    },
+    {
+     "t": "Ipv6AddressHelper",
+     "d": "2001:11::/64"
+    },
+    {
+     "t": "UDP echo apps",
+     "d": "server node 0, clients 1..5"
+    },
+    {
+     "t": "Simulator::Run",
+     "d": "then Destroy"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Modelling & simulation (M&S)",
+   "ar": "النمذجة والمحاكاة لتقييم الشبكة"
+  },
+  {
+   "term": "Abstraction",
+   "ar": "تبسيط الواقع والتركيز على المهم"
+  },
+  {
+   "term": "Qualitative / quantitative analysis",
+   "ar": "تحقق من الخصائص / حساب مقاييس الأداء"
+  },
+  {
+   "term": "Analytical method",
+   "ar": "حساب رياضي سريع لمؤشرات الأداء"
+  },
+  {
+   "term": "Discrete-event simulation",
+   "ar": "محاكاة بأحداث في لحظات محددة"
+  },
+  {
+   "term": "Trace-driven / stochastic",
+   "ar": "ببيانات حقيقية / بتوزيعات احتمالية"
+  },
+  {
+   "term": "Event list",
+   "ar": "قائمة الأحداث مرتبة زمنياً"
+  },
+  {
+   "term": "Traffic pattern",
+   "ar": "نمط المرور: دوري، بالحدث، مستمر…"
+  },
+  {
+   "term": "RTOS",
+   "ar": "نظام تشغيل للزمن الحقيقي (Contiki، RIOT)"
+  },
+  {
+   "term": "IaaS / PaaS / FaaS / SaaS",
+   "ar": "نماذج خدمات السحابة"
+  },
+  {
+   "term": "Simulator",
+   "ar": "محاكٍ: نموذج برمجي للشبكة (NS-3)"
+  },
+  {
+   "term": "Emulator",
+   "ar": "مقلِّد يحاكي سلوك الجهاز الحقيقي (Cooja)"
+  },
+  {
+   "term": "Test-bed",
+   "ar": "منصة تجارب حقيقية (FIT IoT-LAB)"
+  },
+  {
+   "term": "QoS",
+   "ar": "جودة الخدمة: مقاييس موضوعية"
+  },
+  {
+   "term": "QoE",
+   "ar": "جودة التجربة: تقييم ذاتي للمستخدم"
+  },
+  {
+   "term": "MOS",
+   "ar": "متوسط تقييم المستخدمين"
+  },
+  {
+   "term": "Latency",
+   "ar": "التأخير = TR − TS"
+  },
+  {
+   "term": "PDR",
+   "ar": "نسبة الحزم المستقبلة إلى المرسلة"
+  },
+  {
+   "term": "RSSI",
+   "ar": "قوة الإشارة المستقبلة = Pt + G − PL"
+  },
+  {
+   "term": "SNR",
+   "ar": "نسبة الإشارة إلى الضجيج"
+  },
+  {
+   "term": "Time on Air (ToA)",
+   "ar": "مدة احتلال الإرسال للهواء"
+  },
+  {
+   "term": "Energy hole",
+   "ar": "فجوة طاقة: منطقة ماتت عقدها"
+  },
+  {
+   "term": "Fading",
+   "ar": "تلاشي الإشارة وتشوهها (multipath)"
+  },
+  {
+   "term": "Handoff",
+   "ar": "انتقال الاتصال بين نقطتي وصول"
+  },
+  {
+   "term": "LrWpanHelper / SixLowPanHelper",
+   "ar": "مساعدا NS-3 لـ 802.15.4 و 6LoWPAN"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "لماذا النمذجة والمحاكاة؟",
+   "count": "3 أسباب + 3 مبادئ",
+   "remember": "- الأسباب: **تعقيد** الشبكات، **التكلفة** والضرر بالمستخدمين، **صعوبة الوصول**.\n- المبادئ: **Abstraction**، **Replication**، **Focus**.\n- Simulation (عامة، بطيئة) مقابل **Analytical** (سريعة، محدودة).",
+   "exam": "Network modelling and simulation are used to understand network behaviour and evaluate performance under various scenarios, because real networks are complex and constantly evolving, testing them is expensive and may harm the user experience, and they may be inaccessible due to their size or development stage. A model abstracts the real system by focusing on the areas of interest, the simulation replicates its behaviour with a computational framework, and only a limited set of characteristics should be modelled to avoid excessive complexity. Simulation reproduces the model step by step and is general but slow, while analytical methods compute performance indices mathematically and are faster but limited to specific model types.",
+   "hook": "**«بسّط، كرّر، ركّز»**.",
+   "one": "نجرب على الحاسوب قبل الواقع."
+  },
+  {
+   "id": "m2",
+   "title": "Discrete-Event Simulation",
+   "count": "نوعان + 3 مكونات + مقاربتان",
+   "remember": "- **Trace-driven** (بيانات حقيقية) / **Stochastic** (احتمالات).\n- **Event list** ← **processing** بالترتيب الزمني ← **termination** (فارغة، وقت أقصى، استقرار).\n- **Event-driven** / **Process-oriented**.",
+   "exam": "Discrete-event simulation models a system in which events occur at specific points in time, which suits IoT because data transmissions and events are discrete. It can be trace-driven, using real-world data, or stochastic, using probability distributions to generate random events. Its key components are the event list, a time-ordered sequence of events; event processing, where events are handled in chronological order, updating the system state and scheduling new events; and termination, when the list is empty, a maximum time is reached or a steady state is achieved. It can follow an event-driven approach or a process-oriented approach that groups events into processes. NS-3 is a discrete-event simulator.",
+   "hook": "**«دفتر مواعيد: خذ الحدث التالي، نفّذه، أضف الجديد»**.",
+   "one": "كيف يعمل NS-3 من الداخل."
+  },
+  {
+   "id": "m3",
+   "title": "أنماط مرور IoT",
+   "count": "6 أنماط",
+   "remember": "- **Periodic** (ترموستات كل 5 د) · **Event-driven** (كاميرا عند الحركة، bursty) · **Streaming** (كاميرا IP، نطاق عالٍ).\n- **D2D** (مصابيح mesh) · **D2C/C2D** (متتبع صحي، firmware) · **Low-power intermittent** (LoRaWAN، Zigbee، BLE).",
+   "exam": "IoT traffic patterns describe when and how devices transmit. By timing: periodic communication sends small regular bursts at fixed intervals (a thermostat every 5 minutes); event-driven communication sends only when an event occurs, giving irregular bursty traffic (a camera on motion, a door sensor); continuous streaming sends high-bandwidth real-time data (IP cameras). By path and resources: peer-to-peer (D2D) exchanges small local data directly between devices (smart bulbs in a mesh); device-to-cloud or cloud-to-device carries low to moderate volumes, higher during firmware updates (a health tracker); and low-power intermittent communication sends low-volume traffic with long idle periods using LoRaWAN, Zigbee or BLE.",
+   "hook": "**«متى؟ دوري، بالحدث، مستمر. إلى أين؟ جار، سحابة، نادراً»**.",
+   "one": "شكل المرور يحدد الشبكة."
+  },
+  {
+   "id": "m4",
+   "title": "Simulator · Emulator · Test-bed",
+   "count": "3 + أمثلة",
+   "remember": "- **Simulator**: نموذج برمجي: **NS-3** (6LoWPAN، RPL، LoRaWAN)، **OMNeT++** (INET)، **CupCarbon** (مدن ذكية، طاقة)، **Matlab** (إشارة).\n- **Emulator**: يقلد الجهاز الحقيقي: **Cooja** (Contiki، RPL)، MAMMotH، NetSim.\n- **Test-bed**: عتاد حقيقي: **FIT IoT-LAB** (3000+ عقدة، 200 روبوت).",
+   "exam": "IoT simulators are software tools that create a virtual environment to test IoT networks with control, configurability, manageability, integration, repeatability and scalability; examples are NS-3 (discrete-event, highly scalable, supports 6LoWPAN, RPL, LoRaWAN, MQTT, Zigbee), OMNeT++ (modular, INET framework, GUI), CupCarbon (smart cities, energy, 2D/3D) and Matlab/Simulink (signal processing and rapid prototyping). IoT emulators mimic the real behaviour of devices and networks, e.g. Cooja for Contiki OS and WSNs (sensors, RPL, firmware updates), MAMMotH and NetSim. Test-beds are real controlled environments with physical devices, e.g. FIT IoT-LAB with more than 3,000 nodes and 200 mobile robots, MBTAAS and WHYNET.",
+   "hook": "**«ورق، مجسم، حقيقي»**.",
+   "one": "من الأرخص إلى الأدق."
+  },
+  {
+   "id": "m5",
+   "title": "QoS مقابل QoE",
+   "count": "مقارنة",
+   "remember": "- **QoS**: **موضوعي**، ITU 1994؛ throughput، latency، overhead (MTU 1280).\n- **QoE**: **ذاتي**، «القبول العام كما يراه المستخدم» (ITU-T)؛ **MOS**، الرضا، time-to-content.\n- الربط: نماذج خطية، لوغاريتمية، ML.",
+   "exam": "Network performance is assessed with QoS and QoE. Quality of Service, defined by the ITU in 1994, is an objective measure that uses quantifiable metrics: at the application layer frame rate, resolution and codec; at the network layer data rate and throughput, latency and determinism, and overhead and payload (e.g. the IPv6 minimum MTU of 1280 bytes requiring fragmentation). Quality of Experience is subjective: the ITU-T defines it as the overall acceptability of an application or service as perceived by the end user, including human factors; it is measured with user ratings such as the Mean Opinion Score (MOS), satisfaction and time-to-content. Linear, logarithmic and machine-learning models are used to predict QoE from QoS.",
+   "hook": "**«QoS = الآلة تقيس، QoE = الإنسان يحكم»**.",
+   "one": "رقم أم رأي."
+  },
+  {
+   "id": "m6",
+   "title": "مقاييس MAC و LPWAN",
+   "count": "3 صيغ + 6 مقاييس",
+   "remember": "- **Latency = TR − TS**.\n- **PDR = Nrx / Ntx × 100%**.\n- **RSSI = Pt + G − PL**.\n- **SNR**، **ToA**، **PER**، **SER**، throughput، الطاقة.\n- **Duplicates**: ACK ضاع ← أرقام تسلسل.",
+   "exam": "MAC-layer and LPWAN performance metrics include: latency (medium access delay), computed as the difference between the reception time and the sending time, Latency = TR − TS; the packet delivery ratio, PDR = Nrx / Ntx × 100 %, where Nrx is the number of received packets and Ntx the number of transmitted packets, which measures reliability; duplicates, caused by lost acknowledgments and mitigated with sequence numbers; and, for LoRa/LoRaWAN, the RSSI = transmit power + antenna gain − path loss, the signal-to-noise ratio (SNR), the time on air (ToA) during which a transmission occupies the channel, the packet error rate (PER), the symbol error rate (SER), data rate and throughput, and energy efficiency.",
+   "hook": "**«الوقت يُطرح، الحزم تُقسم، الإشارة تُجمع وتُطرح»**.",
+   "one": "أرقام تقييم الشبكة."
+  },
+  {
+   "id": "m7",
+   "title": "حدود شبكات IoT",
+   "count": "4 + 4 + 6",
+   "remember": "- أساسية: **Scalability، Reliability، Interoperability، Performance**.\n- ديناميكية: **Management، Changing topology، Context awareness، Congestion/load balancing**.\n- التوجيه: **Limited resources، Heterogeneity، Node death (energy holes)، Latency، Multipath، Security**.",
+   "exam": "IoT networks face core issues of scalability (adding devices and services without degrading QoS), reliability (unreliable communication causes delays, losses and wrong decisions), interoperability (heterogeneous protocols such as WiFi, NFC and GSM) and performance evaluation complexity. Operational dynamics add management (lightweight management protocols, M2M monitoring), changing topologies as nodes join and leave, context awareness (residual energy, link quality, memory) and congestion control and load balancing (self-healing, data fusion to remove redundant data). Routing-specific challenges are limited resources (multi-hop routing with small packets), heterogeneity, node death that creates energy holes, latency for short-lived data, the need for multipath routing, and data security.",
+   "hook": "**«كبر، ثبات، تفاهم، أداء»**.",
+   "one": "لماذا IoT صعب."
+  },
+  {
+   "id": "m8",
+   "title": "حدود الشبكات اللاسلكية",
+   "count": "3 مجموعات",
+   "remember": "- **البيئة**: المدى والتغطية، **Interference**، **Fading / multipath**.\n- **الأداء والطاقة**: نطاق أقل من السلكي، ازدحام، طاقة أكثر (WIPT)، تأخير وموثوقية، ندرة الطيف (mmWave، THz، cognitive radio).\n- **الوصول والأمن**: تنصت (WPA3)، **handoff**، **hidden/exposed node**، توسع محدود، القوانين.",
+   "exam": "Wireless networks are limited by the physical environment: range and coverage decrease with distance and obstacles and depend on the technology and frequency band, interference comes from other devices and networks (e.g. microwaves), and signal fading, especially multipath fading, weakens and distorts signals. They have lower bandwidth and speed than wired networks, suffer congestion in dense areas, consume more power, have higher latency and lower reliability, and face spectrum scarcity (mmWave and THz bands give bandwidth but high propagation loss; cognitive radio uses idle frequencies). Access and security issues include eavesdropping and data theft when signals are not well protected, handoff during mobility, the hidden node problem (collisions between nodes that cannot hear each other) and the exposed node problem (unnecessary deferral), limited scalability and regulatory constraints.",
+   "hook": "**«الهواء ضعيف، مزدحم، ومكشوف»**.",
+   "one": "لماذا اللاسلكي أصعب من السلك."
+  },
+  {
+   "id": "m9",
+   "title": "هيكل سكربت NS-3 لـ 6LoWPAN ⭐ (متعلق بالـ TP)",
+   "count": "8 خطوات",
+   "remember": "1. `NodeContainer` 2. `MobilityHelper` 3. `LrWpanHelper` + **PAN ID** 4. `InternetStackHelper` 5. `SixLowPanHelper` 6. `Ipv6AddressHelper` (**2001:11::/64**) 7. `UdpEchoServer/Client` 8. `Simulator::Run/Destroy`.",
+   "exam": "An NS-3 script for the 6LoWPAN access network follows these steps: create the nodes with NodeContainer (node 0 as edge router/PAN coordinator, the others as sensors); install static positions with MobilityHelper and ConstantPositionMobilityModel; install IEEE 802.15.4 devices with LrWpanHelper and associate them to PAN ID 1 with short addresses (CreateAssociatedPan); install the IPv6 stack with InternetStackHelper; install the 6LoWPAN adaptation layer with SixLowPanHelper on the LR-WPAN devices; assign addresses from the access prefix 2001:11::/64 with Ipv6AddressHelper; install a UdpEchoServer on node 0 and UdpEchoClients on the sensors targeting the server's global address; then run Simulator::Run() and Simulator::Destroy().",
+   "hook": "**«عقد، مواقع، راديو، IPv6، تكييف، عناوين، تطبيقات، تشغيل»**.",
+   "one": "جواب Q5.3."
+  }
+ ],
+ "mistakes": [
+  "الخلط بين **QoS** (موضوعي، أرقام) و **QoE** (ذاتي، MOS).",
+  "حساب **PDR = Ntx / Nrx**: الصحيح **Nrx / Ntx** (المستقبل على المرسل).",
+  "كتابة **Latency = TS − TR**: يعطي رقماً سالباً؛ الصحيح **TR − TS**.",
+  "اعتبار **Cooja** محاكياً عاماً مثل NS-3: هو **emulator** لـ **Contiki**.",
+  "في NS-3: نسيان **SixLowPanHelper** (تثبيت IPv6 مباشرة على LrWpan لا يعمل لأن MTU صغير)، أو استعمال بادئة لا تطابق سؤال العنونة.",
+  "قراءة «1, 2, 3… MHz» في الشريحة 20 كترددات: هي **أرقام نطاقات**."
+ ],
+ "think": [
+  {
+   "q": "لماذا تُفضَّل المحاكاة discrete-event لشبكات IoT بدلاً من محاكاة زمن مستمر؟",
+   "a": "لأن ما يحدث في الشبكة **أحداث متقطعة** (إرسال حزمة، وصولها، انتهاء مؤقت). الشبكة **خاملة أغلب الوقت** (الأجهزة نائمة)، فالقفز مباشرة من حدث إلى الذي يليه **أسرع بكثير** من حساب كل لحظة (الشريحة 10)."
+  },
+  {
+   "q": "PDR = 92% في المحاكاة، لكن المستخدمون يشتكون. كيف يمكن ذلك؟",
+   "a": "لأن **QoS ليس QoE**: ربما الحزم الضائعة هي **الإنذارات المهمة**، أو **التأخير** كبير، أو التطبيق بطيء في العرض (**time-to-content**). يجب قياس QoE (استبيان، **MOS**) وربطه بـ QoS (الشريحتان 38–39)."
+  },
+  {
+   "q": "لماذا يسبب موت بعض العقد «ثقباً في الطاقة» (energy hole) قرب البوابة خاصة؟",
+   "a": "العقد القريبة من البوابة **تمرر مرور كل الشبكة** فتستهلك بطاريتها أسرع. عندما تموت، تصبح البوابة **معزولة** رغم أن العقد البعيدة ما زالت حية. الحل: **load balancing**، **multipath**، توجيه **واعٍ بالطاقة** (الشريحتان 56–57، والدرس 9)."
+  }
+ ],
+ "check": [
+  {
+   "id": "net-10-q1",
+   "type": "mcq",
+   "q": "Which statement about discrete-event simulation is correct?",
+   "options": [
+    "It computes the state continuously at every instant",
+    "Events are processed in chronological order from a time-ordered event list",
+    "It always uses real-world traces only",
+    "It cannot be used for IoT"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 10."
+  },
+  {
+   "id": "net-10-q2",
+   "type": "mcq",
+   "q": "Compared with simulation, analytical methods are:",
+   "options": [
+    "Slower but general",
+    "Faster but limited to specific model types",
+    "Always more accurate",
+    "Only qualitative"
+   ],
+   "answer": 1,
+   "explain": "الشريحتان 6–7."
+  },
+  {
+   "id": "net-10-q3",
+   "type": "mcq",
+   "q": "A smart camera that sends data only when motion is detected produces:",
+   "options": [
+    "Periodic traffic",
+    "Continuous streaming",
+    "Event-driven (bursty) traffic",
+    "D2D traffic"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 13."
+  },
+  {
+   "id": "net-10-q4",
+   "type": "mcq",
+   "q": "Cooja is:",
+   "options": [
+    "A cloud IoT platform",
+    "An emulator for Contiki OS and WSNs",
+    "A test-bed with 3,000 nodes",
+    "An LPWAN technology"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 32."
+  },
+  {
+   "id": "net-10-q5",
+   "type": "tf",
+   "q": "QoE is an objective measure based only on network metrics such as throughput and latency.",
+   "answer": false,
+   "explain": "QoE **ذاتي** (MOS)؛ الموضوعي هو QoS (الشريحتان 36 و 38)."
+  },
+  {
+   "id": "net-10-q6",
+   "type": "mcq",
+   "q": "A sensor sends 200 packets and the gateway receives 184. The PDR is:",
+   "options": [
+    "8 %",
+    "92 %",
+    "108 %",
+    "184 %"
+   ],
+   "answer": 1,
+   "explain": "184 / 200 × 100 = 92%."
+  },
+  {
+   "id": "net-10-q7",
+   "type": "mcq",
+   "q": "With Pt = 14 dBm, antenna gain 2 dBi and path loss 120 dB, the RSSI is:",
+   "options": [
+    "−104 dBm",
+    "136 dBm",
+    "−136 dBm",
+    "−106 dBm"
+   ],
+   "answer": 0,
+   "explain": "RSSI = Pt + G − PL (الشريحة 46)."
+  },
+  {
+   "id": "net-10-q8",
+   "type": "mcq",
+   "q": "Duplicate packets at the receiver are mainly caused by:",
+   "options": [
+    "Header compression",
+    "Lost acknowledgments followed by retransmissions",
+    "Too large MTU",
+    "High SNR"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 44؛ العلاج أرقام التسلسل."
+  },
+  {
+   "id": "net-10-q9",
+   "type": "mcq",
+   "q": "Which simulator is best known for smart-city networks with energy analysis and 2D/3D visualization?",
+   "options": [
+    "GNS3",
+    "CupCarbon",
+    "Matlab/Simulink",
+    "NS-3"
+   ],
+   "answer": 1,
+   "explain": "الشريحتان 28 و 30."
+  },
+  {
+   "id": "net-10-q10",
+   "type": "mcq",
+   "q": "In NS-3, which helper installs the 6LoWPAN adaptation layer?",
+   "options": [
+    "LrWpanHelper",
+    "InternetStackHelper",
+    "SixLowPanHelper",
+    "CsmaHelper"
+   ],
+   "answer": 2,
+   "explain": "⭐ Q5.3 (متعلق بالـ TP)."
+  },
+  {
+   "id": "net-10-q11",
+   "type": "mcq",
+   "q": "Nodes near the sink die first because they relay all traffic. This creates:",
+   "options": [
+    "An exposed node",
+    "An energy hole",
+    "A hidden node",
+    "A handoff"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 56."
+  },
+  {
+   "id": "net-10-q12",
+   "type": "tf",
+   "q": "Wireless networks generally have higher latency and lower reliability than wired networks.",
+   "answer": true,
+   "explain": "الشريحة 63."
+  },
+  {
+   "id": "net-10-q13",
+   "type": "short",
+   "q": "List the main steps of an NS-3 script that simulates a 6LoWPAN access network.",
+   "model": "Create nodes; set mobility/positions; install LR-WPAN devices (LrWpanHelper) and associate them to a PAN; install the IPv6 Internet stack; install SixLowPanHelper on the LR-WPAN devices; assign IPv6 addresses from the access prefix; install UDP server/client applications; run and destroy the simulator."
+  },
+  {
+   "id": "net-10-q14",
+   "type": "short",
+   "q": "Give three IoT simulation challenges.",
+   "model": "Security (modelling attackers), energy consumption (accurate energy models and sources), heterogeneity (different devices and standards), scalability (huge numbers of devices)."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Abstraction · Replication · Focus",
+   "back": "مبادئ النمذجة والمحاكاة"
+  },
+  {
+   "front": "Simulation vs analytical",
+   "back": "عامة وبطيئة · سريعة ومحدودة"
+  },
+  {
+   "front": "DES",
+   "back": "event list ← معالجة زمنية ← إنهاء (فارغة، وقت، استقرار)"
+  },
+  {
+   "front": "Trace-driven vs stochastic",
+   "back": "بيانات حقيقية · توزيعات احتمالية"
+  },
+  {
+   "front": "6 أنماط مرور",
+   "back": "دوري · بالحدث · مستمر · D2D · D2C/C2D · متقطع منخفض الطاقة"
+  },
+  {
+   "front": "Contiki · TinyOS · LiteOS · RIOT",
+   "back": "أنظمة RTOS لـ IoT"
+  },
+  {
+   "front": "NS-3 · OMNeT++ · CupCarbon · Matlab",
+   "back": "بروتوكولات/كبير · مخصص/INET · مدن ذكية/طاقة · إشارة"
+  },
+  {
+   "front": "Cooja · FIT IoT-LAB",
+   "back": "emulator لـ Contiki · test-bed (3000+ عقدة)"
+  },
+  {
+   "front": "QoS vs QoE",
+   "back": "موضوعي (ITU 1994) · ذاتي (MOS)"
+  },
+  {
+   "front": "PDR · Latency · RSSI",
+   "back": "Nrx/Ntx × 100 · TR − TS · Pt + G − PL"
+  },
+  {
+   "front": "SNR · ToA · PER",
+   "back": "إشارة/ضجيج · زمن على الهواء · نسبة الأخطاء"
+  },
+  {
+   "front": "Energy hole",
+   "back": "عقد قرب البوابة تموت أولاً فتعزلها"
+  },
+  {
+   "front": "Hidden vs exposed",
+   "back": "لا يسمعان بعضهما ← تصادم · تأجيل بلا داعٍ"
+  },
+  {
+   "front": "NS-3 6LoWPAN ⭐",
+   "back": "Nodes · Mobility · LrWpan + PAN · Internet · SixLowPan · Ipv6Address · UDP apps · Run"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "LAB slides 1–7: M&S, abstraction, model analysis, simulation vs analytical",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "LAB slides 8–11: network simulation, DES, simulation frameworks",
+   "where": "الشرح 2، المخطط 1، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "LAB slides 12–14: IoT traffic patterns (two tables)",
+   "where": "الشرح 3، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "LAB slides 15–17: hardware, RTOS, cloud platforms, wearable platforms",
+   "where": "الشرح 4",
+   "ok": true
+  },
+  {
+   "src": "LAB slides 18–20: importance and challenges of IoT simulation, NB-IoT parameters",
+   "where": "الشرحان 5–6",
+   "ok": true
+  },
+  {
+   "src": "LAB slides 21–23: choosing a simulator, steps to simulate an IoT device",
+   "where": "الشرح 7، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "LAB slides 24–30: simulators advantages, NS-3, OMNeT++, CupCarbon, Matlab, comparison table",
+   "where": "الشرح 8، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "LAB slides 31–34: emulators (Cooja, MAMMotH, NetSim, NCTUns), test-beds",
+   "where": "الشرح 9، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "LAB slides 35–39: QoS vs QoE, metrics, QoE-QoS correlation",
+   "where": "الشرح 10، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "LAB slides 40–47: MAC metrics (latency, PDR, duplicates), LPWAN metrics (RSSI, PER, SER, SNR, ToA)",
+   "where": "الشرحان 11–12، أعمق 15، المثال، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "LAB slides 48–49: routing protocol metrics (title/images only)",
+   "where": "ملاحظات المصدر (المقاييس في الدرس 9)",
+   "ok": false
+  },
+  {
+   "src": "LAB slides 50–57: limitations of IoT networks",
+   "where": "الشرح 13، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "LAB slides 58–68: limitations of wireless networks",
+   "where": "الشرح 14، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 Q5.3: NS-3 script (TP-related), official answer review, corrected script",
+   "where": "أعمق 16، المخطط 3، للحفظ 9",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "**الشريحة 20:** «Frequency Range: 1, 2, 3, 5, 8 … MHz» = أرقام نطاقات 3GPP لا ترددات؛ و «л/4-QPSK» = π/4-QPSK (خطأ ترميز).",
+  "**الشريحة 42:** «device to the gateway and back» (ذهاب وعودة) لا يتفق مع TR − TS (اتجاه واحد).",
+  "**الشريحة 30:** أعمدة جدول المقارنة مزاحة في الملف.",
+  "**الشرائح 48–49:** «Metrics for IoT Routing Protocol» عنوان بلا محتوى نصي [ناقص: يحتاج المصدر]؛ مقاييس RPL في الدرس 9.",
+  "**Q5.3 (الحل الرسمي):** csma-module غير مستعمل، البادئة 2001:db8:2000:: لا تطابق Q5.2، ولا ربط بـ PAN ID 1. السكربت المصحح لم يُشغَّل هنا (ns-3 غير مثبت)."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "قبل نشر شبكة IoT نقيس أداءها **بالنمذجة والمحاكاة** لأن التجربة الحقيقية مكلفة. ثم نقيس بمقاييس مثل PDR والتأخير و RSSI، ونعرف حدود الشبكات اللاسلكية.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "Discrete-event simulation (الشريحة 10)",
+    "items": [
+     {
+      "t": "Event list",
+      "d": "time-ordered events"
+     },
+     {
+      "t": "Take next event",
+      "d": "jump to its time"
+     },
+     {
+      "t": "Process",
+      "d": "update state, schedule new events"
+     },
+     {
+      "t": "Stop",
+      "d": "list empty · max time · steady state"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "خطوات محاكاة جهاز IoT (الشريحتان 22–23)",
+    "items": [
+     {
+      "t": "Select tool",
+      "d": "NS-3, OMNeT++, Cooja…"
+     },
+     {
+      "t": "Topology",
+      "d": "devices + links"
+     },
+     {
+      "t": "Device properties",
+      "d": "protocols, data pattern, constraints"
+     },
+     {
+      "t": "Traffic patterns",
+      "d": "real-world-like flows"
+     },
+     {
+      "t": "Run",
+      "d": "performance, protocol behaviour"
+     },
+     {
+      "t": "Analyze",
+      "d": "PDR, delay, throughput"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "هيكل سكربت NS-3 لشبكة 6LoWPAN (Q5.3، متعلق بالـ TP)",
+    "items": [
+     {
+      "t": "Nodes + mobility",
+      "d": "NodeContainer, ConstantPosition"
+     },
+     {
+      "t": "LrWpanHelper",
+      "d": "802.15.4 + PAN ID 1"
+     },
+     {
+      "t": "InternetStackHelper",
+      "d": "IPv6"
+     },
+     {
+      "t": "SixLowPanHelper",
+      "d": "adaptation layer"
+     },
+     {
+      "t": "Ipv6AddressHelper",
+      "d": "2001:11::/64"
+     },
+     {
+      "t": "UDP echo apps",
+      "d": "server node 0, clients 1..5"
+     },
+     {
+      "t": "Simulator::Run",
+      "d": "then Destroy"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "الخلط بين **QoS** (موضوعي، أرقام) و **QoE** (ذاتي، MOS).",
+   "حساب **PDR = Ntx / Nrx**: الصحيح **Nrx / Ntx** (المستقبل على المرسل).",
+   "كتابة **Latency = TS − TR**: يعطي رقماً سالباً؛ الصحيح **TR − TS**."
+  ],
+  "lesson": [
+   {
+    "h": "لماذا المحاكاة؟",
+    "md": "لأن الشبكات معقدة، والتجربة مكلفة وقد تضر المستخدمين، والوصول صعب. وأغلب المحاكيات بالأحداث المنفصلة: قائمة أحداث، ثم معالجتها بالترتيب الزمني، ثم النهاية.",
+    "v": 0
+   },
+   {
+    "h": "أنماط المرور",
+    "md": "دوري مثل ترموستات كل 5 دقائق، وحسب الحدث مثل كاميرا عند الحركة، وتدفق مستمر مثل كاميرا IP بنطاق عالٍ."
+   },
+   {
+    "h": "المحاكي والمضاهي والمنصة",
+    "md": "المحاكي نموذج برمجي مثل NS-3 و OMNeT++ و CupCarbon. والمضاهي يشغّل برنامج الجهاز الحقيقي. ومنصة الاختبار أجهزة حقيقية.",
+    "v": 1
+   },
+   {
+    "h": "الجودة QoS و QoE",
+    "md": "جودة الخدمة QoS **موضوعية**: الإنتاجية والتأخير. وجودة التجربة QoE **ذاتية**: القبول كما يراه المستخدم."
+   },
+   {
+    "h": "المقاييس",
+    "md": "التأخير = زمن الاستقبال ناقص زمن الإرسال. ونسبة التسليم PDR = المستقبَل ÷ المرسَل × 100%. وقوة الإشارة RSSI = القدرة + الكسب ناقص الخسارة. ومعها SNR والطاقة."
+   },
+   {
+    "h": "الحدود و NS-3",
+    "md": "حدود IoT: التوسع والموثوقية والتوافق والأداء. وحدود اللاسلكي: المدى والتداخل والتلاشي والطاقة. وسكربت NS-3 لـ 6LoWPAN خاص بالأعمال التطبيقية.",
+    "v": 2
+   }
+  ]
+ }
+}

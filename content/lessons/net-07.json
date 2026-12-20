@@ -1,0 +1,705 @@
+{
+ "id": "net-07",
+ "module": "net",
+ "n": 7,
+ "title": "عنونة IPv6 في IoT: الكتابة، البادئات، الأنواع، EUI-64، و IID من PAN ID والعنوان القصير",
+ "titleSrc": "Addressing and Identification in IoT (object IDs vs communication IDs, ONS), IPv6 addresses (notation, compression, structure, CIDR prefixes, types, special addresses, subnetting, header) — Cours_00 slides 109–131; 6LoWPAN addressing (SAA, address states, DAD, link-layer address mapping, EUI-64 IID from 48/64-bit MAC, IID from PAN ID and short address, edge router bootstrapping, intra-WPAN, neighbour and external traffic) — Cours_04 slides 29–45",
+ "source": {
+  "file": "Cours_00.pptx + Cours_04.pptx",
+  "pages": "Cours_00 slides 109–131 · Cours_04 slides 29–45",
+  "teacher": "files-2025-26",
+  "label": "Cours 00 · 109–131 + Cours 04 · 29–45"
+ },
+ "scope": "in",
+ "kinds": [
+  "calculations",
+  "definitions",
+  "comparisons"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**أهم درس حسابي في امتحان 2025/26:** Q3.1 (**مقارنة MAC و IPv6** + مثال MAC)، Q3.1 مكرر (**EUI-64** للعنوان 39:A7:94:07:CB:D0 ← link-local و global)، Q5.1c (**IID من PAN ID = 1 وعنوان قصير 2** ← 0001:00FF:FE00:0002)، Q5.2 (**خطة عنونة**: الخادم، النواة 2001:10::/64، الوصول 2001:11::/64). وصح/خطأ 5 (EPC للتعريف، IPv6 للعنونة). شكل سؤال الحالة **هو نفسه شكل الدرس** (الشرائح 42–45).",
+ "idea": "في IoT نفرّق بين **التعريف (identification)**: من هو الشيء؟ (EPC، URL) و**العنونة (addressing)**: كيف نصل إليه؟ (MAC، IPv6). عنوان **IPv6 = 128 بت**: **64 بت بادئة شبكة** (تعطيها البوابة/الموجه) + **64 بت IID** (معرّف الواجهة) يصنعه الجهاز **وحده** من عنوانه في طبقة الربط (**SAA**). من MAC بـ 48 بت: نقسمه، نُدخل **FFFE** في الوسط، ونقلب **bit U/L** (البت 7 من اليسار). ومن عنوان 802.15.4 **القصير**: **PAN ID : 00FF : FE00 : short**. ثم **edge router** يعطي عناوين قصيرة ليصير الضغط أقوى.",
+ "quick": [
+  "Object ID vs communication ID",
+  "EPC / uCode",
+  "ONS",
+  "128 bits",
+  "8 hextets",
+  "Leading-zero rule",
+  ":: once",
+  "Routing prefix 48 + subnet 16 + IID 64",
+  "CIDR /prefix",
+  "/128 /64 /56 /48 /32 /0",
+  "Unicast · multicast · anycast",
+  "Link-local FE80::/10",
+  "Global unicast 2000::/3",
+  "Multicast FF00::/8",
+  "ULA FC00::/7",
+  "::  and  ::1",
+  "Subnetting 2^n",
+  "IPv6 header 40 B",
+  "SAA (SLAAC)",
+  "Router Advertisement",
+  "Tentative · Preferred · Deprecated",
+  "DAD (NS/NA)",
+  "Modified EUI-64",
+  "U/L bit",
+  "PAN ID : 00FF : FE00 : short",
+  "Edge router registry",
+  "Intra-WPAN · neighbour · external traffic"
+ ],
+ "analogy": "**عنوان IPv6 مثل عنوان بريدي من جزأين.**\n- **البادئة (prefix، 64 بت)** = **اسم المدينة والحي**: يعطيها لك **ساعي البريد المحلي** (الموجه/edge router في رسالة RA).\n- **IID (64 بت)** = **رقم بيتك**: تصنعه **بنفسك** من رقم هاتفك (عنوان MAC) دون أن تسأل أحداً (**SAA**).\n- قبل أن تعلّق اللافتة تسأل الجيران: «هل أحد يملك هذا الرقم؟» (**DAD**)؛ إن لم يجب أحد صار الرقم لك.\n- **EUI-64** = طريقة تحويل رقم هاتف من 12 رقماً إلى رقم بيت من 16 خانة: تضع **FFFE** في الوسط وتغيّر علامة واحدة (**U/L**).\n- داخل الحي يكفي أن تقول «البيت 5» (**عنوان 16 بت**)؛ ومع جارك الملاصق لا تحتاج عنواناً أصلاً؛ أما رسالة لمدينة أخرى فتحتاج العنوان الكامل، و**مكتب البريد (edge router)** يكمل عنوانك.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) التعريف مقابل العنونة (Cours_00، الشرائح 109–112)\n- عناوين IP التقليدية **لا تكفي** لعدد الأشياء الهائل، و**تعريف الأشياء والخدمات** تحدٍّ كبير. نحتاج **فضاء تعريف أوسع** يمثل أي شيء ويربطه ببيانات (نص، صوت، صور).\n- **صنفان من المعرّفات:**\n  - **Object IDs** (هوية الشيء): **RFID/EPC**، content IDs، أرقام الهاتف، **URLs**.\n  - **Communication IDs** (للاتصال): **عناوين MAC و IP**، session IDs.\n- اقتراح: **طبقة هوية منفصلة** عن عناوين الشبكة (RFID معرّف عملي للأشياء المادية).\n- **التسمية (naming)** تربط أسماء مقروءة بعناوين الأجهزة (مثل **DNS**). **ONS (Object Name Service)** يحوّل معرّفات مثل **EPC أو uCode** إلى **عناوين تقرؤها الآلة** ← فكرة «**World Object Web**».\n- **التوحيد القياسي** ضروري للتوافق: EPCglobal و ISO (EPC)، و **uCode** من uIDcenter.\n- لربط الأشياء بشبكات IP يجب **ربط معرّفاتها بعناوين IP**. **IPv6** يعطي سعة عنونة للنشر الواسع.\n\n### 2) عنوان IPv6 وكتابته (الشرائح 113–116)\n- طوّرته **IETF سنة 1998** لاستبدال IPv4: من **32 بت إلى 128 بت** ← حوالي $3.4 \\times 10^{38}$ عنوان.\n- يُكتب **8 مجموعات** (hextets) كل منها **16 بت** بالست عشري، مثل `2001:0db8:0000:85a3:0000:0000:ac1f:8001`.\n- كل رقم ست عشري = **4 بت (nibble)** ← 128 بت = **32 رقماً ست عشرياً**.\n- **قاعدتا الاختصار:**\n  1. **حذف الأصفار البادئة** في كل مجموعة: `2001:0db8:0000:0042:0000:8a2e:0370:7334` ← `2001:db8:0:42:0:8a2e:370:7334`.\n  2. **:: مرة واحدة فقط** مكان مجموعات أصفار متتالية: `2001:0db8:0000:0000:0000:0000:1428:57ab` ← `2001:db8::1428:57ab`.\n  3. معاً: `2001:0db8:0000:0000:0000:ff00:0042:8329` ← `2001:db8::ff00:42:8329`.\n\n### 3) بنية العنوان والبادئات (الشرائح 117–122)\n- IPv6 **هرمي مبني على البادئات** (لا classes) ← عنونة فريدة عالمياً وجداول توجيه أصغر.\n- **3 أجزاء:**\n\n| الجزء | البتات | المعنى |\n|---|---|---|\n| **Routing prefix** | أول **48** (3 مجموعات) | يُعطى **هرمياً** (ISP) |\n| **Subnet ID** | **49–64** (المجموعة 4) | الشبكة الفرعية داخل الموقع |\n| **Interface ID (IID)** | آخر **64** (4 مجموعات) | الجهاز على الرابط؛ **يدوي، DHCPv6، عشوائي** (أو SAA) |\n\n- أول 64 بت = **network prefix** (routing prefix + subnet ID).\n- في الروابط (URL) يُكتب بين **[ ]**: `http://[FE0C:DA98::5645:3763]:8080` (**RFC 2732**).\n- **CIDR**: `IPv6-address/prefix-length` (1 إلى 128) = عدد البتات اليسرى التي تمثل **الشبكة**. مثال: `2001:db8:abcd:0012::/64`: الشبكة `2001:db8:abcd`، الشبكة الفرعية `12`، والجهاز `0000:0000:0000:0000`.\n\n| البادئة | الاستعمال |\n|---|---|\n| **/128** | جهاز واحد |\n| **/64** | **شبكة فرعية واحدة** (المعيار لأغلب LANs) |\n| **/56** | المستخدم المنزلي من ISP |\n| **/48** | المؤسسات / المواقع |\n| **/32** | ISP كبير أو تخصيص إقليمي |\n| **/0** | كل الإنترنت (default route) |\n\n### 4) أنواع العناوين (الشرائح 123–126، و Cours_04 الشريحتان 30–31)\n- **Unicast** (واجهة واحدة)، **Multicast** (مجموعة واجهات، **بدل broadcast**)، **Anycast** (مجموعة، والحزمة **للأقرب**).\n- **Link-local**: داخل **رابط واحد** فقط، **يتولد تلقائياً** لكل واجهة، **غير قابل للتوجيه**، لـ neighbor discovery والإعداد التلقائي. يبدأ بالبتات **1111111010** ← **FE80::/10**، ثم **54 صفراً** ثم **IID 64 بت** (فعملياً fe80::/64).\n- **Global unicast (GUA)**: مثل عناوين IPv4 العامة، من ISP، **قابل للتوجيه**، يبدأ بـ **001** (**2000::/3**)، يدعم التجميع. بنيته: **3 بت + Global Routing Prefix 45 بت + Subnet 16 بت + IID 64 بت**.\n- **Multicast**: يبدأ بـ **8 بتات واحد** (**FF00::/8**)، مع حقل **scope 4 بت** (link، site، global).\n- **عناوين خاصة:**\n  - **Unique local (ULA)**: داخلية غير موجهة للإنترنت (مثل العناوين الخاصة في IPv4)، البادئة **1111110** (FC00::/7)، و bit **L** يدل على تعيين محلي.\n  - **Unspecified** `::`: غياب العنوان؛ يستعمله الجهاز **قبل** أن يحصل على عنوان؛ **ليس وجهة**.\n  - **Loopback** `::1`: الجهاز يرسل لنفسه.\n\n### 5) تقسيم الشبكات Subnetting (الشرائح 127–129)\n- **عدد بتات التقسيم** = البادئة الجديدة − البادئة الأصلية (مثلاً من /48 إلى /64: $64 - 48 = 16$).\n- **عدد الشبكات الفرعية** = $2^n$ ← مع 16 بت: $2^{16} = 65\\,536$ شبكة /64 (الشريحة كتبت 32، وهو خطأ: انظر «أعمق»).\n- الممارسة: المؤسسة تأخذ **/48** وتوزع **/64** لكل شبكة فيها أجهزة: `2001:db8:abcd:0001::/64`، `…:0002::/64`… وكل /64 فيها $2^{64} \\approx 1.8 \\times 10^{19}$ عنوان.\n- مثال **/60** (`2001:db8:abcd:0012::/60`): 3 مجموعات (48 بت) + **12 بت** من الرابعة للشبكة، و**آخر 4 بت** تتغير ← **16 شبكة /64**؛ بتات المضيف $128 - 60 = 68$ ← $2^{68} \\approx 2.95 \\times 10^{20}$ عنوان.\n\n### 6) ترويسة IPv6 (الشريحتان 130–131)\n**حجم ثابت 40 بايت**، أبسط من IPv4 (حذف الحقول النادرة، دعم أفضل للزمن الحقيقي):\n\n| الحقل | البتات | الدور |\n|---|---|---|\n| Version | 4 | دائماً **6** |\n| Traffic Class | 8 | مثل ToS: **QoS** والأولوية |\n| Flow Label | 20 | تعريف **تدفقات** تحتاج معاملة خاصة (فيديو، VoIP) |\n| Payload Length | 16 | طول البيانات بعد الترويسة (بايت) |\n| Next Header | 8 | نوع الترويسة التالية: TCP (**6**)، UDP (**17**)، ICMPv6 (**58**)، امتدادات |\n| Hop Limit | 8 | ينقص 1 في كل موجه؛ **بدل TTL** |\n| Source Address | 128 | عنوان المرسل |\n| Destination Address | 128 | عنوان المستقبل |\n\n$4+8+20+16+8+8 = 64$ بت (8 بايت) + $2 \\times 128$ بت (32 بايت) = **40 بايت**.\n\n### 7) العنونة في 6LoWPAN و SAA (Cours_04، الشرائح 29، 33–36)\n- عنوان 6LoWPAN = **بادئة + IID**، عبر **Stateless Address Autoconfiguration (SAA / SLAAC)** باستعمال **عنوان طبقة الربط** و**معاملات الشبكة** من **edge router** في رسائل **Router Advertisement (RA)** من **6LoWPAN Neighbor Discovery (ND)**. و ND المحسّن (**RFC 6775**) يقلل مرور multicast ويدعم **الأجهزة النائمة**.\n- **SAA**: آلية **موزعة** يحصل بها الجهاز على عنوان unicast **دون تدخل يدوي**: **بادئة الموجه (RA) + IID 64 بت** مشتق من عنوان طبقة الربط (في Ethernet: MAC 48 بت ← **modified EUI-64**).\n- **حالات العنوان (3):**\n  1. **Tentative**: في التحقق بـ **DAD**.\n  2. **Preferred**: صالح للاتصال خلال **preferred lifetime**.\n  3. **Deprecated**: لا يُستعمل لاتصالات جديدة، فقط للقائمة حتى انتهاء **valid lifetime**.\n- **DAD (Duplicate Address Detection)**: الجهاز يرسل **NS (Neighbor Solicitation) multicast** عن عنوانه الجديد؛ إذا **لم يرد أحد بـ NA** (Neighbor Advertisement، أي أن العنوان مستعمل) ← ينتقل إلى **Preferred**.\n- **مراحل التوليد:** bootstrapping (عنوان link-local ثم محاولة عنوان global) ← SAA عبر رسائل ND مع edge router ← **ضغط الترويسة** (لأن أجزاء العنوان تُشتق من معلومات معروفة).\n\n### 8) من عنوان طبقة الربط إلى IID (الشرائح 37–40)\n- **لماذا مهم؟** لأن ربط عنوان الربط بعنوان IPv6 هو ما **يسمح بالضغط**: 128 بت للمصدر والوجهة تُستنتج من معلومات معروفة **دون إرسالها** في كل datagram.\n- عناوين 802.15.4: **MAC 64 بت** (من IEEE، فريد)، أو **عنوان قصير 8/16 بت** (يعطيه **PAN coordinator**). كلاهما يمكن أن يصنع IID.\n\n**أ) من MAC بـ 48 بت (EUI-64 المعدَّل)، 4 خطوات:**\n1. قسّم العنوان إلى **نصفين 24 بت**.\n2. أدخل **FFFE** (`1111111111111110`) بين البايت 3 والبايت 4.\n3. **اقلب bit U/L**: البت **السابع من اليسار** في البايت الأول (قيمته 2، أي XOR مع `02`).\n4. اجمع ← IID 64 بت.\n\n**ب) من MAC بـ 64 بت (802.15.4):** هو أصلاً بصيغة EUI-64 فريد ← يُستعمل كـ IID (مع **قلب bit U/L** حسب RFC 4944، انظر «أعمق»).\n\n**ج) من العنوان القصير 16 بت + PAN ID 16 بت:** الشريحة 40 تقول: «IPv6 link-local = **FE80 :: PAN ID : Short address**» مع جعل الـ 16 بت الوسطى **0xFFFE**. الصيغة الدقيقة في **RFC 4944** (وهي التي اعتمدها حل الامتحان):\n$$IID = \\text{PAN ID} : 00FF : FE00 : \\text{Short address}$$\n\n### 9) دور edge router (الشريحة 41)\n- الهدف: نشر الأجهزة **بلا تدخل بشري**. طبقة الربط تعطي عنوان link-local، ثم SAA لعنوان global.\n- **edge router** يتبادل رسائل 6LoWPAN ND، **يتتبع كل الأجهزة** في الرابط، ينشئ **سجلاً (registry)**، ويعطي **عناوين IPv6 أبسط (IID 16 بت)**: ترميز 16 بت أكفأ بكثير من 64 بت ← **ضغط أفضل**.\n\n### 10) استعمال العناوين أثناء الإرسال (الشرائح 42–45) ⭐ (نفس شكل امتحان 2025/26)\n- الشبكة: **نواة IPv6** بالبادئة **2001:10::/64**، و**شبكة وصول 6LoWPAN** بالبادئة **2001:11::/64**؛ **edge router** يربطهما، و**خادم** على **2001:10::2105**.\n- **Bootstrapping**: edge router **يعلن البادئة 2001:11::/64** برسائل ND.\n- **توليد العنوان**: كل جهاز يجمع البادئة + IID من MAC 64 بت.\n- **تبسيط العنوان**: edge router يعطي **IIDs بـ 16 بت** ← عناوين **2001:11::2 إلى 2001:11::6**.\n- **3 حالات مرور:**\n\n| المرور | ما يُرسل من العناوين | لماذا |\n|---|---|---|\n| **Intra-WPAN** (::5 ← ::3) | **16 بت للمصدر والوجهة** فقط | البادئة معروفة لكل الأجهزة |\n| **Neighbor** (جار مباشر) | **لا عنوان IPv6 إطلاقاً** | عناوين MAC في 802.15.4 تكفي؛ ترويسة بلا عناوين = مرور بين جيران |\n| **External** (جهاز ← خادم) | **مصدر 16 بت** (::4) + **وجهة 128 بت** (2001:10::2105) | edge router **يترجم** ::4 إلى العنوان الكامل من سجله، ويضغط ويفك الضغط |\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) التعريف مقابل العنونة (Cours_00، الشرائح 109–112)\n- عناوين IP التقليدية **لا تكفي** لعدد الأشياء الهائل، و**تعريف الأشياء والخدمات** تحدٍّ كبير. نحتاج **فضاء تعريف أوسع** يمثل أي شيء ويربطه ببيانات (نص، صوت، صور).\n- **صنفان من المعرّفات:**\n  - **Object IDs** (هوية الشيء): **RFID/EPC**، content IDs، أرقام الهاتف، **URLs**.\n  - **Communication IDs** (للاتصال): **عناوين MAC و IP**، session IDs.\n- اقتراح: **طبقة هوية منفصلة** عن عناوين الشبكة (RFID معرّف عملي للأشياء المادية).\n- **التسمية (naming)** تربط أسماء مقروءة بعناوين الأجهزة (مثل **DNS**). **ONS (Object Name Service)** يحوّل معرّفات مثل **EPC أو uCode** إلى **عناوين تقرؤها الآلة** ← فكرة «**World Object Web**».\n- **التوحيد القياسي** ضروري للتوافق: EPCglobal و ISO (EPC)، و **uCode** من uIDcenter.\n- لربط الأشياء بشبكات IP يجب **ربط معرّفاتها بعناوين IP**. **IPv6** يعطي سعة عنونة للنشر الواسع.\n\n### 2) عنوان IPv6 وكتابته (الشرائح 113–116)\n- طوّرته **IETF سنة 1998** لاستبدال IPv4: من **32 بت إلى 128 بت** ← حوالي $3.4 \\times 10^{38}$ عنوان.\n- يُكتب **8 مجموعات** (hextets) كل منها **16 بت** بالست عشري، مثل `2001:0db8:0000:85a3:0000:0000:ac1f:8001`.\n- كل رقم ست عشري = **4 بت (nibble)** ← 128 بت = **32 رقماً ست عشرياً**.\n- **قاعدتا الاختصار:**\n  1. **حذف الأصفار البادئة** في كل مجموعة: `2001:0db8:0000:0042:0000:8a2e:0370:7334` ← `2001:db8:0:42:0:8a2e:370:7334`.\n  2. **:: مرة واحدة فقط** مكان مجموعات أصفار متتالية: `2001:0db8:0000:0000:0000:0000:1428:57ab` ← `2001:db8::1428:57ab`.\n  3. معاً: `2001:0db8:0000:0000:0000:ff00:0042:8329` ← `2001:db8::ff00:42:8329`.\n\n### 3) بنية العنوان والبادئات (الشرائح 117–122)\n- IPv6 **هرمي مبني على البادئات** (لا classes) ← عنونة فريدة عالمياً وجداول توجيه أصغر.\n- **3 أجزاء:**\n\n| الجزء | البتات | المعنى |\n|---|---|---|\n| **Routing prefix** | أول **48** (3 مجموعات) | يُعطى **هرمياً** (ISP) |\n| **Subnet ID** | **49–64** (المجموعة 4) | الشبكة الفرعية داخل الموقع |\n| **Interface ID (IID)** | آخر **64** (4 مجموعات) | الجهاز على الرابط؛ **يدوي، DHCPv6، عشوائي** (أو SAA) |\n\n- أول 64 بت = **network prefix** (routing prefix + subnet ID).\n- في الروابط (URL) يُكتب بين **[ ]**: `http://[FE0C:DA98::5645:3763]:8080` (**RFC 2732**).\n- **CIDR**: `IPv6-address/prefix-length` (1 إلى 128) = عدد البتات اليسرى التي تمثل **الشبكة**. مثال: `2001:db8:abcd:0012::/64`: الشبكة `2001:db8:abcd`، الشبكة الفرعية `12`، والجهاز `0000:0000:0000:0000`.\n\n| البادئة | الاستعمال |\n|---|---|\n| **/128** | جهاز واحد |\n| **/64** | **شبكة فرعية واحدة** (المعيار لأغلب LANs) |\n| **/56** | المستخدم المنزلي من ISP |\n| **/48** | المؤسسات / المواقع |\n| **/32** | ISP كبير أو تخصيص إقليمي |\n| **/0** | كل الإنترنت (default route) |\n\n### 4) أنواع العناوين (الشرائح 123–126، و Cours_04 الشريحتان 30–31)\n- **Unicast** (واجهة واحدة)، **Multicast** (مجموعة واجهات، **بدل broadcast**)، **Anycast** (مجموعة، والحزمة **للأقرب**).\n- **Link-local**: داخل **رابط واحد** فقط، **يتولد تلقائياً** لكل واجهة، **غير قابل للتوجيه**، لـ neighbor discovery والإعداد التلقائي. يبدأ بالبتات **1111111010** ← **FE80::/10**، ثم **54 صفراً** ثم **IID 64 بت** (فعملياً fe80::/64).\n- **Global unicast (GUA)**: مثل عناوين IPv4 العامة، من ISP، **قابل للتوجيه**، يبدأ بـ **001** (**2000::/3**)، يدعم التجميع. بنيته: **3 بت + Global Routing Prefix 45 بت + Subnet 16 بت + IID 64 بت**.\n- **Multicast**: يبدأ بـ **8 بتات واحد** (**FF00::/8**)، مع حقل **scope 4 بت** (link، site، global).\n- **عناوين خاصة:**\n  - **Unique local (ULA)**: داخلية غير موجهة للإنترنت (مثل العناوين الخاصة في IPv4)، البادئة **1111110** (FC00::/7)، و bit **L** يدل على تعيين محلي.\n  - **Unspecified** `::`: غياب العنوان؛ يستعمله الجهاز **قبل** أن يحصل على عنوان؛ **ليس وجهة**.\n  - **Loopback** `::1`: الجهاز يرسل لنفسه.\n\n### 5) تقسيم الشبكات Subnetting (الشرائح 127–129)\n- **عدد بتات التقسيم** = البادئة الجديدة − البادئة الأصلية (مثلاً من /48 إلى /64: $64 - 48 = 16$).\n- **عدد الشبكات الفرعية** = $2^n$ ← مع 16 بت: $2^{16} = 65\\,536$ شبكة /64 (الشريحة كتبت 32، وهو خطأ: انظر «أعمق»).\n- الممارسة: المؤسسة تأخذ **/48** وتوزع **/64** لكل شبكة فيها أجهزة: `2001:db8:abcd:0001::/64`، `…:0002::/64`… وكل /64 فيها $2^{64} \\approx 1.8 \\times 10^{19}$ عنوان.\n- مثال **/60** (`2001:db8:abcd:0012::/60`): 3 مجموعات (48 بت) + **12 بت** من الرابعة للشبكة، و**آخر 4 بت** تتغير ← **16 شبكة /64**؛ بتات المضيف $128 - 60 = 68$ ← $2^{68} \\approx 2.95 \\times 10^{20}$ عنوان.\n\n### 6) ترويسة IPv6 (الشريحتان 130–131)\n**حجم ثابت 40 بايت**، أبسط من IPv4 (حذف الحقول النادرة، دعم أفضل للزمن الحقيقي):\n\n| الحقل | البتات | الدور |\n|---|---|---|\n| Version | 4 | دائماً **6** |\n| Traffic Class | 8 | مثل ToS: **QoS** والأولوية |\n| Flow Label | 20 | تعريف **تدفقات** تحتاج معاملة خاصة (فيديو، VoIP) |\n| Payload Length | 16 | طول البيانات بعد الترويسة (بايت) |\n| Next Header | 8 | نوع الترويسة التالية: TCP (**6**)، UDP (**17**)، ICMPv6 (**58**)، امتدادات |\n| Hop Limit | 8 | ينقص 1 في كل موجه؛ **بدل TTL** |\n| Source Address | 128 | عنوان المرسل |\n| Destination Address | 128 | عنوان المستقبل |\n\n$4+8+20+16+8+8 = 64$ بت (8 بايت) + $2 \\times 128$ بت (32 بايت) = **40 بايت**.\n\n### 7) العنونة في 6LoWPAN و SAA (Cours_04، الشرائح 29، 33–36)\n- عنوان 6LoWPAN = **بادئة + IID**، عبر **Stateless Address Autoconfiguration (SAA / SLAAC)** باستعمال **عنوان طبقة الربط** و**معاملات الشبكة** من **edge router** في رسائل **Router Advertisement (RA)** من **6LoWPAN Neighbor Discovery (ND)**. و ND المحسّن (**RFC 6775**) يقلل مرور multicast ويدعم **الأجهزة النائمة**.\n- **SAA**: آلية **موزعة** يحصل بها الجهاز على عنوان unicast **دون تدخل يدوي**: **بادئة الموجه (RA) + IID 64 بت** مشتق من عنوان طبقة الربط (في Ethernet: MAC 48 بت ← **modified EUI-64**).\n- **حالات العنوان (3):**\n  1. **Tentative**: في التحقق بـ **DAD**.\n  2. **Preferred**: صالح للاتصال خلال **preferred lifetime**.\n  3. **Deprecated**: لا يُستعمل لاتصالات جديدة، فقط للقائمة حتى انتهاء **valid lifetime**.\n- **DAD (Duplicate Address Detection)**: الجهاز يرسل **NS (Neighbor Solicitation) multicast** عن عنوانه الجديد؛ إذا **لم يرد أحد بـ NA** (Neighbor Advertisement، أي أن العنوان مستعمل) ← ينتقل إلى **Preferred**.\n- **مراحل التوليد:** bootstrapping (عنوان link-local ثم محاولة عنوان global) ← SAA عبر رسائل ND مع edge router ← **ضغط الترويسة** (لأن أجزاء العنوان تُشتق من معلومات معروفة).\n\n### 8) من عنوان طبقة الربط إلى IID (الشرائح 37–40)\n- **لماذا مهم؟** لأن ربط عنوان الربط بعنوان IPv6 هو ما **يسمح بالضغط**: 128 بت للمصدر والوجهة تُستنتج من معلومات معروفة **دون إرسالها** في كل datagram.\n- عناوين 802.15.4: **MAC 64 بت** (من IEEE، فريد)، أو **عنوان قصير 8/16 بت** (يعطيه **PAN coordinator**). كلاهما يمكن أن يصنع IID.\n\n**أ) من MAC بـ 48 بت (EUI-64 المعدَّل)، 4 خطوات:**\n1. قسّم العنوان إلى **نصفين 24 بت**.\n2. أدخل **FFFE** (`1111111111111110`) بين البايت 3 والبايت 4.\n3. **اقلب bit U/L**: البت **السابع من اليسار** في البايت الأول (قيمته 2، أي XOR مع `02`).\n4. اجمع ← IID 64 بت.\n\n**ب) من MAC بـ 64 بت (802.15.4):** هو أصلاً بصيغة EUI-64 فريد ← يُستعمل كـ IID (مع **قلب bit U/L** حسب RFC 4944، انظر «أعمق»).\n\n**ج) من العنوان القصير 16 بت + PAN ID 16 بت:** الشريحة 40 تقول: «IPv6 link-local = **FE80 :: PAN ID : Short address**» مع جعل الـ 16 بت الوسطى **0xFFFE**. الصيغة الدقيقة في **RFC 4944** (وهي التي اعتمدها حل الامتحان):\n$$IID = \\text{PAN ID} : 00FF : FE00 : \\text{Short address}$$\n\n### 9) دور edge router (الشريحة 41)\n- الهدف: نشر الأجهزة **بلا تدخل بشري**. طبقة الربط تعطي عنوان link-local، ثم SAA لعنوان global.\n- **edge router** يتبادل رسائل 6LoWPAN ND، **يتتبع كل الأجهزة** في الرابط، ينشئ **سجلاً (registry)**، ويعطي **عناوين IPv6 أبسط (IID 16 بت)**: ترميز 16 بت أكفأ بكثير من 64 بت ← **ضغط أفضل**.\n\n### 10) استعمال العناوين أثناء الإرسال (الشرائح 42–45) ⭐ (نفس شكل امتحان 2025/26)\n- الشبكة: **نواة IPv6** بالبادئة **2001:10::/64**، و**شبكة وصول 6LoWPAN** بالبادئة **2001:11::/64**؛ **edge router** يربطهما، و**خادم** على **2001:10::2105**.\n- **Bootstrapping**: edge router **يعلن البادئة 2001:11::/64** برسائل ND.\n- **توليد العنوان**: كل جهاز يجمع البادئة + IID من MAC 64 بت.\n- **تبسيط العنوان**: edge router يعطي **IIDs بـ 16 بت** ← عناوين **2001:11::2 إلى 2001:11::6**.\n- **3 حالات مرور:**\n\n| المرور | ما يُرسل من العناوين | لماذا |\n|---|---|---|\n| **Intra-WPAN** (::5 ← ::3) | **16 بت للمصدر والوجهة** فقط | البادئة معروفة لكل الأجهزة |\n| **Neighbor** (جار مباشر) | **لا عنوان IPv6 إطلاقاً** | عناوين MAC في 802.15.4 تكفي؛ ترويسة بلا عناوين = مرور بين جيران |\n| **External** (جهاز ← خادم) | **مصدر 16 بت** (::4) + **وجهة 128 بت** (2001:10::2105) | edge router **يترجم** ::4 إلى العنوان الكامل من سجله، ويضغط ويفك الضغط |\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 11) حل Q3.1: مقارنة MAC و IPv6 (امتحان 2025/26)\n<span class=\"label-src\">من امتحان 2025/26</span>\n\n| الخاصية | **MAC** | **IPv6** |\n|---|---|---|\n| طبقة OSI | **Data link (2)** | **Network (3)** |\n| الطول | **48 بت** (أو 64 بت في 802.15.4) | **128 بت** |\n| النطاق | **الشبكة المحلية** فقط | **عالمي** (الإنترنت) |\n| من يعطيه | **المصنّع** (محفور) | **ISP / المسؤول**، أو **SAA** |\n| قابل للتوجيه | **لا** | **نعم** |\n| الكتابة | 6 بايت ست عشري: `00:1A:2B:3C:4D:5E` | 8 مجموعات: `2001:db8::1` |\n\n- **مثال MAC:** `00:1A:2B:3C:4D:5E` (أول 3 بايت = **OUI** الشركة المصنعة).\n\n### 12) حل EUI-64 للعنوان 39:A7:94:07:CB:D0 خطوة بخطوة\n1. **قسّم:** `39:A7:94` | `07:CB:D0`.\n2. **أدخل FFFE:** `39A7:94FF:FE07:CBD0`.\n3. **اقلب bit U/L** في البايت الأول: $39_{16} = 0011\\,1001_2$؛ البت السابع من اليسار (قيمته 2) = 0 ← يصير 1: $0011\\,1011_2 = 3B_{16}$.\n4. **IID = 3BA7:94FF:FE07:CBD0**.\n- **Link-local** = FE80::/64 + IID = **FE80::3BA7:94FF:FE07:CBD0**.\n- **Global**: البادئة غير معطاة، فنستعمل بادئة توثيق مثل 2001:DB8::/64 ← **2001:DB8::3BA7:94FF:FE07:CBD0** (اكتب أن البادئة **مثال** يعطيها الموجه في RA).\n- **ملاحظة دقيقة:** $39_{16}$ آخر بت فيها (I/G) = 1، أي أن هذا عنوان MAC **جماعي (multicast)** نظرياً، ولا يُعطى لواجهة حقيقية. الحساب صحيح، لكن إن أردت تميّزاً اذكر ذلك في سطر.\n\n### 13) حل Q5.1c و Q5.2 (سؤال الحالة)\n- **Q5.1c:** PAN ID = 1 = **0x0001**، العنوان القصير للجهاز 2 = **0x0002** ← **IID = 0001:00FF:FE00:0002** (RFC 4944). bit U/L في PAN ID يجب أن يكون **0**، وهو أصلاً 0 مع PAN ID = 1.\n  - العنوان الكامل بهذا IID: link-local **FE80::1:FF:FE00:2**، و global **2001:11::1:FF:FE00:2**.\n  - أما **العنوان المبسّط** الذي يعطيه edge router (IID 16 بت) فهو **2001:11::2**.\n- **Q5.2 خطة العنونة المقترحة (الشكل مثل الشرائح 42–45):**\n\n| العنصر | العنوان / البادئة |\n|---|---|\n| شبكة النواة | **2001:10::/64** |\n| واجهة edge router في النواة | **2001:10::1** (مثال) |\n| الخادم البعيد | **2001:10::2105** |\n| شبكة الوصول 6LoWPAN | **2001:11::/64** |\n| واجهة edge router في 6LoWPAN | **2001:11::1** (كما في الشكل ::1) |\n| العقد | **2001:11::2** إلى **2001:11::6** |\n\n- **خطأ في الحل الرسمي:** كتب للنواة «an address could be **2001:10::/64**»: هذه **بادئة شبكة، ليست عنوان واجهة**. العنوان يجب أن يكون مثل **2001:10::1**.\n\n### 14) أخطاء الشرائح في هذا الدرس (مهمة للامتحان)\n- **Cours_00 الشريحة 120:** «/64 divides the network into **64 subnetworks**, each 1/64th» **خطأ**: /64 تعني أن **أول 64 بت للشبكة** وأن الباقي 64 بت للأجهزة ($2^{64}$ عنوان في **شبكة فرعية واحدة**).\n- **الشريحة 127:** «16 subnetting bits → **2*16 = 32** subnets» **خطأ**: $2^{16} = 65\\,536$.\n- **الشريحة 128:** «**32 subnets** within this /48» **خطأ**: /48 فيها **65 536** شبكة /64.\n- **Cours_04 الشريحة 38:** «Invert the **seventh bit (the second bit from the left)**» تناقض: البت المقصود هو **السابع من اليسار = الثاني من اليمين** (قيمته 2). و«Change bit 7 from 0 to 1» ناقص: نحن **نقلب** البت (0→1 أو 1→0). مثال: MAC `02:00:5E:10:00:01` ← IID **0000:5EFF:FE10:0001** (البت صار 0).\n- **الشريحة 38:** «64-bit MAC can be used directly as IID **without any modifications**»: حسب **RFC 4944** يُشتق IID من EUI-64 **بقلب bit U/L** (مثلاً `00:12:4B:00:01:23:45:67` ← IID `0212:4B00:0123:4567`).\n- **الشريحة 40:** «FE80 :: PAN ID : Short Address» مع «middle 16 bits = 0xFFFE» مبسط وغير دقيق؛ الصيغة القياسية **PAN ID : 00FF : FE00 : short** (وهي المعتمدة في حل الامتحان).\n- **Cours_00 الشريحة 123** تكتب link-local «fe80::/64» والشريحة 124 «FE80::/10»: لا تناقض: **FE80::/10** هو المجال المحجوز، والعناوين الفعلية تستعمل **fe80::/64** (54 صفراً بعد البادئة).\n- **Cours_04 الشريحة 30:** «2000::/3 **and 3000::/3**»: البادئة 2000::/3 **تشمل** 2000 إلى 3FFF؛ لا توجد بادئة منفصلة 3000::/3.\n\n### 15) RFC 6282 والعنوان القصير\nمع ضغط **IPHC (RFC 6282)** يُشتق IID من العنوان القصير **دون PAN ID**: `0000:00FF:FE00:XXXX`. في الامتحان **اتبع ما يطلبه السؤال**: إذا ذكر PAN ID (كما في 2025/26) استعمل **PAN ID : 00FF : FE00 : short**.\n\n### 16) تمرين إضافي: الاختصار\n- `fe80:0000:0000:0000:0202:b3ff:fe1e:8329` ← `fe80::202:b3ff:fe1e:8329`.\n- `2001:0db8:0000:0001:0000:0000:0000:0001` ← `2001:db8:0:1::1` (أطول سلسلة أصفار هي التي تُختصر).\n- `2001:db8:0:0:1:0:0:1` ← `2001:db8::1:0:0:1` (سلسلتان متساويتان: نختصر **الأولى**، و `::` مرة واحدة فقط).\n"
+ },
+ "example": {
+  "title": "مثال محلول كامل: EUI-64 من MAC بـ 48 بت، و IID من عنوان قصير",
+  "src": "course",
+  "md": "**1) MAC = 00:1A:2B:3C:4D:5E، والبادئة المعلنة 2001:db8:abcd:12::/64.**\n1. نقسم: `00:1A:2B` | `3C:4D:5E`.\n2. نُدخل FFFE: `001A:2BFF:FE3C:4D5E`.\n3. نقلب U/L: $00_{16} = 0000\\,0000_2$ ← $0000\\,0010_2 = 02_{16}$.\n4. **IID = 021A:2BFF:FE3C:4D5E**.\n- Link-local: **FE80::21A:2BFF:FE3C:4D5E** (الصفر البادئ في 021A يُحذف ← 21A).\n- Global: **2001:DB8:ABCD:12:21A:2BFF:FE3C:4D5E**.\n\n**2) جهاز 802.15.4 بعنوان قصير 0x0005 في PAN ID = 0xABCD.**\n- الصيغة: PAN ID : 00FF : FE00 : short ← ABCD:00FF:FE00:0005.\n- RFC 4944: bit U/L (قيمته 0x0200 في PAN ID) يجب أن يكون **0**: $ABCD_{16} = 1010\\,1011\\,1100\\,1101_2$ ← البت 1 ← نجعله 0 ← $A9CD$.\n- **IID = A9CD:00FF:FE00:0005**.\n\n**3) أي عناوين تُرسل؟** الجهاز ::4 يرسل إلى الخادم 2001:10::2105 ← **مصدر 16 بت + وجهة 128 بت**؛ و ::5 إلى ::3 داخل WPAN ← **16 بت للاثنين**؛ ولجاره المباشر ← **بلا عنوان IPv6**.\n\n**Answer (English, exam style):** *For MAC 00:1A:2B:3C:4D:5E, split it into 00:1A:2B and 3C:4D:5E, insert FFFE in the middle (001A:2BFF:FE3C:4D5E) and invert the universal/local bit, the 7th bit from the left of the first byte, which turns 00 into 02. The modified EUI-64 IID is 021A:2BFF:FE3C:4D5E, so the link-local address is FE80::21A:2BFF:FE3C:4D5E and, with prefix 2001:db8:abcd:12::/64, the global address is 2001:DB8:ABCD:12:21A:2BFF:FE3C:4D5E. For an 802.15.4 node with PAN ID 0xABCD and short address 0x0005, RFC 4944 builds the IID as PAN ID:00FF:FE00:short with the U/L bit cleared, giving A9CD:00FF:FE00:0005.*"
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "EUI-64 المعدَّل من MAC بـ 48 بت (Cours_04 الشريحة 38)",
+   "nodes": [
+    {
+     "t": "Split",
+     "d": "39:A7:94 | 07:CB:D0"
+    },
+    {
+     "t": "Insert FFFE",
+     "d": "39A7:94FF:FE07:CBD0"
+    },
+    {
+     "t": "Flip U/L bit",
+     "d": "39 → 3B (XOR 02)"
+    },
+    {
+     "t": "IID",
+     "d": "3BA7:94FF:FE07:CBD0"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "حالات عنوان SAA (Cours_04 الشريحة 34)",
+   "nodes": [
+    {
+     "t": "Tentative",
+     "d": "DAD: NS multicast, wait for NA"
+    },
+    {
+     "t": "Preferred",
+     "d": "usable until preferred lifetime"
+    },
+    {
+     "t": "Deprecated",
+     "d": "old flows only, until valid lifetime"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "عنوان GUA: 128 بت (Cours_04 الشريحة 30)",
+   "nodes": [
+    {
+     "t": "001",
+     "d": "3 bits: 2000::/3"
+    },
+    {
+     "t": "Global routing prefix",
+     "d": "45 bits"
+    },
+    {
+     "t": "Subnet ID",
+     "d": "16 bits"
+    },
+    {
+     "t": "Interface ID",
+     "d": "64 bits"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Object ID",
+   "ar": "معرّف الشيء: EPC، URL، رقم هاتف"
+  },
+  {
+   "term": "Communication ID",
+   "ar": "معرّف الاتصال: MAC، IP، session ID"
+  },
+  {
+   "term": "ONS",
+   "ar": "خدمة أسماء الأشياء: تحول EPC/uCode إلى عناوين"
+  },
+  {
+   "term": "Hextet",
+   "ar": "مجموعة 16 بت في عنوان IPv6"
+  },
+  {
+   "term": "Nibble",
+   "ar": "4 بت = رقم ست عشري واحد"
+  },
+  {
+   "term": "Routing prefix",
+   "ar": "بادئة التوجيه (أول 48 بت)"
+  },
+  {
+   "term": "Interface ID (IID)",
+   "ar": "معرّف الواجهة (آخر 64 بت)"
+  },
+  {
+   "term": "CIDR",
+   "ar": "كتابة البادئة: عنوان/طول"
+  },
+  {
+   "term": "Link-local",
+   "ar": "عنوان محلي للرابط FE80::/10، غير موجه"
+  },
+  {
+   "term": "Global unicast (GUA)",
+   "ar": "عنوان عام موجه 2000::/3"
+  },
+  {
+   "term": "Anycast",
+   "ar": "مجموعة واجهات، الحزمة للأقرب"
+  },
+  {
+   "term": "ULA",
+   "ar": "عنوان محلي فريد FC00::/7 (مثل الخاص في IPv4)"
+  },
+  {
+   "term": "Hop Limit",
+   "ar": "حد القفزات، بدل TTL"
+  },
+  {
+   "term": "Next Header",
+   "ar": "نوع الترويسة التالية (UDP = 17)"
+  },
+  {
+   "term": "SAA / SLAAC",
+   "ar": "الإعداد التلقائي للعنوان بلا حالة"
+  },
+  {
+   "term": "Router Advertisement (RA)",
+   "ar": "رسالة الموجه التي تعلن البادئة"
+  },
+  {
+   "term": "DAD",
+   "ar": "كشف العنوان المكرر بـ NS/NA"
+  },
+  {
+   "term": "Modified EUI-64",
+   "ar": "IID من MAC: FFFE في الوسط + قلب U/L"
+  },
+  {
+   "term": "U/L bit",
+   "ar": "بت عالمي/محلي: السابع من اليسار في البايت الأول"
+  },
+  {
+   "term": "Short address",
+   "ar": "عنوان 802.15.4 قصير 16 بت يعطيه المنسق"
+  },
+  {
+   "term": "Edge router",
+   "ar": "موجه الحافة بين 6LoWPAN والنواة: سجل وترجمة وضغط"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "MAC مقابل IPv6 ⭐",
+   "count": "5 فروق + مثال",
+   "remember": "- طبقة: **2** / **3**.\n- طول: **48 بت** (أو 64) / **128 بت**.\n- نطاق: **محلي** / **عالمي**.\n- من يعطيه: **المصنّع** / **ISP أو المسؤول أو SAA**.\n- توجيه: **لا** / **نعم**.\n- مثال MAC: `00:1A:2B:3C:4D:5E`.",
+   "exam": "A MAC address is a layer-2 (data link) address of 48 bits (64 bits in IEEE 802.15.4), assigned by the manufacturer, valid only on the local network and not routable, e.g. 00:1A:2B:3C:4D:5E. An IPv6 address is a layer-3 (network) address of 128 bits, assigned by the ISP or the network administrator (or autoconfigured with SLAAC), globally unique and routable across the Internet, e.g. 2001:db8::1.",
+   "hook": "**«MAC = بطاقة هوية الجهاز، IPv6 = عنوان بيته»**.",
+   "one": "محلي ثابت أم عالمي موجه."
+  },
+  {
+   "id": "m2",
+   "title": "خطوات EUI-64 المعدَّل ⭐",
+   "count": "4 خطوات",
+   "remember": "1. قسّم MAC إلى نصفين.\n2. أدخل **FFFE** في الوسط.\n3. **اقلب** البت **7 من اليسار** في البايت الأول (**XOR 02**).\n4. IID 64 بت؛ link-local = **FE80::** + IID؛ global = **البادئة /64** + IID.\nمثال: 39:A7:94:07:CB:D0 ← **3BA7:94FF:FE07:CBD0**.",
+   "exam": "To build a modified EUI-64 interface identifier from a 48-bit MAC address: split the MAC into two 24-bit halves, insert FFFE between them, and invert the universal/local bit (the 7th bit from the left of the first byte, i.e. XOR the first byte with 02). For 39:A7:94:07:CB:D0 this gives 39A7:94FF:FE07:CBD0, then 0x39 = 0011 1001 becomes 0011 1011 = 0x3B, so the IID is 3BA7:94FF:FE07:CBD0. The link-local address is FE80::3BA7:94FF:FE07:CBD0 and, with an example global prefix 2001:DB8::/64 advertised by the router, the global address is 2001:DB8::3BA7:94FF:FE07:CBD0.",
+   "hook": "**«اقسم، أدخل FFFE، اقلب البت 2»**.",
+   "one": "من 48 بت إلى IID 64 بت."
+  },
+  {
+   "id": "m3",
+   "title": "IID من PAN ID والعنوان القصير ⭐",
+   "count": "صيغة + مثال",
+   "remember": "**IID = PAN ID : 00FF : FE00 : short** (RFC 4944)، و bit U/L = 0.\nPAN ID 1، short 2 ← **0001:00FF:FE00:0002**.",
+   "exam": "According to RFC 4944, when a 16-bit short address is used, a pseudo 48-bit address is formed from the 16-bit PAN ID, 16 zero bits and the 16-bit short address, and the interface identifier is built from it as PAN ID : 00FF : FE00 : short address, with the universal/local bit set to zero. For PAN ID 1 (0x0001) and short address 2 (0x0002), the IID is 0001:00FF:FE00:0002.",
+   "hook": "**«PAN، 00FF، FE00، short»**.",
+   "one": "IID من عنوان قصير."
+  },
+  {
+   "id": "m4",
+   "title": "كتابة IPv6 واختصاره",
+   "count": "3 حقائق + قاعدتان",
+   "remember": "- 128 بت = 8 مجموعات × 16 بت = 32 رقماً ست عشرياً.\n- احذف **الأصفار البادئة** في كل مجموعة.\n- **::** مكان سلسلة أصفار **مرة واحدة فقط** (الأطول، ثم الأولى).",
+   "exam": "An IPv6 address has 128 bits written as eight groups of 16 bits in hexadecimal (32 hex digits, one digit per 4-bit nibble), e.g. 2001:0db8:0000:0000:0000:ff00:0042:8329. Two rules shorten it: leading zeros in each group may be omitted, and one sequence of consecutive all-zero groups may be replaced by a double colon (::) only once per address. Applying both gives 2001:db8::ff00:42:8329.",
+   "hook": "**«أصفار البداية تسقط، و :: مرة واحدة»**.",
+   "one": "كيف نكتب 128 بت باختصار."
+  },
+  {
+   "id": "m5",
+   "title": "بنية العنوان والبادئات",
+   "count": "3 أجزاء + 6 بادئات",
+   "remember": "- **Routing prefix 48** + **Subnet ID 16** + **IID 64**.\n- /128 جهاز · **/64 شبكة فرعية** · /56 منزل · /48 مؤسسة · /32 ISP · /0 الكل.\n- عدد الشبكات الفرعية = $2^{n}$ (n = البادئة الجديدة − القديمة): /48 ← **65 536** شبكة /64.",
+   "exam": "An IPv6 address is hierarchical: a 48-bit routing prefix assigned hierarchically, a 16-bit subnet ID identifying the subnet inside the site, and a 64-bit interface identifier identifying the device on the link (assigned manually, by DHCPv6, randomly or by SLAAC). Prefixes use CIDR notation address/length: /128 is one device, /64 one subnet (standard LAN), /56 a home network, /48 an organization, /32 a large ISP and /0 the whole Internet. Subnetting with n bits gives 2^n subnets, so a /48 contains 2^16 = 65,536 /64 subnets, each with 2^64 addresses.",
+   "hook": "**«48 مدينة، 16 حي، 64 بيت»**.",
+   "one": "بادئة الشبكة + معرّف الجهاز."
+  },
+  {
+   "id": "m6",
+   "title": "أنواع عناوين IPv6",
+   "count": "3 أنواع + 3 فئات + 3 خاصة",
+   "remember": "- **Unicast / Multicast (FF00::/8، يحل محل broadcast) / Anycast (الأقرب)**.\n- **Link-local FE80::/10** (رابط واحد، تلقائي، غير موجه).\n- **Global 2000::/3** (ISP، موجه: 3 + 45 + 16 + 64).\n- **ULA FC00::/7** · **Unspecified ::** · **Loopback ::1**.",
+   "exam": "IPv6 has three address types: unicast for a single interface, multicast for a group of interfaces (prefix FF00::/8 with a 4-bit scope field), which replaces IPv4 broadcast, and anycast for a group of interfaces where the packet is delivered to the nearest one. Unicast addresses include link-local addresses (prefix FE80::/10, automatically generated on every interface, valid on a single link and not routable, used for neighbour discovery and autoconfiguration) and global unicast addresses (prefix 2000::/3, provided by ISPs and routable, made of a 45-bit global routing prefix, a 16-bit subnet ID and a 64-bit IID). Special addresses are unique local addresses (FC00::/7, internal like IPv4 private addresses), the unspecified address :: used before a host has an address, and the loopback address ::1.",
+   "hook": "**«واحد، مجموعة، الأقرب» و «FE80 محلي، 2000 عام، FF جماعي»**.",
+   "one": "البتات الأولى تكشف النوع."
+  },
+  {
+   "id": "m7",
+   "title": "ترويسة IPv6",
+   "count": "8 حقول = 40 بايت",
+   "remember": "Version 4 · Traffic Class 8 · Flow Label 20 · Payload Length 16 · **Next Header 8** (TCP 6، UDP 17، ICMPv6 58) · **Hop Limit 8** (بدل TTL) · Source 128 · Destination 128 ← **40 بايت ثابتة**.",
+   "exam": "The IPv6 header has a fixed size of 40 bytes and is simpler than the IPv4 header. Its fields are: version (4 bits, always 6), traffic class (8 bits, QoS and priority), flow label (20 bits, identifies flows needing special handling), payload length (16 bits, length of the data after the header), next header (8 bits, type of the following header, e.g. TCP 6, UDP 17, ICMPv6 58 or an extension header), hop limit (8 bits, decremented at each router, replaces the IPv4 TTL), and the 128-bit source and destination addresses.",
+   "hook": "**«8 حقول، 40 بايت، عنوانان يأخذان 32 منها»**.",
+   "one": "لماذا 40 بايت كثيرة على 802.15.4."
+  },
+  {
+   "id": "m8",
+   "title": "SAA و DAD",
+   "count": "آلية + 3 حالات + DAD",
+   "remember": "- **SAA**: بادئة من **RA** (edge router) + **IID** من عنوان الربط، بلا تدخل يدوي.\n- حالات: **Tentative** (DAD) ← **Preferred** ← **Deprecated**.\n- **DAD**: **NS multicast**؛ إذا لم يرد أحد بـ **NA** ← العنوان صالح.\n- 6LoWPAN ND (**RFC 6775**): multicast أقل، دعم الأجهزة النائمة.",
+   "exam": "Stateless Address Autoconfiguration (SAA/SLAAC) lets a device obtain a unique unicast IPv6 address without manual configuration: it combines the prefix received from the (edge) router in Router Advertisement messages with a 64-bit interface identifier derived from its link-layer address. The address goes through three states: tentative, while it is checked with Duplicate Address Detection; preferred, usable during its preferred lifetime; and deprecated, used only by existing flows until the valid lifetime expires. In DAD the device sends a multicast Neighbor Solicitation for the new address; if no Neighbor Advertisement answers, the address becomes preferred. 6LoWPAN uses an optimized neighbour discovery (RFC 6775) that reduces multicast and supports sleeping devices.",
+   "hook": "**«خذ البادئة، اصنع IID، اسأل الجيران، ثم استعمل»**.",
+   "one": "عنوان بلا خادم DHCP."
+  },
+  {
+   "id": "m9",
+   "title": "3 حالات مرور في 6LoWPAN",
+   "count": "3",
+   "remember": "- **Intra-WPAN**: 16 بت مصدر + 16 بت وجهة.\n- **Neighbor**: لا عنوان IPv6 (MAC يكفي).\n- **External**: مصدر 16 بت + وجهة 128 بت؛ edge router يترجم من سجله ويضغط/يفك.",
+   "exam": "In a 6LoWPAN network where the edge router has assigned 16-bit IIDs, three cases appear. For intra-WPAN traffic (e.g. from ::5 to ::3) only the 16-bit source and destination are carried, because all nodes know the prefix. For traffic between direct neighbours no IPv6 address is carried at all, since the IEEE 802.15.4 MAC addresses provide the necessary information. For external traffic (e.g. from ::4 to the server 2001:10::2105) the datagram carries a 16-bit source and the full 128-bit destination; the edge router uses its registry to translate the 16-bit source into the global 128-bit address and performs header compression and decompression.",
+   "hook": "**«داخل الحي رقم البيت، مع الجار لا شيء، وللخارج العنوان الكامل»**.",
+   "one": "نرسل من العنوان ما لا يعرفه الآخر فقط."
+  }
+ ],
+ "mistakes": [
+  "قلب البت **الأول** أو **جعله 1 دائماً**: نقلب البت **السابع من اليسار** (قيمته 2)؛ إن كان 1 يصير 0.",
+  "نسيان **FFFE** أو وضعه في المكان الخطأ: يوضع **بين البايت 3 والبايت 4**.",
+  "كتابة **::** مرتين في عنوان واحد.",
+  "قول إن /64 تعني «64 شبكة فرعية» (خطأ الشريحة 120): /64 = **64 بت للشبكة**.",
+  "حساب $2^{16}$ = 32 (خطأ الشريحة 127): الصحيح **65 536**.",
+  "كتابة **بادئة** (2001:10::/64) مكان **عنوان** واجهة (خطأ الحل الرسمي في Q5.2).",
+  "عكس التعريف والعنونة: **EPC يعرّف**، **IPv6 يعنون** (فخ TF5)."
+ ],
+ "think": [
+  {
+   "q": "لماذا لا يحتاج 6LoWPAN إلى إرسال عنوان IPv6 بين جارين مباشرين؟",
+   "a": "لأن IID يُشتق من **عنوان MAC**، والبادئة معروفة. إطار 802.15.4 يحمل أصلاً **عناوين MAC للمصدر والوجهة**، فيستطيع المستقبل **إعادة بناء** العنوانين IPv6 كاملين دون إرسالهما (الشريحتان 37 و 44). هذا أساس **ضغط الترويسة** في الدرس 8."
+  },
+  {
+   "q": "لماذا يعطي edge router عناوين IID بـ 16 بت مع أن كل جهاز يملك EUI-64 فريداً؟",
+   "a": "لأن ترميز **16 بت أصغر بكثير من 64 بت**، فتصير الترويسة المضغوطة أقصر (أهم شيء في إطار 127 بايت). والـ edge router **يحفظ سجلاً** يربط ::4 بالعنوان الكامل، فيترجم عند الخروج (الشريحتان 41 و 45)."
+  },
+  {
+   "q": "حصل جهاز على عنوان بـ SAA، لكن جهازاً آخر رد على NS بـ NA. ماذا يحدث؟",
+   "a": "معنى NA أن العنوان **مستعمل** ← DAD **يفشل**، والعنوان لا ينتقل إلى Preferred؛ يجب توليد عنوان آخر أو التدخل اليدوي (الشريحة 34)."
+  }
+ ],
+ "check": [
+  {
+   "id": "net-07-q1",
+   "type": "mcq",
+   "q": "What is the modified EUI-64 IID of MAC address 39:A7:94:07:CB:D0?",
+   "options": [
+    "39A7:94FF:FE07:CBD0",
+    "3BA7:94FF:FE07:CBD0",
+    "3BA7:94FE:FF07:CBD0",
+    "39A7:94FE:FF07:CBD0"
+   ],
+   "answer": 1,
+   "explain": "⭐ Q3.1 في امتحان 2025/26: FFFE في الوسط، و 39 ← 3B."
+  },
+  {
+   "id": "net-07-q2",
+   "type": "mcq",
+   "q": "With RFC 4944, the IID for PAN ID 1 and 16-bit short address 2 is:",
+   "options": [
+    "0001:00FF:FE00:0002",
+    "FE80:0001:FFFE:0002",
+    "0001:FFFE:0000:0002",
+    "0000:0001:0000:0002"
+   ],
+   "answer": 0,
+   "explain": "⭐ Q5.1c: PAN ID : 00FF : FE00 : short."
+  },
+  {
+   "id": "net-07-q3",
+   "type": "tf",
+   "q": "EPC code is used for addressing IoT devices while IPv6 is used for identifying them.",
+   "answer": false,
+   "explain": "⭐ صح/خطأ 5: EPC = object ID (تعريف)، و IPv6 = communication ID (عنونة) (الشريحة 109)."
+  },
+  {
+   "id": "net-07-q4",
+   "type": "mcq",
+   "q": "The compressed form of 2001:0db8:0000:0000:0000:ff00:0042:8329 is:",
+   "options": [
+    "2001:db8::ff00:42:8329",
+    "2001:db8:0:0::ff00:42:8329::",
+    "2001:db8::ff:42:8329",
+    "2001::db8:ff00:42:8329"
+   ],
+   "answer": 0,
+   "explain": "الشريحة 115."
+  },
+  {
+   "id": "net-07-q5",
+   "type": "mcq",
+   "q": "The link-local prefix in IPv6 is:",
+   "options": [
+    "2000::/3",
+    "FC00::/7",
+    "FE80::/10",
+    "FF00::/8"
+   ],
+   "answer": 2,
+   "explain": "Cours_04 الشريحة 30."
+  },
+  {
+   "id": "net-07-q6",
+   "type": "mcq",
+   "q": "How many /64 subnets does a /48 prefix contain?",
+   "options": [
+    "32",
+    "48",
+    "16",
+    "65,536"
+   ],
+   "answer": 3,
+   "explain": "$2^{64-48} = 2^{16} = 65\\,536$ (الشريحة 127 كتبت 32 خطأً)."
+  },
+  {
+   "id": "net-07-q7",
+   "type": "mcq",
+   "q": "The size of the fixed IPv6 header is:",
+   "options": [
+    "20 bytes",
+    "40 bytes",
+    "48 bytes",
+    "127 bytes"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 130."
+  },
+  {
+   "id": "net-07-q8",
+   "type": "mcq",
+   "q": "Which IPv6 header field replaces the IPv4 TTL?",
+   "options": [
+    "Flow Label",
+    "Traffic Class",
+    "Hop Limit",
+    "Next Header"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 131."
+  },
+  {
+   "id": "net-07-q9",
+   "type": "tf",
+   "q": "During DAD, if a Neighbor Advertisement answers the Neighbor Solicitation, the address moves to the Preferred state.",
+   "answer": false,
+   "explain": "NA يعني أن العنوان **مستعمل**؛ ينتقل إلى Preferred فقط إذا **لم** يرد أحد (الشريحة 34)."
+  },
+  {
+   "id": "net-07-q10",
+   "type": "mcq",
+   "q": "For traffic between two direct neighbours in a 6LoWPAN, the compressed header carries:",
+   "options": [
+    "two 128-bit addresses",
+    "a 16-bit source and a 128-bit destination",
+    "two 16-bit addresses",
+    "no IPv6 address"
+   ],
+   "answer": 3,
+   "explain": "الشريحة 44: عناوين MAC تكفي."
+  },
+  {
+   "id": "net-07-q11",
+   "type": "mcq",
+   "q": "In the course example, the server is at 2001:10::2105 and the 6LoWPAN uses 2001:11::/64. A packet from device ::4 to the server carries:",
+   "options": [
+    "16-bit source and 128-bit destination",
+    "128-bit source and 16-bit destination",
+    "only 16-bit addresses",
+    "no addresses"
+   ],
+   "answer": 0,
+   "explain": "الشريحة 45: edge router يترجم المصدر."
+  },
+  {
+   "id": "net-07-q12",
+   "type": "mcq",
+   "q": "In the modified EUI-64 process, which bit is inverted?",
+   "options": [
+    "The first bit of the first byte",
+    "The universal/local bit (7th bit from the left of the first byte)",
+    "The last bit of the last byte",
+    "All bits of FFFE"
+   ],
+   "answer": 1,
+   "explain": "قيمته 2 (XOR 02). الشريحة 38 تصفه بشكل متناقض."
+  },
+  {
+   "id": "net-07-q13",
+   "type": "short",
+   "q": "Give the link-local and global IPv6 addresses for MAC 00:1A:2B:3C:4D:5E with prefix 2001:db8:abcd:12::/64.",
+   "model": "IID 021A:2BFF:FE3C:4D5E; link-local FE80::21A:2BFF:FE3C:4D5E; global 2001:DB8:ABCD:12:21A:2BFF:FE3C:4D5E."
+  },
+  {
+   "id": "net-07-q14",
+   "type": "short",
+   "q": "Name the three states of an SAA address.",
+   "model": "Tentative (being checked by DAD), preferred (valid and usable during the preferred lifetime), deprecated (only for existing flows until the valid lifetime expires)."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Object ID vs Communication ID",
+   "back": "EPC، URL، هاتف / MAC، IP، session"
+  },
+  {
+   "front": "MAC vs IPv6 ⭐",
+   "back": "L2، 48 بت، محلي، مصنّع، غير موجه / L3، 128 بت، عالمي، ISP، موجه"
+  },
+  {
+   "front": "EUI-64 ⭐",
+   "back": "اقسم · FFFE · اقلب البت 7 (XOR 02)"
+  },
+  {
+   "front": "39:A7:94:07:CB:D0",
+   "back": "IID 3BA7:94FF:FE07:CBD0 · FE80::3BA7:94FF:FE07:CBD0"
+  },
+  {
+   "front": "IID من short ⭐",
+   "back": "PAN ID : 00FF : FE00 : short ← 0001:00FF:FE00:0002"
+  },
+  {
+   "front": "اختصار IPv6",
+   "back": "احذف الأصفار البادئة · :: مرة واحدة"
+  },
+  {
+   "front": "48 + 16 + 64",
+   "back": "Routing prefix · Subnet ID · Interface ID"
+  },
+  {
+   "front": "/64 · /56 · /48",
+   "back": "شبكة فرعية · منزل · مؤسسة"
+  },
+  {
+   "front": "FE80::/10 · 2000::/3 · FF00::/8 · FC00::/7",
+   "back": "link-local · global · multicast · ULA"
+  },
+  {
+   "front": ":: و ::1",
+   "back": "unspecified · loopback"
+  },
+  {
+   "front": "/48 ← /64",
+   "back": "2^16 = 65 536 شبكة فرعية"
+  },
+  {
+   "front": "ترويسة IPv6",
+   "back": "40 بايت · Next Header (UDP 17) · Hop Limit"
+  },
+  {
+   "front": "SAA states",
+   "back": "Tentative (DAD) · Preferred · Deprecated"
+  },
+  {
+   "front": "3 حالات مرور",
+   "back": "داخل WPAN: 16+16 · جار: لا شيء · خارج: 16 + 128"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Cours_00 slides 109–112: object vs communication IDs, ONS, uCode, mapping to IP (111 image)",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Cours_00 slides 113–116: IPv6 basics, notation, compression (116 image)",
+   "where": "الشرح 2، أعمق 16، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Cours_00 slides 117–122: structure, URL brackets, CIDR, prefix lengths (121 image)",
+   "where": "الشرح 3، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Cours_00 slides 123–126: unicast/multicast/anycast, link-local, global, ULA, unspecified, loopback (126 image)",
+   "where": "الشرح 4، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Cours_00 slides 127–129: subnetting, /48 and /60 examples",
+   "where": "الشرح 5، أعمق 14",
+   "ok": true
+  },
+  {
+   "src": "Cours_00 slides 130–131: IPv6 header",
+   "where": "الشرح 6، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slides 29–32: 6LoWPAN addressing, address types and formats (32 image)",
+   "where": "الشرحان 4 و 7، المخطط 3",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slides 33–36: SAA, address states, DAD, generation process (36 image)",
+   "where": "الشرح 7، المخطط 2، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slides 37–40: link-layer address mapping, EUI-64 IID (48/64-bit), short address IID (39 image)",
+   "where": "الشرح 8، المثال، المخطط 1، للحفظ 2–3",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slide 41: bootstrapping, edge router registry, 16-bit IIDs",
+   "where": "الشرح 9",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slides 42–45: core/access prefixes, intra-WPAN, neighbour, external traffic",
+   "where": "الشرح 10، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26: Q3.1 (MAC vs IPv6, EUI-64), Q5.1c, Q5.2, TF 5",
+   "where": "أعمق 11–13، الأسئلة 1–3",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "**Cours_00 الشريحة 120:** «/64 divides the network into 64 subnetworks, each 1/64th» خطأ.",
+  "**Cours_00 الشريحتان 127–128:** «2*16 = 32 subnets» و «32 subnets within /48» خطأ؛ الصحيح $2^{16} = 65\\,536$.",
+  "**Cours_04 الشريحة 38:** «seventh bit (the second bit from the left)» تناقض (السابع من اليسار = الثاني من اليمين)، و«change 0 to 1» ناقص (نقلب). و«64-bit MAC used directly without modifications» يخالف RFC 4944 (قلب U/L).",
+  "**Cours_04 الشريحة 40:** «FE80::PAN ID:Short» مع 0xFFFE مبسط؛ المعتمد RFC 4944: PAN ID:00FF:FE00:short (وبه أجاب حل الامتحان).",
+  "**Cours_04 الشريحة 30:** «2000::/3 and 3000::/3»: 2000::/3 تشمل 3000.",
+  "**حل الامتحان الرسمي Q5.2:** «an address could be 2001:10::/64» = بادئة لا عنوان."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "التعريف يجيب: **من هو الشيء؟** والعنونة تجيب: **كيف نصل إليه؟** وعنوان IPv6 فيه 128 بت: بادئة شبكة 64 بت، ثم معرّف الواجهة IID 64 بت.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "EUI-64 المعدَّل من MAC بـ 48 بت (Cours_04 الشريحة 38)",
+    "items": [
+     {
+      "t": "Split",
+      "d": "39:A7:94 | 07:CB:D0"
+     },
+     {
+      "t": "Insert FFFE",
+      "d": "39A7:94FF:FE07:CBD0"
+     },
+     {
+      "t": "Flip U/L bit",
+      "d": "39 → 3B (XOR 02)"
+     },
+     {
+      "t": "IID",
+      "d": "3BA7:94FF:FE07:CBD0"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "حالات عنوان SAA (Cours_04 الشريحة 34)",
+    "items": [
+     {
+      "t": "Tentative",
+      "d": "DAD: NS multicast, wait for NA"
+     },
+     {
+      "t": "Preferred",
+      "d": "usable until preferred lifetime"
+     },
+     {
+      "t": "Deprecated",
+      "d": "old flows only, until valid lifetime"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "عنوان GUA: 128 بت (Cours_04 الشريحة 30)",
+    "items": [
+     {
+      "t": "001",
+      "d": "3 bits: 2000::/3"
+     },
+     {
+      "t": "Global routing prefix",
+      "d": "45 bits"
+     },
+     {
+      "t": "Subnet ID",
+      "d": "16 bits"
+     },
+     {
+      "t": "Interface ID",
+      "d": "64 bits"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قلب البت **الأول** أو **جعله 1 دائماً**: نقلب البت **السابع من اليسار** (قيمته 2)؛ إن كان 1 يصير 0.",
+   "نسيان **FFFE** أو وضعه في المكان الخطأ: يوضع **بين البايت 3 والبايت 4**.",
+   "كتابة **::** مرتين في عنوان واحد."
+  ],
+  "lesson": [
+   {
+    "h": "المقارنة MAC و IPv6",
+    "md": "عنوان MAC في الطبقة 2، طوله 48 بت، محلي، يعطيه المصنّع، ولا يُوجَّه. وعنوان IPv6 في الطبقة 3، طوله 128 بت، عالمي، يعطيه المزوّد أو الإعداد التلقائي، ويُوجَّه."
+   },
+   {
+    "h": "طريقة EUI-64",
+    "md": "قسّم MAC إلى نصفين، وأدخل FFFE في الوسط، ثم **اقلب البت السابع** من اليسار في البايت الأول، أي XOR مع 02. والنتيجة IID، والعنوان المحلي FE80:: معه، والعالمي البادئة معه.",
+    "v": 0
+   },
+   {
+    "h": "المعرّف من PAN ID",
+    "md": "في 6LoWPAN نبني IID بالترتيب: PAN ID، ثم 00FF، ثم FE00، ثم العنوان القصير. مثال: PAN ID 1 والعنوان القصير 2 يعطيان `0001:00FF:FE00:0002`."
+   },
+   {
+    "h": "الكتابة والاختصار",
+    "md": "العنوان 8 مجموعات من 16 بت. نحذف الأصفار البادئة في كل مجموعة، ونضع `::` مكان سلسلة أصفار **مرة واحدة فقط**. والبادئة /64 شبكة فرعية، و /48 مؤسسة.",
+    "v": 2
+   },
+   {
+    "h": "الأنواع والترويسة",
+    "md": "المحلي FE80::/10 لا يُوجَّه، والعالمي يبدأ بـ 2000::/3، والـ multicast بـ FF00::/8 ويحل محل broadcast. والترويسة 40 بايت ثابتة، و Hop Limit بدل TTL."
+   },
+   {
+    "h": "الإعداد التلقائي",
+    "md": "العقدة تأخذ البادئة من رسالة RA وتضيف IID، بلا تدخل يدوي. والعنوان مؤقت حتى ينجح فحص التكرار DAD: نرسل NS، وإذا لم يرد أحد بـ NA صار العنوان مفضّلاً.",
+    "v": 1
+   }
+  ]
+ }
+}

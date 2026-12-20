@@ -1,0 +1,686 @@
+{
+ "id": "os-06",
+ "module": "os",
+ "n": 6,
+ "title": "الوحدات القابلة للتحميل في نواة لينكس (LKM): المعمارية، دورة الحياة، الأوامر، التبعيات، المختبران، الأمن وتطبيقات IoT",
+ "titleSrc": "Chapitre 3 : Architecture and Development of Linux Kernel Modules (LKM), sections 1–8",
+ "source": {
+  "file": "Chapitre_3_Architecture_and_Development_of_Linux_Kernel_Modules.pdf",
+  "pages": 8,
+  "teacher": "current",
+  "label": "Chapitre 3"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "code",
+  "commands",
+  "security"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "امتحان 2025/26 سأل: «Le rôle principal d’un pilote de périphérique est… servir d’interface entre matériel et noyau» (QCM 6)، والمشغّلات أغلبها **وحدات LKM**. باقي الفصل (دورة الحياة، insmod/modprobe، module_param، التوقيع) **جديد هذه السنة**: **استنتاج:** مرشح لسؤال أو أكثر.",
+ "idea": "**لينكس نواة أحادية، لكنها ليست «كتلة جامدة».**\n1. **LKM** = ملف **.ko** يُحمَّل في ذاكرة النواة **أثناء التشغيل**، ينفّذ **بامتيازات النواة**، ويُزال دون إعادة تشغيل.\n2. دورة حياته: كود ← Kbuild ← **insmod/modprobe** ← **module_init** ← محمّل ← **rmmod** ← **module_exit**.\n3. لأنه يعمل في فضاء النواة، **وحدة خاطئة أو خبيثة تُسقط أو تخترق النظام كله**: لهذا التوقيع و Secure Boot و `modules_disabled`.",
+ "quick": [
+  "Architecture monolithique modulaire",
+  "LKM = fichier .ko chargé à chaud en espace noyau",
+  "Objectifs : flexibilité, performance, mémoire, maintenance indépendante",
+  "Pas de main(), pas de stdio.h",
+  "Kbuild → .ko (ELF relogeable + vermagic)",
+  "insmod : sans dépendances ; modprobe : avec (modules.dep, depmod)",
+  "module_init : 0 = succès, négatif (-EINVAL) = échec",
+  "lsmod, /proc/modules",
+  "rmmod / modprobe -r → module_exit",
+  "Catégories : pilotes, FS, réseau, utilitaires",
+  "module_param(nom, type, 0644) → /sys/module/…/parameters",
+  "Sécurité : signature, Secure Boot, lockdown, modules_disabled=1"
+ ],
+ "analogy": "**هاتف ذكي وتطبيقاته... لكن داخل نظام التشغيل نفسه:**\n- النواة = **نظام الهاتف**. الـ LKM = **إضافة** تُثبَّت وتُحذف دون إطفاء الهاتف.\n- الفرق الخطير: الإضافة هنا تعمل **بصلاحيات النظام كاملة**، لا داخل صندوق معزول. إضافة سيئة = **الهاتف كله يتعطل** (kernel panic) أو **يُخترق** (rootkit).\n- لهذا لا تُقبل إلا الإضافات **الموقّعة** (module signing).",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) معمارية النواة (القسم 1)\n- لينكس الحديث = **معمارية أحادية وحداتية (Modular Monolithic)**: الخدمات الأساسية (المجدول، إدارة الذاكرة، مكدس الشبكة، **VFS**) تعمل في **فضاء عناوين واحد مشترك** = kernel space. هذا **يقلل كلفة تبديل السياق** ويرفع الأداء.\n- **الوحداتية:** قلب النواة ليس ملفاً ثابتاً جامداً؛ يمكن **إضافة أو إزالة** وظائف **أثناء التشغيل** بوحدات مستقلة، **دون إعادة ترجمة النواة ولا إعادة التشغيل**.\n- النتيجة: **أداء** النوى الأحادية + **مرونة وسهولة صيانة** معماريات الـ microkernel.\n\n### 2) LKM: المفهوم والأهداف (القسم 2)\n- **LKM** = ملف كائن ثنائي مترجم بامتداد **.ko (Kernel Object)**؛ يُحمَّل **ديناميكياً** في ذاكرة النواة، ينفّذ **بامتيازات النواة**، ويُزال عند عدم الحاجة **دون إيقاف النظام**.\n\n| الهدف | المعنى |\n|---|---|\n| **Flexibility & Adaptability** | إضافة مشغّلات أو بروتوكولات لنظام يعمل **دون انقطاع الخدمة** |\n| **High Performance** | تنفيذ مباشر في kernel space، تفاعل فعّال مع مكونات النواة، **انتقالات أقل** بين user و kernel space |\n| **Memory Efficiency** | المشغّلات غير المستعملة **تبقى في القرص**؛ الذاكرة للوحدات النشطة فقط |\n| **Independent Maintenance** | تطوير واختبار وتصحيح الوحدة **مستقل** عن شجرة مصدر النواة |\n\n### 3) البنية ودورة الحياة (القسم 3)\n- على عكس برنامج C عادي، الـ LKM **ليس فيه `main()`** ولا يرتبط بمكتبات فضاء المستخدم (مثل **stdio.h**)؛ يستعمل **واجهات النواة الداخلية** مباشرة.\n\n| المرحلة | ماذا يحدث |\n|---|---|\n| **1. Source** `hello_lkm.c` | الرؤوس، البيانات الوصفية (`MODULE_LICENSE`، `MODULE_AUTHOR`)، نقطتا الدخول `module_init` و `module_exit`؛ بلا stdio.h |\n| **2. Kbuild** ← `hello_lkm.ko` | ترجمة بـ **Kbuild** و Makefile خاص؛ الناتج ملف **ELF قابل لإعادة التوضع** فيه **وسوم vermagic** للتوافق |\n| **3. Loading** `insmod` / `modprobe` | إدخال الـ .ko في ذاكرة النواة. **insmod** إدخال مباشر **دون حل التبعيات**؛ **modprobe** يقرأ **modules.dep** ويحمّل المتطلبات **أولاً** |\n| **4. Init** `module_init()` ← `hello_init` | مثل **المُنشئ (constructor)**: تسجيل واجهات المشغّل، حجز الذاكرة، ربط الموارد. **0 = نجاح**؛ قيمة **سالبة** (مثل `-EINVAL`) **تلغي التحميل** |\n| **5. Loaded** | الوحدة نشطة في kernel space **بامتيازات كاملة**، تظهر في **`lsmod`** و **`/proc/modules`** |\n| **6. Removal** `rmmod` / `modprobe -r` | طلب إزالة؛ النواة **تتحقق أن الوحدة غير مستعملة** (لا عمليات ولا وحدات تعتمد عليها) |\n| **7. Cleanup** `module_exit()` ← `hello_exit` | مثل **المُهدِّم (destructor)**: إلغاء تسجيل المعالجات، تحرير الذاكرة، **منع تسرب ذاكرة النواة** |\n\n### 4) أصناف الوحدات (القسم 4)\n\n| الصنف | أمثلة |\n|---|---|\n| **Device Drivers** (الأكثر شيوعاً) | `e1000.ko` (Ethernet Intel)، `nvme.ko` (تخزين NVMe) |\n| **File Systems** (فوق **VFS**) | `ext4.ko`، `fat.ko`، `nfs.ko` |\n| **Network Modules** (netfilter، بروتوكولات، تصفية) | `ipv6.ko`، `ip_tables.ko` |\n| **Utility Modules** | التشفير `crypto.ko`، الافتراضية `kvm.ko` |\n\n### 5) الأوامر (القسم 5.1)\n\n| الأمر | الدور |\n|---|---|\n| `lsmod` | قائمة الوحدات المحمّلة |\n| `insmod <file.ko>` | تحميل وحدة **دون حل التبعيات تلقائياً** |\n| `modprobe <name>` | تحميل وحدة **مع تبعياتها تلقائياً** |\n| `rmmod <name>` | إزالة وحدة محمّلة |\n| `modinfo <name>` | معلومات الوحدة: النسخة، الرخصة، المعاملات |\n\n### 6) التبعيات (5.2) والفرق insmod / modprobe (5.3)\n- **التبعية:** وحدة **تحتاج** وحدة أخرى لتعمل. مثال: **A** مشغّل يحتاج دوال توفرها **B** ← A تعتمد على B.\n- **insmod:** المسؤول **يجب أن يحمّل B قبل A** بنفسه. يحمّل من **ملف .ko** مباشرة.\n- **modprobe:** `sudo modprobe module_A` يحمّل **B أولاً ثم A** تلقائياً، باستعمال معلومات التبعية التي يولّدها **depmod**. يحمّل **بالاسم**.\n- مثال: `sudo insmod hello_lkm.ko` (ملف محلي) و `sudo modprobe e1000e` (بالاسم + التبعيات).\n\n### 7) فحص الحالة (5.3 الثاني)\n- `lsmod` ← الوحدات المحمّلة. `modinfo e1000e` ← **البيانات الوصفية**: filename، license، author، description، version، **dependencies**، **parameters**.\n- `dmesg | tail` ← **آخر 10 أسطر** من سجل رسائل النواة: `dmesg` يعرض رسائل النواة (أحداث العتاد، المشغّلات، تحميل/إزالة الوحدات)، `tail` آخر 10 أسطر، و `|` يمرر الناتج.\n\n### 8) المختبر 1: وحدة أساسية (القسم 6)\n```c\n#include <linux/init.h>\n#include <linux/module.h>\n#include <linux/kernel.h>\n#include <linux/printk.h>\n\nMODULE_LICENSE(\"GPL\");\nMODULE_AUTHOR(\"IoT & Cybersecurity Lab\");\nMODULE_DESCRIPTION(\"Academic LKM Example - Master Level\");\nMODULE_VERSION(\"1.0\");\n\nstatic int __init hello_init(void) {\n    pr_info(\"hello_lkm: Dynamic module loaded successfully!\\n\");\n    return 0; // 0 = successful initialization\n}\n\nstatic void __exit hello_exit(void) {\n    pr_info(\"hello_lkm: Resource cleanup complete. Module unloaded.\\n\");\n}\n\nmodule_init(hello_init);\nmodule_exit(hello_exit);\n```\n- `pr_info` يكتب في **kernel ring buffer** (يُقرأ بـ `dmesg`)، وليس `printf`.\n- `__init` و `__exit` تعلّمان دالتي التهيئة والتنظيف، و `module_init` / `module_exit` تسجّلانهما.\n- **Makefile (Kbuild):**\n```makefile\nobj-m += hello_lkm.o\nKDIR := /lib/modules/$(shell uname -r)/build\n\nall:\n\t$(MAKE) -C $(KDIR) M=$(CURDIR) modules\n\nclean:\n\t$(MAKE) -C $(KDIR) M=$(CURDIR) clean\n```\n- **تنبيه الدرس:** المسافات البادئة في Makefile يجب أن تكون **Tab**؛ المسافات العادية تعطي **أخطاء بناء**.\n```bash\nmake                         # 1. compile\nmodinfo hello_lkm.ko         # 2. metadata\nsudo insmod hello_lkm.ko     # 3. load (root)\nlsmod | grep hello_lkm       # 4. loaded?\ndmesg | tail -n 5            #    kernel log\nsudo rmmod hello_lkm         # 5. unload\ndmesg | tail -n 5\nmake clean                   # 6. clean\n```\n\n### 9) المختبر 2: المعاملات (القسم 7)\n- **معاملات الوحدة** تمرر إعدادات **عند الإدخال دون إعادة ترجمة**؛ مهمة في مشغّلات IoT (أرجل العتاد، معرّفات الأجهزة، مستوى التصحيح).\n```c\n#include <linux/moduleparam.h>\n\nstatic int sensor_id = 101;\nstatic char *device_name = \"sensor_node_01\";\nstatic bool debug_mode = false;\n\nmodule_param(sensor_id, int, 0644);\nMODULE_PARM_DESC(sensor_id, \"Unique IoT Sensor Identifier\");\nmodule_param(device_name, charp, 0644);\nMODULE_PARM_DESC(device_name, \"Name of the IoT device node\");\nmodule_param(debug_mode, bool, 0644);\nMODULE_PARM_DESC(debug_mode, \"Enable verbose debugging logs\");\n\nstatic int __init param_init(void) {\n    pr_info(\"param_lkm: Initializing device '%s' (ID: %d, Debug: %s)\\n\",\n            device_name, sensor_id, debug_mode ? \"ON\" : \"OFF\");\n    return 0;\n}\n```\n- `module_param(name, type, perm)`: الأنواع `int`، **`charp`** (سلسلة نصية)، `bool`؛ والصلاحية **0644** تجعل المعامل **قابلاً للكتابة** في sysfs.\n- `MODULE_PARM_DESC` وصف يظهر في `modinfo`.\n```bash\nsudo insmod param_lkm.ko sensor_id=205 device_name=\"gateway_edge_02\" debug_mode=1\ndmesg | tail -n 5\ncat /sys/module/param_lkm/parameters/sensor_id      # 205\necho 300 | sudo tee /sys/module/param_lkm/parameters/sensor_id\ncat /sys/module/param_lkm/parameters/sensor_id      # 300\nsudo rmmod param_lkm\n```\n- المعاملات تظهر **في الزمن الحقيقي** تحت `/sys/module/param_lkm/parameters/`.\n\n### 10) الأمن (القسم 8.1 و 8.2)\nالوحدات تعمل في kernel space **بامتيازات عالية** و**تتقاسم الذاكرة** مع النواة؛ وحدة خاطئة أو خبيثة **تؤثر على النظام كله**.\n\n| الخطر | المعنى |\n|---|---|\n| **Kernel Panic** | خطأ برمجي (وصول ذاكرة غير صالح) **يُسقط النظام** |\n| **Memory Leaks** | عدم تحرير الذاكرة ← تراجع الأداء والاستقرار |\n| **Privilege Escalation** | ثغرة في الوحدة ← المهاجم يحصل على **امتيازات النواة** |\n| **Kernel Rootkits** | وحدة خبيثة **تخفي** عمليات أو ملفات أو نشاطاً شبكياً |\n| آلية الحماية | كيف |\n|---|---|\n| **Module Signing** | توقيعات رقمية للتحقق من أصالة الوحدة؛ مع **`CONFIG_MODULE_SIG_FORCE`** تُرفض الوحدات **بلا توقيع موثوق** |\n| **Secure Boot & Kernel Lockdown** | حماية سلامة النواة وتقييد التعديلات غير المصرح بها (حسب الإعداد) |\n| **Module Loading Restriction** | `kernel.modules_disabled = 1` يمنع تحميل أي وحدة **حتى إعادة التشغيل**؛ **لا رجعة فيه** خلال الإقلاع الحالي |\n\n### 11) تطبيقات IoT والحافة (8.3)\n- الوحدات تدعم **المستشعرات** و**واجهات الاتصال** ومشغّلات العتاد في أجهزة IoT، التي تعمل غالباً **عن بعد بلا مراقبة مباشرة**.\n- **الموثوقية:** مشغّل خاطئ قد **يُسقط البوابة** ويقطع خدماتها. **التحديثات الآمنة:** تحديث الوحدات عن بعد يجب أن يكون **موثَّقاً**. **الحماية:** الوحدات الموقّعة + Secure Boot + تقييد التحميل.\n- **مثال الدرس:** في **الزراعة الذكية**، بوابة لينكس تكلّم المستشعرات عبر مشغّلات النواة؛ مشغّل خاطئ أو خبيث قد **يقطع جمع البيانات** أو **يخترق البوابة**.",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) معمارية النواة (القسم 1)\n- لينكس الحديث = **معمارية أحادية وحداتية (Modular Monolithic)**: الخدمات الأساسية (المجدول، إدارة الذاكرة، مكدس الشبكة، **VFS**) تعمل في **فضاء عناوين واحد مشترك** = kernel space. هذا **يقلل كلفة تبديل السياق** ويرفع الأداء.\n- **الوحداتية:** قلب النواة ليس ملفاً ثابتاً جامداً؛ يمكن **إضافة أو إزالة** وظائف **أثناء التشغيل** بوحدات مستقلة، **دون إعادة ترجمة النواة ولا إعادة التشغيل**.\n- النتيجة: **أداء** النوى الأحادية + **مرونة وسهولة صيانة** معماريات الـ microkernel.\n\n### 2) LKM: المفهوم والأهداف (القسم 2)\n- **LKM** = ملف كائن ثنائي مترجم بامتداد **.ko (Kernel Object)**؛ يُحمَّل **ديناميكياً** في ذاكرة النواة، ينفّذ **بامتيازات النواة**، ويُزال عند عدم الحاجة **دون إيقاف النظام**.\n\n| الهدف | المعنى |\n|---|---|\n| **Flexibility & Adaptability** | إضافة مشغّلات أو بروتوكولات لنظام يعمل **دون انقطاع الخدمة** |\n| **High Performance** | تنفيذ مباشر في kernel space، تفاعل فعّال مع مكونات النواة، **انتقالات أقل** بين user و kernel space |\n| **Memory Efficiency** | المشغّلات غير المستعملة **تبقى في القرص**؛ الذاكرة للوحدات النشطة فقط |\n| **Independent Maintenance** | تطوير واختبار وتصحيح الوحدة **مستقل** عن شجرة مصدر النواة |\n\n### 3) البنية ودورة الحياة (القسم 3)\n- على عكس برنامج C عادي، الـ LKM **ليس فيه `main()`** ولا يرتبط بمكتبات فضاء المستخدم (مثل **stdio.h**)؛ يستعمل **واجهات النواة الداخلية** مباشرة.\n\n| المرحلة | ماذا يحدث |\n|---|---|\n| **1. Source** `hello_lkm.c` | الرؤوس، البيانات الوصفية (`MODULE_LICENSE`، `MODULE_AUTHOR`)، نقطتا الدخول `module_init` و `module_exit`؛ بلا stdio.h |\n| **2. Kbuild** ← `hello_lkm.ko` | ترجمة بـ **Kbuild** و Makefile خاص؛ الناتج ملف **ELF قابل لإعادة التوضع** فيه **وسوم vermagic** للتوافق |\n| **3. Loading** `insmod` / `modprobe` | إدخال الـ .ko في ذاكرة النواة. **insmod** إدخال مباشر **دون حل التبعيات**؛ **modprobe** يقرأ **modules.dep** ويحمّل المتطلبات **أولاً** |\n| **4. Init** `module_init()` ← `hello_init` | مثل **المُنشئ (constructor)**: تسجيل واجهات المشغّل، حجز الذاكرة، ربط الموارد. **0 = نجاح**؛ قيمة **سالبة** (مثل `-EINVAL`) **تلغي التحميل** |\n| **5. Loaded** | الوحدة نشطة في kernel space **بامتيازات كاملة**، تظهر في **`lsmod`** و **`/proc/modules`** |\n| **6. Removal** `rmmod` / `modprobe -r` | طلب إزالة؛ النواة **تتحقق أن الوحدة غير مستعملة** (لا عمليات ولا وحدات تعتمد عليها) |\n| **7. Cleanup** `module_exit()` ← `hello_exit` | مثل **المُهدِّم (destructor)**: إلغاء تسجيل المعالجات، تحرير الذاكرة، **منع تسرب ذاكرة النواة** |\n\n### 4) أصناف الوحدات (القسم 4)\n\n| الصنف | أمثلة |\n|---|---|\n| **Device Drivers** (الأكثر شيوعاً) | `e1000.ko` (Ethernet Intel)، `nvme.ko` (تخزين NVMe) |\n| **File Systems** (فوق **VFS**) | `ext4.ko`، `fat.ko`، `nfs.ko` |\n| **Network Modules** (netfilter، بروتوكولات، تصفية) | `ipv6.ko`، `ip_tables.ko` |\n| **Utility Modules** | التشفير `crypto.ko`، الافتراضية `kvm.ko` |\n\n### 5) الأوامر (القسم 5.1)\n\n| الأمر | الدور |\n|---|---|\n| `lsmod` | قائمة الوحدات المحمّلة |\n| `insmod <file.ko>` | تحميل وحدة **دون حل التبعيات تلقائياً** |\n| `modprobe <name>` | تحميل وحدة **مع تبعياتها تلقائياً** |\n| `rmmod <name>` | إزالة وحدة محمّلة |\n| `modinfo <name>` | معلومات الوحدة: النسخة، الرخصة، المعاملات |\n\n### 6) التبعيات (5.2) والفرق insmod / modprobe (5.3)\n- **التبعية:** وحدة **تحتاج** وحدة أخرى لتعمل. مثال: **A** مشغّل يحتاج دوال توفرها **B** ← A تعتمد على B.\n- **insmod:** المسؤول **يجب أن يحمّل B قبل A** بنفسه. يحمّل من **ملف .ko** مباشرة.\n- **modprobe:** `sudo modprobe module_A` يحمّل **B أولاً ثم A** تلقائياً، باستعمال معلومات التبعية التي يولّدها **depmod**. يحمّل **بالاسم**.\n- مثال: `sudo insmod hello_lkm.ko` (ملف محلي) و `sudo modprobe e1000e` (بالاسم + التبعيات).\n\n### 7) فحص الحالة (5.3 الثاني)\n- `lsmod` ← الوحدات المحمّلة. `modinfo e1000e` ← **البيانات الوصفية**: filename، license، author، description، version، **dependencies**، **parameters**.\n- `dmesg | tail` ← **آخر 10 أسطر** من سجل رسائل النواة: `dmesg` يعرض رسائل النواة (أحداث العتاد، المشغّلات، تحميل/إزالة الوحدات)، `tail` آخر 10 أسطر، و `|` يمرر الناتج.\n\n### 8) المختبر 1: وحدة أساسية (القسم 6)\n```c\n#include <linux/init.h>\n#include <linux/module.h>\n#include <linux/kernel.h>\n#include <linux/printk.h>\n\nMODULE_LICENSE(\"GPL\");\nMODULE_AUTHOR(\"IoT & Cybersecurity Lab\");\nMODULE_DESCRIPTION(\"Academic LKM Example - Master Level\");\nMODULE_VERSION(\"1.0\");\n\nstatic int __init hello_init(void) {\n    pr_info(\"hello_lkm: Dynamic module loaded successfully!\\n\");\n    return 0; // 0 = successful initialization\n}\n\nstatic void __exit hello_exit(void) {\n    pr_info(\"hello_lkm: Resource cleanup complete. Module unloaded.\\n\");\n}\n\nmodule_init(hello_init);\nmodule_exit(hello_exit);\n```\n- `pr_info` يكتب في **kernel ring buffer** (يُقرأ بـ `dmesg`)، وليس `printf`.\n- `__init` و `__exit` تعلّمان دالتي التهيئة والتنظيف، و `module_init` / `module_exit` تسجّلانهما.\n- **Makefile (Kbuild):**\n```makefile\nobj-m += hello_lkm.o\nKDIR := /lib/modules/$(shell uname -r)/build\n\nall:\n\t$(MAKE) -C $(KDIR) M=$(CURDIR) modules\n\nclean:\n\t$(MAKE) -C $(KDIR) M=$(CURDIR) clean\n```\n- **تنبيه الدرس:** المسافات البادئة في Makefile يجب أن تكون **Tab**؛ المسافات العادية تعطي **أخطاء بناء**.\n```bash\nmake                         # 1. compile\nmodinfo hello_lkm.ko         # 2. metadata\nsudo insmod hello_lkm.ko     # 3. load (root)\nlsmod | grep hello_lkm       # 4. loaded?\ndmesg | tail -n 5            #    kernel log\nsudo rmmod hello_lkm         # 5. unload\ndmesg | tail -n 5\nmake clean                   # 6. clean\n```\n\n### 9) المختبر 2: المعاملات (القسم 7)\n- **معاملات الوحدة** تمرر إعدادات **عند الإدخال دون إعادة ترجمة**؛ مهمة في مشغّلات IoT (أرجل العتاد، معرّفات الأجهزة، مستوى التصحيح).\n```c\n#include <linux/moduleparam.h>\n\nstatic int sensor_id = 101;\nstatic char *device_name = \"sensor_node_01\";\nstatic bool debug_mode = false;\n\nmodule_param(sensor_id, int, 0644);\nMODULE_PARM_DESC(sensor_id, \"Unique IoT Sensor Identifier\");\nmodule_param(device_name, charp, 0644);\nMODULE_PARM_DESC(device_name, \"Name of the IoT device node\");\nmodule_param(debug_mode, bool, 0644);\nMODULE_PARM_DESC(debug_mode, \"Enable verbose debugging logs\");\n\nstatic int __init param_init(void) {\n    pr_info(\"param_lkm: Initializing device '%s' (ID: %d, Debug: %s)\\n\",\n            device_name, sensor_id, debug_mode ? \"ON\" : \"OFF\");\n    return 0;\n}\n```\n- `module_param(name, type, perm)`: الأنواع `int`، **`charp`** (سلسلة نصية)، `bool`؛ والصلاحية **0644** تجعل المعامل **قابلاً للكتابة** في sysfs.\n- `MODULE_PARM_DESC` وصف يظهر في `modinfo`.\n```bash\nsudo insmod param_lkm.ko sensor_id=205 device_name=\"gateway_edge_02\" debug_mode=1\ndmesg | tail -n 5\ncat /sys/module/param_lkm/parameters/sensor_id      # 205\necho 300 | sudo tee /sys/module/param_lkm/parameters/sensor_id\ncat /sys/module/param_lkm/parameters/sensor_id      # 300\nsudo rmmod param_lkm\n```\n- المعاملات تظهر **في الزمن الحقيقي** تحت `/sys/module/param_lkm/parameters/`.\n\n### 10) الأمن (القسم 8.1 و 8.2)\nالوحدات تعمل في kernel space **بامتيازات عالية** و**تتقاسم الذاكرة** مع النواة؛ وحدة خاطئة أو خبيثة **تؤثر على النظام كله**.\n\n| الخطر | المعنى |\n|---|---|\n| **Kernel Panic** | خطأ برمجي (وصول ذاكرة غير صالح) **يُسقط النظام** |\n| **Memory Leaks** | عدم تحرير الذاكرة ← تراجع الأداء والاستقرار |\n| **Privilege Escalation** | ثغرة في الوحدة ← المهاجم يحصل على **امتيازات النواة** |\n| **Kernel Rootkits** | وحدة خبيثة **تخفي** عمليات أو ملفات أو نشاطاً شبكياً |\n| آلية الحماية | كيف |\n|---|---|\n| **Module Signing** | توقيعات رقمية للتحقق من أصالة الوحدة؛ مع **`CONFIG_MODULE_SIG_FORCE`** تُرفض الوحدات **بلا توقيع موثوق** |\n| **Secure Boot & Kernel Lockdown** | حماية سلامة النواة وتقييد التعديلات غير المصرح بها (حسب الإعداد) |\n| **Module Loading Restriction** | `kernel.modules_disabled = 1` يمنع تحميل أي وحدة **حتى إعادة التشغيل**؛ **لا رجعة فيه** خلال الإقلاع الحالي |\n\n### 11) تطبيقات IoT والحافة (8.3)\n- الوحدات تدعم **المستشعرات** و**واجهات الاتصال** ومشغّلات العتاد في أجهزة IoT، التي تعمل غالباً **عن بعد بلا مراقبة مباشرة**.\n- **الموثوقية:** مشغّل خاطئ قد **يُسقط البوابة** ويقطع خدماتها. **التحديثات الآمنة:** تحديث الوحدات عن بعد يجب أن يكون **موثَّقاً**. **الحماية:** الوحدات الموقّعة + Secure Boot + تقييد التحميل.\n- **مثال الدرس:** في **الزراعة الذكية**، بوابة لينكس تكلّم المستشعرات عبر مشغّلات النواة؛ مشغّل خاطئ أو خبيث قد **يقطع جمع البيانات** أو **يخترق البوابة**.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 12) مقارنة LKM مع برنامج user space\n\n| | برنامج C عادي | LKM |\n|---|---|---|\n| نقطة الدخول | `main()` | `module_init` / `module_exit` |\n| الطباعة | `printf` (stdio.h) | `pr_info` / `printk` (السجل) |\n| الامتياز | user mode (Ring 3 / EL0) | kernel mode (Ring 0 / EL1) |\n| خطأ ذاكرة | العملية وحدها تموت (segfault) | **النظام كله** (kernel panic / oops) |\n| التشغيل | `./prog` | `insmod` / `modprobe` |\n\n### 13) نقطة دقيقة: فشل module_init\n- إذا أعادت دالة التهيئة قيمة سالبة، **تُلغى العملية ولا تُستدعى `module_exit`**. لذلك يجب على دالة التهيئة نفسها **تحرير ما حجزته** قبل أن تعيد الخطأ. (الدرس يقول «triggers immediate cleanup»: المقصود تنظيف ما حجزته التهيئة، لا استدعاء `hello_exit`.)\n\n### 14) لماذا vermagic؟\n- النواة **ترفض** وحدة مترجمة لنسخة أو إعدادات مختلفة («invalid module format»). لهذا يستعمل Makefile المسار `/lib/modules/$(uname -r)/build` = **رؤوس النواة الجارية نفسها**.\n\n### 15) صلة بالدروس الأخرى\n- الـ LKM مثال حي لـ **الفصل بين user space و kernel space** (الدرس 1): ثغرة فيها تتخطى كل حماية الحلقات.\n- دور المشغّل الأساسي: **«servir d’interface entre matériel et noyau»** (QCM 6 من امتحان 2025/26)."
+ },
+ "example": {
+  "title": "مثال محلول: سيناريو IoT بالمعاملات والتبعيات",
+  "src": "توضيح إضافي مبني على المختبر 2 والقسم 5.2",
+  "md": "**المعطى:** بوابة زراعة ذكية تحتاج مشغّل حساس `soil_drv` يعتمد على وحدة `i2c_core_ext`. يجب ضبط رقم الحساس 12 عند التحميل ثم تغييره إلى 15 دون إعادة تحميل.\n\n1. التحميل مع التبعية تلقائياً: `sudo modprobe soil_drv sensor_id=12` (modprobe يحمّل `i2c_core_ext` أولاً بفضل depmod).\n2. لو استعملنا insmod: `sudo insmod i2c_core_ext.ko` **ثم** `sudo insmod soil_drv.ko sensor_id=12`.\n3. التحقق: `lsmod | grep soil` و `dmesg | tail -n 5`.\n4. التغيير في الزمن الحقيقي (صلاحية 0644): `echo 15 | sudo tee /sys/module/soil_drv/parameters/sensor_id`.\n5. الإزالة: `sudo modprobe -r soil_drv`.\n6. الحماية: النواة مبنية بـ `CONFIG_MODULE_SIG_FORCE` فلا تقبل إلا وحدات موقّعة.\n\n(أسماء الوحدات هنا افتراضية للتدريب.)"
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "دورة حياة LKM (القسم 3)",
+   "nodes": [
+    {
+     "t": "hello_lkm.c",
+     "d": "source, no main()"
+    },
+    {
+     "t": "Kbuild → .ko",
+     "d": "ELF + vermagic"
+    },
+    {
+     "t": "insmod / modprobe",
+     "d": "load"
+    },
+    {
+     "t": "module_init",
+     "d": "0 = success"
+    },
+    {
+     "t": "Loaded",
+     "d": "lsmod, /proc/modules"
+    },
+    {
+     "t": "rmmod",
+     "d": "not in use?"
+    },
+    {
+     "t": "module_exit",
+     "d": "cleanup"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "التبعيات مع modprobe (5.2)",
+   "nodes": [
+    {
+     "t": "depmod",
+     "d": "builds modules.dep"
+    },
+    {
+     "t": "modprobe A",
+     "d": "reads dependencies"
+    },
+    {
+     "t": "load B",
+     "d": "prerequisite first"
+    },
+    {
+     "t": "load A",
+     "d": "then the module"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Modular Monolithic Architecture",
+   "ar": "خدمات النواة في فضاء واحد + وحدات تضاف وتزال أثناء التشغيل."
+  },
+  {
+   "term": "LKM",
+   "ar": "Loadable Kernel Module: ملف .ko يُحمَّل في النواة ديناميكياً."
+  },
+  {
+   "term": ".ko (Kernel Object)",
+   "ar": "ملف ELF قابل لإعادة التوضع، ناتج Kbuild."
+  },
+  {
+   "term": "Kbuild",
+   "ar": "بنية البناء في لينكس لترجمة الوحدات."
+  },
+  {
+   "term": "vermagic",
+   "ar": "وسم توافق الوحدة مع نسخة وإعدادات النواة."
+  },
+  {
+   "term": "insmod",
+   "ar": "تحميل .ko مباشرة دون حل التبعيات."
+  },
+  {
+   "term": "modprobe",
+   "ar": "تحميل بالاسم مع التبعيات (modules.dep)."
+  },
+  {
+   "term": "depmod",
+   "ar": "يولّد معلومات التبعيات modules.dep."
+  },
+  {
+   "term": "rmmod / modprobe -r",
+   "ar": "إزالة وحدة غير مستعملة."
+  },
+  {
+   "term": "lsmod / /proc/modules",
+   "ar": "قائمة الوحدات المحمّلة."
+  },
+  {
+   "term": "modinfo",
+   "ar": "البيانات الوصفية: الرخصة، المؤلف، النسخة، التبعيات، المعاملات."
+  },
+  {
+   "term": "module_init / module_exit",
+   "ar": "تسجيل دالتي التهيئة (constructor) والتنظيف (destructor)."
+  },
+  {
+   "term": "pr_info / dmesg",
+   "ar": "كتابة في سجل النواة / قراءته."
+  },
+  {
+   "term": "module_param",
+   "ar": "تعريف معامل يمرر عند التحميل ويظهر في /sys/module."
+  },
+  {
+   "term": "charp",
+   "ar": "نوع معامل سلسلة نصية (char pointer)."
+  },
+  {
+   "term": "Module signing",
+   "ar": "توقيع رقمي؛ CONFIG_MODULE_SIG_FORCE يرفض غير الموقّع."
+  },
+  {
+   "term": "kernel.modules_disabled",
+   "ar": "=1 يمنع تحميل الوحدات حتى إعادة التشغيل."
+  },
+  {
+   "term": "Kernel rootkit",
+   "ar": "وحدة خبيثة تخفي عمليات أو ملفات أو نشاطاً شبكياً."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "المعمارية الأحادية الوحداتية + تعريف LKM",
+   "count": "تعريفان",
+   "remember": "- الخدمات (مجدول، ذاكرة، شبكة، VFS) في **فضاء نواة واحد** ← أداء.\n- وحدات تضاف/تزال **أثناء التشغيل** دون إعادة ترجمة أو إقلاع ← مرونة.\n- **LKM** = ملف **.ko**، يُحمَّل ديناميكياً، امتيازات النواة، يُزال دون إيقاف النظام.",
+   "exam": "Linux adopte une architecture monolithique modulaire : les services principaux (ordonnanceur, gestion mémoire, pile réseau, VFS) s’exécutent dans un espace d’adressage unique, l’espace noyau, ce qui réduit le coût des changements de contexte et maximise les performances ; des modules indépendants peuvent être ajoutés ou retirés à l’exécution sans recompiler le noyau ni redémarrer. Un LKM (Loadable Kernel Module) est un fichier objet binaire compilé d’extension .ko, chargé dynamiquement dans la mémoire du noyau, exécuté avec les privilèges du noyau et déchargé sans arrêter le système.",
+   "hook": "«كتلة واحدة لكن بأبواب»: أداء الأحادي + مرونة الـ microkernel.",
+   "one": "أحادي + وحدات .ko."
+  },
+  {
+   "id": "m2",
+   "title": "أهداف الوحداتية الأربعة",
+   "count": "4",
+   "remember": "- **مرونة** (دون انقطاع)، **أداء** (في kernel space)، **ذاكرة** (غير المستعمل في القرص)، **صيانة مستقلة**.",
+   "exam": "Objectifs de la modularité : flexibilité et adaptabilité (ajouter des pilotes ou des protocoles à chaud sans interruption de service) ; haute performance (exécution directe en espace noyau, moins de transitions utilisateur/noyau) ; efficacité mémoire (les pilotes inutilisés restent sur le disque, la mémoire n’est allouée qu’aux modules actifs) ; maintenance indépendante (développement, test et débogage indépendants de l’arbre source du noyau).",
+   "hook": "«م أ ذ ص»: مرونة، أداء، ذاكرة، صيانة.",
+   "one": "4 أهداف."
+  },
+  {
+   "id": "m3",
+   "title": "دورة الحياة السبع",
+   "count": "7 مراحل",
+   "remember": "- كود (بلا main وبلا stdio.h) ← Kbuild (.ko + vermagic) ← insmod/modprobe ← **module_init** (0 نجاح، سالب فشل) ← محمّل (lsmod، /proc/modules) ← rmmod (غير مستعمل؟) ← **module_exit** (تنظيف).",
+   "exam": "Cycle de vie d’un LKM : (1) code source sans main() ni stdio.h, avec métadonnées (MODULE_LICENSE) et points d’entrée ; (2) compilation avec Kbuild et un Makefile, produisant un objet ELF relogeable .ko avec les informations vermagic ; (3) chargement par insmod (sans résolution des dépendances) ou modprobe (dépendances via modules.dep) ; (4) initialisation par module_init : 0 signifie succès, une valeur négative (par exemple -EINVAL) annule le chargement ; (5) module actif en espace noyau, visible avec lsmod et /proc/modules ; (6) retrait par rmmod ou modprobe -r, après vérification que le module n’est pas utilisé ; (7) nettoyage par module_exit : désenregistrement, libération de la mémoire, prévention des fuites.",
+   "hook": "«اكتب، ابنِ، أدخل، هيّئ، اشتغل، أزل، نظّف».",
+   "one": "7 مراحل، 0 = نجاح."
+  },
+  {
+   "id": "m4",
+   "title": "insmod مقابل modprobe + الأوامر",
+   "count": "فرق + 5 أوامر",
+   "remember": "- **insmod** ملف .ko، **بلا تبعيات** (حمّل B قبل A بيدك).\n- **modprobe** بالاسم، **تبعيات تلقائية** (depmod ← modules.dep).\n- `lsmod`، `rmmod`، `modinfo`، `dmesg | tail`.",
+   "exam": "insmod charge un module directement depuis son fichier .ko ; les dépendances doivent déjà être chargées par l’administrateur. modprobe charge un module par son nom et résout automatiquement ses dépendances à partir des informations générées par depmod (modules.dep) : si A dépend de B, modprobe charge B puis A. Autres commandes : lsmod (modules chargés), rmmod (retrait), modinfo (licence, auteur, version, dépendances, paramètres) et dmesg | tail (derniers messages du noyau).",
+   "hook": "insmod = «أعطني الملف»، modprobe = «أعطني الاسم وأنا أتكفل بالباقي».",
+   "one": "ملف بلا تبعيات / اسم مع تبعيات."
+  },
+  {
+   "id": "m5",
+   "title": "أصناف الوحدات الأربعة",
+   "count": "4 + أمثلة",
+   "remember": "- **مشغّلات** (e1000، nvme)، **أنظمة ملفات** فوق VFS (ext4، fat، nfs)، **شبكة** (ipv6، ip_tables)، **أدوات** (crypto، kvm).",
+   "exam": "Les modules noyau se classent en : pilotes de périphériques, les plus courants (e1000.ko pour Ethernet Intel, nvme.ko pour le stockage NVMe) ; systèmes de fichiers au-dessus du VFS (ext4.ko, fat.ko, nfs.ko) ; modules réseau (netfilter, protocoles, filtrage : ipv6.ko, ip_tables.ko) ; modules utilitaires (cryptographie crypto.ko, virtualisation kvm.ko).",
+   "hook": "«م م ش أ»: مشغّل، ملفات، شبكة، أدوات.",
+   "one": "4 أصناف بأمثلتها.",
+   "star": true
+  },
+  {
+   "id": "m6",
+   "title": "المعاملات module_param",
+   "count": "صيغة + sysfs",
+   "remember": "- `module_param(sensor_id, int, 0644)` + `MODULE_PARM_DESC`.\n- الأنواع: int، **charp**، bool.\n- `insmod param_lkm.ko sensor_id=205` ← `/sys/module/param_lkm/parameters/sensor_id`؛ 0644 ← قابل للكتابة (`echo 300 | sudo tee …`).",
+   "exam": "Les paramètres de module permettent de passer une configuration au moment du chargement sans recompiler, par exemple des broches matérielles ou un identifiant de capteur IoT. On les déclare avec module_param(nom, type, permissions), par exemple module_param(sensor_id, int, 0644), et on les documente avec MODULE_PARM_DESC ; les types courants sont int, charp et bool. On les passe au chargement : insmod param_lkm.ko sensor_id=205. Ils apparaissent dans /sys/module/param_lkm/parameters/ et, avec la permission 0644, peuvent être modifiés à l’exécution (echo 300 | sudo tee …/sensor_id).",
+   "hook": "معامل = «زر إعداد» على الوحدة، و sysfs = «لوحة الأزرار».",
+   "one": "module_param + /sys/module."
+  },
+  {
+   "id": "m7",
+   "title": "مخاطر الأمن وآليات الحماية",
+   "count": "4 + 3",
+   "remember": "- مخاطر: **kernel panic**، **تسرب ذاكرة**، **رفع امتياز**، **rootkit**.\n- حماية: **توقيع** (`CONFIG_MODULE_SIG_FORCE`)، **Secure Boot + lockdown**، `kernel.modules_disabled = 1` (حتى إعادة التشغيل، لا رجعة).",
+   "exam": "Les modules s’exécutent en espace noyau avec des privilèges élevés et partagent la mémoire du noyau : un module défectueux ou malveillant affecte tout le système. Risques : kernel panic (accès mémoire invalide), fuites mémoire, élévation de privilèges, rootkits noyau qui cachent processus, fichiers ou activité réseau. Protections : signature des modules (avec CONFIG_MODULE_SIG_FORCE, les modules sans signature de confiance sont refusés), Secure Boot et lockdown du noyau, et restriction du chargement avec kernel.modules_disabled = 1, irréversible jusqu’au redémarrage. En IoT, les mises à jour de modules à distance doivent être authentifiées.",
+   "hook": "«ذ ت ر ج» للمخاطر: ذعر (panic)، تسرب، رفع، جذور (rootkit).",
+   "one": "4 مخاطر، 3 حمايات."
+  }
+ ],
+ "mistakes": [
+  "كتابة `main()` أو `#include <stdio.h>` أو `printf` في LKM: الصحيح `module_init` و `pr_info`.",
+  "القول إن **insmod** يحل التبعيات: هذا **modprobe**.",
+  "القول إن **module_init** يعيد 1 عند النجاح: **0 = نجاح**، سالب = فشل.",
+  "استعمال **مسافات** بدل **Tab** في Makefile ← خطأ بناء.",
+  "القول إن LKM يعمل في **user space** أو أن خطأه يقتل عمليته فقط: يعمل في **kernel space** وقد يُسقط النظام.",
+  "القول إن `modules_disabled = 1` يمكن إرجاعه إلى 0: **لا رجعة** حتى إعادة التشغيل.",
+  "القول إن لينكس microkernel لأنه يقبل وحدات: هو **أحادي وحداتي**."
+ ],
+ "think": [
+  {
+   "q": "بوابة IoT في حقل بعيد تستقبل تحديثات مشغّلات عبر الشبكة. ما الخطر وما الإعدادات التي تقترحها؟",
+   "a": "الخطر: مهاجم يرسل وحدة **خبيثة** (rootkit) أو مشغّلاً خاطئاً ← اختراق كامل أو توقف جمع البيانات. الاقتراح: **CONFIG_MODULE_SIG_FORCE** (لا تُقبل إلا الوحدات الموقّعة)، **Secure Boot + lockdown**، تحديثات **موثَّقة**، وبعد تحميل كل المشغّلات اللازمة عند الإقلاع: `kernel.modules_disabled = 1`."
+  },
+  {
+   "q": "لماذا لا تُستعمل `printf` داخل وحدة نواة؟",
+   "a": "لأن `printf` من **glibc** في **user space**، والوحدة لا ترتبط بمكتبات فضاء المستخدم. داخل النواة لا توجد طرفية للعملية؛ تُكتب الرسائل في **سجل النواة** بـ `pr_info` وتُقرأ بـ `dmesg`."
+  }
+ ],
+ "check": [
+  {
+   "id": "os-06-q1",
+   "type": "mcq",
+   "q": "Le rôle principal d’un pilote de périphérique est :",
+   "options": [
+    "Exécuter des applications",
+    "Servir d’interface entre matériel et noyau",
+    "Gérer la mémoire virtuelle",
+    "Planifier les threads"
+   ],
+   "answer": 1,
+   "explain": "سؤال امتحان 2025/26 (QCM 6)."
+  },
+  {
+   "id": "os-06-q2",
+   "type": "mcq",
+   "q": "L’extension d’un module noyau Linux compilé est :",
+   "options": [
+    ".so",
+    ".o",
+    ".ko",
+    ".elf"
+   ],
+   "answer": 2,
+   "explain": ".ko = Kernel Object."
+  },
+  {
+   "id": "os-06-q3",
+   "type": "mcq",
+   "q": "Quelle commande charge un module ET ses dépendances automatiquement ?",
+   "options": [
+    "insmod",
+    "modprobe",
+    "lsmod",
+    "modinfo"
+   ],
+   "answer": 1,
+   "explain": "modprobe (modules.dep من depmod)."
+  },
+  {
+   "id": "os-06-q4",
+   "type": "mcq",
+   "q": "Une fonction module_init qui réussit retourne :",
+   "options": [
+    "1",
+    "-1",
+    "0",
+    "-EINVAL"
+   ],
+   "answer": 2,
+   "explain": "0 = نجاح؛ سالب = فشل."
+  },
+  {
+   "id": "os-06-q5",
+   "type": "tf",
+   "q": "Un LKM contient une fonction main() et peut utiliser stdio.h.",
+   "answer": false,
+   "explain": "خطأ: لا main ولا stdio.h."
+  },
+  {
+   "id": "os-06-q6",
+   "type": "tf",
+   "q": "Après kernel.modules_disabled = 1, on peut réactiver le chargement des modules sans redémarrer.",
+   "answer": false,
+   "explain": "خطأ: لا رجعة حتى إعادة التشغيل."
+  },
+  {
+   "id": "os-06-q7",
+   "type": "mcq",
+   "q": "Où apparaît le paramètre sensor_id du module param_lkm ?",
+   "options": [
+    "/proc/param_lkm/sensor_id",
+    "/sys/module/param_lkm/parameters/sensor_id",
+    "/dev/param_lkm",
+    "/etc/modules/sensor_id"
+   ],
+   "answer": 1,
+   "explain": "sysfs: /sys/module/…/parameters."
+  },
+  {
+   "id": "os-06-q8",
+   "type": "mcq",
+   "q": "Quelle option rejette les modules sans signature de confiance ?",
+   "options": [
+    "CONFIG_MODULES",
+    "CONFIG_MODULE_SIG_FORCE",
+    "kernel.modules_disabled=0",
+    "CONFIG_KALLSYMS"
+   ],
+   "answer": 1,
+   "explain": "CONFIG_MODULE_SIG_FORCE."
+  },
+  {
+   "id": "os-06-q9",
+   "type": "mcq",
+   "q": "ext4.ko, fat.ko et nfs.ko appartiennent à la catégorie :",
+   "options": [
+    "pilotes",
+    "systèmes de fichiers",
+    "modules réseau",
+    "modules utilitaires"
+   ],
+   "answer": 1,
+   "explain": "File systems فوق VFS."
+  },
+  {
+   "id": "os-06-q10",
+   "type": "tf",
+   "q": "Dans un Makefile, les lignes de commande doivent commencer par une tabulation.",
+   "answer": true,
+   "explain": "صحيح (تنبيه الدرس)."
+  },
+  {
+   "id": "os-06-q11",
+   "type": "short",
+   "q": "Différence entre insmod et modprobe ?",
+   "model": "insmod charge directement un fichier .ko sans résoudre les dépendances : les modules requis doivent déjà être chargés. modprobe charge un module par son nom et résout automatiquement ses dépendances grâce aux informations générées par depmod (modules.dep) : il charge d’abord les modules requis, puis le module demandé."
+  },
+  {
+   "id": "os-06-q12",
+   "type": "short",
+   "q": "Citer deux risques de sécurité liés aux LKM et deux mécanismes de protection.",
+   "model": "Risques : kernel panic causé par un accès mémoire invalide, élévation de privilèges, fuites mémoire, rootkits noyau. Protections : signature des modules avec CONFIG_MODULE_SIG_FORCE, Secure Boot et lockdown du noyau, kernel.modules_disabled = 1."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "LKM",
+   "back": "ملف .ko يُحمَّل في النواة أثناء التشغيل"
+  },
+  {
+   "front": "Architecture Linux",
+   "back": "أحادية وحداتية"
+  },
+  {
+   "front": "4 objectifs",
+   "back": "مرونة، أداء، ذاكرة، صيانة مستقلة"
+  },
+  {
+   "front": "Pas de…",
+   "back": "main() و stdio.h"
+  },
+  {
+   "front": "Kbuild produit",
+   "back": ".ko (ELF + vermagic)"
+  },
+  {
+   "front": "insmod / modprobe",
+   "back": "بلا تبعيات / مع تبعيات (depmod)"
+  },
+  {
+   "front": "module_init retourne",
+   "back": "0 نجاح، سالب فشل (-EINVAL)"
+  },
+  {
+   "front": "lsmod",
+   "back": "الوحدات المحمّلة (/proc/modules)"
+  },
+  {
+   "front": "module_param",
+   "back": "(name, type, perm) ← /sys/module/…/parameters"
+  },
+  {
+   "front": "4 catégories",
+   "back": "مشغّلات، أنظمة ملفات، شبكة، أدوات"
+  },
+  {
+   "front": "4 risques",
+   "back": "panic، تسرب، رفع امتياز، rootkit"
+  },
+  {
+   "front": "Protections",
+   "back": "SIG_FORCE، Secure Boot/lockdown، modules_disabled=1"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "1. Modular monolithic architecture",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "2. LKM concept + 4 objectives",
+   "where": "الشرح 2، للحفظ 1 و 2",
+   "ok": true
+  },
+  {
+   "src": "3. Structure, 7 lifecycle stages",
+   "where": "الشرح 3، للحفظ 3، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "4. Categories of modules",
+   "where": "الشرح 4، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "5.1 Commands table",
+   "where": "الشرح 5، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "5.2 Dependencies (A/B, depmod) + 5.3 insmod vs modprobe",
+   "where": "الشرح 6، للحفظ 4، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "5.3 Checking status: lsmod, modinfo fields, dmesg | tail",
+   "where": "الشرح 7",
+   "ok": true
+  },
+  {
+   "src": "6. Lab 1 hello_lkm.c, Makefile, commands",
+   "where": "الشرح 8",
+   "ok": true
+  },
+  {
+   "src": "7. Lab 2 param_lkm.c, sysfs",
+   "where": "الشرح 9، للحفظ 6، المثال",
+   "ok": true
+  },
+  {
+   "src": "8.1 Security risks, 8.2 mechanisms",
+   "where": "الشرح 10، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "8.3 IoT and edge (smart agriculture)",
+   "where": "الشرح 11",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 QCM 6 (pilote)",
+   "where": "الشرح 15، اختبر نفسك 1",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الترقيم: يوجد قسمان برقم **5.3** («Difference Between insmod and modprobe» ثم «Checking Module Status»).",
+  "جدول الأوامر يكتب «**Lsmod**» بحرف كبير: الأمر الصحيح `lsmod`.",
+  "المرحلة 4 تقول إن القيمة السالبة «triggers immediate cleanup»: عند فشل التهيئة **لا تُستدعى module_exit**؛ دالة التهيئة نفسها يجب أن تحرر ما حجزته (الشرح 13).",
+  "مخططات دورة الحياة والتبعيات صور؛ أعدنا رسمها كمخططات."
+ ],
+ "brief": {
+  "minutes": 7,
+  "idea": "**LKM** = ملف `.ko` يُحمَّل في النواة **أثناء التشغيل** بامتيازاتها الكاملة، لذلك خطؤه يُسقط النظام كله.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "دورة حياة الوحدة: 7 مراحل (القسم 3)",
+    "items": [
+     {
+      "t": "كتابة الكود",
+      "d": "لا `main()` ولا `stdio.h`، ونطبع بـ `pr_info`"
+     },
+     {
+      "t": "البناء بـ Kbuild",
+      "d": "الناتج ملف `.ko` فيه vermagic"
+     },
+     {
+      "t": "التحميل: insmod أو modprobe",
+      "tone": "blue"
+     },
+     {
+      "t": "module_init",
+      "d": "يعيد 0 عند النجاح، وقيمة سالبة عند الفشل",
+      "tone": "blue"
+     },
+     {
+      "t": "محمّل",
+      "d": "يظهر في `lsmod` و `/proc/modules`",
+      "tone": "green"
+     },
+     {
+      "t": "rmmod",
+      "d": "فقط إن لم تكن مستعملة"
+     },
+     {
+      "t": "module_exit",
+      "d": "التنظيف"
+     }
+    ]
+   },
+   {
+    "kind": "compare",
+    "title": "insmod مقابل modprobe",
+    "cols": [
+     {
+      "t": "insmod",
+      "items": [
+       "يأخذ **ملف** .ko",
+       "**لا يحل** التبعيات",
+       "حمّل B قبل A بيدك"
+      ]
+     },
+     {
+      "t": "modprobe",
+      "tone": "blue",
+      "items": [
+       "يأخذ **اسم** الوحدة",
+       "يحل التبعيات **تلقائياً**",
+       "depmod ← modules.dep"
+      ]
+     }
+    ]
+   },
+   {
+    "kind": "compare",
+    "title": "أصناف الوحدات الأربعة",
+    "cols": [
+     {
+      "t": "مشغّلات",
+      "tone": "blue",
+      "items": [
+       "e1000، nvme"
+      ]
+     },
+     {
+      "t": "أنظمة ملفات",
+      "tone": "green",
+      "items": [
+       "ext4، fat، nfs",
+       "تعمل فوق VFS"
+      ]
+     },
+     {
+      "t": "شبكة",
+      "tone": "amber",
+      "items": [
+       "ipv6، ip_tables"
+      ]
+     },
+     {
+      "t": "أدوات",
+      "tone": "purple",
+      "items": [
+       "crypto، kvm"
+      ]
+     }
+    ]
+   },
+   {
+    "kind": "compare",
+    "title": "الأمن",
+    "cols": [
+     {
+      "t": "المخاطر",
+      "tone": "red",
+      "items": [
+       "kernel panic",
+       "تسرب ذاكرة",
+       "رفع امتياز",
+       "rootkit"
+      ]
+     },
+     {
+      "t": "الحماية",
+      "tone": "green",
+      "items": [
+       "توقيع الوحدات",
+       "Secure Boot + lockdown",
+       "منع التحميل: `modules_disabled = 1`، لا رجعة حتى إعادة التشغيل"
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   {
+    "t": "الأصناف الأربعة بأمثلتها: مشغّلات، أنظمة ملفات، شبكة، أدوات.",
+    "star": true
+   },
+   {
+    "t": "لينكس **أحادي وحداتي**: الخدمات في فضاء نواة واحد (أداء) + وحدات تضاف وتزال أثناء التشغيل (مرونة)."
+   },
+   {
+    "t": "4 أهداف للوحداتية: مرونة، أداء، توفير الذاكرة، صيانة مستقلة."
+   },
+   {
+    "t": "المعاملات تُعرَّف بـ `module_param` وتظهر في المجلد `/sys/module/`."
+   },
+   {
+    "t": "أوامر: `lsmod`، `rmmod`، `modinfo`، `dmesg | tail`."
+   }
+  ],
+  "traps": [
+   "القول إن **insmod** يحل التبعيات: هذا **modprobe**.",
+   "القول إن **module_init** يعيد 1 عند النجاح: **0 = نجاح**.",
+   "استعمال **مسافات** بدل **Tab** في Makefile: خطأ في البناء."
+  ],
+  "lesson": [
+   {
+    "h": "ما هي الوحدة القابلة للتحميل؟",
+    "md": "لينكس نواة أحادية، لكن يمكن أن نضيف إليها كوداً **أثناء التشغيل** دون إعادة الإقلاع: هذه هي الوحدة LKM، وهي ملف `.ko`. تعمل بامتيازات النواة الكاملة، ونزيلها متى شئنا. أهدافها: مرونة، أداء، توفير الذاكرة، صيانة مستقلة."
+   },
+   {
+    "h": "دورة الحياة",
+    "md": "نكتب الكود بلا `main()`، ونبنيه بـ Kbuild فنحصل على ملف `.ko`. نحمّله بـ insmod أو modprobe فتُنفَّذ الدالة module_init، وترجع 0 عند النجاح. يبقى محمّلاً ويظهر في lsmod، ثم نزيله بـ rmmod فتُنفَّذ module_exit للتنظيف.",
+    "v": 0
+   },
+   {
+    "h": "الأمران insmod و modprobe",
+    "md": "الأمر insmod يأخذ **ملفاً** ولا يحل التبعيات: إذا احتاجت الوحدة A إلى B فحمّل B بيدك أولاً. أما modprobe فيأخذ **اسم** الوحدة ويحمّل تبعياتها تلقائياً من الملف modules.dep الذي يبنيه depmod.",
+    "v": 1
+   },
+   {
+    "h": "أصناف الوحدات",
+    "md": "أربعة أصناف: **مشغّلات** الأجهزة، **أنظمة ملفات** فوق VFS، وحدات **شبكة**، و**أدوات** مثل التشفير و kvm. جاء في امتحان 2025/26.",
+    "v": 2
+   },
+   {
+    "h": "المعاملات",
+    "md": "يمكن أن نمرّر قيمة للوحدة عند تحميلها، مثلاً `sensor_id=205`، بعد تعريفها في الكود بـ `module_param`. وتظهر القيمة بعدها تحت `/sys/module/`."
+   },
+   {
+    "h": "الأمن",
+    "md": "الوحدة تعمل في فضاء النواة: إذا كانت خاطئة أسقطت النظام، وإذا كانت خبيثة صارت rootkit. الحماية: توقيع الوحدات، و Secure Boot مع lockdown، أو منع أي تحميل جديد بـ `modules_disabled = 1` حتى إعادة التشغيل.",
+    "v": 3
+   }
+  ]
+ }
+}

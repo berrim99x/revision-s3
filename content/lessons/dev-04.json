@@ -1,0 +1,586 @@
+{
+ "id": "dev-04",
+ "module": "dev",
+ "n": 4,
+ "title": "البروتوكولات ومعالجة البيانات: MQTT و HTTP، حساب معدل البيانات، الطوابع الزمنية والبيانات الضائعة",
+ "titleSrc": "Chapter 4 — IoT Application Development (headings) + Ch. 1 connectivity layer + Part B of the 1-hour tests",
+ "source": {
+  "file": "Course_s_support.pdf + 1-hour exams (Embedded Systems / IoT / CPS)",
+  "pages": "Ch. 1 p. 9–10, Ch. 4 p. 14",
+  "teacher": "current",
+  "label": "Chapter 4 + tests"
+ },
+ "scope": "in",
+ "kinds": [
+  "concepts",
+  "comparison",
+  "exercises",
+  "formulas"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**Part B (6 نقاط) في امتحاني الساعة كله هنا:** topic وتسلسل topics، **retained**، **QoS 0 مقابل 1**، **payload مقابل metadata**، **ACK**، **JSON مقابل binary**، **حساب معدل البيانات** (bytes/s، kbit/s، التجميع)، **الطوابع الزمنية** (drift، end-to-end delay)، و**seq** لكشف الضياع وإعادة الترتيب. وفي Part A: **MQTT مقابل HTTP/REST** (2 نقاط). امتحان 2025/26 طلب **Wi-Fi + MQTT + topics** (2 نقاط).",
+ "idea": "**البروتوكول = لغة الكلام بين الأجهزة.** في IoT أشهرها **MQTT**: الأجهزة **تنشر** رسائل على **topics** في **broker**، والمهتمون **يشتركون** فيها؛ مع **QoS** و**retained**. **HTTP/REST** طلب ورد، عالمي وسهل. ثم **البيانات نفسها**: ما الـ **payload** وما الـ **metadata**، كم **byte في الثانية** نرسل، وكيف نتعامل مع **الوقت** و**الرسائل الضائعة أو غير المرتبة** (رقم تسلسل **seq**).",
+ "quick": [
+  "MQTT · CoAP · HTTP/REST · AMQP",
+  "Broker",
+  "Publish / subscribe",
+  "Topic",
+  "Wildcards + و #",
+  "Retained message",
+  "QoS 0 / 1 / 2",
+  "Last Will",
+  "MQTT مقابل HTTP",
+  "CoAP فوق UDP",
+  "Node-RED",
+  "Payload مقابل metadata",
+  "ACK",
+  "JSON مقابل binary",
+  "معدل البيانات = حجم × عدد",
+  "kbit/s = B/s × 8 / 1000",
+  "التجميع (batching)",
+  "Clock drift",
+  "End-to-end delay",
+  "seq: ضياع وإعادة ترتيب",
+  "البيانات الضائعة"
+ ],
+ "analogy": "**MQTT = لوحة إعلانات في بهو الجامعة (الـ broker).**\n- الأستاذ **يعلّق** ورقة تحت عنوان «Master2/IoT/exams» (**publish على topic**) دون أن يعرف من سيقرأ.\n- كل طالب **يتابع** العناوين التي تهمه (**subscribe**)؛ «Master2/#» = كل ما يخص الماستر 2.\n- الورقة الأخيرة **تبقى معلّقة** لمن يأتي لاحقاً (**retained**).\n- **QoS 1** = «وقّع أنك استلمت»؛ **QoS 0** = ورقة في الهواء.\n**HTTP = شبّاك الإدارة:** تسأل فتُجاب، سؤالاً بسؤال.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 0) ماذا يقول ملف الأستاذ؟\n- **طبقة الاتصال (الفصل 1):** روابط **محلية** (BLE، Zigbee/Thread، Wi-Fi، Ethernet)، روابط **واسعة** (LTE/5G، NB-IoT/LTE-M، LoRaWAN، satellite)، و**بروتوكولات تطبيق: MQTT، CoAP، HTTP/REST، AMQP**.\n- **الموثوقية (الفصل 1):** **QoS**، **retries**، **idempotency**. **خدمات البيانات:** ingestion، تخزين **time-series**، stream processing.\n- **الفصل 4 (عناوين فقط):** 4.1 لغات البرمجة (Python، C، C++، Java…)، 4.2 **مكتبات وأطر: MQTT، CoAP، Node-RED**، 4.3 برمجة الحساسات والمشغلات. `[ناقص: يحتاج المصدر]`\n- **من الحل النموذجي 2025/26:** Wi-Fi إلى الـ router، **MQTT (publish/subscribe)**، topics مثل `parking/gate/cmd` (الدرس 3).\n\n<span class=\"label-extra\">توضيح إضافي</span> كل ما يلي **ليس في ملف الأستاذ**، لكنه **أسئلة Part B** في امتحاني الساعة. المصدر: المعرفة العامة بهذه البروتوكولات، والأرقام محسوبة ومتحقق منها.\n\n### 1) MQTT: الأساس\n- **Broker:** خادم وسيط (مثلاً **Mosquitto**) يستقبل الرسائل ويوزّعها.\n- **Client:** أي جهاز أو برنامج يتصل بالـ broker: **publisher** (ينشر) و/أو **subscriber** (يشترك).\n- **Topic:** **اسم نصي هرمي** (مستويات مفصولة بـ `/`) يصف **نوع الرسالة ومصدرها**؛ الـ broker يوصل كل رسالة لمن اشترك في topic مطابق.\n- **مثال campus (سؤال الامتحان A):** `campus/<building>/<room>/<sensor>`\n  - `campus/B1/R101/temperature`، `campus/B1/R101/humidity`، `campus/B2/R205/co2`\n- **Wildcards (للاشتراك فقط):** `+` = **مستوى واحد**: `campus/B1/+/temperature` = حرارة كل غرف B1. `#` = **كل المستويات الباقية** (في الآخر فقط): `campus/B1/#` = كل حساسات B1.\n- **الفائدة:** **فصل** المنتج عن المستهلك: الحساس لا يعرف من يقرأ، ويمكن إضافة dashboard أو قاعدة بيانات دون تغيير الحساس (المخطط 1).\n\n### 2) Retained message و QoS\n- **Retained message:** الـ broker **يحفظ آخر رسالة** retained على الـ topic، ويرسلها **فوراً** لكل مشترك جديد. **الاستعمال:** «**آخر حالة معروفة**» (حالة البوابة، آخر حرارة) دون انتظار القياس التالي. (لا تستعمله للأوامر، الدرس 3.)\n- **QoS** (المخطط 2):\n  - **QoS 0, at most once:** رسالة PUBLISH **بلا تأكيد**؛ قد **تضيع**، لا تكرار، الأسرع والأخف. يناسب telemetry متكرر (القيمة التالية تأتي بعد قليل).\n  - **QoS 1, at least once:** المستقبِل يرد **PUBACK**؛ إن لم يصل، يعيد المرسِل الإرسال. **لا تضيع** لكن **قد تتكرر** ← اجعل المعالجة **idempotent** أو استعمل seq.\n  - **QoS 2, exactly once:** 4 رسائل (PUBLISH، PUBREC، PUBREL، PUBCOMP): **مرة واحدة بالضبط**، الأثقل والأبطأ.\n- **Last Will and Testament (LWT):** رسالة يسجلها الـ client عند الاتصال؛ ينشرها الـ broker إذا **انقطع الجهاز فجأة** ← كشف الأجهزة الميتة (مثلاً `device/42/status = offline`).\n\n### 3) MQTT مقابل HTTP/REST للـ telemetry (سؤال الامتحان A)\n\n| | **MQTT** | **HTTP / REST** |\n|---|---|---|\n| النموذج | **publish / subscribe** عبر **broker** | **request / response** (client ← server) |\n| الاتصال | اتصال TCP **دائم** (port 1883، أو 8883 مع TLS) | طلب مستقل في كل مرة (stateless) |\n| الرأس (header) | صغير جداً (fixed header **2 bytes** كحد أدنى) | كبير (نص headers في كل طلب) |\n| الاتجاه | **push**: البيانات تصل فور نشرها | الـ client **يسأل** (polling) أو يرسل |\n| الموثوقية المدمجة | **QoS 0/1/2**، **retained**، **Last Will** | لا شيء خاص؛ إعادة المحاولة على عاتق التطبيق |\n| الأدوات | يحتاج broker ومكتبة MQTT | **في كل مكان**: متصفح، curl، كل لغة، proxies و firewalls |\n| يناسب | **telemetry** متكرر وصغير، أجهزة مقيدة، شبكة ضعيفة، مستهلكون كثيرون | **أوامر/إعدادات/استعلامات**، واجهات **REST API** للتكامل، تحميل ملفات |\n\n- **ميزتان لـ MQTT:** 1) **overhead صغير** واتصال دائم: مناسب لرسائل صغيرة كثيرة وأجهزة بطاقة وشبكة محدودة. 2) **publish/subscribe**: push فوري لعدة مستهلكين مع **QoS** و retained و LWT.\n- **ميزتان لـ HTTP:** 1) **عالمي**: كل لغة، كل متصفح، يمر عبر proxies و firewalls، سهل التجربة بـ curl. 2) **طلب/رد** مناسب للأوامر والاستعلامات والتكامل مع **REST APIs** والـ cloud، **بلا broker**.\n\n### 4) CoAP، AMQP، Node-RED (أسماء في الدرس)\n- **CoAP:** مثل REST (GET، POST، PUT، DELETE) لكن فوق **UDP** وبرسائل صغيرة، للأجهزة **المقيدة جداً**. رسائل **CON** (تحتاج ACK) و **NON** (بلا ACK)؛ خيار **Observe** ليصلك التغيير دون polling.\n- **AMQP:** رسائل **مؤسسات**: exchanges و **queues** (مثلاً RabbitMQ)؛ أثقل، لكن توجيه وضمانات قوية في الـ back-end.\n- **Node-RED:** أداة **برمجة مرئية بالتدفقات (flows)** في المتصفح: تربط «nodes» (MQTT in ← function ← dashboard / database) دون كتابة برنامج كامل.\n\n### 5) Payload، metadata، ACK، JSON مقابل binary (سؤال الامتحان B)\n- **Payload:** **البيانات نفسها** التي تهم التطبيق. مثال: `23.5` (درجة الحرارة).\n- **Metadata:** **بيانات عن البيانات**: device id، **timestamp**، الوحدة (°C)، **seq**، الموقع، نسخة الـ firmware.\n- **ACK (acknowledgement):** رسالة يرسلها المستقبِل ليؤكد **الاستلام**. إذا لم يصل ACK قبل **timeout**، يعيد المرسِل الإرسال ← **موثوقية** وكشف الضياع. **الثمن:** حركة إضافية، تأخير، و**تكرار ممكن** (يُحل بـ seq).\n- **JSON مقابل binary:**\n  - `{\"id\":7,\"t\":1712345678,\"v\":23.5}` = **32 bytes** بـ JSON، بينما binary (id 2 + time 4 + float 4) = **10 bytes**.\n  - **JSON:** مقروء، يصف نفسه، سهل التصحيح والتكامل؛ **لكن** أكبر (أكثر bandwidth وطاقة) وتحليله أثقل على الـ MCU.\n  - **Binary** (struct، CBOR، Protobuf): **صغير وسريع**؛ **لكن** يحتاج **اتفاقاً على الشكل (schema)** في الطرفين، صعب القراءة، وتغيير الشكل (versioning) أصعب.\n\n### 6) حساب معدل البيانات (سؤالا الامتحانين)\n**الطريقة:** حجم الرسالة = **payload + overhead** ← معدل البيانات = **حجم الرسالة × عدد الرسائل في الثانية** ← kbit/s = **B/s × 8 / 1000**.\n\n| | **امتحان الساعة A** | **امتحان الساعة B** |\n|---|---|---|\n| حجم الرسالة | payload 4 + 4 + 2 = 10، + overhead 14 = **24 B** | 6 + 2 + 2 + 2 = 12، + radio 9 = **21 B** |\n| عدد الرسائل في الثانية | 20 Hz ← **20** | كل 100 ms ← **10** |\n| (a) bytes/s | 24 × 20 = **480 B/s** | 21 × 10 = **210 B/s** |\n| (b) kbit/s | 480 × 8 / 1000 = **3.84 kbit/s** | 210 × 8 / 1000 = **1.68 kbit/s** |\n| (c) التجميع | 10 عيّنات: 10 × 10 + 14 = 114 B، رسالتان/ثانية ← **228 B/s** | 5 قيم: 6 + 2 + 5 × 2 + 2 + 9 = 29 B، رسالتان/ثانية ← **58 B/s** |\n| النسبة من الأصل | 228 / 480 ≈ **48%** | 58 / 210 ≈ **28%** |\n\n- **لماذا ينقص التجميع المعدل؟** لأن الـ **overhead يُدفع مرة لكل رسالة**؛ التجميع يدفعه مرة لعدة قيم.\n- **الثمن:** **تأخير** (القيمة الأولى تنتظر حتى تكتمل الدفعة)، وضياع رسالة واحدة = ضياع **كل** قيمها.\n- **ملاحظة A (c):** فرضنا أن الـ payload كاملاً (10 bytes) يتكرر لكل عيّنة. إذا أُرسل device id **مرة واحدة** في الدفعة: 10 × 8 + 2 + 14 = 96 B ← **192 B/s**. اكتب فرضيتك في الورقة.\n- **ملاحظة kbit:** نستعمل 1 kbit = **1000 bit** (المعيار في الشبكات). بـ 1024: 3.75 و 1.64 kbit/s.\n\n### 7) الطوابع الزمنية: drift و end-to-end delay (سؤال الامتحان A)\n**الأعمدة:** `pc_timestamp` (ساعة الـ PC عند **الاستقبال**)، `device_ms` (عدّاد الجهاز، مثل `millis()` منذ التشغيل)، `value`.\n- **(a) لماذا ينحرفان (drift)؟**\n  1. **ساعتان مختلفتان:** كل كريستال (oscillator) له خطأ صغير ويتأثر بالحرارة ← تسيران بسرعتين مختلفتين قليلاً.\n  2. **device_ms يعود إلى 0** عند إعادة التشغيل، و `millis()` (32 bit) **يلتف** بعد نحو **49.7 يوماً**.\n  3. ساعة الـ PC **تُعدَّل** (NTP)، و**تأخير النقل متغير** (buffers، Wi-Fi، retries).\n- **(b) تقدير التأخير end-to-end:** نأخذ أول سطر مرجعاً ونحسب لكل سطر: **(pc − pc₀) − (dev − dev₀)** = التأخير **مقارنة بالسطر الأول** (نفترض أن أول رسالة أخذت أقل تأخير). مثال:\n\n| pc_timestamp (s) | device_ms | التأخير النسبي |\n|---|---|---|\n| 1000.050 | 0 | **0 ms** (مرجع) |\n| 1000.565 | 500 | 515 − 500 = **15 ms** |\n| 1001.052 | 1000 | 1002 − 1000 = **2 ms** |\n| 1001.590 | 1500 | 1540 − 1500 = **40 ms** |\n\n  - **طريقة بديلة:** **ساعات متزامنة** (NTP على الجهاز): الجهاز يرسل وقته UTC، والتأخير = pc_timestamp − device_time. أو **ping/echo**: التأخير ≈ **RTT / 2**.\n- **(c) تحسين السجل:** أضف **seq** و **device_id**، **timestamp UTC متزامن** (ISO 8601)، الوحدة، نسخة الـ firmware، وسجّل أحداث **إعادة التشغيل**.\n\n### 8) الترتيب، الضياع، و seq (سؤالا الامتحانين)\n- **(B-a) لماذا تصل الرسائل بغير ترتيب؟** رسالة ضاعت ثم **أُعيد إرسالها** فوصلت بعد التي تليها؛ **مسارات** أو **طوابير (buffers)** مختلفة في gateway أو الشبكة؛ معالجة متوازية في الخادم.\n- **(B-b) كيف يساعد seq؟** الجهاز يرقّم الرسائل 1، 2، 3…:\n  - **فجوة** (41، 42، **44**) ← الرسالة **43 ضاعت**.\n  - **رقم أصغر من السابق** ← **إعادة ترتيب**: رتّب بـ seq لا بـ server_time.\n  - **رقم مكرر** ← **نسخة مكررة** (بسبب retry): احذفها.\n- **(B-c) حقل إضافي:** **device_id**، **device_timestamp**، firmware version، gateway id، **RSSI** (قوة الإشارة)، عدّاد إعادة التشغيل.\n- **(A C3) كشف البيانات الضائعة** (قياس كل 500 ms): **seq** (فجوات)، أو **timeout**: لا رسالة خلال مثلاً 2 × 500 ms ← «missing»؛ أو **heartbeat / LWT**.\n- **التعامل معها:** علّمها **missing (NaN)** ولا تضع **0**؛ **interpolation** أو **آخر قيمة (hold)** مع علامة؛ استبعدها من المتوسطات؛ في **التحكم**: إذا صارت البيانات **قديمة (stale)** أكثر من timeout ← **حالة آمنة (fail-safe)**؛ أو **buffer** في الجهاز وإعادة الإرسال.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 0) ماذا يقول ملف الأستاذ؟\n- **طبقة الاتصال (الفصل 1):** روابط **محلية** (BLE، Zigbee/Thread، Wi-Fi، Ethernet)، روابط **واسعة** (LTE/5G، NB-IoT/LTE-M، LoRaWAN، satellite)، و**بروتوكولات تطبيق: MQTT، CoAP، HTTP/REST، AMQP**.\n- **الموثوقية (الفصل 1):** **QoS**، **retries**، **idempotency**. **خدمات البيانات:** ingestion، تخزين **time-series**، stream processing.\n- **الفصل 4 (عناوين فقط):** 4.1 لغات البرمجة (Python، C، C++، Java…)، 4.2 **مكتبات وأطر: MQTT، CoAP، Node-RED**، 4.3 برمجة الحساسات والمشغلات. `[ناقص: يحتاج المصدر]`\n- **من الحل النموذجي 2025/26:** Wi-Fi إلى الـ router، **MQTT (publish/subscribe)**، topics مثل `parking/gate/cmd` (الدرس 3).\n\n<span class=\"label-extra\">توضيح إضافي</span> كل ما يلي **ليس في ملف الأستاذ**، لكنه **أسئلة Part B** في امتحاني الساعة. المصدر: المعرفة العامة بهذه البروتوكولات، والأرقام محسوبة ومتحقق منها.\n\n### 1) MQTT: الأساس\n- **Broker:** خادم وسيط (مثلاً **Mosquitto**) يستقبل الرسائل ويوزّعها.\n- **Client:** أي جهاز أو برنامج يتصل بالـ broker: **publisher** (ينشر) و/أو **subscriber** (يشترك).\n- **Topic:** **اسم نصي هرمي** (مستويات مفصولة بـ `/`) يصف **نوع الرسالة ومصدرها**؛ الـ broker يوصل كل رسالة لمن اشترك في topic مطابق.\n- **مثال campus (سؤال الامتحان A):** `campus/<building>/<room>/<sensor>`\n  - `campus/B1/R101/temperature`، `campus/B1/R101/humidity`، `campus/B2/R205/co2`\n- **Wildcards (للاشتراك فقط):** `+` = **مستوى واحد**: `campus/B1/+/temperature` = حرارة كل غرف B1. `#` = **كل المستويات الباقية** (في الآخر فقط): `campus/B1/#` = كل حساسات B1.\n- **الفائدة:** **فصل** المنتج عن المستهلك: الحساس لا يعرف من يقرأ، ويمكن إضافة dashboard أو قاعدة بيانات دون تغيير الحساس (المخطط 1).\n\n### 2) Retained message و QoS\n- **Retained message:** الـ broker **يحفظ آخر رسالة** retained على الـ topic، ويرسلها **فوراً** لكل مشترك جديد. **الاستعمال:** «**آخر حالة معروفة**» (حالة البوابة، آخر حرارة) دون انتظار القياس التالي. (لا تستعمله للأوامر، الدرس 3.)\n- **QoS** (المخطط 2):\n  - **QoS 0, at most once:** رسالة PUBLISH **بلا تأكيد**؛ قد **تضيع**، لا تكرار، الأسرع والأخف. يناسب telemetry متكرر (القيمة التالية تأتي بعد قليل).\n  - **QoS 1, at least once:** المستقبِل يرد **PUBACK**؛ إن لم يصل، يعيد المرسِل الإرسال. **لا تضيع** لكن **قد تتكرر** ← اجعل المعالجة **idempotent** أو استعمل seq.\n  - **QoS 2, exactly once:** 4 رسائل (PUBLISH، PUBREC، PUBREL، PUBCOMP): **مرة واحدة بالضبط**، الأثقل والأبطأ.\n- **Last Will and Testament (LWT):** رسالة يسجلها الـ client عند الاتصال؛ ينشرها الـ broker إذا **انقطع الجهاز فجأة** ← كشف الأجهزة الميتة (مثلاً `device/42/status = offline`).\n\n### 3) MQTT مقابل HTTP/REST للـ telemetry (سؤال الامتحان A)\n\n| | **MQTT** | **HTTP / REST** |\n|---|---|---|\n| النموذج | **publish / subscribe** عبر **broker** | **request / response** (client ← server) |\n| الاتصال | اتصال TCP **دائم** (port 1883، أو 8883 مع TLS) | طلب مستقل في كل مرة (stateless) |\n| الرأس (header) | صغير جداً (fixed header **2 bytes** كحد أدنى) | كبير (نص headers في كل طلب) |\n| الاتجاه | **push**: البيانات تصل فور نشرها | الـ client **يسأل** (polling) أو يرسل |\n| الموثوقية المدمجة | **QoS 0/1/2**، **retained**، **Last Will** | لا شيء خاص؛ إعادة المحاولة على عاتق التطبيق |\n| الأدوات | يحتاج broker ومكتبة MQTT | **في كل مكان**: متصفح، curl، كل لغة، proxies و firewalls |\n| يناسب | **telemetry** متكرر وصغير، أجهزة مقيدة، شبكة ضعيفة، مستهلكون كثيرون | **أوامر/إعدادات/استعلامات**، واجهات **REST API** للتكامل، تحميل ملفات |\n\n- **ميزتان لـ MQTT:** 1) **overhead صغير** واتصال دائم: مناسب لرسائل صغيرة كثيرة وأجهزة بطاقة وشبكة محدودة. 2) **publish/subscribe**: push فوري لعدة مستهلكين مع **QoS** و retained و LWT.\n- **ميزتان لـ HTTP:** 1) **عالمي**: كل لغة، كل متصفح، يمر عبر proxies و firewalls، سهل التجربة بـ curl. 2) **طلب/رد** مناسب للأوامر والاستعلامات والتكامل مع **REST APIs** والـ cloud، **بلا broker**.\n\n### 4) CoAP، AMQP، Node-RED (أسماء في الدرس)\n- **CoAP:** مثل REST (GET، POST، PUT، DELETE) لكن فوق **UDP** وبرسائل صغيرة، للأجهزة **المقيدة جداً**. رسائل **CON** (تحتاج ACK) و **NON** (بلا ACK)؛ خيار **Observe** ليصلك التغيير دون polling.\n- **AMQP:** رسائل **مؤسسات**: exchanges و **queues** (مثلاً RabbitMQ)؛ أثقل، لكن توجيه وضمانات قوية في الـ back-end.\n- **Node-RED:** أداة **برمجة مرئية بالتدفقات (flows)** في المتصفح: تربط «nodes» (MQTT in ← function ← dashboard / database) دون كتابة برنامج كامل.\n\n### 5) Payload، metadata، ACK، JSON مقابل binary (سؤال الامتحان B)\n- **Payload:** **البيانات نفسها** التي تهم التطبيق. مثال: `23.5` (درجة الحرارة).\n- **Metadata:** **بيانات عن البيانات**: device id، **timestamp**، الوحدة (°C)، **seq**، الموقع، نسخة الـ firmware.\n- **ACK (acknowledgement):** رسالة يرسلها المستقبِل ليؤكد **الاستلام**. إذا لم يصل ACK قبل **timeout**، يعيد المرسِل الإرسال ← **موثوقية** وكشف الضياع. **الثمن:** حركة إضافية، تأخير، و**تكرار ممكن** (يُحل بـ seq).\n- **JSON مقابل binary:**\n  - `{\"id\":7,\"t\":1712345678,\"v\":23.5}` = **32 bytes** بـ JSON، بينما binary (id 2 + time 4 + float 4) = **10 bytes**.\n  - **JSON:** مقروء، يصف نفسه، سهل التصحيح والتكامل؛ **لكن** أكبر (أكثر bandwidth وطاقة) وتحليله أثقل على الـ MCU.\n  - **Binary** (struct، CBOR، Protobuf): **صغير وسريع**؛ **لكن** يحتاج **اتفاقاً على الشكل (schema)** في الطرفين، صعب القراءة، وتغيير الشكل (versioning) أصعب.\n\n### 6) حساب معدل البيانات (سؤالا الامتحانين)\n**الطريقة:** حجم الرسالة = **payload + overhead** ← معدل البيانات = **حجم الرسالة × عدد الرسائل في الثانية** ← kbit/s = **B/s × 8 / 1000**.\n\n| | **امتحان الساعة A** | **امتحان الساعة B** |\n|---|---|---|\n| حجم الرسالة | payload 4 + 4 + 2 = 10، + overhead 14 = **24 B** | 6 + 2 + 2 + 2 = 12، + radio 9 = **21 B** |\n| عدد الرسائل في الثانية | 20 Hz ← **20** | كل 100 ms ← **10** |\n| (a) bytes/s | 24 × 20 = **480 B/s** | 21 × 10 = **210 B/s** |\n| (b) kbit/s | 480 × 8 / 1000 = **3.84 kbit/s** | 210 × 8 / 1000 = **1.68 kbit/s** |\n| (c) التجميع | 10 عيّنات: 10 × 10 + 14 = 114 B، رسالتان/ثانية ← **228 B/s** | 5 قيم: 6 + 2 + 5 × 2 + 2 + 9 = 29 B، رسالتان/ثانية ← **58 B/s** |\n| النسبة من الأصل | 228 / 480 ≈ **48%** | 58 / 210 ≈ **28%** |\n\n- **لماذا ينقص التجميع المعدل؟** لأن الـ **overhead يُدفع مرة لكل رسالة**؛ التجميع يدفعه مرة لعدة قيم.\n- **الثمن:** **تأخير** (القيمة الأولى تنتظر حتى تكتمل الدفعة)، وضياع رسالة واحدة = ضياع **كل** قيمها.\n- **ملاحظة A (c):** فرضنا أن الـ payload كاملاً (10 bytes) يتكرر لكل عيّنة. إذا أُرسل device id **مرة واحدة** في الدفعة: 10 × 8 + 2 + 14 = 96 B ← **192 B/s**. اكتب فرضيتك في الورقة.\n- **ملاحظة kbit:** نستعمل 1 kbit = **1000 bit** (المعيار في الشبكات). بـ 1024: 3.75 و 1.64 kbit/s.\n\n### 7) الطوابع الزمنية: drift و end-to-end delay (سؤال الامتحان A)\n**الأعمدة:** `pc_timestamp` (ساعة الـ PC عند **الاستقبال**)، `device_ms` (عدّاد الجهاز، مثل `millis()` منذ التشغيل)، `value`.\n- **(a) لماذا ينحرفان (drift)؟**\n  1. **ساعتان مختلفتان:** كل كريستال (oscillator) له خطأ صغير ويتأثر بالحرارة ← تسيران بسرعتين مختلفتين قليلاً.\n  2. **device_ms يعود إلى 0** عند إعادة التشغيل، و `millis()` (32 bit) **يلتف** بعد نحو **49.7 يوماً**.\n  3. ساعة الـ PC **تُعدَّل** (NTP)، و**تأخير النقل متغير** (buffers، Wi-Fi، retries).\n- **(b) تقدير التأخير end-to-end:** نأخذ أول سطر مرجعاً ونحسب لكل سطر: **(pc − pc₀) − (dev − dev₀)** = التأخير **مقارنة بالسطر الأول** (نفترض أن أول رسالة أخذت أقل تأخير). مثال:\n\n| pc_timestamp (s) | device_ms | التأخير النسبي |\n|---|---|---|\n| 1000.050 | 0 | **0 ms** (مرجع) |\n| 1000.565 | 500 | 515 − 500 = **15 ms** |\n| 1001.052 | 1000 | 1002 − 1000 = **2 ms** |\n| 1001.590 | 1500 | 1540 − 1500 = **40 ms** |\n\n  - **طريقة بديلة:** **ساعات متزامنة** (NTP على الجهاز): الجهاز يرسل وقته UTC، والتأخير = pc_timestamp − device_time. أو **ping/echo**: التأخير ≈ **RTT / 2**.\n- **(c) تحسين السجل:** أضف **seq** و **device_id**، **timestamp UTC متزامن** (ISO 8601)، الوحدة، نسخة الـ firmware، وسجّل أحداث **إعادة التشغيل**.\n\n### 8) الترتيب، الضياع، و seq (سؤالا الامتحانين)\n- **(B-a) لماذا تصل الرسائل بغير ترتيب؟** رسالة ضاعت ثم **أُعيد إرسالها** فوصلت بعد التي تليها؛ **مسارات** أو **طوابير (buffers)** مختلفة في gateway أو الشبكة؛ معالجة متوازية في الخادم.\n- **(B-b) كيف يساعد seq؟** الجهاز يرقّم الرسائل 1، 2، 3…:\n  - **فجوة** (41، 42، **44**) ← الرسالة **43 ضاعت**.\n  - **رقم أصغر من السابق** ← **إعادة ترتيب**: رتّب بـ seq لا بـ server_time.\n  - **رقم مكرر** ← **نسخة مكررة** (بسبب retry): احذفها.\n- **(B-c) حقل إضافي:** **device_id**، **device_timestamp**، firmware version، gateway id، **RSSI** (قوة الإشارة)، عدّاد إعادة التشغيل.\n- **(A C3) كشف البيانات الضائعة** (قياس كل 500 ms): **seq** (فجوات)، أو **timeout**: لا رسالة خلال مثلاً 2 × 500 ms ← «missing»؛ أو **heartbeat / LWT**.\n- **التعامل معها:** علّمها **missing (NaN)** ولا تضع **0**؛ **interpolation** أو **آخر قيمة (hold)** مع علامة؛ استبعدها من المتوسطات؛ في **التحكم**: إذا صارت البيانات **قديمة (stale)** أكثر من timeout ← **حالة آمنة (fail-safe)**؛ أو **buffer** في الجهاز وإعادة الإرسال.\n\n### 9) مثال كامل: من القياس إلى السطر في قاعدة البيانات\n<span class=\"label-extra\">توضيح إضافي</span>\n1. ESP32 في الغرفة R101 يقرأ 23.5 °C.\n2. ينشر على `campus/B1/R101/temperature` بـ QoS 1، payload `{\"seq\":118,\"t\":\"2027-01-05T12:31:07Z\",\"v\":23.5}`.\n3. الـ broker يرسل PUBACK للـ ESP32، ويوزع الرسالة على: dashboard (`campus/B1/+/temperature`) وقاعدة البيانات (`campus/#`).\n4. قاعدة البيانات تسجّل server_time + الحقول؛ تكتشف أن آخر seq كان 116 ← **117 ضائعة** ← تعلّمها missing.\n\n### 10) متى أختار أي بروتوكول؟\n<span class=\"label-extra\">توضيح إضافي</span>\n| الحالة | الاختيار | لماذا |\n|---|---|---|\n| مئات الحساسات ترسل كل ثانية إلى dashboard | **MQTT** QoS 0 | خفيف، push، مستهلكون كثيرون |\n| أمر فتح بوابة | **MQTT** QoS 1، بلا retained، أمر idempotent | لا يضيع، والتكرار آمن |\n| تطبيق ويب يطلب تاريخ القياسات | **HTTP/REST** (GET) | طلب/رد، تكامل سهل |\n| حساس بطارية صغير جداً على شبكة ضعيفة | **CoAP** (UDP) | رسائل صغيرة بلا اتصال دائم |\n| تمرير الأحداث بين خدمات الـ back-end | **AMQP** | queues وضمانات مؤسسات |\n"
+ },
+ "reminders": [
+  {
+   "from": "الدرس 1",
+   "title": "Reliability في الدرس",
+   "src": "course",
+   "md": "الاهتمامات العابرة تذكر **QoS، retries، idempotency**: هنا تفصيلها. QoS 1 + retries = **تكرار ممكن** ← الأمر يجب أن يكون **idempotent** («open» لا «toggle»)."
+  },
+  {
+   "from": "الدرس 3",
+   "title": "topics الموقف",
+   "src": "exam",
+   "md": "`parking/spots`، `parking/free`، `parking/gate/state` (الـ controller ينشر، retained)، `parking/gate/cmd` (الـ PC ينشر، بلا retained، QoS 1)."
+  }
+ ],
+ "example": {
+  "title": "مثال محلول: سؤال معدل البيانات بأسلوب الامتحان (أرقام جديدة)",
+  "src": "extra",
+  "md": "**السؤال (تدريب):** A node samples at **50 Hz** and sends one message per sample. Payload: timestamp (4 bytes), value (2 bytes), device id (2 bytes). Transport overhead: **20 bytes** per message. (a) bytes/s? (b) kbit/s? (c) batching **25** samples per message (overhead once per batch)?\n\n**الحل:**\n- (a) message = 4 + 2 + 2 + 20 = **28 B**؛ 28 × 50 = **1400 B/s**.\n- (b) 1400 × 8 / 1000 = **11.2 kbit/s**.\n- (c) batch = 25 × 8 + 20 = **220 B**؛ 50 / 25 = **2 messages/s** ← 220 × 2 = **440 B/s** (≈ 31% من الأصل).\n- **جملة للامتحان:** *Batching reduces the data rate because the 20-byte overhead is paid once per batch instead of once per sample; the cost is up to 0.5 s of extra latency and the loss of 25 samples if one message is lost.*"
+ },
+ "diagrams": [
+  {
+   "kind": "svg",
+   "caption": "توضيح إضافي: publish/subscribe في MQTT مع wildcards (+ مستوى واحد، # كل المستويات)",
+   "svg": "<svg viewBox=\"0 0 360 208\" role=\"img\" aria-label=\"MQTT publish/subscribe: two ESP32 nodes publish temperature topics to a broker; a dashboard subscribes with the single-level wildcard plus, a database with the multi-level wildcard hash, and a phone app to one exact topic\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><defs><marker id=\"dv4a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><text x=\"50\" y=\"14\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Publishers</text><text x=\"180\" y=\"14\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Broker</text><text x=\"300\" y=\"14\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Subscribers</text><rect x=\"6\" y=\"34\" width=\"88\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"50.0\" y=\"50\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">ESP32 R101</text><text x=\"50.0\" y=\"63\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">publishes temp</text><rect x=\"6\" y=\"130\" width=\"88\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"50.0\" y=\"146\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">ESP32 R102</text><text x=\"50.0\" y=\"159\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">publishes temp</text><rect x=\"140\" y=\"76\" width=\"80\" height=\"50\" rx=\"9\" fill=\"var(--primary)\"/><text x=\"180.0\" y=\"92\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">Broker</text><text x=\"180.0\" y=\"105\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\" fill=\"var(--btn-ink)\">Mosquitto</text><rect x=\"250\" y=\"24\" width=\"104\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"302.0\" y=\"40\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Dashboard</text><text x=\"302.0\" y=\"53\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">campus/B1/+/temp</text><rect x=\"250\" y=\"82\" width=\"104\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"302.0\" y=\"98\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Database</text><text x=\"302.0\" y=\"111\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">campus/#</text><rect x=\"250\" y=\"140\" width=\"104\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"302.0\" y=\"156\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Phone app</text><text x=\"302.0\" y=\"169\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">campus/B1/R101/temp</text><line x1=\"94\" y1=\"56\" x2=\"138\" y2=\"92\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><line x1=\"94\" y1=\"146\" x2=\"138\" y2=\"112\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><line x1=\"220\" y1=\"92\" x2=\"248\" y2=\"46\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><line x1=\"220\" y1=\"101\" x2=\"248\" y2=\"101\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><line x1=\"220\" y1=\"112\" x2=\"248\" y2=\"156\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><text x=\"6\" y=\"88\" font-size=\"7.5\">campus/B1/R101/temp</text><text x=\"6\" y=\"184\" font-size=\"7.5\">campus/B1/R102/temp</text><text x=\"180\" y=\"200\" font-size=\"8\" text-anchor=\"middle\">publishers and subscribers never talk directly: they only know the broker and the topic</text></g></svg>"
+  },
+  {
+   "kind": "svg",
+   "caption": "توضيح إضافي: مستويات QoS في MQTT ورسائل كل مستوى",
+   "svg": "<svg viewBox=\"0 0 368 200\" role=\"img\" aria-label=\"MQTT QoS levels: QoS 0 sends one PUBLISH with no acknowledgement; QoS 1 sends PUBLISH and waits for PUBACK; QoS 2 uses PUBLISH, PUBREC, PUBREL and PUBCOMP\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><defs><marker id=\"dv4q\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><text x=\"61\" y=\"14\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">QoS 0</text><text x=\"61\" y=\"27\" font-size=\"8.5\" text-anchor=\"middle\">at most once</text><text x=\"20\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">sender</text><text x=\"102\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">receiver</text><line x1=\"20\" y1=\"47\" x2=\"20\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"102\" y1=\"47\" x2=\"102\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"20\" y1=\"64\" x2=\"100\" y2=\"72\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"61.0\" y=\"62\" font-size=\"8\" text-anchor=\"middle\">PUBLISH</text><text x=\"181\" y=\"14\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">QoS 1</text><text x=\"181\" y=\"27\" font-size=\"8.5\" text-anchor=\"middle\">at least once</text><text x=\"140\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">sender</text><text x=\"222\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">receiver</text><line x1=\"140\" y1=\"47\" x2=\"140\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"222\" y1=\"47\" x2=\"222\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"140\" y1=\"64\" x2=\"220\" y2=\"72\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"181.0\" y=\"62\" font-size=\"8\" text-anchor=\"middle\">PUBLISH</text><line x1=\"222\" y1=\"94\" x2=\"142\" y2=\"102\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"181.0\" y=\"92\" font-size=\"8\" text-anchor=\"middle\">PUBACK</text><text x=\"301\" y=\"14\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">QoS 2</text><text x=\"301\" y=\"27\" font-size=\"8.5\" text-anchor=\"middle\">exactly once</text><text x=\"260\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">sender</text><text x=\"342\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">receiver</text><line x1=\"260\" y1=\"47\" x2=\"260\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"342\" y1=\"47\" x2=\"342\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"260\" y1=\"64\" x2=\"340\" y2=\"72\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"301.0\" y=\"62\" font-size=\"8\" text-anchor=\"middle\">PUBLISH</text><line x1=\"342\" y1=\"94\" x2=\"262\" y2=\"102\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"301.0\" y=\"92\" font-size=\"8\" text-anchor=\"middle\">PUBREC</text><line x1=\"260\" y1=\"124\" x2=\"340\" y2=\"132\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"301.0\" y=\"122\" font-size=\"8\" text-anchor=\"middle\">PUBREL</text><line x1=\"342\" y1=\"154\" x2=\"262\" y2=\"162\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"301.0\" y=\"152\" font-size=\"8\" text-anchor=\"middle\">PUBCOMP</text><text x=\"180\" y=\"192\" font-size=\"8\" text-anchor=\"middle\">more messages = more reliability, but more traffic and delay</text></g></svg>"
+  }
+ ],
+ "keywords": [
+  {
+   "t": "MQTT",
+   "d": "publish/subscribe عبر broker"
+  },
+  {
+   "t": "Broker",
+   "d": "يستقبل ويوزع الرسائل"
+  },
+  {
+   "t": "Topic",
+   "d": "اسم هرمي للرسالة"
+  },
+  {
+   "t": "+ / #",
+   "d": "wildcard مستوى واحد / كل المستويات"
+  },
+  {
+   "t": "Retained",
+   "d": "آخر قيمة لكل مشترك جديد"
+  },
+  {
+   "t": "QoS 0 / 1 / 2",
+   "d": "at most / at least / exactly once"
+  },
+  {
+   "t": "PUBACK",
+   "d": "تأكيد QoS 1"
+  },
+  {
+   "t": "LWT",
+   "d": "رسالة عند انقطاع الجهاز"
+  },
+  {
+   "t": "HTTP / REST",
+   "d": "request / response، stateless"
+  },
+  {
+   "t": "CoAP",
+   "d": "REST خفيف فوق UDP"
+  },
+  {
+   "t": "AMQP",
+   "d": "queues للمؤسسات"
+  },
+  {
+   "t": "Node-RED",
+   "d": "برمجة مرئية بالتدفقات"
+  },
+  {
+   "t": "Payload",
+   "d": "البيانات نفسها"
+  },
+  {
+   "t": "Metadata",
+   "d": "بيانات عن البيانات"
+  },
+  {
+   "t": "ACK",
+   "d": "تأكيد الاستلام"
+  },
+  {
+   "t": "Overhead",
+   "d": "bytes إضافية لكل رسالة"
+  },
+  {
+   "t": "Batching",
+   "d": "عدة قيم في رسالة واحدة"
+  },
+  {
+   "t": "Clock drift",
+   "d": "ساعتان تتباعدان"
+  },
+  {
+   "t": "Sequence number",
+   "d": "رقم لكشف الضياع والترتيب"
+  },
+  {
+   "t": "Stale data",
+   "d": "بيانات قديمة تجاوزت timeout"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "star": true,
+   "title": "MQTT: broker و topics",
+   "count": "4 مفاهيم + wildcards",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **Broker** يوزع؛ **publisher** ينشر؛ **subscriber** يشترك.\n- **Topic** = اسم هرمي بـ `/`: `campus/B1/R101/temperature`.\n- `+` مستوى واحد، `#` كل الباقي.\n- **فصل** المنتج عن المستهلك.",
+   "exam": "In MQTT, clients publish messages to a broker on topics, and the broker forwards each message to every client subscribed to a matching topic, so producers and consumers are decoupled. A topic is a hierarchical UTF-8 string whose levels are separated by '/', for example campus/B1/R101/temperature (campus/building/room/sensor). Subscribers can use wildcards: '+' matches one level (campus/B1/+/temperature) and '#' matches all remaining levels (campus/B1/#).",
+   "hook": "**«لوحة إعلانات بعناوين»**.",
+   "one": "الكل يكلم الـ broker، ولا أحد يكلم أحداً مباشرة."
+  },
+  {
+   "id": "m2",
+   "star": true,
+   "title": "Retained و QoS",
+   "count": "1 + 3 مستويات",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **Retained:** الـ broker يحفظ آخر رسالة ويعطيها لكل مشترك جديد ← آخر حالة معروفة.\n- **QoS 0:** at most once، بلا ACK، قد تضيع.\n- **QoS 1:** at least once، **PUBACK**، قد تتكرر.\n- **QoS 2:** exactly once، 4 رسائل، الأثقل.",
+   "exam": "A retained message is stored by the broker as the last value of a topic and delivered immediately to any new subscriber, so a dashboard gets the last known state (for example the gate state) without waiting for the next update. QoS 0 (at most once) sends the message once without acknowledgement, so it can be lost but is never duplicated; QoS 1 (at least once) requires a PUBACK and retransmits until it arrives, so it is not lost but may be duplicated; QoS 2 (exactly once) uses a four-step handshake and has the highest overhead.",
+   "hook": "**«0 ارمِ، 1 وقّع، 2 وقّع مرتين»**.",
+   "one": "موثوقية أكثر = رسائل أكثر."
+  },
+  {
+   "id": "m3",
+   "star": true,
+   "title": "MQTT مقابل HTTP/REST",
+   "count": "2 + 2 مزايا",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **MQTT:** 1) overhead صغير واتصال دائم (أجهزة وشبكات ضعيفة). 2) pub/sub push لعدة مستهلكين + QoS + retained + LWT.\n- **HTTP:** 1) عالمي (كل لغة، متصفح، firewall، curl). 2) طلب/رد للأوامر والاستعلامات و REST APIs، بلا broker.",
+   "exam": "For telemetry, MQTT has two main advantages: a very small header over a persistent TCP connection, which suits frequent small messages from constrained devices on weak networks, and a publish/subscribe model that pushes data to many consumers through the broker with built-in QoS levels, retained messages and Last Will. HTTP/REST has two practical advantages: it is universal (supported by every language, browser, proxy and firewall, and easy to test with curl), and its request/response model fits commands, configuration, queries and integration with cloud REST APIs without needing a broker.",
+   "hook": "**«MQTT خفيف ويدفع، HTTP عالمي ويُسأل»**.",
+   "one": "telemetry ← MQTT، API ← HTTP."
+  },
+  {
+   "id": "m4",
+   "title": "CoAP، AMQP، Node-RED",
+   "count": "3",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **CoAP:** REST فوق **UDP** للأجهزة المقيدة؛ CON/NON؛ Observe.\n- **AMQP:** queues للمؤسسات (back-end).\n- **Node-RED:** flows مرئية تربط MQTT بالـ dashboard والتخزين.",
+   "exam": "CoAP is a lightweight REST-like protocol (GET, POST, PUT, DELETE) running over UDP for very constrained devices, with confirmable and non-confirmable messages and an Observe option for notifications. AMQP is an enterprise messaging protocol based on exchanges and queues, used between back-end services. Node-RED is a browser-based, flow-based programming tool that wires nodes together, for example MQTT input to a dashboard and a database.",
+   "hook": "**«CoAP صغير، AMQP مؤسسة، Node-RED رسم»**.",
+   "one": "ثلاثة أسماء من عنوان الفصل 4."
+  },
+  {
+   "id": "m5",
+   "star": true,
+   "title": "Payload، metadata، ACK، JSON/binary",
+   "count": "4",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **Payload** = 23.5؛ **metadata** = device id، timestamp، unit، seq.\n- **ACK** = تأكيد استلام؛ لا ACK قبل timeout ← إعادة إرسال.\n- **JSON** مقروء وسهل لكن كبير (32 B)؛ **binary** صغير (10 B) لكن يحتاج schema وصعب القراءة.",
+   "exam": "The payload is the application data itself (for example the temperature value 23.5), while metadata describes it (device id, timestamp, unit °C, sequence number). An acknowledgement (ACK) confirms reception: if the sender receives no ACK before a timeout it retransmits, which makes the link reliable and reveals losses, at the cost of extra traffic, delay and possible duplicates. JSON is human-readable, self-describing and easy to debug and integrate, but larger and heavier to parse; a compact binary format is smaller and faster, which saves bandwidth and energy, but needs a shared schema on both sides and is harder to debug and evolve.",
+   "hook": "**«الرسالة وغلافها، والتوقيع، والحجم مقابل الوضوح»**.",
+   "one": "JSON للإنسان، binary للراديو."
+  },
+  {
+   "id": "m6",
+   "star": true,
+   "title": "حساب معدل البيانات",
+   "count": "3 خطوات",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n1. حجم الرسالة = payload + overhead.\n2. B/s = حجم × رسائل/ثانية.\n3. kbit/s = B/s × 8 / 1000.\n- **A:** 24 B × 20 = **480 B/s = 3.84 kbit/s**؛ دفعة 10 ← **228 B/s**.\n- **B:** 21 B × 10 = **210 B/s = 1.68 kbit/s**؛ دفعة 5 ← **58 B/s**.",
+   "exam": "Data rate = (payload + overhead per message) × messages per second, and kbit/s = bytes/s × 8 / 1000. Example: (4 + 4 + 2 + 14) bytes × 20 messages/s = 480 B/s = 3.84 kbit/s. Batching 10 samples gives (10 × 10 + 14) bytes × 2 messages/s = 228 B/s, because the overhead is paid once per batch; the cost is extra latency and losing several samples when one message is lost.",
+   "hook": "**«حجم × عدد × 8 ÷ 1000»**.",
+   "one": "الـ overhead يُدفع لكل رسالة."
+  },
+  {
+   "id": "m7",
+   "star": true,
+   "title": "الطوابع الزمنية: drift و delay",
+   "count": "3 أسباب + طريقة + تحسين",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **Drift:** كريستالان مختلفان (وحرارة)، device_ms يعود 0 عند reboot ويلتف، ساعة PC تُعدَّل وتأخير متغير.\n- **Delay:** (pc − pc₀) − (dev − dev₀) نسبةً لأول سطر؛ أو ساعات متزامنة (NTP)؛ أو RTT / 2.\n- **تحسين:** seq، device_id، UTC timestamp، reboot events.",
+   "exam": "pc_timestamp and device_ms drift because they come from two different oscillators with small frequency errors that change with temperature, because device_ms restarts at zero after a reboot (and millis() wraps around), and because the PC clock is adjusted by NTP while transmission delays vary. A simple estimate of end-to-end delay relative to the first sample is (pc_timestamp − pc_timestamp0) − (device_ms − device_ms0); with synchronised clocks the delay is pc_timestamp − device_time, or about RTT/2 with an echo. To make the log more robust, add a sequence number, the device id and a synchronised UTC device timestamp, and record reboot events.",
+   "hook": "**«ساعتان، ولكل ساعة مزاجها»**.",
+   "one": "قارن الفروق لا القيم."
+  },
+  {
+   "id": "m8",
+   "star": true,
+   "title": "seq والبيانات الضائعة",
+   "count": "3 حالات + 4 حلول",
+   "remember": "<span class=\"label-extra\">توضيح إضافي</span>\n- **فجوة** ← ضياع؛ **أصغر** ← إعادة ترتيب؛ **مكرر** ← نسخة.\n- **أسباب عدم الترتيب:** إعادة إرسال، buffers ومسارات مختلفة، معالجة متوازية.\n- **الكشف:** seq، timeout (2 × الفترة)، heartbeat/LWT.\n- **المعالجة:** NaN لا 0، interpolation أو hold مع علامة، fail-safe إذا stale، buffer وإعادة إرسال.",
+   "exam": "Packets can arrive out of order because a lost packet is retransmitted after later ones, because packets go through different queues or paths in gateways and networks, and because servers process them in parallel. A per-device sequence number detects loss (a gap, e.g. 42 then 44), reordering (a smaller number than the previous one, so sort by seq) and duplicates (the same number twice). Missing data can also be detected with a timeout (no message within twice the 500 ms period) or a heartbeat; it should be marked as missing rather than zero, then interpolated or held with a flag in analytics, while a controller should switch to a safe state when the data become stale.",
+   "hook": "**«ثقب، قفزة للخلف، صدى»**.",
+   "one": "رقّم كل رسالة."
+  }
+ ],
+ "mistakes": [
+  "قول إن MQTT **رابط** مثل Wi-Fi: هو **بروتوكول تطبيق** فوق TCP/IP.",
+  "استعمال `#` في وسط الـ topic (`campus/#/temp`): `#` في **الآخر فقط**؛ للمستوى الواحد استعمل `+`.",
+  "قول إن QoS 1 = «مرة واحدة»: هو **at least once** (قد يتكرر)؛ «exactly once» هو QoS 2.",
+  "نسيان ضرب **8** عند التحويل إلى bit، أو نسيان القسمة على **1000** للـ kbit.",
+  "في التجميع: إضافة الـ overhead **لكل عيّنة**: السؤال يقول **مرة لكل دفعة**.",
+  "عدم كتابة **الفرضية** في سؤال التجميع (هل الـ device id يتكرر؟) عندما تكون الصيغة غامضة.",
+  "ترتيب السجل بـ **server_time** بدل **seq**، أو تعويض القيم الضائعة بـ **0**.",
+  "الخلط بين **payload** (القيمة) و **metadata** (الوقت، المعرّف، الوحدة)."
+ ],
+ "think": [
+  {
+   "q": "لماذا QoS 0 مقبول لحرارة ترسل كل ثانية، وغير مقبول لأمر فتح بوابة؟",
+   "a": "ضياع قيمة حرارة لا يضر لأن التالية تصل بعد ثانية؛ ضياع أمر يعني أن البوابة لا تُفتح. للأمر: QoS 1 مع أمر idempotent."
+  },
+  {
+   "q": "لماذا يقلل التجميع معدل البيانات ولا يقلل كمية القياسات؟",
+   "a": "القياسات نفسها لم تتغير؛ ما نقص هو عدد الرسائل، وبالتالي عدد مرات دفع الـ overhead."
+  },
+  {
+   "q": "رأيت في السجل seq: 10، 11، 13، 12، 14. ماذا حدث؟",
+   "a": "لا ضياع (كل الأرقام موجودة) لكن 12 وصلت بعد 13: إعادة ترتيب. رتّب بـ seq."
+  },
+  {
+   "q": "لماذا لا نحسب التأخير بـ pc_timestamp − device_ms مباشرة؟",
+   "a": "لأنهما من ساعتين بأصلين مختلفين (وقت حقيقي مقابل ms منذ التشغيل)؛ الفرق المباشر بلا معنى. نقارن الفروق نسبةً لمرجع أو نزامن الساعات."
+  }
+ ],
+ "check": [
+  {
+   "id": "dev-04-q1",
+   "type": "mcq",
+   "q": "Which of these is an application protocol listed in the course?",
+   "options": [
+    "LoRaWAN",
+    "CoAP",
+    "Zigbee",
+    "NB-IoT"
+   ],
+   "answer": 1,
+   "explain": "MQTT، CoAP، HTTP/REST، AMQP."
+  },
+  {
+   "id": "dev-04-q2",
+   "type": "mcq",
+   "q": "Which subscription receives the temperature of every room in building B1?",
+   "options": [
+    "campus/B1/#/temperature",
+    "campus/B1/+/temperature",
+    "campus/+/temperature",
+    "campus/B1/temperature"
+   ],
+   "answer": 1,
+   "explain": "+ = مستوى واحد (الغرفة)."
+  },
+  {
+   "id": "dev-04-q3",
+   "type": "mcq",
+   "q": "A retained message is used to:",
+   "options": [
+    "Encrypt the payload",
+    "Give new subscribers the last known value immediately",
+    "Guarantee exactly-once delivery",
+    "Detect a disconnected client"
+   ],
+   "answer": 1,
+   "explain": "آخر قيمة معروفة."
+  },
+  {
+   "id": "dev-04-q4",
+   "type": "mcq",
+   "q": "MQTT QoS 1 guarantees:",
+   "options": [
+    "At most once",
+    "At least once (duplicates possible)",
+    "Exactly once",
+    "No delivery guarantee"
+   ],
+   "answer": 1,
+   "explain": "PUBACK + retransmission."
+  },
+  {
+   "id": "dev-04-q5",
+   "type": "short",
+   "q": "Give two advantages of MQTT and two advantages of HTTP/REST for IoT telemetry.",
+   "model": "MQTT: small overhead over a persistent connection (good for constrained devices and weak links); publish/subscribe push to many consumers with QoS, retained messages and Last Will. HTTP: universal support (every language, browser, proxy, easy curl testing); request/response fits commands, queries and REST API integration without a broker.",
+   "explain": "⭐ Part A (2 نقاط)."
+  },
+  {
+   "id": "dev-04-q6",
+   "type": "short",
+   "q": "For a temperature reading, give one example of payload and one of metadata.",
+   "model": "Payload: the value 23.5. Metadata: the timestamp (or device id, unit °C, sequence number).",
+   "explain": "⭐ Part B، النسخة B."
+  },
+  {
+   "id": "dev-04-q7",
+   "type": "short",
+   "q": "A node samples at 20 Hz, one message per sample; payload 4 + 4 + 2 bytes; transport overhead 14 bytes per message. Compute the data rate in B/s and kbit/s.",
+   "model": "24 bytes per message × 20 messages/s = 480 B/s = 480 × 8 / 1000 = 3.84 kbit/s.",
+   "explain": "⭐ Part B، النسخة A."
+  },
+  {
+   "id": "dev-04-q8",
+   "type": "mcq",
+   "q": "A packet every 100 ms: header 6, seq 2, value 2, CRC 2 bytes, radio overhead 9 bytes. Data rate?",
+   "options": [
+    "120 B/s",
+    "210 B/s",
+    "21 B/s",
+    "2100 B/s"
+   ],
+   "answer": 1,
+   "explain": "21 B × 10 = 210 B/s."
+  },
+  {
+   "id": "dev-04-q9",
+   "type": "mcq",
+   "q": "Same node, but one packet every 500 ms with 5 values (one header, one seq, one CRC, one radio overhead). New rate?",
+   "options": [
+    "58 B/s",
+    "105 B/s",
+    "29 B/s",
+    "42 B/s"
+   ],
+   "answer": 0,
+   "explain": "6 + 2 + 10 + 2 + 9 = 29 B × 2 = 58 B/s."
+  },
+  {
+   "id": "dev-04-q10",
+   "type": "short",
+   "q": "Why can pc_timestamp and device_ms drift relative to each other?",
+   "model": "They come from two different oscillators whose frequencies differ slightly (and vary with temperature); device_ms restarts at zero after a reboot and wraps around; the PC clock is adjusted by NTP and transmission delays vary.",
+   "explain": "⭐ Part B، النسخة A."
+  },
+  {
+   "id": "dev-04-q11",
+   "type": "tf",
+   "q": "If the received sequence numbers are 41, 42, 44, packet 43 was probably lost.",
+   "answer": true,
+   "explain": "فجوة = ضياع."
+  },
+  {
+   "id": "dev-04-q12",
+   "type": "mcq",
+   "q": "What is the main drawback of JSON compared with a compact binary format?",
+   "options": [
+    "It cannot carry numbers",
+    "It is larger, so it uses more bandwidth and energy",
+    "It needs a shared schema",
+    "It cannot be debugged"
+   ],
+   "answer": 1,
+   "explain": "32 B مقابل 10 B في مثالنا."
+  },
+  {
+   "id": "dev-04-q13",
+   "type": "short",
+   "q": "A device sends a measurement every 500 ms and the network sometimes drops packets. Give one way to detect missing data and one way to handle it.",
+   "model": "Detect: sequence numbers (gaps) or a timeout (no message within 2 × 500 ms). Handle: mark the sample as missing (not zero) and interpolate or hold the last value with a flag; a controller goes to a safe state if the data become stale.",
+   "explain": "⭐ Part C3، النسخة A."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "بروتوكولات التطبيق (الدرس)",
+   "back": "MQTT · CoAP · HTTP/REST · AMQP"
+  },
+  {
+   "front": "Topic",
+   "back": "اسم هرمي: campus/B1/R101/temperature"
+  },
+  {
+   "front": "+ و #",
+   "back": "مستوى واحد · كل الباقي (في الآخر)"
+  },
+  {
+   "front": "Retained",
+   "back": "آخر قيمة لكل مشترك جديد"
+  },
+  {
+   "front": "QoS 0 / 1 / 2",
+   "back": "≤1 · ≥1 (PUBACK) · =1 (4 رسائل)"
+  },
+  {
+   "front": "LWT",
+   "back": "الـ broker ينشرها عند انقطاع الجهاز"
+  },
+  {
+   "front": "MQTT ✓",
+   "back": "خفيف · push pub/sub + QoS"
+  },
+  {
+   "front": "HTTP ✓",
+   "back": "عالمي · request/response و REST"
+  },
+  {
+   "front": "CoAP",
+   "back": "REST فوق UDP"
+  },
+  {
+   "front": "Payload / metadata",
+   "back": "23.5 / id · time · unit · seq"
+  },
+  {
+   "front": "ACK",
+   "back": "تأكيد؛ لا ACK ← إعادة"
+  },
+  {
+   "front": "معدل البيانات",
+   "back": "(payload + overhead) × msg/s"
+  },
+  {
+   "front": "A: 20 Hz",
+   "back": "480 B/s · 3.84 kbit/s · دفعة 10 → 228"
+  },
+  {
+   "front": "B: كل 100 ms",
+   "back": "210 B/s · 1.68 kbit/s · دفعة 5 → 58"
+  },
+  {
+   "front": "Drift",
+   "back": "كريستالان · reboot · NTP · تأخير متغير"
+  },
+  {
+   "front": "seq",
+   "back": "فجوة = ضياع · أصغر = ترتيب · مكرر = نسخة"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Ch. 1 connectivity layer: local links, wide-area links, application protocols",
+   "where": "الشرح 0 (والدرس 1)",
+   "ok": true
+  },
+  {
+   "src": "Ch. 1 reliability (QoS, retries, idempotency) and data services",
+   "where": "الشرح 0 و2، التذكير",
+   "ok": true
+  },
+  {
+   "src": "Ch. 4 headings: 4.1 languages, 4.2 MQTT / CoAP / Node-RED, 4.3 sensor programming",
+   "where": "الشرح 0، 1–4 [ناقص في الملف]",
+   "ok": true
+  },
+  {
+   "src": "2025/26 exam Q4: Wi-Fi, MQTT, topics",
+   "where": "الشرح 0، التذكير (والدرس 3)",
+   "ok": true
+  },
+  {
+   "src": "Test A, A2: MQTT vs HTTP/REST",
+   "where": "الشرح 3، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Test A, B1: topic hierarchy, retained, QoS 0 vs 1",
+   "where": "الشرح 1–2، المخططان، للحفظ 1–2",
+   "ok": true
+  },
+  {
+   "src": "Test A, B2 and Test B, B2: data rate, kbit/s, batching",
+   "where": "الشرح 6، المثال المحلول، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Test A, B3: pc_timestamp vs device_ms, delay, robust log",
+   "where": "الشرح 7، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Test B, B1: payload vs metadata, ACK, JSON vs binary",
+   "where": "الشرح 5، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Test B, B3: out of order, seq, extra field",
+   "where": "الشرح 8، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Test A, C3: detecting and handling missing data",
+   "where": "الشرح 8، للحفظ 8",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الفصل 4 في ملف الأستاذ **عناوين فقط**؛ MQTT و CoAP و Node-RED مذكورة **بالاسم**. كل الشرح هنا «توضيح إضافي» مبني على أسئلة امتحاني الساعة.",
+  "سؤال التجميع في النسخة A («same overhead once per batch») لا يحدد هل الـ **device id** يتكرر لكل عيّنة: **228 B/s** إذا تكرر الـ payload كاملاً، **192 B/s** إذا أُرسل مرة واحدة. اكتب فرضيتك.",
+  "الامتحانان لا يحددان هل **kbit = 1000 أو 1024 bit**؛ استعملنا 1000 (المعيار في معدلات الشبكات) وذكرنا البديل."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "البروتوكول لغة الكلام بين الأجهزة، وأشهره **MQTT**: الأجهزة تنشر على topics في broker، والمهتمون يشتركون. ثم البيانات نفسها: الحجم والتوقيت والضائع.",
+  "visuals": [
+   {
+    "kind": "svg",
+    "caption": "توضيح إضافي: publish/subscribe في MQTT مع wildcards (+ مستوى واحد، # كل المستويات)",
+    "svg": "<svg viewBox=\"0 0 360 208\" role=\"img\" aria-label=\"MQTT publish/subscribe: two ESP32 nodes publish temperature topics to a broker; a dashboard subscribes with the single-level wildcard plus, a database with the multi-level wildcard hash, and a phone app to one exact topic\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><defs><marker id=\"dv4a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><text x=\"50\" y=\"14\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Publishers</text><text x=\"180\" y=\"14\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Broker</text><text x=\"300\" y=\"14\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Subscribers</text><rect x=\"6\" y=\"34\" width=\"88\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"50.0\" y=\"50\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">ESP32 R101</text><text x=\"50.0\" y=\"63\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">publishes temp</text><rect x=\"6\" y=\"130\" width=\"88\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"50.0\" y=\"146\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">ESP32 R102</text><text x=\"50.0\" y=\"159\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">publishes temp</text><rect x=\"140\" y=\"76\" width=\"80\" height=\"50\" rx=\"9\" fill=\"var(--primary)\"/><text x=\"180.0\" y=\"92\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">Broker</text><text x=\"180.0\" y=\"105\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\" fill=\"var(--btn-ink)\">Mosquitto</text><rect x=\"250\" y=\"24\" width=\"104\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"302.0\" y=\"40\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Dashboard</text><text x=\"302.0\" y=\"53\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">campus/B1/+/temp</text><rect x=\"250\" y=\"82\" width=\"104\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"302.0\" y=\"98\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Database</text><text x=\"302.0\" y=\"111\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">campus/#</text><rect x=\"250\" y=\"140\" width=\"104\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"302.0\" y=\"156\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Phone app</text><text x=\"302.0\" y=\"169\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">campus/B1/R101/temp</text><line x1=\"94\" y1=\"56\" x2=\"138\" y2=\"92\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><line x1=\"94\" y1=\"146\" x2=\"138\" y2=\"112\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><line x1=\"220\" y1=\"92\" x2=\"248\" y2=\"46\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><line x1=\"220\" y1=\"101\" x2=\"248\" y2=\"101\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><line x1=\"220\" y1=\"112\" x2=\"248\" y2=\"156\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><text x=\"6\" y=\"88\" font-size=\"7.5\">campus/B1/R101/temp</text><text x=\"6\" y=\"184\" font-size=\"7.5\">campus/B1/R102/temp</text><text x=\"180\" y=\"200\" font-size=\"8\" text-anchor=\"middle\">publishers and subscribers never talk directly: they only know the broker and the topic</text></g></svg>"
+   },
+   {
+    "kind": "svg",
+    "caption": "توضيح إضافي: مستويات QoS في MQTT ورسائل كل مستوى",
+    "svg": "<svg viewBox=\"0 0 368 200\" role=\"img\" aria-label=\"MQTT QoS levels: QoS 0 sends one PUBLISH with no acknowledgement; QoS 1 sends PUBLISH and waits for PUBACK; QoS 2 uses PUBLISH, PUBREC, PUBREL and PUBCOMP\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><defs><marker id=\"dv4q\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><text x=\"61\" y=\"14\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">QoS 0</text><text x=\"61\" y=\"27\" font-size=\"8.5\" text-anchor=\"middle\">at most once</text><text x=\"20\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">sender</text><text x=\"102\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">receiver</text><line x1=\"20\" y1=\"47\" x2=\"20\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"102\" y1=\"47\" x2=\"102\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"20\" y1=\"64\" x2=\"100\" y2=\"72\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"61.0\" y=\"62\" font-size=\"8\" text-anchor=\"middle\">PUBLISH</text><text x=\"181\" y=\"14\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">QoS 1</text><text x=\"181\" y=\"27\" font-size=\"8.5\" text-anchor=\"middle\">at least once</text><text x=\"140\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">sender</text><text x=\"222\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">receiver</text><line x1=\"140\" y1=\"47\" x2=\"140\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"222\" y1=\"47\" x2=\"222\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"140\" y1=\"64\" x2=\"220\" y2=\"72\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"181.0\" y=\"62\" font-size=\"8\" text-anchor=\"middle\">PUBLISH</text><line x1=\"222\" y1=\"94\" x2=\"142\" y2=\"102\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"181.0\" y=\"92\" font-size=\"8\" text-anchor=\"middle\">PUBACK</text><text x=\"301\" y=\"14\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">QoS 2</text><text x=\"301\" y=\"27\" font-size=\"8.5\" text-anchor=\"middle\">exactly once</text><text x=\"260\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">sender</text><text x=\"342\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">receiver</text><line x1=\"260\" y1=\"47\" x2=\"260\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"342\" y1=\"47\" x2=\"342\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"260\" y1=\"64\" x2=\"340\" y2=\"72\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"301.0\" y=\"62\" font-size=\"8\" text-anchor=\"middle\">PUBLISH</text><line x1=\"342\" y1=\"94\" x2=\"262\" y2=\"102\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"301.0\" y=\"92\" font-size=\"8\" text-anchor=\"middle\">PUBREC</text><line x1=\"260\" y1=\"124\" x2=\"340\" y2=\"132\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"301.0\" y=\"122\" font-size=\"8\" text-anchor=\"middle\">PUBREL</text><line x1=\"342\" y1=\"154\" x2=\"262\" y2=\"162\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"301.0\" y=\"152\" font-size=\"8\" text-anchor=\"middle\">PUBCOMP</text><text x=\"180\" y=\"192\" font-size=\"8\" text-anchor=\"middle\">more messages = more reliability, but more traffic and delay</text></g></svg>"
+   }
+  ],
+  "traps": [
+   "قول إن MQTT **رابط** مثل Wi-Fi: هو **بروتوكول تطبيق** فوق TCP/IP.",
+   "استعمال `#` في وسط الـ topic (`campus/#/temp`): `#` في **الآخر فقط**؛ للمستوى الواحد استعمل `+`.",
+   "قول إن QoS 1 = «مرة واحدة»: هو **at least once** (قد يتكرر)؛ «exactly once» هو QoS 2."
+  ],
+  "lesson": [
+   {
+    "h": "طريقة MQTT",
+    "md": "الـ broker يوزّع، والناشر ينشر، والمشترك يشترك. والـ topic اسم هرمي مثل `campus/B1/R101/temperature`. والرمز `+` مستوى واحد، و `#` كل الباقي.",
+    "v": 0
+   },
+   {
+    "h": "الرسالة المحفوظة و QoS",
+    "md": "الرسالة retained يحفظها الـ broker ويعطيها لكل مشترك جديد. و QoS 0 مرة على الأكثر وقد تضيع، و QoS 1 مرة على الأقل وقد تتكرر، و QoS 2 مرة واحدة بالضبط.",
+    "v": 1
+   },
+   {
+    "h": "مقارنة MQTT و HTTP",
+    "md": "الـ MQTT خفيف واتصاله دائم، ويدفع البيانات لعدة مستهلكين. والـ HTTP عالمي يعمل في كل لغة ومتصفح، وهو طلب ورد مناسب للأوامر. والـ CoAP يشبه REST لكن فوق UDP."
+   },
+   {
+    "h": "الحمولة وحساب المعدل",
+    "md": "الحمولة هي القيمة مثل 23.5، والبيانات الوصفية هي المعرّف والوقت والرقم التسلسلي. والمعدل: حجم الرسالة × عدد الرسائل في الثانية، ثم نضرب في 8 ونقسم على 1000. مثال: $24 \times 20 = 480$ بايت في الثانية، أي 3.84 kbit/s."
+   },
+   {
+    "h": "الطوابع الزمنية",
+    "md": "الانحراف سببه اختلاف الساعات والحرارة، وعدّاد الجهاز يرجع صفراً عند إعادة التشغيل. والتأخير نحسبه نسبةً لأول سطر، أو بساعات متزامنة عبر NTP."
+   },
+   {
+    "h": "الرقم التسلسلي",
+    "md": "فجوة في الأرقام تعني ضياعاً، ورقم أصغر يعني إعادة ترتيب، ورقم مكرر يعني نسخة. والكشف بالرقم التسلسلي، وبمهلة ضعف الفترة، وبرسالة نبض."
+   }
+  ],
+  "note": "أغلب هذا الدرس توضيح إضافي مبني على أسئلة الامتحانات."
+ }
+}

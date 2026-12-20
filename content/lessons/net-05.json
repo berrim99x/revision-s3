@@ -1,0 +1,736 @@
+{
+ "id": "net-05",
+ "module": "net",
+ "n": 5,
+ "title": "الوصول إلى القناة: الإشارات، طبقتا PHY و MAC، ALOHA، CSMA/CA، و FDMA/TDMA/CDMA",
+ "titleSrc": "Channel Access Protocols for IoT (part 1): introduction, channel and its characteristics, signals, carrier frequency and antenna size, bands and spectrum, physical and MAC layers, contention-based vs channelization, multiple access vs multiplexing, NOMA, polling, ALOHA, CSMA, hidden/exposed node, CSMA/CA (DCF, RTS/CTS), FDMA, TDMA, FDD/TDD, spread spectrum, FHSS, CDMA — Cours_03 slides 1–55",
+ "source": {
+  "file": "Cours_03.pptx",
+  "pages": "slides 1–55",
+  "teacher": "files-2025-26",
+  "label": "Cours 03 · 1–55"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "comparisons",
+  "calculations",
+  "algorithms"
+ ],
+ "hasPastExam": false,
+ "pastExamNote": "",
+ "idea": "عندما تتشارك أجهزة كثيرة **نفس القناة اللاسلكية**، تحتاج قواعد تحدد **من يرسل ومتى**: هذا عمل **طبقة MAC**. يوجد طريقان: **التنافس (contention)**: كل واحد يحاول، وقد يحدث تصادم، فنعالجه (**ALOHA**، **CSMA/CA** مع backoff عشوائي و RTS/CTS)؛ أو **التقسيم (channelization)**: لكل مستخدم جزء محجوز من **التردد (FDMA)** أو **الزمن (TDMA)** أو **الرمز (CDMA)**، فلا تصادم. وقبل ذلك، الإشارة تُرفع إلى **تردد حامل عالٍ** لأن **الهوائي يصغر كلما زاد التردد** (λ = c/f).",
+ "quick": [
+  "Physical / logical / frequency channel",
+  "Path loss",
+  "Fading",
+  "Doppler shift",
+  "Baseband vs passband",
+  "Carrier frequency",
+  "Quarter-wave antenna",
+  "Licensed / unlicensed",
+  "2.4 GHz ISM congestion",
+  "Sub-GHz",
+  "PHY layer",
+  "MAC sublayer",
+  "LLC",
+  "Framing problem",
+  "Contention-based",
+  "Channelization",
+  "Multiple access vs multiplexing",
+  "NOMA (SIC)",
+  "Polling",
+  "Pure ALOHA",
+  "Slotted ALOHA",
+  "CSMA",
+  "Hidden node",
+  "Exposed node",
+  "CSMA/CA",
+  "IFS · DIFS · SIFS",
+  "Contention window",
+  "Binary exponential backoff",
+  "RTS/CTS",
+  "FDMA",
+  "TDMA",
+  "FDD / TDD",
+  "Spread spectrum",
+  "FHSS",
+  "CDMA"
+ ],
+ "analogy": "**الوصول للقناة مثل الكلام في قاعة.**\n- **ALOHA** = كل واحد يتكلم متى شاء؛ إذا تكلم اثنان معاً لا يُفهم أحد، فينتظر كل منهما وقتاً عشوائياً ويعيد.\n- **Slotted ALOHA** = نفس الشيء لكن الكلام يبدأ **فقط عند دقات الجرس**.\n- **CSMA** = **تسمع أولاً**: إذا كان أحد يتكلم تسكت. لكن اثنان قد يبدآن معاً في نفس اللحظة.\n- **CSMA/CA** = تسمع، ثم **تعد في رأسك عدداً عشوائياً** قبل أن تتكلم، وتطلب من المستمع «**هل أستطيع؟**» (RTS) فيجيب «**تفضل**» (CTS) فيسمعه الجميع ويسكتون.\n- **Hidden node** = شخصان في طرفي القاعة لا يسمع أحدهما الآخر، وكلاهما يكلم من في الوسط.\n- **FDMA** = كل مجموعة في **غرفة** منفصلة. **TDMA** = كل واحد له **دور زمني**. **CDMA** = الجميع يتكلم معاً لكن **كل زوج بلغة مختلفة**.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) البروتوكول كقواعد للكلام (الشرائح 3–5)\nالبروتوكولات = **قواعد الاتصال**: كيف تُبنى الإشارة، كيف تُرمّز البيانات، كيف تُوزع الموارد. تشبيه الدرس بالكلام البشري:\n- **الرموز والترميز**: الكلمات من أصوات أساسية.\n- **التعديل (modulation)**: تغيير نبرة الصوت وارتفاعه.\n- **بناء الحزم**: ترتيب الكلمات في جمل.\n- **تخصيص الوسط**: حديث **غير رسمي** (الكل يتكلم ويتوقف إذا تكلم غيره = **CSMA-CD**)، و**اجتماع رسمي** بأدوار (= **TDMA**).\n\n### 2) القناة وخصائصها (الشريحتان 6–7)\n- «**Channel**» قد تعني: **قناة مادية** (الوسط الذي تمر فيه الإشارة، مع عيوبه)، **قناة منطقية** (جزء من البيانات مستخرج من إشارة مجمعة، مرتبط بالـ multiplexing)، **قناة ترددية** (تردد محدد للوصول، يجمع المادي والمنطقي).\n- خصائص القناة اللاسلكية (موجات كهرومغناطيسية في الفضاء: 4G، Wi-Fi):\n  - **Path loss**: **قدرة الإشارة تنقص** مع المسافة.\n  - **Fading**: **تذبذب** قوة الإشارة بسبب العوائق والانعكاسات.\n  - **Doppler shift**: **تغيّر التردد** بسبب الحركة النسبية بين المرسل والمستقبل.\n\n### 3) أنواع الإشارات (الشريحتان 8–9)\n| النوع | المعنى |\n|---|---|\n| **Baseband** | الإشارة الأصلية؛ لمسافات قصيرة، عرضة للتداخل (صوت على سلك الهاتف) |\n| **Passband** | baseband **مرفوعة** إلى تردد حامل أعلى |\n| **Digital** | قيم منفصلة (0 و 1)، **مقاومة للضجيج** (موجة مربعة) |\n| **Analog** | تغير مستمر، قيم لانهائية (موجة جيبية): **سعة، تردد، طور** |\n\n### 4) لماذا نرفع الإشارة إلى تردد حامل عالٍ؟ (الشرائح 10–12)\n- الـ baseband يمكن إرساله **على أسلاك** (coaxial، ألياف)، لكن **لا يمكن إرساله لاسلكياً** (راديو، أقمار) مباشرة.\n- لذلك **نعدّل** البيانات على **تردد حامل أعلى بكثير** (upconversion / frequency shifting).\n- السبب: إشارة baseband (من 0 Hz) تحتاج **هوائياً ضخماً**. **حجم الهوائي يتناسب عكسياً مع التردد**: تردد أعلى ← **طول موجة أقصر** ← **هوائي أصغر** (RFID، Wi-Fi، الهاتف).\n- العلاقة: $\\lambda = \\dfrac{c}{f}$، وهوائي ربع الموجة طوله $\\lambda / 4$:\n\n| التردد | λ | هوائي λ/4 |\n|---|---|---|\n| 100 MHz (راديو FM) | 3 m | 0.75 m |\n| 900 MHz (UHF RFID) | 0.33 m | 8.3 cm |\n| 2.4 GHz (Wi-Fi) | 0.125 m | 3.1 cm |\n\n### 5) النطاقات وتخطيط الطيف (الشرائح 13–17)\n- **الطيف الكهرومغناطيسي** = كل الإشعاع مرتباً حسب التردد أو الطول. **مورد ثمين** تديره هيئات تنظيمية **لمنع التداخل**. الاختيار يتأثر بالتردد، الانتشار، التكلفة، الهوائيات. الموجات الراديوية كانت تسمى «Hertzian waves».\n- **مرخّص** (الخلوي، NB-IoT: بعيد، باشتراك، جودة أفضل) و **غير مرخّص** (قصير المدى، بلا حصرية).\n- **2.4 GHz ISM**: شائع عالمياً لكنه **مزدحم وعرضة للتداخل** لأنه مشترك بين **Wi-Fi، Bluetooth، BLE، IEEE 802.15.4**؛ يُخفَّف التداخل بتقنيات مثل **frequency hopping**.\n- **Sub-GHz** (800/900 MHz): موصى بها **داخل المباني وأتمتة البيت** لأن **انتشارها أفضل**.\n\n### 6) الطبقة الفيزيائية PHY (الشريحتان 18–19)\n- **أساس** بروتوكولات الاتصال: **إرسال واستقبال البتات الخام** بإشارات راديو. تحدد **التردد، التعديل، الترميز الخطي**. تدعم Wi-Fi، Bluetooth، ZigBee، Z-Wave، LoRa، Sigfox، الخلوي، كل منها بترددات وقدرات إرسال وتعديل خاصة.\n- تقنياتها: **Modulation/Demodulation** (PSK، FSK، ASK، QAM)، **Multiplexing** (FDM، TDM، CDM، SDM)، **MIMO** (عدة هوائيات) و **Beamforming** (توجيه الإشارة)، **التحكم في قدرة الإرسال** (كفاءة وتقليل التداخل)، **نماذج الانتشار** (Free Space، Two-Ray، Multipath).\n\n### 7) طبقة ربط البيانات و MAC (الشرائح 20–21)\n- **Layer 2** تدير الاتصال **المحلي** بين العقد: تغليف حزم الشبكة في **frames**، تزامن الإطارات، **العنونة**، **التحكم في الوصول للوسط**، **كشف/تصحيح الأخطاء**.\n- **Framing problem**: تحديد **حدود الإطار** بدقة داخل تدفق بتات مستمر **دون إضافة فترات خمول** تقلل الكفاءة.\n- تحل **تصادم الإطارات** وتحكّم في الوصول للوسط. **طبقتان فرعيتان: LLC و MAC**.\n- **مسؤوليات MAC:** جسر بين الطبقات العليا و PHY؛ **إدارة الوصول للوسط** (CSMA/CA، TDMA، FDMA)؛ تغليف البيانات في frames؛ **توقيت الإرسال لتجنب التصادم**؛ تزامن الإطارات، **التجزئة**، كشف الأخطاء، **ACK**، **إعادة الإرسال**؛ وعند الاستقبال: فحص الأخطاء وتمرير البيانات للأعلى.\n\n### 8) الوصول للقناة: تنافس أم تقسيم؟ (الشرائح 22–25)\nبروتوكولات الوصول المتعدد تنسق الإرسال على قناة مشتركة **لتقليل التصادم** وفقد البيانات، بإحدى طريقتين:\n\n| | **Contention-based** (تنافس) | **Channelization** (تقسيم) |\n|---|---|---|\n| الموارد | **غير مخصصة مسبقاً**، الأجهزة تتنافس | القناة مقسمة إلى قنوات فرعية **ثابتة** (زمن، تردد، رمز) |\n| الوصول | **عشوائي وديناميكي** ← **تصادمات ممكنة** | **مخصص مسبقاً أو مجدول** ← **لا تصادم** |\n| يناسب | المرور **المتقطع (bursty)**: حساسات IoT، RFID، Wi-Fi | المرور **المستمر/الآني**: الخلوي، الأقمار، الهاتف |\n| أمثلة | **ALOHA / Slotted ALOHA**، **CSMA/CD** (Ethernet: يكشف التصادم)، **CSMA/CA** (Wi-Fi: يتجنبه بـ backoff) | **FDMA** (1G)، **TDMA** (GSM)، **CDMA** (3G)، **OFDMA** (LTE، 5G) |\n\n- التصنيف العام (الشريحة 25): **random access**، **controlled access**، **channelization**.\n\n### 9) Multiple access و Multiplexing و NOMA و Polling (الشرائح 26–28)\n- **Multiplexing**: عدة تدفقات بيانات على **مورد مادي واحد** (مشاركة المورد).\n- **Multiple access**: **تخصيص ديناميكي** للموارد المشتركة **بين المستخدمين** (تنافس وتخصيص).\n- **NOMA (Non-Orthogonal Multiple Access)**: اتصال one-to-many و many-to-one؛ يستعمل **SIC (Successive Interference Cancellation)** لتجنب التصادم وكفاءة طيفية أعلى. المشكلة: **اختيار/تجميع الأجهزة وضبط قدرة إرسالها** لينجح فك الترميز.\n- **Polling**: **عقدة مركزية** (cluster head / بوابة) **تسأل** العقد وتعطيها الإذن بالإرسال؛ البوابة تختار **K أجهزة** حسب استراتيجية (مثلاً الأكثر طاقة) لتحقيق هدف: **throughput متوسط، عدالة، أو Age of Information (AoI)**؛ ويمكن إرفاق رسالة poll داخل حزمة متجهة لتلك الأجهزة (**piggyback**).\n\n### 10) بروتوكولات ALOHA (الشرائح 29–34)\n- **ALOHA**: وصول **عشوائي بالتنافس**؛ المحطات ترسل **متى كان لديها بيانات** ← تصادمات. استعمالات: أنظمة الأقمار الأولى، **تعريف بطاقات RFID** (EPCglobal)، شبكات IoT بمرور متقطع.\n- **Pure ALOHA**:\n  1. ترسل **دون فحص القناة**.\n  2. تنتظر **ACK**؛ إذا لم يصل في الوقت المحدد ← **تصادم**.\n  3. تنتظر **زمناً عشوائياً (random back-off $T_b$)** ثم **تعيد الإرسال**.\n- **Slotted ALOHA**: الزمن مقسم إلى **فترات (slots)** بطول $T_{fr}$ (زمن إرسال إطار ثابت)؛ الإرسال **فقط في بداية الفترة**؛ من فاتته البداية **ينتظر الفترة التالية** ← احتمال تصادم أقل (تزامن).\n\n### 11) CSMA (الشرائح 35–39)\n- **Carrier-Sense Multiple Access**: تنافس عشوائي عندما تتشارك العقد ترددًا **بلا فترات مخصصة**. **تستمع قبل الإرسال**: إذا كانت القناة **خاملة** ترسل، وإلا **تنتظر**. يُستعمل في السلكي واللاسلكي.\n- مثال الدرس: A و B يرسلان إلى C؛ B يجد القناة خاملة فيرسل؛ A يكتشف إرسال B فينتظر ثم يعيد المحاولة؛ عند التصادم ينتظر الاثنان **backoff عشوائي**. هذا **يقلل** التصادم **ولا يلغيه**.\n- **التصادم رغم CSMA:** بسبب **تأخر الانتشار (propagation delay)** تحدث **race condition**: A يبدأ، لكن قبل أن تصل أول بتاته إلى B، يفحص B القناة فيجدها خاملة فيرسل أيضاً.\n- **Hidden node**: عقدتان **لا تسمع إحداهما الأخرى** (المدى)، فتظن كل منهما أن القناة خاملة وترسلان معاً ← **تصادم** عند المستقبل.\n- **Exposed node**: عقدة **تؤخر إرسالها بلا داعٍ** مع أن إرسالها لن يتداخل ← **تأخير** وازدحام ظاهري.\n\n### 12) CSMA/CA (الشرائح 40–47)\n- يُفضَّل على CSMA البسيط في اللاسلكي بسبب: عدم اليقين، حالة القناة، ومشكلتي **hidden/exposed node**. يُستعمل في **IEEE 802.11 (Wi-Fi)** و **IEEE 802.15.4 (ZigBee)**.\n- **آليات تجنب التصادم (4):**\n  - **IFS (Interframe Space)**: لا ترسل فور خمول القناة، بل تنتظر فترة قصيرة **لاكتشاف إرسال بعيد**. مدة IFS تُستعمل أيضاً **لتحديد الأولويات**.\n  - **Contention window عشوائية**: فترة مقسمة إلى **slots**؛ تختار عدداً عشوائياً منها بين 0 و $CW_{min}$؛ **تتضاعف بعد كل فشل (binary exponential backoff)**؛ إذا انشغلت القناة **يتوقف العداد** ويستأنف عند الخمول.\n  - **ACK**: تأكيد الاستلام؛ بدونه قبل انتهاء المهلة ← إعادة الإرسال.\n  - **RTS/CTS**: رسائل تحكم قصيرة قبل البيانات.\n- **خوارزمية DCF في IEEE 802.11 (Distributed Coordination Function):**\n  1. **الاستماع:** إذا كانت القناة خاملة تنتظر **DIFS**؛ إذا كانت مشغولة تنتظر حتى تخمل.\n  2. **Backoff عشوائي:** بعد DIFS تختار عداداً عشوائياً في $[0, CW]$ مع $CW = CW_{min}$؛ ينقص **1 مع كل slot خامل**؛ **يتوقف** إذا انشغلت القناة.\n  3. **الإرسال:** عندما يصل العداد إلى **0**.\n  4. **ACK:** المستقبل يرسل ACK بعد **SIFS**؛ عند استلامه: $CW = CW_{min}$.\n  5. **التصادم:** بلا ACK يُفترض تصادم؛ $CW = \\min(2 \\cdot CW + 1,\\ CW_{max})$، ثم backoff جديد وإعادة.\n- **RTS/CTS:** المرسل يرسل **RTS** وينتظر **CTS**؛ بعد CTS يرسل **البيانات** وينتظر **ACK**.\n\n### 13) Channelization: FDMA و TDMA (الشرائح 48–49)\n- **FDMA**: كل مستخدم **قناة تردد** خاصة؛ عرض النطاق مقسم بالتساوي؛ **guard bands** بين القنوات لمنع التداخل؛ الوصول بخفض القناة إلى baseband ثم **low-pass filter**.\n- **TDMA**: نفس التردد، لكن لكل مستخدم **فترات زمنية**؛ الفترات مجمعة في **frames** مع **guard periods**؛ التزامن بـ **sync bits**؛ قناة حاملة واحدة لعدة عقد؛ استُعمل في **2G** بدل **FDMA في 1G**.\n\n### 14) Duplexing: FDD و TDD (الشريحتان 50–51)\n- **Duplexing** يفصل الإرسال والاستقبال المتزامنين ليدعم **full-duplex**.\n- **FDD**: **قناتا تردد منفصلتان** للإرسال والاستقبال، يعملان **معاً**.\n- **TDD**: **نفس القناة** بفترات زمنية **متناوبة** للإرسال والاستقبال (روابط half-duplex تعطي full-duplex بالتوزيع الزمني).\n- FDD شائع في الأنظمة اللاسلكية، لكن **TDD أكثر انتشاراً في بروتوكولات IoT**، **باستثناء Bluetooth**.\n\n### 15) Spread spectrum و FHSS و CDMA (الشرائح 52–55)\n- **Spread spectrum**: إرسال الإشارة على **عرض نطاق أكبر من اللازم** ← **أقل تداخلاً واعتراضاً وتشويشاً (jamming)** ← أمن أفضل. يحتاج: تعديلاً عريض النطاق، **رمز نشر فريد (pseudo-noise)**، و**إزالة النشر (despreading)** عند المستقبل **بنفس الرمز**.\n- **FHSS (Frequency-Hopping)**: **تغيير تردد الحامل بسرعة** عبر نطاق واسع. مولّد **رمز شبه عشوائي** يحدد التردد لكل فترة قفز $T_h$، ويرسله إلى **frequency synthesizer** الذي يولّد الحامل. المرسل والمستقبل **يتشاركان تسلسل القفز**. عدة أنظمة FHSS تتشارك النطاق، لكن **قد يحدث تصادم** إذا تطابق زوج (زمن، تردد).\n- **CDMA**: عدة مرسلين **يتشاركون قناة واحدة** بـ **رمز فريد لكل مرسل**، مبني على spread spectrum. يستعمل تسلسلات نشر مثل **Barker codes** (ارتباط قوي)، مع تعديل BPSK أو QAM أو OFDM؛ ومتغيرات مثل **BOC** لقياس مسافة دقيق. يُستعمل أيضاً في التزامن وتقدير القناة (رادار، أقمار).\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) البروتوكول كقواعد للكلام (الشرائح 3–5)\nالبروتوكولات = **قواعد الاتصال**: كيف تُبنى الإشارة، كيف تُرمّز البيانات، كيف تُوزع الموارد. تشبيه الدرس بالكلام البشري:\n- **الرموز والترميز**: الكلمات من أصوات أساسية.\n- **التعديل (modulation)**: تغيير نبرة الصوت وارتفاعه.\n- **بناء الحزم**: ترتيب الكلمات في جمل.\n- **تخصيص الوسط**: حديث **غير رسمي** (الكل يتكلم ويتوقف إذا تكلم غيره = **CSMA-CD**)، و**اجتماع رسمي** بأدوار (= **TDMA**).\n\n### 2) القناة وخصائصها (الشريحتان 6–7)\n- «**Channel**» قد تعني: **قناة مادية** (الوسط الذي تمر فيه الإشارة، مع عيوبه)، **قناة منطقية** (جزء من البيانات مستخرج من إشارة مجمعة، مرتبط بالـ multiplexing)، **قناة ترددية** (تردد محدد للوصول، يجمع المادي والمنطقي).\n- خصائص القناة اللاسلكية (موجات كهرومغناطيسية في الفضاء: 4G، Wi-Fi):\n  - **Path loss**: **قدرة الإشارة تنقص** مع المسافة.\n  - **Fading**: **تذبذب** قوة الإشارة بسبب العوائق والانعكاسات.\n  - **Doppler shift**: **تغيّر التردد** بسبب الحركة النسبية بين المرسل والمستقبل.\n\n### 3) أنواع الإشارات (الشريحتان 8–9)\n| النوع | المعنى |\n|---|---|\n| **Baseband** | الإشارة الأصلية؛ لمسافات قصيرة، عرضة للتداخل (صوت على سلك الهاتف) |\n| **Passband** | baseband **مرفوعة** إلى تردد حامل أعلى |\n| **Digital** | قيم منفصلة (0 و 1)، **مقاومة للضجيج** (موجة مربعة) |\n| **Analog** | تغير مستمر، قيم لانهائية (موجة جيبية): **سعة، تردد، طور** |\n\n### 4) لماذا نرفع الإشارة إلى تردد حامل عالٍ؟ (الشرائح 10–12)\n- الـ baseband يمكن إرساله **على أسلاك** (coaxial، ألياف)، لكن **لا يمكن إرساله لاسلكياً** (راديو، أقمار) مباشرة.\n- لذلك **نعدّل** البيانات على **تردد حامل أعلى بكثير** (upconversion / frequency shifting).\n- السبب: إشارة baseband (من 0 Hz) تحتاج **هوائياً ضخماً**. **حجم الهوائي يتناسب عكسياً مع التردد**: تردد أعلى ← **طول موجة أقصر** ← **هوائي أصغر** (RFID، Wi-Fi، الهاتف).\n- العلاقة: $\\lambda = \\dfrac{c}{f}$، وهوائي ربع الموجة طوله $\\lambda / 4$:\n\n| التردد | λ | هوائي λ/4 |\n|---|---|---|\n| 100 MHz (راديو FM) | 3 m | 0.75 m |\n| 900 MHz (UHF RFID) | 0.33 m | 8.3 cm |\n| 2.4 GHz (Wi-Fi) | 0.125 m | 3.1 cm |\n\n### 5) النطاقات وتخطيط الطيف (الشرائح 13–17)\n- **الطيف الكهرومغناطيسي** = كل الإشعاع مرتباً حسب التردد أو الطول. **مورد ثمين** تديره هيئات تنظيمية **لمنع التداخل**. الاختيار يتأثر بالتردد، الانتشار، التكلفة، الهوائيات. الموجات الراديوية كانت تسمى «Hertzian waves».\n- **مرخّص** (الخلوي، NB-IoT: بعيد، باشتراك، جودة أفضل) و **غير مرخّص** (قصير المدى، بلا حصرية).\n- **2.4 GHz ISM**: شائع عالمياً لكنه **مزدحم وعرضة للتداخل** لأنه مشترك بين **Wi-Fi، Bluetooth، BLE، IEEE 802.15.4**؛ يُخفَّف التداخل بتقنيات مثل **frequency hopping**.\n- **Sub-GHz** (800/900 MHz): موصى بها **داخل المباني وأتمتة البيت** لأن **انتشارها أفضل**.\n\n### 6) الطبقة الفيزيائية PHY (الشريحتان 18–19)\n- **أساس** بروتوكولات الاتصال: **إرسال واستقبال البتات الخام** بإشارات راديو. تحدد **التردد، التعديل، الترميز الخطي**. تدعم Wi-Fi، Bluetooth، ZigBee، Z-Wave، LoRa، Sigfox، الخلوي، كل منها بترددات وقدرات إرسال وتعديل خاصة.\n- تقنياتها: **Modulation/Demodulation** (PSK، FSK، ASK، QAM)، **Multiplexing** (FDM، TDM، CDM، SDM)، **MIMO** (عدة هوائيات) و **Beamforming** (توجيه الإشارة)، **التحكم في قدرة الإرسال** (كفاءة وتقليل التداخل)، **نماذج الانتشار** (Free Space، Two-Ray، Multipath).\n\n### 7) طبقة ربط البيانات و MAC (الشرائح 20–21)\n- **Layer 2** تدير الاتصال **المحلي** بين العقد: تغليف حزم الشبكة في **frames**، تزامن الإطارات، **العنونة**، **التحكم في الوصول للوسط**، **كشف/تصحيح الأخطاء**.\n- **Framing problem**: تحديد **حدود الإطار** بدقة داخل تدفق بتات مستمر **دون إضافة فترات خمول** تقلل الكفاءة.\n- تحل **تصادم الإطارات** وتحكّم في الوصول للوسط. **طبقتان فرعيتان: LLC و MAC**.\n- **مسؤوليات MAC:** جسر بين الطبقات العليا و PHY؛ **إدارة الوصول للوسط** (CSMA/CA، TDMA، FDMA)؛ تغليف البيانات في frames؛ **توقيت الإرسال لتجنب التصادم**؛ تزامن الإطارات، **التجزئة**، كشف الأخطاء، **ACK**، **إعادة الإرسال**؛ وعند الاستقبال: فحص الأخطاء وتمرير البيانات للأعلى.\n\n### 8) الوصول للقناة: تنافس أم تقسيم؟ (الشرائح 22–25)\nبروتوكولات الوصول المتعدد تنسق الإرسال على قناة مشتركة **لتقليل التصادم** وفقد البيانات، بإحدى طريقتين:\n\n| | **Contention-based** (تنافس) | **Channelization** (تقسيم) |\n|---|---|---|\n| الموارد | **غير مخصصة مسبقاً**، الأجهزة تتنافس | القناة مقسمة إلى قنوات فرعية **ثابتة** (زمن، تردد، رمز) |\n| الوصول | **عشوائي وديناميكي** ← **تصادمات ممكنة** | **مخصص مسبقاً أو مجدول** ← **لا تصادم** |\n| يناسب | المرور **المتقطع (bursty)**: حساسات IoT، RFID، Wi-Fi | المرور **المستمر/الآني**: الخلوي، الأقمار، الهاتف |\n| أمثلة | **ALOHA / Slotted ALOHA**، **CSMA/CD** (Ethernet: يكشف التصادم)، **CSMA/CA** (Wi-Fi: يتجنبه بـ backoff) | **FDMA** (1G)، **TDMA** (GSM)، **CDMA** (3G)، **OFDMA** (LTE، 5G) |\n\n- التصنيف العام (الشريحة 25): **random access**، **controlled access**، **channelization**.\n\n### 9) Multiple access و Multiplexing و NOMA و Polling (الشرائح 26–28)\n- **Multiplexing**: عدة تدفقات بيانات على **مورد مادي واحد** (مشاركة المورد).\n- **Multiple access**: **تخصيص ديناميكي** للموارد المشتركة **بين المستخدمين** (تنافس وتخصيص).\n- **NOMA (Non-Orthogonal Multiple Access)**: اتصال one-to-many و many-to-one؛ يستعمل **SIC (Successive Interference Cancellation)** لتجنب التصادم وكفاءة طيفية أعلى. المشكلة: **اختيار/تجميع الأجهزة وضبط قدرة إرسالها** لينجح فك الترميز.\n- **Polling**: **عقدة مركزية** (cluster head / بوابة) **تسأل** العقد وتعطيها الإذن بالإرسال؛ البوابة تختار **K أجهزة** حسب استراتيجية (مثلاً الأكثر طاقة) لتحقيق هدف: **throughput متوسط، عدالة، أو Age of Information (AoI)**؛ ويمكن إرفاق رسالة poll داخل حزمة متجهة لتلك الأجهزة (**piggyback**).\n\n### 10) بروتوكولات ALOHA (الشرائح 29–34)\n- **ALOHA**: وصول **عشوائي بالتنافس**؛ المحطات ترسل **متى كان لديها بيانات** ← تصادمات. استعمالات: أنظمة الأقمار الأولى، **تعريف بطاقات RFID** (EPCglobal)، شبكات IoT بمرور متقطع.\n- **Pure ALOHA**:\n  1. ترسل **دون فحص القناة**.\n  2. تنتظر **ACK**؛ إذا لم يصل في الوقت المحدد ← **تصادم**.\n  3. تنتظر **زمناً عشوائياً (random back-off $T_b$)** ثم **تعيد الإرسال**.\n- **Slotted ALOHA**: الزمن مقسم إلى **فترات (slots)** بطول $T_{fr}$ (زمن إرسال إطار ثابت)؛ الإرسال **فقط في بداية الفترة**؛ من فاتته البداية **ينتظر الفترة التالية** ← احتمال تصادم أقل (تزامن).\n\n### 11) CSMA (الشرائح 35–39)\n- **Carrier-Sense Multiple Access**: تنافس عشوائي عندما تتشارك العقد ترددًا **بلا فترات مخصصة**. **تستمع قبل الإرسال**: إذا كانت القناة **خاملة** ترسل، وإلا **تنتظر**. يُستعمل في السلكي واللاسلكي.\n- مثال الدرس: A و B يرسلان إلى C؛ B يجد القناة خاملة فيرسل؛ A يكتشف إرسال B فينتظر ثم يعيد المحاولة؛ عند التصادم ينتظر الاثنان **backoff عشوائي**. هذا **يقلل** التصادم **ولا يلغيه**.\n- **التصادم رغم CSMA:** بسبب **تأخر الانتشار (propagation delay)** تحدث **race condition**: A يبدأ، لكن قبل أن تصل أول بتاته إلى B، يفحص B القناة فيجدها خاملة فيرسل أيضاً.\n- **Hidden node**: عقدتان **لا تسمع إحداهما الأخرى** (المدى)، فتظن كل منهما أن القناة خاملة وترسلان معاً ← **تصادم** عند المستقبل.\n- **Exposed node**: عقدة **تؤخر إرسالها بلا داعٍ** مع أن إرسالها لن يتداخل ← **تأخير** وازدحام ظاهري.\n\n### 12) CSMA/CA (الشرائح 40–47)\n- يُفضَّل على CSMA البسيط في اللاسلكي بسبب: عدم اليقين، حالة القناة، ومشكلتي **hidden/exposed node**. يُستعمل في **IEEE 802.11 (Wi-Fi)** و **IEEE 802.15.4 (ZigBee)**.\n- **آليات تجنب التصادم (4):**\n  - **IFS (Interframe Space)**: لا ترسل فور خمول القناة، بل تنتظر فترة قصيرة **لاكتشاف إرسال بعيد**. مدة IFS تُستعمل أيضاً **لتحديد الأولويات**.\n  - **Contention window عشوائية**: فترة مقسمة إلى **slots**؛ تختار عدداً عشوائياً منها بين 0 و $CW_{min}$؛ **تتضاعف بعد كل فشل (binary exponential backoff)**؛ إذا انشغلت القناة **يتوقف العداد** ويستأنف عند الخمول.\n  - **ACK**: تأكيد الاستلام؛ بدونه قبل انتهاء المهلة ← إعادة الإرسال.\n  - **RTS/CTS**: رسائل تحكم قصيرة قبل البيانات.\n- **خوارزمية DCF في IEEE 802.11 (Distributed Coordination Function):**\n  1. **الاستماع:** إذا كانت القناة خاملة تنتظر **DIFS**؛ إذا كانت مشغولة تنتظر حتى تخمل.\n  2. **Backoff عشوائي:** بعد DIFS تختار عداداً عشوائياً في $[0, CW]$ مع $CW = CW_{min}$؛ ينقص **1 مع كل slot خامل**؛ **يتوقف** إذا انشغلت القناة.\n  3. **الإرسال:** عندما يصل العداد إلى **0**.\n  4. **ACK:** المستقبل يرسل ACK بعد **SIFS**؛ عند استلامه: $CW = CW_{min}$.\n  5. **التصادم:** بلا ACK يُفترض تصادم؛ $CW = \\min(2 \\cdot CW + 1,\\ CW_{max})$، ثم backoff جديد وإعادة.\n- **RTS/CTS:** المرسل يرسل **RTS** وينتظر **CTS**؛ بعد CTS يرسل **البيانات** وينتظر **ACK**.\n\n### 13) Channelization: FDMA و TDMA (الشرائح 48–49)\n- **FDMA**: كل مستخدم **قناة تردد** خاصة؛ عرض النطاق مقسم بالتساوي؛ **guard bands** بين القنوات لمنع التداخل؛ الوصول بخفض القناة إلى baseband ثم **low-pass filter**.\n- **TDMA**: نفس التردد، لكن لكل مستخدم **فترات زمنية**؛ الفترات مجمعة في **frames** مع **guard periods**؛ التزامن بـ **sync bits**؛ قناة حاملة واحدة لعدة عقد؛ استُعمل في **2G** بدل **FDMA في 1G**.\n\n### 14) Duplexing: FDD و TDD (الشريحتان 50–51)\n- **Duplexing** يفصل الإرسال والاستقبال المتزامنين ليدعم **full-duplex**.\n- **FDD**: **قناتا تردد منفصلتان** للإرسال والاستقبال، يعملان **معاً**.\n- **TDD**: **نفس القناة** بفترات زمنية **متناوبة** للإرسال والاستقبال (روابط half-duplex تعطي full-duplex بالتوزيع الزمني).\n- FDD شائع في الأنظمة اللاسلكية، لكن **TDD أكثر انتشاراً في بروتوكولات IoT**، **باستثناء Bluetooth**.\n\n### 15) Spread spectrum و FHSS و CDMA (الشرائح 52–55)\n- **Spread spectrum**: إرسال الإشارة على **عرض نطاق أكبر من اللازم** ← **أقل تداخلاً واعتراضاً وتشويشاً (jamming)** ← أمن أفضل. يحتاج: تعديلاً عريض النطاق، **رمز نشر فريد (pseudo-noise)**، و**إزالة النشر (despreading)** عند المستقبل **بنفس الرمز**.\n- **FHSS (Frequency-Hopping)**: **تغيير تردد الحامل بسرعة** عبر نطاق واسع. مولّد **رمز شبه عشوائي** يحدد التردد لكل فترة قفز $T_h$، ويرسله إلى **frequency synthesizer** الذي يولّد الحامل. المرسل والمستقبل **يتشاركان تسلسل القفز**. عدة أنظمة FHSS تتشارك النطاق، لكن **قد يحدث تصادم** إذا تطابق زوج (زمن، تردد).\n- **CDMA**: عدة مرسلين **يتشاركون قناة واحدة** بـ **رمز فريد لكل مرسل**، مبني على spread spectrum. يستعمل تسلسلات نشر مثل **Barker codes** (ارتباط قوي)، مع تعديل BPSK أو QAM أو OFDM؛ ومتغيرات مثل **BOC** لقياس مسافة دقيق. يُستعمل أيضاً في التزامن وتقدير القناة (رادار، أقمار).\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 16) حساب طول الهوائي: تمرّن\nالقاعدة: $\\lambda = c / f$ مع $c = 3 \\times 10^8$ m/s، والهوائي $\\lambda/4$.\n- **LoRa 868 MHz:** $\\lambda = 3\\times10^8 / 868\\times10^6 \\approx 0.346$ m ← $\\lambda/4 \\approx 8.6$ cm.\n- **433 MHz:** $\\lambda \\approx 0.693$ m ← $\\lambda/4 \\approx 17.3$ cm.\n- **HF RFID 13.56 MHz:** $\\lambda \\approx 22.1$ m ← $\\lambda/4 \\approx 5.5$ m! لهذا لا تستعمل بطاقات HF هوائي ربع موجة، بل **ملفاً (coil)** يعمل بالاقتران **المغناطيسي في المجال القريب** (الدرس 4، الشريحة 42).\n- **الاستنتاج للامتحان:** ضاعف التردد ← ينقص الهوائي إلى النصف.\n\n### 17) كفاءة ALOHA (رقمان مشهوران)\n[ناقص: يحتاج المصدر] الشرائح 31–32 و 34 صور، ولا تذكر الصيغ. هذه النتائج **الكلاسيكية** المعروفة في كتب الشبكات:\n| | فترة التعرض للتصادم | الإنتاجية $S$ (G = الحمل) | الحد الأقصى |\n|---|---|---|---|\n| **Pure ALOHA** | $2T_{fr}$ | $S = G\\,e^{-2G}$ | $\\approx 18.4\\%$ عند $G = 0.5$ |\n| **Slotted ALOHA** | $T_{fr}$ | $S = G\\,e^{-G}$ | $\\approx 36.8\\%$ عند $G = 1$ |\n\n- لماذا الضعف؟ في Pure ALOHA إطارك يتصادم مع أي إطار بدأ **قبلك أو بعدك** بأقل من $T_{fr}$؛ في Slotted ALOHA فقط مع من بدأ **في نفس الفترة**.\n\n### 18) مثال على binary exponential backoff\nمع $CW_{min} = 15$ و $CW_{max} = 1023$ والصيغة $CW = \\min(2CW+1, CW_{max})$:\n- بعد فشل 1: 31 · فشل 2: 63 · فشل 3: 127 · فشل 4: 255 · فشل 5: 511 · فشل 6: **1023** (الحد) · بعد نجاح: يعود إلى **15**.\n- المعنى: كلما زاد الازدحام، **توزعت** محاولات الأجهزة على فترة أطول فقل احتمال التصادم.\n\n### 19) Hidden و Exposed بالرسم الذهني\n- **Hidden:** A —— B —— C. A و C في مدى B، لكن **لا يسمع أحدهما الآخر**. كلاهما يرسل إلى B ← تصادم عند B. **الحل: RTS/CTS**: B يرد بـ CTS **يسمعه C** فيسكت.\n- **Exposed:** A ← B   C → D. B يرسل إلى A؛ C يسمع B فيؤجل إرساله إلى D، مع أن D **بعيد** عن B ولن يحدث تداخل ← تأخير بلا داعٍ.\n\n### 20) ملاحظات على نص الشرائح\n- الشريحة 44 تكتب الفترة $(0, CW]$، والمعتاد في 802.11 أن يكون العداد في $[0, CW]$ (يشمل الصفر). الفرق صغير ولا يغير الفكرة.\n- الشريحة 43 تقول «window size doubles»، والشريحة 45 تعطي الصيغة الدقيقة $2CW+1$ (لأن القيم من شكل $2^k - 1$: 15، 31، 63…).\n"
+ },
+ "example": {
+  "title": "مثال محلول: طول الهوائي + تتبع CSMA/CA لمحطتين",
+  "src": "course",
+  "md": "**1) طول الهوائي:** حساس يعمل على **868 MHz** وآخر على **2.4 GHz**. أيهما هوائيه أصغر؟ احسب λ/4.\n- 868 MHz: $\\lambda = 3\\times10^8 / 8.68\\times10^8 \\approx 0.346$ m ← $\\lambda/4 \\approx 8.6$ cm.\n- 2.4 GHz: $\\lambda = 0.125$ m ← $\\lambda/4 \\approx 3.1$ cm.\n- الأعلى ترددًا (2.4 GHz) هوائيه **أصغر**، لكن sub-GHz **ينتشر أفضل** داخل المباني (الشريحة 17).\n\n**2) CSMA/CA (DCF):** المحطتان A و B تريدان الإرسال، $CW_{min} = 7$.\n- القناة خاملة ← كلتاهما تنتظر **DIFS**.\n- A تختار backoff = 3، و B تختار 5.\n- بعد 3 slots خاملة يصل عداد A إلى 0 ← **A ترسل**. عداد B وصل إلى 2 ← **يتوقف** (القناة مشغولة).\n- المستقبل يرد بـ **ACK بعد SIFS** ← A تعيد $CW$ إلى 7.\n- القناة تخمل ← B تنتظر DIFS ثم **تكمل من 2** (لا تبدأ من جديد) ← ترسل بعد slotين.\n- لو اختارتا **نفس الرقم** لأرسلتا معاً ← لا ACK ← كل منهما: $CW = \\min(2\\times7+1, CW_{max}) = 15$، backoff جديد.\n\n**Answer (English, exam style):** *The 2.4 GHz node needs the smaller antenna (λ/4 ≈ 3.1 cm against ≈ 8.6 cm at 868 MHz) because antenna size is inversely proportional to frequency. In CSMA/CA, both stations sense the channel idle and wait DIFS, then draw random backoff counters (A = 3, B = 5) that decrease by one per idle slot. A reaches zero first and transmits; B freezes its counter at 2 while the channel is busy. The receiver sends an ACK after SIFS and A resets its window to CWmin. B then resumes from 2 after DIFS and transmits. If both had drawn the same value they would collide, receive no ACK, double their window to 15 and back off again.*"
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "خوارزمية CSMA/CA في IEEE 802.11 DCF (الشريحتان 44–45)",
+   "nodes": [
+    {
+     "t": "1. Carrier sense",
+     "d": "idle: wait DIFS; busy: wait"
+    },
+    {
+     "t": "2. Random backoff",
+     "d": "counter in [0, CW], CW = CWmin, freeze if busy"
+    },
+    {
+     "t": "3. Transmit",
+     "d": "when the counter reaches 0"
+    },
+    {
+     "t": "4. ACK after SIFS",
+     "d": "success: CW = CWmin"
+    },
+    {
+     "t": "5. No ACK = collision",
+     "d": "CW = min(2CW + 1, CWmax), retry"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "تبادل RTS/CTS (الشريحتان 46–47)",
+   "nodes": [
+    {
+     "t": "Sender → RTS",
+     "d": "Request-To-Send"
+    },
+    {
+     "t": "Receiver → CTS",
+     "d": "Clear-To-Send, heard by neighbours"
+    },
+    {
+     "t": "Sender → DATA",
+     "d": "frame"
+    },
+    {
+     "t": "Receiver → ACK",
+     "d": "delivery confirmed"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "Pure ALOHA (الشريحة 30)",
+   "nodes": [
+    {
+     "t": "Send at once",
+     "d": "no channel sensing"
+    },
+    {
+     "t": "Wait for ACK",
+     "d": "timeout = collision"
+    },
+    {
+     "t": "Random back-off Tb",
+     "d": "then retransmit"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Path loss",
+   "ar": "نقص قدرة الإشارة مع المسافة"
+  },
+  {
+   "term": "Fading",
+   "ar": "تذبذب قوة الإشارة بسبب العوائق والانعكاسات"
+  },
+  {
+   "term": "Doppler shift",
+   "ar": "تغير التردد بسبب الحركة النسبية"
+  },
+  {
+   "term": "Baseband",
+   "ar": "الإشارة الأصلية قبل الرفع إلى الحامل"
+  },
+  {
+   "term": "Passband",
+   "ar": "الإشارة بعد رفعها إلى تردد حامل"
+  },
+  {
+   "term": "Quarter-wave antenna",
+   "ar": "هوائي طوله ربع طول الموجة"
+  },
+  {
+   "term": "Beamforming",
+   "ar": "توجيه الإشارة نحو اتجاه محدد"
+  },
+  {
+   "term": "MIMO",
+   "ar": "عدة هوائيات للإرسال والاستقبال"
+  },
+  {
+   "term": "Framing problem",
+   "ar": "تحديد حدود الإطار في تدفق بتات مستمر"
+  },
+  {
+   "term": "Contention-based access",
+   "ar": "وصول بالتنافس، تصادمات ممكنة"
+  },
+  {
+   "term": "Channelization",
+   "ar": "تقسيم القناة إلى أجزاء محجوزة، بلا تصادم"
+  },
+  {
+   "term": "NOMA / SIC",
+   "ar": "وصول غير متعامد مع إلغاء التداخل المتتالي"
+  },
+  {
+   "term": "Age of Information (AoI)",
+   "ar": "عمر المعلومة: مدى حداثة البيانات"
+  },
+  {
+   "term": "Back-off",
+   "ar": "انتظار عشوائي قبل إعادة المحاولة"
+  },
+  {
+   "term": "Race condition",
+   "ar": "عقدتان تجدان القناة خاملة معاً بسبب تأخر الانتشار"
+  },
+  {
+   "term": "Hidden node",
+   "ar": "عقدة لا تسمع الأخرى فتتصادمان عند المستقبل"
+  },
+  {
+   "term": "Exposed node",
+   "ar": "عقدة تؤجل إرسالها بلا داعٍ"
+  },
+  {
+   "term": "DIFS / SIFS",
+   "ar": "فاصل ما بين الإطارات الموزع / القصير (قبل ACK)"
+  },
+  {
+   "term": "Contention window (CW)",
+   "ar": "مجال اختيار عداد الانتظار العشوائي"
+  },
+  {
+   "term": "Guard band",
+   "ar": "نطاق فارغ بين قنوات FDMA"
+  },
+  {
+   "term": "TDD / FDD",
+   "ar": "فصل الإرسال والاستقبال بالزمن / بالتردد"
+  },
+  {
+   "term": "FHSS",
+   "ar": "نشر الطيف بالقفز الترددي"
+  },
+  {
+   "term": "Barker code",
+   "ar": "تسلسل نشر بارتباط قوي في CDMA"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "خصائص القناة اللاسلكية",
+   "count": "3",
+   "remember": "- **Path loss**: القدرة تنقص مع المسافة.\n- **Fading**: تذبذب بسبب العوائق والانعكاسات.\n- **Doppler shift**: تغير التردد بسبب الحركة.",
+   "exam": "A wireless channel carries information as electromagnetic waves in open space and has three main characteristics: path loss, the decrease of signal power as it travels through the medium; fading, the fluctuation of signal strength due to obstructions and reflections; and Doppler shift, the change of the signal frequency caused by the relative motion between the sender and the receiver.",
+   "hook": "**«يضعف، يرتجف، ينزاح»**.",
+   "one": "ما يفعله الهواء بالإشارة."
+  },
+  {
+   "id": "m2",
+   "title": "لماذا نرفع الإشارة إلى تردد حامل؟",
+   "count": "سبب + علاقة + مثال",
+   "remember": "- baseband لا يُرسل لاسلكياً: يحتاج **هوائياً ضخماً**.\n- حجم الهوائي **∝ 1/f**؛ $\\lambda = c/f$؛ هوائي $\\lambda/4$.\n- 100 MHz ← 0.75 m · 900 MHz ← 8.3 cm · 2.4 GHz ← 3.1 cm.",
+   "exam": "A baseband signal can travel over wires but cannot be radiated over a radio link, because a low-frequency signal would need a huge antenna. The data is therefore modulated onto a much higher carrier frequency (upconversion). Antenna size is inversely proportional to frequency: with λ = c/f, a quarter-wave antenna is 0.75 m at 100 MHz, about 8.3 cm at 900 MHz and about 3.1 cm at 2.4 GHz, which makes compact antennas possible for RFID, Wi-Fi and phones.",
+   "hook": "**«تردد أعلى، هوائي أصغر»**.",
+   "one": "الهوائي ربع طول الموجة."
+  },
+  {
+   "id": "m3",
+   "title": "مسؤوليات طبقة MAC",
+   "count": "6",
+   "remember": "إدارة الوصول للوسط (CSMA/CA، TDMA، FDMA) · تغليف frames · توقيت الإرسال لتجنب التصادم · تزامن الإطارات والتجزئة · كشف الأخطاء · ACK وإعادة الإرسال (وعند الاستقبال: فحص ثم تمرير للأعلى).",
+   "exam": "The MAC sublayer of the data link layer bridges the upper layers and the physical layer. It manages access to the shared medium with protocols such as CSMA/CA, TDMA and FDMA, encapsulates data into frames, controls transmission timing to avoid collisions, handles frame synchronization, packet fragmentation, error detection, acknowledgments and retransmissions, and on reception checks errors before passing the data to the higher layers. The data link layer is divided into the LLC and MAC sublayers.",
+   "hook": "**«من يتكلم، متى، وبأي إطار»**.",
+   "one": "شرطي المرور على القناة."
+  },
+  {
+   "id": "m4",
+   "title": "Contention-based مقابل Channelization",
+   "count": "مقارنة 4 نقاط",
+   "remember": "- **Contention**: بلا تخصيص، تنافس عشوائي، **تصادمات**، لمرور **متقطع** (IoT، RFID، Wi-Fi): ALOHA، CSMA/CD، CSMA/CA.\n- **Channelization**: قنوات فرعية **محجوزة** (زمن/تردد/رمز)، **بلا تصادم**، لمرور **مستمر/آني**: FDMA (1G)، TDMA (GSM)، CDMA (3G)، OFDMA (LTE، 5G).",
+   "exam": "In contention-based (random access) systems, users share the channel without pre-assigned resources and compete when they need to transmit, so collisions may occur and are handled by detection or avoidance; this suits bursty traffic such as IoT sensors, RFID and Wi-Fi (ALOHA, slotted ALOHA, CSMA/CD, CSMA/CA). In channelized systems, the channel is divided into fixed sub-channels by time, frequency or code, each user gets a dedicated portion, access is scheduled and there are no collisions; this suits continuous or real-time traffic such as cellular and satellite links (FDMA in 1G, TDMA in GSM, CDMA in 3G, OFDMA in LTE and 5G).",
+   "hook": "**«سوق مفتوح أم مقاعد محجوزة»**.",
+   "one": "تنافس أم تقسيم."
+  },
+  {
+   "id": "m5",
+   "title": "Pure ALOHA مقابل Slotted ALOHA",
+   "count": "مقارنة",
+   "remember": "- **Pure**: يرسل فوراً بلا فحص، ينتظر ACK، بلا ACK ← backoff عشوائي $T_b$ ثم إعادة.\n- **Slotted**: الزمن فترات $T_{fr}$، الإرسال **فقط في بداية الفترة** ← تصادم أقل.\n- (إضافي: الحد الأقصى 18.4% مقابل 36.8%).",
+   "exam": "In pure ALOHA a station transmits whenever it has a frame, without checking the channel, then waits for an acknowledgment; if no ACK arrives in time it assumes a collision, waits a random back-off time and retransmits. Slotted ALOHA divides time into slots equal to the frame transmission time and allows transmission only at the beginning of a slot; stations that miss the start wait for the next slot, which synchronizes transmissions and reduces the collision probability (maximum throughput about 36.8% instead of 18.4%).",
+   "hook": "**«تكلم متى شئت» مقابل «تكلم عند الجرس»**.",
+   "one": "التزامن يقلل التصادم."
+  },
+  {
+   "id": "m6",
+   "title": "CSMA ومشكلتا hidden و exposed node",
+   "count": "مبدأ + 3 مشاكل",
+   "remember": "- **CSMA**: استمع قبل الإرسال؛ خاملة ← أرسل؛ مشغولة ← انتظر.\n- **Race condition**: تأخر الانتشار ← اثنان يجدان القناة خاملة.\n- **Hidden**: لا يسمعان بعضهما ← تصادم عند المستقبل.\n- **Exposed**: تأجيل بلا داعٍ ← تأخير.",
+   "exam": "CSMA reduces collisions by requiring each node to sense the channel before transmitting: if idle it transmits, otherwise it waits. Collisions remain possible because of propagation delay (race condition: two nodes sense an idle channel at the same time). In wireless networks two more problems appear: the hidden node problem, where two nodes cannot hear each other because of range limits and transmit simultaneously to the same receiver, causing collisions; and the exposed node problem, where a node unnecessarily delays its transmission although it would not interfere with the ongoing one, causing useless delay.",
+   "hook": "**«أسمع ثم أتكلم، لكن لا أسمع البعيد»**.",
+   "one": "السماع لا يكفي في اللاسلكي."
+  },
+  {
+   "id": "m7",
+   "title": "CSMA/CA و DCF",
+   "count": "4 آليات + 5 خطوات",
+   "remember": "- آليات: **IFS** · **contention window** عشوائية تتضاعف · **ACK** · **RTS/CTS**.\n- DCF: استمع (DIFS) ← backoff عشوائي في [0, CW] يتجمد إذا انشغلت ← أرسل عند 0 ← ACK بعد SIFS (CW = CWmin) ← بلا ACK: CW = min(2CW+1, CWmax).\n- في **802.11** و **802.15.4**.",
+   "exam": "CSMA/CA is preferred in wireless networks (IEEE 802.11, IEEE 802.15.4) because of channel uncertainty and the hidden and exposed node problems. It uses an interframe space (IFS) before transmitting, a random contention window that doubles after each failure (binary exponential backoff), acknowledgments, and optionally an RTS/CTS handshake. In the 802.11 DCF algorithm the station senses the channel; when it is idle for DIFS it draws a random backoff counter in [0, CW] with CW = CWmin, decrements it at each idle slot and freezes it when the channel is busy; it transmits when the counter reaches zero. The receiver answers with an ACK after SIFS and the sender resets CW to CWmin; without an ACK a collision is assumed, CW becomes min(2CW + 1, CWmax) and the station backs off again.",
+   "hook": "**«انتظر، اسحب رقماً، عدّ، أرسل، انتظر الشكر»**.",
+   "one": "تجنب التصادم بدل كشفه."
+  },
+  {
+   "id": "m8",
+   "title": "FDMA، TDMA، CDMA و FDD، TDD",
+   "count": "3 + 2",
+   "remember": "- **FDMA**: تردد لكل مستخدم + **guard bands** (1G).\n- **TDMA**: نفس التردد، **فترات زمنية** في frames + guard periods + sync bits (2G).\n- **CDMA**: نفس القناة، **رمز فريد** (spread spectrum، Barker) (3G).\n- **FDD**: ترددان للإرسال والاستقبال معاً؛ **TDD**: نفس القناة بالتناوب، **الأكثر في IoT** (إلا Bluetooth).",
+   "exam": "FDMA separates users by assigning each one a distinct frequency channel, with guard bands between channels (1G). TDMA lets users share the same frequency by assigning them different time slots grouped into frames, with guard periods and synchronization bits (2G/GSM). CDMA lets several transmitters share one channel simultaneously by giving each a unique spreading code, based on spread spectrum (3G). For duplexing, FDD uses separate frequency channels for transmission and reception at the same time, while TDD uses the same channel with alternating time slots; TDD is more common in IoT protocols, Bluetooth being a notable exception.",
+   "hook": "**«غرف، أدوار، لغات»**.",
+   "one": "بماذا نفصل المستخدمين."
+  },
+  {
+   "id": "m9",
+   "title": "Spread spectrum و FHSS",
+   "count": "تعريف + 3 متطلبات + FHSS",
+   "remember": "- إرسال على **نطاق أعرض من اللازم** ← تداخل واعتراض و jamming أقل.\n- يحتاج: تعديل عريض، **رمز pseudo-noise**، **despreading** بنفس الرمز.\n- **FHSS**: تغيير الحامل بسرعة حسب تسلسل شبه عشوائي لكل $T_h$؛ المرسل والمستقبل يتشاركان التسلسل؛ تصادم ممكن إذا تطابق (زمن، تردد).",
+   "exam": "Spread spectrum transmits a signal over a much wider bandwidth than required, which reduces interference, interception and jamming. It requires wideband modulation, a unique pseudo-noise spreading code and despreading at the receiver with the same code. Frequency-hopping spread spectrum (FHSS) rapidly changes the carrier frequency across a wide band: a pseudo-random code generator selects the frequency for each hopping interval and drives a frequency synthesizer; transmitter and receiver share the hopping sequence. Several FHSS systems can share the band, but collisions occur if their sequences hit the same time-frequency pair.",
+   "hook": "**«انتشر لتختفي، واقفز لتنجو»**.",
+   "one": "النشر يحمي من التداخل."
+  },
+  {
+   "id": "m10",
+   "title": "Multiple access مقابل Multiplexing، و NOMA و Polling",
+   "count": "4 تعاريف",
+   "remember": "- **Multiplexing**: عدة تدفقات على **مورد مادي واحد**.\n- **Multiple access**: **تخصيص ديناميكي** للمورد بين المستخدمين.\n- **NOMA**: many-to-one / one-to-many مع **SIC**؛ مشكلة: تجميع الأجهزة وضبط القدرة.\n- **Polling**: عقدة مركزية **تسأل** K أجهزة (طاقة، عدالة، AoI).",
+   "exam": "Multiplexing allows several data streams to share a single physical resource, while multiple access dynamically allocates a shared resource among users. NOMA (non-orthogonal multiple access) supports one-to-many and many-to-one communication and uses successive interference cancellation (SIC) to separate users and achieve higher spectral efficiency; its key issue is grouping devices and setting their transmit power for successful decoding. In polling-based protocols a central node or cluster head polls selected devices (e.g. those with most energy) to grant them permission to transmit, targeting throughput, fairness or Age of Information.",
+   "hook": "**«مشاركة المورد أم توزيعه على الناس»**.",
+   "one": "أربع طرق لتقاسم القناة."
+  }
+ ],
+ "mistakes": [
+  "قول إن الهوائي **يكبر** مع التردد: العكس، **يصغر** ($\\lambda = c/f$).",
+  "قول إن CSMA **يلغي** التصادم: **يقلله** فقط؛ تأخر الانتشار و hidden node يسببان تصادمات.",
+  "الخلط بين **CSMA/CD** (يكشف التصادم: Ethernet) و **CSMA/CA** (يتجنبه: Wi-Fi، 802.15.4).",
+  "قول إن عداد backoff **يعود من البداية** إذا انشغلت القناة: هو **يتجمد** ثم **يكمل**.",
+  "قول إن CW **يعود إلى 0** بعد النجاح: يعود إلى **CWmin**.",
+  "قول إن FDD هو الأكثر في IoT: الدرس يقول **TDD** (إلا Bluetooth)."
+ ],
+ "think": [
+  {
+   "q": "لماذا لا يستعمل Wi-Fi بروتوكول CSMA/CD مثل Ethernet؟",
+   "a": "لأن المحطة اللاسلكية **لا تستطيع الاستماع أثناء الإرسال** بسهولة (إشارتها أقوى بكثير)، ولأن **hidden node** يجعل التصادم يحدث **عند المستقبل** لا عند المرسل. لذلك نتجنب التصادم مسبقاً (**CA**) بدل كشفه (**CD**)."
+  },
+  {
+   "q": "شبكة حساسات ترسل قراءة صغيرة كل 10 دقائق، وشبكة أخرى تنقل فيديو مستمراً. أي نوع وصول لكل منهما؟",
+   "a": "الحساسات = مرور **متقطع (bursty)** ← **contention-based** (ALOHA/CSMA): لا نحجز مورداً يبقى فارغاً. الفيديو = مرور **مستمر/آني** ← **channelization** (TDMA/FDMA): مورد مضمون بلا تصادمات (الشريحتان 23–24)."
+  },
+  {
+   "q": "لماذا يوصي الدرس بـ sub-GHz داخل البيت مع أن هوائيه أكبر؟",
+   "a": "لأن الترددات المنخفضة **تخترق الجدران وتنتشر أفضل**، ولأن 2.4 GHz **مزدحم** (Wi-Fi، Bluetooth، 802.15.4). حجم 8.6 cm مقبول، والمكسب في التغطية أهم (الشريحة 17)."
+  }
+ ],
+ "check": [
+  {
+   "id": "net-05-q1",
+   "type": "mcq",
+   "q": "The change of signal frequency caused by relative motion between sender and receiver is called:",
+   "options": [
+    "Path loss",
+    "Fading",
+    "Doppler shift",
+    "Multiplexing"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 7."
+  },
+  {
+   "id": "net-05-q2",
+   "type": "mcq",
+   "q": "The quarter-wave antenna length at 2.4 GHz is about:",
+   "options": [
+    "0.75 m",
+    "8.3 cm",
+    "3.1 cm",
+    "12.5 m"
+   ],
+   "answer": 2,
+   "explain": "λ = 3×10⁸ / 2.4×10⁹ = 0.125 m، و λ/4 ≈ 3.1 cm (الشريحة 12)."
+  },
+  {
+   "id": "net-05-q3",
+   "type": "tf",
+   "q": "In contention-based systems, each user is assigned a dedicated exclusive channel portion, so no collisions occur.",
+   "answer": false,
+   "explain": "هذا وصف **channelization**؛ في contention يوجد تنافس وتصادمات (الشريحتان 23–24)."
+  },
+  {
+   "id": "net-05-q4",
+   "type": "mcq",
+   "q": "In pure ALOHA, when no ACK is received within the allotted time, the station:",
+   "options": [
+    "switches to another frequency",
+    "waits a random back-off time and retransmits",
+    "drops the frame permanently",
+    "sends an RTS"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 30."
+  },
+  {
+   "id": "net-05-q5",
+   "type": "mcq",
+   "q": "In slotted ALOHA, a station may transmit:",
+   "options": [
+    "at any time",
+    "only at the beginning of a time slot",
+    "only after receiving a CTS",
+    "only on its own frequency"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 33."
+  },
+  {
+   "id": "net-05-q6",
+   "type": "mcq",
+   "q": "Two nodes that cannot hear each other transmit simultaneously to the same receiver. This is:",
+   "options": [
+    "the exposed node problem",
+    "the hidden node problem",
+    "the Doppler effect",
+    "the framing problem"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 39."
+  },
+  {
+   "id": "net-05-q7",
+   "type": "mcq",
+   "q": "In IEEE 802.11 DCF, the receiver sends the ACK after:",
+   "options": [
+    "DIFS",
+    "SIFS",
+    "a random backoff",
+    "a CTS"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 45."
+  },
+  {
+   "id": "net-05-q8",
+   "type": "mcq",
+   "q": "After a collision in CSMA/CA with CW = 31 and CWmax = 1023, the new CW is:",
+   "options": [
+    "31",
+    "32",
+    "63",
+    "1023"
+   ],
+   "answer": 2,
+   "explain": "CW = min(2×31+1, 1023) = 63 (الشريحة 45)."
+  },
+  {
+   "id": "net-05-q9",
+   "type": "tf",
+   "q": "During backoff, if the channel becomes busy, the CSMA/CA countdown pauses and resumes when the channel is idle again.",
+   "answer": true,
+   "explain": "الشريحتان 43–44."
+  },
+  {
+   "id": "net-05-q10",
+   "type": "mcq",
+   "q": "Which channelization technique was used in 2G (GSM)?",
+   "options": [
+    "FDMA",
+    "TDMA",
+    "CDMA",
+    "OFDMA"
+   ],
+   "answer": 1,
+   "explain": "الشريحتان 24 و 49؛ FDMA في 1G، CDMA في 3G، OFDMA في LTE و 5G."
+  },
+  {
+   "id": "net-05-q11",
+   "type": "tf",
+   "q": "TDD is more prevalent than FDD in IoT protocols, Bluetooth being a notable exception.",
+   "answer": true,
+   "explain": "الشريحة 50."
+  },
+  {
+   "id": "net-05-q12",
+   "type": "mcq",
+   "q": "NOMA separates users using:",
+   "options": [
+    "guard bands",
+    "successive interference cancellation (SIC)",
+    "RTS/CTS",
+    "time slots"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 27."
+  },
+  {
+   "id": "net-05-q13",
+   "type": "short",
+   "q": "Give the four collision avoidance mechanisms of CSMA/CA.",
+   "model": "Interframe space (IFS), a randomized contention window with binary exponential backoff, acknowledgments (ACK), and the RTS/CTS handshake."
+  },
+  {
+   "id": "net-05-q14",
+   "type": "short",
+   "q": "Why is a baseband signal shifted to a higher carrier frequency for wireless transmission?",
+   "model": "Because a low-frequency baseband signal would need a very large antenna to radiate; antenna size is inversely proportional to frequency (λ = c/f), so a higher carrier gives a shorter wavelength and a compact antenna (e.g. λ/4 ≈ 3.1 cm at 2.4 GHz)."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Path loss · Fading · Doppler",
+   "back": "ضعف مع المسافة · تذبذب · تغير التردد بالحركة"
+  },
+  {
+   "front": "λ و λ/4",
+   "back": "λ = c/f · 900 MHz ← 8.3 cm · 2.4 GHz ← 3.1 cm"
+  },
+  {
+   "front": "Baseband / Passband",
+   "back": "الإشارة الأصلية / مرفوعة إلى الحامل"
+  },
+  {
+   "front": "Contention vs Channelization",
+   "back": "تنافس، تصادم، bursty / محجوز، بلا تصادم، مستمر"
+  },
+  {
+   "front": "Pure vs Slotted ALOHA",
+   "back": "يرسل متى شاء / في بداية الفترة فقط"
+  },
+  {
+   "front": "Hidden / Exposed node",
+   "back": "لا يسمعان بعضهما ← تصادم / تأجيل بلا داعٍ"
+  },
+  {
+   "front": "آليات CSMA/CA",
+   "back": "IFS · contention window · ACK · RTS/CTS"
+  },
+  {
+   "front": "DCF بعد التصادم",
+   "back": "CW = min(2CW + 1, CWmax)"
+  },
+  {
+   "front": "DIFS / SIFS",
+   "back": "قبل backoff / قبل ACK"
+  },
+  {
+   "front": "FDMA · TDMA · CDMA · OFDMA",
+   "back": "1G · 2G (GSM) · 3G · LTE/5G"
+  },
+  {
+   "front": "FDD / TDD",
+   "back": "ترددان معاً / قناة واحدة بالتناوب (الأكثر في IoT)"
+  },
+  {
+   "front": "FHSS",
+   "back": "قفز سريع للحامل حسب تسلسل شبه عشوائي مشترك"
+  },
+  {
+   "front": "2.4 GHz vs Sub-GHz",
+   "back": "مزدحم (Wi-Fi، BT، 802.15.4) / انتشار أفضل داخل البيت"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Slides 3–5: protocols analogy (symbols, modulation, packets, medium allocation) (3, 5 images)",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Slides 6–7: channel meanings and characteristics",
+   "where": "الشرح 2، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Slides 8–9: types of signals",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "Slides 10–12: carrier frequency, antenna size, λ/4 table",
+   "where": "الشرح 4، أعمق 16، المثال، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Slides 13–17: spectrum, licensed/unlicensed, 2.4 GHz ISM, sub-GHz (13–15 images)",
+   "where": "الشرح 5",
+   "ok": true
+  },
+  {
+   "src": "Slides 18–19: physical layer and its techniques",
+   "where": "الشرح 6",
+   "ok": true
+  },
+  {
+   "src": "Slides 20–21: data link layer, framing problem, LLC/MAC, MAC responsibilities",
+   "where": "الشرح 7، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Slides 22–25: contention-based vs channelization, classification (25 image)",
+   "where": "الشرح 8، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Slides 26–28: multiple access vs multiplexing, NOMA, polling",
+   "where": "الشرح 9، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "Slides 29–34: ALOHA, pure, slotted (31–32, 34 figures)",
+   "where": "الشرح 10، أعمق 17، المخطط 3، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Slides 35–39: CSMA, race condition, hidden/exposed node",
+   "where": "الشرح 11، أعمق 19، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Slides 40–47: CSMA/CA, IFS, contention window, DCF, RTS/CTS (46 figure)",
+   "where": "الشرح 12، أعمق 18، المثال، المخططان 1–2، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Slides 48–51: FDMA, TDMA, FDD, TDD",
+   "where": "الشرحان 13–14، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Slides 52–55: spread spectrum, FHSS, CDMA",
+   "where": "الشرح 15، للحفظ 9",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "لا يوجد سؤال من هذا الجزء في امتحان 2025/26، لكنه أساس الدرس 6 (CSMA/CA في 802.15.4، سؤال beacon mode) ومرشح لأسئلة QCM وصح/خطأ.",
+  "الشرائح 31–32 و 34 (ALOHA) صور؛ صيغ الكفاءة 18.4% و 36.8% في «أعمق 17» من كتب الشبكات الكلاسيكية، معلَّمة توضيحاً إضافياً.",
+  "الشريحة 44: الفترة «(0, CW]»، والمعتاد [0, CW]؛ فرق صغير.",
+  "الشرائح 3، 5، 9، 13–15، 25 صور أو عناوين فقط."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "عندما تتشارك أجهزة كثيرة **نفس القناة**، تحدد **طبقة MAC** من يرسل ومتى. وطريقان: **التنافس** مع تصادمات نعالجها، أو **تقسيم القناة** فلا تصادم.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "خوارزمية CSMA/CA في IEEE 802.11 DCF (الشريحتان 44–45)",
+    "items": [
+     {
+      "t": "1. Carrier sense",
+      "d": "idle: wait DIFS; busy: wait"
+     },
+     {
+      "t": "2. Random backoff",
+      "d": "counter in [0, CW], CW = CWmin, freeze if busy"
+     },
+     {
+      "t": "3. Transmit",
+      "d": "when the counter reaches 0"
+     },
+     {
+      "t": "4. ACK after SIFS",
+      "d": "success: CW = CWmin"
+     },
+     {
+      "t": "5. No ACK = collision",
+      "d": "CW = min(2CW + 1, CWmax), retry"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "تبادل RTS/CTS (الشريحتان 46–47)",
+    "items": [
+     {
+      "t": "Sender → RTS",
+      "d": "Request-To-Send"
+     },
+     {
+      "t": "Receiver → CTS",
+      "d": "Clear-To-Send, heard by neighbours"
+     },
+     {
+      "t": "Sender → DATA",
+      "d": "frame"
+     },
+     {
+      "t": "Receiver → ACK",
+      "d": "delivery confirmed"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Pure ALOHA (الشريحة 30)",
+    "items": [
+     {
+      "t": "Send at once",
+      "d": "no channel sensing"
+     },
+     {
+      "t": "Wait for ACK",
+      "d": "timeout = collision"
+     },
+     {
+      "t": "Random back-off Tb",
+      "d": "then retransmit"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قول إن الهوائي **يكبر** مع التردد: العكس، **يصغر** ($\\lambda = c/f$).",
+   "قول إن CSMA **يلغي** التصادم: **يقلله** فقط؛ تأخر الانتشار و hidden node يسببان تصادمات.",
+   "الخلط بين **CSMA/CD** (يكشف التصادم: Ethernet) و **CSMA/CA** (يتجنبه: Wi-Fi، 802.15.4)."
+  ],
+  "lesson": [
+   {
+    "h": "القناة اللاسلكية",
+    "md": "القدرة تنقص مع المسافة، وتتذبذب بسبب العوائق والانعكاسات، ويتغير التردد بالحركة. ونرفع الإشارة إلى تردد حامل لأن حجم الهوائي يتناسب مع الطول الموجي: عند 2.4 GHz يكفي حوالي 3 سم."
+   },
+   {
+    "h": "التنافس أم التقسيم؟",
+    "md": "التنافس بلا حجز، ففيه تصادمات، وهو للمرور **المتقطع** مثل IoT: ALOHA و CSMA. والتقسيم يحجز قناة فرعية بالزمن أو التردد أو الرمز، فلا تصادم، وهو للمرور **المستمر**."
+   },
+   {
+    "h": "الطريقة ALOHA",
+    "md": "في Pure ALOHA يرسل فوراً ثم ينتظر ACK، وإن لم يصل ينتظر زمناً عشوائياً ويعيد. وفي Slotted ALOHA يرسل **فقط في بداية الفترة** فيقل التصادم.",
+    "v": 2
+   },
+   {
+    "h": "الطريقة CSMA ومشكلتاها",
+    "md": "استمع قبل أن ترسل. والعقدة المخفية: اثنان لا يسمعان بعضهما فيتصادمان عند المستقبل. والعقدة المكشوفة: تؤجل بلا داعٍ. والحل RTS ثم CTS قبل البيانات.",
+    "v": 1
+   },
+   {
+    "h": "الطريقة CSMA/CA",
+    "md": "استمع مدة DIFS، ثم انتظر عدّاً عشوائياً يتجمد إذا انشغلت القناة، ثم أرسل عند الصفر، ثم ACK بعد SIFS. وإذا لم يصل ACK تتضاعف نافذة الانتظار.",
+    "v": 0
+   },
+   {
+    "h": "التقسيم FDMA و TDMA و CDMA",
+    "md": "التقسيم FDMA تردد لكل مستخدم مع فواصل. والتقسيم TDMA نفس التردد بفترات زمنية. والتقسيم CDMA نفس القناة برمز فريد لكل مستخدم. والطيف المنتشر يقاوم التداخل والتشويش."
+   }
+  ]
+ }
+}

@@ -1,0 +1,713 @@
+{
+ "id": "init-8",
+ "module": "init",
+ "n": 8,
+ "title": "العرض الشفهي ومناقشة المذكرة",
+ "titleSrc": "La présentation orale (Dr. Hamoud Meriem) + Preparing the thesis defense (Chap. 1)",
+ "source": {
+  "file": "Presentation-NA [Enregistrement automatique].pptx",
+  "where": "الشرائح 68–101 + فقرة الـ defense في Chap1",
+  "teacher": "current",
+  "label": "Slides 68–101"
+ },
+ "scope": "in",
+ "kinds": [
+  "lists",
+  "process"
+ ],
+ "hasPastExam": false,
+ "pastExamNote": "لم يأتِ سؤال من هذا الجزء في الأوراق التي لدينا. لكنه سيفيدك يوم مناقشة المذكرة، وأسئلته القصيرة (القوائم والأرقام) سهلة الطرح.",
+ "idea": "المعلومة الشفهية **تُقال مرة واحدة** ولا يستطيع السامع الرجوع إليها. لذلك يكون العرض **خطياً، منظماً، بسيطاً**، و**التحضير أطول مرحلة**.",
+ "quick": [
+  "Émetteur / Récepteur",
+  "Codage / Décodage",
+  "Bruit / Feedback",
+  "Linéaire, structurée, simple",
+  "Préparation (9 étapes)",
+  "1 diapo = 1 idée = 1 minute",
+  "Règle QRC",
+  "4′ / 12′ / 4′",
+  "Déclencheur (accroche)",
+  "Questions"
+ ],
+ "analogy": "فكّر في **رحلة بالحافلة مع سائح**:\n\n- **المقدمة:** تقول له إلى أين سنذهب ولماذا (الخطة والأهداف).\n- **التطوير:** محطات مرتّبة، وبين كل محطة وأخرى تقول «انتهينا من هذه، الآن ننتقل إلى…» (الروابط).\n- **الخاتمة:** تذكّره بأهم ما رأى، وتقترح رحلات قادمة (الآفاق).\n\nولا يستطيع السائح **إعادة** الرحلة، لذلك يجب أن تكون **واضحة من أول مرة**.",
+ "explain": {
+  "simple": "### 1) التعريف والأهمية\n<span class=\"label-src\">من الدرس</span>\n\n- **التواصل الشفهي** = **إيصال رسائل** بلغة مختارة، بصوت مضبوط، مع توظيف المشاعر، لكي **يقبل الجمهور الرسالة ويتبناها**.\n- **لماذا مهم؟** مناقشة مشروعك **أمام لجنة**؛ **مقابلة عمل**؛ وفي المهنة: مناقشات، **تقارير للمسؤولين**، **عروض للزبائن**، **اجتماعات**.\n- **المعلومة تُنقل مرة واحدة** بلا رجوع ← العرض يجب أن **يسهّل الفهم** ← يكون **خطياً (LINÉAIRE)، منظماً (STRUCTURÉE)، بسيطاً (SIMPLE)**.\n\n### 2) مخطط التواصل\n**Émetteur** (المرسل) يقوم **بالترميز (Codage)** ← **signal / Message** ← **Récepteur** (المستقبل) يقوم **بفك الترميز (Décodage)**. **BRUIT** (التشويش) يعترض القناة، و**feedback** يرجع من المستقبل إلى المرسل.\n\n### 3) ماذا تكشف المحاضرة الجيدة عن المتكلم؟ 6\n1. القدرة على عرض النتائج العلمية **بشكل مناسب وتعليمي**.\n2. **التفكير العلمي الشخصي**.\n3. **الروح النقدية**.\n4. القدرة على **شدّ الاهتمام والانتباه**.\n5. **إدارة التوتر**.\n6. **إقناعهم أنك تمتلك موضوعك**.\n\n### 4) المرحلتان والخطوات التسع\n**التحضير (أطول مرحلة)** ثم **العرض نفسه**.\n1. **جمع المعلومات والتحليل** (الظروف، الجمهور، الوقت، الوسائل).\n2. **تخطيط المحتوى**.\n3. **أهداف التواصل**.\n4. **المعلومات والتوثيق**.\n5. **الخطة والتنظيم**.\n6. **تحضير الشرائح**.\n7. **تحضير الخطاب الشفهي**.\n8. **مذكرات التذكير**.\n9. **التدريبات (Répétitions)**.\n\n### 5) الشرائح: القواعد الأساسية\n- لكل شريحة **عنوان يشرح محتواها**.\n- **1 شريحة = فكرة واحدة = دقيقة واحدة.**\n- **كلمات لا جمل**؛ غير مزدحمة (يُرى **الخلفية**).\n- **رسم بياني أفضل من جدول، وجدول أفضل من نص.**\n- **شريحة النتائج (أهم نوع): قاعدة QRC**\n  - **Q (Quoi?):** عنوان يوضّح **هدف التجربة** (قد يكون سؤالاً).\n  - **R (Résultat):** صورة، منحنى، أو جدول للنتائج، **مع légende دائماً**.\n  - **C (Conclusion):** **خلاصتك أسفل الشريحة**. **لا تترك الجمهور يستنتج غير ما تريد.**\n\n### 6) توزيع الوقت: عرض 20 دقيقة\n**الصحيح (C): مقدمة 4′ + تطوير 12′ + خاتمة 4′.** التوزيعان A (7/7/7) وB (6/7/6) **مشطوبان** في الشريحة.\n\n### 7) الخطة: مقدمة، تطوير، خاتمة\n- **المقدمة:** صفحة العنوان (الاسم، المؤسسة)، **خطة العرض**، **السياق والأهداف**.\n- **التطوير:** تعريف المشكلة، **الحالة الراهنة**، **الإسهامات**، **النتائج**.\n- **الخاتمة:** **الأفكار الرئيسية**، **التقييم**، **الآفاق**.\n\n### 8) يوم العرض: 6 قواعد للإلقاء\n1. **العرض لا يُقرأ أبداً**.\n2. **محضَّر لكن غير محفوظ** حرفياً.\n3. فرنسية أو إنجليزية **سلسة وصحيحة**.\n4. **دقة المصطلحات**.\n5. **صوت مسموع** من آخر القاعة.\n6. **يتكيّف** مع ردود فعل الجمهور.\n\n### 9) الأسئلة بعد العرض\n- **أغلب الفروق في النقاط الشفهية تأتي من الأجوبة على الأسئلة.**\n1. **استمع إلى السؤال كاملاً**.\n2. جواب **مُعلَّل لكن موجز** (إلا إذا احتاج السؤال عدة نقاط).\n- لم تفهم أبداً؟ **اطلب إعادته**. غير متأكد؟ **أعد صياغته** («vous me demandez si…»).\n- **لا تجب أبداً قبل نهاية السؤال.**\n",
+  "deep": "### 1) التعريف والأهمية\n<span class=\"label-src\">من الدرس</span>\n\n- **التواصل الشفهي** = **إيصال رسائل** بلغة مختارة، بصوت مضبوط، مع توظيف المشاعر، لكي **يقبل الجمهور الرسالة ويتبناها**.\n- **لماذا مهم؟** مناقشة مشروعك **أمام لجنة**؛ **مقابلة عمل**؛ وفي المهنة: مناقشات، **تقارير للمسؤولين**، **عروض للزبائن**، **اجتماعات**.\n- **المعلومة تُنقل مرة واحدة** بلا رجوع ← العرض يجب أن **يسهّل الفهم** ← يكون **خطياً (LINÉAIRE)، منظماً (STRUCTURÉE)، بسيطاً (SIMPLE)**.\n\n### 2) مخطط التواصل\n**Émetteur** (المرسل) يقوم **بالترميز (Codage)** ← **signal / Message** ← **Récepteur** (المستقبل) يقوم **بفك الترميز (Décodage)**. **BRUIT** (التشويش) يعترض القناة، و**feedback** يرجع من المستقبل إلى المرسل.\n\n### 3) ماذا تكشف المحاضرة الجيدة عن المتكلم؟ 6\n1. القدرة على عرض النتائج العلمية **بشكل مناسب وتعليمي**.\n2. **التفكير العلمي الشخصي**.\n3. **الروح النقدية**.\n4. القدرة على **شدّ الاهتمام والانتباه**.\n5. **إدارة التوتر**.\n6. **إقناعهم أنك تمتلك موضوعك**.\n\n### 4) المرحلتان والخطوات التسع\n**التحضير (أطول مرحلة)** ثم **العرض نفسه**.\n1. **جمع المعلومات والتحليل** (الظروف، الجمهور، الوقت، الوسائل).\n2. **تخطيط المحتوى**.\n3. **أهداف التواصل**.\n4. **المعلومات والتوثيق**.\n5. **الخطة والتنظيم**.\n6. **تحضير الشرائح**.\n7. **تحضير الخطاب الشفهي**.\n8. **مذكرات التذكير**.\n9. **التدريبات (Répétitions)**.\n\n### 5) الشرائح: القواعد الأساسية\n- لكل شريحة **عنوان يشرح محتواها**.\n- **1 شريحة = فكرة واحدة = دقيقة واحدة.**\n- **كلمات لا جمل**؛ غير مزدحمة (يُرى **الخلفية**).\n- **رسم بياني أفضل من جدول، وجدول أفضل من نص.**\n- **شريحة النتائج (أهم نوع): قاعدة QRC**\n  - **Q (Quoi?):** عنوان يوضّح **هدف التجربة** (قد يكون سؤالاً).\n  - **R (Résultat):** صورة، منحنى، أو جدول للنتائج، **مع légende دائماً**.\n  - **C (Conclusion):** **خلاصتك أسفل الشريحة**. **لا تترك الجمهور يستنتج غير ما تريد.**\n\n### 6) توزيع الوقت: عرض 20 دقيقة\n**الصحيح (C): مقدمة 4′ + تطوير 12′ + خاتمة 4′.** التوزيعان A (7/7/7) وB (6/7/6) **مشطوبان** في الشريحة.\n\n### 7) الخطة: مقدمة، تطوير، خاتمة\n- **المقدمة:** صفحة العنوان (الاسم، المؤسسة)، **خطة العرض**، **السياق والأهداف**.\n- **التطوير:** تعريف المشكلة، **الحالة الراهنة**، **الإسهامات**، **النتائج**.\n- **الخاتمة:** **الأفكار الرئيسية**، **التقييم**، **الآفاق**.\n\n### 8) يوم العرض: 6 قواعد للإلقاء\n1. **العرض لا يُقرأ أبداً**.\n2. **محضَّر لكن غير محفوظ** حرفياً.\n3. فرنسية أو إنجليزية **سلسة وصحيحة**.\n4. **دقة المصطلحات**.\n5. **صوت مسموع** من آخر القاعة.\n6. **يتكيّف** مع ردود فعل الجمهور.\n\n### 9) الأسئلة بعد العرض\n- **أغلب الفروق في النقاط الشفهية تأتي من الأجوبة على الأسئلة.**\n1. **استمع إلى السؤال كاملاً**.\n2. جواب **مُعلَّل لكن موجز** (إلا إذا احتاج السؤال عدة نقاط).\n- لم تفهم أبداً؟ **اطلب إعادته**. غير متأكد؟ **أعد صياغته** («vous me demandez si…»).\n- **لا تجب أبداً قبل نهاية السؤال.**\n\n### 10) الخطوة 1: جمع المعلومات والتحليل\n<span class=\"label-src\">من الدرس</span>\n\nالعرض العلمي **يتكيّف مع الجمهور والظروف**.\n- **الظروف:** مناقشة ماستر أو دكتوراه؛ مؤتمر علمي؛ عرض فريق.\n- **الجمهور:** العدد، الثقافة العلمية، طلبة أو أساتذة أو إداريون أو زملاء. **لا تستهِن بالخبراء، ولا تبالغ في تقدير الآخرين.**\n- **الوقت:** كم الوقت المتاح؟ هل هناك أحداث **تقصّره** (تركيب جهاز، توزيع وثائق)؟\n- **الوسائل:** نوع القاعة وترتيبها (أعد ترتيبها عند الحاجة)؛ **تحقق مسبقاً** من الأجهزة والتوصيلات **وتوافق البرامج**.\n\n### 11) الخطوتان 2 و3: المحتوى وأهداف التواصل\n- **تخطيط المحتوى** انطلاقاً من: معارفك، المعلومات المتاحة، أعمالك المكتوبة. **يجب:** تحديد الموضوع وصياغته؛ قائمة مختصرة للمحتوى؛ بداية قائمة الشرائح؛ تحديد **الرسائل الأساسية** (أهداف التواصل).\n- **أهداف التواصل:**\n  - **عامة:** رسالة **واضحة تُحفظ** بخطاب مناسب (**مناسب، دقيق، حيّ**)، و**إقناع** الجمهور بقيمتك العلمية والتعليمية.\n  - **تقنية:** طوّرت تقنية جديدة قد تُستعمل كثيراً: **أعلِن عنها!**\n  - **علمية:** نتائج جديدة تماماً: الجمهور غير المتخصص يجب أن يقدّر أهميتها ← **السياق، وصف الجديد، الآفاق**.\n\n### 12) الرسائل الأهم: 1 أو 2 أو 3\n«إذا لم يتذكر الجمهور إلا 1 أو 2 أو 3 نقاط، فما هي؟»\n1. **اكتبها بوضوح** لنفسك أولاً.\n2. ضعها في **الشرائح** و**أعلنها في المقدمة**.\n3. **ألحّ عليها** واربطها بمراحل المنهجية.\n4. **أثبتها** بنتائج مقنعة.\n5. **أكّد** على النتيجة المهمة في **الخاتمة**.\n\n### 13) الخطوة 4: المعلومات والتوثيق\n- **موضوع غير معروف** (مقال جديد): (1) حدّد **المصادر الرئيسية** (مراجع البيبليوغرافيا، قواعد البيانات، الويب)؛ (2) ابحث **منهجياً** عن معلومات مرتبطة بأهداف التواصل.\n- **موضوع معروف** (موضوع بحثك): (1) عالج المعلومات حسب **الملاءمة، المصداقية، الفائدة للعرض**؛ (2) اختر المعلومة النهائية: **«أن تعرض يعني أن تختار!»**\n\n### 14) أدوار أجزاء الخطة\n- **المقدمة (7):** تُوقظ الانتباه؛ تُبرز أهمية الموضوع؛ تضعه في **سياقه** وتحدّه؛ تذكر **الأهداف**؛ تقدّم الموضوع المركزي؛ تعرض **بنية العرض**؛ «**تشدّ**» الجمهور **من العنوان**.\n- **التطوير (6):** **جسم** العرض؛ **أجزاء** لكل منها فكرة مهمة؛ ابدأ **بالفكرة الرئيسية أو الأسهل فهماً**؛ **روابط** بين الأجزاء؛ **كرّر وأبرز** النقاط الأساسية؛ بناء **بسيط ومنطقي**.\n- **الخاتمة (5):** تلخّص الأفكار الرئيسية لتقديم **النتائج النهائية**؛ **تقيّم** التطوير؛ تفتح على **الأعمال المستقبلية**؛ **تُغلق** العرض؛ **تشكر** الحضور.\n\n### 15) الخطوة 7: الخطاب الشفهي\n- خطاب **يربط الأفكار:** أهمية الأهداف (المقدمة)؛ أهمية الأسئلة (في كل شريحة)؛ **الحجج الأساسية**؛ **أعلن المحتوى مسبقاً** (العناوين)؛ **ألحّ على الروابط** (أعلن تغيّر الأجزاء)؛ **لا تكرر جمل الشرائح**.\n- الأفكار على الشرائح **نقاط (كلمات)**، وشفهياً **تبني جملاً** حولها.\n- **تحقق من الشرائح مقابل الخطاب:** لا تتكلم عن **نقطة جديدة** على شريحة النقطة السابقة ← **شريحة جديدة**. اختم **بتحديد حدود الأجوبة وتوسيع النقاش**.\n\n### 16) الخطوة 8: مذكرات التذكير\n- **كتابة النص الكامل مسبقاً ليست فكرة جيدة أبداً.** إن كانت ضرورية لتحضيرك (توتر...) فـ**لا تستعمله أبداً أثناء العرض**.\n- إن احتجت مذكرات: **عدد قليل**، **بطاقات** لا أوراق، **مرقّمة**، **تخطيطية** (أفكار لا نص)، **فقط النقاط الصعبة**.\n- **شرائحك هي أفضل مذكرة.**\n\n### 17) الخطوة 9: التدريبات\n- **لماذا؟** وحده التدريب يسمح بالحكم على الاختيارات (عدد الشرائح، أهميتها، تسلسلها، جودة التعليقات) **ودرجة التحضير**.\n- **وحدك:** ذهنياً، أمام **مرآة**، بمسجّل، أمام **كاميرا**. **ميزة:** ضروري لضبط **المدة والتسلسل**. **عيب:** **أنت حكم سيئ على عيوبك**.\n- **أمام جمهور:** **ميزة:** أقرب للواقع، تفاعل، حكم **أكثر موضوعية**، **تدريب على الأسئلة**.\n\n### 18) العرض البحثي: ماذا تُظهر؟ 6\nأنك: تعرف **سياق** بحثك؛ تطرح **أسئلة مناسبة**؛ **التجارب تجيب** عنها فعلاً؛ تستخلص **تفسيرات وخلاصات صحيحة**؛ إذا كانت النتائج **سلبية** تقترح **تفسيرات وتجارب جديدة**؛ عملك **يفتح آفاقاً**.\n\n### 19) ما يجب تجنبه تماماً (سيناريو الشريحة 93): 11\n1. يتعثر في **كابل** جهاز العرض. 2. **يجلس** فلا يُرى. 3. **يقرأ** نصه بصوت **ضعيف ورتيب**. 4. جمل **طويلة معقدة** مليئة **بالمصطلحات**. 5. شرائح **بخط 8** وجمل من **10 أسطر**. 6. الجمهور **ضائع**. 7. بقيت 5 دقائق و**ينظر فجأة إلى ساعته**. 8. **مرتبك** ويعلن أنه **سيقفز** نقاطاً مهمة. 9. **يخلط** مذكراته والشرائح **بغير ترتيب**. 10. بعد 10 دقائق من الوقت يُطلب منه **للمرة الثالثة** أن يختم. 11. **يتوقف فجأة دون خاتمة**.\n\n### 20) المقدمة، المُحفِّز، التطوير، الخاتمة (الشرائح 96–100)\n- **المقدمة (5):** قدّم **نفسك**؛ قدّم **الخطة**؛ استعمل **مُحفّزاً** (اختياري)؛ قدّم **الموضوع**؛ قدّم **أهدافك**.\n- **المُحفّز (Déclencheur / accroche):**\n  - **الدور:** شدّ انتباه الجمهور **من البداية** (يشبه **إعلان فيلم**).\n  - **الطبيعة:** متنوعة: **سؤال، حكاية، كاريكاتير، خبر، صورة، شيء، عنوان جريدة، اقتباس، إحصائية**…\n  - **الضرورة:** **ليس ضرورياً**، لكن إن أُحسن اختياره **يضمن الانتباه للدقائق الثلاث التالية**.\n- **التطوير:** ارجع **للخطة** وابدأ النقطة الأولى (تعريفات مفيدة؟ حجج، أمثلة، براهين، رسوم)؛ **روابط** (لخّص النقطة السابقة، أو ارجع للخطة، أو أعلن التالية)؛ طوّر النقطة التالية.\n- **الخاتمة:** **لخّص** الأفكار الأساسية (دائماً **بشريحة داعمة**، **بإيقاع أبطأ**)؛ أعطِ **آفاقاً** (مواصلة العمل، اتجاهات جديدة).\n\n### 21) من Chap. 1: مناقشة المذكرة\n<span class=\"label-src\">من الدرس (Chap. 1)</span>\n\n- **لا تعرض المذكرة صفحة بصفحة:** **problem → gap → question/objectives → approach → key results → contribution → limitations → perspectives**، وفقط الأدلة اللازمة للرسالة المركزية.\n- **3 مستويات أسئلة:** **وقائعية** («What did you do?»)، **منهجية** («Why did you choose this method?»)، **نقدية** («What are the limitations or alternative explanations?»). الجواب القوي **دقيق، مبني على الأدلة، صادق** حول عدم اليقين.\n"
+ },
+ "reminders": [],
+ "example": {
+  "title": "مثال محلول: نخطط عرض مناقشة مذكرة في 20 دقيقة بقواعد الدرس",
+  "src": "extra",
+  "md": "**المسألة (من إعدادنا):** عندك 20 دقيقة لعرض مذكرة ماستر عن كشف التسلل في شبكات IoT. خطّط العرض.\n\n**1) الوقت والشرائح:** التوزيع الصحيح **4′ + 12′ + 4′**. القاعدة **1 شريحة = 1 فكرة = 1 دقيقة** ← حوالي **20 شريحة** (مع شريحة العنوان).\n\n| الجزء | الوقت | الشرائح | المحتوى (حسب الدرس) |\n|---|---|---|---|\n| **Introduction** | 4′ | 4 | العنوان والاسم والمؤسسة؛ **مُحفّز** (إحصائية عن هجمات IoT)؛ السياق والأهداف؛ **الخطة** |\n| **Développement** | 12′ | 12 | المشكلة؛ الحالة الراهنة؛ الإسهامات (المنهج)؛ **النتائج بقاعدة QRC** |\n| **Conclusion** | 4′ | 4 | الأفكار الرئيسية **بإيقاع أبطأ**؛ التقييم؛ **الحدود**؛ الآفاق؛ الشكر |\n\n**2) شريحة نتائج بقاعدة QRC:**\n- **Q:** *Does the lightweight model keep its F1-score with 10% labeled attacks?*\n- **R:** منحنى F1 حسب نسبة البيانات الموسومة، **مع légende**.\n- **C (أسفل الشريحة):** *With 10% labels, F1 stays close to the full-data model.* (لا تترك اللجنة تستنتج شيئاً آخر.)\n\n**3) الرسائل الثلاث** (تُعلن في المقدمة، تُثبت بالنتائج، تُعاد في الخاتمة): المشكلة، الحل، النتيجة الأهم.\n\n**4) الأسئلة:** حضّر أسئلة **وقائعية، منهجية، نقدية** (Chap. 1). استمع **كاملاً**، أجب **باختصار معلَّل**، وأعد صياغة السؤال إن لم تكن متأكداً.\n\n**تنبيه:** موضوع المذكرة والأرقام هنا مثال للتدريب فقط."
+ },
+ "diagrams": [
+  {
+   "kind": "svg",
+   "caption": "مخطط التواصل الشفهي (الشريحة 71). أعدنا رسمه.",
+   "svg": "<svg viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"Communication schema: sender encodes a signal (message) to the receiver who decodes it; noise disturbs the channel; feedback returns from receiver to sender\" style=\"width:100%;max-width:540px;direction:ltr\"><defs><marker id=\"ah8\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"currentColor\"/></marker></defs><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><rect x=\"8\" y=\"48\" width=\"76\" height=\"28\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"46\" y=\"66\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">Émetteur</text><rect x=\"276\" y=\"48\" width=\"76\" height=\"28\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"314\" y=\"66\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">Récepteur</text><path d=\"M84 62 H275\" stroke=\"currentColor\" stroke-width=\"1.2\" marker-end=\"url(#ah8)\"/><ellipse cx=\"128\" cy=\"62\" rx=\"26\" ry=\"10\" fill=\"var(--surface)\" stroke=\"currentColor\"/><text x=\"128\" y=\"65\" text-anchor=\"middle\" font-size=\"8\">signal</text><text x=\"128\" y=\"88\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">Message</text><rect x=\"20\" y=\"12\" width=\"56\" height=\"20\" rx=\"4\" fill=\"none\" stroke=\"#d33\" stroke-dasharray=\"3 2\"/><text x=\"48\" y=\"26\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">Codage</text><rect x=\"274\" y=\"86\" width=\"64\" height=\"20\" rx=\"4\" fill=\"none\" stroke=\"#d33\" stroke-dasharray=\"3 2\"/><text x=\"306\" y=\"100\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">Décodage</text><ellipse cx=\"236\" cy=\"26\" rx=\"30\" ry=\"13\" fill=\"var(--surface-2)\" stroke=\"currentColor\"/><text x=\"236\" y=\"29\" text-anchor=\"middle\" font-size=\"8.5\">BRUIT</text><path d=\"M236 39 V58\" stroke=\"currentColor\" stroke-dasharray=\"2 2\"/><path d=\"M314 76 C300 140, 60 140, 46 80\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" marker-end=\"url(#ah8)\"/><rect x=\"152\" y=\"118\" width=\"56\" height=\"18\" rx=\"4\" fill=\"var(--surface)\" stroke=\"currentColor\"/><text x=\"180\" y=\"130\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">feedback</text></g></svg>"
+  },
+  {
+   "kind": "svg",
+   "caption": "توزيع وقت عرض من 20 دقيقة (الشريحة 89): C صحيح، وA وB مشطوبان.",
+   "svg": "<svg viewBox=\"0 0 360 118\" role=\"img\" aria-label=\"Time split of a 20-minute talk: C = 4, 12, 4 minutes is correct; A = 7, 7, 7 and B = 6, 7, 6 are crossed out\" style=\"width:100%;max-width:540px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><text x=\"10\" y=\"23\" font-size=\"10\" font-weight=\"700\">C</text><rect x=\"26.0\" y=\"8\" width=\"50.8\" height=\"22\" rx=\"5\" fill=\"var(--primary-soft)\"/><text x=\"51.4\" y=\"22.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Intro 4′</text><rect x=\"78.8\" y=\"8\" width=\"156.4\" height=\"22\" rx=\"5\" fill=\"var(--primary)\"/><text x=\"157.0\" y=\"22.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"var(--btn-ink)\">Développement 12′</text><rect x=\"237.2\" y=\"8\" width=\"50.8\" height=\"22\" rx=\"5\" fill=\"var(--primary-soft)\"/><text x=\"262.6\" y=\"22.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Conclusion 4′</text><text x=\"296.0\" y=\"23\" font-size=\"8\" font-weight=\"700\" fill=\"var(--primary)\">✓ 20′</text><text x=\"10\" y=\"59\" font-size=\"10\" font-weight=\"700\">A</text><rect x=\"26.0\" y=\"44\" width=\"90.4\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"71.2\" y=\"58.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Intro 7′</text><rect x=\"118.4\" y=\"44\" width=\"90.4\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"163.6\" y=\"58.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Dév. 7′</text><rect x=\"210.8\" y=\"44\" width=\"90.4\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"256.0\" y=\"58.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Concl. 7′</text><text x=\"309.2\" y=\"59\" font-size=\"8\" font-weight=\"700\" fill=\"#d33\">✗ 21′</text><path d=\"M26 55 H301.2\" stroke=\"#d33\" stroke-width=\"1.6\"/><text x=\"10\" y=\"95\" font-size=\"10\" font-weight=\"700\">B</text><rect x=\"26.0\" y=\"80\" width=\"77.2\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"64.6\" y=\"94.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Intro 6′</text><rect x=\"105.2\" y=\"80\" width=\"90.4\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"150.4\" y=\"94.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Dév. 7′</text><rect x=\"197.6\" y=\"80\" width=\"77.2\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"236.2\" y=\"94.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Concl. 6′</text><text x=\"282.8\" y=\"95\" font-size=\"8\" font-weight=\"700\" fill=\"#d33\">✗ 19′</text><path d=\"M26 91 H274.8\" stroke=\"#d33\" stroke-width=\"1.6\"/></g></svg>"
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Communication orale",
+   "ar": "التواصل الشفهي"
+  },
+  {
+   "term": "Émetteur / Récepteur",
+   "ar": "المرسل / المستقبل"
+  },
+  {
+   "term": "Codage / Décodage",
+   "ar": "الترميز / فك الترميز"
+  },
+  {
+   "term": "Bruit",
+   "ar": "التشويش"
+  },
+  {
+   "term": "Feedback",
+   "ar": "التغذية الراجعة"
+  },
+  {
+   "term": "Linéaire, structurée, simple",
+   "ar": "خطي، منظم، بسيط"
+  },
+  {
+   "term": "Auditoire",
+   "ar": "الجمهور"
+  },
+  {
+   "term": "Objectifs de communication",
+   "ar": "أهداف التواصل: عامة، تقنية، علمية"
+  },
+  {
+   "term": "Diapositive (diapo)",
+   "ar": "الشريحة"
+  },
+  {
+   "term": "Règle QRC (Quoi, Résultat, Conclusion)",
+   "ar": "قاعدة بناء شريحة النتائج"
+  },
+  {
+   "term": "Légende",
+   "ar": "تعليق الشكل"
+  },
+  {
+   "term": "Notes aide-mémoire",
+   "ar": "مذكرات التذكير"
+  },
+  {
+   "term": "Répétitions",
+   "ar": "التدريبات"
+  },
+  {
+   "term": "Déclencheur (accroche)",
+   "ar": "المحفّز: يشد الانتباه في البداية"
+  },
+  {
+   "term": "Transitions",
+   "ar": "الروابط بين الأجزاء"
+  },
+  {
+   "term": "Soutenance",
+   "ar": "مناقشة المذكرة"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "التعريف ولماذا خطي ومنظم وبسيط",
+   "count": "تعريف + 3 صفات",
+   "remember": "- **التواصل الشفهي** = إيصال رسائل بلغة مختارة وصوت مضبوط ومشاعر، ليقبل الجمهور الرسالة **ويتبناها**.\n- المعلومة **تُنقل مرة واحدة** بلا رجوع ← العرض **خطي، منظم، بسيط**.",
+   "exam": "Oral communication means conveying messages with chosen language, a well-placed voice and emotions so that the audience accepts and adopts the message. Because information is transmitted only once, with no way back, an oral presentation must be linear, structured and simple.",
+   "hook": "**خ م ب:** خطي، منظم، بسيط.",
+   "one": "السامع لا يستطيع إعادة القراءة."
+  },
+  {
+   "id": "m2",
+   "title": "أهمية التواصل الشفهي",
+   "count": "3 + 4 مواقف",
+   "remember": "1. مناقشة المشروع **أمام لجنة**.\n2. **مقابلة عمل**.\n3. في المهنة: **مناقشة، تقارير للمسؤولين، عروض للزبائن، اجتماعات**.",
+   "exam": "Oral communication matters because you will defend your project before a jury, attend job interviews, and face many oral situations at work: defenses, reports to superiors, presentations to clients and meetings.",
+   "hook": "**لجنة، مقابلة، عمل.**",
+   "one": "الشفهي مهارة مهنية، لا جامعية فقط."
+  },
+  {
+   "id": "m3",
+   "title": "مخطط التواصل",
+   "count": "7 عناصر",
+   "remember": "**Émetteur** ← **Codage** ← **signal/Message** ← **Récepteur** ← **Décodage**؛ و**Bruit** يشوّش، و**feedback** يرجع للمرسل.",
+   "exam": "Communication schema: the sender (émetteur) encodes the message into a signal sent to the receiver (récepteur), who decodes it; noise (bruit) disturbs the transmission; feedback returns from the receiver to the sender.",
+   "hook": "**مرسل يرمّز، مستقبل يفك، تشويش يعترض، تغذية ترجع.**",
+   "one": "كل عرض رسالة تمر عبر التشويش."
+  },
+  {
+   "id": "m4",
+   "title": "ما يكشفه العرض الجيد",
+   "count": "6 قدرات",
+   "remember": "1. عرض النتائج **بشكل تعليمي**.\n2. **تفكير علمي شخصي**.\n3. **روح نقدية**.\n4. **شدّ الانتباه**.\n5. **إدارة التوتر**.\n6. **إقناعهم أنك تملك موضوعك**.",
+   "exam": "A good oral presentation shows: the ability to present scientific results relevantly and pedagogically, personal scientific reflection, critical thinking, the ability to hold interest and attention, stress management, and convincing the audience that you master your subject.",
+   "hook": "**تعليم، تفكير، نقد، انتباه، هدوء، إتقان.**",
+   "one": "اللجنة تقيّمك أنت، لا الشرائح فقط."
+  },
+  {
+   "id": "m5",
+   "title": "مرحلتا العرض وخطوات التحضير",
+   "count": "2 مرحلتان + 9 خطوات",
+   "remember": "- **التحضير (أطول مرحلة)** ثم **العرض نفسه**.\n1. معلومات وتحليل 2. تخطيط المحتوى 3. أهداف التواصل 4. معلومات وتوثيق 5. الخطة والتنظيم 6. الشرائح 7. الخطاب الشفهي 8. مذكرات التذكير 9. التدريبات.",
+   "exam": "Two key phases: preparation (the longest phase) and the presentation itself. Preparation steps: (1) gathering information and analysis, (2) planning the content, (3) communication objectives, (4) information–documentation, (5) plan and organization, (6) preparing the slides, (7) preparing the oral speech, (8) memory notes, (9) rehearsals.",
+   "hook": "**حلّل، خطّط، استهدف، وثّق، رتّب، اصنع الشرائح، حضّر الكلام، دوّن، تدرّب.**",
+   "one": "العرض الجيد يُصنع قبل يوم العرض."
+  },
+  {
+   "id": "m6",
+   "title": "الظروف والجمهور والوقت والوسائل",
+   "count": "4 أشياء",
+   "remember": "- **الظروف:** ماستر/دكتوراه، مؤتمر، عرض فريق.\n- **الجمهور:** العدد، الثقافة العلمية؛ **لا تستهِن بالخبراء ولا تبالغ في تقدير الآخرين**.\n- **الوقت:** المتاح، وما يقصّره.\n- **الوسائل:** القاعة، **تحقق مسبقاً** من الأجهزة وتوافق البرامج.",
+   "exam": "A scientific talk must be adapted to the audience and circumstances: identify the occasion (Master's or PhD defense, conference, team talk), the audience (size, scientific background; do not underestimate experts or overestimate others), the available time and what may shorten it, and the room and equipment (check connections and software compatibility in advance).",
+   "hook": "**متى؟ لمن؟ كم؟ بماذا؟**",
+   "one": "اعرف جمهورك قبل أن تكتب شريحة."
+  },
+  {
+   "id": "m7",
+   "title": "أهداف التواصل والرسائل الأساسية",
+   "count": "3 أنواع + 1–3 رسائل",
+   "remember": "- **عامة:** رسالة **واضحة تُحفظ** + إقناع بقيمتك.\n- **تقنية:** تقنية جديدة؟ **أعلِن عنها**.\n- **علمية:** نتائج جديدة ← سياق، الجديد، الآفاق.\n- **1 أو 2 أو 3 رسائل:** اكتبها، **أعلنها في المقدمة**، ألحّ عليها، **أثبتها بالنتائج**، أكّدها في الخاتمة.",
+   "exam": "Communication objectives are general (a clear, memorable message and convincing the audience of your scientific value), technical (make a new technique known) and scientific (show the interest of novel results: context, novelty, perspectives). Define 1 to 3 key messages: write them down, announce them in the introduction, insist on them, prove them with results and stress them in the conclusion.",
+   "hook": "**أعلِن، ألحّ، أثبت، أكّد.**",
+   "one": "ماذا يجب أن يتذكر الجمهور غداً؟"
+  },
+  {
+   "id": "m8",
+   "title": "المعلومات والتوثيق",
+   "count": "موضوع جديد مقابل معروف",
+   "remember": "- **غير معروف:** حدّد **المصادر الرئيسية**، ثم ابحث **منهجياً** حسب أهداف التواصل.\n- **معروف:** صنّف المعلومة حسب **الملاءمة، المصداقية، الفائدة**؛ ثم اختر: **«أن تعرض يعني أن تختار»**.",
+   "exam": "For an unknown subject, identify the main sources (bibliography, databases, web) and search systematically according to the communication objectives. For a known subject, sort information by relevance, credibility and usefulness, then select the final content: presenting means choosing.",
+   "hook": "**تعرض = تختار.**",
+   "one": "لا تضع كل ما تعرف."
+  },
+  {
+   "id": "m9",
+   "title": "الخطة: مقدمة، تطوير، خاتمة",
+   "count": "3 أجزاء",
+   "remember": "- **مقدمة:** العنوان (الاسم، المؤسسة)، **الخطة**، السياق والأهداف.\n- **تطوير:** المشكلة، **الحالة الراهنة**، **الإسهامات**، **النتائج**.\n- **خاتمة:** الأفكار الرئيسية، **التقييم**، **الآفاق**.",
+   "exam": "Plan of a talk: introduction (title page with name and institution, outline, general context and objectives); main body (problem definition, state of the art, contributions, results); conclusion (main ideas, evaluation, perspectives).",
+   "hook": "**ماذا ولماذا، كيف ووجدنا، ماذا بعد.**",
+   "one": "قل ما ستقوله، قله، ثم قل ما قلته."
+  },
+  {
+   "id": "m10",
+   "title": "قواعد الشرائح",
+   "count": "5 قواعد",
+   "remember": "1. **عنوان** يشرح المحتوى.\n2. **1 شريحة = 1 فكرة = 1 دقيقة**.\n3. **كلمات لا جمل**.\n4. **غير مزدحمة** (تُرى الخلفية).\n5. **رسم > جدول > نص**.",
+   "exam": "Slide rules: a title that explains the content; one slide = one idea = one minute; words rather than sentences; not overloaded (the background remains visible); a graph is better than a table, and a table is better than text.",
+   "hook": "**عنوان، فكرة، دقيقة، كلمات، رسم.**",
+   "one": "20 دقيقة ≈ 20 شريحة."
+  },
+  {
+   "id": "m11",
+   "title": "شريحة النتائج: قاعدة QRC",
+   "count": "3 أجزاء",
+   "remember": "- **Q (Quoi?):** عنوان = **هدف التجربة** (قد يكون سؤالاً).\n- **R (Résultat):** صورة أو منحنى أو جدول، **مع légende دائماً**.\n- **C (Conclusion):** خلاصتك **أسفل الشريحة**؛ **لا تترك الجمهور يستنتج غيرها**.",
+   "exam": "The results slide is the most important type of slide; build it with the QRC rule: Quoi? (a title stating the purpose of the experiment, possibly a question), Résultat (photos, a curve or a table, always with a legend), Conclusion (your conclusion written at the bottom, so the audience does not draw a different one).",
+   "hook": "**سؤال، دليل، جواب.**",
+   "one": "اكتب الخلاصة قبل أن يكتبها غيرك."
+  },
+  {
+   "id": "m12",
+   "title": "الخطاب الشفهي ومطابقته للشرائح",
+   "count": "6 + 2",
+   "remember": "- اربط الأفكار: أهمية الأهداف، أهمية الأسئلة، **الحجج الأساسية**، **أعلن المحتوى**، **ألحّ على الروابط**، **لا تكرر جمل الشرائح**.\n- الشرائح **كلمات**، والكلام **جمل** حولها.\n- **نقطة جديدة = شريحة جديدة**؛ اختم **بحدود الأجوبة وتوسيع النقاش**.",
+   "exam": "Prepare a speech that links ideas: explain the interest of the objectives and questions, present the key arguments, announce the content in advance, emphasize transitions, and never read the sentences written on the slides (slides hold key words; you build sentences around them). Do not discuss a new point on the previous point's slide; conclude by stating the limits of the answers and opening the debate.",
+   "hook": "**الشريحة تذكّرك، وأنت تشرح.**",
+   "one": "لا تقرأ ما يستطيع الجمهور قراءته."
+  },
+  {
+   "id": "m13",
+   "title": "توزيع الوقت (20 دقيقة)",
+   "count": "4′ + 12′ + 4′",
+   "remember": "- **صحيح (C):** مقدمة **4′**، تطوير **12′**، خاتمة **4′**.\n- **خطأ:** A (7/7/7) وB (6/7/6).",
+   "exam": "Time balance for a 20-minute talk: introduction 4 minutes, development 12 minutes, conclusion 4 minutes (the 7/7/7 and 6/7/6 splits are wrong).",
+   "hook": "**4–12–4: الوسط ثلاثة أضعاف الطرف.**",
+   "one": "التطوير يأخذ أكثر من نصف الوقت."
+  },
+  {
+   "id": "m14",
+   "title": "مذكرات التذكير",
+   "count": "قاعدة + 5 صفات",
+   "remember": "- **النص الكامل مسبقاً: ليس فكرة جيدة**؛ وإن كتبته فـ**لا تستعمله** في العرض.\n- المذكرات: **قليلة، بطاقات، مرقّمة، تخطيطية، للنقاط الصعبة فقط**.\n- **الشرائح أفضل مذكرة.**",
+   "exam": "Writing the full text in advance is never a good idea; if needed for preparation, never use it during the talk. Notes, if necessary, should be few, on cards rather than paper, numbered, schematic (ideas, not text), and limited to difficult points. Your slides are your best memory aid.",
+   "hook": "**قليلة، بطاقة، رقم، فكرة، صعب.**",
+   "one": "لا تقرأ، تذكّر."
+  },
+  {
+   "id": "m15",
+   "title": "التدريبات",
+   "count": "سبب + طريقتان",
+   "remember": "- **لماذا؟** للحكم على الاختيارات (عدد الشرائح، تسلسلها، التعليقات) ودرجة التحضير.\n- **وحدك** (مرآة، مسجّل، كاميرا): يضبط **المدة والتسلسل**، لكن **أنت حكم سيئ على عيوبك**.\n- **أمام جمهور:** أقرب للواقع، **حكم موضوعي**، **تدريب على الأسئلة**.",
+   "exam": "Rehearsals are the only way to judge your choices (number, interest and sequence of slides, quality of comments) and your level of preparation. Alone (mentally, mirror, recorder, video): essential to adjust timing and transitions, but you are a poor judge of your own faults. In front of an audience: closer to reality, interactive, more objective judgment, practice for questions.",
+   "hook": "**وحدك للوقت، مع جمهور للحقيقة.**",
+   "one": "التدريب أمام زميل أصدق من المرآة."
+  },
+  {
+   "id": "m16",
+   "title": "العرض البحثي: ماذا تُظهر؟",
+   "count": "6",
+   "remember": "1. تعرف **السياق**.\n2. تطرح **أسئلة مناسبة**.\n3. **التجارب تجيب** عنها.\n4. **تفسيرات وخلاصات صحيحة**.\n5. نتائج **سلبية**؟ اقترح **تفسيرات وتجارب جديدة**.\n6. عملك يفتح **آفاقاً**.",
+   "exam": "In a research talk you must show that you know the context of your research, ask relevant questions, that your experiments answer them, that you draw correct interpretations and conclusions, that you can propose explanations and new experiments if results are negative, and that your work leads to perspectives.",
+   "hook": "**سياق، سؤال، تجربة، تفسير، سلبي، آفاق.**",
+   "one": "حتى النتيجة السلبية تُعرض بذكاء."
+  },
+  {
+   "id": "m17",
+   "title": "ما يجب تجنبه",
+   "count": "11 موقفاً (أهمها 6)",
+   "remember": "- **يجلس** فلا يُرى، و**يقرأ** بصوت **ضعيف ورتيب**.\n- **جمل طويلة** ومصطلحات غير مفهومة.\n- شرائح **بخط 8** وجمل من **10 أسطر**.\n- **يقفز** نقاطاً لضيق الوقت.\n- شرائح **بغير ترتيب**.\n- **يتجاوز الوقت** ثم **يتوقف دون خاتمة**.",
+   "exam": "Avoid: tripping over the projector cable; sitting so nobody can see; reading a text in a weak, monotonous voice; long, complicated, jargon-filled sentences; slides in font size 8 with 10-line sentences; losing the audience; suddenly checking the time with 5 minutes left; announcing that important points will be skipped; mixed-up notes and slides out of order; exceeding the time and being asked three times to conclude; stopping abruptly without a conclusion.",
+   "hook": "**صوت، خط، وقت، ترتيب، خاتمة.**",
+   "one": "كل خطأ في السيناريو له حل في التحضير."
+  },
+  {
+   "id": "m18",
+   "title": "قواعد الإلقاء",
+   "count": "6",
+   "remember": "1. **لا يُقرأ أبداً**.\n2. **محضَّر لا محفوظ**.\n3. لغة **سلسة صحيحة**.\n4. **مصطلحات دقيقة**.\n5. **صوت يُسمع من آخر القاعة**.\n6. **يتكيّف** مع الجمهور.",
+   "exam": "Delivery rules: a talk is never read; it is prepared but not recited; fluent yet correct French or English; appropriate and precise terms; loud enough to be heard at the back; adapted to the audience's reactions.",
+   "hook": "**لا قراءة، لا حفظ، لغة، دقة، صوت، مرونة.**",
+   "one": "تكلّم، لا تقرأ."
+  },
+  {
+   "id": "m19",
+   "title": "المقدمة والمُحفّز",
+   "count": "5 + 3",
+   "remember": "- **المقدمة:** قدّم **نفسك**، **الخطة**، **مُحفّزاً** (اختياري)، **الموضوع**، **الأهداف**.\n- **المُحفّز (accroche):**\n  - **الدور:** شد الانتباه من البداية (كإعلان فيلم).\n  - **الطبيعة:** سؤال، حكاية، صورة، إحصائية، اقتباس…\n  - **الضرورة:** **ليس ضرورياً**، لكنه يضمن الانتباه **3 دقائق**.",
+   "exam": "Introduction: introduce yourself, the outline, an optional trigger (hook), the topic and your objectives. The trigger captures the audience's attention from the start, like a film trailer; it can be a question, an anecdote, a cartoon, a news item, a photo, an object, a headline, a quotation or a statistic; it is not essential but, if well chosen, secures attention for the next three minutes.",
+   "hook": "**أنا، الخطة، الطُّعم، الموضوع، الهدف.**",
+   "one": "الدقيقة الأولى تقرر انتباه الجمهور."
+  },
+  {
+   "id": "m20",
+   "title": "التطوير والخاتمة",
+   "count": "3 + 2",
+   "remember": "- **التطوير:** ارجع **للخطة**؛ النقطة الأولى (تعريفات، حجج، أمثلة، رسوم)؛ **روابط** (لخّص، ارجع للخطة، أعلن التالي).\n- **الخاتمة:** **لخّص** الأساسي (**بشريحة**، **بإيقاع أبطأ**)؛ **آفاق** (مواصلة العمل، اتجاهات جديدة)؛ **اشكر**.",
+   "exam": "Development: refer to the outline, address the first point (definitions, arguments, examples, illustrations), make transitions (summarize the last point, refer to the outline or announce the next point), then develop the next point. Conclusion: summarize the essential ideas with supporting slides and a slower pace, give perspectives (continuation, new directions), and thank the audience.",
+   "hook": "**خطة، نقطة، رابط؛ ثم ملخص بطيء وآفاق.**",
+   "one": "أبطئ في الخاتمة: هي ما يبقى."
+  },
+  {
+   "id": "m21",
+   "title": "الأسئلة بعد العرض",
+   "count": "قاعدة + 4 تصرفات",
+   "remember": "- **أغلب فروق النقاط تأتي من الأجوبة.**\n1. **استمع كاملاً**.\n2. جواب **معلَّل وموجز**.\n3. لم تفهم؟ **اطلب الإعادة**. غير متأكد؟ **أعد الصياغة**.\n4. **لا تجب قبل نهاية السؤال أبداً.**",
+   "exam": "Most differences in oral grades come from the answers to questions. Listen to the whole question; give a reasoned but concise answer (unless several points are needed); if you did not understand, ask for repetition; if unsure, rephrase it ('you are asking whether…'); never answer before the end of the question.",
+   "hook": "**استمع، افهم، أجب باختصار.**",
+   "one": "السؤال فرصة، لا هجوم."
+  },
+  {
+   "id": "m22",
+   "title": "مناقشة المذكرة (Chap. 1)",
+   "count": "8 مراحل + 3 مستويات",
+   "remember": "- **القصة:** problem → gap → question/objectives → approach → key results → contribution → limitations → perspectives.\n- **أسئلة:** **وقائعية**، **منهجية**، **نقدية**.",
+   "exam": "The thesis defense tells the scientific story (problem → gap → question/objectives → approach → key results → contribution → limitations → perspectives), not the thesis page by page. Expect factual, methodological and critical questions, and answer precisely, with evidence, and honestly.",
+   "hook": "**ماذا؟ لماذا؟ وماذا لو؟**",
+   "one": "اعرض القصة، لا الفهرس."
+  }
+ ],
+ "mistakes": [
+  "قراءة الشرائح أو نص مكتوب مسبقاً.",
+  "شريحة فيها عدة أفكار أو جمل طويلة بخط صغير.",
+  "توزيع الوقت 7/7/7: مقدمة وخاتمة طويلتان وتطوير قصير.",
+  "شريحة نتائج بلا légende أو بلا خلاصة مكتوبة.",
+  "الإجابة قبل أن ينتهي السؤال.",
+  "إهمال التدريب أمام جمهور والاكتفاء بالمرآة.",
+  "عدم التحقق من الأجهزة وتوافق البرامج قبل العرض.",
+  "التوقف فجأة دون خاتمة لأن الوقت انتهى."
+ ],
+ "think": [
+  {
+   "q": "لماذا ينصح الدرس بكتابة الخلاصة أسفل شريحة النتائج؟",
+   "a": "لكي **لا يستنتج الجمهور شيئاً آخر** غير ما تريد إثباته. الشريحة تقول: السؤال (Q)، الدليل (R)، والجواب (C)."
+  },
+  {
+   "q": "عرض 20 دقيقة: كم شريحة تقريباً؟ ولماذا؟",
+   "a": "حوالي **20**، لأن **1 شريحة = 1 فكرة = 1 دقيقة**. والتطوير وحده **12′** أي حوالي 12 شريحة."
+  },
+  {
+   "q": "ما فائدة التدريب أمام جمهور مقارنة بالتدريب وحدك؟",
+   "a": "وحدك تضبط **المدة والتسلسل** لكنك **حكم سيئ على عيوبك**. أمام جمهور: حكم **أكثر موضوعية**، تفاعل، و**تدريب على الأسئلة**."
+  }
+ ],
+ "check": [
+  {
+   "id": "init-8-q1",
+   "type": "mcq",
+   "q": "According to the course, an oral presentation must be:",
+   "options": [
+    "Long, detailed and read",
+    "Linear, structured and simple",
+    "Improvised",
+    "Written in full on slides"
+   ],
+   "answer": 1,
+   "explain": "لأن المعلومة تُنقل مرة واحدة بلا رجوع."
+  },
+  {
+   "id": "init-8-q2",
+   "type": "short",
+   "q": "Give the elements of the communication schema.",
+   "model": "Sender (émetteur) – encoding (codage) – signal/message – receiver (récepteur) – decoding (décodage) – noise (bruit) – feedback.",
+   "explain": "الشريحة 71."
+  },
+  {
+   "id": "init-8-q3",
+   "type": "mcq",
+   "q": "Which phase is the longest?",
+   "options": [
+    "The talk itself",
+    "Preparation",
+    "Questions",
+    "Conclusion"
+   ],
+   "answer": 1,
+   "explain": "«La préparation (phase la plus longue)»."
+  },
+  {
+   "id": "init-8-q4",
+   "type": "short",
+   "q": "List the nine preparation steps of an oral presentation.",
+   "model": "(1) Gathering information and analysis; (2) planning content; (3) communication objectives; (4) information–documentation; (5) plan and organization; (6) preparing slides; (7) preparing the oral speech; (8) memory notes; (9) rehearsals.",
+   "explain": "الشريحة 73."
+  },
+  {
+   "id": "init-8-q5",
+   "type": "mcq",
+   "q": "The slide rule taught in the course is:",
+   "options": [
+    "1 slide = 3 ideas = 1 minute",
+    "1 slide = 1 idea = 1 minute",
+    "1 slide = 1 idea = 5 minutes",
+    "As many ideas as possible"
+   ],
+   "answer": 1,
+   "explain": "«1 diapo = 1 seule idée = 1 minute»."
+  },
+  {
+   "id": "init-8-q6",
+   "type": "mcq",
+   "q": "Order of preference for presenting information on slides:",
+   "options": [
+    "Text > table > graph",
+    "Graph > table > text",
+    "Table > text > graph",
+    "Text only"
+   ],
+   "answer": 1,
+   "explain": "«Un graphique mieux qu'un tableau; un tableau mieux qu'un texte»."
+  },
+  {
+   "id": "init-8-q7",
+   "type": "short",
+   "q": "Explain the QRC rule for a results slide.",
+   "model": "Quoi?: a title stating the purpose of the experiment (can be a question); Résultat: photos, a curve or a table, always with a legend; Conclusion: your conclusion written at the bottom so the audience does not draw a different one.",
+   "explain": "الشريحة 86."
+  },
+  {
+   "id": "init-8-q8",
+   "type": "mcq",
+   "q": "For a 20-minute talk, the correct time split is:",
+   "options": [
+    "7′ / 7′ / 7′",
+    "6′ / 7′ / 6′",
+    "4′ / 12′ / 4′",
+    "2′ / 16′ / 2′"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 89: C صحيح، وA وB مشطوبان."
+  },
+  {
+   "id": "init-8-q9",
+   "type": "mcq",
+   "q": "About writing the full text of your talk in advance, the course says:",
+   "options": [
+    "Always do it and read it",
+    "It is never a good idea; if needed, never use it during the talk",
+    "It is required by the jury",
+    "Put it on the slides"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 90."
+  },
+  {
+   "id": "init-8-q10",
+   "type": "short",
+   "q": "Give the three aspects of the 'déclencheur' (hook).",
+   "model": "Role: capture the audience's attention from the start (like a film trailer). Nature: variable (question, anecdote, cartoon, news, photo, object, headline, quotation, statistic). Necessity: not essential, but if well chosen it secures attention for the next three minutes.",
+   "explain": "الشريحة 98."
+  },
+  {
+   "id": "init-8-q11",
+   "type": "mcq",
+   "q": "Most differences in oral grades come from:",
+   "options": [
+    "The slide colours",
+    "The answers to questions",
+    "The title page",
+    "The number of slides"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 101."
+  },
+  {
+   "id": "init-8-q12",
+   "type": "short",
+   "q": "Compare rehearsing alone and in front of an audience.",
+   "model": "Alone (mentally, mirror, recorder, video): essential to adjust duration and transitions, but you are a poor judge of your own faults. In front of an audience: closer to reality, interactive, more objective judgment, practice for questions.",
+   "explain": "الشريحة 91."
+  },
+  {
+   "id": "init-8-q13",
+   "type": "mcq",
+   "q": "If you are not sure you understood a question, you should:",
+   "options": [
+    "Answer quickly anyway",
+    "Rephrase it yourself ('you are asking whether…')",
+    "Ignore it",
+    "Start answering before it ends"
+   ],
+   "answer": 1,
+   "explain": "وإن لم تفهم أبداً، اطلب إعادته."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "التواصل الشفهي",
+   "back": "إيصال رسائل ليقبلها الجمهور ويتبناها"
+  },
+  {
+   "front": "صفات العرض (3)",
+   "back": "خطي · منظم · بسيط"
+  },
+  {
+   "front": "مخطط التواصل",
+   "back": "Émetteur · Codage · Message · Récepteur · Décodage · Bruit · Feedback"
+  },
+  {
+   "front": "أطول مرحلة",
+   "back": "التحضير"
+  },
+  {
+   "front": "خطوات التحضير (9)",
+   "back": "تحليل · محتوى · أهداف · توثيق · خطة · شرائح · خطاب · مذكرات · تدريب"
+  },
+  {
+   "front": "قاعدة الشريحة",
+   "back": "1 شريحة = 1 فكرة = 1 دقيقة"
+  },
+  {
+   "front": "رسم/جدول/نص",
+   "back": "رسم > جدول > نص"
+  },
+  {
+   "front": "QRC",
+   "back": "Quoi · Résultat (مع légende) · Conclusion أسفل الشريحة"
+  },
+  {
+   "front": "عرض 20′",
+   "back": "4′ + 12′ + 4′"
+  },
+  {
+   "front": "الرسائل الأساسية",
+   "back": "1 أو 2 أو 3: أعلنها، ألحّ عليها، أثبتها، أكّدها"
+  },
+  {
+   "front": "مذكرات التذكير",
+   "back": "قليلة · بطاقات · مرقّمة · تخطيطية · النقاط الصعبة"
+  },
+  {
+   "front": "التدريب وحدك",
+   "back": "يضبط المدة، لكنك حكم سيئ على عيوبك"
+  },
+  {
+   "front": "المحفّز",
+   "back": "دور: الانتباه؛ طبيعة: متنوعة؛ ضرورة: اختياري (3 دقائق انتباه)"
+  },
+  {
+   "front": "الإلقاء (6)",
+   "back": "لا قراءة · لا حفظ · لغة سلسة · دقة · صوت عالٍ · تكيّف"
+  },
+  {
+   "front": "الأسئلة",
+   "back": "استمع كاملاً · جواب موجز معلَّل · أعد الصياغة · لا تقاطع"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "الشريحة 68: التعريف",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "الشريحة 69: الأهمية",
+   "where": "الشرح 1، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "الشريحة 70: خطي، منظم، بسيط",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "الشريحة 71: مخطط التواصل",
+   "where": "الشرح 2، للحفظ 3، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "الشريحة 72: النقاط الأساسية (6)",
+   "where": "الشرح 3، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "الشريحتان 73–74: المرحلتان والخطوات التسع",
+   "where": "الشرح 4، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "الشريحتان 75–76: الظروف، الجمهور، الوقت، الوسائل",
+   "where": "← أعمق 10، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "الشريحتان 77–78: تخطيط المحتوى وأهداف التواصل",
+   "where": "← أعمق 11، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "الشريحة 79: الرسائل المهمة (1–3)",
+   "where": "← أعمق 12، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "الشريحة 80: المعلومات والتوثيق",
+   "where": "← أعمق 13، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "الشرائح 81–84: الخطة وأدوار أجزائها",
+   "where": "الشرح 7، ← أعمق 14، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "الشريحتان 85–86: الشرائح وقاعدة QRC",
+   "where": "الشرح 5، للحفظ 10–11",
+   "ok": true
+  },
+  {
+   "src": "الشريحتان 87–88: الخطاب ومطابقته",
+   "where": "← أعمق 15، للحفظ 12",
+   "ok": true
+  },
+  {
+   "src": "الشريحة 89: توزيع الوقت",
+   "where": "الشرح 6، للحفظ 13، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "الشريحة 90: مذكرات التذكير",
+   "where": "← أعمق 16، للحفظ 14",
+   "ok": true
+  },
+  {
+   "src": "الشريحة 91: التدريبات",
+   "where": "← أعمق 17، للحفظ 15",
+   "ok": true
+  },
+  {
+   "src": "الشريحة 92: العرض البحثي (6)",
+   "where": "← أعمق 18، للحفظ 16",
+   "ok": true
+  },
+  {
+   "src": "الشريحة 93: ما يجب تجنبه (11)",
+   "where": "← أعمق 19، للحفظ 17",
+   "ok": true
+  },
+  {
+   "src": "الشريحتان 94–95: العرض نفسه وقواعد الإلقاء",
+   "where": "الشرح 8، للحفظ 18",
+   "ok": true
+  },
+  {
+   "src": "الشرائح 96–100: مقدمة، محفّز، تطوير، خاتمة",
+   "where": "← أعمق 20، للحفظ 19–20",
+   "ok": true
+  },
+  {
+   "src": "الشريحة 101: الأسئلة",
+   "where": "الشرح 9، للحفظ 21",
+   "ok": true
+  },
+  {
+   "src": "Chap. 1: Preparing the thesis defense",
+   "where": "← أعمق 21، للحفظ 22، مثال محلول",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الشرائح بالفرنسية. كتبنا جمل «اكتبها في الامتحان» بالإنجليزية لأن آخر امتحان كان بالإنجليزية، والمصطلحات الفرنسية في الكلمات المفتاحية.",
+  "**ترقيم غير متسق في المصدر:** قائمة الخطوات (الشريحة 73) تجعل التدريبات رقم **9**، لكن عنوان الشريحة 91 هو «**10**.Répétitions». اعتمدنا 9 خطوات كما في القائمة.",
+  "في الشريحة 89 التوزيع A (7′+7′+7′) مجموعه **21 دقيقة** لا 20، والتوزيع B (6′+7′+6′) مجموعه **19**. كلاهما مشطوب، والصحيح C (4′+12′+4′ = 20).",
+  "مخطط التواصل أعدنا رسمه من صورة الشريحة 71.",
+  "المثال المحلول (مذكرة عن IoT) من إعدادنا للتدريب."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "العرض الشفهي **خطي**: السامع لا يعيد القراءة. لذلك نحضّر رسالة واضحة، وخطة بسيطة، وشرائح قليلة، ونتدرّب.",
+  "visuals": [
+   {
+    "kind": "svg",
+    "caption": "مخطط التواصل الشفهي (الشريحة 71). أعدنا رسمه.",
+    "svg": "<svg viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"Communication schema: sender encodes a signal (message) to the receiver who decodes it; noise disturbs the channel; feedback returns from receiver to sender\" style=\"width:100%;max-width:540px;direction:ltr\"><defs><marker id=\"ah8\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"currentColor\"/></marker></defs><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><rect x=\"8\" y=\"48\" width=\"76\" height=\"28\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"46\" y=\"66\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">Émetteur</text><rect x=\"276\" y=\"48\" width=\"76\" height=\"28\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"314\" y=\"66\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">Récepteur</text><path d=\"M84 62 H275\" stroke=\"currentColor\" stroke-width=\"1.2\" marker-end=\"url(#ah8)\"/><ellipse cx=\"128\" cy=\"62\" rx=\"26\" ry=\"10\" fill=\"var(--surface)\" stroke=\"currentColor\"/><text x=\"128\" y=\"65\" text-anchor=\"middle\" font-size=\"8\">signal</text><text x=\"128\" y=\"88\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">Message</text><rect x=\"20\" y=\"12\" width=\"56\" height=\"20\" rx=\"4\" fill=\"none\" stroke=\"#d33\" stroke-dasharray=\"3 2\"/><text x=\"48\" y=\"26\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">Codage</text><rect x=\"274\" y=\"86\" width=\"64\" height=\"20\" rx=\"4\" fill=\"none\" stroke=\"#d33\" stroke-dasharray=\"3 2\"/><text x=\"306\" y=\"100\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">Décodage</text><ellipse cx=\"236\" cy=\"26\" rx=\"30\" ry=\"13\" fill=\"var(--surface-2)\" stroke=\"currentColor\"/><text x=\"236\" y=\"29\" text-anchor=\"middle\" font-size=\"8.5\">BRUIT</text><path d=\"M236 39 V58\" stroke=\"currentColor\" stroke-dasharray=\"2 2\"/><path d=\"M314 76 C300 140, 60 140, 46 80\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" marker-end=\"url(#ah8)\"/><rect x=\"152\" y=\"118\" width=\"56\" height=\"18\" rx=\"4\" fill=\"var(--surface)\" stroke=\"currentColor\"/><text x=\"180\" y=\"130\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">feedback</text></g></svg>"
+   },
+   {
+    "kind": "svg",
+    "caption": "توزيع وقت عرض من 20 دقيقة (الشريحة 89): C صحيح، وA وB مشطوبان.",
+    "svg": "<svg viewBox=\"0 0 360 118\" role=\"img\" aria-label=\"Time split of a 20-minute talk: C = 4, 12, 4 minutes is correct; A = 7, 7, 7 and B = 6, 7, 6 are crossed out\" style=\"width:100%;max-width:540px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><text x=\"10\" y=\"23\" font-size=\"10\" font-weight=\"700\">C</text><rect x=\"26.0\" y=\"8\" width=\"50.8\" height=\"22\" rx=\"5\" fill=\"var(--primary-soft)\"/><text x=\"51.4\" y=\"22.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Intro 4′</text><rect x=\"78.8\" y=\"8\" width=\"156.4\" height=\"22\" rx=\"5\" fill=\"var(--primary)\"/><text x=\"157.0\" y=\"22.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"var(--btn-ink)\">Développement 12′</text><rect x=\"237.2\" y=\"8\" width=\"50.8\" height=\"22\" rx=\"5\" fill=\"var(--primary-soft)\"/><text x=\"262.6\" y=\"22.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Conclusion 4′</text><text x=\"296.0\" y=\"23\" font-size=\"8\" font-weight=\"700\" fill=\"var(--primary)\">✓ 20′</text><text x=\"10\" y=\"59\" font-size=\"10\" font-weight=\"700\">A</text><rect x=\"26.0\" y=\"44\" width=\"90.4\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"71.2\" y=\"58.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Intro 7′</text><rect x=\"118.4\" y=\"44\" width=\"90.4\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"163.6\" y=\"58.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Dév. 7′</text><rect x=\"210.8\" y=\"44\" width=\"90.4\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"256.0\" y=\"58.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Concl. 7′</text><text x=\"309.2\" y=\"59\" font-size=\"8\" font-weight=\"700\" fill=\"#d33\">✗ 21′</text><path d=\"M26 55 H301.2\" stroke=\"#d33\" stroke-width=\"1.6\"/><text x=\"10\" y=\"95\" font-size=\"10\" font-weight=\"700\">B</text><rect x=\"26.0\" y=\"80\" width=\"77.2\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"64.6\" y=\"94.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Intro 6′</text><rect x=\"105.2\" y=\"80\" width=\"90.4\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"150.4\" y=\"94.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Dév. 7′</text><rect x=\"197.6\" y=\"80\" width=\"77.2\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"236.2\" y=\"94.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Concl. 6′</text><text x=\"282.8\" y=\"95\" font-size=\"8\" font-weight=\"700\" fill=\"#d33\">✗ 19′</text><path d=\"M26 91 H274.8\" stroke=\"#d33\" stroke-width=\"1.6\"/></g></svg>"
+   }
+  ],
+  "traps": [
+   "قراءة الشرائح أو نص مكتوب مسبقاً.",
+   "شريحة فيها عدة أفكار أو جمل طويلة بخط صغير.",
+   "توزيع الوقت 7/7/7: مقدمة وخاتمة طويلتان وتطوير قصير."
+  ],
+  "lesson": [
+   {
+    "h": "لماذا يختلف الشفهي؟",
+    "md": "العرض رسالة تمر من المتكلم إلى الجمهور عبر **التشويش**. والجمهور لا يستطيع إعادة القراءة، فيجب أن يكون العرض خطياً ومنظماً وبسيطاً. واللجنة تقيّمك أنت، لا الشرائح فقط.",
+    "v": 0
+   },
+   {
+    "h": "التحضير",
+    "md": "اعرف الظروف والجمهور والوقت والوسائل قبل أن تكتب أي شريحة. وحدّد الرسائل الأساسية: ماذا يجب أن يتذكر الجمهور غداً؟ ولا تضع كل ما تعرفه."
+   },
+   {
+    "h": "الخطة والوقت",
+    "md": "مقدمة، ثم تطوير، ثم خاتمة: قل ما ستقوله، ثم قله، ثم قل ما قلته. وفي عرض من 20 دقيقة يأخذ التطوير أكثر من نصف الوقت، وتقريباً شريحة لكل دقيقة.",
+    "v": 1
+   },
+   {
+    "h": "الشرائح والإلقاء",
+    "md": "في شريحة النتائج اكتب الخلاصة بنفسك. لا تقرأ ما يستطيع الجمهور قراءته، تكلّم ولا تقرأ، واستعمل مذكرات تذكير فقط. وتدرّب أمام زميل."
+   },
+   {
+    "h": "البداية والنهاية والأسئلة",
+    "md": "الدقيقة الأولى تقرر انتباه الجمهور، فابدأ بمحفّز. وأبطئ في الخاتمة لأنها ما يبقى. والسؤال بعد العرض فرصة لا هجوم. وفي مناقشة المذكرة: اعرض القصة لا الفهرس."
+   }
+  ]
+ }
+}

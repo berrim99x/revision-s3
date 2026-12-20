@@ -1,0 +1,577 @@
+{
+ "id": "bc-02",
+ "module": "bc",
+ "n": 2,
+ "title": "أنواع البلوكشين وتطبيقاته، ومتى لا نستعمله",
+ "titleSrc": "Session 2 of 12 — Introduction to Blockchain II",
+ "source": {
+  "file": "session02_Intro_Blockchain_II.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 2"
+ },
+ "scope": "out",
+ "kinds": [
+  "concepts",
+  "comparison"
+ ],
+ "hasPastExam": false,
+ "pastExamNote": "",
+ "idea": "**4 أنواع** (عام، خاص، Consortium، هجين) تختلف في **3 أسئلة**: من **يقرأ**؟ من **يكتب**؟ من **يتحقق**؟ ثم **8 قطاعات تطبيق**، وقاعدة مهمة: **لا تستعمل البلوكشين** إذا كان هناك طرف موثوق تستطيع تسميته.",
+ "quick": [
+  "Read · Write · Validate",
+  "Public / Private / Consortium / Hybrid",
+  "Block subsidy + fees",
+  "Halving 210,000 · 3.125 BTC · 21M · 2140",
+  "Permissioned vs Permissionless",
+  "Hyperledger Fabric · R3 Corda · Dragonchain",
+  "Remittances · DeFi (Aave)",
+  "IBM Food Trust",
+  "MediLedger",
+  "DAO (MakerDAO)",
+  "Self-Sovereign Identity",
+  "Tokenization",
+  "Carbon credits",
+  "NFT",
+  "متى لا نستعمله (3 علامات)",
+  "الشهادات الجامعية"
+ ],
+ "analogy": "**4 أنواع من «الدفاتر»:**\n- **عام:** دفتر في **ساحة المدينة**، أي أحد يقرأ ويكتب ويراجع.\n- **خاص:** دفتر **داخل شركة** واحدة.\n- **Consortium:** دفتر **مشترك بين 10 بنوك**، كل بنك يحرس جزءاً.\n- **هجين:** الدفتر داخل الشركة، لكن **بصمة** كل صفحة تُعلَّق في الساحة ليتحقق منها الجميع.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) الأنواع الأربعة: 3 أسئلة تفرّق بينها\n1. **من يقرأ** السجل؟\n2. **من يكتب** (يرسل معاملات)؟\n3. **من يتحقق** (يشارك في الإجماع)؟\n\n| | **Public** | **Private** | **Consortium** | **Hybrid** |\n|---|---|---|---|---|\n| **الوصول** | مفتوح للجميع، بلا إذن | بدعوة فقط، **منظمة واحدة** | **مجموعة منظمات** مختارة | مزيج عام + خاص |\n| **الشفافية** | كاملة | مقيدة | شبه شفاف | انتقائية |\n| **الحوكمة** | لامركزية | مركزية | **مشتركة** (permissioned) | قابلة للتخصيص |\n| **مزايا** | أقصى لامركزية، مقاوم للرقابة | سريع، تحكم دقيق في الوصول | تحكم متوازن، مناسب لمجموعات صناعية | مرن، «أفضل ما في الاثنين» |\n| **عيوب** | بطيء، طاقة عالية (PoW) | ثقة بالمالك، أقل لامركزية | حوكمة معقدة، ثقة بين الأعضاء | تصميم معقد، تدقيق أصعب |\n| **أمثلة** | Bitcoin، Ethereum | Hyperledger Fabric | R3 Corda، Quorum | Dragonchain، XinFin |\n\n**الاختيار يعتمد على:** من يحتاج الوصول، **كم الثقة** بين المشاركين، وكم **لامركزية** مطلوبة.\n\n### 2) البلوكشين العام (Public)\n- شبكة **مفتوحة كلياً**: أي شخص أو آلة **يقرأ** كل التاريخ، **يرسل** معاملات، و**يشارك في الإجماع**، **بلا إذن**.\n- الحوكمة **بالبروتوكول**: قواعد يفرضها **الكود والحوافز الاقتصادية**.\n- **مثال:** Bitcoin (**PoW**) و Ethereum (**PoS منذ 2022**): أي أحد يشغّل عقدة ويعدّن (أو يراهن) ويتعامل ← **مقاوم للرقابة**.\n\n**لماذا يحتاج حافزاً اقتصادياً؟ (سؤال الدرس)** التحقق وتشغيل عقدة **يستهلك موارد** (كهرباء، عتاد، اتصال). بلا مكافأة لن يتطوع أحد. المكافأة + الرسوم: **الأمين يربح، والغشاش يخسر موارده بلا مقابل** ← مصلحة المدققين = أمن الشبكة.\n$$\\text{Total Block Reward} = \\text{Block Subsidy} + \\sum \\text{Transaction Fees}$$\n\n| | **Block subsidy** | **Transaction fees** |\n|---|---|---|\n| **المصدر** | BTC **جديد** يصنعه البروتوكول (Coinbase transaction) | BTC **موجود** يدفعه المستخدمون |\n| **القيمة** | ثابتة برمجياً، **تنقسم على 2 كل 210,000 كتلة** (**3.125 BTC** منذ أبريل 2024) | متغيرة حسب **الازدحام** والطلب على مساحة الكتلة (mempool) |\n| **الدور** | إصدار العملة + تأمين الشبكة في البداية | منع الـ spam، أولوية المعاملات، حافز طويل المدى |\n| **المستقبل** | تقترب من **الصفر حوالي 2140** (سقف **21 مليون** BTC) | **دائمة**؛ ستصبح الحافز الرئيسي |\n\n### 3) البلوكشين الخاص (Private)\n- تتحكم فيه **منظمة واحدة**: تقرر من يقرأ ومن يكتب ومن يتحقق؛ غالباً تشغّل **كل** العقد أو أغلبها.\n- **مثال Hyperledger Fabric** (Linux Foundation): permissioned للمؤسسات (تسويات بين البنوك، سلاسل التوريد، سجلات التدقيق). **إنتاجية أعلى بكثير** من Bitcoin (**~7 TPS**) لأن الإجماع بين **عقد قليلة معروفة** أبسط.\n\n**ما الفرق عن قاعدة بيانات عادية؟ (سؤال الدرس)** **غالباً قليل.** القيمة المضافة: 1) **سجل تدقيق ثابت** لا يعدله حتى المسؤولون **سراً**، 2) **بنية موحدة** لمشاركة البيانات مع شركاء خارجيين حسب الحاجة، 3) إمكانية **الانتقال تدريجياً** إلى حوكمة لامركزية. النقاد: كثير منها يعمل **بنفس الجودة أو أفضل** كقاعدة بيانات.\n\n### 4) Consortium (Federated)\n- تحكمه **مجموعة محددة من المنظمات** (مثلاً **10 بنوك**، كل بنك عقدة أو أكثر، ويقررون القواعد معاً).\n- القراءة: للأعضاء أو عامة جزئياً. الكتابة: **للمرخصين** فقط.\n- **مثال R3 Corda:** منصة للمؤسسات المالية؛ تسوية المعاملات **مباشرة** بين المؤسسات (وقت تسوية أقصر). **كل عقدة ترى فقط المعاملات التي هي طرف فيها** ← خصوصية تجارية.\n\n### 5) الهجين (Hybrid)\n- بعض البيانات **خاصة**، وبعض السجلات **عامة** قابلة للتحقق؛ حوكمة **مصممة حسب الحاجة**.\n- **مثال Dragonchain:** المنطق والبيانات على **سلاسل داخلية**، ونشر **براهين (hashes)** على سلسلة **عامة**. وكالة حكومية تحفظ بيانات المواطنين **سرية** والجميع يتحقق أنها **لم تُعدَّل**: السلسلة العامة = **«كاتب عدل» (notary)** يكشف التلاعب.\n\n### 6) Permissioned مقابل Permissionless\n«عام/خاص» و«permissioned/permissionless» **بُعدان مختلفان** غالباً يُخلط بينهما:\n\n| | **Permissionless** | **Permissioned** |\n|---|---|---|\n| **القراءة** | أي أحد | يتحكم فيها المسؤول |\n| **الكتابة** | أي أحد | يتحكم فيها المسؤول |\n| **من يتحقق** | أي عقدة (بحافز) | عقد **معتمدة مسبقاً** |\n| **النوع المعتاد** | عام | خاص أو Consortium |\n| **مثال** | Bitcoin، Ethereum | Hyperledger Fabric، Corda |\n\n- **العام دائماً permissionless**، و**الخاص دائماً permissioned**.\n- **Consortium = permissioned** لكن قد يكون سجله **مقروءاً للعامة** (permissioned جزئياً).\n\n### 7) التطبيقات (Figure 2: 8 قطاعات)\nكل تطبيق يستفيد من **خاصية واحدة على الأقل**: الثبات، اللامركزية، الشفافية، أو **البرمجة (smart contracts)**.\n| القطاع | المثال من الدرس |\n|---|---|\n| **المالية** | **التحويلات:** عامل في فرنسا يرسل 500 يورو للجزائر: البنوك أياماً ورسوماً عالية (SWIFT، بنوك وسيطة، صرف)؛ Stellar أو Ripple: **ثوانٍ** برسوم أقل. **DeFi:** إقراض واقتراض وتداول بعقود ذكية بلا بنك؛ الضمان **يُصفّى تلقائياً** إذا نزل تحت العتبة (**Aave**: بلا موظفي قروض ولا فحص ائتماني) |\n| **سلاسل التوريد** | **E. coli 2018** (خس romaine): أسابيع لتتبع المصدر بالورق والهاتف. **Walmart** فرض **IBM Food Trust** (على Hyperledger Fabric): التتبع من **أيام/أسابيع إلى ثوانٍ** |\n| **الصحة** | **WHO:** حوالي **10%** من المنتجات الطبية في الدول منخفضة ومتوسطة الدخل **رديئة أو مزورة**. **MediLedger** يسجل رحلة الدواء من المصنع إلى الصيدلية |\n| **الحوكمة والتصويت** | **DAO:** قواعد في عقود ذكية، أعضاء بـ governance tokens، اقتراحات **تُنفذ تلقائياً** عند العتبة، بلا مجلس يتجاوز التصويت. **MakerDAO** (عملة DAI) |\n| **الهوية الرقمية** | **Self-Sovereign Identity:** الشخص يملك اعتماداته الموقّعة (مفاتيح المصدِر **مثبتة على البلوكشين**) ويشارك **الضروري فقط**: لإثبات «فوق 18» تشارك اعتماد العمر فقط؛ المتحقق يفحص توقيع المصدر **دون الاتصال به** |\n| **العقار والترميز** | **Tokenization:** تمثيل ملكية أصل حقيقي بـ **توكنات** (ملكية جزئية، تداول 24/7، أرباح تلقائية). **مبنى 10 ملايين يورو = 10 ملايين توكن × 1 يورو**: تشتري 100 توكن بـ 100 يورو، والإيجار يوزع تلقائياً |\n| **الطاقة** | **شهادات الكربون** (طن CO₂): كانت تعاني **العدّ المزدوج**. على البلوكشين: كل شهادة **توكن فريد**، وعند استعمالها **تُحرق** ولا تُستعمل مجدداً (Toucan Protocol، KlimaDAO، غالباً على Polygon) |\n| **NFT والفن** | **NFT** = توكن **فريد** (معرف خاص) يمثل ملكية أصل رقمي أو مادي، مع **تاريخ ملكية علني**. Bitcoin **fungible** (كل وحدة مثل الأخرى)، NFT **non-fungible** |\n\n**هل يستطيع المورد إدخال بيانات كاذبة؟ (سؤال الدرس)** **نعم عند الإدخال، لا بعده.** البلوكشين لا يتحقق من **حقيقة** البيانات عند إدخالها: **«oracle problem»**. مع الوقت تكشفها سجلات المشاركين الآخرين، **التدقيق المادي**، و**حساسات IoT** (حرارة، GPS). البلوكشين يعطي **سجل تدقيق ثابت لما سُجل**، لا ضماناً لصحته.\n\n**هل يصلح للانتخابات الوطنية؟ (سؤال الدرس)** **ممكن تقنياً، معقد عملياً.** يعطي **التحقق** (أتحقق أن صوتي حُسب)، **الثبات**، **الشفافية**. التحديات: **هوية الناخب دون كشف سرية الصوت**، **الإكراه** (إذا أمكن إثبات صوتك، يمكن إجبارك على إثباته)، و**الوصول الرقمي للجميع**. تجارب في مدن ومنظمات، لكن **لا انتخابات وطنية كبيرة** تعتمد عليه (التصويت الإلكتروني في **Estonia ليس بلوكشين**).\n\n**هل شراء NFT صورة يعطيك حقوق النشر؟ (سؤال الدرس)** **ليس تلقائياً.** NFT = سجل ملكية **التوكن**، لا الملكية الفكرية. ما لم ينص العقد أو اتفاق قانوني على نقل الحقوق، **يحتفظ المبدع بها**.\n\n### 8) متى لا نستعمل البلوكشين؟\n- **مثال الدرس:** 5 عيادات **لنفس المجموعة الصحية**، بينها **ثقة قانونية وتنظيمية**، والبيانات **حساسة** و**تتغير** (تشخيص، وصفات). قاعدة بيانات تقليدية محمية مع **role-based access control**: أسرع، أسهل صيانة وتصحيحاً، وبنفس الأمان، **بلا عبء الإجماع ولا الثبات** الذي يعقّد العمل.\n- **القاعدة (3 علامات): غالباً لا تحتاج بلوكشين إذا:**\n  1. تستطيع **تسمية الطرف الموثوق** الذي يتحكم في القاعدة؛\n  2. كل المشاركين بينهم **علاقة قانونية** تحاسبهم؛\n  3. **تعديل السجلات** جزء طبيعي ومتوقع من عمل النظام.\n\n**جامعة تصدر شهادات رقمية يتحقق منها أصحاب العمل: عام، خاص، أم قاعدة بيانات؟ (سؤال الدرس)** **بلوكشين عام** (أو خدمة توثيق عامة مثبتة عليه)، لأن **صاحب العمل لا علاقة له** ببنية الجامعة ولا يُنتظر أن يثق بقاعدة خاصة تتحكم فيها. نضع **hash الشهادة** على السلسلة العامة، و**المحتوى خارجها** (خصوصية الطالب). صاحب العمل يتحقق **بنفسه** دون الثقة بخوادم الجامعة.\n\n**الخلاصة (من الدرس):** الخيط المشترك = **الثقة بين أطراف لا يثق بعضها ببعض طبيعياً**. إذا كانوا يثقون ببعض، أو منظمة واحدة فقط: **قاعدة البيانات التقليدية أفضل**.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) الأنواع الأربعة: 3 أسئلة تفرّق بينها\n1. **من يقرأ** السجل؟\n2. **من يكتب** (يرسل معاملات)؟\n3. **من يتحقق** (يشارك في الإجماع)؟\n\n| | **Public** | **Private** | **Consortium** | **Hybrid** |\n|---|---|---|---|---|\n| **الوصول** | مفتوح للجميع، بلا إذن | بدعوة فقط، **منظمة واحدة** | **مجموعة منظمات** مختارة | مزيج عام + خاص |\n| **الشفافية** | كاملة | مقيدة | شبه شفاف | انتقائية |\n| **الحوكمة** | لامركزية | مركزية | **مشتركة** (permissioned) | قابلة للتخصيص |\n| **مزايا** | أقصى لامركزية، مقاوم للرقابة | سريع، تحكم دقيق في الوصول | تحكم متوازن، مناسب لمجموعات صناعية | مرن، «أفضل ما في الاثنين» |\n| **عيوب** | بطيء، طاقة عالية (PoW) | ثقة بالمالك، أقل لامركزية | حوكمة معقدة، ثقة بين الأعضاء | تصميم معقد، تدقيق أصعب |\n| **أمثلة** | Bitcoin، Ethereum | Hyperledger Fabric | R3 Corda، Quorum | Dragonchain، XinFin |\n\n**الاختيار يعتمد على:** من يحتاج الوصول، **كم الثقة** بين المشاركين، وكم **لامركزية** مطلوبة.\n\n### 2) البلوكشين العام (Public)\n- شبكة **مفتوحة كلياً**: أي شخص أو آلة **يقرأ** كل التاريخ، **يرسل** معاملات، و**يشارك في الإجماع**، **بلا إذن**.\n- الحوكمة **بالبروتوكول**: قواعد يفرضها **الكود والحوافز الاقتصادية**.\n- **مثال:** Bitcoin (**PoW**) و Ethereum (**PoS منذ 2022**): أي أحد يشغّل عقدة ويعدّن (أو يراهن) ويتعامل ← **مقاوم للرقابة**.\n\n**لماذا يحتاج حافزاً اقتصادياً؟ (سؤال الدرس)** التحقق وتشغيل عقدة **يستهلك موارد** (كهرباء، عتاد، اتصال). بلا مكافأة لن يتطوع أحد. المكافأة + الرسوم: **الأمين يربح، والغشاش يخسر موارده بلا مقابل** ← مصلحة المدققين = أمن الشبكة.\n$$\\text{Total Block Reward} = \\text{Block Subsidy} + \\sum \\text{Transaction Fees}$$\n\n| | **Block subsidy** | **Transaction fees** |\n|---|---|---|\n| **المصدر** | BTC **جديد** يصنعه البروتوكول (Coinbase transaction) | BTC **موجود** يدفعه المستخدمون |\n| **القيمة** | ثابتة برمجياً، **تنقسم على 2 كل 210,000 كتلة** (**3.125 BTC** منذ أبريل 2024) | متغيرة حسب **الازدحام** والطلب على مساحة الكتلة (mempool) |\n| **الدور** | إصدار العملة + تأمين الشبكة في البداية | منع الـ spam، أولوية المعاملات، حافز طويل المدى |\n| **المستقبل** | تقترب من **الصفر حوالي 2140** (سقف **21 مليون** BTC) | **دائمة**؛ ستصبح الحافز الرئيسي |\n\n### 3) البلوكشين الخاص (Private)\n- تتحكم فيه **منظمة واحدة**: تقرر من يقرأ ومن يكتب ومن يتحقق؛ غالباً تشغّل **كل** العقد أو أغلبها.\n- **مثال Hyperledger Fabric** (Linux Foundation): permissioned للمؤسسات (تسويات بين البنوك، سلاسل التوريد، سجلات التدقيق). **إنتاجية أعلى بكثير** من Bitcoin (**~7 TPS**) لأن الإجماع بين **عقد قليلة معروفة** أبسط.\n\n**ما الفرق عن قاعدة بيانات عادية؟ (سؤال الدرس)** **غالباً قليل.** القيمة المضافة: 1) **سجل تدقيق ثابت** لا يعدله حتى المسؤولون **سراً**، 2) **بنية موحدة** لمشاركة البيانات مع شركاء خارجيين حسب الحاجة، 3) إمكانية **الانتقال تدريجياً** إلى حوكمة لامركزية. النقاد: كثير منها يعمل **بنفس الجودة أو أفضل** كقاعدة بيانات.\n\n### 4) Consortium (Federated)\n- تحكمه **مجموعة محددة من المنظمات** (مثلاً **10 بنوك**، كل بنك عقدة أو أكثر، ويقررون القواعد معاً).\n- القراءة: للأعضاء أو عامة جزئياً. الكتابة: **للمرخصين** فقط.\n- **مثال R3 Corda:** منصة للمؤسسات المالية؛ تسوية المعاملات **مباشرة** بين المؤسسات (وقت تسوية أقصر). **كل عقدة ترى فقط المعاملات التي هي طرف فيها** ← خصوصية تجارية.\n\n### 5) الهجين (Hybrid)\n- بعض البيانات **خاصة**، وبعض السجلات **عامة** قابلة للتحقق؛ حوكمة **مصممة حسب الحاجة**.\n- **مثال Dragonchain:** المنطق والبيانات على **سلاسل داخلية**، ونشر **براهين (hashes)** على سلسلة **عامة**. وكالة حكومية تحفظ بيانات المواطنين **سرية** والجميع يتحقق أنها **لم تُعدَّل**: السلسلة العامة = **«كاتب عدل» (notary)** يكشف التلاعب.\n\n### 6) Permissioned مقابل Permissionless\n«عام/خاص» و«permissioned/permissionless» **بُعدان مختلفان** غالباً يُخلط بينهما:\n\n| | **Permissionless** | **Permissioned** |\n|---|---|---|\n| **القراءة** | أي أحد | يتحكم فيها المسؤول |\n| **الكتابة** | أي أحد | يتحكم فيها المسؤول |\n| **من يتحقق** | أي عقدة (بحافز) | عقد **معتمدة مسبقاً** |\n| **النوع المعتاد** | عام | خاص أو Consortium |\n| **مثال** | Bitcoin، Ethereum | Hyperledger Fabric، Corda |\n\n- **العام دائماً permissionless**، و**الخاص دائماً permissioned**.\n- **Consortium = permissioned** لكن قد يكون سجله **مقروءاً للعامة** (permissioned جزئياً).\n\n### 7) التطبيقات (Figure 2: 8 قطاعات)\nكل تطبيق يستفيد من **خاصية واحدة على الأقل**: الثبات، اللامركزية، الشفافية، أو **البرمجة (smart contracts)**.\n| القطاع | المثال من الدرس |\n|---|---|\n| **المالية** | **التحويلات:** عامل في فرنسا يرسل 500 يورو للجزائر: البنوك أياماً ورسوماً عالية (SWIFT، بنوك وسيطة، صرف)؛ Stellar أو Ripple: **ثوانٍ** برسوم أقل. **DeFi:** إقراض واقتراض وتداول بعقود ذكية بلا بنك؛ الضمان **يُصفّى تلقائياً** إذا نزل تحت العتبة (**Aave**: بلا موظفي قروض ولا فحص ائتماني) |\n| **سلاسل التوريد** | **E. coli 2018** (خس romaine): أسابيع لتتبع المصدر بالورق والهاتف. **Walmart** فرض **IBM Food Trust** (على Hyperledger Fabric): التتبع من **أيام/أسابيع إلى ثوانٍ** |\n| **الصحة** | **WHO:** حوالي **10%** من المنتجات الطبية في الدول منخفضة ومتوسطة الدخل **رديئة أو مزورة**. **MediLedger** يسجل رحلة الدواء من المصنع إلى الصيدلية |\n| **الحوكمة والتصويت** | **DAO:** قواعد في عقود ذكية، أعضاء بـ governance tokens، اقتراحات **تُنفذ تلقائياً** عند العتبة، بلا مجلس يتجاوز التصويت. **MakerDAO** (عملة DAI) |\n| **الهوية الرقمية** | **Self-Sovereign Identity:** الشخص يملك اعتماداته الموقّعة (مفاتيح المصدِر **مثبتة على البلوكشين**) ويشارك **الضروري فقط**: لإثبات «فوق 18» تشارك اعتماد العمر فقط؛ المتحقق يفحص توقيع المصدر **دون الاتصال به** |\n| **العقار والترميز** | **Tokenization:** تمثيل ملكية أصل حقيقي بـ **توكنات** (ملكية جزئية، تداول 24/7، أرباح تلقائية). **مبنى 10 ملايين يورو = 10 ملايين توكن × 1 يورو**: تشتري 100 توكن بـ 100 يورو، والإيجار يوزع تلقائياً |\n| **الطاقة** | **شهادات الكربون** (طن CO₂): كانت تعاني **العدّ المزدوج**. على البلوكشين: كل شهادة **توكن فريد**، وعند استعمالها **تُحرق** ولا تُستعمل مجدداً (Toucan Protocol، KlimaDAO، غالباً على Polygon) |\n| **NFT والفن** | **NFT** = توكن **فريد** (معرف خاص) يمثل ملكية أصل رقمي أو مادي، مع **تاريخ ملكية علني**. Bitcoin **fungible** (كل وحدة مثل الأخرى)، NFT **non-fungible** |\n\n**هل يستطيع المورد إدخال بيانات كاذبة؟ (سؤال الدرس)** **نعم عند الإدخال، لا بعده.** البلوكشين لا يتحقق من **حقيقة** البيانات عند إدخالها: **«oracle problem»**. مع الوقت تكشفها سجلات المشاركين الآخرين، **التدقيق المادي**، و**حساسات IoT** (حرارة، GPS). البلوكشين يعطي **سجل تدقيق ثابت لما سُجل**، لا ضماناً لصحته.\n\n**هل يصلح للانتخابات الوطنية؟ (سؤال الدرس)** **ممكن تقنياً، معقد عملياً.** يعطي **التحقق** (أتحقق أن صوتي حُسب)، **الثبات**، **الشفافية**. التحديات: **هوية الناخب دون كشف سرية الصوت**، **الإكراه** (إذا أمكن إثبات صوتك، يمكن إجبارك على إثباته)، و**الوصول الرقمي للجميع**. تجارب في مدن ومنظمات، لكن **لا انتخابات وطنية كبيرة** تعتمد عليه (التصويت الإلكتروني في **Estonia ليس بلوكشين**).\n\n**هل شراء NFT صورة يعطيك حقوق النشر؟ (سؤال الدرس)** **ليس تلقائياً.** NFT = سجل ملكية **التوكن**، لا الملكية الفكرية. ما لم ينص العقد أو اتفاق قانوني على نقل الحقوق، **يحتفظ المبدع بها**.\n\n### 8) متى لا نستعمل البلوكشين؟\n- **مثال الدرس:** 5 عيادات **لنفس المجموعة الصحية**، بينها **ثقة قانونية وتنظيمية**، والبيانات **حساسة** و**تتغير** (تشخيص، وصفات). قاعدة بيانات تقليدية محمية مع **role-based access control**: أسرع، أسهل صيانة وتصحيحاً، وبنفس الأمان، **بلا عبء الإجماع ولا الثبات** الذي يعقّد العمل.\n- **القاعدة (3 علامات): غالباً لا تحتاج بلوكشين إذا:**\n  1. تستطيع **تسمية الطرف الموثوق** الذي يتحكم في القاعدة؛\n  2. كل المشاركين بينهم **علاقة قانونية** تحاسبهم؛\n  3. **تعديل السجلات** جزء طبيعي ومتوقع من عمل النظام.\n\n**جامعة تصدر شهادات رقمية يتحقق منها أصحاب العمل: عام، خاص، أم قاعدة بيانات؟ (سؤال الدرس)** **بلوكشين عام** (أو خدمة توثيق عامة مثبتة عليه)، لأن **صاحب العمل لا علاقة له** ببنية الجامعة ولا يُنتظر أن يثق بقاعدة خاصة تتحكم فيها. نضع **hash الشهادة** على السلسلة العامة، و**المحتوى خارجها** (خصوصية الطالب). صاحب العمل يتحقق **بنفسه** دون الثقة بخوادم الجامعة.\n\n**الخلاصة (من الدرس):** الخيط المشترك = **الثقة بين أطراف لا يثق بعضها ببعض طبيعياً**. إذا كانوا يثقون ببعض، أو منظمة واحدة فقط: **قاعدة البيانات التقليدية أفضل**.\n\n### 9) حساب الـ halving\n<span class=\"label-extra\">توضيح إضافي</span>\n- مكافأة Bitcoin بدأت **50 BTC** (2009) وتنقسم على 2 كل **210,000 كتلة** (≈ 4 سنوات): 50 ← 25 ← 12.5 ← 6.25 ← **3.125** (الـ halving الرابع، أبريل 2024، كما في الدرس).\n- مجموع الإصدار: $210000 \\times 50 \\times (1 + \\tfrac12 + \\tfrac14 + \\dots) = 210000 \\times 50 \\times 2 = 21{,}000{,}000$ ← **سقف 21 مليون** (متحقق منه آلياً).\n\n### 10) ربط بالدروس داخل الامتحان\n- **Permissioned/permissionless** و **Sybil resistance**: الدرس 6.\n- **Coinbase transaction** و **mempool** و **halving**: الدرسان 5 و6.\n- **DeFi، Aave، DAO، NFT، stablecoins**: الدرس 8–9.\n- **Oracle problem**: الدرس 5.\n"
+ },
+ "reminders": [],
+ "example": {
+  "title": "مثال محلول: أي نوع بلوكشين (أو لا بلوكشين) لكل حالة؟",
+  "src": "course",
+  "md": "**المسألة:** اختر (عام، خاص، Consortium، هجين، أو قاعدة بيانات) وعلّل:\n1. 10 بنوك تريد تسوية المعاملات بينها مباشرة، وكل بنك يرى معاملاته فقط.\n2. 5 عيادات لنفس المجموعة تتشارك ملفات مرضى تتغير باستمرار.\n3. جامعة تصدر شهادات يتحقق منها أي صاحب عمل.\n4. وكالة حكومية تريد بيانات سرية، لكن يتحقق الجميع أنها لم تُعدَّل.\n5. عملة يستطيع أي أحد في العالم استعمالها والتحقق منها بلا إذن.\n\n**الحل:**\n| # | الاختيار | السبب من الدرس |\n|---|---|---|\n| 1 | **Consortium** (مثل R3 Corda) | مجموعة منظمات بحوكمة مشتركة؛ كل عقدة ترى معاملاتها فقط |\n| 2 | **قاعدة بيانات** + role-based access | طرف موثوق معروف، علاقة قانونية، والتعديل طبيعي (العلامات الثلاث) |\n| 3 | **عام** (hash الشهادة فقط على السلسلة) | المتحقق لا علاقة له بالجامعة؛ المحتوى خارج السلسلة للخصوصية |\n| 4 | **هجين** (مثل Dragonchain) | بيانات خاصة + hashes على سلسلة عامة كـ notary |\n| 5 | **عام** (Bitcoin) | permissionless، مقاوم للرقابة |\n\n<span class=\"label-extra\">توضيح إضافي</span> الحالات 2–4 من أمثلة الدرس نفسها؛ صغناها كتمرين."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "الشكل 1 من الدرس، أنواع البلوكشين: من الأكثر انفتاحاً إلى الأكثر تحكماً، والهجين يمزج",
+   "nodes": [
+    {
+     "t": "Public",
+     "d": "الكل يقرأ ويكتب ويتحقق"
+    },
+    {
+     "t": "Consortium",
+     "d": "مجموعة منظمات"
+    },
+    {
+     "t": "Private",
+     "d": "منظمة واحدة"
+    },
+    {
+     "t": "Hybrid",
+     "d": "خاص + hashes عامة"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "t": "Public blockchain",
+   "d": "مفتوح: الكل يقرأ ويكتب ويتحقق بلا إذن"
+  },
+  {
+   "t": "Private blockchain",
+   "d": "منظمة واحدة تتحكم في كل شيء"
+  },
+  {
+   "t": "Consortium blockchain",
+   "d": "مجموعة منظمات تحكم معاً"
+  },
+  {
+   "t": "Hybrid blockchain",
+   "d": "بيانات خاصة + براهين عامة"
+  },
+  {
+   "t": "Permissionless / Permissioned",
+   "d": "بلا إذن / بإذن المسؤول"
+  },
+  {
+   "t": "Block subsidy",
+   "d": "BTC جديد من البروتوكول (Coinbase tx)"
+  },
+  {
+   "t": "Halving",
+   "d": "قسمة المكافأة على 2 كل 210,000 كتلة"
+  },
+  {
+   "t": "Transaction fees",
+   "d": "يدفعها المستخدمون؛ حافز دائم"
+  },
+  {
+   "t": "Hyperledger Fabric",
+   "d": "إطار permissioned للمؤسسات (Linux Foundation)"
+  },
+  {
+   "t": "R3 Corda",
+   "d": "منصة بنوك؛ كل عقدة ترى معاملاتها"
+  },
+  {
+   "t": "Dragonchain",
+   "d": "هجين: hashes على سلسلة عامة"
+  },
+  {
+   "t": "DeFi",
+   "d": "خدمات مالية بعقود ذكية بلا وسيط (Aave)"
+  },
+  {
+   "t": "DAO",
+   "d": "منظمة تُحكم بعقود وتصويت (MakerDAO)"
+  },
+  {
+   "t": "Self-Sovereign Identity",
+   "d": "الشخص يملك اعتماداته ويكشف الضروري فقط"
+  },
+  {
+   "t": "Asset tokenization",
+   "d": "ملكية أصل حقيقي كتوكنات (ملكية جزئية)"
+  },
+  {
+   "t": "NFT",
+   "d": "توكن فريد = ملكية التوكن، لا حقوق النشر تلقائياً"
+  },
+  {
+   "t": "Fungible",
+   "d": "كل وحدة مثل الأخرى (Bitcoin)"
+  },
+  {
+   "t": "Oracle problem",
+   "d": "البلوكشين لا يعرف هل البيانات المدخلة صحيحة"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "الأنواع الأربعة",
+   "count": "4 أنواع × 3 أسئلة",
+   "remember": "- **3 أسئلة:** من يقرأ؟ من يكتب؟ من يتحقق؟\n1. **Public:** الكل، بلا إذن (Bitcoin، Ethereum).\n2. **Private:** منظمة واحدة (Hyperledger Fabric).\n3. **Consortium:** مجموعة منظمات (R3 Corda، Quorum).\n4. **Hybrid:** خاص + عام (Dragonchain، XinFin).",
+   "exam": "The four blockchain types differ in who can read, who can write and who validates. A public blockchain is open to everyone without permission (Bitcoin, Ethereum); a private blockchain is controlled by one organization (Hyperledger Fabric); a consortium blockchain is governed by a predefined group of organizations (R3 Corda, Quorum); a hybrid blockchain keeps some data private while publishing verifiable proofs publicly (Dragonchain, XinFin).",
+   "hook": "**«الساحة، الشركة، النادي، والكاتب العدل».**",
+   "one": "النوع = من يقرأ ويكتب ويتحقق."
+  },
+  {
+   "id": "m2",
+   "title": "مزايا وعيوب كل نوع",
+   "count": "4 × (ميزة + عيب)",
+   "remember": "- **Public:** لامركزية قصوى، مقاوم للرقابة / بطيء، طاقة (PoW).\n- **Private:** سريع، تحكم دقيق / ثقة بالمالك، أقل لامركزية.\n- **Consortium:** تحكم متوازن / حوكمة معقدة، ثقة بين الأعضاء.\n- **Hybrid:** مرن / تصميم معقد، تدقيق أصعب.",
+   "exam": "Public: maximum decentralization and censorship resistance, but slow and energy-hungry with PoW. Private: fast with fine-grained access control, but requires trust in the owner and is less decentralized. Consortium: balanced control suited to industry groups, but complex governance and trust among members. Hybrid: flexible, but more complex to design and harder to audit.",
+   "hook": "**كلما زاد التحكم زادت السرعة وقلّت اللامركزية.**",
+   "one": "لا نوع أفضل دائماً."
+  },
+  {
+   "id": "m3",
+   "title": "مكافأة الكتلة",
+   "count": "معادلة + 4 أرقام",
+   "remember": "- $Reward = Subsidy + \\sum Fees$.\n- **Subsidy:** BTC جديد، **halving كل 210,000 كتلة**، **3.125 BTC** منذ أبريل 2024، صفر حوالي **2140**، سقف **21M**.\n- **Fees:** حسب الازدحام؛ ستصبح **الحافز الرئيسي**.\n- **لماذا؟** التحقق يكلف موارد؛ الأمين يربح والغشاش يخسر.",
+   "exam": "A public blockchain needs economic incentives because validation consumes real resources. The miner's total reward is the block subsidy (newly minted BTC, halved every 210,000 blocks, 3.125 BTC since April 2024, tending to zero around 2140 with a 21 million cap) plus the sum of transaction fees (set by demand for block space, and the long-term incentive).",
+   "hook": "**راتب يتناقص + إكراميات تبقى.**",
+   "one": "الحوافز تجعل الأمانة مربحة."
+  },
+  {
+   "id": "m4",
+   "title": "Permissioned مقابل Permissionless",
+   "count": "3 صلاحيات + قاعدتان",
+   "remember": "- **Permissionless:** القراءة والكتابة والتحقق **للجميع** (بحافز).\n- **Permissioned:** **المسؤول** يتحكم؛ عقد **معتمدة مسبقاً**.\n- **العام دائماً permissionless؛ الخاص دائماً permissioned.**\n- Consortium = permissioned، وقد يُقرأ للعامة.",
+   "exam": "Public/private and permissionless/permissioned are different dimensions. In a permissionless network anyone can read, write and validate; in a permissioned network an administrator controls access and only pre-approved nodes validate. A public blockchain is always permissionless and a private one always permissioned; a consortium is permissioned but may have a publicly readable ledger.",
+   "hook": "**«عام = بلا إذن، خاص = بإذن».**",
+   "one": "بعدان مختلفان لا تخلط بينهما."
+  },
+  {
+   "id": "m5",
+   "title": "الخاص مقابل قاعدة البيانات",
+   "count": "3 إضافات",
+   "remember": "1. **سجل تدقيق ثابت** لا يعدله المسؤولون سراً.\n2. **بنية موحدة** للمشاركة مع شركاء.\n3. **انتقال تدريجي** للامركزية.\n- النقاد: كثير منها يعمل **مثل** قاعدة البيانات أو أسوأ.",
+   "exam": "A private blockchain adds little over a traditional database: an immutable audit trail that even internal administrators cannot secretly modify, a standardized structure for sharing data with external partners, and a path toward more decentralized governance. Critics argue many deployments would work as well or better as conventional databases.",
+   "hook": "**قاعدة بيانات بختم لا يُكسر.**",
+   "one": "قيمة الخاص = سجل تدقيق ثابت."
+  },
+  {
+   "id": "m6",
+   "title": "التطبيقات الثمانية",
+   "count": "8 قطاعات",
+   "remember": "1. **المالية:** تحويلات (Stellar، Ripple)، DeFi (**Aave**).\n2. **التوريد:** IBM Food Trust (Walmart، E. coli 2018).\n3. **الصحة:** MediLedger (10% أدوية مزورة).\n4. **الحوكمة:** DAO (MakerDAO).\n5. **الهوية:** SSI (أثبت «فوق 18» فقط).\n6. **العقار:** tokenization (10M توكن × 1€).\n7. **الطاقة:** شهادات كربون تُحرق (Toucan، KlimaDAO).\n8. **NFT:** ملكية فريدة وتاريخ علني.",
+   "exam": "Blockchain applications include finance (cross-border remittances, DeFi lending such as Aave), supply-chain traceability (IBM Food Trust cut tracing time from days to seconds), healthcare (MediLedger drug traceability), governance (DAOs such as MakerDAO), self-sovereign identity, asset tokenization (fractional ownership), carbon credits (unique tokens burned on retirement) and NFTs (unique tokens with public provenance).",
+   "hook": "**«مال، طعام، دواء، تصويت، هوية، عقار، كربون، فن».**",
+   "one": "كل تطبيق يستفيد من خاصية واحدة على الأقل."
+  },
+  {
+   "id": "m7",
+   "title": "حدود التطبيقات (3 أسئلة الدرس)",
+   "count": "3 أجوبة",
+   "remember": "- **بيانات كاذبة؟** ممكنة عند الإدخال، لا بعده (**oracle problem**)؛ IoT والتدقيق يكشفانها.\n- **انتخابات وطنية؟** ممكن تقنياً، معقد: هوية + سرية، **الإكراه**، الوصول. Estonia ليس بلوكشين.\n- **NFT = حقوق نشر؟** لا تلقائياً؛ ملكية **التوكن** فقط.",
+   "exam": "A supplier can enter false data at input time but cannot change it afterwards: the blockchain does not validate real-world truth (the oracle problem). Blockchain voting offers verifiability, immutability and transparency, but faces voter identity versus anonymity, coercion and digital access. Buying an NFT transfers the token, not the copyright, unless a contract explicitly says so.",
+   "hook": "**«يحفظ ما كُتب، لا يعرف إن كان صحيحاً».**",
+   "one": "البلوكشين يثبت التسجيل، لا الحقيقة."
+  },
+  {
+   "id": "m8",
+   "title": "متى لا نستعمل البلوكشين؟",
+   "count": "3 علامات + مثال",
+   "remember": "1. تستطيع **تسمية الطرف الموثوق**.\n2. المشاركون بينهم **علاقة قانونية**.\n3. **التعديل** طبيعي ومتوقع.\n- مثال: 5 عيادات لنفس المجموعة ← **قاعدة بيانات + RBAC**.\n- عكسه: شهادات جامعية يتحقق منها أصحاب العمل ← **عام** (hash فقط).",
+   "exam": "You probably do not need a blockchain if you can name the trusted party who should control the database, if all participants already have a legal relationship that creates accountability, or if modifying records is a normal part of operation (e.g., clinics of the same healthcare group). Conversely, university diplomas verified by unrelated employers suit a public blockchain storing only diploma hashes.",
+   "hook": "**تعرف من تثق به؟ لا تحتاج بلوكشين.**",
+   "one": "البلوكشين للغرباء، القاعدة للأصدقاء."
+  }
+ ],
+ "mistakes": [
+  "الخلط بين **private** و **permissioned**: الخاص دائماً permissioned، لكن **Consortium** أيضاً permissioned.",
+  "القول إن البلوكشين الخاص **لامركزي**: تتحكم فيه **منظمة واحدة**.",
+  "القول إن البلوكشين **يضمن صحة** البيانات المدخلة: يضمن فقط أنها **لم تُعدَّل بعد الإدخال**.",
+  "القول إن شراء NFT يعطي **حقوق النشر**.",
+  "القول إن تصويت Estonia **على البلوكشين**.",
+  "نسيان **الرسوم** في مكافأة الكتلة: Reward = Subsidy + Fees."
+ ],
+ "think": [
+  {
+   "q": "لماذا يحتاج البلوكشين العام حافزاً اقتصادياً؟",
+   "a": "التحقق يستهلك كهرباء وعتاداً واتصالاً؛ المكافأة والرسوم تجعل الأمانة مربحة والغش خسارة."
+  },
+  {
+   "q": "ما الفرق بين بلوكشين خاص وقاعدة بيانات؟",
+   "a": "غالباً قليل: سجل تدقيق ثابت، بنية موحدة للمشاركة، وانتقال ممكن للامركزية."
+  },
+  {
+   "q": "هل يستطيع المورد إدخال بيانات كاذبة؟",
+   "a": "نعم عند الإدخال (oracle problem)، لا بعده؛ تكشفها سجلات الآخرين والتدقيق وحساسات IoT."
+  },
+  {
+   "q": "هل يصلح البلوكشين للانتخابات الوطنية؟",
+   "a": "ممكن تقنياً لكنه معقد: الهوية مع السرية، الإكراه، والوصول. لا انتخابات وطنية كبيرة تعتمد عليه."
+  },
+  {
+   "q": "هل NFT صورة يعطيك حقوق النشر؟",
+   "a": "لا تلقائياً؛ ملكية التوكن فقط ما لم ينص العقد على غير ذلك."
+  },
+  {
+   "q": "جامعة تصدر شهادات رقمية: أي حل؟",
+   "a": "بلوكشين عام بـ hash الشهادة فقط، لأن صاحب العمل لا يثق بقاعدة الجامعة الخاصة."
+  }
+ ],
+ "check": [
+  {
+   "id": "bc-02-q1",
+   "type": "mcq",
+   "q": "Which blockchain type is controlled by a single organization?",
+   "options": [
+    "Public",
+    "Private",
+    "Consortium",
+    "Hybrid"
+   ],
+   "answer": 1,
+   "explain": "Hyperledger Fabric."
+  },
+  {
+   "id": "bc-02-q2",
+   "type": "mcq",
+   "q": "R3 Corda is an example of a:",
+   "options": [
+    "Public blockchain",
+    "Private blockchain",
+    "Consortium blockchain",
+    "Hybrid blockchain"
+   ],
+   "answer": 2,
+   "explain": "منصة لمجموعة بنوك."
+  },
+  {
+   "id": "bc-02-q3",
+   "type": "tf",
+   "q": "A public blockchain is always permissionless.",
+   "answer": true,
+   "explain": "والخاص دائماً permissioned."
+  },
+  {
+   "id": "bc-02-q4",
+   "type": "mcq",
+   "q": "The total reward of a Bitcoin miner for a block is:",
+   "options": [
+    "The block subsidy only",
+    "The transaction fees only",
+    "Block subsidy + sum of transaction fees",
+    "A fixed 50 BTC"
+   ],
+   "answer": 2,
+   "explain": "Subsidy (3.125 BTC منذ 2024) + الرسوم."
+  },
+  {
+   "id": "bc-02-q5",
+   "type": "mcq",
+   "q": "Every how many blocks is the Bitcoin subsidy halved?",
+   "options": [
+    "21,000",
+    "100,000",
+    "210,000",
+    "2,100,000"
+   ],
+   "answer": 2,
+   "explain": "≈ 4 سنوات."
+  },
+  {
+   "id": "bc-02-q6",
+   "type": "mcq",
+   "q": "Which example publishes hashes of private data on a public chain as a notary?",
+   "options": [
+    "Bitcoin",
+    "Dragonchain",
+    "Hyperledger Fabric",
+    "MakerDAO"
+   ],
+   "answer": 1,
+   "explain": "هجين."
+  },
+  {
+   "id": "bc-02-q7",
+   "type": "tf",
+   "q": "Buying an NFT of an image automatically gives you its copyright.",
+   "answer": false,
+   "explain": "ملكية التوكن فقط."
+  },
+  {
+   "id": "bc-02-q8",
+   "type": "short",
+   "q": "Give the three signs that you probably do not need a blockchain.",
+   "model": "You can name the trusted party who should control the database; participants already have a legal relationship that creates accountability; modifying records is a normal, expected part of the system.",
+   "explain": "مثال العيادات الخمس."
+  },
+  {
+   "id": "bc-02-q9",
+   "type": "short",
+   "q": "Can a supplier enter false data into a supply-chain blockchain? Explain.",
+   "model": "Yes at input time, but not change it afterwards: the blockchain does not verify real-world truth (oracle problem); other participants' records, audits and IoT sensors can reveal false entries.",
+   "explain": "سجل ثابت لما سُجل."
+  },
+  {
+   "id": "bc-02-q10",
+   "type": "mcq",
+   "q": "A university wants employers to verify its diplomas independently. Best choice:",
+   "options": [
+    "Private database of the university",
+    "Public blockchain storing diploma hashes",
+    "Private blockchain run by the university",
+    "E-mail confirmation"
+   ],
+   "answer": 1,
+   "explain": "المحتوى خارج السلسلة، hash فقط."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "3 أسئلة الأنواع",
+   "back": "من يقرأ؟ من يكتب؟ من يتحقق؟"
+  },
+  {
+   "front": "Public",
+   "back": "Bitcoin، Ethereum · بلا إذن · بطيء"
+  },
+  {
+   "front": "Private",
+   "back": "Hyperledger Fabric · منظمة واحدة · سريع"
+  },
+  {
+   "front": "Consortium",
+   "back": "R3 Corda، Quorum · مجموعة منظمات"
+  },
+  {
+   "front": "Hybrid",
+   "back": "Dragonchain، XinFin · hashes على سلسلة عامة"
+  },
+  {
+   "front": "Reward",
+   "back": "Subsidy + Σ Fees"
+  },
+  {
+   "front": "Halving",
+   "back": "كل 210,000 كتلة · 3.125 BTC (2024) · 21M · 2140"
+  },
+  {
+   "front": "Permissionless / Permissioned",
+   "back": "الكل / المسؤول والعقد المعتمدة"
+  },
+  {
+   "front": "IBM Food Trust",
+   "back": "Walmart · تتبع من أيام إلى ثوانٍ"
+  },
+  {
+   "front": "MediLedger",
+   "back": "تتبع الأدوية (10% مزورة)"
+  },
+  {
+   "front": "DAO",
+   "back": "عقود + governance tokens (MakerDAO)"
+  },
+  {
+   "front": "SSI",
+   "back": "أشارك «فوق 18» فقط"
+  },
+  {
+   "front": "Tokenization",
+   "back": "مبنى 10M€ = 10M توكن × 1€"
+  },
+  {
+   "front": "Carbon credits",
+   "back": "توكن فريد يُحرق عند الاستعمال"
+  },
+  {
+   "front": "لا تحتاج بلوكشين إذا",
+   "back": "طرف موثوق معروف · علاقة قانونية · التعديل طبيعي"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Where we are + §1 three dimensions + Figure 1 (4 types)",
+   "where": "الشرح 1، المخطط 1، للحفظ 1–2",
+   "ok": true
+  },
+  {
+   "src": "§1.1 Public + Bitcoin/Ethereum + Think: incentives + Table 1 (subsidy vs fees)",
+   "where": "الشرح 2، ← أعمق 9، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "§1.2 Private + Hyperledger Fabric + Think: vs database",
+   "where": "الشرح 3، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "§1.3 Consortium + R3 Corda",
+   "where": "الشرح 4",
+   "ok": true
+  },
+  {
+   "src": "§1.4 Hybrid + Dragonchain",
+   "where": "الشرح 5، المثال",
+   "ok": true
+  },
+  {
+   "src": "§2 Permissioned vs permissionless table + note",
+   "where": "الشرح 6، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "§3 Figure 2 sectors",
+   "where": "الشرح 7، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "§3.1 Remittances + DeFi (Aave)",
+   "where": "الشرح 7",
+   "ok": true
+  },
+  {
+   "src": "§3.2 Food safety (IBM Food Trust) + Think: false data",
+   "where": "الشرح 7، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "§3.3 Healthcare (MediLedger)",
+   "where": "الشرح 7",
+   "ok": true
+  },
+  {
+   "src": "§3.4 DAOs (MakerDAO) + Think: national elections",
+   "where": "الشرح 7، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "§3.5 Self-sovereign identity",
+   "where": "الشرح 7",
+   "ok": true
+  },
+  {
+   "src": "§3.6 Tokenization + building example",
+   "where": "الشرح 7",
+   "ok": true
+  },
+  {
+   "src": "§3.7 Carbon credits",
+   "where": "الشرح 7",
+   "ok": true
+  },
+  {
+   "src": "§3.8 NFTs + Think: copyright",
+   "where": "الشرح 7، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "§4 When not to use + rule of 3 + Think: diplomas",
+   "where": "الشرح 8، المثال، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Session summary",
+   "where": "الشرح 8 (الخلاصة)",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "هذا الدرس **خارج امتحان** الأستاذ الحالي، شرحناه **للفهم**. امتحان 2025/26 لم يسأل عنه مباشرة.",
+  "Figure 1 تعطي Quorum مثالاً لـ Consortium و XinFin مثالاً لـ Hybrid دون شرح في النص؛ نقلناهما كما هما."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "أنواع البلوكشين الأربعة تختلف في 3 أسئلة: من **يقرأ**؟ من **يكتب**؟ من **يتحقق**؟ ولا تستعمل البلوكشين إذا وُجد طرف موثوق تستطيع تسميته.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "الشكل 1 من الدرس، أنواع البلوكشين: من الأكثر انفتاحاً إلى الأكثر تحكماً، والهجين يمزج",
+    "items": [
+     {
+      "t": "Public",
+      "d": "الكل يقرأ ويكتب ويتحقق"
+     },
+     {
+      "t": "Consortium",
+      "d": "مجموعة منظمات"
+     },
+     {
+      "t": "Private",
+      "d": "منظمة واحدة"
+     },
+     {
+      "t": "Hybrid",
+      "d": "خاص + hashes عامة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "الخلط بين **private** و **permissioned**: الخاص دائماً permissioned، لكن **Consortium** أيضاً permissioned.",
+   "القول إن البلوكشين الخاص **لامركزي**: تتحكم فيه **منظمة واحدة**.",
+   "القول إن البلوكشين **يضمن صحة** البيانات المدخلة: يضمن فقط أنها **لم تُعدَّل بعد الإدخال**."
+  ],
+  "lesson": [
+   {
+    "h": "الأنواع الأربعة",
+    "md": "العام مفتوح للجميع مثل Bitcoin و Ethereum. والخاص لمنظمة واحدة مثل Hyperledger Fabric. والـ Consortium لمجموعة منظمات مثل R3 Corda. والهجين يخلط الخاص والعام مثل Dragonchain.",
+    "v": 0
+   },
+   {
+    "h": "لا نوع أفضل دائماً",
+    "md": "العام لامركزي ومقاوم للرقابة لكنه بطيء. والخاص سريع لكنه يتطلب الثقة بالمالك. والـ Consortium متوازن لكن حوكمته معقدة."
+   },
+   {
+    "h": "بإذن أو بلا إذن",
+    "md": "في Permissionless يقرأ الجميع ويكتب ويتحقق. وفي Permissioned يتحكم مسؤول وتكون العقد معتمدة مسبقاً. العام دائماً بلا إذن، والخاص دائماً بإذن."
+   },
+   {
+    "h": "مكافأة الكتلة",
+    "md": "المكافأة = عملة جديدة + الرسوم. والعملة الجديدة تنقص للنصف كل 210,000 كتلة، وهي اليوم 3.125 BTC، والسقف 21 مليوناً. والفكرة: الأمين يربح والغشاش يخسر."
+   },
+   {
+    "h": "التطبيقات وحدودها",
+    "md": "المالية و DeFi، وتتبع التوريد، والأدوية، و DAO، والهوية الذاتية، وتجزئة العقار، وشهادات الكربون. لكن البلوكشين يثبت **التسجيل لا الحقيقة**: البيانات الكاذبة ممكنة عند الإدخال."
+   },
+   {
+    "h": "متى لا نستعمله؟",
+    "md": "ثلاث علامات: تستطيع تسمية طرف موثوق، أو بين المشاركين علاقة قانونية، أو التعديل أمر طبيعي. مثال: 5 عيادات لنفس المجموعة تكفيها قاعدة بيانات مع صلاحيات."
+   }
+  ]
+ }
+}

@@ -1,0 +1,585 @@
+{
+ "id": "ml-08",
+ "module": "ml",
+ "n": 8,
+ "title": "قياس حجم النموذج (2): معاملات Transformer، ذاكرة التدريب 4P، قانون 6PD، و KV cache: التدريب مقابل الاستدلال",
+ "titleSrc": "Chapter 4: The Transformer Architecture · Training Memory Dynamics · FLOPs of a Transformer · Inference · Training vs Inference · Tooling (sections 2–3, 4.3–8; slides 12–22, 25–41)",
+ "source": {
+  "file": "Chapter4.pdf + Chapter4-slides.pdf",
+  "pages": 41,
+  "teacher": "current",
+  "label": "Chapter 4 (part 2)"
+ },
+ "scope": "in",
+ "kinds": [
+  "formulas",
+  "comparisons",
+  "definitions"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**امتحان 2025/26:** السؤال القصير 2 «لماذا التدريب يحتاج ذاكرة أكثر من الاستدلال؟» (gradients + optimizer states + activations = **4P** + تفعيلات) والسؤال 3 «القيد الأساسي لسيارة ذاتية القيادة» (**latency** لا throughput). كلاهما من هذا الدرس.",
+ "idea": "الفصل يطبق **نفس طريقة العدّ** على Transformer ثم يقارن **مرحلتين مختلفتين جذرياً**:\n- **المعاملات:** طبقة = **4d²** (attention) + **8d²** (FFN) ≈ **12d²**؛ مثال صغير = **35,560,448**.\n- **التدريب:** الذاكرة ≈ **4P** (معاملات + تدرجات + حالتا Adam) + تفعيلات تكبر مع B و L و **S²**؛ الحساب **C ≈ 6PD**. يحده **الحساب** (FLOPs/s).\n- **الاستدلال:** forward فقط، الذاكرة ≈ **1P** (+ KV cache)؛ الهدف **latency**؛ يحده **عرض نطاق الذاكرة** (Bytes/s).",
+ "quick": [
+  "Encoder: self-attn + FFN, Add & Norm",
+  "Decoder: masked self-attn + cross-attn + FFN",
+  "Embedding V·d · sinusoidal PE: 0 params",
+  "QKV 3d² + W_O d² = 4d²",
+  "FFN 8d² (2/3 of layer)",
+  "LayerNorm 2d each → 4d",
+  "Layer: 12d² + 13d",
+  "P ≈ L(12d² + 13d) + Vd [+ S_max·d]",
+  "Example: 35,560,448",
+  "M_train ≈ params + grads + optimizer + activations",
+  "Adam: 2P → static 4P",
+  "100M FP32: 1.6 GB",
+  "Activations ∝ B·L·(Sd + hS²)",
+  "Gradient checkpointing: +1/3 compute",
+  "Layer FLOPs: 24Sd² + 4S²d",
+  "Per token ≈ 2P + 4LSd",
+  "Training ≈ 3× forward = 6P/token",
+  "C ≈ 6PD",
+  "O(S²): 2048 vs 128 = 256×",
+  "M_KV = 2·B·L·S·d·bytes",
+  "Latency vs throughput",
+  "OI = FLOPs / byte",
+  "Training compute-bound · inference memory-bound"
+ ],
+ "analogy": "**التدريب = ورشة بناء، والاستدلال = استعمال المبنى:**\n- في الورشة تحتاج **المخطط** (المعاملات P) + **ملاحظات التصحيح** لكل جزء (التدرجات P) + **سجلّين** لكل جزء عن التعديلات السابقة (حالتا Adam 2P) + **كل السقالات** المؤقتة (التفعيلات) ← ذاكرة ضخمة، والهدف **إنجاز أكبر كمية عمل** (FLOPs).\n- عند الاستعمال تحتاج **المخطط فقط** (1P)، والهدف أن **يرد المبنى بسرعة** على كل زائر (latency)؛ والمشكلة أن جلب المخطط من الأرشيف (الذاكرة) أبطأ من قراءته.\n- **KV cache** = دفتر ملاحظات للزوار السابقين حتى لا تعيد سؤالهم كل مرة.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) معمارية Transformer (الشرائح 12–14)\n- **Encoder–decoder** (Vaswani وآخرون 2017). **ترميز:** $S$ طول التسلسل، $d = d_{model}$، $L$ الطبقات، $h$ الرؤوس، $d_k = d/h$، $d_{ff} = 4d$، $V$ المفردات.\n- **طبقة encoder:** Self-attention ← Add & Norm ← FFN ← Add & Norm. ترى **كل** التسلسل.\n- **طبقة decoder:** **Masked** self-attention ← Add & Norm ← **Cross-attention** ← Add & Norm ← FFN. **الإخفاء** يمنع رؤية المواقع **المستقبلية**. في cross-attention: **Queries من decoder**، و**Keys و Values من مخرج encoder**.\n- **رأس المخرج:** خطي $d \\to V$ ثم softmax على المفردات.\n- **Embedding:** $X = E[T]$، $E \\in \\mathbb{R}^{V \\times d}$ ← **$V \\cdot d$ معامل**. self-attention **لا يعرف الترتيب** (permutation-equivariant)، فنضيف الموقع: **sinusoidal** (**صفر معاملات**) $PE(pos, 2i) = \\sin(pos/10000^{2i/d})$، $PE(pos, 2i+1) = \\cos(\\dots)$، أو **مُتعلَّم** بكلفة $S_{max} \\cdot d$.\n\n### 2) المعاملات طبقة طبقة (الشرائح 15–19)\n- **Attention:** $Q = XW_Q$, $K = XW_K$, $V = XW_V$ ← **3d²**. القسمة على $\\sqrt{d_k}$ **تثبت القيم**؛ دونها **يتشبع softmax وتختفي التدرجات**. مصفوفة **S × S** هنا هي مصدر الكلفة **S²**.\n- **Multi-head:** h رؤوس بالتوازي، كل رأس بأبعاد $d_k$، ثم $W_O \\in \\mathbb{R}^{d \\times d}$ ← **4d²** = 3d² + d². الرؤوس **تتخصص** (الجوار، النحو، الاعتماديات البعيدة).\n- **FFN:** $FFN(x) = \\max(0, xW_1 + b_1)W_2 + b_2$، $W_1: d \\times 4d$، $W_2: 4d \\times d$ ← **8d²**.\n- **Residual + LayerNorm:** $X' = LN(X + MHA(X))$، $X'' = LN(X' + FFN(X'))$. كل LN له **2d** ($\\gamma, \\beta$) ← **4d** لكل طبقة. الـ residual **يمرر التدرجات**، و LN **يثبت** مقياس التفعيلات.\n\n| المكون | الشكل | المعاملات |\n|---|---|---|\n| $W_Q, W_K, W_V$ | d × d لكل | 3d² |\n| $W_O$ | d × d | d² |\n| FFN $W_1$ / $W_2$ | d × 4d / 4d × d | 4d² + 4d² |\n| LayerNorm (×2) | 2 × 2d | 4d |\n| Biases | 4d + 5d | 9d |\n| **الطبقة** | | **12d² + 13d ≈ 12d²** |\n\n- **FFN = 8d² من 12d² = الثلثان.** النموذج كله: $$P \\approx L(12d^2 + 13d) + Vd + [S_{max}d]$$ (القوس فقط إذا كانت المواقع مُتعلَّمة؛ رأس غير مربوط يضيف $Vd$ أخرى).\n- **مثال (d = 512، L = 6، h = 8، V = 32,000، $S_{max}$ = 512، رأس مربوط):**\n\n| المكون | الحساب | المعاملات |\n|---|---|---|\n| Token embedding | 32,000 × 512 | 16,384,000 |\n| Positional (learned) | 512 × 512 | 262,144 |\n| Encoder (×6) | 6(12 · 512² + 13 · 512) | 18,914,304 |\n| Output head (tied) | مشترك | 0 |\n| **المجموع** | | **35,560,448 ≈ 35.6M** |\n\nرأس غير مربوط يضيف $Vd$ = 16.4M. وشبكة CNN (34,826) أصغر **بنحو 1000 مرة**.\n\n### 3) ذاكرة التدريب: الأعمدة الأربعة (الشرائح 20–22)\n$$M_{Train} \\approx M_{Parameters} + M_{Gradients} + M_{Optimizer} + M_{Activations}$$\n- التدريب يحتاج ذاكرة **أكبر بكثير** لأنه يحتفظ بمتغيرات مؤقتة. الثلاثة الأولى **ثابتة** (تتبع P وحده)، و**التفعيلات متغيرة** (batch والعمق).\n\n| المكون | المضاعف | 100M، FP32 |\n|---|---|---|\n| Parameters | 1.0 × P | 400 MB |\n| Gradients | 1.0 × P | 400 MB |\n| Optimizer (Adam) | **2.0 × P** | 800 MB |\n| **المجموع الثابت** | **4.0 × P** | **1.6 GB** |\n\n- **Adam** يحفظ موترين لكل معامل: **momentum و variance** ← قاعدة **4P**. وحالة المُحسِّن هي **أكبر** مستهلك.\n- **تفعيلات Transformer:** لكل طبقة وتسلسل: Q، K، V (**3Sd**)، الدرجات و softmax (**2hS²**)، طبقة FFN الخفية (**4Sd**): $$M_{act} \\approx B \\cdot L \\cdot (c_1 Sd + c_2 hS^2) \\times bytes$$ S قصير ← حد **Sd** يسيطر؛ S طويل ← **hS²** يسيطر (نمو **تربيعي**)؛ B و L مضاعفان **خطيان**.\n- **Gradient checkpointing:** نخزن حدوداً قليلة ونعيد حساب الباقي في backward ← **≈ ثلث حساب إضافي** مقابل ذاكرة أقل بكثير.\n\n### 4) FLOPs في Transformer وقانون التدريب (الشرائح 25–27)\n\n| العملية | FLOPs (forward) |\n|---|---|\n| Q، K، V | 3 × 2Sd² = 6Sd² |\n| $QK^\\top$ | 2S²d |\n| AV | 2S²d |\n| $W_O$ | 2Sd² |\n| FFN | 16Sd² |\n| **الطبقة** | **24Sd² + 4S²d** |\n\n- L طبقة: $24LSd^2 + 4LS^2d$. **لكل token:** $24Ld^2 + 4LSd \\approx 2P + 4LSd$ (لأن $P \\approx 12Ld^2$). **التدريب ≈ 3 × forward** (forward + backward) ← **6P لكل token**.\n- **عنق الزجاجة $O(S^2)$:**\n\n| S | $S^2$ | الكلفة النسبية |\n|---|---|---|\n| 128 | 16,384 | 1× |\n| 512 | 262,144 | 16× |\n| 2048 | 4,194,304 | **256×** |\n\n- **قانون التدريب:** $$C \\approx 6 \\times P \\times D$$ (P المعاملات، D عدد tokens التدريب). تقدير دقيق جداً، لذلك يُختار **حجم النموذج وعدد tokens معاً**.\n\n### 5) الاستدلال (الشرائح 28–32)\n- **Forward فقط:** لا تدرجات ولا حالات مُحسِّن ← الذاكرة الثابتة ≈ **1P**. **ميزانية التدريب والاستدلال تُحسبان منفصلتين.**\n- **سيطرة ضرب المصفوفات:** encoder **compute-bound** في الاستدلال؛ العمل في **GEMMs** داخل FFN (التي توسع إلى $4d$).\n- **Latency** = زمن معالجة **تسلسل واحد** (زمن الاستجابة الذي يشعر به المستخدم). **Throughput** = **عدد التسلسلات في الثانية** (سعة النظام). يُذكران **معاً**: إعداد يفوز في أحدهما قد يخسر في الآخر.\n- **KV cache:** التوليد التتابعي يخزن **K و V** لكل tokens السابقة بدل إعادة حسابها: $$M_{KV} = 2 \\cdot B \\cdot L \\cdot S \\cdot d \\times bytes$$ ينمو **خطياً** مع S، لكنه **ينافس الأوزان** على الذاكرة. دونه: $O(S^2)$ لكل token جديد؛ معه: **$O(S)$ حساب و $O(S)$ ذاكرة**.\n- **Attention هو عنق زجاجة latency** مع نمو S: حتى في الاستدلال خريطة attention تكلف $O(S^2)$ زمناً وذاكرة. السياق الطويل يضر **latency أولاً ثم الذاكرة**.\n\n### 6) التدريب مقابل الاستدلال (الشرائح 33–36)\n- **نسبة FLOPs** لكل token: **3:1** (تدريب : استدلال)، و «**6:1** مع كامل حمل المُحسِّن» حسب الدرس.\n- **فجوة الكفاءة:** النماذج تُحسَّن للتدريب (batch كبير يشبع وحدات GEMM): **تدريب** = شدة حسابية عالية، استغلال **50–70%**؛ **استدلال** = batch صغير، شدة منخفضة، استغلال **< 30%**؛ GPU يقضي وقتاً في **تحميل الأوزان** أكثر من الحساب.\n- **Operational intensity (OI)** = **FLOPs لكل byte منقول**. تدريب = **عالية** (الأوزان تُعاد عبر كل عينات الـ batch)؛ استدلال = **منخفضة** (كل وزن يُحمّل ويُستعمل **مرة** مع batch = 1) ← يعتمد على **عرض نطاق الذاكرة**.\n\n| الخاصية | التدريب | الاستدلال (Transformer) |\n|---|---|---|\n| الهدف | تعلم المعاملات | **تقليل latency** |\n| المورد المسيطر | **الحساب (FLOPs/s)** | **عرض نطاق الذاكرة (Bytes/s)** |\n| الذاكرة الأساسية | الحالات (**≈ 4P**) | الأوزان (**1P**) |\n| التعقيد | خطي مع البيانات | **تربيعي مع S** |\n\nالفجوة **بنيوية**، لا مجرد ضبط.\n\n### 7) الأدوات (الشريحتان 37–38)\n**TensorFlow Profiler** (في TensorBoard، خط زمن التدريب) · **PyTorch Profiler** (المعاملات، latency، FLOPs لكل وحدة) · **DeepSpeed Flops Profiler** (FLOPs دقيقة في Transformer) · **TorchInfo** (البنية وعدد المعاملات). الصيغ **تقديرات**، والمحللات **الحقيقة**: قِس لكل وحدة ومن الطرف للطرف، **تتبع الذروة لا المجموع فقط**، وتحقق من قاعدتي **4P و 6PD** قبل شراء العتاد.",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) معمارية Transformer (الشرائح 12–14)\n- **Encoder–decoder** (Vaswani وآخرون 2017). **ترميز:** $S$ طول التسلسل، $d = d_{model}$، $L$ الطبقات، $h$ الرؤوس، $d_k = d/h$، $d_{ff} = 4d$، $V$ المفردات.\n- **طبقة encoder:** Self-attention ← Add & Norm ← FFN ← Add & Norm. ترى **كل** التسلسل.\n- **طبقة decoder:** **Masked** self-attention ← Add & Norm ← **Cross-attention** ← Add & Norm ← FFN. **الإخفاء** يمنع رؤية المواقع **المستقبلية**. في cross-attention: **Queries من decoder**، و**Keys و Values من مخرج encoder**.\n- **رأس المخرج:** خطي $d \\to V$ ثم softmax على المفردات.\n- **Embedding:** $X = E[T]$، $E \\in \\mathbb{R}^{V \\times d}$ ← **$V \\cdot d$ معامل**. self-attention **لا يعرف الترتيب** (permutation-equivariant)، فنضيف الموقع: **sinusoidal** (**صفر معاملات**) $PE(pos, 2i) = \\sin(pos/10000^{2i/d})$، $PE(pos, 2i+1) = \\cos(\\dots)$، أو **مُتعلَّم** بكلفة $S_{max} \\cdot d$.\n\n### 2) المعاملات طبقة طبقة (الشرائح 15–19)\n- **Attention:** $Q = XW_Q$, $K = XW_K$, $V = XW_V$ ← **3d²**. القسمة على $\\sqrt{d_k}$ **تثبت القيم**؛ دونها **يتشبع softmax وتختفي التدرجات**. مصفوفة **S × S** هنا هي مصدر الكلفة **S²**.\n- **Multi-head:** h رؤوس بالتوازي، كل رأس بأبعاد $d_k$، ثم $W_O \\in \\mathbb{R}^{d \\times d}$ ← **4d²** = 3d² + d². الرؤوس **تتخصص** (الجوار، النحو، الاعتماديات البعيدة).\n- **FFN:** $FFN(x) = \\max(0, xW_1 + b_1)W_2 + b_2$، $W_1: d \\times 4d$، $W_2: 4d \\times d$ ← **8d²**.\n- **Residual + LayerNorm:** $X' = LN(X + MHA(X))$، $X'' = LN(X' + FFN(X'))$. كل LN له **2d** ($\\gamma, \\beta$) ← **4d** لكل طبقة. الـ residual **يمرر التدرجات**، و LN **يثبت** مقياس التفعيلات.\n\n| المكون | الشكل | المعاملات |\n|---|---|---|\n| $W_Q, W_K, W_V$ | d × d لكل | 3d² |\n| $W_O$ | d × d | d² |\n| FFN $W_1$ / $W_2$ | d × 4d / 4d × d | 4d² + 4d² |\n| LayerNorm (×2) | 2 × 2d | 4d |\n| Biases | 4d + 5d | 9d |\n| **الطبقة** | | **12d² + 13d ≈ 12d²** |\n\n- **FFN = 8d² من 12d² = الثلثان.** النموذج كله: $$P \\approx L(12d^2 + 13d) + Vd + [S_{max}d]$$ (القوس فقط إذا كانت المواقع مُتعلَّمة؛ رأس غير مربوط يضيف $Vd$ أخرى).\n- **مثال (d = 512، L = 6، h = 8، V = 32,000، $S_{max}$ = 512، رأس مربوط):**\n\n| المكون | الحساب | المعاملات |\n|---|---|---|\n| Token embedding | 32,000 × 512 | 16,384,000 |\n| Positional (learned) | 512 × 512 | 262,144 |\n| Encoder (×6) | 6(12 · 512² + 13 · 512) | 18,914,304 |\n| Output head (tied) | مشترك | 0 |\n| **المجموع** | | **35,560,448 ≈ 35.6M** |\n\nرأس غير مربوط يضيف $Vd$ = 16.4M. وشبكة CNN (34,826) أصغر **بنحو 1000 مرة**.\n\n### 3) ذاكرة التدريب: الأعمدة الأربعة (الشرائح 20–22)\n$$M_{Train} \\approx M_{Parameters} + M_{Gradients} + M_{Optimizer} + M_{Activations}$$\n- التدريب يحتاج ذاكرة **أكبر بكثير** لأنه يحتفظ بمتغيرات مؤقتة. الثلاثة الأولى **ثابتة** (تتبع P وحده)، و**التفعيلات متغيرة** (batch والعمق).\n\n| المكون | المضاعف | 100M، FP32 |\n|---|---|---|\n| Parameters | 1.0 × P | 400 MB |\n| Gradients | 1.0 × P | 400 MB |\n| Optimizer (Adam) | **2.0 × P** | 800 MB |\n| **المجموع الثابت** | **4.0 × P** | **1.6 GB** |\n\n- **Adam** يحفظ موترين لكل معامل: **momentum و variance** ← قاعدة **4P**. وحالة المُحسِّن هي **أكبر** مستهلك.\n- **تفعيلات Transformer:** لكل طبقة وتسلسل: Q، K، V (**3Sd**)، الدرجات و softmax (**2hS²**)، طبقة FFN الخفية (**4Sd**): $$M_{act} \\approx B \\cdot L \\cdot (c_1 Sd + c_2 hS^2) \\times bytes$$ S قصير ← حد **Sd** يسيطر؛ S طويل ← **hS²** يسيطر (نمو **تربيعي**)؛ B و L مضاعفان **خطيان**.\n- **Gradient checkpointing:** نخزن حدوداً قليلة ونعيد حساب الباقي في backward ← **≈ ثلث حساب إضافي** مقابل ذاكرة أقل بكثير.\n\n### 4) FLOPs في Transformer وقانون التدريب (الشرائح 25–27)\n\n| العملية | FLOPs (forward) |\n|---|---|\n| Q، K، V | 3 × 2Sd² = 6Sd² |\n| $QK^\\top$ | 2S²d |\n| AV | 2S²d |\n| $W_O$ | 2Sd² |\n| FFN | 16Sd² |\n| **الطبقة** | **24Sd² + 4S²d** |\n\n- L طبقة: $24LSd^2 + 4LS^2d$. **لكل token:** $24Ld^2 + 4LSd \\approx 2P + 4LSd$ (لأن $P \\approx 12Ld^2$). **التدريب ≈ 3 × forward** (forward + backward) ← **6P لكل token**.\n- **عنق الزجاجة $O(S^2)$:**\n\n| S | $S^2$ | الكلفة النسبية |\n|---|---|---|\n| 128 | 16,384 | 1× |\n| 512 | 262,144 | 16× |\n| 2048 | 4,194,304 | **256×** |\n\n- **قانون التدريب:** $$C \\approx 6 \\times P \\times D$$ (P المعاملات، D عدد tokens التدريب). تقدير دقيق جداً، لذلك يُختار **حجم النموذج وعدد tokens معاً**.\n\n### 5) الاستدلال (الشرائح 28–32)\n- **Forward فقط:** لا تدرجات ولا حالات مُحسِّن ← الذاكرة الثابتة ≈ **1P**. **ميزانية التدريب والاستدلال تُحسبان منفصلتين.**\n- **سيطرة ضرب المصفوفات:** encoder **compute-bound** في الاستدلال؛ العمل في **GEMMs** داخل FFN (التي توسع إلى $4d$).\n- **Latency** = زمن معالجة **تسلسل واحد** (زمن الاستجابة الذي يشعر به المستخدم). **Throughput** = **عدد التسلسلات في الثانية** (سعة النظام). يُذكران **معاً**: إعداد يفوز في أحدهما قد يخسر في الآخر.\n- **KV cache:** التوليد التتابعي يخزن **K و V** لكل tokens السابقة بدل إعادة حسابها: $$M_{KV} = 2 \\cdot B \\cdot L \\cdot S \\cdot d \\times bytes$$ ينمو **خطياً** مع S، لكنه **ينافس الأوزان** على الذاكرة. دونه: $O(S^2)$ لكل token جديد؛ معه: **$O(S)$ حساب و $O(S)$ ذاكرة**.\n- **Attention هو عنق زجاجة latency** مع نمو S: حتى في الاستدلال خريطة attention تكلف $O(S^2)$ زمناً وذاكرة. السياق الطويل يضر **latency أولاً ثم الذاكرة**.\n\n### 6) التدريب مقابل الاستدلال (الشرائح 33–36)\n- **نسبة FLOPs** لكل token: **3:1** (تدريب : استدلال)، و «**6:1** مع كامل حمل المُحسِّن» حسب الدرس.\n- **فجوة الكفاءة:** النماذج تُحسَّن للتدريب (batch كبير يشبع وحدات GEMM): **تدريب** = شدة حسابية عالية، استغلال **50–70%**؛ **استدلال** = batch صغير، شدة منخفضة، استغلال **< 30%**؛ GPU يقضي وقتاً في **تحميل الأوزان** أكثر من الحساب.\n- **Operational intensity (OI)** = **FLOPs لكل byte منقول**. تدريب = **عالية** (الأوزان تُعاد عبر كل عينات الـ batch)؛ استدلال = **منخفضة** (كل وزن يُحمّل ويُستعمل **مرة** مع batch = 1) ← يعتمد على **عرض نطاق الذاكرة**.\n\n| الخاصية | التدريب | الاستدلال (Transformer) |\n|---|---|---|\n| الهدف | تعلم المعاملات | **تقليل latency** |\n| المورد المسيطر | **الحساب (FLOPs/s)** | **عرض نطاق الذاكرة (Bytes/s)** |\n| الذاكرة الأساسية | الحالات (**≈ 4P**) | الأوزان (**1P**) |\n| التعقيد | خطي مع البيانات | **تربيعي مع S** |\n\nالفجوة **بنيوية**، لا مجرد ضبط.\n\n### 7) الأدوات (الشريحتان 37–38)\n**TensorFlow Profiler** (في TensorBoard، خط زمن التدريب) · **PyTorch Profiler** (المعاملات، latency، FLOPs لكل وحدة) · **DeepSpeed Flops Profiler** (FLOPs دقيقة في Transformer) · **TorchInfo** (البنية وعدد المعاملات). الصيغ **تقديرات**، والمحللات **الحقيقة**: قِس لكل وحدة ومن الطرف للطرف، **تتبع الذروة لا المجموع فقط**، وتحقق من قاعدتي **4P و 6PD** قبل شراء العتاد.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 8) أعمق: جواب سؤالي امتحان 2025/26\n- **لماذا التدريب يأخذ ذاكرة أكثر؟** لأنه يخزن، فوق الأوزان: **التدرجات** (P، للتحديث)، **حالات المُحسِّن** (2P في Adam: momentum و variance)، و**التفعيلات الكاملة** لكل طبقة من forward (لحساب المشتقات في backward). الاستدلال يحتاج **الأوزان** وتفعيلات **الطبقة الحالية** فقط.\n- **السيارة الذاتية:** القيد = **latency**. القرار يجب أن يصل في **ميلي ثوانٍ**؛ throughput عالٍ (صور كثيرة في الثانية) **لا فائدة منه** إذا وصل القرار بعد الاصطدام. عكسه: خادم يصنف ملايين الصور ليلاً يهتم بـ **throughput**.\n\n### 9) أعمق: أرقام مثال الـ 35.6M\n- ذاكرة **الاستدلال** FP32: 35,560,448 × 4 ≈ **135.65 MB**؛ ذاكرة **التدريب الثابتة** (4P × 4 B) ≈ **542.6 MB** (دون التفعيلات).\n- **KV cache** (B = 1، L = 6، S = 512، d = 512، FP32): 2 × 1 × 6 × 512 × 512 × 4 B = **12 MB**.\n- **FLOPs لكل token** (S = 512): $24Ld^2 = 37,748,736$ + $4LSd = 6,291,456$ ≈ **44 MFLOPs**.\n- **تدريب على مليار token:** $C \\approx 6 \\times 35.56\\text{M} \\times 10^9 \\approx 2.13 \\times 10^{17}$ FLOPs.\n- **الخلاصة لـ IoT:** حتى Transformer «صغير» = **مئات MB**، أي أكبر من ESP32 (512 KB SRAM، 8 MB Flash) بآلاف المرات. لذلك الفصل 5 (الضغط) أو السحابة."
+ },
+ "example": {
+  "title": "مثال محلول: مضاعفة d_model ثم ميزانية تدريب نموذج 100M",
+  "src": "توضيح إضافي مبني على الشرائح 11، 18–21، 26–27",
+  "md": "**1) طبقة واحدة بـ d = 512:** $12d^2 + 13d = 12 \\times 262,144 + 6,656 = 3,152,384$؛ 6 طبقات = **18,914,304**.\n\n**2) مضاعفة d إلى 1024:** $12d^2$ يصبح $12 \\times 1,048,576 \\approx 12.6$M لكل طبقة: **4 مرات** تقريباً ($P \\propto d^2$).\n\n**3) ذاكرة تدريب 100M معامل بـ FP32 و Adam (الأعمدة الثابتة):**\n- params 100M × 4 B = **400 MB** · grads **400 MB** · Adam 2 × 400 = **800 MB** ← **1.6 GB** (= 4P × 4 B)، + التفعيلات.\n- **الاستدلال** لنفس النموذج: **400 MB** فقط (1P)، و **100 MB** بـ INT8.\n\n**4) أثر طول التسلسل:** من S = 128 إلى S = 2048: مصفوفة attention من 16,384 إلى 4,194,304 عنصراً = **256×**.\n\n**5) حساب التدريب:** $P = 100$M، $D = 2 \\times 10^9$ tokens ← $C \\approx 6 \\times 10^8 \\times 2 \\times 10^9 = 1.2 \\times 10^{18}$ FLOPs."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "طبقة encoder (الشريحة 13)",
+   "nodes": [
+    {
+     "t": "Input X + PE",
+     "d": "embedding + position"
+    },
+    {
+     "t": "Multi-head self-attn",
+     "d": "4d² params"
+    },
+    {
+     "t": "Add & Norm",
+     "d": "residual + LN (2d)"
+    },
+    {
+     "t": "FFN d→4d→d",
+     "d": "8d² params"
+    },
+    {
+     "t": "Add & Norm",
+     "d": "residual + LN (2d)"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "ذاكرة التدريب الثابتة مع Adam (الشريحة 21)",
+   "nodes": [
+    {
+     "t": "Parameters",
+     "d": "1.0 × P"
+    },
+    {
+     "t": "Gradients",
+     "d": "1.0 × P"
+    },
+    {
+     "t": "Adam m + v",
+     "d": "2.0 × P"
+    },
+    {
+     "t": "Total static",
+     "d": "4.0 × P (+ activations)"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Cross-attention",
+   "ar": "Queries من decoder، و Keys/Values من encoder."
+  },
+  {
+   "term": "Masked self-attention",
+   "ar": "يخفي المواقع المستقبلية في decoder."
+  },
+  {
+   "term": "Positional encoding",
+   "ar": "يضيف الترتيب: sinusoidal (0 معاملات) أو مُتعلَّم (S_max·d)."
+  },
+  {
+   "term": "Multi-head attention",
+   "ar": "h رؤوس بأبعاد d_k = d/h، المجموع 4d²."
+  },
+  {
+   "term": "FFN",
+   "ar": "d → 4d → d: 8d²، ثلثا الطبقة."
+  },
+  {
+   "term": "Layer normalisation",
+   "ar": "γ و β (2d لكل LN): يثبت مقياس التفعيلات."
+  },
+  {
+   "term": "Four pillars of training memory",
+   "ar": "معاملات، تدرجات، حالات المُحسِّن، تفعيلات."
+  },
+  {
+   "term": "4P rule",
+   "ar": "ذاكرة ثابتة للتدريب بـ FP32 و Adam."
+  },
+  {
+   "term": "Gradient checkpointing",
+   "ar": "إعادة الحساب بدل التخزين: ≈ ⅓ حساب إضافي."
+  },
+  {
+   "term": "Scaling law C ≈ 6PD",
+   "ar": "حساب التدريب = 6 × المعاملات × tokens."
+  },
+  {
+   "term": "O(S²) bottleneck",
+   "ar": "كلفة attention تربيعية مع طول التسلسل."
+  },
+  {
+   "term": "Latency",
+   "ar": "زمن معالجة تسلسل واحد."
+  },
+  {
+   "term": "Throughput",
+   "ar": "عدد التسلسلات في الثانية."
+  },
+  {
+   "term": "KV cache",
+   "ar": "تخزين K و V السابقة: 2·B·L·S·d·bytes."
+  },
+  {
+   "term": "Operational intensity",
+   "ar": "FLOPs لكل byte منقول."
+  },
+  {
+   "term": "GEMM",
+   "ar": "ضرب مصفوفات عام، يسيطر على FFN."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "معاملات طبقة Transformer",
+   "count": "جدول + صيغة النموذج",
+   "remember": "- QKV **3d²** + $W_O$ **d²** = **4d²** · FFN **8d²** · LN **4d** · biases **9d**.\n- الطبقة **12d² + 13d** (FFN = الثلثان).\n- $P \\approx L(12d^2 + 13d) + Vd\\, [+ S_{max}d]$ ← مثال **35,560,448**.",
+   "exam": "One Transformer encoder layer has W_Q, W_K, W_V (3d^2) and the output projection W_O (d^2), i.e. 4d^2 for multi-head attention; the FFN W1 (d x 4d) and W2 (4d x d), i.e. 8d^2, two-thirds of the layer; two LayerNorms (4d) and biases (9d): 12d^2 + 13d per layer, about 12d^2. The full model has P = L(12d^2 + 13d) + Vd (+ S_max d for learned positions). Example with d = 512, L = 6, V = 32,000, S_max = 512 and a tied head: 16,384,000 + 262,144 + 18,914,304 = 35,560,448 parameters.",
+   "hook": "**4 للانتباه، 8 للـ FFN، 12 للطبقة**.",
+   "one": "الـ FFN، لا attention، هو أغلى جزء في المعاملات."
+  },
+  {
+   "id": "m2",
+   "title": "ذاكرة التدريب (سؤال 2025/26)",
+   "count": "4 أعمدة + 4P",
+   "remember": "- $M_{Train} \\approx$ params + grads + optimizer + activations.\n- params **1P** + grads **1P** + Adam **2P** (momentum، variance) = **4P** (100M FP32 = **1.6 GB**).\n- تفعيلات ∝ B·L·(Sd + hS²) ← gradient checkpointing.",
+   "exam": "Training memory: M_train = M_parameters + M_gradients + M_optimizer + M_activations. Training needs far more memory than inference because it must store a gradient for every parameter (1P), the optimizer states (Adam keeps momentum and variance, 2P) and the full layer activations of the forward pass to compute derivatives in the backward pass. With FP32 and Adam the static part is 4P (100M parameters: 400 + 400 + 800 MB = 1.6 GB), plus activations that grow with batch size, depth and S^2; gradient checkpointing recomputes activations to save memory at about one-third more compute. Inference needs only the weights (about 1P).",
+   "hook": "**وزن، تدرج، وسجلّان لـ Adam = 4**.",
+   "one": "التدريب يخزن كل ما يلزم للرجوع، والاستدلال لا."
+  },
+  {
+   "id": "m3",
+   "title": "FLOPs وقانون التدريب",
+   "count": "3 صيغ + جدول S²",
+   "remember": "- طبقة: **24Sd² + 4S²d** · لكل token ≈ **2P + 4LSd**.\n- تدريب ≈ 3 × forward = **6P/token** · $C \\approx 6PD$.\n- $O(S^2)$: 128 ← 512 = 16× · 2048 = **256×**.",
+   "exam": "Forward FLOPs of one Transformer layer: 24 S d^2 + 4 S^2 d (Q, K, V projections 6Sd^2, QK^T 2S^2 d, AV 2S^2 d, W_O 2Sd^2, FFN 16Sd^2). Per token this is about 2P + 4LSd; training costs about three times the forward pass (forward plus backward), i.e. 6P per token, giving the scaling law C = 6 x P x D, with D the number of training tokens. Attention costs O(S^2): going from S = 128 to 2048 multiplies the attention cost by 256.",
+   "hook": "**2P للأمام، 6P للتدريب، S² للانتباه**.",
+   "one": "الحساب يكبر خطياً مع المعاملات وتربيعياً مع طول التسلسل."
+  },
+  {
+   "id": "m4",
+   "title": "Latency و throughput (سؤال 2025/26)",
+   "count": "تعريفان + مثال",
+   "remember": "- **Latency** = زمن تسلسل واحد (استجابة المستخدم).\n- **Throughput** = تسلسلات/ثانية (سعة النظام).\n- السيارة الذاتية: **latency** (قرار في ميلي ثوانٍ).",
+   "exam": "Latency is the time required to process a single input (the user-perceived response time); throughput is the number of inputs processed per second (the capacity of the system); a configuration that wins on one can lose on the other. For an autonomous vehicle the primary constraint is latency: the system must detect and react to obstacles within milliseconds, and high throughput is useless if the decision arrives after a collision.",
+   "hook": "**Latency = متى يصل الجواب؛ Throughput = كم جواباً في الثانية**.",
+   "one": "في الأنظمة الحرجة، السرعة لكل قرار أهم من الكمية."
+  },
+  {
+   "id": "m5",
+   "title": "الاستدلال و KV cache",
+   "count": "4 أفكار",
+   "remember": "- forward فقط ← **1P**.\n- GEMMs في FFN (compute-bound في encoder).\n- $M_{KV} = 2 \\cdot B \\cdot L \\cdot S \\cdot d \\times bytes$: خطي مع S؛ حساب لكل token من $O(S^2)$ إلى **$O(S)$**.",
+   "exam": "Inference consists only of the forward pass, so no gradients or optimizer states are stored and the static footprint falls to the weights (about 1P). In a Transformer encoder the work is dominated by GEMMs in the feed-forward networks. During autoregressive decoding the keys and values of past tokens are stored in a KV cache of M_KV = 2 x B x L x S x d x bytes; it grows linearly with S and competes with the weights for memory, but reduces the compute per new token from O(S^2) to O(S).",
+   "hook": "**دفتر الزوار: ذاكرة أكثر قليلاً، حساب أقل كثيراً**.",
+   "one": "الـ KV cache يبادل ذاكرة خطية بحساب أقل."
+  },
+  {
+   "id": "m6",
+   "title": "التدريب مقابل الاستدلال",
+   "count": "جدول 4 أسطر + OI",
+   "remember": "| | تدريب | استدلال |\n|---|---|---|\n| الهدف | تعلم | latency |\n| المورد | FLOPs/s | Bytes/s |\n| الذاكرة | 4P | 1P |\n| التعقيد | خطي مع البيانات | S² |\n\n- OI = FLOPs/byte: تدريب عالية (إعادة الأوزان في batch)، استدلال منخفضة (batch 1).",
+   "exam": "Training aims at learning the parameters, is compute-bound (FLOPs/s), keeps about 4P of states and scales linearly with the dataset; utilisation is about 50-70% thanks to large batches and high operational intensity. Transformer inference aims at minimum latency, is memory-bandwidth bound (bytes/s), keeps the weights (1P) and scales quadratically with sequence length; with batch size 1 every weight is loaded once and used once, so operational intensity (FLOPs per byte moved) is low and utilisation can fall below 30%.",
+   "hook": "**التدريب يحسب كثيراً، والاستدلال يقرأ كثيراً**.",
+   "one": "عنق زجاجة التدريب الحساب، وعنق زجاجة الاستدلال الذاكرة."
+  }
+ ],
+ "mistakes": [
+  "قول إن attention أغلى جزء في معاملات الطبقة: **FFN = 8d² من 12d²**.",
+  "حساب ذاكرة التدريب = 2P (معاملات + تدرجات) ونسيان **حالتي Adam (2P)** والتفعيلات.",
+  "الخلط بين latency و throughput في سؤال السيارة: الجواب **latency**.",
+  "قول إن KV cache ينمو تربيعياً: ينمو **خطياً** مع S (الذي ينمو تربيعياً هو مصفوفة attention).",
+  "قول إن sinusoidal PE تضيف معاملات: **صفر** معاملات؛ المُتعلَّمة تضيف $S_{max} \\cdot d$.",
+  "قول إن الاستدلال compute-bound دائماً: مع batch = 1 هو **memory-bandwidth bound** (OI منخفضة)."
+ ],
+ "think": [
+  {
+   "q": "لماذا لا يمكن استنتاج ميزانية الاستدلال من ميزانية التدريب؟",
+   "a": "لأنهما يختلفان **بنيوياً**: التدريب يحتاج 4P + تفعيلات ويحده الحساب ويقاس بـ FLOPs كلية، بينما الاستدلال يحتاج 1P (+ KV cache) ويحده عرض نطاق الذاكرة ويقاس بـ latency. جهاز قادر على الاستدلال قد يعجز تماماً عن التدريب، والعكس: GPU تدريب سريع قد يُستغل أقل من 30% في الاستدلال."
+  },
+  {
+   "q": "على جهاز IoT، أيهما أخطر: زيادة d أم زيادة S؟",
+   "a": "زيادة **d** تضخم **المعاملات** تربيعياً ($P \\propto d^2$) أي Flash/RAM الثابتة. زيادة **S** تضخم **attention والتفعيلات** تربيعياً ($S^2$) أي latency وذاكرة العمل. على متحكم بـ 512 KB كلاهما قاتل، لكن S يضر **latency أولاً** (الشريحة 32)، وهو ما يهم الأنظمة الآنية."
+  }
+ ],
+ "check": [
+  {
+   "id": "ml-08-q1",
+   "type": "mcq",
+   "q": "How many parameters does the FFN of one Transformer layer hold (d_ff = 4d, weights only)?",
+   "options": [
+    "4d²",
+    "8d²",
+    "12d²",
+    "16d²"
+   ],
+   "answer": 1,
+   "explain": "d × 4d + 4d × d = 8d²."
+  },
+  {
+   "id": "ml-08-q2",
+   "type": "mcq",
+   "q": "Multi-head attention parameters per layer (weights only):",
+   "options": [
+    "3d²",
+    "4d²",
+    "h·d²",
+    "8d²"
+   ],
+   "answer": 1,
+   "explain": "3d² (QKV) + d² (W_O)."
+  },
+  {
+   "id": "ml-08-q3",
+   "type": "mcq",
+   "q": "Static training memory of a 100M-parameter model in FP32 with Adam:",
+   "options": [
+    "400 MB",
+    "800 MB",
+    "1.2 GB",
+    "1.6 GB"
+   ],
+   "answer": 3,
+   "explain": "4P × 4 B = 1.6 GB."
+  },
+  {
+   "id": "ml-08-q4",
+   "type": "tf",
+   "q": "Sinusoidal positional encoding adds S_max × d learnable parameters.",
+   "answer": false,
+   "explain": "خطأ: صفر معاملات؛ المُتعلَّمة هي التي تكلف S_max·d."
+  },
+  {
+   "id": "ml-08-q5",
+   "type": "mcq",
+   "q": "Going from S = 128 to S = 2048, the attention matrix grows by:",
+   "options": [
+    "16×",
+    "64×",
+    "256×",
+    "2048×"
+   ],
+   "answer": 2,
+   "explain": "(2048/128)² = 16² = 256."
+  },
+  {
+   "id": "ml-08-q6",
+   "type": "mcq",
+   "q": "The training compute scaling law is:",
+   "options": [
+    "C ≈ 2PD",
+    "C ≈ 4PD",
+    "C ≈ 6PD",
+    "C ≈ 12Ld²"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 27."
+  },
+  {
+   "id": "ml-08-q7",
+   "type": "mcq",
+   "q": "For an autonomous vehicle detecting obstacles, the primary constraint is:",
+   "options": [
+    "Throughput",
+    "Latency",
+    "Training memory",
+    "Number of parameters"
+   ],
+   "answer": 1,
+   "explain": "سؤال امتحان 2025/26."
+  },
+  {
+   "id": "ml-08-q8",
+   "type": "tf",
+   "q": "The KV cache grows linearly with the sequence length.",
+   "answer": true,
+   "explain": "صحيح: 2·B·L·S·d."
+  },
+  {
+   "id": "ml-08-q9",
+   "type": "mcq",
+   "q": "Transformer inference with batch size 1 is mainly limited by:",
+   "options": [
+    "Compute power (FLOPs/s)",
+    "Memory bandwidth (bytes/s)",
+    "Optimizer states",
+    "Gradient storage"
+   ],
+   "answer": 1,
+   "explain": "OI منخفضة: كل وزن يُحمّل ويُستعمل مرة."
+  },
+  {
+   "id": "ml-08-q10",
+   "type": "mcq",
+   "q": "Gradient checkpointing trades:",
+   "options": [
+    "Accuracy for speed",
+    "About one-third more compute for much less activation memory",
+    "Parameters for FLOPs",
+    "Latency for throughput"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 22."
+  },
+  {
+   "id": "ml-08-q11",
+   "type": "short",
+   "q": "Why does training require significantly more memory than inference?",
+   "model": "Inference only needs the weights (about 1P) and the activations of the current layer. Training must also store a gradient for every parameter (1P), the optimizer states (Adam keeps momentum and variance, 2P) and the full activations of every layer from the forward pass in order to compute the derivatives in the backward pass. With FP32 and Adam the static part alone is 4P, plus activations that grow with batch size, depth and sequence length."
+  },
+  {
+   "id": "ml-08-q12",
+   "type": "short",
+   "q": "Compute the parameters of one encoder layer with d = 512 and of 6 such layers.",
+   "model": "One layer: 12d^2 + 13d = 12 x 262,144 + 13 x 512 = 3,145,728 + 6,656 = 3,152,384 parameters. Six layers: 6 x 3,152,384 = 18,914,304 parameters."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "طبقة Transformer",
+   "back": "12d² + 13d (4d² attention + 8d² FFN)"
+  },
+  {
+   "front": "P للنموذج",
+   "back": "L(12d² + 13d) + Vd [+ S_max·d]"
+  },
+  {
+   "front": "مثال d = 512، L = 6",
+   "back": "35,560,448 (≈ 35.6M)"
+  },
+  {
+   "front": "الأعمدة الأربعة",
+   "back": "params + grads + optimizer + activations"
+  },
+  {
+   "front": "4P",
+   "back": "1P params + 1P grads + 2P Adam"
+  },
+  {
+   "front": "تفعيلات Transformer",
+   "back": "∝ B·L·(c₁Sd + c₂hS²)"
+  },
+  {
+   "front": "FLOPs طبقة",
+   "back": "24Sd² + 4S²d"
+  },
+  {
+   "front": "قانون التدريب",
+   "back": "C ≈ 6PD"
+  },
+  {
+   "front": "KV cache",
+   "back": "2·B·L·S·d·bytes · O(S) لكل token"
+  },
+  {
+   "front": "Latency / Throughput",
+   "back": "زمن واحد / عدد في الثانية"
+  },
+  {
+   "front": "OI",
+   "back": "FLOPs / bytes: تدريب عالية، استدلال منخفضة"
+  },
+  {
+   "front": "أدوات القياس",
+   "back": "TF Profiler، PyTorch Profiler، DeepSpeed Flops، TorchInfo"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Transformer at a glance, encoder/decoder, cross-attention (slides 12–13, §2.1)",
+   "where": "الشرح 1، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "Embeddings and positional encoding (slide 14, §2.2)",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "Scaled dot-product, MHA, FFN, LN (slides 15–17, §2.3–2.5)",
+   "where": "الشرح 2",
+   "ok": true
+  },
+  {
+   "src": "Parameter accounting table 12d² + 13d (slide 18, §2.6)",
+   "where": "الشرح 2، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Worked example 35,560,448 (slide 19, §2.7)",
+   "where": "الشرح 2، أعمق 9، المثال",
+   "ok": true
+  },
+  {
+   "src": "Four pillars and 4P (slides 20–21, §3.1–3.3)",
+   "where": "الشرح 3، للحفظ 2، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "Activation memory + gradient checkpointing (slide 22, §3.4)",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "Transformer layer FLOPs, per token, 6P (slide 25, §4.3)",
+   "where": "الشرح 4، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "O(S²) table and scaling law 6PD (slides 26–27, §4.4–4.5)",
+   "where": "الشرح 4، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Inference: forward only, GEMMs, latency/throughput, KV cache, quadratic bottleneck (slides 28–32, §5)",
+   "where": "الشرح 5، للحفظ 4–5",
+   "ok": true
+  },
+  {
+   "src": "FLOPs ratio, efficiency discrepancy, OI, comparison table (slides 33–36, §6)",
+   "where": "الشرح 6، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Tooling and measurement (slides 37–38, §7)",
+   "where": "الشرح 7",
+   "ok": true
+  },
+  {
+   "src": "References and key takeaways (slides 39–41, §8)",
+   "where": "الشرح 7 (مختصر)",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "**تناقض في الدرس:** الشريحة 25 تقول إن التدريب ≈ 3 × forward = **6P لكل token** (وforward = 2P)، أي نسبة **3:1**. ثم الشريحة 33 تقول «6:1 مع حمل المُحسِّن الكامل»، و §4.5 يقول إن العامل 6 في 6PD «يشمل forward و backward و حمل المُحسِّن». الأدق: العامل 6 = 2 (forward) + 4 (backward)، وحمل تحديث Adam صغير (بضع عمليات لكل معامل، لا لكل token). للامتحان: احفظ **3:1 لكل token** و **6PD**، واذكر 6:1 كما في الدرس إن سُئلت عنها.",
+  "§4.4 يعطي حدود attention بـ MACs ($3Sd^2$، $S^2d$…) بينما الجدول 6 يعطيها بـ FLOPs ($6Sd^2$، $2S^2d$…): الفرق هو العامل 2 (FLOPs ≈ 2 × MACs)، لا خطأ في الحساب.",
+  "الشريحة 21: «Gradients… typically doubling the baseline model footprint (1.0 × P)» في النص: المقصود أن التدرجات تضيف 1P فيتضاعف المجموع إلى 2P.",
+  "الأرقام الإضافية للمثال (KV cache 12 MB، 542.6 MB، 44 MFLOPs/token) من حسابنا."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "نفس الحساب لنماذج Transformer: معاملات كل طبقة حوالي $12d^2$، والتدريب يحتاج **4P** من الذاكرة، والاستدلال **1P** مع KV cache.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "طبقة encoder (الشريحة 13)",
+    "items": [
+     {
+      "t": "Input X + PE",
+      "d": "embedding + position"
+     },
+     {
+      "t": "Multi-head self-attn",
+      "d": "4d² params"
+     },
+     {
+      "t": "Add & Norm",
+      "d": "residual + LN (2d)"
+     },
+     {
+      "t": "FFN d→4d→d",
+      "d": "8d² params"
+     },
+     {
+      "t": "Add & Norm",
+      "d": "residual + LN (2d)"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "ذاكرة التدريب الثابتة مع Adam (الشريحة 21)",
+    "items": [
+     {
+      "t": "Parameters",
+      "d": "1.0 × P"
+     },
+     {
+      "t": "Gradients",
+      "d": "1.0 × P"
+     },
+     {
+      "t": "Adam m + v",
+      "d": "2.0 × P"
+     },
+     {
+      "t": "Total static",
+      "d": "4.0 × P (+ activations)"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قول إن attention أغلى جزء في معاملات الطبقة: **FFN = 8d² من 12d²**.",
+   "حساب ذاكرة التدريب = 2P (معاملات + تدرجات) ونسيان **حالتي Adam (2P)** والتفعيلات.",
+   "الخلط بين latency و throughput في سؤال السيارة: الجواب **latency**."
+  ],
+  "lesson": [
+   {
+    "h": "معاملات طبقة Transformer",
+    "md": "الانتباه $4d^2$ والـ FFN $8d^2$، فالطبقة حوالي $12d^2 + 13d$، والـ FFN ثلثاها. ثم نضرب في عدد الطبقات ونضيف التضمين.",
+    "v": 0
+   },
+   {
+    "h": "ذاكرة التدريب",
+    "md": "المعاملات 1P، والتدرجات 1P، و Adam يحفظ قيمتين 2P، فالمجموع **4P** دون التفعيلات. مثال: 100 مليون بـ FP32 تعطي 1.6 GB. وهذا ⭐ جاء في امتحان 2025/26.",
+    "v": 1
+   },
+   {
+    "h": "قانون 6PD",
+    "md": "التدريب حوالي 3 أضعاف الحساب الأمامي، أي $6P$ لكل token، والمجموع $C \\approx 6PD$. والانتباه ينمو مع مربع الطول: من 128 إلى 2048 يعني 256 ضعفاً."
+   },
+   {
+    "h": "التأخير أم الإنتاجية؟",
+    "md": "التأخير زمن تسلسل واحد ويهم المستخدم، والإنتاجية عدد التسلسلات في الثانية وتهم سعة النظام. والسيارة الذاتية تحتاج **التأخير** لأن القرار فوري. وهذا ⭐ جاء في الامتحان."
+   },
+   {
+    "h": "الاستدلال و KV cache",
+    "md": "الاستدلال حساب أمامي فقط فذاكرته **1P**. والـ KV cache يحفظ المفاتيح والقيم السابقة فلا نعيد حسابها، وحجمه ينمو خطياً مع طول التسلسل."
+   }
+  ]
+ }
+}

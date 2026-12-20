@@ -1,0 +1,815 @@
+{
+ "id": "bc-08",
+ "module": "bc",
+ "n": 8,
+ "title": "تطبيقات dApps، أمن البلوكشين والخصوصية",
+ "titleSrc": "Session 8–9 of 12 — dApps, Blockchain Security & Privacy",
+ "source": {
+  "file": "session08-09_DApps_Security_Privacy.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Sessions 8–9"
+ },
+ "scope": "in",
+ "kinds": [
+  "concepts",
+  "comparison",
+  "exercises"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "امتحان 2025/26 (الأستاذ السابق) سأل في QCM عن **Zero-Knowledge Proofs** (السؤال 2: إثبات المعرفة دون كشف السر + تعزيز الخصوصية). وفي تمرين العقد الذكي كانت دالة `refund` تطبّق **checks-effects-interactions** (تطرح الرصيد قبل الإرسال)، وهي حماية re-entrancy من هذا الدرس. هذه النقاط معلّمة ⭐.",
+ "idea": "**الجزء A:** ماذا نبني بالعقود؟ منصات dApps، **DeFi** (AMM، قروض، flash loans)، GameFi، **DAOs**، و**composability**.\n**الجزء B:** ما الذي يفشل؟ هجمات على **البروتوكول** و**العقود** و**الاقتصاد** و**الجسور**، ثم تقنيات **الخصوصية**. والقاعدة: **pseudonymity ليست anonymity**.",
+ "quick": [
+  "dApp platforms (EOS, BNB, Polkadot)",
+  "DeFi",
+  "AMM x·y=k",
+  "Slippage",
+  "Lending (Aave)",
+  "Flash loan",
+  "GameFi / death spiral",
+  "DAO",
+  "Governance attack",
+  "Composability (money legos)",
+  "Attack taxonomy (3 layers)",
+  "Sybil / Eclipse / Long-range",
+  "Re-entrancy",
+  "Checks-effects-interactions",
+  "Parity freeze",
+  "Formal verification · Time-lock · Multisig · Bug bounty",
+  "Bridge exploits (Wormhole, Ronin)",
+  "Pedersen · Ring signatures · zk-SNARKs · Mixers",
+  "Range proofs · Stealth addresses",
+  "Common-input heuristic"
+ ],
+ "analogy": "تخيّل **سوقاً مفتوحاً بلا شرطة** يعمل بآلات (العقود):\n\n1. **آلة الصرف (AMM):** كلما اشتريت أكثر من فاكهة، ارتفع سعرها **أثناء شرائك** (slippage).\n2. **قرض الدقيقة (flash loan):** تأخذ مالاً ضخماً وتردّه **قبل أن تغادر الكشك**، وإلا يُلغى كل ما فعلت.\n3. **اللص الذي يعود للصندوق قبل أن يُغلق (re-entrancy):** الحل: **اكتب في الدفتر أولاً** ثم سلّم المال.\n4. **الجسر بين سوقين** يحرس كنزاً ضخماً، فهو **الهدف المفضّل** للصوص.\n5. **الخصوصية:** قناع على المرسل (ring)، ظرف مغلق على المبلغ (Pedersen)، أو **شهادة بلا تفاصيل** (zk-SNARK).",
+ "explain": {
+  "simple": "## الجزء A: التطبيقات اللامركزية\n<span class=\"label-src\">من الدرس</span>\n\n### 1) منصات dApps (3)\n| المنصة | الاستعمال الرئيسي | مثال | لماذا يختارها المطورون؟ |\n|---|---|---|---|\n| **EOS / EOSIO** | ألعاب وتطبيقات اجتماعية (تجربة المستخدم أهم) | ألعاب بسيطة | **معاملات مجانية للمستخدم**: المطور يرهن EOS ليستأجر الموارد (CPU، NET، RAM) |\n| **BNB Smart Chain** | DeFi للمتداولين الصغار؛ نشر رخيص لعقود Ethereum | **PancakeSwap** (DEX مثل Uniswap) | رسوم **سنتات** بدل عشرات الدولارات؛ **توافق EVM كامل** (العقد يُنشر بلا تعديل) |\n| **Polkadot** | سلاسل متخصصة **تتواصل فيما بينها** | سلسلة مالية منظمة (فحص هوية، مدققون بإذن) | كل سلسلة بقواعدها + **رسائل بين السلاسل** |\n\n### 2) DeFi\n**DeFi** = خدمات مالية (تداول، إقراض، مشتقات، **stablecoins**) **كعقود ذكية** على بلوكشين عام، **بلا أمين ولا بنك ولا وسيط**. الدخول **بلا إذن** عبر المحافظ.\n\n**مكونات النظام (Figure 1): 7**\n| المكوّن | ما هو | أمثلة |\n|---|---|---|\n| **Stablecoins** | توكنات مربوطة بالدولار | DAI، USDC، USDT |\n| **DEX** | Automated Market Maker | Uniswap، Curve، dYdX |\n| **Yield Farming** | مكافآت مزوّدي السيولة | Yearn Finance |\n| **Lending / Borrowing** | قروض بضمان | Aave، Compound |\n| **Derivatives** | أصول اصطناعية، خيارات | Synthetix، GMX |\n| **Insurance** | تأمين | Nexus Mutual، InsurAce |\n| **Smart contracts** | تربط الكل | — |\n\nالقيمة المقفلة في الذروة: **أكثر من 250 مليار دولار** (نوفمبر 2021). مخرج بروتوكول (توكن مجمع سيولة) يصبح **مدخل** بروتوكول آخر (ضمان قرض).\n\n### 3) Automated Market Maker (AMM)\n- **AMM** = عقد يحمل **مجمع سيولة (liquidity pool)** من توكنين، ويسعّر بثابت الضرب:\n$$x \\cdot y = k$$\n- $x$ و $y$ = احتياطي التوكنين، و $k$ **ثابت** بعد كل صفقة (دون احتساب الرسوم).\n- شراء $y$ يُخرجه من المجمع ← **سعره** $x/y$ **يرتفع** على منحنى مستمر.\n- **Slippage** = الفرق بين السعر المعروض في البداية وسعر التنفيذ الفعلي (لأن السعر يرتفع **أثناء** الصفقة).\n\n### 4) الإقراض و Flash loans\n- **Aave:** إيداع للحصول على فائدة، واقتراض **بضمان**. الفائدة **خوارزمية** ترتفع مع الاستعمال:\n$$rate = base + s \\cdot \\frac{borrowed}{deposited}$$\n  (صيغة مبسطة). المراكز **ناقصة الضمان** تُصفّى **تلقائياً** بالعقد.\n- **Flash loan** = قرض **بلا ضمان** يُقترض **ويُرد في نفس المعاملة**. إن لم يُرد (+ الرسوم) ← **المعاملة كلها revert** كأن القرض لم يوجد. يعتمد على **ذرّية** المعاملات.\n\n### 5) GameFi و DAOs\n- **Axie Infinity (play-to-earn):** اللاعبون يملكون شخصياتهم كـ **NFTs** ويكسبون توكن **SLP**. انهار النموذج: كان يحتاج **تدفق لاعبين جدد** باستمرار ← **death spiral**. الدرس: المكافآت تحتاج **طلباً حقيقياً** (فائدة في اللعب) لا مشترين جدداً فقط.\n- **DAO** (Decentralized Autonomous Organization) = منظمة **تُحكم بعقود ذكية وتصويت on-chain** من حاملي **توكن الحوكمة**. المقترحات (تغيير معاملات، صرف الخزينة، ترقية الشيفرة) **تُنفّذ تلقائياً** إذا نجحت.\n- **MakerDAO** (يحكم **DAI**): حاملو **MKR** يصوّتون على الضمانات المقبولة ونسب الضمان ورسوم الاستقرار، والتصويت الناجح **يحدّث العقد بلا مدير**.\n\n### 6) Composability (Money Legos)\nكل بروتوكولات DeFi تتشارك **نفس الحالة (world state)**، فأي بروتوكول يستطيع **استدعاء أي آخر في نفس المعاملة، بلا إذن**. مثال **Yearn Finance**: يسحب من بروتوكول إقراض ويودع في آخر لأفضل عائد، **في معاملة واحدة**.\n\n## الجزء B: الأمن والخصوصية\n\n### 7) تصنيف الهجمات (Figure 2): 3 مستويات\n| **Protocol-Level** | **Smart Contract** | **Economic** |\n|---|---|---|\n| 51% / Majority attack | Re-entrancy (DAO hack) | MEV / Front-running |\n| Sybil attack | Integer overflow/underflow | Oracle manipulation |\n| Eclipse attack | Flash loan attack | Governance attack |\n| Selfish mining | Access control bug | Bridge exploit |\n| Long-range attack (PoS) | Rug pull / Exit scam | Wash trading / Pump-dump |\n\n### 8) هجمات البروتوكول\n- **Sybil:** هويات مزيفة كثيرة لخصم واحد. **الوقاية:** جعل المشاركة **مكلفة** (عمل في PoW، رهن في PoS).\n- **Eclipse attack:** الخصم **يملأ كل اتصالات** عقدة الضحية بأقران يتحكم فيهم ← يعزلها عن الشبكة الأمينة. الضحية ترى فقط ما يختاره المهاجم: **سلسلة مزيفة** أو مدفوعات تُلغى لاحقاً. **الدفاع:** اختيار أقران **عشوائي** + **حد لكل نطاق IP**.\n- **Long-range attack (PoS):** مهاجم يحصل على **المفاتيح القديمة** لمدقق كبير سابق (باع حصته) ويبني **تاريخاً بديلاً** من checkpoint قديم. المفاتيح كان لها رهن صحيح وقتها ← السلسلة **تبدو صحيحة تشفيرياً**. **مستحيل في PoW** (يجب إعادة العمل). **دفاع Ethereum:** **weak subjectivity**: العقد الجديدة أو الغائبة طويلاً تأخذ **checkpoint حديثاً موثوقاً** قبل المزامنة.\n\n### 9) ثغرات العقود: Re-entrancy ⭐\n**التعريف:** العقد **يرسل Ether** (أو يستدعي عقداً خارجياً) **قبل تحديث حالته**. المستقبل **يعود ويستدعي** الدالة الأصلية **بشكل متكرر** قبل التحديث، فيسحب المال في كل مرة.\n\n**الحل: checks-effects-interactions** (افحص ← حدّث الحالة ← ثم تفاعل مع الخارج):\n```solidity\n// VULNERABLE (wrong order):\nfunction withdraw() public {\n    uint amount = balances[msg.sender];\n    (bool ok, ) = msg.sender.call{value: amount}(\"\");  // 1. Send first\n    require(ok);\n    balances[msg.sender] = 0;                          // 2. Update after (bug!)\n}\n\n// FIXED (checks-effects-interactions):\nfunction withdraw() public {\n    uint amount = balances[msg.sender];\n    balances[msg.sender] = 0;                          // 1. Update state first\n    (bool ok, ) = msg.sender.call{value: amount}(\"\");  // 2. Then send\n    require(ok);\n}\n```\n\n### 10) الدفاعات (4)\n1. **Formal verification:** إثبات **رياضي** أن خاصية صحيحة **دائماً** (مثلاً «المالك فقط يستدعي `mint()`»)، بدل اختبار سيناريوهات معروفة.\n2. **Time-locks:** تأخير **48–72 ساعة** بين طلب الترقية وتنفيذها: حتى مع مفتاح مدير مخترق، يرى المستخدمون العملية ويسحبون أموالهم.\n3. **Multisig wallets (m-of-n):** حماية من فقدان مفتاح واحد، **بشرط أن تكون المفاتيح مستقلة فعلاً** (انظر Ronin).\n4. **Bug bounties:** مكافأة الباحثين الذين يبلّغون عن الثغرات بمسؤولية.\n\n### 11) الجسور: الحلقة الأضعف\nالجسور بين السلاسل تحفظ **مجمعات أصول ضخمة** ← خسائر ~**2 مليار دولار في 2022 وحدها**.\n- **Wormhole (فبراير 2022، 320M$):** تعليمة Solana **قديمة (deprecated)** `load_instruction_at` سمحت **بتزوير رسائل الجسر بلا توقيعات الحراس**. المهاجم أصدر **120,000 wETH** على Solana **بلا غطاء** واستبدلها بـ ETH حقيقي. الخطأ في **التحقق من التوقيعات** في الجسر نفسه.\n- **Ronin (مارس 2022، 625M$):** multisig **5-of-9**، لكن **4 مفاتيح** لـ Sky Mavis و**الخامس مفوّض** لها من DAO ← العتبة الحقيقية = **منظمة واحدة**. **Phishing** (عرض عمل مزيف + PDF خبيث) على مهندس. السحب الاحتيالي **لم يُلاحظ 6 أيام**.\n\n### 12) الخصوصية (Figure 3): 4 تقنيات ⭐\n| التقنية | تخفي | تكشف | مثال |\n|---|---|---|---|\n| **Confidential Txs** (Pedersen commitments + range proofs) | **المبلغ** | العناوين | Monero، Liquid |\n| **Ring Signatures** (توقيع باسم مجموعة) | **المرسل** | المبلغ* | Monero |\n| **zk-SNARKs** (إثبات الصحة بلا كشف) | **كل شيء** (مرسل، مستقبل، مبلغ) | لا شيء | Zcash (shielded)، Aztec |\n| **Mixer / Tumbler** (تجميع إيداعات كثيرين) | **الربط بين العناوين** | — (جدل قانوني) | Tornado Cash |\n\n\\* Monero يجمع ring signatures + Pedersen commitments + stealth addresses لخصوصية كاملة.\n- **Pedersen commitments:** تخفي المبالغ وتسمح للشبكة بالتحقق أن **المدخلات = المخرجات**.\n- **zk-SNARKs (Zcash):** تخفي المرسل والمستقبل والمبلغ، و**nullifiers** تمنع الإنفاق المزدوج.\n- **Range proofs:** براهين **zero-knowledge** أن القيمة الملتزم بها في $[0, 2^{64})$. **بدونها** يلتزم المرسل بمبلغ **سالب** ويخلق عملات من لا شيء. Monero يستعمل **Bulletproofs** (حجم لوغاريتمي).\n- **Stealth addresses:** عناوين **لمرة واحدة** يولّدها المرسل من **المفتاح العام** للمستقبل؛ المستقبل وحده يتعرف عليها بمسح السلسلة **بمفتاحه الخاص** ← لا إعادة استعمال للعناوين.\n\n### 13) التحليل وكشف الهوية\nBitcoin و Ethereum **pseudonymous** لكن **شفافة جنائياً**: كل حركة مسجلة للأبد وتُحلل لاحقاً.\n- **Common-input ownership heuristic:** معاملة بعدة مدخلات موقّعة بمفاتيح مختلفة ← المفاتيح **غالباً لنفس المحفظة** (لأنها تحتاجها كلها لبناء المعاملة). يفشل أمام **CoinJoin** (يخلط مدخلات مستخدمين مختلفين).\n",
+  "deep": "## الجزء A: التطبيقات اللامركزية\n<span class=\"label-src\">من الدرس</span>\n\n### 1) منصات dApps (3)\n| المنصة | الاستعمال الرئيسي | مثال | لماذا يختارها المطورون؟ |\n|---|---|---|---|\n| **EOS / EOSIO** | ألعاب وتطبيقات اجتماعية (تجربة المستخدم أهم) | ألعاب بسيطة | **معاملات مجانية للمستخدم**: المطور يرهن EOS ليستأجر الموارد (CPU، NET، RAM) |\n| **BNB Smart Chain** | DeFi للمتداولين الصغار؛ نشر رخيص لعقود Ethereum | **PancakeSwap** (DEX مثل Uniswap) | رسوم **سنتات** بدل عشرات الدولارات؛ **توافق EVM كامل** (العقد يُنشر بلا تعديل) |\n| **Polkadot** | سلاسل متخصصة **تتواصل فيما بينها** | سلسلة مالية منظمة (فحص هوية، مدققون بإذن) | كل سلسلة بقواعدها + **رسائل بين السلاسل** |\n\n### 2) DeFi\n**DeFi** = خدمات مالية (تداول، إقراض، مشتقات، **stablecoins**) **كعقود ذكية** على بلوكشين عام، **بلا أمين ولا بنك ولا وسيط**. الدخول **بلا إذن** عبر المحافظ.\n\n**مكونات النظام (Figure 1): 7**\n| المكوّن | ما هو | أمثلة |\n|---|---|---|\n| **Stablecoins** | توكنات مربوطة بالدولار | DAI، USDC، USDT |\n| **DEX** | Automated Market Maker | Uniswap، Curve، dYdX |\n| **Yield Farming** | مكافآت مزوّدي السيولة | Yearn Finance |\n| **Lending / Borrowing** | قروض بضمان | Aave، Compound |\n| **Derivatives** | أصول اصطناعية، خيارات | Synthetix، GMX |\n| **Insurance** | تأمين | Nexus Mutual، InsurAce |\n| **Smart contracts** | تربط الكل | — |\n\nالقيمة المقفلة في الذروة: **أكثر من 250 مليار دولار** (نوفمبر 2021). مخرج بروتوكول (توكن مجمع سيولة) يصبح **مدخل** بروتوكول آخر (ضمان قرض).\n\n### 3) Automated Market Maker (AMM)\n- **AMM** = عقد يحمل **مجمع سيولة (liquidity pool)** من توكنين، ويسعّر بثابت الضرب:\n$$x \\cdot y = k$$\n- $x$ و $y$ = احتياطي التوكنين، و $k$ **ثابت** بعد كل صفقة (دون احتساب الرسوم).\n- شراء $y$ يُخرجه من المجمع ← **سعره** $x/y$ **يرتفع** على منحنى مستمر.\n- **Slippage** = الفرق بين السعر المعروض في البداية وسعر التنفيذ الفعلي (لأن السعر يرتفع **أثناء** الصفقة).\n\n### 4) الإقراض و Flash loans\n- **Aave:** إيداع للحصول على فائدة، واقتراض **بضمان**. الفائدة **خوارزمية** ترتفع مع الاستعمال:\n$$rate = base + s \\cdot \\frac{borrowed}{deposited}$$\n  (صيغة مبسطة). المراكز **ناقصة الضمان** تُصفّى **تلقائياً** بالعقد.\n- **Flash loan** = قرض **بلا ضمان** يُقترض **ويُرد في نفس المعاملة**. إن لم يُرد (+ الرسوم) ← **المعاملة كلها revert** كأن القرض لم يوجد. يعتمد على **ذرّية** المعاملات.\n\n### 5) GameFi و DAOs\n- **Axie Infinity (play-to-earn):** اللاعبون يملكون شخصياتهم كـ **NFTs** ويكسبون توكن **SLP**. انهار النموذج: كان يحتاج **تدفق لاعبين جدد** باستمرار ← **death spiral**. الدرس: المكافآت تحتاج **طلباً حقيقياً** (فائدة في اللعب) لا مشترين جدداً فقط.\n- **DAO** (Decentralized Autonomous Organization) = منظمة **تُحكم بعقود ذكية وتصويت on-chain** من حاملي **توكن الحوكمة**. المقترحات (تغيير معاملات، صرف الخزينة، ترقية الشيفرة) **تُنفّذ تلقائياً** إذا نجحت.\n- **MakerDAO** (يحكم **DAI**): حاملو **MKR** يصوّتون على الضمانات المقبولة ونسب الضمان ورسوم الاستقرار، والتصويت الناجح **يحدّث العقد بلا مدير**.\n\n### 6) Composability (Money Legos)\nكل بروتوكولات DeFi تتشارك **نفس الحالة (world state)**، فأي بروتوكول يستطيع **استدعاء أي آخر في نفس المعاملة، بلا إذن**. مثال **Yearn Finance**: يسحب من بروتوكول إقراض ويودع في آخر لأفضل عائد، **في معاملة واحدة**.\n\n## الجزء B: الأمن والخصوصية\n\n### 7) تصنيف الهجمات (Figure 2): 3 مستويات\n| **Protocol-Level** | **Smart Contract** | **Economic** |\n|---|---|---|\n| 51% / Majority attack | Re-entrancy (DAO hack) | MEV / Front-running |\n| Sybil attack | Integer overflow/underflow | Oracle manipulation |\n| Eclipse attack | Flash loan attack | Governance attack |\n| Selfish mining | Access control bug | Bridge exploit |\n| Long-range attack (PoS) | Rug pull / Exit scam | Wash trading / Pump-dump |\n\n### 8) هجمات البروتوكول\n- **Sybil:** هويات مزيفة كثيرة لخصم واحد. **الوقاية:** جعل المشاركة **مكلفة** (عمل في PoW، رهن في PoS).\n- **Eclipse attack:** الخصم **يملأ كل اتصالات** عقدة الضحية بأقران يتحكم فيهم ← يعزلها عن الشبكة الأمينة. الضحية ترى فقط ما يختاره المهاجم: **سلسلة مزيفة** أو مدفوعات تُلغى لاحقاً. **الدفاع:** اختيار أقران **عشوائي** + **حد لكل نطاق IP**.\n- **Long-range attack (PoS):** مهاجم يحصل على **المفاتيح القديمة** لمدقق كبير سابق (باع حصته) ويبني **تاريخاً بديلاً** من checkpoint قديم. المفاتيح كان لها رهن صحيح وقتها ← السلسلة **تبدو صحيحة تشفيرياً**. **مستحيل في PoW** (يجب إعادة العمل). **دفاع Ethereum:** **weak subjectivity**: العقد الجديدة أو الغائبة طويلاً تأخذ **checkpoint حديثاً موثوقاً** قبل المزامنة.\n\n### 9) ثغرات العقود: Re-entrancy ⭐\n**التعريف:** العقد **يرسل Ether** (أو يستدعي عقداً خارجياً) **قبل تحديث حالته**. المستقبل **يعود ويستدعي** الدالة الأصلية **بشكل متكرر** قبل التحديث، فيسحب المال في كل مرة.\n\n**الحل: checks-effects-interactions** (افحص ← حدّث الحالة ← ثم تفاعل مع الخارج):\n```solidity\n// VULNERABLE (wrong order):\nfunction withdraw() public {\n    uint amount = balances[msg.sender];\n    (bool ok, ) = msg.sender.call{value: amount}(\"\");  // 1. Send first\n    require(ok);\n    balances[msg.sender] = 0;                          // 2. Update after (bug!)\n}\n\n// FIXED (checks-effects-interactions):\nfunction withdraw() public {\n    uint amount = balances[msg.sender];\n    balances[msg.sender] = 0;                          // 1. Update state first\n    (bool ok, ) = msg.sender.call{value: amount}(\"\");  // 2. Then send\n    require(ok);\n}\n```\n\n### 10) الدفاعات (4)\n1. **Formal verification:** إثبات **رياضي** أن خاصية صحيحة **دائماً** (مثلاً «المالك فقط يستدعي `mint()`»)، بدل اختبار سيناريوهات معروفة.\n2. **Time-locks:** تأخير **48–72 ساعة** بين طلب الترقية وتنفيذها: حتى مع مفتاح مدير مخترق، يرى المستخدمون العملية ويسحبون أموالهم.\n3. **Multisig wallets (m-of-n):** حماية من فقدان مفتاح واحد، **بشرط أن تكون المفاتيح مستقلة فعلاً** (انظر Ronin).\n4. **Bug bounties:** مكافأة الباحثين الذين يبلّغون عن الثغرات بمسؤولية.\n\n### 11) الجسور: الحلقة الأضعف\nالجسور بين السلاسل تحفظ **مجمعات أصول ضخمة** ← خسائر ~**2 مليار دولار في 2022 وحدها**.\n- **Wormhole (فبراير 2022، 320M$):** تعليمة Solana **قديمة (deprecated)** `load_instruction_at` سمحت **بتزوير رسائل الجسر بلا توقيعات الحراس**. المهاجم أصدر **120,000 wETH** على Solana **بلا غطاء** واستبدلها بـ ETH حقيقي. الخطأ في **التحقق من التوقيعات** في الجسر نفسه.\n- **Ronin (مارس 2022، 625M$):** multisig **5-of-9**، لكن **4 مفاتيح** لـ Sky Mavis و**الخامس مفوّض** لها من DAO ← العتبة الحقيقية = **منظمة واحدة**. **Phishing** (عرض عمل مزيف + PDF خبيث) على مهندس. السحب الاحتيالي **لم يُلاحظ 6 أيام**.\n\n### 12) الخصوصية (Figure 3): 4 تقنيات ⭐\n| التقنية | تخفي | تكشف | مثال |\n|---|---|---|---|\n| **Confidential Txs** (Pedersen commitments + range proofs) | **المبلغ** | العناوين | Monero، Liquid |\n| **Ring Signatures** (توقيع باسم مجموعة) | **المرسل** | المبلغ* | Monero |\n| **zk-SNARKs** (إثبات الصحة بلا كشف) | **كل شيء** (مرسل، مستقبل، مبلغ) | لا شيء | Zcash (shielded)، Aztec |\n| **Mixer / Tumbler** (تجميع إيداعات كثيرين) | **الربط بين العناوين** | — (جدل قانوني) | Tornado Cash |\n\n\\* Monero يجمع ring signatures + Pedersen commitments + stealth addresses لخصوصية كاملة.\n- **Pedersen commitments:** تخفي المبالغ وتسمح للشبكة بالتحقق أن **المدخلات = المخرجات**.\n- **zk-SNARKs (Zcash):** تخفي المرسل والمستقبل والمبلغ، و**nullifiers** تمنع الإنفاق المزدوج.\n- **Range proofs:** براهين **zero-knowledge** أن القيمة الملتزم بها في $[0, 2^{64})$. **بدونها** يلتزم المرسل بمبلغ **سالب** ويخلق عملات من لا شيء. Monero يستعمل **Bulletproofs** (حجم لوغاريتمي).\n- **Stealth addresses:** عناوين **لمرة واحدة** يولّدها المرسل من **المفتاح العام** للمستقبل؛ المستقبل وحده يتعرف عليها بمسح السلسلة **بمفتاحه الخاص** ← لا إعادة استعمال للعناوين.\n\n### 13) التحليل وكشف الهوية\nBitcoin و Ethereum **pseudonymous** لكن **شفافة جنائياً**: كل حركة مسجلة للأبد وتُحلل لاحقاً.\n- **Common-input ownership heuristic:** معاملة بعدة مدخلات موقّعة بمفاتيح مختلفة ← المفاتيح **غالباً لنفس المحفظة** (لأنها تحتاجها كلها لبناء المعاملة). يفشل أمام **CoinJoin** (يخلط مدخلات مستخدمين مختلفين).\n\n### 14) مثال Slippage بالأرقام\n<span class=\"label-extra\">توضيح إضافي</span> مجمع: $x = 1{,}000{,}000$ USDC و $y = 500$ ETH ← $k = 5\\times10^{8}$، السعر $x/y = 2000$ USDC/ETH.\nنشتري **50 ETH**: $y' = 450$ ← $x' = k/450 \\approx 1{,}111{,}111.11$ ← ندفع $x' - x \\approx 111{,}111.11$ USDC.\n- متوسط سعر التنفيذ ≈ **2222.22** بدل **2000** المعروض ← هذا هو **slippage**.\n- السعر بعد الصفقة $x'/y' \\approx 2469.14$.\n**سؤال الدرس:** كلما نقص $y$ زاد $x$ ليبقى $k$ ثابتاً، فيرتفع السعر **أثناء** الصفقة. المتداولون الكبار **يقسمون أوامرهم** أو يستعملون **aggregators** (مثل **1inch**) توزّع على عدة مجمعات.\n\n### 15) Flash loan arbitrage (مثال الدرس)\nETH بـ **2000$** على Uniswap و **2010$** على SushiSwap. في **معاملة واحدة**: اقتراض **1000 ETH** ← شراء على Uniswap ← بيع على SushiSwap (ربح خام **10,000$** قبل الرسوم والـ slippage) ← رد القرض ← الاحتفاظ بالفرق. إذا فشلت أي خطوة ← **كل شيء revert**. **نفس الأداة** تُستعمل بخبث للتلاعب بالأسعار.\n\n### 16) DAO بمشاركة 5% فقط (سؤال الدرس)\n- **الخطر:** مجموعة صغيرة منظمة من كبار الحاملين تمرر مقترحات لمصلحتها = **governance attack**.\n- **مثال (مايو 2023):** مهاجم جمع قوة تصويت **Tornado Cash** ومرر مقترحاً خبيثاً أعطاه **السيطرة على عقد الحوكمة**.\n- **4 حلول:** **delegation** لخبراء موثوقين، **time-locks** (تأخير 24–72 ساعة قبل التنفيذ)، **quorums** (نصاب)، **optimistic governance** (المقترح يمر إلا إذا رُفض بـ veto).\n\n### 17) خطر الـ Composability (سؤال الدرس)\nثغرة في بروتوكول **تنتقل لكل من يعتمد عليه**. إذا استعمل A **سعر** B، وسعر B **قابل للتلاعب بـ flash loan**، فـ A معرّض أيضاً. **الاستراتيجية آمنة بقدر أضعف اعتمادياتها**. المدققون يفحصون **شبكة الاعتماديات كلها** لا عقداً واحداً. هجمات **bZx (2020)** استغلت هذا بالضبط.\n\n### 18) Eclipse في الواقع\n**2015:** باحثون أظهروا هجوماً عملياً على عقد Bitcoin من **عدد قليل من عناوين IP**. ردّ Bitcoin: تغييرات في **اختيار الأقران** و اتصالات **«feeler»**.\n\n### 19) The DAO hack 2016 (60M$)\n- جمع The DAO ~**12 مليون ETH** (150M$).\n- `withdraw()` كانت: (1) تحسب حصة المستدعي، (2) **ترسل ETH**، (3) **تصفّر الرصيد**.\n- عقد المهاجم أطلق **fallback function** أثناء الخطوة 2 واستدعى `withdraw()` **مرة أخرى**؛ الخطوة 3 لم تحدث ← الرصيد لم يتغير.\n- سُحب ~**3.6 مليون ETH** (60M$). المجتمع قام بـ **hard fork** مثير للجدل لعكس السرقة؛ الرافضون استمروا كـ **Ethereum Classic**.\n\n### 20) Parity wallet freeze (نوفمبر 2017، ~150M$ مقفلة)\nمستخدم وجد أن **عقد المكتبة** خلف **587** محفظة multisig من Parity فيه **دالة تهيئة غير محمية**. صار **مالكها** واستدعى **`selfdestruct`** (بالخطأ حسب قوله). كل المحافظ المعتمدة على المكتبة أصبحت **غير قابلة للاستعمال للأبد**.\n**السبب الجذري:** دالة `public` **بلا فحص صلاحية** (access control).\n\n### 21) لماذا تفشل الجسور رغم التدقيق؟ (سؤال الدرس)\n- **التدقيق لحظي**، ليس ضماناً مستمراً.\n- Wormhole: الخطأ في مسار شيفرة **قديم وخاص بسلسلة** يسهل تجاهله.\n- Ronin: فشل **تشغيلي** (phishing وإدارة المفاتيح)، والتدقيق لا يقيّمه.\n- **الأمن = دفاع في العمق:** مراجعة الشيفرة + **أمن تشغيلي** + **مراقبة لحظية** للسحوبات الغريبة + **استجابة للحوادث** + **bug bounties**.\n- multisig حقيقي يحتاج حاملي مفاتيح **مستقلين** في التنظيم والولاية القضائية والممارسات.\n\n### 22) Monero: 3 طبقات\n1. **Ring signatures:** تخفي المرسل بين **16** عضواً.\n2. **Pedersen commitments + Bulletproofs:** تخفي المبلغ وتثبت صحته.\n3. **Stealth addresses:** عنوان جديد لكل دفعة.\nالمراقب يرى فقط أن **عملة ما تحركت**.\n\n### 23) لماذا Zcash أقوى تشفيرياً من Monero؟ (سؤال الدرس)\n- خصوصية Monero **heuristic**: المرسل الحقيقي مخفي بين **15 decoy**، لكن التحليل الإحصائي قد يحدده باحتمال **أكبر من 1/16**.\n- **zk-SNARK لا يكشف شيئاً** عن المدخلات سوى صحتها.\n- **الثمن:** الحساب. و**أقلية فقط** من معاملات Zcash استعملت الـ shielded pool ← وصف «عملة خاصة» **مضلل جزئياً**.\n\n### 24) Tornado Cash: الخصوصية والقانون\n- **Mixer على Ethereum:** إيداع مبلغ ثابت ← **ملاحظة سرية (note)** ← سحب لأي عنوان بتقديم **برهان zero-knowledge** على امتلاك ملاحظة صحيحة، **دون كشف أي إيداع** تقابل.\n- **أغسطس 2022:** وزارة الخزانة الأمريكية (**OFAC**) فرضت عقوبات. **العقد لا يمكن إيقافه** ويستمر، لكن **الموقع أُغلق**، GitHub حذف المستودع، ومزودو **RPC** حجبوا عناوينه.\n- مطوّر حُكم بـ ~**5 سنوات** في هولندا. **2024:** محكمة استئناف أمريكية حكمت أن العقود **غير القابلة للتعديل** ليست «ملكية» قابلة للعقوبة، ورُفعت العقوبات في **2025**؛ الأسئلة القانونية **مفتوحة**.\n- **الخلاصة:** **طبقة البروتوكول تقاوم الرقابة؛ طبقة التطبيق لا.**\n\n### 25) تتبّع أموال Ronin\nبعد اختراق Ronin، تتبعت **Chainalysis** و **Elliptic** الأموال عبر عشرات العناوين والـ mixers، وجُمّد أو استُرجع ~**30M$**.\n"
+ },
+ "reminders": [
+  {
+   "from": "Session 3 (خارج الامتحان)",
+   "title": "Pedersen commitment و ZKP",
+   "src": "course",
+   "md": "**Commitment:** التزام بقيمة **دون كشفها** (hiding) و**دون إمكانية تغييرها** (binding). **Pedersen:** $C = r\\cdot G + v\\cdot H$؛ وهو **جمعي** $C_1 + C_2 = (r_1+r_2)G + (v_1+v_2)H$، فتتحقق الشبكة أن المدخلات = المخرجات **دون رؤية المبالغ**. **ZKP:** إثبات صحة عبارة دون كشف أي شيء آخر (Zcash: zk-SNARKs)."
+  },
+  {
+   "from": "Session 3 (خارج الامتحان)",
+   "title": "Multisig m-of-n",
+   "src": "course",
+   "md": "محفظة تحتاج **m توقيعات من n مفاتيح**. مثال **2-of-3**: مفتاح على الهاتف، مفتاح على hardware wallet، مفتاح في خزنة بنك. لا يكفي اختراق مفتاح واحد، وفقدان مفتاح واحد قابل للاسترجاع."
+  }
+ ],
+ "example": {
+  "title": "مثال محلول: هل هذه الدالة معرّضة لـ re-entrancy؟ (نمط refund في الامتحان)",
+  "src": "exam",
+  "md": "**المسألة:** في امتحان 2025/26 كانت هذه الدالة في عقد `TripFund`:\n```solidity\nfunction refund(uint amount) public {\n    require(contributions[msg.sender] >= amount, \"Insufficient contribution\");\n    contributions[msg.sender] -= amount;\n    payable(msg.sender).transfer(amount);\n}\n```\n1. اشرحها خطوة بخطوة.\n2. هل هي معرّضة لـ re-entrancy؟ لماذا؟\n3. اكتب نسخة **معرّضة** للمقارنة.\n\n**الحل:**\n1. (أ) **Check:** `require` أن مساهمة المستدعي ≥ المبلغ. (ب) **Effect:** طرح المبلغ من مساهمته في الـ mapping. (ج) **Interaction:** إرسال المبلغ إلى `msg.sender`.\n2. **غير معرّضة**: تتبع **checks-effects-interactions**. لو عاد المهاجم واستدعى `refund` أثناء الإرسال، يجد مساهمته **قد نقصت فعلاً**، فيفشل `require` عند تجاوز ما ساهم به.\n3. النسخة المعرّضة: **الإرسال قبل الطرح**:\n```solidity\nfunction refund(uint amount) public {\n    require(contributions[msg.sender] >= amount);\n    (bool ok, ) = msg.sender.call{value: amount}(\"\");  // send first\n    require(ok);\n    contributions[msg.sender] -= amount;                // update after (bug!)\n}\n```\n<span class=\"label-extra\">توضيح إضافي</span> انتبه: في Solidity **0.8 وما بعدها** هذا الطرح المتأخر يفشل بـ **underflow** عندما يعود المهاجم أكثر من مرة، فتُلغى المعاملة كلها ويفشل الهجوم **بالصدفة**. الثغرة تعمل فعلاً مع `= 0` بعد الإرسال (مثال `withdraw` في الدرس)، أو داخل `unchecked`، أو قبل 0.8. القاعدة لا تتغير: **checks-effects-interactions**.\n\n<span class=\"label-extra\">توضيح إضافي</span> (لماذا `transfer` تحمي أيضاً؟ لأنها تمرر **2300 gas** فقط للمستقبل، وهذا لا يكفي لاستدعاء جديد. لكن **الترتيب الصحيح** هو الحماية الأساسية التي يطلبها الدرس.)"
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "Checks-Effects-Interactions: الترتيب الذي يمنع re-entrancy",
+   "nodes": [
+    {
+     "t": "Checks",
+     "d": "require(...)"
+    },
+    {
+     "t": "Effects",
+     "d": "تحديث الحالة أولاً"
+    },
+    {
+     "t": "Interactions",
+     "d": "إرسال / استدعاء خارجي أخيراً"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "Flash loan: كله في معاملة واحدة، وأي فشل = revert للكل",
+   "nodes": [
+    {
+     "t": "Borrow",
+     "d": "بلا ضمان"
+    },
+    {
+     "t": "Use",
+     "d": "arbitrage / swap"
+    },
+    {
+     "t": "Repay + fee",
+     "d": "في نفس المعاملة"
+    },
+    {
+     "t": "أو Revert",
+     "d": "كأنه لم يحدث"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "t": "dApp",
+   "d": "تطبيق لامركزي مبني على عقود ذكية"
+  },
+  {
+   "t": "DeFi",
+   "d": "خدمات مالية كعقود ذكية بلا وسيط"
+  },
+  {
+   "t": "Stablecoin",
+   "d": "توكن مربوط بالدولار (DAI، USDC، USDT)"
+  },
+  {
+   "t": "DEX / AMM",
+   "d": "منصة تبادل لامركزية / صانع سوق آلي x·y=k"
+  },
+  {
+   "t": "Liquidity pool",
+   "d": "مجمع سيولة من توكنين"
+  },
+  {
+   "t": "Slippage",
+   "d": "فرق السعر المعروض عن سعر التنفيذ"
+  },
+  {
+   "t": "Liquidation",
+   "d": "تصفية مركز ناقص الضمان تلقائياً"
+  },
+  {
+   "t": "Flash loan",
+   "d": "قرض بلا ضمان يُرد في نفس المعاملة"
+  },
+  {
+   "t": "Arbitrage",
+   "d": "الربح من فرق السعر بين سوقين"
+  },
+  {
+   "t": "NFT",
+   "d": "توكن فريد غير قابل للاستبدال"
+  },
+  {
+   "t": "DAO",
+   "d": "منظمة تُحكم بعقود وتصويت on-chain"
+  },
+  {
+   "t": "Governance attack",
+   "d": "تمرير مقترح خبيث بقوة تصويت مركزة"
+  },
+  {
+   "t": "Composability",
+   "d": "استدعاء أي بروتوكول لأي آخر في نفس المعاملة"
+  },
+  {
+   "t": "Eclipse attack",
+   "d": "عزل عقدة بملء اتصالاتها بأقران خبيثة"
+  },
+  {
+   "t": "Long-range attack",
+   "d": "تاريخ بديل بمفاتيح مدقق قديم (PoS)"
+  },
+  {
+   "t": "Weak subjectivity",
+   "d": "أخذ checkpoint حديث موثوق قبل المزامنة"
+  },
+  {
+   "t": "Re-entrancy",
+   "d": "عودة الاستدعاء قبل تحديث الحالة"
+  },
+  {
+   "t": "Checks-effects-interactions",
+   "d": "افحص، حدّث، ثم تفاعل"
+  },
+  {
+   "t": "selfdestruct",
+   "d": "أمر يحذف العقد (Parity 2017)"
+  },
+  {
+   "t": "Formal verification",
+   "d": "إثبات رياضي لخصائص العقد"
+  },
+  {
+   "t": "Time-lock",
+   "d": "تأخير إلزامي قبل تنفيذ الترقية"
+  },
+  {
+   "t": "Bug bounty",
+   "d": "مكافأة الإبلاغ المسؤول عن الثغرات"
+  },
+  {
+   "t": "Bridge",
+   "d": "جسر بين سلسلتين يحفظ أصولاً مقفلة"
+  },
+  {
+   "t": "Ring signature",
+   "d": "توقيع باسم مجموعة يخفي الموقّع"
+  },
+  {
+   "t": "Range proof / Bulletproofs",
+   "d": "إثبات أن المبلغ في [0, 2⁶⁴)"
+  },
+  {
+   "t": "Stealth address",
+   "d": "عنوان لمرة واحدة من مفتاح المستقبل العام"
+  },
+  {
+   "t": "Nullifier",
+   "d": "قيمة تمنع الإنفاق المزدوج في Zcash"
+  },
+  {
+   "t": "Mixer",
+   "d": "يكسر الربط بين الإيداع والسحب"
+  },
+  {
+   "t": "Pseudonymous",
+   "d": "باسم مستعار لكن شفاف جنائياً"
+  },
+  {
+   "t": "CoinJoin",
+   "d": "خلط مدخلات مستخدمين في معاملة واحدة"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "منصات dApps",
+   "count": "3 منصات",
+   "remember": "1. **EOS/EOSIO:** ألعاب واجتماعي؛ **مجاني للمستخدم** (المطور يرهن EOS لـ CPU/NET/RAM).\n2. **BNB Smart Chain:** DeFi رخيص؛ **PancakeSwap**؛ **توافق EVM كامل**.\n3. **Polkadot:** سلاسل متخصصة **تتواصل**؛ رسائل بين السلاسل.",
+   "exam": "EOS/EOSIO targets games and social dApps with free transactions for users (developers stake EOS to rent CPU, NET and RAM). BNB Smart Chain offers cheap DeFi with full EVM compatibility (e.g., PancakeSwap). Polkadot hosts specialized interoperating chains with cross-chain messaging.",
+   "hook": "**«مجاني، رخيص، متصل».**",
+   "one": "كل منصة تبيع ميزة: مجانية، رخص، أو تواصل."
+  },
+  {
+   "id": "m2",
+   "title": "DeFi",
+   "count": "تعريف + 6 مكونات",
+   "remember": "- خدمات مالية **كعقود ذكية** على سلسلة عامة، **بلا وسيط**، **بلا إذن**.\n- **Stablecoins** (DAI، USDC، USDT)، **DEX/AMM** (Uniswap، Curve، dYdX)، **Yield farming** (Yearn)، **Lending** (Aave، Compound)، **Derivatives** (Synthetix، GMX)، **Insurance** (Nexus Mutual).\n- ذروة **> 250 مليار $** (نوفمبر 2021).",
+   "exam": "DeFi is the set of financial services (trading, lending, derivatives, stablecoins) implemented as smart contracts on public blockchains, without custodian, bank or broker; access is permissionless through wallets. Its components include stablecoins, DEXs/AMMs, yield farming, lending/borrowing, derivatives and insurance.",
+   "hook": "**بنك كامل بلا موظفين.**",
+   "one": "DeFi = مالية بالعقود بدل البنوك."
+  },
+  {
+   "id": "m3",
+   "title": "AMM و Slippage",
+   "count": "صيغة + تعريف",
+   "remember": "- $x \\cdot y = k$ ($k$ ثابت بعد كل صفقة، دون الرسوم).\n- شراء $y$ ← $y$ ينقص، $x$ يزيد ← السعر $x/y$ **يرتفع**.\n- **Slippage:** سعر التنفيذ أسوأ من المعروض.\n- الحل: **تقسيم الأوامر** أو **aggregators** (1inch).",
+   "exam": "An Automated Market Maker is a smart contract holding a liquidity pool of two tokens priced by the constant product invariant x · y = k. Buying y removes it from the pool and raises its price x/y during the trade, so the execution price is worse than the quoted price: this is slippage.",
+   "hook": "**أرجوحة: كلما أخذت من طرف، ارتفع ثمنه.**",
+   "one": "الصفقة الكبيرة تحرك السعر ضدك."
+  },
+  {
+   "id": "m4",
+   "title": "الإقراض و Flash loan",
+   "count": "قاعدتان",
+   "remember": "- **Aave:** فائدة **خوارزمية** ترتفع مع الاستعمال ($base + s\\cdot \\frac{borrowed}{deposited}$)؛ **تصفية تلقائية** للمراكز ناقصة الضمان.\n- **Flash loan:** قرض **بلا ضمان**، يُقترض ويُرد **في نفس المعاملة**؛ وإلا **revert** للكل (**ذرّية**).\n- استعمال: arbitrage؛ واستعمال خبيث: **التلاعب بالأسعار**.",
+   "exam": "A flash loan is an uncollateralized loan that must be borrowed and repaid within the same transaction; if repayment plus fee does not occur, the whole transaction reverts as if the loan never existed. It relies on transaction atomicity and is used for arbitrage, but also maliciously for price manipulation.",
+   "hook": "**قرض الدقيقة: ترجعه قبل أن تغادر، وإلا يُمحى كل شيء.**",
+   "one": "الذرّية تجعل القرض بلا ضمان ممكناً."
+  },
+  {
+   "id": "m5",
+   "title": "DAO والحوكمة",
+   "count": "تعريف + 4 حلول",
+   "remember": "- **DAO:** حكم بعقود + **تصويت on-chain** لحاملي توكن الحوكمة؛ التنفيذ **تلقائي**.\n- مثال: **MakerDAO** (MKR يحكم DAI).\n- **Governance attack:** مشاركة ضعيفة ← أقلية منظمة تمرر مقترحات (Tornado Cash، مايو 2023).\n- **حلول:** delegation، **time-locks** (24–72 س)، **quorums**، optimistic governance.",
+   "exam": "A DAO is governed through smart contracts and on-chain voting by governance-token holders; passed proposals are executed automatically (e.g., MakerDAO governing DAI). With low participation, a small organized group can pass self-serving proposals (governance attack); mitigations are delegation, time-locks, quorums and optimistic governance.",
+   "hook": "**برلمان بلا رئيس، والقانون ينفذ نفسه.**",
+   "one": "قوة الـ DAO في المشاركة، وضعفها في غيابها."
+  },
+  {
+   "id": "m6",
+   "title": "Composability",
+   "count": "تعريف + خطر",
+   "remember": "- كل البروتوكولات تتشارك **نفس الحالة** ← أي بروتوكول **يستدعي أي آخر في نفس المعاملة، بلا إذن** (Yearn).\n- **الخطر:** الثغرة **تنتقل** لكل من يعتمد ← **آمن بقدر أضعف اعتمادية** (bZx 2020).",
+   "exam": "Composability (money legos): since all DeFi protocols share the same world state, any protocol can call any other in the same transaction without permission. Its risk is that a vulnerability propagates to every dependent protocol: a strategy is only as secure as its weakest dependency.",
+   "hook": "**مكعبات ليغو: إن انكسر مكعب في الأسفل، سقط البرج.**",
+   "one": "الترابط قوة وعدوى في آن واحد."
+  },
+  {
+   "id": "m7",
+   "title": "تصنيف الهجمات",
+   "count": "3 مستويات × 5",
+   "remember": "- **Protocol:** 51%، Sybil، **Eclipse**، Selfish mining، **Long-range** (PoS).\n- **Smart contract:** **Re-entrancy**، Overflow/Underflow، Flash loan attack، **Access control bug**، Rug pull.\n- **Economic:** MEV، **Oracle manipulation**، **Governance**، **Bridge exploit**، Wash trading.",
+   "exam": "Blockchain attacks span three layers: protocol-level (51%, Sybil, eclipse, selfish mining, long-range in PoS), smart contract (re-entrancy, integer overflow/underflow, flash loan attacks, access control bugs, rug pulls) and economic (MEV/front-running, oracle manipulation, governance attacks, bridge exploits, wash trading). Each requires different defences.",
+   "hook": "**القواعد، الشيفرة، المال.**",
+   "one": "الهجمات في كل طبقة، فالدفاع في كل طبقة."
+  },
+  {
+   "id": "m8",
+   "title": "Eclipse و Long-range",
+   "count": "2 هجومان",
+   "remember": "- **Eclipse:** ملء اتصالات الضحية بأقران خبيثة ← **عزلها** ← سلسلة مزيفة. **دفاع:** أقران عشوائيون + حد لكل IP range.\n- **Long-range (PoS):** **مفاتيح مدقق قديم** ← تاريخ بديل يبدو صحيحاً. **مستحيل في PoW**. **دفاع:** **weak subjectivity** (checkpoint حديث موثوق).",
+   "exam": "In an eclipse attack, the adversary fills a victim node's connections with its own peers, isolating it and feeding it a false chain; defences are random peer selection and limits per IP range. In a long-range attack (PoS), old keys of a former large validator are used to build an alternative history from an old checkpoint; Ethereum's defence is weak subjectivity (syncing from a recent trusted checkpoint).",
+   "hook": "**Eclipse = كسوف: القمر يحجب الشمس عن عقدتك.**",
+   "one": "اعزل العقدة تكذب عليها؛ امتلك مفاتيح قديمة تعيد كتابة الماضي."
+  },
+  {
+   "id": "m9",
+   "star": true,
+   "title": "Re-entrancy و CEI",
+   "count": "تعريف + الحل",
+   "remember": "- العقد **يرسل قبل أن يحدّث** حالته ← المستقبل **يعود** ويستدعي الدالة **مكرراً** ← يسحب في كل مرة.\n- **The DAO 2016:** ~3.6M ETH (60M$) ← hard fork ← **Ethereum Classic**.\n- **الحل: Checks → Effects → Interactions** (حدّث الحالة **قبل** الإرسال).",
+   "exam": "A re-entrancy attack occurs when a contract sends Ether or calls an external contract before updating its own state: the receiver calls back into the function recursively and drains funds (The DAO, 2016, ~60M USD). The fix is the checks-effects-interactions pattern: check conditions, update state, and only then interact with external addresses.",
+   "hook": "**اشطب اسمه من الدفتر، ثم أعطه المال.**",
+   "one": "الحالة أولاً، الإرسال أخيراً."
+  },
+  {
+   "id": "m10",
+   "title": "الدفاعات",
+   "count": "4 دفاعات",
+   "remember": "1. **Formal verification:** إثبات رياضي لخاصية دائمة.\n2. **Time-locks:** 48–72 س قبل التنفيذ.\n3. **Multisig m-of-n:** بمفاتيح **مستقلة فعلاً**.\n4. **Bug bounties.**\n- **Parity 2017:** دالة `public` بلا access control ← `selfdestruct` ← ~150M$ مقفلة.",
+   "exam": "Defences: formal verification (mathematical proof that a property always holds), time-locks (48–72 h delay before upgrades so users can exit), multisig wallets (m-of-n, with truly independent keys) and bug bounties. The Parity freeze (2017) shows the cost of a public function without an access-control check.",
+   "hook": "**«أثبت، أخّر، وزّع، كافئ».**",
+   "one": "الدفاع في العمق: لا دفاع واحد يكفي."
+  },
+  {
+   "id": "m11",
+   "title": "الجسور",
+   "count": "2 مثالان + الدرس",
+   "remember": "- ~**2 مليار $** خسائر في 2022.\n- **Wormhole (320M$):** تعليمة **deprecated** ← رسائل مزورة **بلا توقيعات الحراس** ← 120,000 wETH بلا غطاء.\n- **Ronin (625M$):** 5-of-9 لكن **5 مفاتيح عند منظمة واحدة** + **phishing**؛ 6 أيام بلا اكتشاف.\n- **التدقيق لحظي** ← دفاع في العمق + أمن تشغيلي + مراقبة.",
+   "exam": "Bridges hold large custodied pools and are the weakest link (~2 billion USD lost in 2022). Wormhole (320M USD) failed in its own signature verification (a deprecated instruction allowed forged messages); Ronin (625M USD) had a 5-of-9 multisig whose keys were effectively controlled by one organization and compromised by phishing. Audits are point-in-time, so defence in depth is needed.",
+   "hook": "**الجسر يحرس كنزاً، فكل اللصوص يقصدونه.**",
+   "one": "multisig بلا مفاتيح مستقلة = مفتاح واحد."
+  },
+  {
+   "id": "m12",
+   "star": true,
+   "title": "تقنيات الخصوصية",
+   "count": "4 + 2",
+   "remember": "1. **Confidential Txs** (Pedersen): تخفي **المبلغ**.\n2. **Ring signatures:** تخفي **المرسل**.\n3. **zk-SNARKs:** تخفي **كل شيء**؛ **nullifiers** ضد الإنفاق المزدوج.\n4. **Mixers:** تكسر **الربط** بين العناوين.\n- **Range proofs:** المبلغ في $[0, 2^{64})$ (ضد المبالغ السالبة؛ Bulletproofs).\n- **Stealth addresses:** عنوان لمرة واحدة.",
+   "exam": "Privacy techniques: confidential transactions with Pedersen commitments hide amounts; ring signatures hide the sender among decoys; zk-SNARKs (Zcash) hide sender, receiver and amount while proving validity (nullifiers prevent double spending); mixers break address linkability. Range proofs prove a committed value lies in [0, 2^64), and stealth addresses are one-time addresses derived from the recipient's public key.",
+   "hook": "**ظرف للمبلغ، قناع للمرسل، شهادة بلا تفاصيل، وزحام يضيّع الأثر.**",
+   "one": "كل تقنية تخفي جزءاً، و zk-SNARK يخفي الكل."
+  },
+  {
+   "id": "m13",
+   "title": "Monero مقابل Zcash",
+   "count": "مقارنة من 2",
+   "remember": "- **Monero:** ring (16) + Pedersen/Bulletproofs + stealth ← خصوصية **heuristic** (احتمال كشف > 1/16).\n- **Zcash:** zk-SNARK **لا يكشف شيئاً** ← أقوى تشفيرياً، لكن **مكلف** و**أقلية** تستعمل الـ shielded pool.",
+   "exam": "Monero combines ring signatures (16 members), Pedersen commitments with Bulletproofs and stealth addresses, but its sender privacy is heuristic (statistical analysis can beat 1/16). Zcash's zk-SNARKs reveal nothing beyond validity, so they are cryptographically stronger, at a computational cost; only a minority of Zcash transactions use the shielded pool.",
+   "hook": "**Monero يخبئك في الزحام، Zcash يجعلك غير مرئي.**",
+   "one": "الإخفاء بين decoys أضعف من البرهان الصفري."
+  },
+  {
+   "id": "m14",
+   "title": "Tornado Cash والتحليل",
+   "count": "مثال + heuristic",
+   "remember": "- **Tornado Cash:** إيداع ثابت ← note سرية ← سحب ببرهان ZK.\n- **OFAC 2022:** العقد يستمر، لكن الموقع و GitHub و RPC حُجبت ← **البروتوكول يقاوم الرقابة، التطبيق لا**.\n- **Pseudonymous ≠ anonymous:** شفافية جنائية (Chainalysis، Elliptic).\n- **Common-input heuristic:** مدخلات متعددة = نفس المحفظة؛ يفشل أمام **CoinJoin**.",
+   "exam": "Bitcoin and Ethereum are pseudonymous but forensically transparent: analysts cluster addresses with the common-input ownership heuristic (several inputs in one transaction probably belong to the same wallet), which fails against CoinJoin. Tornado Cash, an Ethereum mixer using zero-knowledge proofs, kept running after the 2022 sanctions: the protocol layer resists censorship, the application layer does not.",
+   "hook": "**القناع يخفي الوجه، لكن الآثار على الرمل تبقى.**",
+   "one": "الاسم المستعار ليس إخفاءً للهوية."
+  }
+ ],
+ "mistakes": [
+  "الظن أن الـ flash loan يحتاج **ضماناً**: لا، الضمان هو **الذرّية** (يُرد في نفس المعاملة أو revert).",
+  "الإرسال **قبل** تحديث الرصيد في دالة سحب: ثغرة **re-entrancy**.",
+  "القول إن Long-range attack ممكن في **PoW**: هو خاص بـ **PoS**.",
+  "الظن أن multisig **5-of-9** آمن دائماً: إذا كانت المفاتيح عند جهة واحدة فهو مفتاح واحد (Ronin).",
+  "القول إن ring signatures تخفي **المبلغ**: تخفي **المرسل**؛ المبلغ تخفيه Pedersen commitments.",
+  "القول إن Bitcoin **مجهول الهوية (anonymous)**: هو **pseudonymous** وشفاف جنائياً.",
+  "الظن أن التدقيق **ضمان دائم**: هو مراجعة **لحظية**.",
+  "نسيان **range proofs**: بدونها يُخلق مال من مبالغ سالبة."
+ ],
+ "think": [
+  {
+   "q": "في $x \\cdot y = k$، ماذا يحدث للسعر عندما تشتري صفقة كبيرة أغلب توكنات y؟",
+   "a": "y ينقص و x يزيد ليبقى k ثابتاً، فيرتفع السعر x/y **أثناء** الصفقة ← سعر التنفيذ أسوأ من المعروض (slippage). الحل: تقسيم الأوامر أو aggregators مثل 1inch."
+  },
+  {
+   "q": "DAO يحكم بروتوكولاً بالمليارات، لكن 5% فقط من التوكنات تصوّت. ما الخطر وما الحل؟",
+   "a": "governance attack (Tornado Cash 2023). الحلول: delegation، time-locks، quorums، optimistic governance."
+  },
+  {
+   "q": "ما خطر الـ composability؟",
+   "a": "الثغرة تنتقل لكل من يعتمد على البروتوكول (سعر قابل للتلاعب بـ flash loan). الأمن بقدر أضعف اعتمادية؛ التدقيق يشمل شبكة الاعتماديات (bZx 2020)."
+  },
+  {
+   "q": "لماذا تفشل الجسور رغم التدقيق؟",
+   "a": "التدقيق لحظي؛ Wormhole خطأ في مسار قديم، Ronin فشل تشغيلي (phishing). نحتاج دفاعاً في العمق ومفاتيح مستقلة."
+  },
+  {
+   "q": "لماذا يُعد Zcash أقوى تشفيرياً من Monero؟",
+   "a": "Monero يخفي المرسل بين 15 decoy (heuristic، قابل للتحليل الإحصائي)، أما zk-SNARK فلا يكشف شيئاً سوى الصحة."
+  }
+ ],
+ "check": [
+  {
+   "id": "bc-08-q1",
+   "type": "mcq",
+   "q": "In an AMM with x · y = k, what happens to the price of y when a large trade buys y?",
+   "options": [
+    "It stays constant",
+    "It decreases",
+    "It rises during the trade (slippage)",
+    "It becomes zero"
+   ],
+   "answer": 2,
+   "explain": "y ينقص و x يزيد ← x/y يرتفع."
+  },
+  {
+   "id": "bc-08-q2",
+   "type": "short",
+   "q": "Define a flash loan and the blockchain property it relies on.",
+   "model": "An uncollateralized loan borrowed and repaid within the same transaction; if repayment plus fee does not happen, the whole transaction reverts. It relies on the atomicity of transactions.",
+   "explain": "الذرّية هي الضمان."
+  },
+  {
+   "id": "bc-08-q3",
+   "type": "mcq",
+   "q": "Which statements about Zero-Knowledge Proofs are correct?",
+   "options": [
+    "They guarantee consensus",
+    "They always require interaction",
+    "They allow proving knowledge without revealing the secret, and enhance privacy",
+    "They encrypt every transaction"
+   ],
+   "answer": 2,
+   "explain": "⭐ السؤال 2 في امتحان 2025/26 (الصحيح: B و C هناك)."
+  },
+  {
+   "id": "bc-08-q4",
+   "type": "short",
+   "q": "What is a re-entrancy attack and how is it prevented?",
+   "model": "A contract sends Ether / calls an external contract before updating its state; the receiver calls back recursively and drains funds (The DAO 2016). Prevention: checks-effects-interactions — update state before the external call.",
+   "explain": "اشطب ثم ادفع."
+  },
+  {
+   "id": "bc-08-q5",
+   "type": "mcq",
+   "q": "A long-range attack targets:",
+   "options": [
+    "PoW blockchains",
+    "PoS blockchains using old validator keys",
+    "Layer 2 rollups only",
+    "Mempools"
+   ],
+   "answer": 1,
+   "explain": "مستحيل في PoW؛ الدفاع weak subjectivity."
+  },
+  {
+   "id": "bc-08-q6",
+   "type": "mcq",
+   "q": "In an eclipse attack, the attacker:",
+   "options": [
+    "Controls 51% of the hash rate",
+    "Fills a victim node's connections with its own peers to isolate it",
+    "Front-runs DEX trades",
+    "Steals private keys by phishing"
+   ],
+   "answer": 1,
+   "explain": "الدفاع: اختيار أقران عشوائي + حد لكل IP range."
+  },
+  {
+   "id": "bc-08-q7",
+   "type": "mcq",
+   "q": "Which privacy technique hides the sender among a group of decoys?",
+   "options": [
+    "Pedersen commitments",
+    "Ring signatures",
+    "Range proofs",
+    "Bloom filters"
+   ],
+   "answer": 1,
+   "explain": "Pedersen تخفي المبلغ، و zk-SNARK تخفي الكل."
+  },
+  {
+   "id": "bc-08-q8",
+   "type": "tf",
+   "q": "Without range proofs, a sender could commit to a negative amount and create coins from nothing.",
+   "answer": true,
+   "explain": "لذلك نثبت أن القيمة في [0, 2⁶⁴)."
+  },
+  {
+   "id": "bc-08-q9",
+   "type": "mcq",
+   "q": "What was the root cause of the Ronin bridge hack?",
+   "options": [
+    "A re-entrancy bug",
+    "Integer overflow",
+    "A 5-of-9 multisig whose keys were effectively controlled by one organization, compromised by phishing",
+    "A 51% attack"
+   ],
+   "answer": 2,
+   "explain": "فشل تشغيلي، لا خطأ في الشيفرة."
+  },
+  {
+   "id": "bc-08-q10",
+   "type": "short",
+   "q": "Name the four defences listed in the course.",
+   "model": "Formal verification, time-locks (48–72 h), multisig wallets with independent keys, bug bounties.",
+   "explain": "«أثبت، أخّر، وزّع، كافئ»."
+  },
+  {
+   "id": "bc-08-q11",
+   "type": "mcq",
+   "q": "What is composability's main security risk?",
+   "options": [
+    "Higher gas costs",
+    "A vulnerability in one protocol propagates to all dependent protocols",
+    "Slower block times",
+    "Loss of decentralization"
+   ],
+   "answer": 1,
+   "explain": "آمن بقدر أضعف اعتمادية."
+  },
+  {
+   "id": "bc-08-q12",
+   "type": "tf",
+   "q": "Bitcoin is anonymous: transactions cannot be linked to the same user.",
+   "answer": false,
+   "explain": "pseudonymous وشفاف جنائياً (common-input heuristic)."
+  },
+  {
+   "id": "bc-08-q13",
+   "type": "mcq",
+   "q": "In a DAO, how are passed proposals executed?",
+   "options": [
+    "By an administrator",
+    "Automatically by smart contracts after on-chain voting",
+    "By the miners",
+    "Off-chain by a board"
+   ],
+   "answer": 1,
+   "explain": "MakerDAO: التصويت يحدّث العقد بلا مدير."
+  },
+  {
+   "id": "bc-08-q14",
+   "type": "mcq",
+   "q": "Which attack belongs to the economic layer of the taxonomy?",
+   "options": [
+    "Eclipse attack",
+    "Re-entrancy",
+    "Oracle manipulation",
+    "Long-range attack"
+   ],
+   "answer": 2,
+   "explain": "Economic: MEV، oracle، governance، bridge، wash trading."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "3 منصات dApps",
+   "back": "EOS (مجاني) · BNB Smart Chain (رخيص، EVM) · Polkadot (تواصل)"
+  },
+  {
+   "front": "DeFi",
+   "back": "مالية كعقود ذكية، بلا وسيط، بلا إذن"
+  },
+  {
+   "front": "AMM",
+   "back": "x · y = k"
+  },
+  {
+   "front": "Slippage",
+   "back": "سعر التنفيذ أسوأ من المعروض"
+  },
+  {
+   "front": "Flash loan",
+   "back": "بلا ضمان، يُرد في نفس المعاملة أو revert"
+  },
+  {
+   "front": "Axie Infinity",
+   "back": "play-to-earn ← death spiral"
+  },
+  {
+   "front": "DAO",
+   "back": "تصويت on-chain + تنفيذ تلقائي؛ MakerDAO"
+  },
+  {
+   "front": "حلول الحوكمة",
+   "back": "delegation · time-locks · quorums · optimistic"
+  },
+  {
+   "front": "Composability",
+   "back": "money legos؛ الثغرة تنتقل"
+  },
+  {
+   "front": "3 مستويات هجمات",
+   "back": "Protocol · Smart contract · Economic"
+  },
+  {
+   "front": "Eclipse",
+   "back": "عزل العقدة؛ أقران عشوائيون + حد IP"
+  },
+  {
+   "front": "Long-range",
+   "back": "PoS، مفاتيح قديمة؛ weak subjectivity"
+  },
+  {
+   "front": "Re-entrancy",
+   "back": "إرسال قبل تحديث؛ The DAO 2016"
+  },
+  {
+   "front": "CEI",
+   "back": "Checks → Effects → Interactions"
+  },
+  {
+   "front": "Parity 2017",
+   "back": "init بلا access control → selfdestruct"
+  },
+  {
+   "front": "4 دفاعات",
+   "back": "formal verification · time-lock · multisig · bug bounty"
+  },
+  {
+   "front": "Wormhole / Ronin",
+   "back": "توقيعات مزورة 320M$ / مفاتيح منظمة واحدة 625M$"
+  },
+  {
+   "front": "4 خصوصية",
+   "back": "Pedersen (مبلغ) · Ring (مرسل) · zk-SNARK (كل شيء) · Mixer (ربط)"
+  },
+  {
+   "front": "Range proof",
+   "back": "القيمة في [0, 2⁶⁴)؛ Bulletproofs"
+  },
+  {
+   "front": "Stealth address",
+   "back": "عنوان لمرة واحدة من pk المستقبل"
+  },
+  {
+   "front": "Common-input heuristic",
+   "back": "مدخلات متعددة = محفظة واحدة؛ يفشل مع CoinJoin"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "§1 dApp platforms table (EOS, BNB Smart Chain, Polkadot)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "§2 DeFi definition + Figure 1 ecosystem",
+   "where": "الشرح 2، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "§2.1 AMM x·y=k + Think: slippage",
+   "where": "الشرح 3، ← أعمق 14، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "§2.2 Aave rate formula + liquidation + flash loan definition",
+   "where": "الشرح 4، المخطط 2، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "§2.2 Flash loan arbitrage example",
+   "where": "← أعمق 15",
+   "ok": true
+  },
+  {
+   "src": "§3 Axie Infinity + DAO definition + MakerDAO",
+   "where": "الشرح 5، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "§3 Think: 5% voting (Tornado Cash 2023, 4 mitigations)",
+   "where": "← أعمق 16، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "§4 Composability (Yearn) + Think: security risk (bZx)",
+   "where": "الشرح 6، ← أعمق 17، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "§5 Attack taxonomy (Figure 2)",
+   "where": "الشرح 7، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "§6 Sybil + Eclipse (2015) + Long-range (weak subjectivity)",
+   "where": "الشرح 8، ← أعمق 18، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "§7 Re-entrancy + The DAO hack + Listing 1 (CEI)",
+   "where": "الشرح 9، ← أعمق 19، المخطط 1، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "§7 Parity wallet freeze",
+   "where": "← أعمق 20، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "§8 Defences (4)",
+   "where": "الشرح 10، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "§9 Bridges: Wormhole + Ronin + Think: audits",
+   "where": "الشرح 11، ← أعمق 21، للحفظ 11",
+   "ok": true
+  },
+  {
+   "src": "§10 Figure 3 privacy techniques + range proofs + stealth addresses",
+   "where": "الشرح 12، للحفظ 12",
+   "ok": true
+  },
+  {
+   "src": "§10 Monero 3 layers + Think: Zcash vs Monero",
+   "where": "← أعمق 22–23، للحفظ 13",
+   "ok": true
+  },
+  {
+   "src": "§10 Tornado Cash + OFAC sanctions",
+   "where": "← أعمق 24، للحفظ 14",
+   "ok": true
+  },
+  {
+   "src": "§11 Analytics (Ronin tracing) + common-input heuristic",
+   "where": "الشرح 13، ← أعمق 25، للحفظ 14",
+   "ok": true
+  },
+  {
+   "src": "Session summary",
+   "where": "الفكرة في سطرين",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "شيفرة Listing 1 (النسختان) **تُرجمت بـ solc 0.8.28 بلا أخطاء** داخل عقد تجربة.",
+  "أرقام مثال الـ slippage (1,000,000 USDC و 500 ETH) من صنعنا، وحُسبت آلياً.",
+  "ملاحظة `transfer` و 2300 gas في المثال المحلول توضيح إضافي، ليست في الدرس."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "ماذا نبني بالعقود؟ **DeFi** و **DAO** وتطبيقات مترابطة. وما الذي يفشل؟ هجمات على البروتوكول والعقود والاقتصاد والجسور. والاسم المستعار **ليس** إخفاءً للهوية.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "Checks-Effects-Interactions: الترتيب الذي يمنع re-entrancy",
+    "items": [
+     {
+      "t": "Checks",
+      "d": "require(...)"
+     },
+     {
+      "t": "Effects",
+      "d": "تحديث الحالة أولاً"
+     },
+     {
+      "t": "Interactions",
+      "d": "إرسال / استدعاء خارجي أخيراً"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Flash loan: كله في معاملة واحدة، وأي فشل = revert للكل",
+    "items": [
+     {
+      "t": "Borrow",
+      "d": "بلا ضمان"
+     },
+     {
+      "t": "Use",
+      "d": "arbitrage / swap"
+     },
+     {
+      "t": "Repay + fee",
+      "d": "في نفس المعاملة"
+     },
+     {
+      "t": "أو Revert",
+      "d": "كأنه لم يحدث"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "الظن أن الـ flash loan يحتاج **ضماناً**: لا، الضمان هو **الذرّية** (يُرد في نفس المعاملة أو revert).",
+   "الإرسال **قبل** تحديث الرصيد في دالة سحب: ثغرة **re-entrancy**.",
+   "القول إن Long-range attack ممكن في **PoW**: هو خاص بـ **PoS**."
+  ],
+  "lesson": [
+   {
+    "h": "المالية اللامركزية و AMM",
+    "md": "خدمات مالية بالعقود بلا وسيط ولا إذن. والـ AMM يحافظ على $x \\cdot y = k$، فشراء كمية كبيرة يرفع السعر ضدك، وهذا هو الـ **slippage**."
+   },
+   {
+    "h": "Flash loan",
+    "md": "قرض **بلا ضمان** يُقترض ويُرد في **نفس المعاملة**، وإلا تُلغى المعاملة كلها. الذرّية هي التي تجعله ممكناً، ويُستعمل للمراجحة وأيضاً للهجمات.",
+    "v": 1
+   },
+   {
+    "h": "الـ DAO والترابط",
+    "md": "الـ DAO حكم بالتصويت على السلسلة والتنفيذ تلقائي، وضعفه في قلة المشاركة. والترابط بين البروتوكولات قوة وعدوى معاً: البروتوكول آمن بقدر أضعف ما يعتمد عليه."
+   },
+   {
+    "h": "الهجمات",
+    "md": "على البروتوكول: 51% و Sybil و Eclipse و Long-range. وعلى العقود: re-entrancy والفيضان وخطأ الصلاحيات. وعلى الاقتصاد: MEV والتلاعب بالـ oracle والحوكمة والجسور."
+   },
+   {
+    "h": "Re-entrancy",
+    "md": "العقد يرسل المال **قبل** أن يحدّث رصيدك، فيعود المستقبل ويسحب مرة أخرى. هكذا ضاع حوالي 60 مليون دولار في The DAO. والحل الترتيب: Checks ثم Effects ثم Interactions.",
+    "v": 0
+   },
+   {
+    "h": "الخصوصية",
+    "md": "الالتزام Pedersen يخفي **المبلغ**، و ring signatures تخفي **المرسل**، و zk-SNARK يخفي **كل شيء**، والـ mixers تكسر الربط بين العناوين. و Monero أضعف من Zcash لأنه يخفي بين decoys."
+   }
+  ]
+ }
+}

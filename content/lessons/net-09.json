@@ -1,0 +1,703 @@
+{
+ "id": "net-09",
+ "module": "net",
+ "n": 9,
+ "title": "التوجيه في IoT و RPL: التصنيفات، DODAG، الرتبة، DIO/DAO/DIS و Trickle",
+ "titleSrc": "Routing in IoT (motivations, evaluation criteria, flat vs hierarchical, data-centric vs location-based, proactive/reactive/hybrid, requirements, taxonomies by route creation, structure, mobility, sinks, energy, data type, preparation, network characteristics) and RPL (definition, DODAG, LBR, objective function, DIO/DAO/DIS, DIO/DAO contents, metrics RFC 6551, joining, instances, downward routes, upward vs downward, MTR, storing/non-storing, rank) — Cours_04 slides 101–126",
+ "source": {
+  "file": "Cours_04.pptx",
+  "pages": "slides 101–126",
+  "teacher": "files-2025-26",
+  "label": "Cours 04 · 101–126"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "comparisons",
+  "process"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**في امتحان 2025/26:** QCM 8: «في RPL، أي خوارزمية تتحكم في **توقيت وتكرار** رسائل التحكم؟» ← **Trickle Timer** (وليس Dijkstra). الدرس يذكر Trickle **في سطر واحد** (الشريحة 119)، لذلك شرحناه أكثر في «توضيح إضافي». واحتمال كبير لأسئلة **DIO/DAO/DIS** و **upward/downward** و **rank**.",
+ "idea": "التوجيه في IoT يختار المسار مع **أقل طاقة**. البروتوكول الرئيسي هو **RPL** (RFC 6550): **proactive، distance-vector**، يبني شجرة بلا حلقات اسمها **DODAG** جذرها **LBR** (البوابة). الجذر يرسل **DIO** إلى الأسفل؛ كل عقدة تختار **أباً مفضلاً** بـ **Objective Function** وتحسب **Rank** (بعدها عن الجذر، وهو يمنع الحلقات). **DAO** يصعد إلى الأعلى ليبني الطرق **النازلة**، و **DIS** تطلب DIO عند الحاجة. وتوقيت DIO يتحكم فيه **Trickle timer**.",
+ "quick": [
+  "Optimality · simplicity · robustness · fast convergence · flexibility",
+  "Flat vs hierarchical (cluster heads)",
+  "Data-centric vs location-based",
+  "Proactive · reactive · hybrid",
+  "≥ 250 devices",
+  "Convergence 0.5 s / 4 s",
+  "LEACH · PEGASIS · HEED",
+  "AODV · DSR (unicast)",
+  "Directed Diffusion (data-centric)",
+  "CTP · RPL · CORPL · LOADng · CARP",
+  "RPL: RFC 6550",
+  "Proactive distance-vector",
+  "DODAG",
+  "LBR = root",
+  "Objective Function (RFC 6552 / 6719)",
+  "DIO ↓ · DAO ↑ · DIS ?",
+  "Rank 16 bits",
+  "MOP · DTSN · DODAGID 128 bits",
+  "ETX · energy · hop count",
+  "Leaf: no DIO",
+  "Upward = many-to-one",
+  "Downward via DAO",
+  "Instance ID · MTR",
+  "Storing vs non-storing",
+  "Trickle timer"
+ ],
+ "analogy": "**RPL مثل شجرة عائلة تبنيها البوابة.**\n- **الجذر (LBR)** هو الجد: يعلن «أنا هنا» برسالة **DIO**.\n- كل من يسمعها يختار **أباً** (الأقرب أو الأقوى حسب **OF**) ويأخذ **رقم جيل (Rank)** أكبر من أبيه؛ ولا أحد يختار ابنه أباً له (**لا حلقات**).\n- من يستطيع التوجيه يعيد الإعلان لأولاده؛ أما **الورقة (leaf)** فتسمع فقط ولا تعلن.\n- الرسائل **الصاعدة** (المستشعر ← البوابة) سهلة: «أرسلها لأبي».\n- لكي يرسل الجد رسالة لحفيد، يجب أن يعرف أين هو: كل ابن يرسل **DAO**: «أنا وأولادي تحتك».\n- **DIS** = طفل جديد يسأل: «من العائلة هنا؟».\n- **Trickle** = الجد يكرر إعلانه **كثيراً عند التغيير وقليلاً عند الهدوء**، ويسكت إذا سمع أقاربه يقولون نفس الكلام.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) لماذا التوجيه في IoT مختلف؟ (الشريحتان 102–103)\n- التوجيه يحدد **المسار الأمثل** للبيانات بين العقد. يُقيَّم بـ **كفاءة الطاقة والأمن**.\n- **أهداف التصميم:** **optimality** (أفضل مسار)، **simplicity / low overhead**، **robustness / stability**، **rapid convergence**، **flexibility**.\n- مستوحى من **WSN**، ويختلف عن MANET وتوجيه الإنترنت (التوجيه بالعناوين غالباً غير مناسب بسبب القيود).\n\n| التصنيف | الأنواع |\n|---|---|\n| **النوع** | **Flat**: اتصال مباشر جهاز ← جهاز · **Hierarchical**: عناقيد (clusters) و **cluster heads** تجمع البيانات وتمررها ← توفير الطاقة |\n| **الطريقة** | **Data-centric**: بالخصائص (حرارة، رطوبة) لا بالعناوين · **Location-based**: بالإحداثيات الجغرافية (يمكن مع الهرمي) |\n| **الاستراتيجية** | **Proactive**: جداول دائمة ← تسليم سريع وطاقة أكثر · **Reactive**: مسار عند الطلب ← طاقة أقل وتأخير أكبر · **Hybrid**: الاثنان |\n\n- **الهدف:** توازن بين **الاستجابة، الطاقة، وعمر الشبكة**.\n\n### 2) متطلبات بروتوكولات التوجيه في IoT (الشريحة 104)\n- **Constraint-based**: أقل طاقة، يناسب CPU وذاكرة محدودة، ويفضل العقد **الموصولة بالكهرباء**.\n- **Scalability**: **250 جهازاً على الأقل** (المنزل الذكي) إلى **الآلاف**.\n- **Mobility**: الأجهزة المتنقلة (أجهزة التحكم، الأجهزة القابلة للارتداء) والتعافي السريع.\n- **Fast convergence**: **0.5 ثانية** في الحالة المستقرة، و **4 ثوانٍ** مع الحركة.\n- **Traffic patterns**: رسائل قصيرة (**أقل من 5 بايت** عادة) وتكرارات مختلفة، مع إعادة إرسال وإشعارات.\n- **Security**: مصادقة وسلامة وسرية **خفيفة لكن قوية**.\n\n### 3) تصنيفات بروتوكولات التوجيه (الشرائح 105–109)\n| معيار التصنيف | الأنواع والأمثلة |\n|---|---|\n| **إنشاء المسار** | **Proactive** (جداول لكل العقد، شبكات ثابتة): WRP، DSDV، STAR، **OLSR** · **Reactive** (عند الطلب) · **Hybrid** |\n| **بنية الشبكة** | **Direct** (غير عملي في WSN: مدى، طاقة، تصادمات) · **Flat** (كل العقد متساوية) · **Hierarchical** (عناقيد): **LEACH**، **PEGASIS** · **Data-centric** (استعلامات): **Directed Diffusion** · **Location-based** (GPS) |\n| **حركة المستشعرات** | **Static** · **Mobile** (مراقبة البيئة، ساحة المعركة) |\n| **عدد المصارف (sinks)** | **Single sink** (بسيط، لا يتوسع): LEACH · **Multiple sinks** (أعقد، يتوسع): CMPDD |\n| **الطاقة** | **Energy-aware** (مسار عبر عقد طاقتها عالية): LEACH، **HEED** · **Energy-efficient** (تجميع البيانات قبل الإرسال): **PEGASIS** (تدوير دور رأس العنقود) |\n| **نوع الإرسال** | **Unicast**: **AODV**، **DSR** · **Multicast** (شجرة توزيع): MMS، PIM · **Anycast** (الأقرب، تجميع البيانات) |\n| **تحضير المسار** | **Query-based** (طلب ثم رد) · **Negotiation-based** (حذف البيانات المكررة) · **Context-aware** (البطارية، الموقع، الطوبولوجيا) · **Swarm intelligence** (**ACO**، stigmergy) · **Stochastic** (احتمالات) · **Multipath** (توزيع الحمل، QoS، تحمل الأعطال) |\n| **خصائص الشبكة** | **Delay-tolerant** (اتصال متقطع وتأخير طويل) · **QoS-based** (throughput، bandwidth، latency، packet loss، الطاقة) |\n\n### 4) RPL: التعريف (الشريحة 110)\n- بروتوكولات مصممة لـ IoT: **CTP**، **RPL**، **CORPL**، **LOADng**، LOADng-CTP، **CARP**.\n- **RPL** = البروتوكول الرئيسي لشبكات **LLN**: **proactive، distance-vector**، معيار **IETF RFC 6550**؛ لاتصال IPv6 **موفر للطاقة وقابل للتوسع** فوق روابط غير موثوقة.\n- يدعم **آلاف** الأجهزة عبر **قفزات متعددة**. كل عقدة = **موجه IP** في الشبكة mesh يقرأ ترويسات IPv6 (أي **route-over**، الدرس 8).\n- يبني الشبكة على شكل **DODAG**.\n\n### 5) DODAG والـ LBR والـ OF (الشرائح 111–112)\n- **DODAG = Destination-Oriented Directed Acyclic Graph**: شجرة توجيه **كل مساراتها تتجه نحو جذر** (أو أكثر)، و**بلا حلقات (acyclic)** ← لا توجيه لا نهائي.\n- الجذر = **DODAG Root**: عادة **border router / sink**. البناء يبدأ من **LBR (Low-Power PAN Border Router)** = **بوابة IoT**.\n- **3 رسائل ICMPv6:** **DIO**، **DIS**، **DAO**.\n- **Objective Function (OF):** قواعد اختيار **أفضل مسار/أب** من **مقاييس** (الطاقة، تأخير الرابط) و**قيود** (قدرات الجهاز، نوع الرابط)، لتلبية **QoS**. العقدة التي تستقبل DIO تستعمل OF لتقرر **هل تنضم**. معايير: **RFC 6552** و **RFC 6719**.\n\n### 6) رسائل التحكم (الشرائح 113–115)\n| الرسالة | الدور | الاتجاه |\n|---|---|---|\n| **DIO** (DODAG Information Object) | **اكتشاف DODAG**، اختيار **الأب**، صيانة البنية | من الجذر **إلى الأسفل** |\n| **DAO** (Destination Advertisement Object) | **التوجيه النازل**: الابن يسجل مساره عند أبيه | من الابن **إلى الأعلى** |\n| **DIS** (DODAG Information Solicitation) | العقدة **تطلب DIO** صراحة من جيرانها | إلى الجيران |\n\n- **محتوى DIO:** **RPL instance** (معرّف التوجيه)، **Rank (16 بت)** للمرسل، **MOP** (Mode of Operation: **storing أو non-storing**)، **DTSN** (لصيانة المسارات)، و **DODAG ID (128 بت)**، عادة عنوان IPv6 للجذر.\n- **محتوى DAO:** بعض الحقول نفسها + **بت ACK (1)**، **بت DODAG present (1)**، و **DAO Sequence (8 بت)** لتتبع الإشعارات.\n- **عدة جذور** يمكن أن تخدم أجهزة متداخلة.\n\n### 7) مقاييس RPL (RFC 6551، الشريحة 116)\n- **ETX (Expected Transmission Count)**: العدد المتوقع للإرسالات (مع إعادة الإرسال) لنجاح حزمة ← **موثوقية الرابط**.\n- **Node energy**: المسارات عبر عقد **طاقتها قليلة** تُؤخر أولويتها ← عمر أطول للشبكة.\n- **Hop count**: عدد العقد الوسيطة (**الأقل أفضل**).\n- **أخرى:** Latency، Throughput، **Link Quality Level**، **Link Color** (تصنيف بالسياسة)، **Node State and Attribute** (دور العقدة، حملها).\n\n### 8) انضمام العقد وبناء DODAG (الشرائح 117–119)\n1. الجذر (**LBR**) يبث **DIO** دورياً (الرتبة، MOP، المقاييس).\n2. الجار الذي يستقبل DIO يستعمل **OF** ليقرر **الانضمام**.\n3. إذا انضم: يصير **ابناً** والمرسل **أباً**، ويحسب **Rank** = موقعه بالنسبة للجذر = **تكلفة المسار (DV)** ويمنع **الحلقات**.\n4. إذا كان **يستطيع التوجيه** يرسل **DIO خاصاً به** لجيرانه ← يتكرر الأمر **تكرارياً** وتتسع الشجرة.\n5. العقد **بلا قدرة توجيه = أوراق (leaves)**: **لا ترسل DIO**، وعندها **تتوقف** الموجة.\n- النتيجة: **upward routing (many-to-one)** من كل العقد إلى LBR.\n- **DIS**: عقدة جديدة تطلب DIO **عند الطلب**؛ العقدة غير الورقة ترد بـ DIO. بعد استقبال DIO تختار **أباً مفضلاً** بـ OF.\n- **DIO تُرسل دورياً بـ Trickle Timer** لصيانة DODAG واستقرار الشبكة. ⭐\n\n### 9) الـ instances وتكيف الطوبولوجيا (الشريحة 120)\n- الجهاز قد ينتمي **لعدة instances**، ويستقبل DIO من **عدة آباء محتملين**.\n- اختيار instance حسب **نوع المرور**: **تأخير منخفض** للزمن الحقيقي، **آمن/مشفر** للبيانات الحساسة.\n- مع تغير الظروف: العقدة قد **تغير أباها** و**تحدّث رتبتها** حسب OF.\n\n### 10) التوجيه الصاعد والنازل (الشرائح 121–123)\n| | **Upward** | **Downward** |\n|---|---|---|\n| الاتجاه | من **رتبة أعلى إلى أدنى**: العقد ← **LBR** | من **رتبة أدنى إلى أعلى**: الجذر/الآباء ← الأبناء |\n| الرسائل | **DIO** (اختيار الأب) | **DAO** (قد تحتاج **ACK** حسب **MOP**) |\n| النمط | **many-to-one** | من الجذر إلى عقدة معينة |\n\n- **DAO** يرسله الجهاز إلى أبيه عند الانضمام، ويحمل **معلومات البادئات (prefix)** له ولأبنائه **مجمعة**؛ تصعد حتى **LBR** فيتكوّن **مسار نازل كامل**.\n\n### 11) MTR والرتبة (الشرائح 124–126)\n- **Multi-Topology Routing**: **عدة instances من RPL** فوق **نفس الشبكة الفيزيائية**؛ كل رسم = **طوبولوجيا منطقية**، لكل instance **Instance ID** و **OF خاصة**.\n- **Storing / non-storing** (الشريحة 125): العنوان موجود لكن النص يعيد شرح الانضمام فقط ← الشرح في «توضيح إضافي» 14.\n- **Rank** (الشريحة 126): RPL **distance-vector**؛ المسار يُحدد بالرتبة = **موقع العقدة بالنسبة للجذر** و**تقدير بعدها** عنه؛ تعمل **تكلفة مسار** و**قيداً ضد الحلقات**. العقدة تحسب رتبتها وتختار **أباً مفضلاً** (عادة الأقرب، **الأقل رتبة**).\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) لماذا التوجيه في IoT مختلف؟ (الشريحتان 102–103)\n- التوجيه يحدد **المسار الأمثل** للبيانات بين العقد. يُقيَّم بـ **كفاءة الطاقة والأمن**.\n- **أهداف التصميم:** **optimality** (أفضل مسار)، **simplicity / low overhead**، **robustness / stability**، **rapid convergence**، **flexibility**.\n- مستوحى من **WSN**، ويختلف عن MANET وتوجيه الإنترنت (التوجيه بالعناوين غالباً غير مناسب بسبب القيود).\n\n| التصنيف | الأنواع |\n|---|---|\n| **النوع** | **Flat**: اتصال مباشر جهاز ← جهاز · **Hierarchical**: عناقيد (clusters) و **cluster heads** تجمع البيانات وتمررها ← توفير الطاقة |\n| **الطريقة** | **Data-centric**: بالخصائص (حرارة، رطوبة) لا بالعناوين · **Location-based**: بالإحداثيات الجغرافية (يمكن مع الهرمي) |\n| **الاستراتيجية** | **Proactive**: جداول دائمة ← تسليم سريع وطاقة أكثر · **Reactive**: مسار عند الطلب ← طاقة أقل وتأخير أكبر · **Hybrid**: الاثنان |\n\n- **الهدف:** توازن بين **الاستجابة، الطاقة، وعمر الشبكة**.\n\n### 2) متطلبات بروتوكولات التوجيه في IoT (الشريحة 104)\n- **Constraint-based**: أقل طاقة، يناسب CPU وذاكرة محدودة، ويفضل العقد **الموصولة بالكهرباء**.\n- **Scalability**: **250 جهازاً على الأقل** (المنزل الذكي) إلى **الآلاف**.\n- **Mobility**: الأجهزة المتنقلة (أجهزة التحكم، الأجهزة القابلة للارتداء) والتعافي السريع.\n- **Fast convergence**: **0.5 ثانية** في الحالة المستقرة، و **4 ثوانٍ** مع الحركة.\n- **Traffic patterns**: رسائل قصيرة (**أقل من 5 بايت** عادة) وتكرارات مختلفة، مع إعادة إرسال وإشعارات.\n- **Security**: مصادقة وسلامة وسرية **خفيفة لكن قوية**.\n\n### 3) تصنيفات بروتوكولات التوجيه (الشرائح 105–109)\n| معيار التصنيف | الأنواع والأمثلة |\n|---|---|\n| **إنشاء المسار** | **Proactive** (جداول لكل العقد، شبكات ثابتة): WRP، DSDV، STAR، **OLSR** · **Reactive** (عند الطلب) · **Hybrid** |\n| **بنية الشبكة** | **Direct** (غير عملي في WSN: مدى، طاقة، تصادمات) · **Flat** (كل العقد متساوية) · **Hierarchical** (عناقيد): **LEACH**، **PEGASIS** · **Data-centric** (استعلامات): **Directed Diffusion** · **Location-based** (GPS) |\n| **حركة المستشعرات** | **Static** · **Mobile** (مراقبة البيئة، ساحة المعركة) |\n| **عدد المصارف (sinks)** | **Single sink** (بسيط، لا يتوسع): LEACH · **Multiple sinks** (أعقد، يتوسع): CMPDD |\n| **الطاقة** | **Energy-aware** (مسار عبر عقد طاقتها عالية): LEACH، **HEED** · **Energy-efficient** (تجميع البيانات قبل الإرسال): **PEGASIS** (تدوير دور رأس العنقود) |\n| **نوع الإرسال** | **Unicast**: **AODV**، **DSR** · **Multicast** (شجرة توزيع): MMS، PIM · **Anycast** (الأقرب، تجميع البيانات) |\n| **تحضير المسار** | **Query-based** (طلب ثم رد) · **Negotiation-based** (حذف البيانات المكررة) · **Context-aware** (البطارية، الموقع، الطوبولوجيا) · **Swarm intelligence** (**ACO**، stigmergy) · **Stochastic** (احتمالات) · **Multipath** (توزيع الحمل، QoS، تحمل الأعطال) |\n| **خصائص الشبكة** | **Delay-tolerant** (اتصال متقطع وتأخير طويل) · **QoS-based** (throughput، bandwidth، latency، packet loss، الطاقة) |\n\n### 4) RPL: التعريف (الشريحة 110)\n- بروتوكولات مصممة لـ IoT: **CTP**، **RPL**، **CORPL**، **LOADng**، LOADng-CTP، **CARP**.\n- **RPL** = البروتوكول الرئيسي لشبكات **LLN**: **proactive، distance-vector**، معيار **IETF RFC 6550**؛ لاتصال IPv6 **موفر للطاقة وقابل للتوسع** فوق روابط غير موثوقة.\n- يدعم **آلاف** الأجهزة عبر **قفزات متعددة**. كل عقدة = **موجه IP** في الشبكة mesh يقرأ ترويسات IPv6 (أي **route-over**، الدرس 8).\n- يبني الشبكة على شكل **DODAG**.\n\n### 5) DODAG والـ LBR والـ OF (الشرائح 111–112)\n- **DODAG = Destination-Oriented Directed Acyclic Graph**: شجرة توجيه **كل مساراتها تتجه نحو جذر** (أو أكثر)، و**بلا حلقات (acyclic)** ← لا توجيه لا نهائي.\n- الجذر = **DODAG Root**: عادة **border router / sink**. البناء يبدأ من **LBR (Low-Power PAN Border Router)** = **بوابة IoT**.\n- **3 رسائل ICMPv6:** **DIO**، **DIS**، **DAO**.\n- **Objective Function (OF):** قواعد اختيار **أفضل مسار/أب** من **مقاييس** (الطاقة، تأخير الرابط) و**قيود** (قدرات الجهاز، نوع الرابط)، لتلبية **QoS**. العقدة التي تستقبل DIO تستعمل OF لتقرر **هل تنضم**. معايير: **RFC 6552** و **RFC 6719**.\n\n### 6) رسائل التحكم (الشرائح 113–115)\n| الرسالة | الدور | الاتجاه |\n|---|---|---|\n| **DIO** (DODAG Information Object) | **اكتشاف DODAG**، اختيار **الأب**، صيانة البنية | من الجذر **إلى الأسفل** |\n| **DAO** (Destination Advertisement Object) | **التوجيه النازل**: الابن يسجل مساره عند أبيه | من الابن **إلى الأعلى** |\n| **DIS** (DODAG Information Solicitation) | العقدة **تطلب DIO** صراحة من جيرانها | إلى الجيران |\n\n- **محتوى DIO:** **RPL instance** (معرّف التوجيه)، **Rank (16 بت)** للمرسل، **MOP** (Mode of Operation: **storing أو non-storing**)، **DTSN** (لصيانة المسارات)، و **DODAG ID (128 بت)**، عادة عنوان IPv6 للجذر.\n- **محتوى DAO:** بعض الحقول نفسها + **بت ACK (1)**، **بت DODAG present (1)**، و **DAO Sequence (8 بت)** لتتبع الإشعارات.\n- **عدة جذور** يمكن أن تخدم أجهزة متداخلة.\n\n### 7) مقاييس RPL (RFC 6551، الشريحة 116)\n- **ETX (Expected Transmission Count)**: العدد المتوقع للإرسالات (مع إعادة الإرسال) لنجاح حزمة ← **موثوقية الرابط**.\n- **Node energy**: المسارات عبر عقد **طاقتها قليلة** تُؤخر أولويتها ← عمر أطول للشبكة.\n- **Hop count**: عدد العقد الوسيطة (**الأقل أفضل**).\n- **أخرى:** Latency، Throughput، **Link Quality Level**، **Link Color** (تصنيف بالسياسة)، **Node State and Attribute** (دور العقدة، حملها).\n\n### 8) انضمام العقد وبناء DODAG (الشرائح 117–119)\n1. الجذر (**LBR**) يبث **DIO** دورياً (الرتبة، MOP، المقاييس).\n2. الجار الذي يستقبل DIO يستعمل **OF** ليقرر **الانضمام**.\n3. إذا انضم: يصير **ابناً** والمرسل **أباً**، ويحسب **Rank** = موقعه بالنسبة للجذر = **تكلفة المسار (DV)** ويمنع **الحلقات**.\n4. إذا كان **يستطيع التوجيه** يرسل **DIO خاصاً به** لجيرانه ← يتكرر الأمر **تكرارياً** وتتسع الشجرة.\n5. العقد **بلا قدرة توجيه = أوراق (leaves)**: **لا ترسل DIO**، وعندها **تتوقف** الموجة.\n- النتيجة: **upward routing (many-to-one)** من كل العقد إلى LBR.\n- **DIS**: عقدة جديدة تطلب DIO **عند الطلب**؛ العقدة غير الورقة ترد بـ DIO. بعد استقبال DIO تختار **أباً مفضلاً** بـ OF.\n- **DIO تُرسل دورياً بـ Trickle Timer** لصيانة DODAG واستقرار الشبكة. ⭐\n\n### 9) الـ instances وتكيف الطوبولوجيا (الشريحة 120)\n- الجهاز قد ينتمي **لعدة instances**، ويستقبل DIO من **عدة آباء محتملين**.\n- اختيار instance حسب **نوع المرور**: **تأخير منخفض** للزمن الحقيقي، **آمن/مشفر** للبيانات الحساسة.\n- مع تغير الظروف: العقدة قد **تغير أباها** و**تحدّث رتبتها** حسب OF.\n\n### 10) التوجيه الصاعد والنازل (الشرائح 121–123)\n| | **Upward** | **Downward** |\n|---|---|---|\n| الاتجاه | من **رتبة أعلى إلى أدنى**: العقد ← **LBR** | من **رتبة أدنى إلى أعلى**: الجذر/الآباء ← الأبناء |\n| الرسائل | **DIO** (اختيار الأب) | **DAO** (قد تحتاج **ACK** حسب **MOP**) |\n| النمط | **many-to-one** | من الجذر إلى عقدة معينة |\n\n- **DAO** يرسله الجهاز إلى أبيه عند الانضمام، ويحمل **معلومات البادئات (prefix)** له ولأبنائه **مجمعة**؛ تصعد حتى **LBR** فيتكوّن **مسار نازل كامل**.\n\n### 11) MTR والرتبة (الشرائح 124–126)\n- **Multi-Topology Routing**: **عدة instances من RPL** فوق **نفس الشبكة الفيزيائية**؛ كل رسم = **طوبولوجيا منطقية**، لكل instance **Instance ID** و **OF خاصة**.\n- **Storing / non-storing** (الشريحة 125): العنوان موجود لكن النص يعيد شرح الانضمام فقط ← الشرح في «توضيح إضافي» 14.\n- **Rank** (الشريحة 126): RPL **distance-vector**؛ المسار يُحدد بالرتبة = **موقع العقدة بالنسبة للجذر** و**تقدير بعدها** عنه؛ تعمل **تكلفة مسار** و**قيداً ضد الحلقات**. العقدة تحسب رتبتها وتختار **أباً مفضلاً** (عادة الأقرب، **الأقل رتبة**).\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 12) Trickle Timer (RFC 6206) ⭐ (QCM 8 في امتحان 2025/26)\n<span class=\"label-src\">من امتحان 2025/26</span> الجواب: **b) Trickle Timer Algorithm**. Dijkstra خوارزمية **أقصر مسار** (link-state مثل OSPF) وليست لتوقيت الرسائل.\n\n**الفكرة:** أرسل **كثيراً** عندما تتغير الشبكة (لتتعافى بسرعة) و**قليلاً** عندما تكون مستقرة (لتوفير الطاقة)، **واسكت** إذا سمعت جيرانك يقولون نفس الشيء.\n\n| المعامل | المعنى |\n|---|---|\n| **I** | طول الفترة الحالية، بين **Imin** و **Imax** |\n| **t** | لحظة عشوائية في النصف الثاني من الفترة $[I/2, I)$ |\n| **c** | عداد الرسائل **المتسقة** التي سمعها |\n| **k** | ثابت التكرار (redundancy constant) |\n\n1. في بداية كل فترة: **c = 0**، واختر **t** عشوائياً.\n2. كل DIO **متسق** مسموع ← **c++**.\n3. عند اللحظة t: أرسل DIO **فقط إذا c < k** (وإلا اسكت: الجيران قالوها).\n4. عند نهاية الفترة: **ضاعف I** (حتى Imax) ← رسائل أقل مع الاستقرار.\n5. عند **عدم الاتساق** (حلقة، رتبة تتغير، نسخة DODAG جديدة) ← **I = Imin** ← رسائل سريعة.\n\nالقيم الافتراضية في RPL (RFC 6550): **Imin = $2^3$ = 8 ms**، **20 مضاعفة** (Imax ≈ **2.3 ساعة**)، **k = 10**.\n\n**Answer (English, exam style):** *RPL uses the Trickle timer (RFC 6206) to control when DIO messages are sent: the interval doubles from Imin up to Imax while the network is consistent, a node suppresses its DIO if it has already heard k consistent ones, and the interval is reset to Imin when an inconsistency is detected, so control traffic is low when the network is stable and fast when it changes.*\n\n### 13) الرتبة (Rank) بالتفصيل\n- الجذر له **أصغر رتبة**، والرتبة **تزيد** كلما ابتعدنا عنه.\n- **قاعدة منع الحلقات:** رتبة العقدة يجب أن تكون **أكبر** من رتبة أبيها؛ لا تختار عقدة أباً **أبعد** منها.\n- تُحسب بالـ **OF**:\n  - **OF0 (RFC 6552)**: رتبة الأب + زيادة ثابتة تقريباً (يشبه **عدد القفزات**).\n  - **MRHOF (RFC 6719)**: يختار المسار بأقل **ETX** تراكمي، مع **hysteresis** (لا يغير الأب لفرق صغير).\n- **ETX للرابط** = $\\frac{1}{d_f \\times d_r}$ ($d_f$ نسبة النجاح ذهاباً، $d_r$ إياباً). مثال: $d_f = 0.8$، $d_r = 0.9$ ← ETX ≈ **1.39**؛ ورابط مثالي ETX = 1. **ETX المسار** = مجموع روابطه (1.39 + 1.25 = **2.64**).\n\n### 14) Storing مقابل Non-storing (RFC 6550 و RFC 6554) [ناقص في الدرس: العنوان فقط في الشريحة 125]\n| | **Storing mode** | **Non-storing mode** |\n|---|---|---|\n| من يحفظ الطرق النازلة؟ | **كل موجه** يحفظ جدولاً لعقد تحته | **الجذر فقط** |\n| إلى أين يذهب DAO؟ | إلى **الأب** (قفزة بقفزة) | إلى **الجذر** مباشرة (unicast)، يحمل اسم الأب |\n| النزول | قفزة بقفزة من الجداول | الجذر يضع **مساراً كاملاً** في الحزمة (**source routing**، SRH RFC 6554) |\n| جهاز ← جهاز | يصعد حتى **أول جد مشترك** ثم ينزل | يصعد **حتى الجذر** ثم ينزل |\n| الذاكرة | أكثر في العقد | أقل في العقد، أكثر في الجذر |\n\n- **MOP** في DIO: **0** بلا طرق نازلة، **1** non-storing، **2** storing بلا multicast، **3** storing مع multicast.\n\n### 15) DIO مقابل DIS: مثال قصير\nعقدة جديدة X تُشغَّل: ترسل **DIS** ← A و B (موجهان) يردان بـ **DIO** (رتبتهما 2) ← X تطبق **OF** وتختار **A** (ETX أقل) ← رتبة X = **3** ← ترسل **DAO** إلى A ليتعلم الجذر طريقه إلى X. إذا كانت X **ورقة** فلن ترسل DIO أبداً.\n\n### 16) أخطاء وملاحظات على الشرائح\n- **الشريحة 105:** «**Distance-Vector** Routing Protocol (DSDV)»: اسمه **Destination-Sequenced Distance-Vector**. والخانة «Reactive» بلا أمثلة؛ أمثلة البروتوكولات التفاعلية **AODV و DSR** (موجودة في الشريحة 106).\n- **الشريحة 125:** عنوانها «Storing and Non-storing nodes» لكن **لا تشرحهما** (ملأناها في 14).\n- **الشريحة 126:** عنوانها «RPL Routing Metrics (RFC 6551)» لكن محتواها **Rank** (عنوان منسوخ).\n- **الشريحة 122:** «node to its parent» داخل upward: صحيح، لكن DIO **لا تحمل البيانات**؛ هي تبني الطريق الصاعد فقط، والبيانات تذهب للأب المفضل.\n"
+ },
+ "example": {
+  "title": "مثال محلول: بناء DODAG خطوة بخطوة (الرسم أعلاه)",
+  "src": "extra",
+  "md": "**الشبكة:** LBR (الجذر)، الموجهان A و B قريبان منه، C و D تحت A، و E تحت B، و F ورقة تحت E.\n\n1. **LBR يبث DIO** (rank 1). A و B تقبلان (OF) ← **rank 2**، الأب = LBR.\n2. **A و B موجهان** ← كل واحد يبث DIO خاصاً به.\n3. **D** تسمع A و B معاً (كلاهما rank 2) ← OF يختار **A** (ETX أقل مثلاً) ← **rank 3**؛ B يبقى **أباً احتياطياً** (الخط المنقط).\n4. **E** تختار B ← rank 3؛ **F** تختار E ← rank 4. F **ورقة** ← لا DIO ← الموجة تتوقف.\n5. **الطريق الصاعد** جاهز: F ← E ← B ← LBR (**many-to-one**).\n6. **الطريق النازل:** F ترسل **DAO** إلى E، و E تجمع البادئات وترسل DAO إلى B ثم إلى LBR. الآن الجذر يعرف أن F تحت E تحت B.\n7. **عقدة جديدة G** تُشغَّل ← ترسل **DIS** ← C أو D ترد بـ DIO ← G تنضم.\n8. **في الهدوء:** Trickle يضاعف الفترات ← DIO نادرة. **عند تغير** (A تتعطل) ← Trickle يعيد الفترة إلى Imin ← D تتحول إلى B بسرعة.\n\n**Answer (English):** *The LBR (root, lowest rank) broadcasts DIOs; neighbours use the objective function to choose a preferred parent and compute a higher rank; routers re-broadcast DIOs while leaves do not; this builds upward (many-to-one) routes. Nodes then send DAOs towards the root to build downward routes, new nodes use DIS to request DIOs, and the Trickle timer controls DIO frequency.*"
+ },
+ "diagrams": [
+  {
+   "kind": "svg",
+   "caption": "DODAG في RPL: DIO تنزل من الجذر، DAO تصعد نحوه، والرتبة تزيد مع البعد. رسم توضيحي (قيم الرتبة للتبسيط)",
+   "svg": "<svg viewBox=\"0 0 330 262\" role=\"img\" aria-label=\"RPL DODAG with ranks, DIO downward and DAO upward\" style=\"width:100%;max-width:440px;direction:ltr\"><defs><marker id=\"net9ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"currentColor\"/></marker></defs><g font-family=\"JetBrains Mono, monospace\" fill=\"currentColor\"><g stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\".7\"><line x1=\"165\" y1=\"40\" x2=\"104\" y2=\"80\"/><line x1=\"165\" y1=\"40\" x2=\"226\" y2=\"80\"/><line x1=\"104\" y1=\"108\" x2=\"72\" y2=\"138\"/><line x1=\"104\" y1=\"108\" x2=\"136\" y2=\"138\"/><line x1=\"226\" y1=\"108\" x2=\"226\" y2=\"136\"/><line x1=\"226\" y1=\"164\" x2=\"226\" y2=\"190\"/></g><line x1=\"146\" y1=\"140\" x2=\"214\" y2=\"104\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-dasharray=\"4 4\" opacity=\".6\"/><rect x=\"120\" y=\"12\" width=\"90\" height=\"28\" rx=\"7\" fill=\"currentColor\" opacity=\".9\"/><text x=\"165\" y=\"31\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--surface,#fff)\">LBR root</text><text x=\"216\" y=\"31\" font-size=\"11\">rank 1</text><g stroke=\"currentColor\" stroke-width=\"1.5\" fill=\"none\"><circle cx=\"104\" cy=\"94\" r=\"14\"/><circle cx=\"226\" cy=\"94\" r=\"14\"/><circle cx=\"72\" cy=\"152\" r=\"14\"/><circle cx=\"136\" cy=\"152\" r=\"14\"/><circle cx=\"226\" cy=\"150\" r=\"14\"/><circle cx=\"226\" cy=\"204\" r=\"14\" stroke-dasharray=\"3 2\"/></g><g font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\"><text x=\"104\" y=\"99\">A</text><text x=\"226\" y=\"99\">B</text><text x=\"72\" y=\"157\">C</text><text x=\"136\" y=\"157\">D</text><text x=\"226\" y=\"155\">E</text><text x=\"226\" y=\"209\">F</text></g><g font-size=\"11\"><text x=\"122\" y=\"99\">rank 2</text><text x=\"244\" y=\"90\">rank 2</text><text x=\"72\" y=\"182\" text-anchor=\"middle\">rank 3</text><text x=\"136\" y=\"182\" text-anchor=\"middle\">rank 3</text><text x=\"244\" y=\"154\">rank 3</text><text x=\"244\" y=\"208\">rank 4</text><text x=\"244\" y=\"222\">leaf</text></g><line x1=\"22\" y1=\"44\" x2=\"22\" y2=\"200\" stroke=\"currentColor\" stroke-width=\"1.7\" marker-end=\"url(#net9ah)\"/><text x=\"30\" y=\"60\" font-size=\"12\" font-weight=\"700\">DIO</text><text x=\"30\" y=\"75\" font-size=\"10\">down</text><line x1=\"312\" y1=\"200\" x2=\"312\" y2=\"44\" stroke=\"currentColor\" stroke-width=\"1.7\" marker-end=\"url(#net9ah)\"/><text x=\"304\" y=\"60\" font-size=\"12\" font-weight=\"700\" text-anchor=\"end\">DAO</text><text x=\"304\" y=\"75\" font-size=\"10\" text-anchor=\"end\">up</text><text x=\"165\" y=\"242\" font-size=\"10.5\" text-anchor=\"middle\">solid = preferred parent</text><text x=\"165\" y=\"257\" font-size=\"10.5\" text-anchor=\"middle\">dashed = other candidate parent</text></g></svg>"
+  },
+  {
+   "kind": "steps",
+   "caption": "انضمام عقدة إلى DODAG (الشرائح 117–119)",
+   "nodes": [
+    {
+     "t": "DIS (optional)",
+     "d": "new node asks for DIO"
+    },
+    {
+     "t": "DIO received",
+     "d": "rank, MOP, metrics, DODAG ID"
+    },
+    {
+     "t": "OF decides",
+     "d": "join? preferred parent"
+    },
+    {
+     "t": "Compute rank",
+     "d": "> parent rank (no loops)"
+    },
+    {
+     "t": "Router: send DIO",
+     "d": "leaf: stay silent"
+    },
+    {
+     "t": "Send DAO",
+     "d": "build downward route"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "Trickle timer (RFC 6206): قليل في الهدوء، سريع عند التغير",
+   "nodes": [
+    {
+     "t": "Interval I",
+     "d": "c = 0, random t in [I/2, I)"
+    },
+    {
+     "t": "Hear consistent DIO",
+     "d": "c = c + 1"
+    },
+    {
+     "t": "At time t",
+     "d": "send only if c < k"
+    },
+    {
+     "t": "End of interval",
+     "d": "I = 2I (≤ Imax)"
+    },
+    {
+     "t": "Inconsistency",
+     "d": "I = Imin"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Flat routing",
+   "ar": "توجيه مسطح: كل العقد متساوية"
+  },
+  {
+   "term": "Hierarchical routing",
+   "ar": "توجيه هرمي بعناقيد ورؤوس عناقيد"
+  },
+  {
+   "term": "Cluster head",
+   "ar": "رأس العنقود: يجمع البيانات ويمررها"
+  },
+  {
+   "term": "Data-centric routing",
+   "ar": "توجيه بالبيانات/الخصائص لا بالعناوين"
+  },
+  {
+   "term": "Proactive / reactive",
+   "ar": "جداول دائمة / مسار عند الطلب"
+  },
+  {
+   "term": "Sink",
+   "ar": "عقدة التجميع (المصرف)"
+  },
+  {
+   "term": "LEACH / PEGASIS / HEED",
+   "ar": "بروتوكولات هرمية موفرة للطاقة"
+  },
+  {
+   "term": "AODV / DSR",
+   "ar": "بروتوكولات unicast تفاعلية"
+  },
+  {
+   "term": "RPL",
+   "ar": "بروتوكول توجيه LLN (RFC 6550)"
+  },
+  {
+   "term": "Distance-vector",
+   "ar": "توجيه بمتجه المسافة (تكلفة إلى الوجهة)"
+  },
+  {
+   "term": "DODAG",
+   "ar": "رسم موجه بلا حلقات نحو الجذر"
+  },
+  {
+   "term": "LBR",
+   "ar": "موجه حافة منخفض الطاقة = جذر DODAG"
+  },
+  {
+   "term": "Objective Function (OF)",
+   "ar": "دالة الهدف لاختيار الأب والمسار"
+  },
+  {
+   "term": "DIO",
+   "ar": "رسالة معلومات DODAG (تنزل)"
+  },
+  {
+   "term": "DAO",
+   "ar": "رسالة إعلان الوجهة (تصعد) للطرق النازلة"
+  },
+  {
+   "term": "DIS",
+   "ar": "طلب معلومات DODAG"
+  },
+  {
+   "term": "Rank",
+   "ar": "رتبة العقدة: بعدها عن الجذر، تمنع الحلقات"
+  },
+  {
+   "term": "Preferred parent",
+   "ar": "الأب المفضل: القفزة التالية نحو الجذر"
+  },
+  {
+   "term": "ETX",
+   "ar": "العدد المتوقع للإرسالات لنجاح حزمة"
+  },
+  {
+   "term": "Leaf node",
+   "ar": "ورقة: تنضم ولا ترسل DIO"
+  },
+  {
+   "term": "MOP",
+   "ar": "وضع التشغيل: storing / non-storing"
+  },
+  {
+   "term": "MTR",
+   "ar": "عدة instances منطقية فوق شبكة فيزيائية واحدة"
+  },
+  {
+   "term": "Trickle timer",
+   "ar": "خوارزمية توقيت DIO (RFC 6206)"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "RPL في سطرين",
+   "count": "5 صفات",
+   "remember": "- **RFC 6550**، لشبكات **LLN**.\n- **Proactive**، **distance-vector**.\n- يبني **DODAG** (بلا حلقات) جذره **LBR**.\n- كل عقدة **موجه IPv6** (route-over).\n- يتوسع إلى **آلاف** العقد.",
+   "exam": "RPL (Routing Protocol for Low-Power and Lossy Networks, IETF RFC 6550) is the main routing protocol for LLNs. It is a proactive, distance-vector protocol designed for energy-efficient and scalable IPv6 communication over unreliable links, supporting thousands of constrained devices over multiple hops. Each node acts as an IPv6 router, and the network is organized as a DODAG (Destination-Oriented Directed Acyclic Graph): a loop-free tree in which all paths lead to the root, the Low-power Border Router (LBR) that acts as the IoT gateway.",
+   "hook": "**«شجرة بلا حلقات، جذرها البوابة»**.",
+   "one": "بروتوكول التوجيه لـ 6LoWPAN."
+  },
+  {
+   "id": "m2",
+   "title": "DIO · DAO · DIS ⭐",
+   "count": "3 رسائل ICMPv6",
+   "remember": "- **DIO**: اكتشاف DODAG واختيار الأب، **ينزل** من الجذر (Rank، MOP، DTSN، DODAG ID 128 بت).\n- **DAO**: الابن ← الأب، **الطرق النازلة** (ACK، DAO sequence).\n- **DIS**: **طلب DIO** عند الحاجة.",
+   "exam": "RPL uses three ICMPv6 control messages. The DIO (DODAG Information Object) is sent downwards from the root and lets nodes discover the DODAG, select a parent and maintain the graph; it carries the RPL instance, the 16-bit rank of the sender, the mode of operation (storing or non-storing), the DTSN and the 128-bit DODAG ID. The DAO (Destination Advertisement Object) is sent by a child towards its parent (and the root) to advertise its prefixes and build downward routes; it adds an acknowledgment flag, a DODAG-ID-present flag and an 8-bit DAO sequence number. The DIS (DODAG Information Solicitation) is used by a node to request a DIO from its neighbours.",
+   "hook": "**«DIO = إعلان ↓، DAO = تسجيل ↑، DIS = سؤال ؟»**.",
+   "one": "من يرسل ماذا ولماذا."
+  },
+  {
+   "id": "m3",
+   "title": "Rank و Objective Function",
+   "count": "تعريفان + قاعدة",
+   "remember": "- **Rank (16 بت)**: موقع العقدة نسبة للجذر = **تكلفة المسار** و**يمنع الحلقات**؛ الجذر أصغر رتبة، والابن **أكبر** من أبيه.\n- **OF**: تختار **الأب المفضل** من **مقاييس** (طاقة، تأخير، ETX) و**قيود** (قدرات، نوع الرابط). **RFC 6552 / 6719**.",
+   "exam": "The rank is a 16-bit value that defines a node's position relative to the DODAG root and estimates its distance from it; it acts as the distance-vector path cost and as a constraint to prevent routing loops, because a node's rank must be greater than its parent's rank. The objective function (OF) defines how a node uses metrics (energy, latency, ETX, hop count) and constraints (device capabilities, link types) to decide whether to join a DODAG, to select its preferred parent and to compute its rank (e.g. OF0 in RFC 6552 and MRHOF in RFC 6719).",
+   "hook": "**«الرتبة = رقم الجيل، OF = قواعد اختيار الأب»**.",
+   "one": "كيف تختار العقدة أباها."
+  },
+  {
+   "id": "m4",
+   "title": "Trickle Timer ⭐",
+   "count": "فكرة + 3 قواعد",
+   "remember": "- يتحكم في **توقيت وتكرار DIO** (RFC 6206)، وليس Dijkstra.\n- استقرار ← **ضاعف I** حتى Imax.\n- سمعت **k** رسائل متسقة ← **لا ترسل**.\n- عدم اتساق ← **I = Imin**.",
+   "exam": "In RPL the timing and frequency of DIO control messages are controlled by the Trickle timer algorithm (RFC 6206), not by Dijkstra's algorithm. Each node transmits at a random time in the second half of its current interval only if it has heard fewer than k consistent messages (suppression); when the interval ends it is doubled up to a maximum, so few messages are sent while the network is stable; when an inconsistency is detected (e.g. a loop or a rank change) the interval is reset to the minimum so the network converges quickly. This saves energy and keeps the DODAG stable.",
+   "hook": "**«هادئ = أبطئ، متغير = أسرع، سمعته = اسكت»**.",
+   "one": "جواب QCM 8."
+  },
+  {
+   "id": "m5",
+   "title": "انضمام العقد",
+   "count": "5 خطوات",
+   "remember": "1. LBR يبث **DIO** دورياً.\n2. الجار يطبق **OF** ← ينضم ويختار **أباً**.\n3. يحسب **Rank**.\n4. **موجه** ← يرسل DIO خاصاً به؛ **ورقة** ← لا يرسل.\n5. النتيجة: **upward many-to-one**؛ و **DIS** للانضمام عند الطلب.",
+   "exam": "DODAG construction starts when the root (LBR) periodically broadcasts DIO messages containing the rank, the mode of operation and the routing metrics. A neighbour that receives a DIO applies the objective function to decide whether to join; if it joins, the sender becomes its parent and it computes its own rank. If the new node has routing capabilities it sends its own DIOs to its neighbours, so the DODAG grows recursively; nodes without routing capabilities are leaves and do not send DIOs, so propagation stops there. This establishes upward (many-to-one) routes from all nodes to the LBR. A new node can also send a DIS to request a DIO on demand, and DIOs are repeated periodically using the Trickle timer.",
+   "hook": "**«إعلان، اختيار، رتبة، إعادة إعلان، ورقة تسكت»**.",
+   "one": "كيف تكبر الشجرة."
+  },
+  {
+   "id": "m6",
+   "title": "Upward مقابل Downward",
+   "count": "مقارنة",
+   "remember": "- **Upward**: رتبة أعلى ← أدنى، العقد ← **LBR**، **many-to-one**، تبنيه **DIO**.\n- **Downward**: الجذر ← الأبناء، يبنيه **DAO** (بادئات مجمعة تصعد حتى LBR)، قد يحتاج **ACK** حسب **MOP**.",
+   "exam": "RPL supports upward and downward routing. Upward routing carries traffic from higher-rank nodes to lower-rank nodes, i.e. from the devices to their parents and up to the LBR (many-to-one); it is built from the parent selection made with DIO messages. Downward routing carries traffic from the root or parents to the children; it relies on DAO messages, sent by each node to its parent when it joins, which carry and aggregate the prefix information of the node and its children up to the LBR so that a complete downward path is established. DAOs may require acknowledgments depending on the mode of operation.",
+   "hook": "**«الصعود بالـ DIO، النزول بالـ DAO»**.",
+   "one": "طريقان في نفس الشجرة."
+  },
+  {
+   "id": "m7",
+   "title": "مقاييس RPL",
+   "count": "3 + 5",
+   "remember": "- **ETX**: الإرسالات المتوقعة (موثوقية الرابط).\n- **Node energy**: تجنب العقد الضعيفة.\n- **Hop count**: الأقل أفضل.\n- أخرى: **latency، throughput، link quality level، link color، node state and attribute** (RFC 6551).",
+   "exam": "RPL routing metrics are defined in RFC 6551. The expected transmission count (ETX) is the expected number of transmissions, including retransmissions, needed to deliver a packet successfully and indicates link reliability. Node energy reflects the energy available at a node, so routes through nodes with low energy are deprioritized to extend network lifetime. Hop count is the number of intermediate nodes on a path, and fewer hops are preferred. Other metrics include latency, throughput, link quality level, link color (policy-based link categorization) and node state and attribute (e.g. role or workload).",
+   "hook": "**«موثوقية، طاقة، قفزات»**.",
+   "one": "ما تقيسه OF."
+  },
+  {
+   "id": "m8",
+   "title": "تصنيفات التوجيه",
+   "count": "3 أساسية + أمثلة",
+   "remember": "- **Flat / Hierarchical** (cluster heads: **LEACH، PEGASIS**).\n- **Data-centric** (Directed Diffusion) / **Location-based** (GPS).\n- **Proactive** (جداول، سريع، طاقة أكثر: OLSR، DSDV) / **Reactive** (عند الطلب، أبطأ: AODV، DSR) / **Hybrid**.\n- **Energy-aware** (LEACH، HEED) / **Energy-efficient** (PEGASIS).",
+   "exam": "IoT routing protocols can be classified by network structure: flat routing, where all nodes play equal roles, and hierarchical routing, where cluster heads aggregate and forward data to save energy (LEACH, PEGASIS); by method: data-centric routing based on data attributes (Directed Diffusion) and location-based routing based on geographic coordinates; and by route creation: proactive (table-driven) protocols keep routes to all nodes, giving fast delivery but higher energy use (OLSR, DSDV), reactive (on-demand) protocols create routes only when needed, saving energy but adding latency (AODV, DSR), and hybrid protocols combine both. Other criteria are mobility, number of sinks, energy (energy-aware LEACH and HEED, energy-efficient PEGASIS) and data transmission type (unicast, multicast, anycast).",
+   "hook": "**«من يتكلم؟ بماذا نوجه؟ متى نبني المسار؟»**.",
+   "one": "خريطة البروتوكولات."
+  },
+  {
+   "id": "m9",
+   "title": "متطلبات توجيه IoT",
+   "count": "6 متطلبات",
+   "remember": "- **Constraint-based** (طاقة، تفضيل العقد الموصولة بالكهرباء).\n- **Scalability ≥ 250** جهازاً إلى الآلاف.\n- **Mobility**.\n- **Convergence 0.5 s / 4 s**.\n- **Traffic**: رسائل < 5 بايت، ACK وإعادة إرسال.\n- **Security** خفيف.",
+   "exam": "IoT routing protocols inherit strict requirements from WSNs and MANETs. They must be constraint-based (minimize power consumption, fit limited CPU and memory, and favour mains-powered nodes), scalable (at least 250 devices in a smart home and up to thousands in larger deployments), support mobility and recover quickly from node or link failures, converge fast (within 0.5 s in stable conditions and 4 s when nodes move), handle varied traffic patterns with short messages (typically under 5 bytes) using acknowledgments and retransmissions, and provide lightweight but robust security (authentication, integrity, confidentiality).",
+   "hook": "**«طاقة، عدد، حركة، سرعة، حركة مرور، أمن»**.",
+   "one": "ما يجب أن يحققه البروتوكول."
+  }
+ ],
+ "mistakes": [
+  "اختيار **Dijkstra** لتوقيت رسائل RPL: الصحيح **Trickle Timer** (QCM 8).",
+  "قول إن **DIO تصعد** و **DAO تنزل**: العكس؛ DIO من الجذر إلى الأسفل، DAO من الابن إلى الأعلى.",
+  "قول إن الجذر له **أكبر** رتبة: الجذر له **أصغر** رتبة، والرتبة تزيد مع البعد.",
+  "قول إن **الورقة ترسل DIO**: الورقة تنضم فقط ولا توسع الشبكة.",
+  "وصف RPL بأنه **reactive** أو **link-state**: هو **proactive distance-vector**.",
+  "الخلط بين **DIS** (طلب) و **DIO** (رد/إعلان)."
+ ],
+ "think": [
+  {
+   "q": "لماذا تمنع قاعدة «رتبة الابن أكبر من رتبة الأب» الحلقات؟",
+   "a": "لأن كل قفزة صاعدة تذهب إلى رتبة **أصغر** بالضرورة. لكي توجد حلقة يجب أن تعود الحزمة إلى عقدة **أكبر رتبة** وهي تصعد، وهذا ممنوع. فالمسار الصاعد ينتهي دائماً عند الجذر (أصغر رتبة)."
+  },
+  {
+   "q": "شبكة مستقرة منذ ساعات، ثم تعطلت عقدة أب. كيف يساعد Trickle؟",
+   "a": "في الاستقرار كانت الفترة I قد تضاعفت حتى Imax ← DIO نادرة جداً (توفير الطاقة). عند اكتشاف **عدم الاتساق** (أب مفقود، رتبة تتغير) تُعاد I إلى **Imin** ← DIO سريعة ← العقد تختار آباء جدداً بسرعة، ثم تعود الفترات للتضاعف."
+  },
+  {
+   "q": "لماذا قد يختار مصمم الوضع non-storing رغم أن الحزم بين جهازين تمر بالجذر؟",
+   "a": "لأن العقد **ذاكرتها صغيرة جداً**: في non-storing لا تحفظ جداول للطرق النازلة، والجذر (البوابة، موصول بالكهرباء) يحفظ كل شيء ويستعمل source routing. الثمن: مسارات أطول وترويسة توجيه في الحزمة. (توضيح إضافي، الدرس لا يشرح الوضعين)."
+  }
+ ],
+ "check": [
+  {
+   "id": "net-09-q1",
+   "type": "mcq",
+   "q": "In the RPL routing protocol, which algorithm is used to control the timing and frequency of control message transmissions?",
+   "options": [
+    "Dijkstra's algorithm",
+    "Trickle timer algorithm",
+    "Bellman-Ford algorithm",
+    "ALOHA"
+   ],
+   "answer": 1,
+   "explain": "⭐ QCM 8 في امتحان 2025/26 (الشريحة 119)."
+  },
+  {
+   "id": "net-09-q2",
+   "type": "mcq",
+   "q": "Which RPL message is sent by a child to its parent to build downward routes?",
+   "options": [
+    "DIO",
+    "DIS",
+    "DAO",
+    "RA"
+   ],
+   "answer": 2,
+   "explain": "الشريحتان 113 و 121."
+  },
+  {
+   "id": "net-09-q3",
+   "type": "mcq",
+   "q": "A new node that wants to join a DODAG without waiting can send:",
+   "options": [
+    "DIS",
+    "DAO",
+    "DIO",
+    "NA"
+   ],
+   "answer": 0,
+   "explain": "الشريحة 119: DIS تطلب DIO."
+  },
+  {
+   "id": "net-09-q4",
+   "type": "tf",
+   "q": "RPL is a reactive, link-state routing protocol.",
+   "answer": false,
+   "explain": "الشريحة 110: **proactive، distance-vector**."
+  },
+  {
+   "id": "net-09-q5",
+   "type": "mcq",
+   "q": "In a DODAG, the rank of a node:",
+   "options": [
+    "Is smaller than the rank of its parent",
+    "Is the same for all nodes",
+    "Increases with the distance from the root and prevents loops",
+    "Is the 128-bit IPv6 address of the root"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 126."
+  },
+  {
+   "id": "net-09-q6",
+   "type": "tf",
+   "q": "Leaf nodes do not transmit DIO messages.",
+   "answer": true,
+   "explain": "الشريحة 118: الأوراق لا توسع الشبكة."
+  },
+  {
+   "id": "net-09-q7",
+   "type": "mcq",
+   "q": "Which field of a DIO indicates whether nodes are storing or non-storing?",
+   "options": [
+    "DTSN",
+    "MOP",
+    "Rank",
+    "DODAG ID"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 114: Mode of Operation."
+  },
+  {
+   "id": "net-09-q8",
+   "type": "mcq",
+   "q": "The DODAG ID carried in a DIO is:",
+   "options": [
+    "An 8-bit sequence number",
+    "A 16-bit rank",
+    "A 128-bit identifier, typically the root's IPv6 address",
+    "The PAN ID"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 114."
+  },
+  {
+   "id": "net-09-q9",
+   "type": "mcq",
+   "q": "Which metric represents the expected number of transmissions needed to deliver a packet?",
+   "options": [
+    "Hop count",
+    "ETX",
+    "Link color",
+    "Node energy"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 116 (RFC 6551)."
+  },
+  {
+   "id": "net-09-q10",
+   "type": "mcq",
+   "q": "Upward routing in RPL is:",
+   "options": [
+    "One-to-many from the root",
+    "Many-to-one from the nodes to the LBR",
+    "Only between neighbours",
+    "Built by DAO messages"
+   ],
+   "answer": 1,
+   "explain": "الشريحتان 118 و 122."
+  },
+  {
+   "id": "net-09-q11",
+   "type": "mcq",
+   "q": "Which protocols are hierarchical, cluster-based routing protocols?",
+   "options": [
+    "AODV and DSR",
+    "OLSR and DSDV",
+    "LEACH and PEGASIS",
+    "PIM and MMS"
+   ],
+   "answer": 2,
+   "explain": "الشريحتان 105 و 107."
+  },
+  {
+   "id": "net-09-q12",
+   "type": "tf",
+   "q": "Proactive routing protocols deliver data faster but consume more energy than reactive protocols.",
+   "answer": true,
+   "explain": "الشريحة 103."
+  },
+  {
+   "id": "net-09-q13",
+   "type": "mcq",
+   "q": "Multi-Topology Routing (MTR) in RPL means:",
+   "options": [
+    "Several physical networks under one root",
+    "Several RPL instances, each with its own instance ID and OF, over the same physical network",
+    "Mesh-under and route-over at the same time",
+    "Several PAN coordinators"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 124."
+  },
+  {
+   "id": "net-09-q14",
+   "type": "short",
+   "q": "Explain how the Trickle timer reduces RPL control traffic.",
+   "model": "The DIO interval doubles (up to Imax) while the network is consistent, and a node suppresses its DIO if it already heard k consistent DIOs in the interval; when an inconsistency is detected the interval is reset to Imin so the network repairs quickly. So few DIOs are sent when stable and many when it changes."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "RPL",
+   "back": "RFC 6550 · proactive · distance-vector · DODAG · LLN"
+  },
+  {
+   "front": "DODAG",
+   "back": "رسم موجه بلا حلقات، كل المسارات نحو الجذر (LBR)"
+  },
+  {
+   "front": "DIO ⭐",
+   "back": "ينزل من الجذر: اكتشاف، اختيار أب، صيانة (Rank، MOP، DTSN، DODAG ID)"
+  },
+  {
+   "front": "DAO",
+   "back": "يصعد من الابن: طرق نازلة، بادئات مجمعة، ACK"
+  },
+  {
+   "front": "DIS",
+   "back": "طلب DIO عند الحاجة"
+  },
+  {
+   "front": "Rank",
+   "back": "موقع العقدة / تكلفة DV / منع الحلقات؛ الجذر أصغر"
+  },
+  {
+   "front": "OF",
+   "back": "مقاييس + قيود ← أب مفضل (RFC 6552، 6719)"
+  },
+  {
+   "front": "Trickle ⭐",
+   "back": "توقيت DIO: ضاعف في الهدوء، كبت بعد k، Imin عند التغير"
+  },
+  {
+   "front": "ETX · energy · hop count",
+   "back": "موثوقية الرابط · طاقة العقدة · عدد القفزات (RFC 6551)"
+  },
+  {
+   "front": "Leaf",
+   "back": "تنضم ولا ترسل DIO"
+  },
+  {
+   "front": "Upward vs downward",
+   "back": "many-to-one بالـ DIO · من الجذر بالـ DAO"
+  },
+  {
+   "front": "Storing vs non-storing",
+   "back": "كل موجه يحفظ · الجذر فقط + source routing"
+  },
+  {
+   "front": "LEACH · PEGASIS · HEED",
+   "back": "هرمي · هرمي بالتجميع · energy-aware"
+  },
+  {
+   "front": "Proactive vs reactive",
+   "back": "جداول، سريع، طاقة أكثر · عند الطلب، أبطأ، طاقة أقل"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Cours_04 slides 101–103: motivations, criteria, goals, flat/hierarchical, data-centric/location, proactive/reactive/hybrid",
+   "where": "الشرح 1، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slide 104: requirements (250 devices, 0.5 s / 4 s, < 5 B)",
+   "where": "الشرح 2، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slides 105–109: taxonomy tables (route creation, structure, mobility, sinks, energy, data type, preparation, network characteristics)",
+   "where": "الشرح 3، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slide 110: IoT routing protocols, RPL definition",
+   "where": "الشرح 4، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slides 111–112: DODAG, LBR, ICMPv6 messages, objective function",
+   "where": "الشرح 5، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slides 113–115: DIO/DAO/DIS roles and contents",
+   "where": "الشرح 6، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slide 116: RPL metrics (RFC 6551)",
+   "where": "الشرح 7، أعمق 13، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slides 117–119: joining, leaves, upward routes, DIS, Trickle",
+   "where": "الشرح 8، المثال، المخطط 2، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slides 120–123: instances, topology adaptation, DAO, upward vs downward",
+   "where": "الشرحان 9–10، المخطط 1، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Cours_04 slides 124–126: MTR, storing/non-storing (title only), rank",
+   "where": "الشرح 11، أعمق 13–14",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26: QCM 8 (Trickle timer)",
+   "where": "أعمق 12، المخطط 3، السؤال 1",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "**الشريحة 119:** Trickle مذكور في سطر واحد بلا شرح، مع أنه جاء في الامتحان (QCM 8)؛ شرحناه من RFC 6206 كـ «توضيح إضافي».",
+  "**الشريحة 125:** العنوان «Storing and Non-storing nodes» بلا شرح لهما [ناقص: يحتاج المصدر]؛ الشرح من RFC 6550 كـ «توضيح إضافي».",
+  "**الشريحة 126:** عنوانها «RPL Routing Metrics (RFC 6551)» لكن محتواها Rank (عنوان منسوخ).",
+  "**الشريحة 105:** «Distance-Vector Routing Protocol (DSDV)» الاسم الصحيح Destination-Sequenced Distance-Vector؛ وخانة Reactive بلا أمثلة (AODV و DSR في الشريحة 106).",
+  "**الشرائح 101، 111 (صورة DAG)، 115 (صورة الجذور المتعددة):** صور بلا نص."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "التوجيه في IoT يختار المسار بأقل طاقة. والبروتوكول الرئيسي **RPL**: يبني شجرة بلا حلقات اسمها **DODAG** جذرها البوابة، برسائل DIO و DAO و DIS.",
+  "visuals": [
+   {
+    "kind": "svg",
+    "caption": "DODAG في RPL: DIO تنزل من الجذر، DAO تصعد نحوه، والرتبة تزيد مع البعد. رسم توضيحي (قيم الرتبة للتبسيط)",
+    "svg": "<svg viewBox=\"0 0 330 262\" role=\"img\" aria-label=\"RPL DODAG with ranks, DIO downward and DAO upward\" style=\"width:100%;max-width:440px;direction:ltr\"><defs><marker id=\"net9ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"currentColor\"/></marker></defs><g font-family=\"JetBrains Mono, monospace\" fill=\"currentColor\"><g stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\".7\"><line x1=\"165\" y1=\"40\" x2=\"104\" y2=\"80\"/><line x1=\"165\" y1=\"40\" x2=\"226\" y2=\"80\"/><line x1=\"104\" y1=\"108\" x2=\"72\" y2=\"138\"/><line x1=\"104\" y1=\"108\" x2=\"136\" y2=\"138\"/><line x1=\"226\" y1=\"108\" x2=\"226\" y2=\"136\"/><line x1=\"226\" y1=\"164\" x2=\"226\" y2=\"190\"/></g><line x1=\"146\" y1=\"140\" x2=\"214\" y2=\"104\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-dasharray=\"4 4\" opacity=\".6\"/><rect x=\"120\" y=\"12\" width=\"90\" height=\"28\" rx=\"7\" fill=\"currentColor\" opacity=\".9\"/><text x=\"165\" y=\"31\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--surface,#fff)\">LBR root</text><text x=\"216\" y=\"31\" font-size=\"11\">rank 1</text><g stroke=\"currentColor\" stroke-width=\"1.5\" fill=\"none\"><circle cx=\"104\" cy=\"94\" r=\"14\"/><circle cx=\"226\" cy=\"94\" r=\"14\"/><circle cx=\"72\" cy=\"152\" r=\"14\"/><circle cx=\"136\" cy=\"152\" r=\"14\"/><circle cx=\"226\" cy=\"150\" r=\"14\"/><circle cx=\"226\" cy=\"204\" r=\"14\" stroke-dasharray=\"3 2\"/></g><g font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\"><text x=\"104\" y=\"99\">A</text><text x=\"226\" y=\"99\">B</text><text x=\"72\" y=\"157\">C</text><text x=\"136\" y=\"157\">D</text><text x=\"226\" y=\"155\">E</text><text x=\"226\" y=\"209\">F</text></g><g font-size=\"11\"><text x=\"122\" y=\"99\">rank 2</text><text x=\"244\" y=\"90\">rank 2</text><text x=\"72\" y=\"182\" text-anchor=\"middle\">rank 3</text><text x=\"136\" y=\"182\" text-anchor=\"middle\">rank 3</text><text x=\"244\" y=\"154\">rank 3</text><text x=\"244\" y=\"208\">rank 4</text><text x=\"244\" y=\"222\">leaf</text></g><line x1=\"22\" y1=\"44\" x2=\"22\" y2=\"200\" stroke=\"currentColor\" stroke-width=\"1.7\" marker-end=\"url(#net9ah)\"/><text x=\"30\" y=\"60\" font-size=\"12\" font-weight=\"700\">DIO</text><text x=\"30\" y=\"75\" font-size=\"10\">down</text><line x1=\"312\" y1=\"200\" x2=\"312\" y2=\"44\" stroke=\"currentColor\" stroke-width=\"1.7\" marker-end=\"url(#net9ah)\"/><text x=\"304\" y=\"60\" font-size=\"12\" font-weight=\"700\" text-anchor=\"end\">DAO</text><text x=\"304\" y=\"75\" font-size=\"10\" text-anchor=\"end\">up</text><text x=\"165\" y=\"242\" font-size=\"10.5\" text-anchor=\"middle\">solid = preferred parent</text><text x=\"165\" y=\"257\" font-size=\"10.5\" text-anchor=\"middle\">dashed = other candidate parent</text></g></svg>"
+   },
+   {
+    "kind": "flow",
+    "title": "انضمام عقدة إلى DODAG (الشرائح 117–119)",
+    "items": [
+     {
+      "t": "DIS (optional)",
+      "d": "new node asks for DIO"
+     },
+     {
+      "t": "DIO received",
+      "d": "rank, MOP, metrics, DODAG ID"
+     },
+     {
+      "t": "OF decides",
+      "d": "join? preferred parent"
+     },
+     {
+      "t": "Compute rank",
+      "d": "> parent rank (no loops)"
+     },
+     {
+      "t": "Router: send DIO",
+      "d": "leaf: stay silent"
+     },
+     {
+      "t": "Send DAO",
+      "d": "build downward route"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Trickle timer (RFC 6206): قليل في الهدوء، سريع عند التغير",
+    "items": [
+     {
+      "t": "Interval I",
+      "d": "c = 0, random t in [I/2, I)"
+     },
+     {
+      "t": "Hear consistent DIO",
+      "d": "c = c + 1"
+     },
+     {
+      "t": "At time t",
+      "d": "send only if c < k"
+     },
+     {
+      "t": "End of interval",
+      "d": "I = 2I (≤ Imax)"
+     },
+     {
+      "t": "Inconsistency",
+      "d": "I = Imin"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "اختيار **Dijkstra** لتوقيت رسائل RPL: الصحيح **Trickle Timer** (QCM 8).",
+   "قول إن **DIO تصعد** و **DAO تنزل**: العكس؛ DIO من الجذر إلى الأسفل، DAO من الابن إلى الأعلى.",
+   "قول إن الجذر له **أكبر** رتبة: الجذر له **أصغر** رتبة، والرتبة تزيد مع البعد."
+  ],
+  "lesson": [
+   {
+    "h": "البروتوكول RPL",
+    "md": "المعيار RFC 6550 لشبكات LLN. استباقي من نوع distance-vector، يبني DODAG بلا حلقات جذرها LBR، وكل عقدة موجّه IPv6، ويتوسع إلى آلاف العقد.",
+    "v": 0
+   },
+   {
+    "h": "الرسائل الثلاث",
+    "md": "الرسالة DIO **تنزل** من الجذر لاكتشاف الشجرة واختيار الأب. والرسالة DAO **تصعد** من الابن إلى الأب لبناء الطرق النازلة. والرسالة DIS **تطلب** DIO عند الحاجة."
+   },
+   {
+    "h": "الرتبة ودالة الهدف",
+    "md": "الرتبة تحدد موقع العقدة من الجذر وتمنع الحلقات: الجذر أصغر رتبة، والابن **أكبر** من أبيه. ودالة الهدف تختار الأب المفضّل حسب مقاييس مثل ETX والطاقة وعدد القفزات."
+   },
+   {
+    "h": "انضمام عقدة",
+    "md": "الجذر يبث DIO دورياً، والجار يطبّق دالة الهدف فيختار أباً، ثم يحسب رتبته، ثم يبث DIO خاصاً به إذا كان موجّهاً، ويرسل DAO لأعلى.",
+    "v": 1
+   },
+   {
+    "h": "المؤقت Trickle",
+    "md": "يتحكم في **توقيت** إرسال DIO. في الاستقرار يضاعف الفترة حتى حدها الأقصى. وإذا سمع k رسائل متسقة لا يرسل. وعند عدم الاتساق يرجع إلى أصغر فترة.",
+    "v": 2
+   },
+   {
+    "h": "تصنيفات التوجيه",
+    "md": "مسطّح أو هرمي برؤوس مجموعات مثل LEACH، ومتمحور حول البيانات أو حول الموقع، واستباقي بجداول أو عند الطلب. ومتطلبات IoT: الطاقة، والتوسع، والتنقل."
+   }
+  ]
+ }
+}

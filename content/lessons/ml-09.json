@@ -1,0 +1,613 @@
+{
+ "id": "ml-09",
+ "module": "ml",
+ "n": 9,
+ "title": "تحسين النماذج للنشر (1): الإطار ثلاثي الأبعاد، Pruning، Knowledge Distillation، Low-rank و NAS",
+ "titleSrc": "Chapter 5: Model Optimization — Purpose, Framework, Deployment Context, Optimization Dimensions, Structural Methods (sections 1–10; slides 2–23)",
+ "source": {
+  "file": "Chapter5.pdf + Chapter5-slides.pdf",
+  "pages": 41,
+  "teacher": "current",
+  "label": "Chapter 5 (part 1)"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "comparisons",
+  "formulas"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**امتحان 2025/26:** السؤال القصير 1 «هدف Knowledge Distillation» والسؤال 4 «مقايضات NAS مقابل KD»، والتمرين الجزء 2 «**Structural pruning**». **استجواب 2026/27:** معلم ResNet-50 (43M، 172 MB) مضغوط بـ **KD** إلى طالب MicroFaceNet. هذا الفصل هو الأكثر حضوراً في الامتحان النظري.",
+ "idea": "**نموذج البحث ≠ نموذج قابل للنشر.** التحسين = هندسة تحول نموذجاً ثقيلاً إلى نظام **فعّال** مع الحفاظ على الدقة، ضمن قيود **الذاكرة، الطاقة، latency، الكلفة**.\n- **3 أبعاد:** **تمثيل النموذج** (ماذا نحسب؟ pruning، KD، NAS) · **الدقة العددية** (بأي دقة؟ quantization) · **الكفاءة المعمارية** (كيف يعمل على العتاد؟ fusion، sparsity).\n- **الأدوات البنيوية:** **Pruning** يقص شبكة موجودة · **KD** ينقل المعرفة لشبكة جديدة أصغر · **Low-rank** يقرب المصفوفات · **NAS** يبحث عن معمارية صغيرة من الصفر.",
+ "quick": [
+  "Research model ≠ deployable model",
+  "Constraints: memory, energy, latency, cost",
+  "3 levers: redundancy, precision, computation",
+  "Representation: what? (pruning, KD, NAS)",
+  "Precision: how precisely? (quantization)",
+  "Architecture: how it runs? (fusion, sparsity)",
+  "Constraint → dimension table",
+  "Navigate: bottleneck → post-training → training-aware → architecture",
+  "Cloud vs edge priorities",
+  "Overparameterization",
+  "Pruning: min L(θ) s.t. ‖θ‖₀ ≤ k",
+  "Unstructured: weights, needs special HW",
+  "Structured: neurons/filters, dense, fast",
+  "Iterative prune + fine-tune",
+  "KD: teacher soft predictions → student",
+  "pᵢ = e^(zᵢ/T) / Σ e^(zⱼ/T)",
+  "L = α CE + (1−α) T² KL",
+  "LRMF: A ≈ UV, O(mn) → O(mk + kn)",
+  "NAS: space, strategy (RL / evolution), evaluation",
+  "Hardware-aware NAS: measured latency"
+ ],
+ "analogy": "**تحويل مكتبة جامعية ضخمة إلى حقيبة طالب:**\n- **Pruning** = حذف الصفحات التي لا يقرأها أحد (unstructured = صفحات متفرقة، structured = **فصول كاملة** فيبقى الكتاب مرتباً وأسرع تصفحاً).\n- **Knowledge Distillation** = **أستاذ خبير** (teacher) يكتب للطالب **ملخصاً** فيه ليس فقط الجواب، بل «لماذا هذا الجواب قريب من ذاك» (soft labels).\n- **Low-rank** = استبدال جدول ضخم بجدولين صغيرين يعيدان إنتاجه تقريباً.\n- **NAS** = تجربة آلاف تصاميم الحقيبة آلياً واختيار الأنسب لظهر هذا الطالب بالذات (hardware-aware).",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) الهدف والأسس (الشرائح 2–4)\n- **نموذج البحث ≠ نموذج قابل للنشر:** نموذج ممتاز في المختبر قد يفشل في الإنتاج بسبب **الذاكرة، الطاقة، latency، الكلفة**.\n- **التحسين** = تخصص هندسي يحول معمارية ثقيلة حسابياً إلى **نظام فعّال**، مع **الحفاظ على الأداء التنبؤي** واحترام الحدود التشغيلية.\n- **لماذا مهم:** نماذج بمليارات المعاملات **لا تُنشر ساذجاً** على الهاتف أو المتحكم. التحسين **يدمقرط** AI (سحابة رخيصة، هواتف، متحكمات). **الكفاءة قيد تصميم بأهمية الدقة**، لا فكرة لاحقة.\n- **3 روافع:**\n  1. **إزالة التكرار:** تقليل المعاملات (pruning، distillation، low-rank).\n  2. **تحسين التمثيل العددي:** تقليل عرض البتات (FP32 ← FP16 ← INT8).\n  3. **إعادة تصميم الحساب:** مواءمة العمليات مع العتاد (sparsity، fusion، تنفيذ ديناميكي).\n\n### 2) الإطار ثلاثي الأبعاد (الشرائح 5–8)\n\n| البعد | السؤال | الطرق |\n|---|---|---|\n| **Model representation** | **ماذا** نحسب؟ | Pruning، KD، NAS |\n| **Numerical precision** | **بأي دقة**؟ | Quantization |\n| **Architectural efficiency** | **كيف** يعمل؟ | Fusion، sparsity |\n\n- **التآزر:** تغيير البنية يفتح فرصاً للدقة العددية؛ الدقة تستغل وحدات **الأعداد الصحيحة** في العتاد؛ والكفاءة المعمارية تواءم نقل البيانات والجدولة مع المعالج. **ربح في بعد لا ينفع إذا ألغاه عنق زجاجة في بعد آخر.**\n- **ربط القيود بالأبعاد** (✓ = رئيسي، – = ثانوي):\n\n| القيد | Representation | Precision | Architecture |\n|---|---|---|---|\n| الكلفة الحسابية | ✓ | ✓ | – |\n| الذاكرة والتخزين | ✓ | ✓ | – |\n| Latency / throughput | – | ✓ | ✓ |\n| كفاءة الطاقة | ✓ | ✓ | ✓ |\n| قابلية التوسع | ✓ | – | ✓ |\n\n- **التنقل (navigation):** 1. حدد **عنق الزجاجة المسيطر** (ذاكرة؟ latency؟) · 2. طبق تغييرات **ما بعد التدريب** أولاً لربح سريع · 3. أضف تقنيات **واعية بالتدريب** لاسترجاع الدقة (مثل QAT) · 4. اختم **بتغييرات معمارية** للقيود القصوى. الإنتاج **نادراً** ما يستعمل تقنية واحدة.\n\n### 3) سياق النشر والمقايضات (الشرائح 9–11)\n\n| Cloud ML | Edge / mobile ML |\n|---|---|\n| تقليل زمن التدريب | ذاكرة محدودة |\n| تقليل كلفة الحساب | ميزانية طاقة ضيقة |\n| تقليل الطاقة على نطاق واسع | **استجابة آنية** |\n\n- **الخطوة الأولى:** اعرف المنصة المستهدفة، من الخادم إلى **متحكم فائق الانخفاض في الطاقة**.\n- من التطوير (موارد وفيرة) إلى الإنتاج (حدود صارمة): يجب تقليل **الحجم والتعقيد الحسابي**. والتشغيل المستمر، **الاستدامة**، **إتاحة** AI (صحة ريفية، أنظمة ذاتية) تجعل التحسين **تحدياً مستمراً على مستوى النظام**.\n- **الموازنة:** التعقيد يحسن الدقة لكن يرفع الكلفة؛ pruning أو quantization **عدوانيان** دون تعويض يضران الدقة. **الخسارة المقبولة يحددها قيد النشر، لا قاعدة عامة**: قرر صراحة كم دقة تضحي بها مقابل كم ربح.\n\n### 4) الأبعاد الثلاثة بالتفصيل (الشرائح 12–16)\n- **التمثيل:** شبكات كثيرة **مفرطة المعاملات (overparameterized)**؛ الأوزان الزائدة تزيد الذاكرة والحساب دون تحسين التنبؤ ← **pruning، KD، NAS**.\n- **الدقة:** FP32 مستقر لكنه مكلف في التخزين وعرض النطاق، والشبكات **تتحمل** الدقة المنخفضة جيداً. **FP32 ← INT8 = ذاكرة أقل 4×**، حساب صحيح أسرع، **طاقة أقل** للحساب والوصول للذاكرة.\n- **المعمارية:** **Sparsity** (تخطي العمليات على الأوزان الصفرية) · **Operator fusion** (دمج kernels متتالية لتقليل حركة الذاكرة) · **حساب ديناميكي** (العمل حسب صعوبة المدخل). **الهدف:** تحويل توفير FLOPs النظري إلى **تسريع مقاس**.\n- **لماذا لا يكفي بعد واحد؟** **مثال:** pruning عدواني وحده: المعاملات تنقص، لكن إذا بقيت الأوزان FP32 فتوفير عرض النطاق قد **لا يعطي تسريعاً متناسباً**. الحل: pruning (بنية) + **INT8** (دقة) + **fusion** (معمارية).\n\n### 5) الطرق البنيوية (الشريحة 17)\n1. **Pruning** يعدّل شبكة **مدربة موجودة**. 2. **Distillation** ينقل المعرفة إلى نموذج **جديد أصغر**. 3. **NAS** يبحث عن معمارية مدمجة **من الصفر**. **الفرضية المشتركة:** معظم الشبكات فيها أوزان **لا تساهم إلا قليلاً**؛ نبحث عن بنية أخف تبقي الخسارة منخفضة.\n\n### 6) Pruning (الشرائح 18–19)\n- يزيل الأوزان **ذات القيمة الصغيرة** (تصبح صفراً) ويحتفظ بالكبيرة ← نموذج أصغر، حساب أقل.\n- **الهدف الرياضي:** $$\\min_\\theta \\mathcal{L}(\\theta; D) \\quad \\text{s.t.} \\quad \\|\\theta\\|_0 \\le k$$ (أقل خسارة مع **k أوزان غير صفرية على الأكثر**؛ $\\|\\theta\\|_0$ = عدد غير الأصفار).\n\n| | **Unstructured** | **Structured** |\n|---|---|---|\n| ماذا يُحذف | **أوزان فردية** | **خلايا أو مرشحات كاملة** |\n| النتيجة | مصفوفة **متفرقة (sparse)**، ضغط عالٍ | شبكة **أصغر وكثيفة (dense)** |\n| التسريع | يحتاج **عتاداً متخصصاً** غالباً | **أسرع على المسرّعات العادية** (حساب منتظم) |\n\n- **تكراري:** إزالة تدريجية + **fine-tuning** لتقليل خسارة الدقة.\n\n### 7) Knowledge Distillation (الشريحتان 20–21)\n- **معلم (teacher) كبير** مدرب يعطي **تنبؤات ناعمة (soft predictions)** = توزيع احتمالات على الفئات، لطالب (student) **صغير**؛ و**distillation loss** يقارن مخرجيهما.\n- **لماذا soft؟** تحمل معلومات أكثر من التسمية الصلبة: **العلاقات بين الفئات** و**عدم اليقين**، فيمتص الطالب **قدرة التعميم** للمعلم.\n$$p_i^{(T)} = \\frac{e^{z_i/T}}{\\sum_j e^{z_j/T}}, \\qquad \\mathcal{L} = \\alpha\\, \\mathcal{L}_{CE}(y, p_s) + (1 - \\alpha)\\, T^2\\, KL\\!\\left(p_t^{(T)} \\,\\|\\, p_s^{(T)}\\right)$$\n- **T (الحرارة)** تنعّم التوزيع وتكشف العلاقات بين الفئات. $\\alpha$ يوازن بين التعلم من **التسمية الحقيقية** (CE) والتعلم من **المعلم** (KL).\n- **مقارنة:** KD **يحافظ على الدقة أفضل من pruning عادة**، لكن يجب **تدريب طالب جديد** (كلفة تدريب).\n\n### 8) Low-rank factorization (الشريحة 22)\n$$A \\approx UV, \\qquad O(mn) \\longrightarrow O(mk + kn), \\quad k \\ll \\min(m, n)$$\n- يقرّب البنى الزائدة بعوامل **أقل أبعاداً** بدل الحذف فقط. **Tensor decomposition** يوسعها إلى مرشحات CNN وموترات attention. النتيجة: تمثيل مدمج، استدلال أسرع، خسارة دقة **متواضعة**.\n\n### 9) NAS (الشريحة 23)\n1. **تعريف فضاء بحث** مقيد من الكتل البنائية · 2. **استكشافه** بـ **reinforcement learning** أو **خوارزميات تطورية** · 3. **تقييم** المرشحين على أهداف متعددة: **الدقة، الكلفة، الذاكرة، latency**.\n- **Hardware-Aware NAS:** latency **مقاس فعلياً** (مثلاً على CPU هاتف) يُدخل مباشرة في الهدف ← تصاميم **غير بديهية** لكنها فعالة جداً.",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) الهدف والأسس (الشرائح 2–4)\n- **نموذج البحث ≠ نموذج قابل للنشر:** نموذج ممتاز في المختبر قد يفشل في الإنتاج بسبب **الذاكرة، الطاقة، latency، الكلفة**.\n- **التحسين** = تخصص هندسي يحول معمارية ثقيلة حسابياً إلى **نظام فعّال**، مع **الحفاظ على الأداء التنبؤي** واحترام الحدود التشغيلية.\n- **لماذا مهم:** نماذج بمليارات المعاملات **لا تُنشر ساذجاً** على الهاتف أو المتحكم. التحسين **يدمقرط** AI (سحابة رخيصة، هواتف، متحكمات). **الكفاءة قيد تصميم بأهمية الدقة**، لا فكرة لاحقة.\n- **3 روافع:**\n  1. **إزالة التكرار:** تقليل المعاملات (pruning، distillation، low-rank).\n  2. **تحسين التمثيل العددي:** تقليل عرض البتات (FP32 ← FP16 ← INT8).\n  3. **إعادة تصميم الحساب:** مواءمة العمليات مع العتاد (sparsity، fusion، تنفيذ ديناميكي).\n\n### 2) الإطار ثلاثي الأبعاد (الشرائح 5–8)\n\n| البعد | السؤال | الطرق |\n|---|---|---|\n| **Model representation** | **ماذا** نحسب؟ | Pruning، KD، NAS |\n| **Numerical precision** | **بأي دقة**؟ | Quantization |\n| **Architectural efficiency** | **كيف** يعمل؟ | Fusion، sparsity |\n\n- **التآزر:** تغيير البنية يفتح فرصاً للدقة العددية؛ الدقة تستغل وحدات **الأعداد الصحيحة** في العتاد؛ والكفاءة المعمارية تواءم نقل البيانات والجدولة مع المعالج. **ربح في بعد لا ينفع إذا ألغاه عنق زجاجة في بعد آخر.**\n- **ربط القيود بالأبعاد** (✓ = رئيسي، – = ثانوي):\n\n| القيد | Representation | Precision | Architecture |\n|---|---|---|---|\n| الكلفة الحسابية | ✓ | ✓ | – |\n| الذاكرة والتخزين | ✓ | ✓ | – |\n| Latency / throughput | – | ✓ | ✓ |\n| كفاءة الطاقة | ✓ | ✓ | ✓ |\n| قابلية التوسع | ✓ | – | ✓ |\n\n- **التنقل (navigation):** 1. حدد **عنق الزجاجة المسيطر** (ذاكرة؟ latency؟) · 2. طبق تغييرات **ما بعد التدريب** أولاً لربح سريع · 3. أضف تقنيات **واعية بالتدريب** لاسترجاع الدقة (مثل QAT) · 4. اختم **بتغييرات معمارية** للقيود القصوى. الإنتاج **نادراً** ما يستعمل تقنية واحدة.\n\n### 3) سياق النشر والمقايضات (الشرائح 9–11)\n\n| Cloud ML | Edge / mobile ML |\n|---|---|\n| تقليل زمن التدريب | ذاكرة محدودة |\n| تقليل كلفة الحساب | ميزانية طاقة ضيقة |\n| تقليل الطاقة على نطاق واسع | **استجابة آنية** |\n\n- **الخطوة الأولى:** اعرف المنصة المستهدفة، من الخادم إلى **متحكم فائق الانخفاض في الطاقة**.\n- من التطوير (موارد وفيرة) إلى الإنتاج (حدود صارمة): يجب تقليل **الحجم والتعقيد الحسابي**. والتشغيل المستمر، **الاستدامة**، **إتاحة** AI (صحة ريفية، أنظمة ذاتية) تجعل التحسين **تحدياً مستمراً على مستوى النظام**.\n- **الموازنة:** التعقيد يحسن الدقة لكن يرفع الكلفة؛ pruning أو quantization **عدوانيان** دون تعويض يضران الدقة. **الخسارة المقبولة يحددها قيد النشر، لا قاعدة عامة**: قرر صراحة كم دقة تضحي بها مقابل كم ربح.\n\n### 4) الأبعاد الثلاثة بالتفصيل (الشرائح 12–16)\n- **التمثيل:** شبكات كثيرة **مفرطة المعاملات (overparameterized)**؛ الأوزان الزائدة تزيد الذاكرة والحساب دون تحسين التنبؤ ← **pruning، KD، NAS**.\n- **الدقة:** FP32 مستقر لكنه مكلف في التخزين وعرض النطاق، والشبكات **تتحمل** الدقة المنخفضة جيداً. **FP32 ← INT8 = ذاكرة أقل 4×**، حساب صحيح أسرع، **طاقة أقل** للحساب والوصول للذاكرة.\n- **المعمارية:** **Sparsity** (تخطي العمليات على الأوزان الصفرية) · **Operator fusion** (دمج kernels متتالية لتقليل حركة الذاكرة) · **حساب ديناميكي** (العمل حسب صعوبة المدخل). **الهدف:** تحويل توفير FLOPs النظري إلى **تسريع مقاس**.\n- **لماذا لا يكفي بعد واحد؟** **مثال:** pruning عدواني وحده: المعاملات تنقص، لكن إذا بقيت الأوزان FP32 فتوفير عرض النطاق قد **لا يعطي تسريعاً متناسباً**. الحل: pruning (بنية) + **INT8** (دقة) + **fusion** (معمارية).\n\n### 5) الطرق البنيوية (الشريحة 17)\n1. **Pruning** يعدّل شبكة **مدربة موجودة**. 2. **Distillation** ينقل المعرفة إلى نموذج **جديد أصغر**. 3. **NAS** يبحث عن معمارية مدمجة **من الصفر**. **الفرضية المشتركة:** معظم الشبكات فيها أوزان **لا تساهم إلا قليلاً**؛ نبحث عن بنية أخف تبقي الخسارة منخفضة.\n\n### 6) Pruning (الشرائح 18–19)\n- يزيل الأوزان **ذات القيمة الصغيرة** (تصبح صفراً) ويحتفظ بالكبيرة ← نموذج أصغر، حساب أقل.\n- **الهدف الرياضي:** $$\\min_\\theta \\mathcal{L}(\\theta; D) \\quad \\text{s.t.} \\quad \\|\\theta\\|_0 \\le k$$ (أقل خسارة مع **k أوزان غير صفرية على الأكثر**؛ $\\|\\theta\\|_0$ = عدد غير الأصفار).\n\n| | **Unstructured** | **Structured** |\n|---|---|---|\n| ماذا يُحذف | **أوزان فردية** | **خلايا أو مرشحات كاملة** |\n| النتيجة | مصفوفة **متفرقة (sparse)**، ضغط عالٍ | شبكة **أصغر وكثيفة (dense)** |\n| التسريع | يحتاج **عتاداً متخصصاً** غالباً | **أسرع على المسرّعات العادية** (حساب منتظم) |\n\n- **تكراري:** إزالة تدريجية + **fine-tuning** لتقليل خسارة الدقة.\n\n### 7) Knowledge Distillation (الشريحتان 20–21)\n- **معلم (teacher) كبير** مدرب يعطي **تنبؤات ناعمة (soft predictions)** = توزيع احتمالات على الفئات، لطالب (student) **صغير**؛ و**distillation loss** يقارن مخرجيهما.\n- **لماذا soft؟** تحمل معلومات أكثر من التسمية الصلبة: **العلاقات بين الفئات** و**عدم اليقين**، فيمتص الطالب **قدرة التعميم** للمعلم.\n$$p_i^{(T)} = \\frac{e^{z_i/T}}{\\sum_j e^{z_j/T}}, \\qquad \\mathcal{L} = \\alpha\\, \\mathcal{L}_{CE}(y, p_s) + (1 - \\alpha)\\, T^2\\, KL\\!\\left(p_t^{(T)} \\,\\|\\, p_s^{(T)}\\right)$$\n- **T (الحرارة)** تنعّم التوزيع وتكشف العلاقات بين الفئات. $\\alpha$ يوازن بين التعلم من **التسمية الحقيقية** (CE) والتعلم من **المعلم** (KL).\n- **مقارنة:** KD **يحافظ على الدقة أفضل من pruning عادة**، لكن يجب **تدريب طالب جديد** (كلفة تدريب).\n\n### 8) Low-rank factorization (الشريحة 22)\n$$A \\approx UV, \\qquad O(mn) \\longrightarrow O(mk + kn), \\quad k \\ll \\min(m, n)$$\n- يقرّب البنى الزائدة بعوامل **أقل أبعاداً** بدل الحذف فقط. **Tensor decomposition** يوسعها إلى مرشحات CNN وموترات attention. النتيجة: تمثيل مدمج، استدلال أسرع، خسارة دقة **متواضعة**.\n\n### 9) NAS (الشريحة 23)\n1. **تعريف فضاء بحث** مقيد من الكتل البنائية · 2. **استكشافه** بـ **reinforcement learning** أو **خوارزميات تطورية** · 3. **تقييم** المرشحين على أهداف متعددة: **الدقة، الكلفة، الذاكرة، latency**.\n- **Hardware-Aware NAS:** latency **مقاس فعلياً** (مثلاً على CPU هاتف) يُدخل مباشرة في الهدف ← تصاميم **غير بديهية** لكنها فعالة جداً.\n\n<span class=\"label-src\">من الاستجوابات</span>\n\n### 10) كيف جاء هذا في الامتحانات\n**أ) هدف KD (2025/26 سؤال 1):** نقل أداء و«معرفة» نموذج **كبير** (teacher) إلى نموذج **أصغر وأسرع** (student)، ليعطي دقة عالية على أجهزة IoT المحدودة.\n\n**ب) NAS مقابل KD (2025/26 سؤال 4):**\n\n| | **NAS** | **KD** |\n|---|---|---|\n| ماذا يغير | **البنية** (يستكشف فضاء التصاميم) | **عملية التدريب** (البنية ثابتة) |\n| الكلفة | **مكلف جداً** أثناء البحث | تدريب طالب (أقل من NAS) |\n| الناتج | أكفأ معمارية (topology) للعتاد | أعلى دقة لنموذج صغير **معطى** |\n\nويمكن **الجمع**: NAS يجد بنية الطالب، و KD يدربه.\n\n**ج) Structural pruning (تمرين 2025/26):** حذف **مرشحات كاملة**: L1 من 16 إلى **8**، L3 من 32 إلى **8**. المعاملات: 91,203 ← **22,267** (أقل 4.1×)، والذروة (L1) من 992.25 إلى **496.125 KB** لأن **عدد قنوات الخريطة نقص**. هذا هو الفرق المهم: structured pruning يصغّر **التفعيلات** أيضاً، و unstructured لا يصغّرها.\n\n**د) KD في 2026/27 (MicroFaceNet):** المعلم ResNet-50 ArcFace = **43M معامل × 4 B ≈ 172 MB** ← **لا يعمل** على XIAO ESP32S3 (SRAM 512 KB، PSRAM 8 MB، Flash 8 MB): الأوزان وحدها أكبر من Flash بـ 20 مرة، والحساب ضخم بالنسبة لـ 0.5 GFLOP/s. الحل: **طالب** بـ 115,520 معاملاً (**451.25 KB** FP32) يتعلم من المعلم أن يعطي **نفس التضمين (128-D)**.\n- **المعمارية العامة** (السؤال 2): **الجهاز**: كاميرا ← كشف/قص الوجه ← الطالب ← تضمين 128-D مطبع ← مقارنة **cosine** مع المعرض المحلي ← قرار (عتبة). **الشبكة**: Wi-Fi/MQTT لإرسال **التضمين** (لا الصورة) والأحداث. **السحابة**: تخزين المعرض وتسجيل الأشخاص الجدد، **تدريب/تقطير** الطالب بالمعلم، وتحديث النموذج (OTA). المعلم يبقى **في السحابة** فقط.\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 11) أعمق: أثر الحرارة بالأرقام\nlogits المعلم $z = [4, 1, 0.5]$:\n- $T = 1$: $p \\approx [0.926, 0.046, 0.028]$: شبه تسمية صلبة، الطالب يتعلم «الفئة 0» فقط.\n- $T = 4$: $p \\approx [0.529, 0.250, 0.221]$: يظهر أن الفئة 1 **أقرب** إلى 0 من الفئة 2 قليلاً: هذه هي «المعرفة المظلمة» التي ينقلها KD.\n- العامل $T^2$ في الخسارة يعيد حجم التدرجات (التي تصغر بـ $1/T^2$ عند التنعيم).\n\n### 12) أعمق: Low-rank بالأرقام\n- مصفوفة 1024 × 1024 = **1,048,576** معاملاً؛ بـ k = 64: 1024 × 64 + 64 × 1024 = **131,072** ← أقل **8×**.\n- طبقة Dense 784 × 256 = 200,704؛ بـ k = 64: 64 × (784 + 256) = **66,560** ← أقل **≈ 3×**. الربح يكبر عندما $k \\ll \\min(m, n)$."
+ },
+ "example": {
+  "title": "مثال محلول: أي تقنية بنيوية لأي حالة؟",
+  "src": "توضيح إضافي مبني على الشرائح 17–23 والجدول 3 من الفصل 5",
+  "md": "**الحالة 1:** شبكة CNN مدربة جيداً، الذاكرة تتجاوز SRAM بـ 30%، والمسرّع عادي (لا يدعم المصفوفات المتفرقة).\n- **الاختيار:** **Structured pruning** (حذف مرشحات) + fine-tuning: الشبكة تبقى **كثيفة** فتتسرع فعلاً، وتصغر الذاكرة والتفعيلات معاً. Unstructured يقلل العدد لكنه لا يعطي تسريعاً دون عتاد متخصص.\n\n**الحالة 2:** معلم دقيق جداً (ResNet، 172 MB)، والجهاز يحتاج نموذجاً بأقل من 500 KB **بأعلى دقة ممكنة**، ولدينا وقت تدريب.\n- **الاختيار:** **Knowledge Distillation**: نختار طالباً صغيراً ونتدرب على **soft predictions** المعلم ($T > 1$)؛ أفضل حفاظ على الدقة من pruning.\n\n**الحالة 3:** نريد أكفأ معمارية لعتاد **جديد** بالذات، ولدينا ميزانية حساب كبيرة للبحث.\n- **الاختيار:** **Hardware-aware NAS**: يقيس latency الحقيقي على الجهاز ويضعه في الهدف.\n\n**الحالة 4:** طبقة Dense ضخمة 1024 × 1024 في نموذج مدرب.\n- **الاختيار:** **Low-rank** $A \\approx UV$ بـ k = 64: من 1,048,576 إلى 131,072 معاملاً (8×) بخسارة دقة متواضعة.\n\n**ثم دائماً:** quantization في النهاية (الدرس 10)."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "الإطار ثلاثي الأبعاد (الشريحة 5)",
+   "nodes": [
+    {
+     "t": "Representation",
+     "d": "what? pruning, KD, NAS"
+    },
+    {
+     "t": "Precision",
+     "d": "how precisely? quantization"
+    },
+    {
+     "t": "Architecture",
+     "d": "how it runs? fusion, sparsity"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "Knowledge distillation (الشريحتان 20–21)",
+   "nodes": [
+    {
+     "t": "Teacher (large)",
+     "d": "soft predictions, T > 1"
+    },
+    {
+     "t": "Student (small)",
+     "d": "soft + hard outputs"
+    },
+    {
+     "t": "Loss",
+     "d": "α CE(y) + (1−α) T² KL"
+    },
+    {
+     "t": "Deploy student",
+     "d": "fast, small, accurate"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "التنقل في الإطار (الشريحة 8)",
+   "nodes": [
+    {
+     "t": "1. Bottleneck",
+     "d": "memory? latency?"
+    },
+    {
+     "t": "2. Post-training",
+     "d": "rapid gains"
+    },
+    {
+     "t": "3. Training-aware",
+     "d": "recover accuracy"
+    },
+    {
+     "t": "4. Architecture",
+     "d": "extreme constraints"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Model optimization",
+   "ar": "تحويل نموذج ثقيل إلى نظام فعال مع الحفاظ على الدقة."
+  },
+  {
+   "term": "Overparameterization",
+   "ar": "أوزان أكثر بكثير مما تحتاجه المهمة."
+  },
+  {
+   "term": "Model representation",
+   "ar": "البعد الأول: ماذا نحسب (pruning، KD، NAS)."
+  },
+  {
+   "term": "Numerical precision",
+   "ar": "البعد الثاني: بأي دقة (quantization)."
+  },
+  {
+   "term": "Architectural efficiency",
+   "ar": "البعد الثالث: كيف يعمل (fusion، sparsity، dynamic)."
+  },
+  {
+   "term": "Pruning",
+   "ar": "حذف الأوزان أو البنى قليلة الأثر."
+  },
+  {
+   "term": "Unstructured pruning",
+   "ar": "أوزان فردية: مصفوفة متفرقة، تحتاج عتاداً خاصاً للتسريع."
+  },
+  {
+   "term": "Structured pruning",
+   "ar": "خلايا/مرشحات كاملة: شبكة أصغر كثيفة، أسرع على العتاد العادي."
+  },
+  {
+   "term": "Fine-tuning",
+   "ar": "إعادة تدريب قصيرة بعد القص لاسترجاع الدقة."
+  },
+  {
+   "term": "Knowledge distillation",
+   "ar": "طالب صغير يتعلم من تنبؤات معلم كبير الناعمة."
+  },
+  {
+   "term": "Soft labels / temperature T",
+   "ar": "توزيع احتمالات منعّم يكشف العلاقات بين الفئات."
+  },
+  {
+   "term": "Low-rank factorization",
+   "ar": "A ≈ UV: من mn إلى mk + kn معاملاً."
+  },
+  {
+   "term": "Tensor decomposition",
+   "ar": "تعميم low-rank على المرشحات وموترات attention."
+  },
+  {
+   "term": "NAS",
+   "ar": "بحث آلي عن معمارية فعالة (RL أو تطوري)."
+  },
+  {
+   "term": "Hardware-aware NAS",
+   "ar": "يدخل latency المقاس على الجهاز في الهدف."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "هدف التحسين والروافع الثلاث",
+   "count": "تعريف + 3 روافع",
+   "remember": "- نموذج البحث ≠ القابل للنشر: **ذاكرة، طاقة، latency، كلفة**.\n- 1. **إزالة التكرار** (pruning، KD، low-rank) · 2. **الدقة العددية** (FP32 ← INT8) · 3. **إعادة تصميم الحساب** (sparsity، fusion، dynamic).",
+   "exam": "Model optimization bridges the gap between research models, which prioritize accuracy, and deployment constraints on memory, energy, latency and cost: it transforms a computationally intensive architecture into an efficient system while preserving predictive performance. It uses three levers: eliminating redundancy (pruning, distillation, low-rank approximation), refining the numerical representation (FP32 to FP16 to INT8) and redesigning computation to match the hardware (sparsity, operator fusion, dynamic execution).",
+   "hook": "**أقل معاملات، أقل بتات، حساب أذكى**.",
+   "one": "نجعل النموذج يدخل الجهاز دون أن يفقد ذكاءه."
+  },
+  {
+   "id": "m2",
+   "title": "الإطار ثلاثي الأبعاد",
+   "count": "3 أبعاد + سؤال كل بعد",
+   "remember": "- **Representation** ماذا؟ (pruning، KD، NAS)\n- **Precision** بأي دقة؟ (quantization)\n- **Architecture** كيف يعمل؟ (fusion، sparsity)\n- متآزرة: بعد واحد لا يكفي (pruning FP32 لا يسرّع بالتناسب).",
+   "exam": "The optimization framework has three synergistic dimensions: model representation optimizes the structure, i.e. what is computed (pruning, knowledge distillation, NAS); numerical precision optimizes how precisely it is computed (quantization); architectural efficiency optimizes how it runs on the hardware (operator fusion, sparsity exploitation, dynamic computation). A single dimension is not enough: aggressive pruning alone reduces parameters, but if weights stay in FP32 the bandwidth saving may not give a proportional speedup, so pruning is combined with INT8 quantization and operator fusion.",
+   "hook": "**ماذا، بأي دقة، كيف**.",
+   "one": "ثلاثة أبعاد تتكامل، وأي واحد وحده يترك عنق زجاجة."
+  },
+  {
+   "id": "m3",
+   "title": "Pruning",
+   "count": "هدف + نوعان",
+   "remember": "- $\\min_\\theta \\mathcal{L}(\\theta; D)$ s.t. $\\|\\theta\\|_0 \\le k$.\n- **Unstructured:** أوزان فردية، ضغط عالٍ، **عتاد خاص** للتسريع.\n- **Structured:** خلايا/مرشحات، **كثيفة منتظمة**، أسرع على العتاد العادي.\n- تكراري + **fine-tuning**.",
+   "exam": "Pruning removes redundant, low-impact parameters (small-magnitude weights) from a trained network; its goal is to minimize the loss subject to a maximum number of non-zero parameters: min L(theta; D) s.t. ||theta||_0 <= k. Unstructured pruning removes individual weights: high compression but a sparse model that often needs specialized hardware to run faster. Structured pruning removes whole neurons, channels or filters: the result is a smaller dense network with regular computation, faster on standard accelerators. Pruning is usually iterative, with fine-tuning to recover accuracy.",
+   "hook": "**صفحات متفرقة أم فصول كاملة**.",
+   "one": "القص البنيوي يصغر الشبكة ويسرعها على أي عتاد."
+  },
+  {
+   "id": "m4",
+   "title": "Knowledge Distillation (سؤال 2025/26)",
+   "count": "هدف + خسارة + مقارنة",
+   "remember": "- معلم كبير ← **soft predictions** ← طالب صغير.\n- $p_i = e^{z_i/T}/\\sum_j e^{z_j/T}$ · $\\mathcal{L} = \\alpha CE + (1 - \\alpha) T^2 KL(p_t \\| p_s)$.\n- **T** ينعّم ويكشف العلاقات بين الفئات.\n- دقة أفضل من pruning، لكن **تدريب طالب جديد**.",
+   "exam": "The objective of knowledge distillation is to transfer the performance and knowledge of a large, complex teacher model into a smaller, faster student model, allowing high accuracy on resource-constrained IoT devices. The teacher provides soft predictions (probability distributions softened with a temperature T, p_i = e^(z_i/T) / sum_j e^(z_j/T)) that carry inter-class relationships and uncertainty; the student minimizes L = alpha CE(y, p_s) + (1 - alpha) T^2 KL(p_t || p_s). KD usually retains accuracy better than pruning but requires training a new student.",
+   "hook": "**الأستاذ يشرح لماذا، لا ماذا فقط**.",
+   "one": "الطالب الصغير يقلد احتمالات المعلم، لا أجوبته فقط."
+  },
+  {
+   "id": "m5",
+   "title": "Low-rank و NAS",
+   "count": "صيغة + 3 مراحل",
+   "remember": "- $A \\approx UV$: $O(mn) \\to O(mk + kn)$، $k \\ll \\min(m, n)$؛ tensor decomposition للمرشحات.\n- NAS: **فضاء بحث** ← **استراتيجية** (RL، تطوري) ← **تقييم** متعدد الأهداف.\n- **Hardware-aware:** latency مقاس في الهدف.",
+   "exam": "Low-rank matrix factorization approximates a weight matrix A (m x n) by the product of two smaller matrices U (m x k) and V (k x n), A = UV, reducing storage from O(mn) to O(mk + kn) with k much smaller than min(m, n); tensor decomposition extends this to CNN filters and attention tensors. Neural architecture search automates architecture design: define a constrained search space of building blocks, explore it with reinforcement learning or evolutionary algorithms, and evaluate candidates on accuracy, cost, memory and latency. Hardware-aware NAS inserts measured latency on the target device directly into the objective.",
+   "hook": "**جدولان صغيران بدل جدول كبير · آلة تصمم الشبكة**.",
+   "one": "نقرّب المصفوفة أو نترك البحث الآلي يصمم البنية."
+  },
+  {
+   "id": "m6",
+   "title": "NAS مقابل KD (سؤال 2025/26)",
+   "count": "مقارنة في 3 نقاط",
+   "remember": "- **NAS:** يستكشف **البنية**، **مكلف جداً** أثناء البحث، يعطي أكفأ topology.\n- **KD:** **البنية ثابتة**، يركز على **التدريب** لرفع دقة النموذج الصغير.\n- يمكن الجمع: NAS للبنية ثم KD للتدريب.",
+   "exam": "NAS explores the structural design space to find the most efficient topology for the target constraints, but it is computationally very expensive during the search phase. KD keeps the student architecture fixed and focuses on the training process, using the teacher's soft predictions to maximize the accuracy of the smaller model, at the cost of training a student. The two are complementary: NAS can find the student architecture and KD can train it.",
+   "hook": "**NAS يغير الشكل، KD يغير التعليم**.",
+   "one": "واحد يبحث عن أفضل بنية، والآخر يعلّم بنية معطاة أفضل تعليم."
+  }
+ ],
+ "mistakes": [
+  "قول إن unstructured pruning يسرّع دائماً: يحتاج **عتاداً متخصصاً** للمصفوفات المتفرقة، و structured هو الأسرع على العتاد العادي.",
+  "اعتبار KD تقنية تحذف أوزاناً من المعلم: KD **يدرب نموذجاً جديداً** (الطالب) ويبقى المعلم كما هو.",
+  "قول إن NAS رخيص: هو **الأغلى** في الحساب (very high training cost).",
+  "نسيان $T^2$ أو قلب اتجاه KL: الصيغة $KL(p_t \\| p_s)$ (المعلم أولاً).",
+  "قول إن low-rank يحذف المعاملات مثل pruning: هو **يقرّب** المصفوفة بعوامل أصغر.",
+  "الاكتفاء ببعد واحد: pruning وحده بـ FP32 لا يعطي تسريعاً متناسباً على العتاد المحدود بعرض النطاق."
+ ],
+ "think": [
+  {
+   "q": "لماذا structured pruning في تمرين 2025/26 خفّض ذروة التفعيل، بينما unstructured لا يفعل؟",
+   "a": "لأن حذف **مرشحات كاملة** يقلل عدد **قنوات** الخريطة الخارجة (16 ← 8)، فتصغر الخريطة نفسها (992.25 ← 496.125 KB). أما unstructured فيجعل بعض **الأوزان** صفراً فقط، والخريطة الخارجة تبقى بنفس الأبعاد والقنوات، فالتفعيلات لا تتغير."
+  },
+  {
+   "q": "لماذا لا نرسل صورة الوجه إلى السحابة ونشغل المعلم هناك بدل KD؟",
+   "a": "ممكن (حل سحابي)، لكن: latency الشبكة لكل وجه، العمل يتوقف دون اتصال، **خصوصية** صور الوجوه، وطاقة إرسال الصور. KD يسمح بتشغيل طالب **على الجهاز** وإرسال **التضمين** (128 رقماً) فقط عند الحاجة؛ والمعلم يبقى في السحابة للتقطير والتحديث."
+  }
+ ],
+ "check": [
+  {
+   "id": "ml-09-q1",
+   "type": "mcq",
+   "q": "Which dimension answers the question \"how precisely is it computed?\"",
+   "options": [
+    "Model representation",
+    "Numerical precision",
+    "Architectural efficiency",
+    "Deployment context"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 5."
+  },
+  {
+   "id": "ml-09-q2",
+   "type": "mcq",
+   "q": "Which pruning type produces a smaller dense network that is faster on standard accelerators?",
+   "options": [
+    "Unstructured pruning",
+    "Structured pruning",
+    "Random pruning",
+    "Magnitude-only unstructured pruning"
+   ],
+   "answer": 1,
+   "explain": "حذف مرشحات/خلايا كاملة."
+  },
+  {
+   "id": "ml-09-q3",
+   "type": "mcq",
+   "q": "The mathematical goal of pruning is:",
+   "options": [
+    "max accuracy s.t. ‖θ‖₂ ≥ k",
+    "min L(θ; D) s.t. ‖θ‖₀ ≤ k",
+    "min ‖θ‖₀ s.t. L = 0",
+    "min T² KL(p_t‖p_s)"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 19."
+  },
+  {
+   "id": "ml-09-q4",
+   "type": "tf",
+   "q": "In knowledge distillation, a higher temperature T makes the teacher's probability distribution sharper.",
+   "answer": false,
+   "explain": "خطأ: T أكبر ← توزيع **أنعم** يكشف العلاقات بين الفئات."
+  },
+  {
+   "id": "ml-09-q5",
+   "type": "mcq",
+   "q": "What is the primary objective of knowledge distillation?",
+   "options": [
+    "Remove small weights from the teacher",
+    "Transfer the knowledge of a large teacher into a smaller, faster student",
+    "Search the best architecture automatically",
+    "Convert FP32 weights to INT8"
+   ],
+   "answer": 1,
+   "explain": "سؤال 2025/26."
+  },
+  {
+   "id": "ml-09-q6",
+   "type": "mcq",
+   "q": "Low-rank factorization of a 1000×500 matrix with k = 20 stores:",
+   "options": [
+    "500,000 values",
+    "30,000 values",
+    "20,000 values",
+    "10,000 values"
+   ],
+   "answer": 1,
+   "explain": "1000 × 20 + 20 × 500 = 30,000."
+  },
+  {
+   "id": "ml-09-q7",
+   "type": "mcq",
+   "q": "Which technique has the highest (search) training cost?",
+   "options": [
+    "Pruning",
+    "PTQ",
+    "Knowledge distillation",
+    "NAS"
+   ],
+   "answer": 3,
+   "explain": "NAS: very high."
+  },
+  {
+   "id": "ml-09-q8",
+   "type": "tf",
+   "q": "Hardware-aware NAS includes latency measured on the target device in its objective.",
+   "answer": true,
+   "explain": "الشريحة 23."
+  },
+  {
+   "id": "ml-09-q9",
+   "type": "mcq",
+   "q": "According to the constraint mapping table, latency/throughput is primarily addressed by:",
+   "options": [
+    "Representation and precision",
+    "Precision and architecture",
+    "Representation only",
+    "Architecture only"
+   ],
+   "answer": 1,
+   "explain": "Latency: – ✓ ✓."
+  },
+  {
+   "id": "ml-09-q10",
+   "type": "mcq",
+   "q": "Why may aggressive pruning alone fail to give a proportional speedup?",
+   "options": [
+    "Because pruning increases the parameters",
+    "Because weights still in FP32 keep the memory-bandwidth cost",
+    "Because pruning removes the activation function",
+    "Because pruning needs a teacher"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 16: يجب جمعه مع INT8 و fusion."
+  },
+  {
+   "id": "ml-09-q11",
+   "type": "short",
+   "q": "Compare NAS and knowledge distillation in terms of what they change and their cost.",
+   "model": "NAS (neural architecture search) explores the structural design space to find the most efficient topology for the target hardware; it is computationally very expensive during the search phase. Knowledge distillation keeps the student architecture fixed and focuses on the training process: the student learns from the teacher's soft predictions to maximize its accuracy; its cost is training a new student. They can be combined: NAS finds the student architecture and KD trains it."
+  },
+  {
+   "id": "ml-09-q12",
+   "type": "short",
+   "q": "Explain the difference between structured and unstructured pruning and which one suits a standard microcontroller.",
+   "model": "Unstructured pruning removes individual small-magnitude weights, giving a sparse matrix with high compression, but the irregular sparsity usually needs specialized hardware or sparse kernels to obtain a speedup. Structured pruning removes whole neurons, channels or filters, producing a smaller dense network with regular computation that runs faster on standard hardware and also reduces the activation maps. On a standard microcontroller, structured pruning is preferred."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "الأبعاد الثلاثة",
+   "back": "Representation (ماذا) · Precision (بأي دقة) · Architecture (كيف)"
+  },
+  {
+   "front": "الروافع الثلاث",
+   "back": "إزالة التكرار، الدقة العددية، إعادة تصميم الحساب"
+  },
+  {
+   "front": "خطوات التنقل",
+   "back": "عنق الزجاجة ← post-training ← training-aware ← معماري"
+  },
+  {
+   "front": "Cloud vs Edge",
+   "back": "زمن تدريب، كلفة، طاقة واسعة / ذاكرة، طاقة، آنية"
+  },
+  {
+   "front": "هدف pruning",
+   "back": "min L(θ) s.t. ‖θ‖₀ ≤ k"
+  },
+  {
+   "front": "Unstructured / Structured",
+   "back": "أوزان، عتاد خاص / مرشحات، كثيفة، أسرع"
+  },
+  {
+   "front": "KD soft probabilities",
+   "back": "pᵢ = e^(zᵢ/T) / Σ e^(zⱼ/T)"
+  },
+  {
+   "front": "خسارة KD",
+   "back": "α CE(y, p_s) + (1 − α) T² KL(p_t ‖ p_s)"
+  },
+  {
+   "front": "KD مقابل pruning",
+   "back": "دقة أفضل، لكن تدريب طالب جديد"
+  },
+  {
+   "front": "Low-rank",
+   "back": "A ≈ UV · O(mn) → O(mk + kn)"
+  },
+  {
+   "front": "مراحل NAS",
+   "back": "فضاء بحث، استراتيجية (RL/تطوري)، تقييم متعدد"
+  },
+  {
+   "front": "NAS vs KD",
+   "back": "يغير البنية، مكلف جداً / بنية ثابتة، يحسّن التدريب"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Purpose: research ≠ deployable (slides 2–3, §1)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Fundamentals: three levers (slide 4, §2)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "Three-dimensional framework + synergies (slides 5–6, §3, §9)",
+   "where": "الشرح 2، للحفظ 2، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "Mapping constraints table (slide 7, §6–7.1)",
+   "where": "الشرح 2",
+   "ok": true
+  },
+  {
+   "src": "Navigating the framework (slide 8, §7.2)",
+   "where": "الشرح 2، المخطط 3",
+   "ok": true
+  },
+  {
+   "src": "Deployment context cloud vs edge (slide 9, §4)",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "Development to production, balancing (slides 10–11, §5–6)",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "Three dimensions detail + single dimension not enough (slides 12–16, §8)",
+   "where": "الشرح 4، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Structural methods overview (slide 17, §10)",
+   "where": "الشرح 5",
+   "ok": true
+  },
+  {
+   "src": "Pruning objective and variants (slides 18–19, §10.1)",
+   "where": "الشرح 6، للحفظ 3، المثال",
+   "ok": true
+  },
+  {
+   "src": "Knowledge distillation + loss (slides 20–21, §10.2)",
+   "where": "الشرح 7، للحفظ 4، المخطط 2، أعمق 11",
+   "ok": true
+  },
+  {
+   "src": "Low-rank factorization (slide 22, §10.3)",
+   "where": "الشرح 8، للحفظ 5، أعمق 12",
+   "ok": true
+  },
+  {
+   "src": "NAS and hardware-aware NAS (slide 23, §10.4)",
+   "where": "الشرح 9، للحفظ 5–6",
+   "ok": true
+  },
+  {
+   "src": "Exam: KD objective, NAS vs KD, structural pruning, MicroFaceNet teacher",
+   "where": "أعمق 10",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "عنوان Chapter5.pdf مكتوب «Chapter4: Model Optimization…»: خطأ في الترقيم، المحتوى هو الفصل 5 (الشرائح مؤرخة 2026/2027).",
+  "الشريحة الأخيرة تعلن «Next: Chapter 6» (الأنظمة حول النموذج): **[ناقص: الفصل 6 غير موجود في الملفات]**.",
+  "صيغة KD بالحرارة وهدف pruning بـ $\\|\\theta\\|_0$ و $A \\approx UV$ موجودة في الشرائح فقط (لا في نص PDF).",
+  "المعمارية العامة لسؤال MicroFaceNet (السؤال 2) لا يوجد لها حل رسمي؛ الجواب المقترح من عندنا ومبني على نص السؤال (open-set، cosine، gallery).",
+  "أرقام الحرارة و low-rank في «أعمق» من حسابنا."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "نموذج البحث غير صالح للنشر كما هو: كبير وبطيء ويستهلك الطاقة. فنحسّنه في **3 أبعاد**: ماذا نمثّل، وبأي دقة، وكيف يعمل على العتاد.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "الإطار ثلاثي الأبعاد (الشريحة 5)",
+    "items": [
+     {
+      "t": "Representation",
+      "d": "what? pruning, KD, NAS"
+     },
+     {
+      "t": "Precision",
+      "d": "how precisely? quantization"
+     },
+     {
+      "t": "Architecture",
+      "d": "how it runs? fusion, sparsity"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Knowledge distillation (الشريحتان 20–21)",
+    "items": [
+     {
+      "t": "Teacher (large)",
+      "d": "soft predictions, T > 1"
+     },
+     {
+      "t": "Student (small)",
+      "d": "soft + hard outputs"
+     },
+     {
+      "t": "Loss",
+      "d": "α CE(y) + (1−α) T² KL"
+     },
+     {
+      "t": "Deploy student",
+      "d": "fast, small, accurate"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "التنقل في الإطار (الشريحة 8)",
+    "items": [
+     {
+      "t": "1. Bottleneck",
+      "d": "memory? latency?"
+     },
+     {
+      "t": "2. Post-training",
+      "d": "rapid gains"
+     },
+     {
+      "t": "3. Training-aware",
+      "d": "recover accuracy"
+     },
+     {
+      "t": "4. Architecture",
+      "d": "extreme constraints"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قول إن unstructured pruning يسرّع دائماً: يحتاج **عتاداً متخصصاً** للمصفوفات المتفرقة، و structured هو الأسرع على العتاد العادي.",
+   "اعتبار KD تقنية تحذف أوزاناً من المعلم: KD **يدرب نموذجاً جديداً** (الطالب) ويبقى المعلم كما هو.",
+   "قول إن NAS رخيص: هو **الأغلى** في الحساب (very high training cost)."
+  ],
+  "lesson": [
+   {
+    "h": "الإطار الثلاثي",
+    "md": "التمثيل: pruning و KD و NAS. والدقة: التكميم. والمعمارية: الدمج والتفرق. والأبعاد متآزرة، وبعد واحد لا يكفي.",
+    "v": 0
+   },
+   {
+    "h": "التقليم Pruning",
+    "md": "نحذف أوزاناً قليلة الأهمية. غير المهيكل يحذف أوزاناً فردية فيضغط كثيراً لكنه يحتاج عتاداً خاصاً للتسريع. والمهيكل يحذف خلايا أو مرشحات كاملة فيسرّع على أي عتاد.",
+    "v": 2
+   },
+   {
+    "h": "التقطير KD",
+    "md": "معلّم كبير يعطي **احتمالات ناعمة**، وطالب صغير يتعلم منها. والحرارة $T$ تنعّم التوزيع فتكشف التشابه بين الفئات. وهذا ⭐ جاء في امتحان 2025/26.",
+    "v": 1
+   },
+   {
+    "h": "الرتبة المنخفضة",
+    "md": "نقرّب المصفوفة الكبيرة $A$ بحاصل ضرب مصفوفتين صغيرتين $UV$، فينخفض عدد المعاملات من $mn$ إلى $mk + kn$."
+   },
+   {
+    "h": "البحث عن المعمارية NAS",
+    "md": "فضاء بحث، ثم استراتيجية بحث، ثم تقييم متعدد الأهداف. والفرق مع KD: الـ NAS يبحث عن **البنية** وهو مكلف جداً، والـ KD **البنية ثابتة** ويحسّن التدريب. وهذا ⭐ جاء في الامتحان."
+   }
+  ]
+ }
+}

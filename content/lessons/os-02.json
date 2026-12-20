@@ -1,0 +1,683 @@
+{
+ "id": "os-02",
+ "module": "os",
+ "n": 2,
+ "title": "العمليات في لينكس: التعريف، الأب والابن، المعرّفات، الحالات R S D T Z X ودورة الحياة",
+ "titleSrc": "Chapter 2 – 2.1 Theoretical concepts of processes (2.1.1 – 2.1.6)",
+ "source": {
+  "file": "Chapter_2_Process_Management.pdf",
+  "pages": "1–5",
+  "teacher": "current",
+  "label": "Chapter 2 (2.1)"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "tables",
+  "diagrams",
+  "commands"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "امتحان 2025/26 فيه **تمرين كامل (Exercice 3)** من هذا الدرس: ربط 5 وضعيات بالحالات (**D، Z، T، R، R**)، منها «Un job est suspendu avec Ctrl+Z» ← **T** والعملية الجاهزة التي تنتظر المعالج ← **R**. هذا أضمن جزء في المقياس.",
+ "idea": "**البرنامج** ملف ساكن على القرص؛ **العملية** برنامج **قيد التنفيذ** له حالة وموارد ومعرّف PID.\n1. العمليات تُنشأ بـ `fork()` وتشكّل **شجرة** (أب ← ابن).\n2. كل عملية تمر بدورة حياة: إنشاء ← جاهزة ← تنفيذ ← انتظار/توقف ← انتهاء.\n3. لينكس يعرض الحالة بحرف واحد: **R S D T Z X**. يجب أن تعرف **سبب** كل حرف.",
+ "quick": [
+  "Processus = programme en exécution (état + ressources)",
+  "PID unique dans son namespace",
+  "fork() crée un fils ; exec() remplace son image",
+  "Orphelin → adopté par init (ou subreaper)",
+  "PID, PPID, UID/EUID, GID/EGID",
+  "R = en exécution ou prêt",
+  "S = sommeil interruptible (signal OK)",
+  "D = sommeil non interruptible (souvent E/S)",
+  "T = arrêté (SIGSTOP, SIGTSTP, Ctrl+Z)",
+  "Z = zombie : terminé, statut non récupéré",
+  "wait()/waitpid() supprime le zombie",
+  "SIGCONT → T redevient R"
+ ],
+ "analogy": "**المطعم:**\n- **الوصفة** في الكتاب = البرنامج. **الطبق قيد الطهي** = العملية (له مكوّنات، موقد، وقت).\n- **R:** الطباخ يطبخه أو ينتظر دوره على الموقد. **S:** ينتظر وصول الخضار، ويمكن مناداته. **D:** يخرج الخبز من الفرن، **لا يُقاطَع** حتى ينتهي.\n- **T:** المدير قال «توقف» (SIGSTOP)، ثم «أكمل» (SIGCONT).\n- **Z:** الطبق انتهى، لكن **الفاتورة** لم يأخذها النادل (الأب) بعد بـ `wait()`.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ما هي العملية؟ (2.1.1)\n- **العملية (process)** = **نسخة من برنامج قيد التنفيذ**، وهي الوحدة الأساسية للنشاط التي يديرها النظام. على عكس البرنامج المخزن في القرص، لها **حالة تنفيذ وموارد مخصصة**:\n  1. **الكود** المراد تنفيذه.\n  2. **البيانات** التي يحتاجها البرنامج.\n  3. **سياق التنفيذ:** السجلات، **عدّاد البرنامج (PC)**، المكدس (stack)، ومعلومات مرتبطة.\n  4. **الموارد:** الملفات المفتوحة، الذاكرة، الأجهزة.\n- لكل عملية **PID** تعطيه النواة، **فريد داخل PID namespace** طوال استعماله.\n- النظام يدير **إنشاء** العملية، **تنفيذها**، **تعليقها**، **استئنافها**، و**إنهاءها**.\n\n### 2) الأب والابن (2.1.2)\n- العمليات تشكّل **تسلسلاً هرمياً**. العملية تنشئ ابناً بـ `fork()`.\n- الابن **يرث** كثيراً: متغيرات البيئة، المجلد الحالي، **نسخاً** من واصفات الملفات (file descriptors). لكنه يأخذ **PID خاصاً به**.\n- يمكن للابن **استبدال صورة برنامجه** بدالة من عائلة `exec`.\n- **اليتيم (orphan):** إذا انتهى الأب قبل الابن، يُعاد ربط الابن بـ **reaper** مناسب، غالباً **init** في namespace الخاص به أو **subreaper** محدد.\n- عرض الشجرة: `pstree`.\n\n### 3) معرّفات العملية (2.1.3)\n\n| المعرّف | المعنى |\n|---|---|\n| **PID** | معرّف العملية |\n| **PPID** | معرّف العملية الأب |\n| **UID / EUID** | معرّف المستخدم الحقيقي / الفعّال |\n| **GID / EGID** | معرّف المجموعة الحقيقي / الفعّال |\n\n- الأمر: `ps -eo pid,ppid,uid,gid,comm`. في مثال الدرس: `firefox` (PID 1104) أبوه `bash` (PID 1021)، لأن PPID = 1021.\n\n### 4) اقتسام الوقت (2.1.4)\n- **Time-sharing** يعطي **مظهر** تقدّم عدة عمليات معاً.\n- على **نواة معالج واحدة** يُنفَّذ **خيط واحد فقط** في اللحظة، لكن المجدول يبدّل بسرعة بين المهام الجاهزة.\n- على **متعدد النوى** تُنفَّذ عدة مهام **بالتوازي فعلاً**.\n- وقت المعالج يوزَّع حسب **سياسة الجدولة**؛ **الكمّ الزمني الثابت** يخص بعض السياسات فقط، وليس كل أصناف الجدولة في لينكس (الدرسان 4 و 5).\n\n### 5) حالات العملية (2.1.5 b)\nلينكس يمثل المهام داخلياً بـ **task_struct** (حالة الجدولة، المعرّفات، روابط الموارد).\n\n| الحرف | الحالة ومعناها |\n|---|---|\n| **R** | **Running / runnable:** تُنفَّذ الآن **أو** جاهزة للتنفيذ |\n| **S** | **Interruptible sleep:** تنتظر حدثاً، **ويمكن إيقاظها بإشارة** |\n| **D** | **Uninterruptible sleep:** تنتظر في وضع **لا يستجيب للإشارات العادية** |\n| **T** | **Stopped:** أوقفها التحكم في المهام أو **إشارة إيقاف** |\n| **Z** | **Zombie:** انتهت، لكن **حالة خروجها لم تُجمع بعد** |\n| **X** | **Dead:** حالة إنهاء داخلية **عابرة** |\n\n- العرض: `ps -el` أو `ps -e -o pid,stat,comm`.\n\n### 6) مراحل دورة الحياة (2.1.5 c)\n1. **الإنشاء:** بـ `fork()`؛ ولينكس يوفّر أيضاً `clone()` لمهام **تتقاسم موارد**. الابن له هوية خاصة وسياق أولي مشتق من الأب. مع `fork()` يُنسخ فضاء العناوين **منطقياً**، غالباً بـ **copy-on-write**. أما `vfork()` فيتقاسم فضاء العناوين **مؤقتاً** بقيود خاصة.\n2. **القبول / التهيئة:** النواة تهيئ بيانات المهمة وتجعلها **قابلة للجدولة**. «Ready» حالة **مفهومية**؛ لينكس يعرض الجاهزة والمنفَّذة **كلتيهما بالحرف R**.\n3. **التنفيذ:** المجدول يختار مهمة جاهزة، فتعمل حتى **تُحجب (block)** أو **تتنازل (yield)** أو **تُستبَق (preempted)** أو **تنتهي**. إذا استُبقت وهي ما زالت جاهزة، **تعود إلى طابور الجاهزين**.\n4. **الانتظار / النوم:** تنتظر إدخالاً/إخراجاً أو إشارة أو مورداً. **S** يمكن مقاطعته بإشارات (مثال: انتظار لوحة المفاتيح). **D** يحدث في انتظارات معينة داخل النواة، **غالباً مع I/O**؛ الإشارات لا تُعالج عادياً حتى تخرج منه. عند وقوع الحدث تصبح **جاهزة** من جديد.\n5. **التعليق:** **SIGSTOP** أو **SIGTSTP** (ومنها **Ctrl+Z**) توقف العملية؛ وهي **T** لا تُجدوَل. **SIGCONT** يستأنفها فتصبح **جاهزة**.\n6. **الإنهاء:** عند الخروج العادي أو بإشارة، تُحرَّر **أغلب** الموارد. قد تبقى مؤقتاً **Z** لتحفظ حالة الخروج ومعلومات المحاسبة، حتى يجمعها الأب بـ `wait()` أو `waitpid()`، ثم تحذف النواة المدخل المتبقي. **الزومبي انتهى تنفيذه ولا يمكن أن يستأنف.**\n\n### 7) المخطط المبسط لدورة الحياة (2.1.5 d)\nCréation ← **Ready** ← (المجدول يختار) ← **Running** ← (انتظار حدث) ← **Waiting S/D** ← (وقع الحدث) ← Ready.\nRunning ← (SIGSTOP/SIGTSTP) ← **Stopped T** ← (SIGCONT) ← Ready. Running ← (exit) ← **Zombie Z** ← (wait) ← **Dead X**.\nRunning ← (preemption) ← Ready.\n\n### 8) الملاحظة العملية (2.1.5 e)\n\n| الأمر | الغرض |\n|---|---|\n| `ps -e -o pid,stat,comm` | عرض المعرّفات والحالات |\n| `top` / `htop` | مراقبة العمليات لحظياً |\n| `pstree` | علاقات الأب والابن |\n| `kill -STOP PID` | إيقاف عملية |\n| `kill -CONT PID` | استئناف عملية موقوفة |\n| `kill -TERM PID` | طلب إنهاء منظم |\n\nمثال الدرس: `sleep 100 &` ثم `ps -o pid,ppid,stat,cmd -p $!` (حالتها **S**) ثم `kill -STOP $!` (تصبح **T**) ثم `kill -CONT $!` (تعود **S**). العملية القصيرة **لا تظهر بالضرورة زومبي** لأن الـ shell يجمعها بسرعة.\n\n### 9) تصنيف العمليات (2.1.6)\n\n| حسب | الأصناف |\n|---|---|\n| **سياق التنفيذ** | عمليات المستخدم و**خيوط النواة** (مثل `ksoftirqd`، `kswapd`) |\n| **الوظيفة** | تفاعلية، دفعية (batch)، **خدمات خلفية (daemons)** |\n| **الحالة** | جاهزة، نائمة، موقوفة، زومبي |\n| **صنف الجدولة** | عادية، زمن حقيقي، deadline |",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) ما هي العملية؟ (2.1.1)\n- **العملية (process)** = **نسخة من برنامج قيد التنفيذ**، وهي الوحدة الأساسية للنشاط التي يديرها النظام. على عكس البرنامج المخزن في القرص، لها **حالة تنفيذ وموارد مخصصة**:\n  1. **الكود** المراد تنفيذه.\n  2. **البيانات** التي يحتاجها البرنامج.\n  3. **سياق التنفيذ:** السجلات، **عدّاد البرنامج (PC)**، المكدس (stack)، ومعلومات مرتبطة.\n  4. **الموارد:** الملفات المفتوحة، الذاكرة، الأجهزة.\n- لكل عملية **PID** تعطيه النواة، **فريد داخل PID namespace** طوال استعماله.\n- النظام يدير **إنشاء** العملية، **تنفيذها**، **تعليقها**، **استئنافها**، و**إنهاءها**.\n\n### 2) الأب والابن (2.1.2)\n- العمليات تشكّل **تسلسلاً هرمياً**. العملية تنشئ ابناً بـ `fork()`.\n- الابن **يرث** كثيراً: متغيرات البيئة، المجلد الحالي، **نسخاً** من واصفات الملفات (file descriptors). لكنه يأخذ **PID خاصاً به**.\n- يمكن للابن **استبدال صورة برنامجه** بدالة من عائلة `exec`.\n- **اليتيم (orphan):** إذا انتهى الأب قبل الابن، يُعاد ربط الابن بـ **reaper** مناسب، غالباً **init** في namespace الخاص به أو **subreaper** محدد.\n- عرض الشجرة: `pstree`.\n\n### 3) معرّفات العملية (2.1.3)\n\n| المعرّف | المعنى |\n|---|---|\n| **PID** | معرّف العملية |\n| **PPID** | معرّف العملية الأب |\n| **UID / EUID** | معرّف المستخدم الحقيقي / الفعّال |\n| **GID / EGID** | معرّف المجموعة الحقيقي / الفعّال |\n\n- الأمر: `ps -eo pid,ppid,uid,gid,comm`. في مثال الدرس: `firefox` (PID 1104) أبوه `bash` (PID 1021)، لأن PPID = 1021.\n\n### 4) اقتسام الوقت (2.1.4)\n- **Time-sharing** يعطي **مظهر** تقدّم عدة عمليات معاً.\n- على **نواة معالج واحدة** يُنفَّذ **خيط واحد فقط** في اللحظة، لكن المجدول يبدّل بسرعة بين المهام الجاهزة.\n- على **متعدد النوى** تُنفَّذ عدة مهام **بالتوازي فعلاً**.\n- وقت المعالج يوزَّع حسب **سياسة الجدولة**؛ **الكمّ الزمني الثابت** يخص بعض السياسات فقط، وليس كل أصناف الجدولة في لينكس (الدرسان 4 و 5).\n\n### 5) حالات العملية (2.1.5 b)\nلينكس يمثل المهام داخلياً بـ **task_struct** (حالة الجدولة، المعرّفات، روابط الموارد).\n\n| الحرف | الحالة ومعناها |\n|---|---|\n| **R** | **Running / runnable:** تُنفَّذ الآن **أو** جاهزة للتنفيذ |\n| **S** | **Interruptible sleep:** تنتظر حدثاً، **ويمكن إيقاظها بإشارة** |\n| **D** | **Uninterruptible sleep:** تنتظر في وضع **لا يستجيب للإشارات العادية** |\n| **T** | **Stopped:** أوقفها التحكم في المهام أو **إشارة إيقاف** |\n| **Z** | **Zombie:** انتهت، لكن **حالة خروجها لم تُجمع بعد** |\n| **X** | **Dead:** حالة إنهاء داخلية **عابرة** |\n\n- العرض: `ps -el` أو `ps -e -o pid,stat,comm`.\n\n### 6) مراحل دورة الحياة (2.1.5 c)\n1. **الإنشاء:** بـ `fork()`؛ ولينكس يوفّر أيضاً `clone()` لمهام **تتقاسم موارد**. الابن له هوية خاصة وسياق أولي مشتق من الأب. مع `fork()` يُنسخ فضاء العناوين **منطقياً**، غالباً بـ **copy-on-write**. أما `vfork()` فيتقاسم فضاء العناوين **مؤقتاً** بقيود خاصة.\n2. **القبول / التهيئة:** النواة تهيئ بيانات المهمة وتجعلها **قابلة للجدولة**. «Ready» حالة **مفهومية**؛ لينكس يعرض الجاهزة والمنفَّذة **كلتيهما بالحرف R**.\n3. **التنفيذ:** المجدول يختار مهمة جاهزة، فتعمل حتى **تُحجب (block)** أو **تتنازل (yield)** أو **تُستبَق (preempted)** أو **تنتهي**. إذا استُبقت وهي ما زالت جاهزة، **تعود إلى طابور الجاهزين**.\n4. **الانتظار / النوم:** تنتظر إدخالاً/إخراجاً أو إشارة أو مورداً. **S** يمكن مقاطعته بإشارات (مثال: انتظار لوحة المفاتيح). **D** يحدث في انتظارات معينة داخل النواة، **غالباً مع I/O**؛ الإشارات لا تُعالج عادياً حتى تخرج منه. عند وقوع الحدث تصبح **جاهزة** من جديد.\n5. **التعليق:** **SIGSTOP** أو **SIGTSTP** (ومنها **Ctrl+Z**) توقف العملية؛ وهي **T** لا تُجدوَل. **SIGCONT** يستأنفها فتصبح **جاهزة**.\n6. **الإنهاء:** عند الخروج العادي أو بإشارة، تُحرَّر **أغلب** الموارد. قد تبقى مؤقتاً **Z** لتحفظ حالة الخروج ومعلومات المحاسبة، حتى يجمعها الأب بـ `wait()` أو `waitpid()`، ثم تحذف النواة المدخل المتبقي. **الزومبي انتهى تنفيذه ولا يمكن أن يستأنف.**\n\n### 7) المخطط المبسط لدورة الحياة (2.1.5 d)\nCréation ← **Ready** ← (المجدول يختار) ← **Running** ← (انتظار حدث) ← **Waiting S/D** ← (وقع الحدث) ← Ready.\nRunning ← (SIGSTOP/SIGTSTP) ← **Stopped T** ← (SIGCONT) ← Ready. Running ← (exit) ← **Zombie Z** ← (wait) ← **Dead X**.\nRunning ← (preemption) ← Ready.\n\n### 8) الملاحظة العملية (2.1.5 e)\n\n| الأمر | الغرض |\n|---|---|\n| `ps -e -o pid,stat,comm` | عرض المعرّفات والحالات |\n| `top` / `htop` | مراقبة العمليات لحظياً |\n| `pstree` | علاقات الأب والابن |\n| `kill -STOP PID` | إيقاف عملية |\n| `kill -CONT PID` | استئناف عملية موقوفة |\n| `kill -TERM PID` | طلب إنهاء منظم |\n\nمثال الدرس: `sleep 100 &` ثم `ps -o pid,ppid,stat,cmd -p $!` (حالتها **S**) ثم `kill -STOP $!` (تصبح **T**) ثم `kill -CONT $!` (تعود **S**). العملية القصيرة **لا تظهر بالضرورة زومبي** لأن الـ shell يجمعها بسرعة.\n\n### 9) تصنيف العمليات (2.1.6)\n\n| حسب | الأصناف |\n|---|---|\n| **سياق التنفيذ** | عمليات المستخدم و**خيوط النواة** (مثل `ksoftirqd`، `kswapd`) |\n| **الوظيفة** | تفاعلية، دفعية (batch)، **خدمات خلفية (daemons)** |\n| **الحالة** | جاهزة، نائمة، موقوفة، زومبي |\n| **صنف الجدولة** | عادية، زمن حقيقي، deadline |\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 10) قاعدة اختيار الحرف في تمرين «الوضعيات» (أسلوب Exercice 3)\nاسأل نفسك بالترتيب:\n1. هل **انتهت** وأبوها لم يستدعِ `wait()`؟ ← **Z**.\n2. هل وصلتها **SIGSTOP / SIGTSTP / Ctrl+Z**؟ ← **T**.\n3. هل تنتظر **عتاداً/قرصاً** داخل النواة ولا تستجيب للإشارات؟ ← **D**.\n4. هل تنتظر حدثاً **ويمكن إيقاظها بإشارة** (لوحة مفاتيح، `sleep`، شبكة)؟ ← **S**.\n5. هل **تنفّذ** أو **جاهزة تنتظر المعالج** فقط؟ ← **R** (حتى لو لم تكن على المعالج الآن).\n\n### 11) أجوبة امتحان 2025/26 (Exercice 3، الحل النموذجي)\n\n| الوضعية | الحالة |\n|---|---|\n| ينتظر قراءة القرص | **D** |\n| انتهى والأب لم يستدعِ wait() | **Z** |\n| عُلّق بـ Ctrl+Z | **T** |\n| يعمل على المعالج | **R** |\n| ينتظر دوره للمعالج | **R** |\n\n- **السبب في D:** قراءة القرص انتظار I/O داخل النواة لا يُقطع بإشارة عادية (2.1.5 c-4).\n- **السبب في الأخيرة:** «Ready» تُعرض **R** في لينكس (2.1.5 c-2). **فخ شائع:** كتابة «S».\n\n### 12) لماذا لا يُقتل الزومبي بـ kill -9؟\n- لأنه **لا ينفّذ أصلاً**؛ لا يوجد ما يُقتل. الحل أن يستدعي الأب `wait()`، أو أن ينتهي الأب فيتبنى **init** الزومبي ويجمعه.\n- كثرة الزومبي تستهلك **مداخل جدول العمليات (PIDs)**، لا الذاكرة."
+ },
+ "example": {
+  "title": "مثال محلول: تتبّع حالة sleep 100 (مثال الدرس)",
+  "src": "Chapter 2, 2.1.5 e (الأوامر من الدرس، التفسير توضيح)",
+  "md": "```bash\nsleep 100 &                       # [1] 4321\nps -o pid,ppid,stat,cmd -p $!     # 4321 1021 S sleep 100\nkill -STOP $!\nps -o pid,stat,cmd -p $!          # 4321 T sleep 100\nkill -CONT $!                     # يعود إلى S\n```\n1. `&` يشغّل الأمر **في الخلفية**، و `$!` = PID آخر عملية خلفية.\n2. **S:** `sleep` ينتظر انقضاء المؤقت، ويمكن إيقاظه بإشارة.\n3. **T:** بعد SIGSTOP لا يُجدوَل أبداً.\n4. بعد SIGCONT يصبح جاهزاً ثم يعود للنوم **S** لأن الـ 100 ثانية لم تنته.\n5. PPID = 1021 = الـ **bash** الذي أطلقه.\n\n(أرقام PID هنا مثال؛ الدرس يقول إنها تختلف من نظام لآخر.)"
+ },
+ "diagrams": [
+  {
+   "kind": "cycle",
+   "caption": "دورة الحياة المبسطة (2.1.5 d)",
+   "nodes": [
+    {
+     "t": "Ready (R)",
+     "d": "waiting for CPU"
+    },
+    {
+     "t": "Running (R)",
+     "d": "selected by scheduler"
+    },
+    {
+     "t": "Waiting (S/D)",
+     "d": "I/O, signal, event"
+    },
+    {
+     "t": "Ready (R)",
+     "d": "event occurred"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "التوقف والاستئناف",
+   "nodes": [
+    {
+     "t": "Running",
+     "d": "R"
+    },
+    {
+     "t": "SIGSTOP / Ctrl+Z",
+     "d": "→ Stopped T"
+    },
+    {
+     "t": "SIGCONT",
+     "d": "→ Ready R"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "نهاية العملية",
+   "nodes": [
+    {
+     "t": "exit()",
+     "d": "most resources freed"
+    },
+    {
+     "t": "Zombie (Z)",
+     "d": "exit status kept"
+    },
+    {
+     "t": "wait() / waitpid()",
+     "d": "parent reaps"
+    },
+    {
+     "t": "Dead (X)",
+     "d": "entry removed"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Process",
+   "ar": "برنامج قيد التنفيذ له حالة وموارد ومعرّف."
+  },
+  {
+   "term": "PID / PPID",
+   "ar": "معرّف العملية / معرّف أبيها."
+  },
+  {
+   "term": "UID / EUID",
+   "ar": "المستخدم الحقيقي / الفعّال (الذي تُحسب به الصلاحيات)."
+  },
+  {
+   "term": "fork()",
+   "ar": "إنشاء ابن بنسخة منطقية من فضاء العناوين (copy-on-write)."
+  },
+  {
+   "term": "exec()",
+   "ar": "استبدال صورة البرنامج في العملية الحالية."
+  },
+  {
+   "term": "clone() / vfork()",
+   "ar": "إنشاء مهام تتقاسم موارد / تتقاسم فضاء العناوين مؤقتاً."
+  },
+  {
+   "term": "Copy-on-write",
+   "ar": "لا تُنسخ الصفحة فعلاً إلا عند أول كتابة عليها."
+  },
+  {
+   "term": "Orphan / reaper",
+   "ar": "ابن مات أبوه، يتبناه init أو subreaper."
+  },
+  {
+   "term": "task_struct",
+   "ar": "البنية الداخلية التي تمثل بها النواة كل مهمة."
+  },
+  {
+   "term": "Time-sharing",
+   "ar": "تبديل سريع بين المهام يعطي مظهر التزامن."
+  },
+  {
+   "term": "Interruptible sleep (S)",
+   "ar": "انتظار حدث، يمكن إيقاظه بإشارة."
+  },
+  {
+   "term": "Uninterruptible sleep (D)",
+   "ar": "انتظار داخل النواة (غالباً I/O) لا يستجيب للإشارات العادية."
+  },
+  {
+   "term": "Stopped (T)",
+   "ar": "موقوفة بإشارة إيقاف، لا تُجدوَل."
+  },
+  {
+   "term": "Zombie (Z)",
+   "ar": "انتهت وحالة خروجها لم يجمعها الأب."
+  },
+  {
+   "term": "wait() / waitpid()",
+   "ar": "يجمع الأب بها حالة خروج الابن فيزول الزومبي."
+  },
+  {
+   "term": "Kernel thread",
+   "ar": "خيط ينفّذ في النواة فقط (ksoftirqd، kswapd)."
+  },
+  {
+   "term": "Daemon",
+   "ar": "خدمة تعمل في الخلفية دون طرفية."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "تعريف العملية ومكوناتها",
+   "count": "تعريف + 4 مكونات",
+   "remember": "- برنامج **قيد التنفيذ** (حالة + موارد).\n- الكود، البيانات، **سياق التنفيذ** (سجلات، PC، مكدس)، الموارد (ملفات، ذاكرة، أجهزة).\n- PID فريد في namespace.",
+   "exam": "Un processus est une instance d’un programme en cours d’exécution ; c’est l’unité d’activité gérée par le système. Contrairement au programme stocké sur disque, il possède un état d’exécution et des ressources : le code, les données, un contexte d’exécution (registres, compteur ordinal, pile) et des ressources (fichiers ouverts, mémoire, périphériques). Chaque processus a un PID unique dans son espace de noms PID.",
+   "hook": "«ك ب س م»: كود، بيانات، سياق، موارد.",
+   "one": "برنامج حيّ + 4 مكونات + PID."
+  },
+  {
+   "id": "m2",
+   "title": "fork / exec / اليتيم",
+   "count": "3 أفكار",
+   "remember": "- `fork()` ابن **يرث** البيئة والمجلد ونسخ واصفات الملفات، لكن **PID جديد**؛ النسخ بـ **copy-on-write**.\n- `exec()` يستبدل صورة البرنامج.\n- اليتيم ← **init** (أو subreaper). `pstree` لعرض الشجرة.",
+   "exam": "fork() crée un processus fils qui hérite de l’environnement, du répertoire courant et de copies des descripteurs de fichiers du père, mais reçoit son propre PID ; l’espace d’adressage est copié logiquement, en général par copy-on-write. Le fils peut remplacer son image par une fonction de la famille exec. Si le père se termine avant le fils, l’orphelin est rattaché à init (ou à un subreaper). pstree affiche la hiérarchie.",
+   "hook": "fork = «انسخني»، exec = «غيّر ثيابي»، اليتيم = «يتبناه init».",
+   "one": "fork ينسخ، exec يستبدل، init يتبنى."
+  },
+  {
+   "id": "m3",
+   "title": "جدول الحالات R S D T Z X",
+   "count": "6 حالات",
+   "remember": "- **R** تنفّذ أو جاهزة.\n- **S** نوم يُقاطَع بإشارة.\n- **D** نوم لا يُقاطَع (غالباً I/O).\n- **T** موقوفة (SIGSTOP/SIGTSTP).\n- **Z** انتهت وحالتها لم تُجمع.\n- **X** ميتة (عابرة).",
+   "exam": "R : en exécution ou prêt à s’exécuter. S : sommeil interruptible, attend un événement et peut être réveillé par un signal. D : sommeil non interruptible, attente dans le noyau (souvent une E/S) qui ne répond pas aux signaux ordinaires. T : arrêté par le contrôle des tâches ou un signal d’arrêt (SIGSTOP, SIGTSTP). Z : zombie, le processus est terminé mais son code de sortie n’a pas encore été récupéré par le père. X : état interne transitoire de terminaison.",
+   "hook": "**R**un، **S**leep، **D**isk (لا يُقاطَع)، s**T**op، **Z**ombie، **X** = خلاص.",
+   "one": "6 حروف، وكل حرف بسببه.",
+   "star": true
+  },
+  {
+   "id": "m4",
+   "title": "حل تمرين الوضعيات 2025/26",
+   "count": "5 وضعيات",
+   "remember": "- قراءة القرص ← **D**.\n- انتهى بلا wait ← **Z**.\n- علّقته بـ Ctrl+Z ← **T**.\n- يعمل على المعالج ← **R**.\n- ينتظر دوره للمعالج ← **R** (ليس S).",
+   "exam": "Attente de lecture disque : D (sommeil non interruptible lié à une E/S). Terminé sans wait() du père : Z (zombie). Suspendu avec Ctrl+Z : T (arrêté). En cours d’exécution sur le CPU : R. En attente du processeur : R, car Linux affiche les tâches prêtes et en exécution avec la même lettre R.",
+   "hook": "«انتظار المعالج» ليس نوماً: هو R.",
+   "one": "D Z T R R.",
+   "star": true
+  },
+  {
+   "id": "m5",
+   "title": "الزومبي و SIGCONT",
+   "count": "2 قاعدتان",
+   "remember": "- الزومبي **انتهى** ولا يستأنف؛ يبقى ليحفظ حالة الخروج حتى `wait()`/`waitpid()`.\n- SIGCONT ← العملية **تكمل تنفيذها** (T ← R).",
+   "exam": "Un processus zombie a terminé son exécution et a libéré la plupart de ses ressources ; il ne conserve que son code de sortie et ses informations de comptabilité jusqu’à ce que le père les récupère par wait() ou waitpid(). Il ne peut pas reprendre son exécution. Lorsqu’un processus arrêté reçoit SIGCONT, il continue son exécution et redevient exécutable.",
+   "hook": "الزومبي ينتظر «توقيع» الأب على شهادة الوفاة.",
+   "one": "Z ينتظر wait، SIGCONT يكمل.",
+   "star": true
+  },
+  {
+   "id": "m6",
+   "title": "اقتسام الوقت وتصنيف العمليات",
+   "count": "تعريف + 4 تصنيفات",
+   "remember": "- نواة واحدة = خيط واحد في اللحظة + تبديل سريع = **مظهر** التزامن؛ متعدد النوى = توازٍ حقيقي.\n- التصنيف حسب: **السياق** (مستخدم / خيط نواة)، **الوظيفة** (تفاعلي، batch، daemon)، **الحالة**، **صنف الجدولة** (عادي، RT، deadline).",
+   "exam": "Le temps partagé donne l’illusion d’une exécution simultanée : sur un seul cœur, un seul thread s’exécute à un instant donné, mais l’ordonnanceur commute rapidement entre les tâches prêtes ; sur un multicœur, plusieurs tâches s’exécutent réellement en parallèle. Les processus se classent par contexte d’exécution (processus utilisateur, threads noyau comme ksoftirqd et kswapd), par fonction (interactif, batch, démon), par état et par classe d’ordonnancement (normale, temps réel, deadline).",
+   "hook": "«س و ح ص»: سياق، وظيفة، حالة، صنف.",
+   "one": "وهم التزامن + 4 تصنيفات."
+  }
+ ],
+ "mistakes": [
+  "كتابة **S** لعملية «تنتظر المعالج»: الصحيح **R** (الجاهزة تُعرض R).",
+  "كتابة **S** لانتظار قراءة القرص: الصحيح غالباً **D** (لا يُقاطَع).",
+  "القول إن الزومبي **ما زال يعمل** أو يُقتل بـ `kill -9`: انتهى، ويزول بـ `wait()`.",
+  "القول إن `fork()` **ينسخ الذاكرة فوراً**: النسخ منطقي، غالباً **copy-on-write**.",
+  "القول إن الابن يأخذ **نفس PID** الأب: PID مختلف، و PPID = PID الأب.",
+  "الخلط بين **T** (موقوفة بإشارة) و **S** (نائمة تنتظر حدثاً)."
+ ],
+ "think": [
+  {
+   "q": "عملية تقرأ من مستشعر USB وعلقت، و `kill -9` لا يؤثر فيها. ما حالتها غالباً ولماذا؟",
+   "a": "**D** (uninterruptible sleep): تنتظر I/O داخل النواة، والإشارات لا تُعالج حتى تخرج من هذا الانتظار، حتى SIGKILL يبقى معلقاً."
+  },
+  {
+   "q": "خادم يطلق آلاف الأبناء ولا يستدعي `wait()`. ماذا ترى في `ps` وما المشكلة؟",
+   "a": "آلاف العمليات بالحالة **Z**. هي لا تستهلك المعالج، لكنها تحجز **مداخل/أرقام PID** وقد تمنع إنشاء عمليات جديدة. الحل: `wait()`/`waitpid()` (أو معالجة SIGCHLD)."
+  }
+ ],
+ "check": [
+  {
+   "id": "os-02-q1",
+   "type": "mcq",
+   "q": "Lorsqu’un processus reçoit SIGCONT, il :",
+   "options": [
+    "se termine",
+    "devient zombie",
+    "continue son exécution",
+    "passe en mode noyau"
+   ],
+   "answer": 2,
+   "explain": "من الدرس (2.1.5 c-5): يكمل التنفيذ، T ← R."
+  },
+  {
+   "id": "os-02-q2",
+   "type": "mcq",
+   "q": "Un processus qui attend la fin d’une lecture disque est généralement dans l’état :",
+   "options": [
+    "R",
+    "D",
+    "Z",
+    "T"
+   ],
+   "answer": 1,
+   "explain": "D: انتظار I/O لا يُقاطَع."
+  },
+  {
+   "id": "os-02-q3",
+   "type": "mcq",
+   "q": "Un processus terminé dont le père n’a pas appelé wait() est :",
+   "options": [
+    "T",
+    "S",
+    "X",
+    "Z"
+   ],
+   "answer": 3,
+   "explain": "Z: حالة الخروج لم تُجمع."
+  },
+  {
+   "id": "os-02-q4",
+   "type": "mcq",
+   "q": "Un processus prêt qui attend le processeur est affiché par Linux avec l’état :",
+   "options": [
+    "R",
+    "S",
+    "D",
+    "T"
+   ],
+   "answer": 0,
+   "explain": "Ready و Running كلاهما R."
+  },
+  {
+   "id": "os-02-q5",
+   "type": "tf",
+   "q": "Un processus zombie peut reprendre son exécution si on lui envoie SIGCONT.",
+   "answer": false,
+   "explain": "خطأ: الزومبي انتهى ولا يستأنف."
+  },
+  {
+   "id": "os-02-q6",
+   "type": "tf",
+   "q": "Avec fork(), le fils reçoit le même PID que son père.",
+   "answer": false,
+   "explain": "خطأ: PID خاص به، و PPID = PID الأب."
+  },
+  {
+   "id": "os-02-q7",
+   "type": "mcq",
+   "q": "Quel champ identifie le processus père ?",
+   "options": [
+    "UID",
+    "PPID",
+    "EGID",
+    "PSR"
+   ],
+   "answer": 1,
+   "explain": "PPID = Parent PID."
+  },
+  {
+   "id": "os-02-q8",
+   "type": "mcq",
+   "q": "Si le père se termine avant le fils, le fils :",
+   "options": [
+    "est tué immédiatement",
+    "devient zombie",
+    "est rattaché à init ou à un subreaper",
+    "perd son PID"
+   ],
+   "answer": 2,
+   "explain": "اليتيم يتبناه reaper."
+  },
+  {
+   "id": "os-02-q9",
+   "type": "tf",
+   "q": "Ctrl+Z envoie un signal d’arrêt (SIGTSTP) au job au premier plan, qui passe à l’état T.",
+   "answer": true,
+   "explain": "صحيح (2.1.5 c-5)."
+  },
+  {
+   "id": "os-02-q10",
+   "type": "mcq",
+   "q": "ksoftirqd et kswapd sont des exemples de :",
+   "options": [
+    "démons utilisateur",
+    "threads noyau",
+    "processus zombies",
+    "jobs batch"
+   ],
+   "answer": 1,
+   "explain": "تصنيف حسب سياق التنفيذ (2.1.6)."
+  },
+  {
+   "id": "os-02-q11",
+   "type": "short",
+   "q": "Associer chaque situation à un état : (1) attend une lecture disque ; (2) terminé, père sans wait() ; (3) job suspendu avec Ctrl+Z ; (4) s’exécute sur le CPU ; (5) attend le CPU.",
+   "model": "(1) D ; (2) Z ; (3) T ; (4) R ; (5) R (Linux affiche aussi les tâches prêtes avec R)."
+  },
+  {
+   "id": "os-02-q12",
+   "type": "short",
+   "q": "Quelle différence entre les états S et D ?",
+   "model": "Les deux sont des états d’attente. En S (sommeil interruptible), le processus attend un événement et peut être réveillé par un signal (ex. attente clavier). En D (sommeil non interruptible), il attend dans le noyau, souvent une E/S, et ne traite pas les signaux ordinaires avant la fin de l’attente."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Processus",
+   "back": "برنامج قيد التنفيذ: كود، بيانات، سياق، موارد"
+  },
+  {
+   "front": "fork()",
+   "back": "ابن بـ PID جديد، يرث البيئة؛ copy-on-write"
+  },
+  {
+   "front": "exec()",
+   "back": "يستبدل صورة البرنامج"
+  },
+  {
+   "front": "Orphelin",
+   "back": "يتبناه init أو subreaper"
+  },
+  {
+   "front": "R",
+   "back": "تنفّذ أو جاهزة"
+  },
+  {
+   "front": "S",
+   "back": "نوم يُقاطَع بإشارة"
+  },
+  {
+   "front": "D",
+   "back": "نوم لا يُقاطَع (I/O)"
+  },
+  {
+   "front": "T",
+   "back": "موقوفة: SIGSTOP / SIGTSTP / Ctrl+Z"
+  },
+  {
+   "front": "Z",
+   "back": "انتهت، تنتظر wait() من الأب"
+  },
+  {
+   "front": "SIGCONT",
+   "back": "تكمل التنفيذ: T ← R"
+  },
+  {
+   "front": "Exercice 3 (2025/26)",
+   "back": "D, Z, T, R, R"
+  },
+  {
+   "front": "Classification",
+   "back": "السياق، الوظيفة، الحالة، صنف الجدولة"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "2.1.1 Process (4 components, PID)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "2.1.2 Parent and child, fork/exec, orphan, pstree",
+   "where": "الشرح 2، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "2.1.3 Identifiers table + ps example",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "2.1.4 Time-sharing",
+   "where": "الشرح 4، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "2.1.5 a-b task_struct, states table",
+   "where": "الشرح 5، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "2.1.5 c six stages (fork, CoW, clone, vfork, SIGSTOP/SIGCONT, zombie)",
+   "where": "الشرح 6، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "2.1.5 d life-cycle diagram",
+   "where": "الشرح 7، المخططات",
+   "ok": true
+  },
+  {
+   "src": "2.1.5 e commands + sleep 100 example",
+   "where": "الشرح 8، المثال",
+   "ok": true
+  },
+  {
+   "src": "2.1.6 Classification",
+   "where": "الشرح 9، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26 Exercice 3",
+   "where": "الشرح 11، للحفظ 4، اختبر نفسك 11",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "جدول الأوامر في 2.1.5 e يكتب «**Pstree**» بحرف كبير: الأمر الصحيح `pstree` (لينكس يميز الحروف).",
+  "مخطط دورة الحياة (2.1.5 d) صورة بلا نص؛ أعدنا كتابته في الشرح 7 والمخططات."
+ ],
+ "brief": {
+  "minutes": 6,
+  "idea": "**العملية** = برنامج قيد التنفيذ له PID وحالة وموارد. في الامتحان: **حرف الحالة وسببه**.",
+  "visuals": [
+   {
+    "kind": "chips",
+    "title": "حالات العملية في لينكس (2.1.5)",
+    "items": [
+     {
+      "k": "R",
+      "t": "تنفّذ أو جاهزة",
+      "d": "تنتظر المعالج = R أيضاً",
+      "tone": "blue"
+     },
+     {
+      "k": "S",
+      "t": "نوم يُقاطَع",
+      "d": "تنتظر حدثاً، توقظها إشارة",
+      "tone": "green"
+     },
+     {
+      "k": "D",
+      "t": "نوم لا يُقاطَع",
+      "d": "غالباً قراءة قرص",
+      "tone": "amber"
+     },
+     {
+      "k": "T",
+      "t": "موقوفة",
+      "d": "Ctrl+Z أو SIGSTOP",
+      "tone": "purple"
+     },
+     {
+      "k": "Z",
+      "t": "زومبي",
+      "d": "انتهت، تنتظر wait()",
+      "tone": "red"
+     },
+     {
+      "k": "X",
+      "t": "ميتة",
+      "d": "عابرة، لا تُرى تقريباً",
+      "tone": "gray"
+     }
+    ]
+   },
+   {
+    "kind": "pairs",
+    "title": "تمرين الامتحان 2025/26: الوضعية ← الحرف",
+    "items": [
+     {
+      "a": "تنتظر قراءة من القرص",
+      "b": "D",
+      "tone": "amber"
+     },
+     {
+      "a": "انتهت ولم يستدعِ الأب wait()",
+      "b": "Z",
+      "tone": "red"
+     },
+     {
+      "a": "علّقها المستخدم بـ Ctrl+Z",
+      "b": "T",
+      "tone": "purple"
+     },
+     {
+      "a": "تعمل الآن على المعالج",
+      "b": "R",
+      "tone": "blue"
+     },
+     {
+      "a": "جاهزة تنتظر دورها في المعالج",
+      "b": "R",
+      "tone": "blue"
+     }
+    ]
+   },
+   {
+    "kind": "chain",
+    "title": "التوقف والاستئناف، ونهاية العملية",
+    "rows": [
+     [
+      {
+       "t": "R"
+      },
+      {
+       "t": "T",
+       "e": "Ctrl+Z / SIGSTOP",
+       "tone": "purple"
+      },
+      {
+       "t": "R",
+       "e": "SIGCONT"
+      }
+     ],
+     [
+      {
+       "t": "R"
+      },
+      {
+       "t": "Z",
+       "e": "exit()",
+       "tone": "red"
+      },
+      {
+       "t": "X",
+       "e": "wait()",
+       "tone": "gray"
+      }
+     ]
+    ]
+   },
+   {
+    "kind": "compare",
+    "title": "fork و exec",
+    "cols": [
+     {
+      "t": "fork()",
+      "tone": "blue",
+      "items": [
+       "ينشئ ابناً بـ **PID جديد**",
+       "PPID = PID الأب",
+       "يرث البيئة والمجلد ونسخ واصفات الملفات",
+       "النسخ منطقي: **copy-on-write**"
+      ]
+     },
+     {
+      "t": "exec()",
+      "items": [
+       "يستبدل **صورة البرنامج**",
+       "اليتيم يتبناه **init** (أو subreaper)",
+       "`pstree` يعرض الشجرة"
+      ]
+     }
+    ]
+   }
+  ],
+  "points": [
+   {
+    "t": "تمرين الوضعيات: الأجوبة بالترتيب **D Z T R R** (الجدول أعلاه).",
+    "star": true
+   },
+   {
+    "t": "الزومبي **انتهى**: لا يُستأنف ولا يُقتل بـ `kill -9`، ويزول حين يستدعي الأب `wait()`.",
+    "star": true
+   },
+   {
+    "t": "عند استقبال SIGCONT، العملية الموقوفة **تكمل تنفيذها**: من T إلى R.",
+    "star": true
+   },
+   {
+    "t": "مكونات العملية: الكود، البيانات، **سياق التنفيذ** (سجلات، PC، مكدس)، الموارد."
+   },
+   {
+    "t": "نواة واحدة = **مظهر** التزامن (اقتسام الوقت). متعدد النوى = توازٍ حقيقي."
+   }
+  ],
+  "traps": [
+   "كتابة **S** لعملية تنتظر المعالج: الصحيح **R**.",
+   "كتابة **S** لانتظار قراءة القرص: الصحيح غالباً **D**.",
+   "الخلط بين **T** (موقوفة بإشارة) و **S** (نائمة تنتظر حدثاً)."
+  ],
+  "lesson": [
+   {
+    "h": "برنامج أم عملية؟",
+    "md": "البرنامج ملف ساكن على القرص. حين يُشغَّل يصبح **عملية**: برنامجاً حيّاً له معرّف PID وحالة وموارد. مكوّناتها: الكود، البيانات، **سياق التنفيذ** أي السجلات والعدّاد والمكدس، ثم الموارد كالملفات والذاكرة."
+   },
+   {
+    "h": "كيف تولد العمليات؟",
+    "md": "عملية أب تستدعي `fork()` فتولد عملية ابن بمعرّف جديد، ويكون PPID الابن هو PID الأب. الابن يرث البيئة والمجلد ونسخاً من واصفات الملفات، والنسخ منطقي بتقنية copy-on-write. ثم يمكن للابن أن يستدعي `exec()` ليستبدل برنامجه. وإذا مات الأب قبل ابنه يتبناه **init**.",
+    "v": 3
+   },
+   {
+    "h": "حروف الحالات",
+    "md": "لينكس يعرض حالة كل عملية بحرف واحد. احفظ الحرف **وسببه**: تعمل أو جاهزة، نائمة تُوقَظ بإشارة، نائمة لا تُقاطَع لأنها تنتظر القرص غالباً، موقوفة، زومبي، ميتة.",
+    "v": 0
+   },
+   {
+    "h": "التوقف والنهاية",
+    "md": "Ctrl+Z أو SIGSTOP يوقف العملية فتصبح **T**، و SIGCONT يجعلها تكمل فتعود **R**. وحين تنتهي العملية تبقى **زومبي** تحفظ حالة خروجها حتى يستدعي الأب `wait()`، ثم تختفي. الزومبي انتهى فعلاً: لا يعمل ولا يُقتل بـ `kill -9`.",
+    "v": 2
+   },
+   {
+    "h": "تمرين الامتحان",
+    "md": "جاء في امتحان 2025/26: أعطِ حرف الحالة لكل وضعية. انتبه لفخّين: العملية التي **تنتظر المعالج** حرفها R وليس S، والتي **تنتظر القرص** حرفها D.",
+    "v": 1
+   },
+   {
+    "h": "وهم التزامن",
+    "md": "نواة معالج واحدة تنفّذ خيطاً واحداً في اللحظة، لكن المجدول يبدّل بسرعة فيبدو أن كل شيء يعمل معاً. مع عدة نوى يصبح التوازي حقيقياً."
+   }
+  ]
+ }
+}

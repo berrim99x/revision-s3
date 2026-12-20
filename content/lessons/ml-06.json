@@ -1,0 +1,654 @@
+{
+ "id": "ml-06",
+ "module": "ml",
+ "n": 6,
+ "title": "التعلم العميق (2): المعماريات MLP و CNN و RNN/LSTM/GRU، Autoencoders، GANs، Attention و Transformers",
+ "titleSrc": "Chapter 3: Deep Neural Network Architectures · Advanced Deep Learning Concepts · Conclusion (slides 15–33)",
+ "source": {
+  "file": "Chapter3-slides.pdf",
+  "pages": 33,
+  "teacher": "current",
+  "label": "Chapter 3 (part 2)"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "comparisons"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**CNN** هو قلب تمارين الامتحان: second_exam و امتحان 2025/26 (طبقات Conv2D 3×3 + MaxPool 2×2 + Dense) واستجواب 2026/27 (MicroFaceNet). هنا نفهم **ماذا تفعل** الطبقات (filter، stride، padding، pooling)، والحساب في الدرس 7.",
+ "idea": "كل معمارية **متخصصة في شكل بيانات**:\n- **MLP**: عام (سمات جدولية)، متصل بالكامل.\n- **CNN**: بيانات **شبكية** (صور): مرشحات تنزلق وتلتقط حواف وأشكال.\n- **RNN / LSTM / GRU**: بيانات **متسلسلة** (سلاسل زمنية): ذاكرة للحالة السابقة.\n- **Autoencoder**: **تمثيل مضغوط** (ضغط، كشف شذوذ).\n- **GAN**: **توليد** بيانات بلعبة بين شبكتين.\n- **Attention / Transformer**: كل عنصر **ينظر إلى كل العناصر** بالتوازي؛ هو المسيطر اليوم.",
+ "quick": [
+  "MLP: fully connected, universal approximator",
+  "MLP limit: overfits, ignores structure",
+  "CNN: filters slide → feature maps",
+  "Stride · padding · pooling",
+  "Max vs average pooling",
+  "LeNet · AlexNet · VGG · ResNet",
+  "RNN: hidden state = memory",
+  "RNN limits: vanishing gradient, short memory",
+  "LSTM: forget, input, output gates",
+  "GRU: update gate, fewer params",
+  "Autoencoder: encoder → latent → decoder",
+  "Denoising · sparse · VAE",
+  "Anomaly = high reconstruction error",
+  "GAN: generator vs discriminator",
+  "Mode collapse",
+  "Attention: Q, K, V",
+  "softmax(QKᵀ/√dₖ)V",
+  "Self-attention · multi-head",
+  "Transformer 2017: parallel",
+  "BERT · GPT · T5 · ViT"
+ ],
+ "analogy": "**أدوات مختلفة لمواد مختلفة:**\n- **CNN = عدسة مكبرة** تمر على الصورة قطعة قطعة وتبحث عن نفس النمط في كل مكان.\n- **RNN = قارئ** يقرأ كلمة كلمة ويتذكر ما قبلها؛ لكنه **ينسى** بداية الكتاب الطويل. **LSTM** = قارئ معه **دفتر** يقرر ما يكتب وما يمسح.\n- **Autoencoder = تلخيص كتاب** في صفحة ثم إعادة كتابته منها: إن فشل في إعادة كتابة فقرة، فهي **غير عادية** (شذوذ).\n- **GAN = مزوّر وشرطي** يتنافسان حتى يصبح التزوير مقنعاً.\n- **Attention = طالب يقرأ السؤال** (Query) ويبحث في فهرس الكتاب (Keys) ثم يأخذ المحتوى (Values) من الصفحات الأنسب.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) MLP: الشبكة متعددة الطبقات (الشريحتان 15–16)\n- **أبسط شبكة عميقة:** طبقة مدخلات، طبقة **خفية** أو أكثر، طبقة مخرجات.\n- **متصلة بالكامل (fully connected):** كل خلية مرتبطة بكل خلية في الطبقة التالية.\n- **مقرّب شامل (universal approximator)**، وبسيطة البناء.\n- **الحدود:** **عرضة لـ overfitting**، و**تتجاهل البنية المكانية/الزمنية**.\n- **التدريب:** backpropagation للتدرجات + gradient descent للتحديث. المدخلات = السمات، الخفية تحولها، المخرج = فئة، احتمالات، أو قيم مستمرة.\n- **IoT:** **دمج بيانات الحساسات**، **الصيانة التنبؤية**، **التنبؤ باستهلاك الطاقة** في المباني الذكية.\n\n### 2) CNN: الشبكات الالتفافية (الشرائح 17–19)\n- مصممة للبيانات **الشبكية** مثل الصور، وتتعلم **هرمية مكانية** للسمات آلياً.\n- **المرشحات (filters / kernels)** تنزلق على المدخل، وتحسب **الجداء النقطي** مع المنطقة تحتها ← **feature map** تلتقط **الحواف، الأنسجة، الأشكال**.\n- **Stride:** كم يتحرك المرشح في كل خطوة. **Padding:** حدود مضافة للتحكم في **حجم المخرج**.\n- **Pooling:** **يقلل الأبعاد** (كفاءة) ويعطي بعض **الثبات للإزاحة** (translation invariance): **max pooling** = أكبر قيمة في الرقعة، **average pooling** = المتوسط.\n- **IoT:** فحص بصري في الصناعة، مراقبة المرور في المدن الذكية، كشف الأجسام في المركبات الذاتية.\n\n| المعمارية | الفكرة |\n|---|---|\n| **LeNet** | طبقتا conv ثم طبقتان FC؛ **الأقدم**، للأرقام المكتوبة يدوياً |\n| **AlexNet** | 5 conv + 3 FC؛ فازت بـ **ImageNet 2012** وجعلت DL سائداً |\n| **VGGNet** | بسيطة وعميقة، مرشحات صغيرة **3 × 3** (VGG16، VGG19)؛ العمق يحسن الدقة |\n| **ResNet** | **اتصالات متبقية (residual)** تسمح بشبكات عميقة جداً (152 طبقة) دون vanishing gradient |\n\n### 3) RNN و LSTM و GRU (الشرائح 20–22)\n- **RNN:** للبيانات **المتسلسلة** (سلاسل زمنية، نص، كلام). **حلقات موجهة** تجعل المعلومة **تستمر**: كل خلية خفية ترى **المدخل الحالي + الحالة الخفية السابقة** = **ذاكرة**.\n- **حدود RNN البسيطة:** **Vanishing gradient** (التدرجات تتقلص **أسياً** على التسلسلات الطويلة) و**ذاكرة قصيرة** (تضيع الاعتماديات البعيدة).\n- **LSTM:** تتحكم في تدفق المعلومة بـ **3 بوابات: forget، input، output** ← الاعتماديات البعيدة تصبح قابلة للتعلم.\n- **GRU:** تدمج forget و input في **بوابة تحديث واحدة (update gate)**؛ **معاملات أقل** من LSTM، دقة مشابهة، تدريب أسرع ← **جذابة للأجهزة المحدودة**.\n- **IoT:** صيانة تنبؤية على السلاسل الزمنية للحساسات، **توقع الطلب على الطاقة** في الشبكات الذكية، **كشف الشذوذ** في سلوك الأجهزة.\n\n### 4) Autoencoders (الشريحتان 23–24)\n- **غير مراقب (unsupervised):** يتعلم **تمثيلاً فعالاً**. **Encoder** يحول المدخل إلى **فضاء كامن (latent)**، و**decoder** يعيد بناء المدخل.\n- **الأنواع:** **denoising**، **sparse**، **variational (VAE)**.\n- **الاستعمالات:** تقليل الأبعاد · **كشف الشذوذ عبر خطأ إعادة البناء** · توليد البيانات (VAE).\n- **IoT:** **ضغط البيانات للإرسال**، كشف الشذوذ في قراءات الحساسات، تعلم سمات غير مراقب للصيانة. مع مراقبة **حجم النموذج، الحساب، والتوازن بين التعقيد وكفاءة الطاقة**.\n\n### 5) GANs (الشريحتان 25–26)\n- **شبكتان في لعبة بلاعبين:** **Generator** يصنع بيانات مزيفة، **Discriminator** يحاول التمييز بين الحقيقي والمزيف. المولد يتحسن بتعلم **خداع** المميز، و**adversarial loss** يقود الاثنين.\n- **التدريب:** بالتناوب: المولد يصنع مزيفاً أفضل، والمميز يصبح أفضل في كشفه.\n- **التحديات:** **Mode collapse** (تنوع محدود) و **vanishing gradients**.\n- **متغيرات:** **DCGAN، CycleGAN** (ترجمة غير مقترنة)، **Progressive GAN، StyleGAN**. **الاستعمالات:** توليد صور، نقل الأسلوب، **data augmentation**، تكييف المجال.\n\n### 6) Attention (الشريحتان 27–28)\n- تحاكي قدرة الإنسان على **التركيز الانتقائي** على الأجزاء المهمة من المدخل.\n- **Soft attention** = متوسط موزون · **Hard attention** = اختيار منفصل (يحتاج **reinforcement learning**).\n- **Self-attention:** عناصر التسلسل تنتبه **لبعضها**. **Multi-head:** عدة آليات attention **بالتوازي**.\n- **Query, Key, Value:** **Q** = ما نبحث عنه، **K** يقيّم كل مدخل مقابل Q، **V** يحمل المعلومة التي **توزن وتجمع**.\n- **الحساب:** $score = QK^\\top$ ← $weights = softmax(QK^\\top)$ ← $Output = \\sum (weights \\cdot V)$.\n- **الفوائد:** مدخلات **بطول متغير**، اعتماديات **بعيدة**، والأوزان تعطي بعض **التفسير**.\n\n### 7) Transformers (الشرائح 29–31)\n- قُدمت في «**Attention is All You Need**» (**2017**). تعالج **التسلسل كله بالتوازي**، عكس RNN.\n- **المكونات:** encoder–decoder، **multi-head self-attention**، كتل feed-forward، **layer norm**، اتصالات **residual**.\n- **Scaled dot-product attention:** $$Attention(Q, K, V) = softmax\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right)V$$ (القسمة على $\\sqrt{d_k}$ لاستقرار القيم).\n- **المتغيرات:** **BERT** (أسئلة وأجوبة، تحليل المشاعر) · **GPT** (توليد النص) · **T5** (كل مهمة NLP كنص إلى نص) · **ViT** (self-attention على **رقع الصورة**) · **الكلام** (ASR والتوليد).\n\n### 8) الخلاصة (الشريحة 32)\nDL يتعلم سمات هرمية end-to-end · صعوده من **البيانات الكبيرة + توازي GPU** · اللبنات: الخلية، التفعيل، backprop، المُحسِّن · المعماريات تتخصص: **MLP عام، CNN مكاني، RNN/LSTM/GRU متسلسل، autoencoder تمثيل** · attention و transformers يسيطران الآن.",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) MLP: الشبكة متعددة الطبقات (الشريحتان 15–16)\n- **أبسط شبكة عميقة:** طبقة مدخلات، طبقة **خفية** أو أكثر، طبقة مخرجات.\n- **متصلة بالكامل (fully connected):** كل خلية مرتبطة بكل خلية في الطبقة التالية.\n- **مقرّب شامل (universal approximator)**، وبسيطة البناء.\n- **الحدود:** **عرضة لـ overfitting**، و**تتجاهل البنية المكانية/الزمنية**.\n- **التدريب:** backpropagation للتدرجات + gradient descent للتحديث. المدخلات = السمات، الخفية تحولها، المخرج = فئة، احتمالات، أو قيم مستمرة.\n- **IoT:** **دمج بيانات الحساسات**، **الصيانة التنبؤية**، **التنبؤ باستهلاك الطاقة** في المباني الذكية.\n\n### 2) CNN: الشبكات الالتفافية (الشرائح 17–19)\n- مصممة للبيانات **الشبكية** مثل الصور، وتتعلم **هرمية مكانية** للسمات آلياً.\n- **المرشحات (filters / kernels)** تنزلق على المدخل، وتحسب **الجداء النقطي** مع المنطقة تحتها ← **feature map** تلتقط **الحواف، الأنسجة، الأشكال**.\n- **Stride:** كم يتحرك المرشح في كل خطوة. **Padding:** حدود مضافة للتحكم في **حجم المخرج**.\n- **Pooling:** **يقلل الأبعاد** (كفاءة) ويعطي بعض **الثبات للإزاحة** (translation invariance): **max pooling** = أكبر قيمة في الرقعة، **average pooling** = المتوسط.\n- **IoT:** فحص بصري في الصناعة، مراقبة المرور في المدن الذكية، كشف الأجسام في المركبات الذاتية.\n\n| المعمارية | الفكرة |\n|---|---|\n| **LeNet** | طبقتا conv ثم طبقتان FC؛ **الأقدم**، للأرقام المكتوبة يدوياً |\n| **AlexNet** | 5 conv + 3 FC؛ فازت بـ **ImageNet 2012** وجعلت DL سائداً |\n| **VGGNet** | بسيطة وعميقة، مرشحات صغيرة **3 × 3** (VGG16، VGG19)؛ العمق يحسن الدقة |\n| **ResNet** | **اتصالات متبقية (residual)** تسمح بشبكات عميقة جداً (152 طبقة) دون vanishing gradient |\n\n### 3) RNN و LSTM و GRU (الشرائح 20–22)\n- **RNN:** للبيانات **المتسلسلة** (سلاسل زمنية، نص، كلام). **حلقات موجهة** تجعل المعلومة **تستمر**: كل خلية خفية ترى **المدخل الحالي + الحالة الخفية السابقة** = **ذاكرة**.\n- **حدود RNN البسيطة:** **Vanishing gradient** (التدرجات تتقلص **أسياً** على التسلسلات الطويلة) و**ذاكرة قصيرة** (تضيع الاعتماديات البعيدة).\n- **LSTM:** تتحكم في تدفق المعلومة بـ **3 بوابات: forget، input، output** ← الاعتماديات البعيدة تصبح قابلة للتعلم.\n- **GRU:** تدمج forget و input في **بوابة تحديث واحدة (update gate)**؛ **معاملات أقل** من LSTM، دقة مشابهة، تدريب أسرع ← **جذابة للأجهزة المحدودة**.\n- **IoT:** صيانة تنبؤية على السلاسل الزمنية للحساسات، **توقع الطلب على الطاقة** في الشبكات الذكية، **كشف الشذوذ** في سلوك الأجهزة.\n\n### 4) Autoencoders (الشريحتان 23–24)\n- **غير مراقب (unsupervised):** يتعلم **تمثيلاً فعالاً**. **Encoder** يحول المدخل إلى **فضاء كامن (latent)**، و**decoder** يعيد بناء المدخل.\n- **الأنواع:** **denoising**، **sparse**، **variational (VAE)**.\n- **الاستعمالات:** تقليل الأبعاد · **كشف الشذوذ عبر خطأ إعادة البناء** · توليد البيانات (VAE).\n- **IoT:** **ضغط البيانات للإرسال**، كشف الشذوذ في قراءات الحساسات، تعلم سمات غير مراقب للصيانة. مع مراقبة **حجم النموذج، الحساب، والتوازن بين التعقيد وكفاءة الطاقة**.\n\n### 5) GANs (الشريحتان 25–26)\n- **شبكتان في لعبة بلاعبين:** **Generator** يصنع بيانات مزيفة، **Discriminator** يحاول التمييز بين الحقيقي والمزيف. المولد يتحسن بتعلم **خداع** المميز، و**adversarial loss** يقود الاثنين.\n- **التدريب:** بالتناوب: المولد يصنع مزيفاً أفضل، والمميز يصبح أفضل في كشفه.\n- **التحديات:** **Mode collapse** (تنوع محدود) و **vanishing gradients**.\n- **متغيرات:** **DCGAN، CycleGAN** (ترجمة غير مقترنة)، **Progressive GAN، StyleGAN**. **الاستعمالات:** توليد صور، نقل الأسلوب، **data augmentation**، تكييف المجال.\n\n### 6) Attention (الشريحتان 27–28)\n- تحاكي قدرة الإنسان على **التركيز الانتقائي** على الأجزاء المهمة من المدخل.\n- **Soft attention** = متوسط موزون · **Hard attention** = اختيار منفصل (يحتاج **reinforcement learning**).\n- **Self-attention:** عناصر التسلسل تنتبه **لبعضها**. **Multi-head:** عدة آليات attention **بالتوازي**.\n- **Query, Key, Value:** **Q** = ما نبحث عنه، **K** يقيّم كل مدخل مقابل Q، **V** يحمل المعلومة التي **توزن وتجمع**.\n- **الحساب:** $score = QK^\\top$ ← $weights = softmax(QK^\\top)$ ← $Output = \\sum (weights \\cdot V)$.\n- **الفوائد:** مدخلات **بطول متغير**، اعتماديات **بعيدة**، والأوزان تعطي بعض **التفسير**.\n\n### 7) Transformers (الشرائح 29–31)\n- قُدمت في «**Attention is All You Need**» (**2017**). تعالج **التسلسل كله بالتوازي**، عكس RNN.\n- **المكونات:** encoder–decoder، **multi-head self-attention**، كتل feed-forward، **layer norm**، اتصالات **residual**.\n- **Scaled dot-product attention:** $$Attention(Q, K, V) = softmax\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right)V$$ (القسمة على $\\sqrt{d_k}$ لاستقرار القيم).\n- **المتغيرات:** **BERT** (أسئلة وأجوبة، تحليل المشاعر) · **GPT** (توليد النص) · **T5** (كل مهمة NLP كنص إلى نص) · **ViT** (self-attention على **رقع الصورة**) · **الكلام** (ASR والتوليد).\n\n### 8) الخلاصة (الشريحة 32)\nDL يتعلم سمات هرمية end-to-end · صعوده من **البيانات الكبيرة + توازي GPU** · اللبنات: الخلية، التفعيل، backprop، المُحسِّن · المعماريات تتخصص: **MLP عام، CNN مكاني، RNN/LSTM/GRU متسلسل، autoencoder تمثيل** · attention و transformers يسيطران الآن.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 9) أعمق: حجم مخرج الالتفاف (يُستعمل في الدرس 7)\n$$H_{out} = \\left\\lfloor \\frac{H + 2P - K}{S} \\right\\rfloor + 1$$\n- مدخل 28 × 28، مرشح 3 × 3: **S = 1، P = 0** ← 26 · **S = 1، P = 1** («same») ← 28 · **S = 2، P = 0** ← ⌊25/2⌋ + 1 = 13.\n- **MaxPool 2 × 2، S = 2** يقسم الطول والعرض على 2 (مع الحذف): 26 ← 13، و 61 ← 30.\n- **عدد القنوات** في المخرج = **عدد المرشحات** (8، 16، 32 في التمارين).\n- مثال الامتحان: 128 × 128 × 1 ← Conv 3 × 3 بـ 16 مرشحاً ← **126 × 126 × 16** ← MaxPool ← **63 × 63 × 16**.\n\n### 10) أعمق: لماذا CNN أخف من MLP على الصور؟\n**مشاركة الأوزان:** نفس المرشح (9 أوزان لمرشح 3 × 3 على قناة واحدة) يُطبق على كل مواقع الصورة. MLP على صورة 128 × 128 يحتاج **16,384 وزناً لكل خلية** في الطبقة الأولى. لذلك في تمارين الامتحان **طبقة Dense الأخيرة** هي التي تأخذ معظم المعاملات (86,403 من 91,203 في امتحان 2025/26)، لا طبقات الالتفاف.\n\n### 11) أعمق: ResNet بجملة\nالاتصال المتبقي: $y = F(x) + x$. التدرج يمر عبر «+ x» مباشرة دون أن يتقلص، فتتدرب حتى 152 طبقة. وهو أيضاً ما يجعل ResNet-50 (43M معامل، 172 MB) نموذجاً **معلماً** ممتازاً في استجواب 2026/27، لكنه **ضخم** على ESP32."
+ },
+ "example": {
+  "title": "مثال محلول: attention على عنصرين",
+  "src": "توضيح إضافي (أرقام من عندنا) مبني على الشريحتين 28 و 30",
+  "md": "**المعطى:** $d_k = 2$، Query واحد $Q = [1, 0]$، ومفتاحان وقيمتان:\n- $K_1 = [1, 0]$، $V_1 = [1, 2]$ · $K_2 = [0, 1]$، $V_2 = [3, 4]$.\n\n**1) Scores:** $Q \\cdot K_1 = 1$ · $Q \\cdot K_2 = 0$.\n\n**2) Scaling:** القسمة على $\\sqrt{d_k} = \\sqrt 2$: $[0.707, 0]$.\n\n**3) Softmax:** $e^{0.707} \\approx 2.028$، $e^0 = 1$، المجموع ≈ 3.028 ← $weights \\approx [0.670, 0.330]$.\n\n**4) Output:** $0.670 \\times [1, 2] + 0.330 \\times [3, 4] \\approx [1.66, 2.66]$.\n\n**القراءة:** Q يشبه $K_1$ أكثر، فأخذ **67%** من $V_1$ و **33%** من $V_2$. هذا هو «soft attention»: متوسط موزون لا اختيار واحد."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "CNN نموذجية كما في تمارين الامتحان",
+   "nodes": [
+    {
+     "t": "Input image",
+     "d": "e.g. 128×128×1"
+    },
+    {
+     "t": "Conv2D 3×3",
+     "d": "filters → feature maps"
+    },
+    {
+     "t": "MaxPool 2×2",
+     "d": "halve H and W"
+    },
+    {
+     "t": "Conv2D 3×3",
+     "d": "more filters"
+    },
+    {
+     "t": "MaxPool 2×2",
+     "d": "halve again"
+    },
+    {
+     "t": "Flatten → Dense",
+     "d": "class scores"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "Autoencoder (الشريحة 23)",
+   "nodes": [
+    {
+     "t": "Input x",
+     "d": "sensor reading"
+    },
+    {
+     "t": "Encoder",
+     "d": "compress"
+    },
+    {
+     "t": "Latent z",
+     "d": "small code"
+    },
+    {
+     "t": "Decoder",
+     "d": "reconstruct x̂"
+    },
+    {
+     "t": "Error |x − x̂|",
+     "d": "high → anomaly"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "Scaled dot-product attention (الشريحة 30)",
+   "nodes": [
+    {
+     "t": "QKᵀ",
+     "d": "scores"
+    },
+    {
+     "t": "÷ √dₖ",
+     "d": "keep logits stable"
+    },
+    {
+     "t": "softmax",
+     "d": "weights"
+    },
+    {
+     "t": "× V",
+     "d": "weighted sum"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "MLP",
+   "ar": "شبكة متصلة بالكامل: مدخلات، خفية، مخرجات."
+  },
+  {
+   "term": "Universal approximator",
+   "ar": "يستطيع تقريب أي دالة نظرياً."
+  },
+  {
+   "term": "Convolution filter (kernel)",
+   "ar": "مرشح ينزلق ويحسب الجداء النقطي مع المنطقة."
+  },
+  {
+   "term": "Feature map",
+   "ar": "مخرج المرشح: حواف، أنسجة، أشكال."
+  },
+  {
+   "term": "Stride",
+   "ar": "كم يتحرك المرشح في كل خطوة."
+  },
+  {
+   "term": "Padding",
+   "ar": "حدود مضافة للتحكم في حجم المخرج."
+  },
+  {
+   "term": "Max / average pooling",
+   "ar": "أكبر قيمة / متوسط الرقعة: تقليل الأبعاد."
+  },
+  {
+   "term": "Residual connection",
+   "ar": "y = F(x) + x: شبكات عميقة جداً دون vanishing gradient."
+  },
+  {
+   "term": "RNN hidden state",
+   "ar": "ذاكرة: المدخل الحالي + الحالة السابقة."
+  },
+  {
+   "term": "LSTM gates",
+   "ar": "forget، input، output."
+  },
+  {
+   "term": "GRU",
+   "ar": "بوابة تحديث واحدة، معاملات أقل من LSTM."
+  },
+  {
+   "term": "Latent space",
+   "ar": "التمثيل المضغوط في وسط autoencoder."
+  },
+  {
+   "term": "Reconstruction error",
+   "ar": "الفرق بين المدخل وإعادة بنائه: كبير = شذوذ."
+  },
+  {
+   "term": "Generator / Discriminator",
+   "ar": "يصنع المزيف / يميز الحقيقي من المزيف."
+  },
+  {
+   "term": "Mode collapse",
+   "ar": "المولد ينتج تنوعاً محدوداً."
+  },
+  {
+   "term": "Query / Key / Value",
+   "ar": "ما نبحث عنه / ما نقارن به / ما نجمعه."
+  },
+  {
+   "term": "Multi-head attention",
+   "ar": "عدة آليات attention بالتوازي."
+  },
+  {
+   "term": "Transformer",
+   "ar": "attention فقط، يعالج التسلسل بالتوازي (2017)."
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "MLP",
+   "count": "تعريف + حدود + 3 تطبيقات",
+   "remember": "- مدخلات، خفية، مخرجات، **متصلة بالكامل**، universal approximator.\n- **الحدود:** overfitting، يتجاهل البنية المكانية/الزمنية.\n- IoT: دمج الحساسات، صيانة تنبؤية، طاقة المباني.",
+   "exam": "A multi-layer perceptron is the simplest deep network: an input layer, one or more hidden layers and an output layer, fully connected (every neuron links to every neuron of the next layer). It is a universal approximator and simple to build, trained with backpropagation and gradient descent, but it is prone to overfitting and ignores spatial and temporal structure. IoT uses: sensor data fusion, predictive maintenance, energy-consumption prediction in smart buildings.",
+   "hook": "**الكل متصل بالكل**.",
+   "one": "MLP عام وبسيط لكنه لا يرى شكل البيانات."
+  },
+  {
+   "id": "m2",
+   "title": "CNN: الفكرة والطبقات",
+   "count": "4 مفاهيم + 4 معماريات",
+   "remember": "- مرشحات تنزلق ← **feature maps** (حواف، أنسجة، أشكال).\n- **Stride** (الخطوة) · **Padding** (حجم المخرج) · **Pooling** max/avg (تقليل الأبعاد، ثبات للإزاحة).\n- LeNet (أرقام) · AlexNet (ImageNet 2012) · VGG (3 × 3، عميق) · ResNet (residual، 152 طبقة).",
+   "exam": "A CNN is designed for grid-like data such as images and learns spatial hierarchies of features automatically. Filters (kernels) slide over the input taking a dot product with the region underneath, producing feature maps that capture edges, textures and shapes. Stride controls how far the filter moves; padding adds a border to control the output size; pooling reduces dimensionality and gives some translation invariance (max pooling takes the patch maximum, average pooling the mean). Architectures: LeNet (earliest, handwritten digits), AlexNet (won ImageNet 2012), VGGNet (deep, small 3x3 filters), ResNet (residual connections, e.g. 152 layers without vanishing gradients).",
+   "hook": "**مرشح، خطوة، حدود، تجميع**.",
+   "one": "CNN يبحث عن نفس النمط في كل مكان من الصورة."
+  },
+  {
+   "id": "m3",
+   "title": "RNN و LSTM و GRU",
+   "count": "3 نماذج + حدود",
+   "remember": "- RNN: المدخل الحالي + **الحالة السابقة** = ذاكرة.\n- حدود: **vanishing gradient**، **ذاكرة قصيرة**.\n- LSTM: بوابات **forget، input، output**.\n- GRU: **update gate** واحدة، معاملات أقل، أسرع ← مناسب للأجهزة.",
+   "exam": "RNNs process sequential data (time series, text, speech): each hidden neuron sees the current input and the previous hidden state, which acts as a memory. Simple RNNs suffer from vanishing gradients over long sequences and short-term memory. LSTM controls the information flow with forget, input and output gates, making long-range dependencies learnable. GRU merges the forget and input gates into a single update gate: fewer parameters than LSTM, similar accuracy, faster training, attractive on constrained devices. IoT uses: predictive maintenance on sensor time series, energy-demand forecasting, anomaly detection in device behaviour.",
+   "hook": "**LSTM 3 بوابات، GRU بوابة واحدة تقريباً**.",
+   "one": "البوابات تقرر ما يُحفظ وما يُنسى عبر الزمن."
+  },
+  {
+   "id": "m4",
+   "title": "Autoencoders",
+   "count": "بنية + 3 أنواع + استعمالات",
+   "remember": "- **Encoder ← latent ← decoder** (غير مراقب).\n- denoising، sparse، **VAE**.\n- تقليل أبعاد · **شذوذ = خطأ إعادة بناء كبير** · توليد (VAE).\n- IoT: **ضغط للإرسال**، شذوذ الحساسات.",
+   "exam": "An autoencoder is an unsupervised network that learns an efficient representation: the encoder maps the input to a latent space and the decoder reconstructs the input. Types: denoising, sparse and variational (VAE). Uses: dimensionality reduction, anomaly detection via reconstruction error, data generation (VAE). In IoT: data compression for transmission, anomaly detection in sensor readings, and unsupervised feature learning for maintenance, while watching model size, compute and energy.",
+   "hook": "**لخّص ثم أعد الكتابة: ما لا يُعاد كتابته شاذ**.",
+   "one": "الضغط ثم إعادة البناء يكشف غير العادي."
+  },
+  {
+   "id": "m5",
+   "title": "GANs",
+   "count": "بنية + تحديات + متغيرات",
+   "remember": "- **Generator** (مزيف) ضد **Discriminator** (يميز)، adversarial loss، تدريب **بالتناوب**.\n- تحديات: **mode collapse**، vanishing gradients.\n- DCGAN، CycleGAN، Progressive GAN، StyleGAN · augmentation.",
+   "exam": "A GAN consists of two networks in a two-player game: a generator that produces fake data and a discriminator that tries to distinguish real from fake data. They are trained alternately with an adversarial loss: the generator learns to fool the discriminator. Challenges: mode collapse (limited variety) and vanishing gradients. Variants: DCGAN, CycleGAN (unpaired translation), Progressive GAN, StyleGAN. Uses: image generation, style transfer, data augmentation, domain adaptation.",
+   "hook": "**مزوّر وشرطي**.",
+   "one": "التنافس يجعل المزيف أقرب إلى الحقيقي."
+  },
+  {
+   "id": "m6",
+   "title": "Attention و Transformers",
+   "count": "Q/K/V + صيغة + متغيرات",
+   "remember": "- Q ما نبحث عنه · K يقيّم · V المعلومة.\n- $softmax(QK^\\top/\\sqrt{d_k})V$.\n- Soft (متوسط) / Hard (اختيار، RL) · Self · **Multi-head**.\n- Transformer **2017**، **بالتوازي**؛ BERT، GPT، T5، ViT.",
+   "exam": "Attention lets a model focus selectively on the relevant parts of the input. The query Q is what we attend for, the keys K score each input against it, and the values V carry the information that is weighted and summed: Attention(Q, K, V) = softmax(Q K^T / sqrt(d_k)) V. Soft attention is a weighted average, hard attention a discrete selection; self-attention lets the elements of a sequence attend to each other; multi-head attention runs several attention mechanisms in parallel. The transformer (Attention is All You Need, 2017) processes the whole sequence in parallel, unlike RNNs, using multi-head self-attention, feed-forward blocks, layer normalisation and residual connections. Variants: BERT, GPT, T5, Vision Transformer.",
+   "hook": "**سؤال، فهرس، محتوى**.",
+   "one": "كل عنصر يأخذ متوسطاً موزوناً من العناصر الأقرب إليه."
+  }
+ ],
+ "mistakes": [
+  "قول إن pooling يضيف معاملات: pooling **بلا معاملات**، يقلل الأبعاد فقط.",
+  "الخلط بين stride (حركة المرشح) و padding (الحدود المضافة).",
+  "قول إن GRU لها 3 بوابات مثل LSTM: GRU تدمج forget و input في **update gate واحدة**.",
+  "اعتبار autoencoder نموذجاً مراقباً: هو **unsupervised** (الهدف هو المدخل نفسه).",
+  "قول إن Transformer يعالج التسلسل عنصراً بعد عنصر مثل RNN: هو يعالجه **بالتوازي**.",
+  "قلب أدوار Q و V: **V** هي التي تُجمع، و Q مع K يحددان الأوزان."
+ ],
+ "think": [
+  {
+   "q": "لماذا GRU «جذابة على الأجهزة المحدودة» مقارنة بـ LSTM؟",
+   "a": "لأنها تدمج بوابتين في بوابة تحديث واحدة، فلها **معاملات أقل** (ذاكرة أقل) و**حساب أقل** لكل خطوة زمنية، مع دقة مشابهة غالباً. على ESP32 كل معامل وكل عملية ضرب لها ثمن (الدرس 7)."
+  },
+  {
+   "q": "كيف يكشف autoencoder عطلاً في محرك دون أي بيانات أعطال مسماة؟",
+   "a": "ندربه على قراءات **عادية فقط**، فيتعلم إعادة بنائها جيداً. عند العطل، تأتي قراءة لم يرَ مثلها، فيفشل في إعادة بنائها ← **خطأ إعادة بناء كبير** فوق عتبة ← إنذار. هذا مناسب لـ IoT حيث الأعطال نادرة وغير مسماة (الدرس 3)."
+  }
+ ],
+ "check": [
+  {
+   "id": "ml-06-q1",
+   "type": "mcq",
+   "q": "Which architecture is designed for grid-like data such as images?",
+   "options": [
+    "MLP",
+    "CNN",
+    "RNN",
+    "GAN"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 17."
+  },
+  {
+   "id": "ml-06-q2",
+   "type": "mcq",
+   "q": "Max pooling 2×2 with stride 2 applied to a 26×26×32 feature map gives:",
+   "options": [
+    "13×13×32",
+    "13×13×16",
+    "24×24×32",
+    "26×26×16"
+   ],
+   "answer": 0,
+   "explain": "الطول والعرض ÷ 2، والقنوات كما هي."
+  },
+  {
+   "id": "ml-06-q3",
+   "type": "mcq",
+   "q": "Which network introduced residual connections enabling very deep networks?",
+   "options": [
+    "LeNet",
+    "AlexNet",
+    "VGGNet",
+    "ResNet"
+   ],
+   "answer": 3,
+   "explain": "ResNet (152 طبقة)."
+  },
+  {
+   "id": "ml-06-q4",
+   "type": "mcq",
+   "q": "The three gates of an LSTM are:",
+   "options": [
+    "Update, reset, output",
+    "Forget, input, output",
+    "Query, key, value",
+    "Encoder, latent, decoder"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 21."
+  },
+  {
+   "id": "ml-06-q5",
+   "type": "tf",
+   "q": "A GRU has fewer parameters than an LSTM with similar accuracy.",
+   "answer": true,
+   "explain": "صحيح (الشريحة 22)."
+  },
+  {
+   "id": "ml-06-q6",
+   "type": "mcq",
+   "q": "An autoencoder detects anomalies through:",
+   "options": [
+    "The discriminator output",
+    "A high reconstruction error",
+    "The attention weights",
+    "The pooling layer"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 24."
+  },
+  {
+   "id": "ml-06-q7",
+   "type": "mcq",
+   "q": "Mode collapse is a challenge of:",
+   "options": [
+    "CNNs",
+    "GANs",
+    "Autoencoders",
+    "MLPs"
+   ],
+   "answer": 1,
+   "explain": "تنوع محدود في GAN."
+  },
+  {
+   "id": "ml-06-q8",
+   "type": "mcq",
+   "q": "In scaled dot-product attention, QKᵀ is divided by:",
+   "options": [
+    "dₖ",
+    "√dₖ",
+    "The number of heads",
+    "The sequence length"
+   ],
+   "answer": 1,
+   "explain": "softmax(QKᵀ/√dₖ)V."
+  },
+  {
+   "id": "ml-06-q9",
+   "type": "tf",
+   "q": "Unlike RNNs, transformers process the whole sequence in parallel.",
+   "answer": true,
+   "explain": "صحيح (الشريحة 29)."
+  },
+  {
+   "id": "ml-06-q10",
+   "type": "mcq",
+   "q": "Which variant applies self-attention to image patches?",
+   "options": [
+    "BERT",
+    "GPT",
+    "T5",
+    "ViT"
+   ],
+   "answer": 3,
+   "explain": "Vision Transformer."
+  },
+  {
+   "id": "ml-06-q11",
+   "type": "short",
+   "q": "Explain stride, padding and pooling in a CNN.",
+   "model": "Stride controls how far the filter moves at each step (a larger stride gives a smaller output). Padding adds a border around the input to control the output size (e.g. keep it equal to the input). Pooling reduces the spatial dimensions for efficiency and gives some translation invariance: max pooling keeps the maximum of each patch, average pooling the mean; it has no parameters."
+  },
+  {
+   "id": "ml-06-q12",
+   "type": "short",
+   "q": "What are Q, K and V in attention, and how is the output computed?",
+   "model": "The query Q represents what we attend for, the keys K are compared with the query to score each input, and the values V carry the information. Scores = Q K^T, divided by sqrt(d_k) in scaled dot-product attention; weights = softmax of the scores; output = the weighted sum of the values: Attention(Q, K, V) = softmax(Q K^T / sqrt(d_k)) V."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "حدود MLP",
+   "back": "overfitting، يتجاهل البنية المكانية/الزمنية"
+  },
+  {
+   "front": "Feature map يلتقط",
+   "back": "حواف، أنسجة، أشكال"
+  },
+  {
+   "front": "Pooling",
+   "back": "تقليل الأبعاد + ثبات للإزاحة · max أو average · بلا معاملات"
+  },
+  {
+   "front": "LeNet / AlexNet / VGG / ResNet",
+   "back": "أرقام / ImageNet 2012 / 3×3 عميق / residual 152"
+  },
+  {
+   "front": "حدود RNN",
+   "back": "vanishing gradient، ذاكرة قصيرة"
+  },
+  {
+   "front": "بوابات LSTM",
+   "back": "forget، input، output"
+  },
+  {
+   "front": "GRU",
+   "back": "update gate، معاملات أقل، أسرع"
+  },
+  {
+   "front": "أنواع autoencoder",
+   "back": "denoising، sparse، VAE"
+  },
+  {
+   "front": "GAN",
+   "back": "generator ضد discriminator · mode collapse"
+  },
+  {
+   "front": "صيغة attention",
+   "back": "softmax(QKᵀ/√dₖ)V"
+  },
+  {
+   "front": "Soft / Hard attention",
+   "back": "متوسط موزون / اختيار منفصل (RL)"
+  },
+  {
+   "front": "متغيرات Transformer",
+   "back": "BERT، GPT، T5، ViT، الكلام"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "MLP definition, limits (slide 15)",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "MLP training and IoT use (slide 16)",
+   "where": "الشرح 1",
+   "ok": true
+  },
+  {
+   "src": "CNN filters and feature maps (slide 17)",
+   "where": "الشرح 2، للحفظ 2، المخطط 1",
+   "ok": true
+  },
+  {
+   "src": "Stride, padding, pooling + IoT apps (slide 18)",
+   "where": "الشرح 2، أعمق 9",
+   "ok": true
+  },
+  {
+   "src": "Popular CNN architectures (slide 19)",
+   "where": "الشرح 2 (جدول)",
+   "ok": true
+  },
+  {
+   "src": "RNN (slide 20) and limits/LSTM (slide 21)",
+   "where": "الشرح 3، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "GRU and RNN IoT applications (slide 22)",
+   "where": "الشرح 3",
+   "ok": true
+  },
+  {
+   "src": "Autoencoders structure, types, uses (slides 23–24)",
+   "where": "الشرح 4، للحفظ 4، المخطط 2",
+   "ok": true
+  },
+  {
+   "src": "GANs (slides 25–26)",
+   "where": "الشرح 5، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Attention, Q/K/V, computation (slides 27–28)",
+   "where": "الشرح 6، للحفظ 6، المثال",
+   "ok": true
+  },
+  {
+   "src": "Transformers and scaled dot-product (slides 29–30)",
+   "where": "الشرح 7، المخطط 3",
+   "ok": true
+  },
+  {
+   "src": "Transformer variants (slide 31)",
+   "where": "الشرح 7",
+   "ok": true
+  },
+  {
+   "src": "Conclusion and terminology (slides 32–33)",
+   "where": "الشرح 8",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الشريحة 19 تصف LeNet بـ «طبقتي conv ثم طبقتين FC»؛ LeNet-5 الكلاسيكية فيها 3 طبقات FC (120، 84، 10). احفظ وصف الدرس للامتحان.",
+  "الشريحة 30 تقول إن القسمة على $\\sqrt{d_k}$ «لتجنب تدرجات ضخمة»، بينما الفصل 4 يقول إنها لأن softmax **يتشبع والتدرجات تختفي** دونها. التفسير الثاني هو الأدق: القيم الكبيرة تجعل softmax شبه one-hot فتصبح تدرجاته صغيرة جداً.",
+  "الشريحة 30 تذكر «masked language modelling, then teacher forcing» كتدريب: هذا خاص بنماذج مثل BERT (MLM) ونماذج التوليد (teacher forcing)، لا خطوتان متتاليتان لكل transformer.",
+  "صيغة حجم المخرج وأمثلة الأبعاد ومثال attention: من عندنا (الصيغة تُستعمل في الدرس 7)."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "لكل نوع بيانات معمارية: **CNN** للصور، و**RNN و LSTM** للتسلسلات، و**Autoencoder** للضغط والشذوذ، و**GAN** للتوليد، و**Transformer** بالانتباه.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "CNN نموذجية كما في تمارين الامتحان",
+    "items": [
+     {
+      "t": "Input image",
+      "d": "e.g. 128×128×1"
+     },
+     {
+      "t": "Conv2D 3×3",
+      "d": "filters → feature maps"
+     },
+     {
+      "t": "MaxPool 2×2",
+      "d": "halve H and W"
+     },
+     {
+      "t": "Conv2D 3×3",
+      "d": "more filters"
+     },
+     {
+      "t": "MaxPool 2×2",
+      "d": "halve again"
+     },
+     {
+      "t": "Flatten → Dense",
+      "d": "class scores"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Autoencoder (الشريحة 23)",
+    "items": [
+     {
+      "t": "Input x",
+      "d": "sensor reading"
+     },
+     {
+      "t": "Encoder",
+      "d": "compress"
+     },
+     {
+      "t": "Latent z",
+      "d": "small code"
+     },
+     {
+      "t": "Decoder",
+      "d": "reconstruct x̂"
+     },
+     {
+      "t": "Error |x − x̂|",
+      "d": "high → anomaly"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Scaled dot-product attention (الشريحة 30)",
+    "items": [
+     {
+      "t": "QKᵀ",
+      "d": "scores"
+     },
+     {
+      "t": "÷ √dₖ",
+      "d": "keep logits stable"
+     },
+     {
+      "t": "softmax",
+      "d": "weights"
+     },
+     {
+      "t": "× V",
+      "d": "weighted sum"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قول إن pooling يضيف معاملات: pooling **بلا معاملات**، يقلل الأبعاد فقط.",
+   "الخلط بين stride (حركة المرشح) و padding (الحدود المضافة).",
+   "قول إن GRU لها 3 بوابات مثل LSTM: GRU تدمج forget و input في **update gate واحدة**."
+  ],
+  "lesson": [
+   {
+    "h": "الشبكة MLP",
+    "md": "طبقات متصلة بالكامل: مدخلات، ثم خفية، ثم مخرجات. تقرّب أي دالة، لكنها تتجاهل البنية المكانية والزمنية وقد تحفظ البيانات."
+   },
+   {
+    "h": "الشبكة CNN",
+    "md": "مرشحات تنزلق على الصورة فتعطي خرائط سمات: حواف ثم أنسجة ثم أشكال. والخطوة stride تصغّر المخرج، والحشو padding يحفظ حجمه، والتجميع pooling يقلل الأبعاد.",
+    "v": 0
+   },
+   {
+    "h": "الـ RNN و LSTM و GRU",
+    "md": "الـ RNN يأخذ المدخل الحالي مع **الحالة السابقة** فله ذاكرة، لكنها قصيرة بسبب تلاشي التدرج. والـ LSTM يحلها ببوابات النسيان والإدخال والإخراج، و GRU أبسط منه."
+   },
+   {
+    "h": "الـ Autoencoder",
+    "md": "مشفّر يضغط إلى تمثيل صغير، ثم مفكّك يعيد البناء. وفي IoT: ضغط للإرسال، و**الشذوذ = خطأ إعادة بناء كبير**.",
+    "v": 1
+   },
+   {
+    "h": "الـ GAN",
+    "md": "مولّد يصنع عينات مزيفة ضد مميّز يحاول كشفها، ويتدربان بالتناوب. ومشكلته الشهيرة mode collapse: المولّد يكرر نفس العينات."
+   },
+   {
+    "h": "الانتباه و Transformer",
+    "md": "السؤال Q ما نبحث عنه، والمفتاح K يقيّم، والقيمة V هي المعلومة: $softmax(QK^\\top / \\sqrt{d_k})V$. والـ Transformer منذ 2017 يعالج كل التسلسل بالتوازي برؤوس انتباه متعددة.",
+    "v": 2
+   }
+  ]
+ }
+}

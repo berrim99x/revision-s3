@@ -1,0 +1,716 @@
+{
+ "id": "net-04",
+ "module": "net",
+ "n": 4,
+ "title": "كشف القرب و RFID: الباركود، البطاقات، القارئ، الترددات، EPC، ومنع التصادم",
+ "titleSrc": "Introduction to RFID: proximity detection and networks (beacons, neighbour discovery, ranging), barcode (1D, 2D, QR), RFID overview, architecture (reader, tag, host), antennas, frequency bands, types of RFID systems, backscatter, standards (ISO, EPCglobal), EPC, coding and modulation, anti-collision protocols, security — Cours_01 slides 1–66",
+ "source": {
+  "file": "Cours_01.pptx",
+  "pages": "slides 1–66",
+  "teacher": "files-2025-26",
+  "label": "Cours 01 · 1–66"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "lists",
+  "comparisons"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**صلة بامتحان 2025/26:** QCM 1 (**الفرق بين RFID النشط والسلبي**: النشط ببطارية ويبدأ الاتصال، والسلبي بلا مصدر طاقة ويعتمد على طاقة القارئ)، صح/خطأ 4 (**كشف القرب ليس** «اتصالاً دقيقاً بعيد المدى»: خطأ)، وصح/خطأ 5 (**EPC للتعريف و IPv6 للعنونة**، والجملة عكستهما: خطأ). الأسئلة هنا قصيرة وتعتمد على **جملة واحدة مقلوبة**، فاحفظ الجمل بدقة.",
+ "idea": "**كشف القرب (proximity detection)** = أن يعرف الجهاز **من حوله** و**على أي مسافة** (beacons، RSSI). أبسط أدوات التعريف **الباركود** (يحتاج رؤية مباشرة)، وأقواها **RFID**: **قارئ** يرسل موجات راديو، و**بطاقة** (tag) ترد بهويتها **دون تلامس ودون رؤية**، ثم **نظام مضيف** يعالج البيانات. البطاقة **السلبية** بلا بطارية تأخذ طاقتها من القارئ وترد بـ **backscatter** (تعكس الإشارة)، و**النشطة** لها بطارية ومدى أطول. وإذا ردت بطاقات كثيرة معاً يحدث **تصادم**، فنستعمل بروتوكولات **Aloha** أو **الشجرة**.",
+ "quick": [
+  "Proximity detection",
+  "BLE beacon (iBeacon, Eddystone)",
+  "Neighbour discovery",
+  "Ranging (RSSI, ToF)",
+  "1D barcode",
+  "2D barcode",
+  "QR Code",
+  "RFID",
+  "Reader / interrogator",
+  "Tag / transponder",
+  "Host system",
+  "Passive tag",
+  "Active tag",
+  "Semi-passive tag",
+  "LF · HF · UHF",
+  "Near field vs far field",
+  "Read-only · Read-write · WORM",
+  "RTF (ITF) vs TTF",
+  "Backscatter",
+  "ISO 18000",
+  "EPCglobal Gen 2",
+  "EPC",
+  "OOK",
+  "PIE",
+  "Tag collision",
+  "Aloha",
+  "Tree-based",
+  "BAC"
+ ],
+ "analogy": "**RFID مثل نداء الأستاذ للغياب في قاعة مظلمة.**\n- **الأستاذ** = **القارئ**: ينادي (يرسل موجة).\n- **التلاميذ** = **البطاقات**: كل واحد يرد باسمه (الهوية).\n- **التلميذ النائم بلا طاقة** = **البطاقة السلبية**: لا يتكلم إلا إذا «أيقظه» صوت الأستاذ، ويرد بإعادة الصدى (**backscatter**).\n- **التلميذ الذي معه مكبر صوت** = **البطاقة النشطة**: له بطارية، يُسمع من بعيد، وقد يتكلم أولاً (**TTF**).\n- **إذا رد الجميع معاً** = **تصادم**؛ الحل: «من يبدأ اسمه بحرف A؟» (**Query Tree**) أو «كل واحد يختار دوره عشوائياً» (**Aloha**).\n- **دفتر الغياب** = **النظام المضيف** (قاعدة البيانات، ERP).\n- والقاعة مظلمة لأن RFID **لا يحتاج رؤية**، بعكس **الباركود** الذي يحتاج أن «يرى» القارئ الرمز.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) كشف القرب Proximity detection (الشرائح 3–8) ⭐\n- **التعريف:** تقنية في تطبيقات **الهاتف و IoT** تسمح للجهاز بأن **يتعرف على الأجهزة أو البطاقات أو المنارات (beacons) القريبة ويحددها**، فيتفاعل حسب **السياق أو المكان**. أمثلة: **Apple iBeacon** و **Google Eddystone** لتقديم محتوى محلي في الأماكن العامة والتجارية.\n- **تطبيقات:** معلومات حسب المكان (المتحف)، **الملاحة الداخلية**، جمع بيانات سلوك المستخدم، **تتبع المخالطين** (منع انتشار الأمراض).\n- **Beacon (BLE):** مرسل لاسلكي صغير يبث إشارات **BLE دورياً** (معرّفات أو بيانات صغيرة)؛ الهواتف القريبة تلتقطها فتبدأ فعلاً. **يرسل فقط، ولا يقيم اتصالاً ثنائياً**. موفر للطاقة، ببطارية، يعمل **أشهراً أو سنوات**.\n- **«من حولي وعلى أي مسافة؟»** وظيفتان أساسيتان:\n  1. **Continuous neighbour discovery:** التعرف على الأجهزة القريبة **بالتناوب بين الاستماع والإرسال** على القناة.\n  2. **Ranging (تقدير المسافة):** عبر **RSSI**، **معادلة Friis**، نماذج **ray-tracing**، و **Time-of-Flight (ToF)**.\n\n### 2) تقنيات كشف القرب (الشرائح 9–10)\n- **واجهات سلبية (تعريف):** QR codes، بطاقات RFID و NFC: قصيرة المدى، تحتاج **رؤية مباشرة (LoS)** أو تعرّفاً في المجال القريب.\n- **وحدات اتصال نشطة:** modems و transceivers يمكن **عنونتها بـ IP**، فتتصل عبر IP لمسافات أطول.\n- **في طبقة الإدراك:**\n  - **2D barcodes**: ترميز بصري بأنماط بكسلات.\n  - **Infrared و ultrasound**: تحتاج **LoS**، ودقة قصيرة المدى.\n  - **IEEE 802.15.4 (ZigBee)، RFID، BLE**: راديو **بلا حاجة لـ LoS**؛ BLE و RFID يقدّران المسافة بـ **RSSI**.\n  - **Bluetooth، Wi-Fi Direct، LTE D2D (ProSe)**: اكتشاف الأقران وتفاعل حسب السياق.\n\n### 3) الباركود (الشرائح 11–16)\n- **Barcode:** طريقة **بصرية** لترميز بيانات تقرؤها الآلة (صورة رسومية: تذاكر، روابط، منتجات، أماكن). يحتاج **LoS** بين الماسح (laser) والرمز. شائع لأنه **دقيق، سريع، رخيص**.\n\n| | **1D (خطي)** | **2D (مصفوفي)** |\n|---|---|---|\n| الظهور | **أربعينيات القرن 20** | لتجاوز حدود 1D |\n| الشكل | أشرطة متوازية وفراغات | بكسلات سوداء (**1**) وبيضاء (**0**) على مستوٍ |\n| البيانات | أرقام وحروف بسيطة | نص، أرقام، **صور، صوت** |\n| الاستعمال | **EAN** (التجزئة)، **ISBN** (الكتب) | وصف المنتجات وتتبعها |\n| الخطأ | 2 في المليون | **1 في 10 ملايين**، مع **تصحيح أخطاء** |\n| القراءة | **LoS** وبرمجيات خاصة | **image sensors**؛ لا يحتاج دقة LoS مثل 1D |\n| العيوب | سعة قليلة، يعتمد على قاعدة بيانات، **سهل التزوير**، لا صور ولا حروف غير لاتينية | — |\n\n- أنواع 2D: **Stacked** (صفوف خطية: **PDF417، Code 16K**) و **Matrix** (شبكة: **QR Code، Data Matrix**).\n- **QR Code:** من **Denso Wave (اليابان، 1994)**، معيّر من AIM و JIS و ISO (حتى 2000). يُقرأ بالليزر أو الكاميرا أو الهاتف. سعة **~3 KB** (نص، روابط، بيانات Wi-Fi، جهات اتصال). مزايا: سرعة، حجم صغير، **قراءة من أي اتجاه**، توافق مع الهاتف.\n\n### 4) RFID: نظرة عامة (الشرائح 17–22)\n- **RFID** = أنظمة **تعريف وتتبع آلي** للأشياء والأشخاص **بموجات الراديو**، **بلا تلامس**. البطاقات ظاهرة (جوازات، بطاقات، تتبع الحيوانات) أو مخفية مدمجة.\n- **الميزة الأساسية:** التعريف **دون تلامس مادي أو بصري**.\n- في IoT منذ **1999** مع مشروع **Auto-ID**. تطبيقات: سلسلة التوريد (المخزون)، الجواز الإلكتروني، بطاقات الائتمان، **رسوم الطرق**، بطاقات الدخول، الزرعات الطبية.\n- **مزايا RFID على الباركود:** قراءة/كتابة سريعة وإعادة برمجة، كثافة بيانات عالية، **متانة**، **قراءة من بعيد حتى لو كانت مخفية**، سعة أكبر، **أمن**، تتبع أفضل (ضد التزوير والسرقة)، أتمتة، موثوقية (حتى لو اتسخت أو تضررت)، **قراءة عدة بطاقات معاً** (ترميز 96 بت).\n- **المخاطر:** موارد البطاقة محدودة ← عرضة لـ **التعريف والوصول غير المرخص، التتبع، الاستنساخ (cloning)، التنصت، هجمات relay**.\n\n### 5) معمارية RFID: 3 مكونات (الشرائح 23–33)\n| المكون | الدور |\n|---|---|\n| **Reader** (interrogator / transceiver) | يتصل بالبطاقات **بموجات الراديو**، يرسل طاقة RF بهوائياته، يكشف البطاقات ويستقبل ردودها، ويمرر البيانات **للمضيف** (USB، Ethernet، Wi-Fi). ثابت أو محمول. معيار مثل **ETSI EN 302 208** |\n| **Tag** (transponder = transmitter-responder، electronic label) | على الشيء؛ **شريحة (تحكم وتخزين) + هوائي** على ركيزة تسمى **inlay**. تلتقط طاقة RF فتعمل الشريحة وترد |\n| **Host system** (قاعدة بيانات / back-end) | يعالج البيانات، **يتحكم في القارئ**، يفهرس البطاقات (مكان، سعر)، يعتمد على **ERP، WMS** (و MRP) |\n\n- **مكونات القارئ (4):** **RF module** (إرسال واستقبال)، **Microprocessor** (معالجة وتحكم)، **Antenna** (عنصر الاقتران)، **Interface** (ربط بالمضيف).\n- **أنواع البطاقات:** **Passive** (طاقة من القارئ، رخيصة، مدى محدود)، **Active** (بطارية، مدى أطول، أغلى)، **Semi-passive/semi-active** (مزيج). قد تحمل حساسات، وتُستعمل مع الباركود. تُقرأ بسرعة لكن **بالتتابع عملياً**.\n- **عملية الاستجواب (4 خطوات):** 1. القارئ يتلقى طلباً من المضيف؛ 2. يرسله للبطاقة في مداه؛ 3. البطاقة ترد بالمعلومة؛ 4. القارئ ينقلها للمضيف.\n\n### 6) الهوائيات (الشرائح 34–35)\nالهوائي يرسل موجة كهرومغناطيسية **تفعّل البطاقة وتسمح بالقراءة/الكتابة**. خصائص الهوائي الثابت:\n- **Gain**: كسب أعلى = تركيز ومدى أفضل (لكن الزيادة المفرطة لا تفيد).\n- **Bandwidth**: متوافق مع نطاق التشغيل.\n- **Beam shape**: توجيه الحزمة لمنطقة (باب، سير ناقل).\n- **Polarization**: تطابق اتجاه البطاقة.\n\n### 7) نطاقات التردد (الشرائح 36–38)\n| النطاق | التردد | المعدل | ملاحظات |\n|---|---|---|---|\n| **LF** | **125/134 kHz** | **الأدنى** | **أقل تأثراً بالتداخل** |\n| **HF** | **13.56 MHz** | متوسط | **بلا ترخيص**، توازن بين المدى والمعدل، الأوسع استعمالاً |\n| **UHF** | **860–960 MHz** و 2.4 GHz | **الأعلى** | شائع في **التجزئة**؛ **لا معيار تردد عالمي**، **عرضة للتداخل** |\n\n- التردد يحدد **معدل البيانات**. المعدل العملي أقل من النظري لأن كل بت يحتاج **عدة دورات** من الموجة. الاختيار حسب **المدى، المعدل، الطاقة**.\n\n### 8) أنواع أنظمة RFID: 4 معايير تصنيف (الشرائح 39–44)\n1. **التردد** (125 kHz إلى 5.7 GHz): يحدد **نوع الاقتران** (مغناطيسي/كهرومغناطيسي) و**المدى** (near-field / far-field).\n2. **نوع الإرسال:** **Active** (مرسل RF خاص) أو **Passive** (يعكس إشارة القارئ).\n3. **نوع البيانات:** **Read-Only** (معرّف ثابت من المصنع)، **Read-Write** (ذاكرة **EEPROM**، يمكن قفلها بعد التحديث)، **WORM** (يكتبها المستخدم **مرة** ثم تُقفل).\n4. **من يبدأ الكلام:** **RTF/ITF** (القارئ أولاً، مثل **ISO/IEC 18000-63**: خوارزميات لأعداد كبيرة من البطاقات و**singulation** وكشف التصادم) أو **TTF** (البطاقة أولاً فور تفعيلها، مثل **ISO/IEC 18000-64** و IP-X: تعريف سريع **عند وجود بطاقة واحدة**).\n\n**Passive مقابل Active (الشريحة 41):**\n| | **Passive** | **Active** |\n|---|---|---|\n| الطاقة | **بلا بطارية**، من إشارة القارئ | **بطارية داخلية** |\n| الاتصال | **backscatter** (عكس طاقة RF) | **مرسل/مستقبل** خاص |\n| المدى | **قصير**، قريب من القارئ | **أطول**، يكشف الإشارات الضعيفة |\n| التكلفة والحجم | **أرخص وأصغر** | أغلى وأكبر |\n| الذاكرة والعمر | ذاكرة أقل، **عمر أطول** | ذاكرة أكبر، **عمر أقصر** (البطارية) |\n\n- **Near field مقابل far field:** المجال القريب يقصر مع ارتفاع التردد (UHF أقصر من LF و HF). **Near-field** (اقتران **مغناطيسي**) **أقل حساسية لاتجاه البطاقة**؛ **Far-field** (انعكاس موجة RF) **أكثر حساسية** ويحتاج محاذاة.\n\n### 9) Backscatter: كيف ترد البطاقة السلبية؟ (الشريحتان 45–46)\n- **المبدأ الأساسي** لـ RFID السلبي: البطاقة **لا تولّد إشارة**؛ تعتمد كلياً على طاقة القارئ.\n- القارئ يرسل إشارة ← هوائي البطاقة يلتقطها ← البطاقة **تعكس نسخة معدَّلة** منها.\n- **نفس الهوائي** يقوم بدورين **في نفس الوقت**: **1. حصاد الطاقة** لتشغيل الشريحة، **2. الاتصال** بتعديل الطاقة المنعكسة.\n- **التعديل:** تغيير **توافق المعاوقة (impedance)** بين الهوائي والشريحة بمفتاح يضيف سعة: حالة **matched** وحالة **mismatched** ← انعكاس مختلف = بيانات.\n\n### 10) المعايير و EPC (الشرائح 47–55)\n- **ISO:** التعريف، **بروتوكولات الواجهة الهوائية ISO 18000** (ترميز البيانات/التعديل، الأوامر: read، write، modify، lock، deactivate، **منع التصادم**)، بروتوكولات البيانات (middleware)، الاختبار والسلامة. ومعايير خاصة: **14443 (proximity)، 15693 (vicinity)، 14223 (الزراعة/الحيوانات)**، و 15961–15963، 17363–17368 للتعليب والترميز.\n- **EPCglobal** (مشروع مشترك بين **GS1 و GS1 US**): دمج RFID في سلسلة التوريد العالمية؛ خدمات: تعيين **EPC فريد**، كشف وتعريف، جمع وتصفية، استعلام وتخزين، تحديد المعلومة. طوّر **Gen 2** المعيّر كـ **ISO 18000-6C (UHF)**.\n- **EPC (Electronic Product Code):** مجموعة مخططات ترميز **لتعريف وتتبع الأشياء بشكل فريد** في سلسلة التوريد. مفاتيح GS1: **GTIN** (سلع)، **GDTI** (وثائق)، **GRAI** (أصول قابلة للإرجاع)، **GLN** (أماكن)، **SSCC** (وحدات لوجستية). يتضمن **رقماً تسلسلياً** لتمييز كل قطعة.\n- **بنية EPC (4 حقول):** **Header 8 بت** (الطول، النوع، البنية، الإصدار، التقسيم) · **EPC Manager Number 28 بت** (الشركة المصنعة) · **Object Class 24 بت** (نوع المنتج) · **Serial Number** (طول متغير، القطعة نفسها).\n- **فئات أجهزة EPCglobal:** Class 0 قراءة فقط سلبية · Class 1 WORM سلبية · **Class 1 Gen-2** سلبية محسّنة (أمن وذاكرة) · Class 2 قراءة/كتابة سلبية · Class 3 **شبه سلبية** (بطارية مساعدة) · Class 4 **نشطة** · Class 5 **القارئات**.\n- **كيف يعمل EPC (3 مراحل):** إنشاء وترميز EPC على البطاقة ← **التقاط البيانات** لاسلكياً بلا LoS ← **استرجاع واستعمال** في نظام مركزي (تتبع آني، مخزون، أتمتة).\n- **EPC tag** = التمثيل الرقمي للـ EPC المخزن في شريحة RFID.\n\n### 11) الاتصال وترميز المعلومات (الشرائح 56–59)\n- البروتوكولات تحدد: **أنواع الإشارة، ترميز البيانات، بنية المعلومات، مشاركة الوسط** (رموز، تعديل، بناء الحزم، تخصيص الوسط).\n- البيانات **ثنائية** تُرسل بتعديل **ASK أو PSK أو FSK**؛ البطاقة ترد بـ **backscatter modulation**. الحاسوب يطلب ← القارئ يعدّل ويرسل ← البطاقة ترد مرمّزة ← القارئ يزيل التعديل ويفك الترميز.\n- **OOK (On-Off Keying):** مستوى عالٍ = 1 ومنخفض = 0؛ لكن **المستوى المنخفض الطويل يقطع الطاقة** عن البطاقة السلبية.\n- **TDMA** لتجنب تصادم البطاقات، و **FDMA** لفصل الإشارات على ترددات مختلفة.\n- **PIE (Pulse-Interval Encoding):** يمثل البتات **بفترات نبضات** ويضمن **حداً أدنى من الطاقة** حتى مع سلسلة أصفار طويلة؛ لكنه قد يسبب **تداخلاً** في البيئات المشتركة.\n\n### 12) بروتوكولات منع التصادم (الشرائح 60–64)\n- **الهدف:** أن تُعرَّف **بطاقة واحدة في كل مرة** في منطقة الاستجواب.\n- **نوعا التصادم:** **Reader collision** (تداخل مناطق تغطية عدة قارئات) و **Tag collision** (عدة بطاقات ترد **في نفس الوقت** ← تعريف خاطئ و **tag starvation** أي بطاقة لا تُقرأ أبداً).\n- تقليل التصادم ← **throughput أعلى** وبتات أقل. التقنية: **TDMA** (فترة زمنية لكل بطاقة).\n\n| النوع | الفكرة | أمثلة | الميزة / العيب |\n|---|---|---|---|\n| **Aloha (عشوائي)** | كل بطاقة تختار **فترة عشوائية** | **Time-slotted Aloha**، **Frame-slotted Aloha** (فترات داخل إطار أكبر) | بسيط / تصادمات ممكنة و **starvation** |\n| **Tree-based (حتمي)** | **تقسيم** مجموعة البطاقات تكراراً حتى لا يبقى تصادم | **Binary Tree** (عداد + رقم عشوائي)، **Query Tree** (بادئات prefixes)؛ QT، QwT، STT، BS، CT، OQTT، CwT | يحل **starvation** / **تأخير تعريف أطول** |\n| **Hybrid** | شجرة + تقدير عدد البطاقات + Aloha | **TSA**، **BTSA** | **أداء أفضل بكثير** / أعقد وأثقل على العتاد |\n\n### 13) الأمن والخصوصية (الشريحة 65)\n- **القراءة غير المرخصة**: أي قارئ متوافق يقرأ البطاقة دون علم صاحبها.\n- **التتبع**: الرقم التسلسلي الفريد يمكن ربطه بشخص (خطر في السياق العسكري والطبي).\n- **حدود التشفير**: أغلب البطاقات **لا تتحمل تشفيراً كاملاً**.\n- **مثال حماية: BAC (Basic Access Control)** في الجوازات: الشريحة تتحقق من القارئ بفك رمز مشفر، والقارئ **يشتق المفتاح من المعلومات المطبوعة** على الجواز (رقم الجواز، التواريخ) بعد مسحها آلياً.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) كشف القرب Proximity detection (الشرائح 3–8) ⭐\n- **التعريف:** تقنية في تطبيقات **الهاتف و IoT** تسمح للجهاز بأن **يتعرف على الأجهزة أو البطاقات أو المنارات (beacons) القريبة ويحددها**، فيتفاعل حسب **السياق أو المكان**. أمثلة: **Apple iBeacon** و **Google Eddystone** لتقديم محتوى محلي في الأماكن العامة والتجارية.\n- **تطبيقات:** معلومات حسب المكان (المتحف)، **الملاحة الداخلية**، جمع بيانات سلوك المستخدم، **تتبع المخالطين** (منع انتشار الأمراض).\n- **Beacon (BLE):** مرسل لاسلكي صغير يبث إشارات **BLE دورياً** (معرّفات أو بيانات صغيرة)؛ الهواتف القريبة تلتقطها فتبدأ فعلاً. **يرسل فقط، ولا يقيم اتصالاً ثنائياً**. موفر للطاقة، ببطارية، يعمل **أشهراً أو سنوات**.\n- **«من حولي وعلى أي مسافة؟»** وظيفتان أساسيتان:\n  1. **Continuous neighbour discovery:** التعرف على الأجهزة القريبة **بالتناوب بين الاستماع والإرسال** على القناة.\n  2. **Ranging (تقدير المسافة):** عبر **RSSI**، **معادلة Friis**، نماذج **ray-tracing**، و **Time-of-Flight (ToF)**.\n\n### 2) تقنيات كشف القرب (الشرائح 9–10)\n- **واجهات سلبية (تعريف):** QR codes، بطاقات RFID و NFC: قصيرة المدى، تحتاج **رؤية مباشرة (LoS)** أو تعرّفاً في المجال القريب.\n- **وحدات اتصال نشطة:** modems و transceivers يمكن **عنونتها بـ IP**، فتتصل عبر IP لمسافات أطول.\n- **في طبقة الإدراك:**\n  - **2D barcodes**: ترميز بصري بأنماط بكسلات.\n  - **Infrared و ultrasound**: تحتاج **LoS**، ودقة قصيرة المدى.\n  - **IEEE 802.15.4 (ZigBee)، RFID، BLE**: راديو **بلا حاجة لـ LoS**؛ BLE و RFID يقدّران المسافة بـ **RSSI**.\n  - **Bluetooth، Wi-Fi Direct، LTE D2D (ProSe)**: اكتشاف الأقران وتفاعل حسب السياق.\n\n### 3) الباركود (الشرائح 11–16)\n- **Barcode:** طريقة **بصرية** لترميز بيانات تقرؤها الآلة (صورة رسومية: تذاكر، روابط، منتجات، أماكن). يحتاج **LoS** بين الماسح (laser) والرمز. شائع لأنه **دقيق، سريع، رخيص**.\n\n| | **1D (خطي)** | **2D (مصفوفي)** |\n|---|---|---|\n| الظهور | **أربعينيات القرن 20** | لتجاوز حدود 1D |\n| الشكل | أشرطة متوازية وفراغات | بكسلات سوداء (**1**) وبيضاء (**0**) على مستوٍ |\n| البيانات | أرقام وحروف بسيطة | نص، أرقام، **صور، صوت** |\n| الاستعمال | **EAN** (التجزئة)، **ISBN** (الكتب) | وصف المنتجات وتتبعها |\n| الخطأ | 2 في المليون | **1 في 10 ملايين**، مع **تصحيح أخطاء** |\n| القراءة | **LoS** وبرمجيات خاصة | **image sensors**؛ لا يحتاج دقة LoS مثل 1D |\n| العيوب | سعة قليلة، يعتمد على قاعدة بيانات، **سهل التزوير**، لا صور ولا حروف غير لاتينية | — |\n\n- أنواع 2D: **Stacked** (صفوف خطية: **PDF417، Code 16K**) و **Matrix** (شبكة: **QR Code، Data Matrix**).\n- **QR Code:** من **Denso Wave (اليابان، 1994)**، معيّر من AIM و JIS و ISO (حتى 2000). يُقرأ بالليزر أو الكاميرا أو الهاتف. سعة **~3 KB** (نص، روابط، بيانات Wi-Fi، جهات اتصال). مزايا: سرعة، حجم صغير، **قراءة من أي اتجاه**، توافق مع الهاتف.\n\n### 4) RFID: نظرة عامة (الشرائح 17–22)\n- **RFID** = أنظمة **تعريف وتتبع آلي** للأشياء والأشخاص **بموجات الراديو**، **بلا تلامس**. البطاقات ظاهرة (جوازات، بطاقات، تتبع الحيوانات) أو مخفية مدمجة.\n- **الميزة الأساسية:** التعريف **دون تلامس مادي أو بصري**.\n- في IoT منذ **1999** مع مشروع **Auto-ID**. تطبيقات: سلسلة التوريد (المخزون)، الجواز الإلكتروني، بطاقات الائتمان، **رسوم الطرق**، بطاقات الدخول، الزرعات الطبية.\n- **مزايا RFID على الباركود:** قراءة/كتابة سريعة وإعادة برمجة، كثافة بيانات عالية، **متانة**، **قراءة من بعيد حتى لو كانت مخفية**، سعة أكبر، **أمن**، تتبع أفضل (ضد التزوير والسرقة)، أتمتة، موثوقية (حتى لو اتسخت أو تضررت)، **قراءة عدة بطاقات معاً** (ترميز 96 بت).\n- **المخاطر:** موارد البطاقة محدودة ← عرضة لـ **التعريف والوصول غير المرخص، التتبع، الاستنساخ (cloning)، التنصت، هجمات relay**.\n\n### 5) معمارية RFID: 3 مكونات (الشرائح 23–33)\n| المكون | الدور |\n|---|---|\n| **Reader** (interrogator / transceiver) | يتصل بالبطاقات **بموجات الراديو**، يرسل طاقة RF بهوائياته، يكشف البطاقات ويستقبل ردودها، ويمرر البيانات **للمضيف** (USB، Ethernet، Wi-Fi). ثابت أو محمول. معيار مثل **ETSI EN 302 208** |\n| **Tag** (transponder = transmitter-responder، electronic label) | على الشيء؛ **شريحة (تحكم وتخزين) + هوائي** على ركيزة تسمى **inlay**. تلتقط طاقة RF فتعمل الشريحة وترد |\n| **Host system** (قاعدة بيانات / back-end) | يعالج البيانات، **يتحكم في القارئ**، يفهرس البطاقات (مكان، سعر)، يعتمد على **ERP، WMS** (و MRP) |\n\n- **مكونات القارئ (4):** **RF module** (إرسال واستقبال)، **Microprocessor** (معالجة وتحكم)، **Antenna** (عنصر الاقتران)، **Interface** (ربط بالمضيف).\n- **أنواع البطاقات:** **Passive** (طاقة من القارئ، رخيصة، مدى محدود)، **Active** (بطارية، مدى أطول، أغلى)، **Semi-passive/semi-active** (مزيج). قد تحمل حساسات، وتُستعمل مع الباركود. تُقرأ بسرعة لكن **بالتتابع عملياً**.\n- **عملية الاستجواب (4 خطوات):** 1. القارئ يتلقى طلباً من المضيف؛ 2. يرسله للبطاقة في مداه؛ 3. البطاقة ترد بالمعلومة؛ 4. القارئ ينقلها للمضيف.\n\n### 6) الهوائيات (الشرائح 34–35)\nالهوائي يرسل موجة كهرومغناطيسية **تفعّل البطاقة وتسمح بالقراءة/الكتابة**. خصائص الهوائي الثابت:\n- **Gain**: كسب أعلى = تركيز ومدى أفضل (لكن الزيادة المفرطة لا تفيد).\n- **Bandwidth**: متوافق مع نطاق التشغيل.\n- **Beam shape**: توجيه الحزمة لمنطقة (باب، سير ناقل).\n- **Polarization**: تطابق اتجاه البطاقة.\n\n### 7) نطاقات التردد (الشرائح 36–38)\n| النطاق | التردد | المعدل | ملاحظات |\n|---|---|---|---|\n| **LF** | **125/134 kHz** | **الأدنى** | **أقل تأثراً بالتداخل** |\n| **HF** | **13.56 MHz** | متوسط | **بلا ترخيص**، توازن بين المدى والمعدل، الأوسع استعمالاً |\n| **UHF** | **860–960 MHz** و 2.4 GHz | **الأعلى** | شائع في **التجزئة**؛ **لا معيار تردد عالمي**، **عرضة للتداخل** |\n\n- التردد يحدد **معدل البيانات**. المعدل العملي أقل من النظري لأن كل بت يحتاج **عدة دورات** من الموجة. الاختيار حسب **المدى، المعدل، الطاقة**.\n\n### 8) أنواع أنظمة RFID: 4 معايير تصنيف (الشرائح 39–44)\n1. **التردد** (125 kHz إلى 5.7 GHz): يحدد **نوع الاقتران** (مغناطيسي/كهرومغناطيسي) و**المدى** (near-field / far-field).\n2. **نوع الإرسال:** **Active** (مرسل RF خاص) أو **Passive** (يعكس إشارة القارئ).\n3. **نوع البيانات:** **Read-Only** (معرّف ثابت من المصنع)، **Read-Write** (ذاكرة **EEPROM**، يمكن قفلها بعد التحديث)، **WORM** (يكتبها المستخدم **مرة** ثم تُقفل).\n4. **من يبدأ الكلام:** **RTF/ITF** (القارئ أولاً، مثل **ISO/IEC 18000-63**: خوارزميات لأعداد كبيرة من البطاقات و**singulation** وكشف التصادم) أو **TTF** (البطاقة أولاً فور تفعيلها، مثل **ISO/IEC 18000-64** و IP-X: تعريف سريع **عند وجود بطاقة واحدة**).\n\n**Passive مقابل Active (الشريحة 41):**\n| | **Passive** | **Active** |\n|---|---|---|\n| الطاقة | **بلا بطارية**، من إشارة القارئ | **بطارية داخلية** |\n| الاتصال | **backscatter** (عكس طاقة RF) | **مرسل/مستقبل** خاص |\n| المدى | **قصير**، قريب من القارئ | **أطول**، يكشف الإشارات الضعيفة |\n| التكلفة والحجم | **أرخص وأصغر** | أغلى وأكبر |\n| الذاكرة والعمر | ذاكرة أقل، **عمر أطول** | ذاكرة أكبر، **عمر أقصر** (البطارية) |\n\n- **Near field مقابل far field:** المجال القريب يقصر مع ارتفاع التردد (UHF أقصر من LF و HF). **Near-field** (اقتران **مغناطيسي**) **أقل حساسية لاتجاه البطاقة**؛ **Far-field** (انعكاس موجة RF) **أكثر حساسية** ويحتاج محاذاة.\n\n### 9) Backscatter: كيف ترد البطاقة السلبية؟ (الشريحتان 45–46)\n- **المبدأ الأساسي** لـ RFID السلبي: البطاقة **لا تولّد إشارة**؛ تعتمد كلياً على طاقة القارئ.\n- القارئ يرسل إشارة ← هوائي البطاقة يلتقطها ← البطاقة **تعكس نسخة معدَّلة** منها.\n- **نفس الهوائي** يقوم بدورين **في نفس الوقت**: **1. حصاد الطاقة** لتشغيل الشريحة، **2. الاتصال** بتعديل الطاقة المنعكسة.\n- **التعديل:** تغيير **توافق المعاوقة (impedance)** بين الهوائي والشريحة بمفتاح يضيف سعة: حالة **matched** وحالة **mismatched** ← انعكاس مختلف = بيانات.\n\n### 10) المعايير و EPC (الشرائح 47–55)\n- **ISO:** التعريف، **بروتوكولات الواجهة الهوائية ISO 18000** (ترميز البيانات/التعديل، الأوامر: read، write، modify، lock، deactivate، **منع التصادم**)، بروتوكولات البيانات (middleware)، الاختبار والسلامة. ومعايير خاصة: **14443 (proximity)، 15693 (vicinity)، 14223 (الزراعة/الحيوانات)**، و 15961–15963، 17363–17368 للتعليب والترميز.\n- **EPCglobal** (مشروع مشترك بين **GS1 و GS1 US**): دمج RFID في سلسلة التوريد العالمية؛ خدمات: تعيين **EPC فريد**، كشف وتعريف، جمع وتصفية، استعلام وتخزين، تحديد المعلومة. طوّر **Gen 2** المعيّر كـ **ISO 18000-6C (UHF)**.\n- **EPC (Electronic Product Code):** مجموعة مخططات ترميز **لتعريف وتتبع الأشياء بشكل فريد** في سلسلة التوريد. مفاتيح GS1: **GTIN** (سلع)، **GDTI** (وثائق)، **GRAI** (أصول قابلة للإرجاع)، **GLN** (أماكن)، **SSCC** (وحدات لوجستية). يتضمن **رقماً تسلسلياً** لتمييز كل قطعة.\n- **بنية EPC (4 حقول):** **Header 8 بت** (الطول، النوع، البنية، الإصدار، التقسيم) · **EPC Manager Number 28 بت** (الشركة المصنعة) · **Object Class 24 بت** (نوع المنتج) · **Serial Number** (طول متغير، القطعة نفسها).\n- **فئات أجهزة EPCglobal:** Class 0 قراءة فقط سلبية · Class 1 WORM سلبية · **Class 1 Gen-2** سلبية محسّنة (أمن وذاكرة) · Class 2 قراءة/كتابة سلبية · Class 3 **شبه سلبية** (بطارية مساعدة) · Class 4 **نشطة** · Class 5 **القارئات**.\n- **كيف يعمل EPC (3 مراحل):** إنشاء وترميز EPC على البطاقة ← **التقاط البيانات** لاسلكياً بلا LoS ← **استرجاع واستعمال** في نظام مركزي (تتبع آني، مخزون، أتمتة).\n- **EPC tag** = التمثيل الرقمي للـ EPC المخزن في شريحة RFID.\n\n### 11) الاتصال وترميز المعلومات (الشرائح 56–59)\n- البروتوكولات تحدد: **أنواع الإشارة، ترميز البيانات، بنية المعلومات، مشاركة الوسط** (رموز، تعديل، بناء الحزم، تخصيص الوسط).\n- البيانات **ثنائية** تُرسل بتعديل **ASK أو PSK أو FSK**؛ البطاقة ترد بـ **backscatter modulation**. الحاسوب يطلب ← القارئ يعدّل ويرسل ← البطاقة ترد مرمّزة ← القارئ يزيل التعديل ويفك الترميز.\n- **OOK (On-Off Keying):** مستوى عالٍ = 1 ومنخفض = 0؛ لكن **المستوى المنخفض الطويل يقطع الطاقة** عن البطاقة السلبية.\n- **TDMA** لتجنب تصادم البطاقات، و **FDMA** لفصل الإشارات على ترددات مختلفة.\n- **PIE (Pulse-Interval Encoding):** يمثل البتات **بفترات نبضات** ويضمن **حداً أدنى من الطاقة** حتى مع سلسلة أصفار طويلة؛ لكنه قد يسبب **تداخلاً** في البيئات المشتركة.\n\n### 12) بروتوكولات منع التصادم (الشرائح 60–64)\n- **الهدف:** أن تُعرَّف **بطاقة واحدة في كل مرة** في منطقة الاستجواب.\n- **نوعا التصادم:** **Reader collision** (تداخل مناطق تغطية عدة قارئات) و **Tag collision** (عدة بطاقات ترد **في نفس الوقت** ← تعريف خاطئ و **tag starvation** أي بطاقة لا تُقرأ أبداً).\n- تقليل التصادم ← **throughput أعلى** وبتات أقل. التقنية: **TDMA** (فترة زمنية لكل بطاقة).\n\n| النوع | الفكرة | أمثلة | الميزة / العيب |\n|---|---|---|---|\n| **Aloha (عشوائي)** | كل بطاقة تختار **فترة عشوائية** | **Time-slotted Aloha**، **Frame-slotted Aloha** (فترات داخل إطار أكبر) | بسيط / تصادمات ممكنة و **starvation** |\n| **Tree-based (حتمي)** | **تقسيم** مجموعة البطاقات تكراراً حتى لا يبقى تصادم | **Binary Tree** (عداد + رقم عشوائي)، **Query Tree** (بادئات prefixes)؛ QT، QwT، STT، BS، CT، OQTT، CwT | يحل **starvation** / **تأخير تعريف أطول** |\n| **Hybrid** | شجرة + تقدير عدد البطاقات + Aloha | **TSA**، **BTSA** | **أداء أفضل بكثير** / أعقد وأثقل على العتاد |\n\n### 13) الأمن والخصوصية (الشريحة 65)\n- **القراءة غير المرخصة**: أي قارئ متوافق يقرأ البطاقة دون علم صاحبها.\n- **التتبع**: الرقم التسلسلي الفريد يمكن ربطه بشخص (خطر في السياق العسكري والطبي).\n- **حدود التشفير**: أغلب البطاقات **لا تتحمل تشفيراً كاملاً**.\n- **مثال حماية: BAC (Basic Access Control)** في الجوازات: الشريحة تتحقق من القارئ بفك رمز مشفر، والقارئ **يشتق المفتاح من المعلومات المطبوعة** على الجواز (رقم الجواز، التواريخ) بعد مسحها آلياً.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 14) حل أسئلة الامتحان من هذا الدرس\n<span class=\"label-src\">من امتحان 2025/26</span>\n- **QCM 1: الفرق الأساسي بين Active و Passive:** الجواب **b**: «Active tags are **battery-powered and can initiate communication**, while passive tags **lack an internal power source and rely on the reader's energy**». الخيار a (lasers) خطأ واضح: RFID **راديو** لا ليزر (الليزر للباركود).\n- **صح/خطأ 4: «Proximity detection systems are primarily concerned with establishing a precise, long-distance communication link»** = **False**. كشف القرب = **التعرف على الأجهزة القريبة وتقدير المسافة** (الشريحتان 4 و 7)، أي **قصير المدى**، وليس رابط اتصال بعيداً.\n- **صح/خطأ 5: «EPC code is used for addressing IoT devices while IPv6 is used for identifying them»** = **False**: **معكوسة**. **EPC للتعريف (identification)** (الشريحة 51: «uniquely identify and track»)، و **IPv6 للعنونة (addressing)** (الدرس 7).\n\n### 15) أخطاء وتناقضات في شرائح RFID\n- **الشريحة 18:** «**only active RFID tags** are capable of responding to requests sent by the reader» **خطأ**: البطاقات **السلبية ترد أيضاً** بـ backscatter (الشرائح 40 و 45 من نفس الملف). الصحيح: البطاقة النشطة **تستطيع أن تبدأ** الاتصال، والسلبية **ترد فقط** على القارئ.\n- **الشريحة 27 مقابل 56:** الشريحة 27 تقول **uplink = tag→reader** و **downlink = reader→tag**، والشريحة 56 تقول العكس. **المعتمد** هو الشريحة 27 (القارئ هو «البنية» والبطاقة هي «الجهاز»، كما في تعريف uplink في Cours_00). اكتبه هكذا مع ذكر الاتجاه صراحة.\n- **الشريحة 43 (WORM):** «more secure than Read-Write but **less flexible than Read-Only**»: غير منطقي، لأن Read-Only **لا يُكتب أبداً** فهو الأقل مرونة. الترتيب الصحيح للمرونة: **Read-Only < WORM < Read-Write**.\n- **الشريحة 15:** «decoding even if **up to 50%** of the code is damaged»: في QR Code أعلى مستوى تصحيح (H) يسترجع **حوالي 30%**. احفظ فكرة «تصحيح الأخطاء» ولا تعتمد رقم 50%.\n- **الشريحة 30:** «semi-active» و «semi-passive» مذكورتان كنوعين، ويُعامَلان عادة كاسم واحد (battery-assisted passive).\n\n### 16) مثال EPC-96 (للفهم)\nالشريحة 21 تذكر «96-bit encoding». في صيغة **GID-96** (EPC Tag Data Standard): **Header 8 + Manager 28 + Object class 24 + Serial 36 = 96 بت**. أي أن الرقم التسلسلي يأخذ **36 بت** ← $2^{36} \\approx 68.7$ مليار قطعة لكل نوع منتج.\n"
+ },
+ "example": {
+  "title": "مثال محلول: اختر تقنية التعريف لمستودع أدوية",
+  "src": "course",
+  "md": "**الوضعية:** مستودع أدوية يريد جرد **آلاف الصناديق** على منصات بسرعة، دون فتحها ودون توجيه كل صندوق نحو الماسح، مع ثلاجات حرارتها مراقبة. والتكلفة لكل صندوق يجب أن تكون منخفضة.\n\n**1) باركود أم RFID؟** الباركود يحتاج **LoS** وقراءة واحدة في كل مرة. RFID يقرأ **بلا رؤية** و**عدة بطاقات معاً** ← **RFID** (الشرائح 20–21).\n\n**2) سلبية أم نشطة؟** آلاف الصناديق + تكلفة منخفضة ← **Passive** (رخيصة، صغيرة، عمر طويل). الثلاجات (قيمة عالية، مراقبة حرارة، مدى أطول) ← **Active أو semi-passive مع حساس**.\n\n**3) التردد:** قراءة جماعية بسرعة ومدى بعض الأمتار ← **UHF (860–960 MHz)**، مع الانتباه **للتداخل** (الشريحة 38).\n\n**4) التصادم:** آلاف البطاقات أمام القارئ ← **tag collision**. بروتوكول **RTF** (مثل ISO 18000-63 / Gen 2) مع **frame-slotted Aloha**، أو **hybrid** لأداء أفضل.\n\n**5) المعيار:** **EPCglobal Gen 2 = ISO 18000-6C**، وكل صندوق له **EPC** (header، manager، object class، serial).\n\n**Answer (English, exam style):** *RFID is preferred over barcodes because it reads tags without line of sight and reads many tags at once. Passive UHF tags (860–960 MHz) suit the boxes because they are cheap, small and long-lived, while active or semi-passive tags with temperature sensors suit the refrigerators. Since thousands of tags answer the same reader, tag collisions must be handled by an anti-collision protocol, for example frame-slotted Aloha within the reader-talks-first EPCglobal Gen 2 (ISO 18000-6C) protocol, and each box carries a unique EPC.*"
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "عملية الاستجواب في RFID (الشريحة 33)",
+   "nodes": [
+    {
+     "t": "Host → Reader",
+     "d": "information request"
+    },
+    {
+     "t": "Reader → Tag",
+     "d": "RF signal powers and queries the tag"
+    },
+    {
+     "t": "Tag → Reader",
+     "d": "response (backscatter if passive)"
+    },
+    {
+     "t": "Reader → Host",
+     "d": "data relayed for processing (ERP, WMS)"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "Backscatter في البطاقة السلبية (الشريحتان 45–46)",
+   "nodes": [
+    {
+     "t": "Reader transmits",
+     "d": "RF carrier"
+    },
+    {
+     "t": "Tag antenna",
+     "d": "harvests energy and powers the chip"
+    },
+    {
+     "t": "Impedance switch",
+     "d": "matched / mismatched"
+    },
+    {
+     "t": "Modulated reflection",
+     "d": "reader decodes the data"
+    }
+   ]
+  },
+  {
+   "kind": "steps",
+   "caption": "بنية EPC (الشريحة 53)",
+   "nodes": [
+    {
+     "t": "Header",
+     "d": "8 bits: length, type, version"
+    },
+    {
+     "t": "EPC Manager",
+     "d": "28 bits: company"
+    },
+    {
+     "t": "Object Class",
+     "d": "24 bits: product type"
+    },
+    {
+     "t": "Serial Number",
+     "d": "variable: this item"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Proximity detection",
+   "ar": "كشف القرب: التعرف على الأجهزة القريبة وتقدير المسافة"
+  },
+  {
+   "term": "Beacon (BLE)",
+   "ar": "منارة تبث إشارات BLE دورياً، إرسال فقط"
+  },
+  {
+   "term": "Neighbour discovery",
+   "ar": "اكتشاف الجيران بالتناوب بين الاستماع والإرسال"
+  },
+  {
+   "term": "RSSI",
+   "ar": "مؤشر قوة الإشارة المستقبلة، لتقدير المسافة"
+  },
+  {
+   "term": "Time-of-Flight (ToF)",
+   "ar": "زمن طيران الإشارة لتقدير المسافة"
+  },
+  {
+   "term": "Line of sight (LoS)",
+   "ar": "خط رؤية مباشر"
+  },
+  {
+   "term": "QR Code",
+   "ar": "رمز مصفوفي ثنائي الأبعاد من Denso Wave، ~3 KB"
+  },
+  {
+   "term": "Interrogator",
+   "ar": "القارئ في RFID"
+  },
+  {
+   "term": "Transponder",
+   "ar": "البطاقة: transmitter-responder"
+  },
+  {
+   "term": "Inlay",
+   "ar": "الركيزة التي تحمل الشريحة والهوائي"
+  },
+  {
+   "term": "Backscatter",
+   "ar": "رد البطاقة السلبية بعكس إشارة القارئ معدَّلة"
+  },
+  {
+   "term": "Near field / far field",
+   "ar": "اقتران مغناطيسي قريب / انعكاس موجة بعيد"
+  },
+  {
+   "term": "WORM",
+   "ar": "تكتب مرة وتقرأ مرات"
+  },
+  {
+   "term": "RTF / TTF",
+   "ar": "القارئ يتكلم أولاً / البطاقة تتكلم أولاً"
+  },
+  {
+   "term": "Singulation",
+   "ar": "عزل بطاقة واحدة من بين بطاقات كثيرة"
+  },
+  {
+   "term": "EPC",
+   "ar": "رمز المنتج الإلكتروني: تعريف فريد لكل قطعة"
+  },
+  {
+   "term": "EPCglobal Gen 2",
+   "ar": "معيار UHF = ISO 18000-6C"
+  },
+  {
+   "term": "OOK",
+   "ar": "تعديل تشغيل/إيقاف: عالٍ = 1، منخفض = 0"
+  },
+  {
+   "term": "PIE",
+   "ar": "ترميز بفترات النبضات يحافظ على طاقة البطاقة"
+  },
+  {
+   "term": "Tag starvation",
+   "ar": "بطاقة لا تُقرأ أبداً بسبب التصادمات"
+  },
+  {
+   "term": "BAC",
+   "ar": "تحكم الوصول الأساسي في الجوازات"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "RFID النشط مقابل السلبي ⭐",
+   "count": "5 فروق",
+   "remember": "- **الطاقة:** Passive من **القارئ** / Active **بطارية**.\n- **الاتصال:** Passive بـ **backscatter** / Active مرسل خاص و**يبدأ** الاتصال.\n- **المدى:** قصير / أطول.\n- **التكلفة والحجم:** أرخص وأصغر / أغلى وأكبر.\n- **الذاكرة والعمر:** أقل وعمر أطول / أكبر وعمر أقصر.",
+   "exam": "Active RFID tags are battery-powered, have their own transmitter and can initiate communication, which gives them a longer range, the ability to detect weak signals, more memory, but a higher cost, a larger size and a shorter lifespan. Passive tags have no internal power source: they are powered by the reader's signal and answer by backscatter (reflecting a modulated version of the reader's RF energy), so they must be close to the reader, but they are cheaper, smaller and last longer.",
+   "hook": "**«النشط له بطارية ويتكلم أولاً، والسلبي يرد بالصدى»**.",
+   "one": "بطارية أم طاقة القارئ."
+  },
+  {
+   "id": "m2",
+   "title": "مكونات نظام RFID وعملية الاستجواب",
+   "count": "3 مكونات + 4 خطوات",
+   "remember": "- **Reader** (interrogator): RF module، microprocessor، antenna، interface.\n- **Tag** (transponder): شريحة + هوائي على inlay.\n- **Host**: يعالج، يتحكم في القارئ، ERP/WMS.\n- الخطوات: Host ← Reader ← Tag ← Reader ← Host.",
+   "exam": "An RFID system has three components: the reader or interrogator, a transceiver made of an RF module, a microprocessor, an antenna and a host interface, which sends RF energy, detects tags and receives their responses; the tag or transponder, a chip and an antenna on an inlay attached to the object, which stores its identity; and the host system (database, ERP, WMS), which processes the data, catalogues the tags and controls the reader. Interrogation: the reader receives a request from the host, sends it to the tags in range, the tag responds, and the reader relays the information back to the host.",
+   "hook": "**«ينادي، يرد، يسجل»**.",
+   "one": "قارئ، بطاقة، قاعدة بيانات."
+  },
+  {
+   "id": "m3",
+   "title": "تعريف كشف القرب ووظيفتاه ⭐",
+   "count": "تعريف + 2",
+   "remember": "- التعرف على **الأجهزة/البطاقات/المنارات القريبة**، تفاعل حسب السياق أو المكان (iBeacon، Eddystone).\n- **Neighbour discovery** (استماع/إرسال بالتناوب) + **Ranging** (RSSI، Friis، ray-tracing، ToF).\n- **ليس** اتصالاً دقيقاً بعيد المدى (TF4 = False).",
+   "exam": "Proximity detection is a technique used in mobile and IoT applications that lets a device recognize and identify nearby devices, tags or beacons, in order to provide context-aware or location-based interactions (e.g. Apple iBeacon, Google Eddystone). It answers who is around and how far, through two functionalities: continuous neighbour discovery, alternating between listening and transmitting on the radio channel, and ranging, which estimates the distance with RSSI, the Friis formula, ray-tracing models or time of flight. It is a short-range technique, not a precise long-distance communication link.",
+   "hook": "**«من حولي؟ وكم يبعد؟»**.",
+   "one": "اكتشاف الجيران وقياس المسافة."
+  },
+  {
+   "id": "m4",
+   "title": "نطاقات تردد RFID",
+   "count": "3",
+   "remember": "- **LF 125/134 kHz**: أبطأ، أقل تداخلاً.\n- **HF 13.56 MHz**: بلا ترخيص، توازن.\n- **UHF 860–960 MHz (و 2.4 GHz)**: أسرع، تجزئة، بلا معيار عالمي، تداخل.",
+   "exam": "RFID uses three main frequency bands: low frequency (LF, 125/134 kHz), which has the lowest data rate but is the least sensitive to interference; high frequency (HF, 13.56 MHz), widely used because it is license-free and balances range and data rate; and ultra-high frequency (UHF, 860–960 MHz and 2.4 GHz), which has the highest data rate and is popular in retail but lacks a global frequency standard and is susceptible to interference. The choice depends on range, data rate and power consumption.",
+   "hook": "**«منخفض هادئ، متوسط متوازن، عالٍ سريع ومزعج»**.",
+   "one": "كلما ارتفع التردد زاد المعدل."
+  },
+  {
+   "id": "m5",
+   "title": "Backscatter",
+   "count": "مبدأ + دوران للهوائي",
+   "remember": "- البطاقة السلبية **لا تولّد إشارة**؛ **تعكس نسخة معدّلة** من إشارة القارئ.\n- نفس الهوائي: **حصاد الطاقة** + **الاتصال**.\n- التعديل بتغيير **المعاوقة** (matched / mismatched).",
+   "exam": "Backscatter is the core operating principle of passive RFID: the tag does not generate its own radio signal but reflects a modified version of the reader's RF signal. The same tag antenna is used simultaneously for energy harvesting, to power the chip, and for communication. The tag modulates the reflected signal by switching the impedance match between its antenna and chip (matched and mismatched states), and the reader decodes this change in reflection as data.",
+   "hook": "**«مرآة تومض»**.",
+   "one": "ترد بالانعكاس لا بالإرسال."
+  },
+  {
+   "id": "m6",
+   "title": "تصنيف RFID: البيانات ومن يبدأ",
+   "count": "3 + 2",
+   "remember": "- **Read-Only**: معرّف ثابت من المصنع.\n- **Read-Write**: EEPROM، تعديل وإضافة، قفل.\n- **WORM**: كتابة مرة ثم قفل.\n- **RTF/ITF** (ISO 18000-63): القارئ أولاً، أعداد كبيرة، singulation.\n- **TTF** (ISO 18000-64): البطاقة أولاً، بطاقة واحدة، سريع.",
+   "exam": "By data type, RFID tags are read-only (a fixed identifier written at manufacturing), read-write (EEPROM memory that users can modify, then lock) or write once read many (WORM: encoded once by the user and then locked). By initiator, air protocols are reader-talks-first (RTF/ITF, e.g. ISO/IEC 18000-63), where the tag waits for a reader command and sophisticated algorithms handle large tag populations, singulation and collisions, or tag-talks-first (TTF, e.g. ISO/IEC 18000-64), where the tag transmits as soon as it is activated, suitable for fast identification of a single tag in range.",
+   "hook": "**«ثابت، مرة، دائماً» و «القارئ أولاً أم البطاقة»**.",
+   "one": "ماذا يُكتب، ومن يتكلم أولاً."
+  },
+  {
+   "id": "m7",
+   "title": "EPC: البنية والفئات",
+   "count": "4 حقول + 6 فئات",
+   "remember": "- Header **8** · Manager **28** · Object class **24** · Serial (متغير).\n- C0 RO سلبية · C1 WORM · C1 Gen-2 محسّنة · C2 RW · C3 شبه سلبية · C4 نشطة · C5 قارئات.\n- EPC = **تعريف** (ليس عنونة).",
+   "exam": "The Electronic Product Code (EPC) is a set of coding schemes, managed by EPCglobal (GS1), that uniquely identifies and tracks each physical object in the supply chain. Its structure is a header (8 bits: length, type, version), an EPC manager number (28 bits: the company), an object class (24 bits: the product type) and a serial number (the individual item). EPCglobal classes are: class 0 read-only passive, class 1 WORM passive, class 1 Gen-2 enhanced passive, class 2 read-write passive, class 3 semi-passive, class 4 active tags and class 5 readers. EPC is used for identification, while IPv6 is used for addressing.",
+   "hook": "**«رأس، شركة، منتج، قطعة»**.",
+   "one": "هوية فريدة لكل قطعة."
+  },
+  {
+   "id": "m8",
+   "title": "بروتوكولات منع التصادم",
+   "count": "نوعا تصادم + 3 عائلات",
+   "remember": "- **Reader collision** (تداخل القارئات) و **Tag collision** (ردود متزامنة، starvation).\n- **Aloha** (عشوائي: time-slotted، frame-slotted): بسيط، تصادم و starvation.\n- **Tree** (حتمي: binary tree، query tree): بلا starvation، تأخير أطول.\n- **Hybrid** (TSA، BTSA): أفضل أداء، أعقد.",
+   "exam": "Anti-collision protocols ensure that only one tag in the interrogation zone is identified at a time. Reader collisions happen when the coverage areas of several readers overlap; tag collisions happen when several tags answer the same request simultaneously, causing wrong identification and tag starvation. Aloha-based protocols are randomized (time-slotted or frame-slotted Aloha): simple, but collisions and starvation remain possible. Tree-based protocols are deterministic: they split the tag group iteratively (binary tree with a counter and a random number, or query tree with prefixes) until no collision remains; they avoid starvation but increase identification delay. Hybrid protocols (TSA, BTSA) combine both for better performance at the cost of complexity.",
+   "hook": "**«قرعة، شجرة، أو الاثنان»**.",
+   "one": "بطاقة واحدة في كل مرة."
+  },
+  {
+   "id": "m9",
+   "title": "1D مقابل 2D barcode",
+   "count": "مقارنة 5 نقاط",
+   "remember": "- **1D**: أشرطة، أرقام/حروف قليلة، **LoS**، EAN/ISBN، سهل التزوير.\n- **2D**: بكسلات (أسود 1، أبيض 0)، نص/صور/صوت، **تصحيح أخطاء**، خطأ 1/10 مليون، stacked (PDF417) و matrix (**QR**، Data Matrix).",
+   "exam": "A 1D (linear) barcode encodes data with parallel bars and spaces; it is fast, accurate and cheap but stores only basic numeric or alphabetic data, needs line-of-sight scanning, depends on a back-end database and is easy to duplicate (e.g. EAN, ISBN). A 2D barcode uses black (1) and white (0) pixels on a plane, stores much more data (text, numbers, images, audio), includes error correction and has a much lower error rate; it is read by image sensors without precise alignment. 2D codes are stacked (PDF417, Code 16K) or matrix codes (QR Code, Data Matrix).",
+   "hook": "**«خطوط تحتاج عيناً، مربعات تصلح نفسها»**.",
+   "one": "سطر واحد أم مصفوفة."
+  },
+  {
+   "id": "m10",
+   "title": "مزايا RFID ومخاطره",
+   "count": "6 مزايا + 5 مخاطر",
+   "remember": "- مزايا: بلا تلامس ولا رؤية · قراءة من بعيد حتى مخفية · عدة بطاقات معاً · سعة أكبر · متانة · أمن وإعادة برمجة.\n- مخاطر: قراءة غير مرخصة · تتبع · استنساخ · تنصت · relay؛ وتشفير محدود (BAC في الجوازات).",
+   "exam": "Compared with barcodes, RFID identifies objects without physical or visual contact, reads tags from a distance even when they are hidden or dirty, reads multiple tags simultaneously, stores more data, is more durable and supports security features and reprogramming. Its risks come from the limited resources of the tags, which make strong encryption difficult: unauthorized reading and access, tracking of people through unique serial numbers, cloning, eavesdropping and relay attacks. Passports mitigate this with Basic Access Control, where the reader derives the key from the printed data.",
+   "hook": "**«يقرأ بلا عين، ويُقرأ بلا إذن»**.",
+   "one": "قوي للتتبع، ضعيف أمنياً."
+  }
+ ],
+ "mistakes": [
+  "قول «البطاقات النشطة فقط ترد على القارئ» (نص الشريحة 18): السلبية **ترد أيضاً** بـ backscatter؛ النشطة **تستطيع أن تبدأ**.",
+  "قول إن RFID يستعمل **الليزر**: الليزر للباركود؛ RFID **موجات راديو** (فخ الخيار a في QCM 1).",
+  "عكس الأدوار: **EPC للتعريف** و **IPv6 للعنونة** (فخ TF5).",
+  "قول إن كشف القرب = اتصال **بعيد ودقيق**: هو **قصير المدى**: من حولي وكم يبعد (فخ TF4).",
+  "الخلط بين **reader collision** (قارئات متداخلة) و **tag collision** (بطاقات ترد معاً).",
+  "قول إن **Aloha** يمنع التصادم كلياً: **يقلله فقط**؛ الشجرة هي الحتمية."
+ ],
+ "think": [
+  {
+   "q": "لماذا لا يستعمل RFID السلبي تعديل OOK بسيطاً مع سلسلة أصفار طويلة؟",
+   "a": "لأن البطاقة السلبية **تأخذ طاقتها من إشارة القارئ**؛ إذا بقيت الإشارة منخفضة (أصفار) طويلاً **تنقطع الطاقة** عن الشريحة. لذلك يُستعمل **PIE**: يضمن حداً أدنى من الطاقة دائماً (الشريحتان 58–59)."
+  },
+  {
+   "q": "متى نفضّل TTF على RTF؟",
+   "a": "عندما تكون **بطاقة واحدة** فقط في المدى ونريد **تعريفاً سريعاً** (مثل بوابة دخول شخص واحد). أما مع **بطاقات كثيرة** (مستودع) فنفضّل **RTF** لأنه يدير التصادم و singulation (الشريحة 44)."
+  },
+  {
+   "q": "لماذا لا يضع المصنع تشفيراً قوياً في كل بطاقة RFID؟",
+   "a": "لأن البطاقة **محدودة جداً**: طاقة من القارئ، شريحة صغيرة، تكلفة بالسنتيمات. التشفير الكامل يحتاج حوسبة وطاقة. لذلك تبقى عرضة للتنصت والاستنساخ، وتُستعمل حلول خفيفة مثل **BAC** (الشريحتان 22 و 65)."
+  }
+ ],
+ "check": [
+  {
+   "id": "net-04-q1",
+   "type": "mcq",
+   "q": "What is the primary difference between active and passive RFID tags?",
+   "options": [
+    "Active tags use lasers, passive tags use radio waves",
+    "Active tags are battery-powered and can initiate communication; passive tags rely on the reader's energy",
+    "Passive tags have a longer range than active tags",
+    "Active tags cannot store an identifier"
+   ],
+   "answer": 1,
+   "explain": "⭐ QCM 1 في امتحان 2025/26 (الشريحتان 40–41)."
+  },
+  {
+   "id": "net-04-q2",
+   "type": "tf",
+   "q": "Proximity detection systems are primarily concerned with establishing a precise, long-distance communication link between two devices.",
+   "answer": false,
+   "explain": "⭐ صح/خطأ 4: كشف القرب = التعرف على القريب وتقدير المسافة (الشريحتان 4 و 7)."
+  },
+  {
+   "id": "net-04-q3",
+   "type": "tf",
+   "q": "EPC code is used for addressing IoT devices while IPv6 is used for identifying them.",
+   "answer": false,
+   "explain": "⭐ صح/خطأ 5: معكوسة؛ EPC للتعريف و IPv6 للعنونة."
+  },
+  {
+   "id": "net-04-q4",
+   "type": "mcq",
+   "q": "Passive RFID tags communicate with the reader by:",
+   "options": [
+    "their own battery-powered transmitter",
+    "backscatter (reflecting modulated RF energy)",
+    "infrared light",
+    "a wired USB link"
+   ],
+   "answer": 1,
+   "explain": "الشريحتان 45–46."
+  },
+  {
+   "id": "net-04-q5",
+   "type": "mcq",
+   "q": "HF RFID operates at:",
+   "options": [
+    "125 kHz",
+    "13.56 MHz",
+    "868 MHz",
+    "5.8 GHz"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 37."
+  },
+  {
+   "id": "net-04-q6",
+   "type": "mcq",
+   "q": "Which RFID band offers the highest data rate but lacks a global frequency standard?",
+   "options": [
+    "LF",
+    "HF",
+    "UHF",
+    "VLF"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 38."
+  },
+  {
+   "id": "net-04-q7",
+   "type": "tf",
+   "q": "BLE beacons establish two-way connections with nearby smartphones.",
+   "answer": false,
+   "explain": "الشريحة 5: المنارات **ترسل فقط**."
+  },
+  {
+   "id": "net-04-q8",
+   "type": "mcq",
+   "q": "Which anti-collision family is deterministic and avoids tag starvation?",
+   "options": [
+    "Pure Aloha",
+    "Frame-slotted Aloha",
+    "Tree-based protocols",
+    "CSMA"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 63؛ ثمنها تأخير أطول."
+  },
+  {
+   "id": "net-04-q9",
+   "type": "mcq",
+   "q": "In the EPC structure, the field that identifies the product type is:",
+   "options": [
+    "Header",
+    "EPC Manager Number",
+    "Object Class",
+    "Serial Number"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 53 (24 بت)."
+  },
+  {
+   "id": "net-04-q10",
+   "type": "mcq",
+   "q": "EPCglobal Gen 2 was standardized as:",
+   "options": [
+    "ISO 14443",
+    "ISO 15693",
+    "ISO 18000-6C",
+    "IEEE 802.15.4"
+   ],
+   "answer": 2,
+   "explain": "الشريحة 47 (UHF)."
+  },
+  {
+   "id": "net-04-q11",
+   "type": "tf",
+   "q": "Near-field RFID systems (magnetic coupling) are less sensitive to tag orientation than far-field systems.",
+   "answer": true,
+   "explain": "الشريحة 42."
+  },
+  {
+   "id": "net-04-q12",
+   "type": "mcq",
+   "q": "Pulse-interval encoding (PIE) is used in RFID mainly to:",
+   "options": [
+    "increase the range of active tags",
+    "keep a minimum power level for passive tags during long runs of zeros",
+    "encrypt the tag identifier",
+    "avoid reader collisions"
+   ],
+   "answer": 1,
+   "explain": "الشريحة 59."
+  },
+  {
+   "id": "net-04-q13",
+   "type": "short",
+   "q": "Name the two core functionalities of proximity detection and two ranging methods.",
+   "model": "Continuous neighbour discovery and ranging (distance estimation); ranging methods include RSSI, the Friis formula, ray-tracing models and time of flight."
+  },
+  {
+   "id": "net-04-q14",
+   "type": "short",
+   "q": "List the four components of an RFID reader.",
+   "model": "RF module (transmission and reception), microprocessor (processing and control), antenna (coupling element), interface (connection to the host system)."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Passive vs Active ⭐",
+   "back": "طاقة القارئ + backscatter / بطارية + يبدأ الاتصال + مدى أطول"
+  },
+  {
+   "front": "Proximity detection",
+   "back": "من حولي (neighbour discovery) وكم يبعد (RSSI، Friis، ToF)"
+  },
+  {
+   "front": "Beacon BLE",
+   "back": "يبث دورياً، إرسال فقط، بطارية لسنوات"
+  },
+  {
+   "front": "مكونات RFID",
+   "back": "Reader · Tag · Host"
+  },
+  {
+   "front": "مكونات القارئ",
+   "back": "RF module · Microprocessor · Antenna · Interface"
+  },
+  {
+   "front": "LF · HF · UHF",
+   "back": "125/134 kHz · 13.56 MHz · 860–960 MHz"
+  },
+  {
+   "front": "Backscatter",
+   "back": "عكس معدَّل بتغيير المعاوقة؛ نفس الهوائي للطاقة والاتصال"
+  },
+  {
+   "front": "RO · RW · WORM",
+   "back": "ثابت · EEPROM قابل للتعديل · كتابة مرة ثم قفل"
+  },
+  {
+   "front": "RTF vs TTF",
+   "back": "ISO 18000-63، بطاقات كثيرة / ISO 18000-64، بطاقة واحدة سريعة"
+  },
+  {
+   "front": "بنية EPC",
+   "back": "Header 8 · Manager 28 · Object class 24 · Serial"
+  },
+  {
+   "front": "Aloha · Tree · Hybrid",
+   "back": "عشوائي، starvation / حتمي، تأخير / TSA، BTSA"
+  },
+  {
+   "front": "QR Code",
+   "back": "Denso Wave 1994 · ~3 KB · matrix 2D"
+  },
+  {
+   "front": "EPC vs IPv6 ⭐",
+   "back": "تعريف / عنونة"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Slides 3–8: proximity detection, applications, BLE beacons, neighbour discovery, ranging (6 image)",
+   "where": "الشرح 1، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Slides 9–10: passive vs active interfaces, enabling technologies",
+   "where": "الشرح 2",
+   "ok": true
+  },
+  {
+   "src": "Slides 11–16: barcode, 1D, 2D, QR Code",
+   "where": "الشرح 3، للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "Slides 17–22: RFID definition, Auto-ID, applications, advantages, risks",
+   "where": "الشرح 4، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "Slides 23–33: reader, tag, host, terminology, tags, readers, interrogation process (25 image)",
+   "where": "الشرح 5، المخطط 1، للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Slides 34–35: antennas (gain, bandwidth, beam shape, polarization)",
+   "where": "الشرح 6",
+   "ok": true
+  },
+  {
+   "src": "Slides 36–38: frequency bands",
+   "where": "الشرح 7، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Slides 39–44: classification, active vs passive, near/far field, data types, RTF/TTF",
+   "where": "الشرح 8، للحفظ 1 و 6",
+   "ok": true
+  },
+  {
+   "src": "Slides 45–46: backscatter",
+   "where": "الشرح 9، المخطط 2، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Slides 47–55: ISO, EPCglobal, EPC, classes, structure, how EPC works, EPC tag",
+   "where": "الشرح 10، المخطط 3، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Slides 56–59: communication, coding, OOK, TDMA/FDMA, PIE (59 figures)",
+   "where": "الشرح 11",
+   "ok": true
+  },
+  {
+   "src": "Slides 60–64: anti-collision (reader/tag collisions, Aloha, tree, hybrid)",
+   "where": "الشرح 12، للحفظ 8",
+   "ok": true
+  },
+  {
+   "src": "Slide 65: security and privacy, BAC",
+   "where": "الشرح 13",
+   "ok": true
+  },
+  {
+   "src": "Exam 2025/26: QCM 1, TF 4, TF 5",
+   "where": "أعمق 14، الأسئلة 1–3",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "**الشريحة 18:** «only active RFID tags are capable of responding to requests» **خطأ**: البطاقات السلبية ترد بـ backscatter (الشرائح 40 و 45).",
+  "**تناقض uplink/downlink:** الشريحة 27: uplink = tag→reader؛ الشريحة 56: uplink = reader→tag. اعتمدنا الشريحة 27.",
+  "**الشريحة 43:** WORM «less flexible than Read-Only» غير منطقي؛ ترتيب المرونة: Read-Only < WORM < Read-Write.",
+  "**الشريحة 15:** «up to 50% damaged»: أعلى تصحيح في QR (مستوى H) حوالي 30%.",
+  "الشريحة 30 تذكر «semi-active» و «semi-passive» كنوعين منفصلين، وهما عادة نفس الفكرة (بطاقة بطارية مساعدة).",
+  "الشرائح 3، 6، 11، 17، 25 صور أو عناوين فقط."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "كشف القرب: أن يعرف الجهاز **من حوله وعلى أي مسافة**. وأبسط أدوات التعريف الباركود، وأقواها **RFID**: قارئ يرسل موجات، وبطاقة ترد بمعرّفها.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "عملية الاستجواب في RFID (الشريحة 33)",
+    "items": [
+     {
+      "t": "Host → Reader",
+      "d": "information request"
+     },
+     {
+      "t": "Reader → Tag",
+      "d": "RF signal powers and queries the tag"
+     },
+     {
+      "t": "Tag → Reader",
+      "d": "response (backscatter if passive)"
+     },
+     {
+      "t": "Reader → Host",
+      "d": "data relayed for processing (ERP, WMS)"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "Backscatter في البطاقة السلبية (الشريحتان 45–46)",
+    "items": [
+     {
+      "t": "Reader transmits",
+      "d": "RF carrier"
+     },
+     {
+      "t": "Tag antenna",
+      "d": "harvests energy and powers the chip"
+     },
+     {
+      "t": "Impedance switch",
+      "d": "matched / mismatched"
+     },
+     {
+      "t": "Modulated reflection",
+      "d": "reader decodes the data"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "بنية EPC (الشريحة 53)",
+    "items": [
+     {
+      "t": "Header",
+      "d": "8 bits: length, type, version"
+     },
+     {
+      "t": "EPC Manager",
+      "d": "28 bits: company"
+     },
+     {
+      "t": "Object Class",
+      "d": "24 bits: product type"
+     },
+     {
+      "t": "Serial Number",
+      "d": "variable: this item"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قول «البطاقات النشطة فقط ترد على القارئ» (نص الشريحة 18): السلبية **ترد أيضاً** بـ backscatter؛ النشطة **تستطيع أن تبدأ**.",
+   "قول إن RFID يستعمل **الليزر**: الليزر للباركود؛ RFID **موجات راديو** (فخ الخيار a في QCM 1).",
+   "عكس الأدوار: **EPC للتعريف** و **IPv6 للعنونة** (فخ TF5)."
+  ],
+  "lesson": [
+   {
+    "h": "كشف القرب",
+    "md": "التعرف على الأجهزة والمنارات القريبة والتفاعل حسب المكان. ووظيفتان: اكتشاف الجيران بالاستماع والإرسال بالتناوب، وتقدير المسافة بقوة الإشارة RSSI أو زمن الانتقال."
+   },
+   {
+    "h": "مكونات RFID",
+    "md": "القارئ فيه وحدة راديو ومعالج وهوائي. والبطاقة شريحة وهوائي. والحاسوب المضيف يعالج ويتحكم في القارئ. والمضيف يطلب، فالقارئ يستجوب، فالبطاقة ترد.",
+    "v": 0
+   },
+   {
+    "h": "السلبية والنشطة",
+    "md": "السلبية تأخذ طاقتها **من القارئ** وترد بالـ backscatter، مداها قصير وهي أرخص وأصغر. والنشطة لها **بطارية** ومرسل خاص، وتبدأ الاتصال، ومداها أطول."
+   },
+   {
+    "h": "الـ Backscatter",
+    "md": "البطاقة السلبية **لا تولّد إشارة**، بل تعكس نسخة معدّلة من إشارة القارئ بتغيير معاوقة هوائيها. ونفس الهوائي يحصد الطاقة ويتصل.",
+    "v": 1
+   },
+   {
+    "h": "الترددات و EPC",
+    "md": "النطاق LF عند 125 kHz أبطأ وأقل تداخلاً، و HF عند 13.56 MHz متوازن، و UHF بين 860 و 960 MHz أسرع لكن فيه تداخل. والـ EPC **تعريف** لا عنونة: ترويسة 8 بت، ثم المدير 28، ثم الصنف 24، ثم الرقم التسلسلي.",
+    "v": 2
+   },
+   {
+    "h": "منع التصادم",
+    "md": "تصادم القارئات وتصادم البطاقات. وطرق Aloha عشوائية بسيطة لكن فيها تصادم. وطرق الشجرة حتمية تفصل البطاقات خطوة خطوة. والباركود يحتاج **رؤية مباشرة**، والـ RFID لا."
+   }
+  ]
+ }
+}

@@ -1,0 +1,802 @@
+{
+ "id": "sec-08",
+ "module": "sec",
+ "n": 8,
+ "title": "أمن بيانات IoT",
+ "titleSrc": "IoT Data Security",
+ "source": {
+  "file": "session08_IoT_Data_Security.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 8 of 12"
+ },
+ "scope": "in",
+ "kinds": [
+  "concepts",
+  "comparison",
+  "process"
+ ],
+ "hasPastExam": false,
+ "pastExamNote": "لم يأتِ هذا الدرس في الامتحان السابق المتوفر (2025–2026، الأستاذ القديم). لا توجد علامة ⭐ هنا لهذا السبب، لا لأنه غير مهم.",
+ "idea": "بيانات IoT تمرّ بـ **3 حالات**: مخزّنة، متنقلة، قيد المعالجة.\nكل حالة لها حماية مختلفة، ومعها حماية **سلامة** البيانات و**الموقع الجغرافي**.",
+ "quick": [
+  "Data at Rest",
+  "Data in Transit",
+  "Data in Use",
+  "Cryptographic Erasure",
+  "Hash Chain",
+  "Merkle Tree",
+  "TEE",
+  "Data Minimization",
+  "End-to-End Encryption",
+  "GPS Spoofing",
+  "Jamming",
+  "Spatial Cloaking"
+ ],
+ "analogy": "فكّر في **رسالة سرية**:\n\n1. وهي في **درج مقفل** في البيت ← هذه **Data at Rest**. تحميها بقفل، والمفتاح عندك لا في الدرج.\n2. وهي **في البريد** بين المدن ← هذه **Data in Transit**. تحميها بظرف مختوم لا يفتحه إلا المستلم.\n3. وهي **بين يديك تقرؤها** ← هذه **Data in Use**. تحميها بغرفة مغلقة لا يراك فيها أحد.\n\nوأحياناً تحتاج أن تتأكد أن أحداً **لم يغيّر** الرسالة (السلامة)، وأن لا يعرف أحد **أين أنت** (الموقع).",
+ "explain": {
+  "simple": "### 1) الحالات الثلاث للبيانات\n<span class=\"label-src\">من الدرس</span>\n\nالبيانات في IoT لا تبقى في مكان واحد. تدور بين **3 حالات**:\n\n| الحالة | أين توجد؟ | كيف نحميها؟ |\n|---|---|---|\n| **Data at Rest** (مخزّنة) | ذاكرة الجهاز Flash، قرص البوابة، قاعدة بيانات السحابة | encryption at rest، secure key storage، secure deletion |\n| **Data in Transit** (متنقلة) | بين الحسّاس والبوابة والسحابة | TLS/DTLS، end-to-end encryption، mutual authentication |\n| **Data in Use** (قيد المعالجة) | في الذاكرة RAM وسجلات المعالج | TEE / secure enclave، homomorphic encryption، memory encryption |\n\nالدرس ينبّه: كثير من الاختراقات تحدث لأن حالة واحدة حمايتها **أضعف** من الأخريين، وغالباً هي **Data in Use**.\n\n### 2) حماية البيانات المخزّنة (Storage Security)\n- **Encryption at Rest:** نشفّر ما هو مخزّن. من يسرق الذاكرة لا يقرأ شيئاً. **المفتاح يُحفظ بعيداً** عن الذاكرة نفسها.\n- **Secure Deletion:** الحذف العادي يمسح \"العنوان\" فقط، والبيانات تبقى. الحل العملي في ذاكرة Flash: **Cryptographic Erasure** = نُتلف المفتاح فقط.\n- **السلامة (Integrity):** نريد أن نكشف أي تعديل على السجلات المخزّنة:\n  - **Hash Chain:** كل hash يعتمد على السابق. غيّر سجلاً واحداً ← تتغير كل الـ hash بعده.\n  - **Merkle Tree:** شجرة من الـ hash. نتحقق من سجل واحد بعدد قليل من الـ hash ($O(\\log n)$).\n\n### 3) حماية البيانات قيد المعالجة (Data in Use)\n- هنا البيانات **يجب** أن تكون واضحة داخل المعالج لحظة الحساب. لذلك حمايتها أصعب.\n- **TEE:** منطقة معزولة داخل المعالج. حتى لو اختُرق نظام التشغيل، لا يصل لما بداخلها. مثال: **ARM TrustZone**.\n- **Edge أو Cloud؟** المعالجة قرب الجهاز تقلّل الإرسال، والمعالجة في السحابة تعطي قوة حساب أكبر. لا يوجد خيار آمن دائماً.\n- **Data Minimization:** اجمع وأرسل واحفظ **فقط** ما تحتاجه، ولأقل مدة.\n\n### 4) حماية البيانات المتنقلة (Transmission)\n- **Hop-by-hop:** كل وصلة مشفّرة، لكن كل عقدة وسيطة **تفك التشفير** وترى البيانات.\n- **End-to-End:** نشفّر مرة واحدة عند المصدر، ولا يفك إلا الوجهة النهائية.\n- في الواقع نستعمل **الاثنين معاً**.\n\n### 5) حماية الموقع الجغرافي (Geolocation)\n- **GPS Spoofing:** إشارات مزيفة ← الجهاز يحسب **موقعاً خاطئاً** ويصدّقه. الحل: إشارات ملاحة **موثّقة** (مثل Galileo OS-NMA).\n- **Jamming:** تشويش ← **لا إشارة** أصلاً. الحل: IMU (حساب الموقع تقديرياً) + مراقبة قوة الإشارة.\n- **خصوصية الموقع:** **Spatial Cloaking** (نرسل منطقة فيها k مستخدمين بدل النقطة)، و**Differential Privacy** (نضيف ضجيجاً محسوباً).\n",
+  "deep": "### 1) الحالات الثلاث (Figure 1)\n<span class=\"label-src\">من الدرس</span>\n\n- **Data at Rest:** stored on device flash, gateway disk, or cloud DB. Protect: encryption at rest, secure key storage, secure deletion.\n- **Data in Transit:** moving between sensor, gateway, and cloud. Protect: TLS/DTLS, end-to-end encryption, mutual authentication.\n- **Data in Use:** actively processed in memory or CPU registers. Protect: TEE / secure enclave, homomorphic encryption, memory encryption.\n- البيانات **تدور باستمرار** بين الحالات الثلاث. الإخفاق الحقيقي غالباً ليس ترك حالة بلا حماية، بل أن تكون حالة (عادة **data in use**) أضعف من الأخريين.\n\n### 2) Storage Security\n**Encryption at Rest:** التشفير على الوسيط الدائم بحيث الوصول المادي أو المنطقي للوسيط **وحده** لا يكشف النص الواضح. فك التشفير يتطلب مفتاحاً **يُدار منفصلاً** عن الوسيط.\n\n**Full-disk مقابل File-level:**\n\n| | Full-disk encryption | File-level (field-level) encryption |\n|---|---|---|\n| المفاتيح | مفتاح واحد لكل المجلد (volume) | مفاتيح منفصلة لكل صنف بيانات |\n| متى يُفك | مرة واحدة عند الإقلاع (boot) | حسب الحاجة لكل نظام فرعي |\n| الميزة | بسيط في النشر | يحدّ من **blast radius** إذا اختُرق نظام فرعي |\n| العيب | بعد الإقلاع كل عملية لها وصول للقرص ترى كل الملفات | أكثر تعقيداً |\n\nمثال الدرس: بوابة تشفّر **telemetry** بمفتاح يصل إليه نظام السجلات (logging) فقط، و**credentials** بمفتاح يصل إليه نظام المصادقة فقط. هذا تطبيق لمبدأ **defense in depth** (Session 1) على التخزين.\n\n**Secure Deletion / Cryptographic Erasure:** الحذف العادي يزيل مرجع نظام الملفات فقط، والبايتات تبقى قابلة للاسترجاع حتى يُكتب فوقها. الحذف الآمن إما يكتب فوق الموقع الفيزيائي، أو (وهو العملي في Flash) يعتمد على **cryptographic erasure**: إتلاف المفتاح فقط فيصبح النص المشفّر غير قابل للاسترجاع.\n- لماذا في Flash؟ متحكّم **wear-leveling** ينقل العناوين المنطقية إلى خلايا فيزيائية مختلفة، فأمر \"اكتب فوق هذا الملف\" قد لا يلمس الخلايا القديمة. إتلاف المفتاح يجعل **كل** النسخ (الحالية والمتبقية) غير مقروءة.\n- لهذا تستعمل أنظمة الهواتف والأقراص ذاتية التشفير **crypto-erase** أو factory reset بإتلاف المفتاح الرئيسي (master key).\n\n**Hash Chain:** لسلسلة سجلات $r_1, r_2, \\dots, r_n$:\n$$h_i = H(h_{i-1} \\parallel r_i)$$\nحيث $h_0$ قيمة ابتدائية ثابتة و $H$ دالة hash تشفيرية. تعديل $r_i$ يغيّر $h_i$ وكل $h_j$ لـ $j > i$. إذا حُفظ $h_n$ في مكان لا يصله المهاجم، فهو **يلتزم** بكل التسلسل المرتّب، وأي تلاعب يُكشف بإعادة حساب السلسلة.\n\n**Merkle Tree:** السجلات أوراق شجرة ثنائية، وكل عقدة داخلية = hash لابنيها، حتى **root hash** واحد. بخلاف hash chain (التي تتطلب إعادة حساب السلسلة كلها للتحقق من سجل واحد)، شجرة Merkle تسمح بالتحقق من **وجود وسلامة سجل واحد** بـ $O(\\log n)$ hash من الأشقاء فقط (**Merkle proof**)، دون الحاجة لبقية السجلات $n-1$.\n- مثال الدرس: منصة أسطول مركبات تنشر **root hash** فقط لسجلات كل يوم في مكان tamper-evident مستقل. المدقّق يتحقق من سجل مركبة واحدة بـ Merkle proof قصير دون تحميل بيانات بقية المركبات.\n\n### 3) Processing Security: Data in Use\nالبيانات أثناء الحساب **لا بد** أن تكون plaintext في سجلات المعالج والـ RAM في لحظة ما، لذلك حمايتها أصعب من at rest و in transit.\n\n**TEE (Trusted Execution Environment):** منطقة تنفيذ معزولة داخل المعالج، **معزولة بالعتاد** عن نظام التشغيل العادي والـ hypervisor وأي برنامج خارجها. الكود والبيانات بداخلها تبقى سرية ومقاومة للعبث حتى لو اختُرق باقي البرمجيات.\n\n**ARM TrustZone:** متوفر على معالجات **Cortex-A** وعلى متحكمات **Armv8-M** (مثل Cortex-M23/M33). يقسم التنفيذ إلى:\n- **Normal World:** نظام التشغيل والتطبيقات (قد تُخترق عن بعد).\n- **Secure World:** الـ TEE، فيه المفاتيح والحسابات الحساسة.\n- تحكّم عتادي في الذاكرة يمنع Normal World من قراءة ذاكرة Secure World.\n\n**مقارنة TEE و HE و White-box حسب افتراض العتاد:**\n\n| | ماذا تفترض عن العتاد؟ | الضمان | الثمن |\n|---|---|---|---|\n| **TEE** | عتاد موثوق بميزات عزل محددة | قوي بقدر قوة تنفيذ العتاد (هوجمت عبر side channels) | يحتاج عتاداً خاصاً |\n| **Homomorphic Encryption** | لا شيء | رياضي | تكلفة حسابية كبيرة (Session 4) |\n| **White-box cryptography** | لا شيء (حين لا يوجد TEE) | أضعف: يرفع تكلفة الهجوم فقط | — |\n\nهي **3 نقاط** على طيف: ثقة بالعتاد مقابل تكلفة حسابية.\n\n**Edge مقابل Cloud:**\n- **Edge:** البيانات الخام لا تغادر المحيط المحلي ← سطح هجوم إرسال أقل وتعرّض أقل لاختراق السحابة، لكن قيمة **الاختراق المادي** لذلك الجهاز تزيد.\n- **Cloud:** تجميع البيانات (والخطر) في هدف محصّن لكنه عالي القيمة، مع قدرة حساب أكبر لتقنيات مثل HE.\n- لا خيار آمن دائماً: يعتمد على **threat model** ومتطلبات **latency** وميزانية الحساب.\n\n**Data Minimization:** جمع وإرسال والاحتفاظ **فقط** بالبيانات الضرورية للغرض المعلن، ولمدة لا تزيد عن الحاجة. هو **قيد تصميمي** يُطبّق **قبل** اختيار أي تقنية تشفير، ويقلّل حجم البيانات الحساسة التي يجب حمايتها. يكمّل التشفير ولا يعوّضه.\n\n### 4) Transmission Security\nالدرس يجمع ما سبق في Sessions 1–3 (TLS/DTLS، VPN tunneling، key exchange، certification) ويضيف مفهوماً واحداً جديداً:\n\n**End-to-End Encryption في الشبكات متعددة القفزات:** في طوبولوجيا multi-hop (حسّاس ← بوابة ← سحابة، أو mesh)، تشفير **hop-by-hop** يحمي كل وصلة لكنه يترك البيانات plaintext عند كل عقدة وسيطة. **E2E** يشفّر مرة واحدة عند المصدر بمفتاح لا يعرفه إلا المصدر والوجهة النهائية، فلا تصل أي قفزة وسيطة إلى النص الواضح.\n- مثال mesh: مع hop-by-hop فقط، عقدة relay واحدة مخترقة تقرأ كل الرسائل المارة. مع E2E يقتصر أثرها على ما **تحقنه أو تحجبه** من رسائل.\n- لماذا نبقي hop-by-hop؟ العقد الوسيطة تحتاج **metadata** (معلومات التوجيه، نوع الرسالة). لذلك نطبّق **الاثنين**: E2E لسرية الحمولة + hop-by-hop لـ defense in depth ولإخفاء أنماط التوجيه عن المتنصّت الخارجي.\n- **فصل المفاتيح:** مفتاح E2E يُشارك/يُشتق (بـ key exchange) بين المصدر والوجهة فقط، ولا يُشتق أبداً من نفس مادة مفتاح hop-by-hop، وإلا استطاعت قفزة وسيطة فك تشفير E2E.\n\n### 5) Geolocation Protection\nبيانات الموقع تجمعها نسبة كبيرة من أجهزة IoT (تتبع الأساطيل، wearables، السيارات الذكية)، وهي **تكشف الهوية بقوة** حتى وحدها.\n\n**4.1 سلامة الموقع: Spoofing و Jamming**\n- **GPS Spoofing:** بث إشارات أقمار مزيفة **أقوى** من الحقيقية عند المستقبِل ← يحسب موقعاً (أو وقتاً) خاطئاً **دون أي إشارة** للتزوير. يخدع المستقبِل بنشاط.\n- **Jamming:** إغراق المستقبِل بالضجيج على ترددات GPS ← **يمنع الخدمة** فقط.\n- **ضد Spoofing:** إشارات GPS المدنية تاريخياً **بلا مصادقة**، فالتزوير ممكن بعتاد SDR رخيص. إشارات أحدث مثل **Galileo OS-NMA** تضيف مصادقة تشفيرية للرسالة (سلسلة MAC بأسلوب **TESLA** مع كشف متأخر للمفتاح، وجذرها موقّع رقمياً). سُجّلت حوادث تزوير للسفن والطائرات في مناطق النزاع.\n- **ضد Jamming:** المصادقة لا تنفع (لا توجد إشارة لنصادق عليها). الحل: دمج GPS مع **IMU** (accelerometer + gyroscope) لتقدير الموقع قصير المدى (**dead-reckoning**)، ومراقبة قوة الإشارة (هبوط مفاجئ أو ارتفاع noise floor) ← الانتقال إلى dead-reckoning وتنبيه المشغّل.\n\n**4.2 خصوصية الموقع**\n- **Spatial Cloaking (Figure 2):** نكبّر الموقع المرسل من **نقطة** إلى **منطقة** تحتوي k مستخدمين آخرين (مثال الشكل: k = 15). تطبيق لـ **k-anonymity** (Session 7) على الموقع. النقطة الحقيقية لا تُكشف أبداً.\n- **Differential Privacy للموقع:** إضافة ضجيج جغرافي **محسوب** قبل الإرسال ← يبقى الموقع مفيداً للإحصاءات المجمّعة (كثافة المرور، تحليلات إقليمية) مع ضمان **ε-differential privacy** للجهاز الفردي.\n- **مسار كامل (Trajectory):** سيارة ترسل موقعها كل 10 ثوانٍ: من بيانات يوم واحد يمكن استنتاج **المنزل ومكان العمل** حتى لو لم تكشف أي نقطة وحدها. حماية كل نقطة منفصلة **لا تكفي**: يجب أن يبقى المسار كله غامضاً بين k مسارات محتملة، وهذا أصعب بكثير.\n\n### 6) الصورة الكاملة (الجدول الختامي للدرس)\n\n| Data state | Primary protection | Key technique(s) |\n|---|---|---|\n| At rest | Encryption at rest + cryptographic erasure | AES (Session 2), key management |\n| In transit | TLS/DTLS + end-to-end encryption | Hybrid encryption, mTLS (Sessions 2, 6) |\n| In use | Hardware isolation or computation-time protection | TEEs, homomorphic encryption (Session 4), white-box crypto (Session 5) |\n| Integrity (any state) | Tamper-evidence without full re-verification | Hash chains, Merkle trees, signatures (Session 3) |\n| Location-specific | Authenticity + confidentiality of position data | Authenticated navigation messages, spatial cloaking, differential privacy (Session 7) |\n"
+ },
+ "reminders": [
+  {
+   "from": "Session 2 + Session 1 (خارج الامتحان)",
+   "title": "TLS / DTLS",
+   "src": "course",
+   "md": "**TLS** ينشئ سرّاً مشتركاً $K$ بين عميل وخادم عبر قناة غير آمنة، بحيث لا يستطيع المتنصّت استرجاعه. يجمع **key exchange** غير متماثل (Diffie–Hellman أو نسخته الإهليلجية) مع **مصادقة بالشهادات** للخادم على الأقل. **DTLS** = TLS فوق UDP، مفضّل في IoT لأنه أخف."
+  },
+  {
+   "from": "Session 4 (خارج الامتحان)",
+   "title": "Homomorphic Encryption",
+   "src": "course",
+   "md": "تشفير يسمح بإجراء عملية على النصوص المشفّرة تقابل عملية على النصوص الواضحة: $Dec(sk, Enc(pk,m_1) \\oplus Enc(pk,m_2)) = m_1 \\star m_2$. أي نحسب **دون فك التشفير**، لكن بتكلفة حسابية كبيرة."
+  },
+  {
+   "from": "Session 2–3 (خارج الامتحان)",
+   "title": "دالة hash التشفيرية $H$",
+   "src": "extra",
+   "md": "دالة تحوّل أي مدخل إلى بصمة قصيرة ثابتة الطول. أي تغيير صغير في المدخل يغيّر البصمة كلياً، ولا يمكن عملياً إيجاد مدخلين بنفس البصمة. (تعريف عام للتوضيح، لأن ملفات الدرس تستعمل $H$ دون تعريف مستقل.)"
+  },
+  {
+   "from": "Session 7 (داخل الامتحان)",
+   "title": "k-anonymity و Differential Privacy",
+   "src": "course",
+   "md": "**k-anonymity:** كل تركيبة من الصفات شبه المعرِّفة يشترك فيها **k سجلات على الأقل**، فلا يتميز الفرد عن k−1 آخرين. **(ε, δ)-DP:** آلية عشوائية لا يتغير احتمال مخرجاتها كثيراً إذا تغيّر سجل فرد واحد: $\\Pr[M(D_1)\\in S] \\le e^{\\varepsilon}\\Pr[M(D_2)\\in S] + \\delta$."
+  }
+ ],
+ "example": {
+  "title": "مثال محلول: بوابة IoT مسروقة",
+  "src": "course",
+  "md": "**المسألة (من الدرس):** سُرقت بوابة IoT خارج الخدمة. كانت تستعمل **full-disk encryption**، والمفتاح محفوظ في **نفس شريحة Flash**، ويُفك تلقائياً عند كل إقلاع بلا مصادقة. ماذا يكسب المهاجم؟\n\n**الحل خطوة بخطوة:**\n1. **أين المفتاح؟** في نفس الشريحة. إذن من يملك الجهاز يملك المفتاح.\n2. **هل يحتاج المهاجم سراً إضافياً؟** لا، لأن الفك تلقائي عند الإقلاع.\n3. **ماذا يفعل؟** يشغّل الجهاز، أو ينسخ الـ Flash ويعيد تسلسل الإقلاع في بيئة يتحكم بها.\n4. **النتيجة:** يصل إلى **كل** البيانات مفكوكة. التشفير هنا **لا يحمي تقريباً شيئاً** ضد السرقة المادية.\n\n**ما الحل الصحيح؟**\n- آلية فك **منفصلة** لا يصلها المهاجم، مثل **secure element يتطلب مصادقة** (Session 5).\n- **تدوير المفاتيح** دورياً (إعادة التشفير بمفتاح جديد) ← يحدّ من كمية البيانات التي يكشفها مفتاح واحد مخترق.\n\n**الدرس المستفاد:** التشفير بلا فصل المفتاح عن الوسيط = قفل والمفتاح معلّق عليه."
+ },
+ "diagrams": [
+  {
+   "kind": "cycle",
+   "caption": "Figure 1: البيانات تدور باستمرار بين الحالات الثلاث",
+   "nodes": [
+    {
+     "t": "Data at Rest",
+     "d": "مخزّنة"
+    },
+    {
+     "t": "Data in Transit",
+     "d": "متنقلة"
+    },
+    {
+     "t": "Data in Use",
+     "d": "قيد المعالجة"
+    }
+   ]
+  },
+  {
+   "kind": "svg",
+   "caption": "Hash chain: تغيير r1 يغيّر h1 وكل ما بعده",
+   "svg": "<svg viewBox=\"0 0 340 70\" role=\"img\" aria-label=\"Hash chain: h0 to h1 to h2 to h3, each hash depends on the previous one\" style=\"width:100%;max-width:420px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" text-anchor=\"middle\" fill=\"currentColor\">\n<g stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\" fill=\"none\"><path d=\"M62 30 H88 M146 30 H172 M230 30 H256\"/><path d=\"M84 26 l4 4 -4 4 M168 26 l4 4 -4 4 M252 26 l4 4 -4 4\"/></g>\n<rect x=\"6\" y=\"16\" width=\"56\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"34\" y=\"34\">h0</text>\n<rect x=\"90\" y=\"16\" width=\"56\" height=\"28\" rx=\"9\" fill=\"var(--primary-soft)\"/><text x=\"118\" y=\"34\" fill=\"var(--primary)\">h1</text>\n<rect x=\"174\" y=\"16\" width=\"56\" height=\"28\" rx=\"9\" fill=\"var(--primary-soft)\"/><text x=\"202\" y=\"34\" fill=\"var(--primary)\">h2</text>\n<rect x=\"258\" y=\"16\" width=\"76\" height=\"28\" rx=\"9\" fill=\"var(--primary)\"/><text x=\"296\" y=\"34\" fill=\"var(--btn-ink)\">h3 = hn</text>\n<text x=\"118\" y=\"62\" font-size=\"10\" fill-opacity=\".7\">+ r1</text><text x=\"202\" y=\"62\" font-size=\"10\" fill-opacity=\".7\">+ r2</text><text x=\"296\" y=\"62\" font-size=\"10\" fill-opacity=\".7\">+ r3</text>\n</g></svg>"
+  },
+  {
+   "kind": "svg",
+   "caption": "Merkle tree: للتحقق من r3 يكفي h4 و h12 ثم مقارنة الـ root (أي O(log n) hash)",
+   "svg": "<svg viewBox=\"0 0 340 200\" role=\"img\" aria-label=\"Merkle tree: root hash, two internal nodes, four records\" style=\"width:100%;max-width:420px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" text-anchor=\"middle\" fill=\"currentColor\">\n<g stroke=\"currentColor\" stroke-opacity=\".35\" fill=\"none\" stroke-width=\"1.5\">\n<path d=\"M170 42 L90 92 M170 42 L250 92 M90 112 L45 162 M90 112 L135 162 M250 112 L205 162 M250 112 L295 162\"/></g>\n<rect x=\"92\" y=\"14\" width=\"156\" height=\"28\" rx=\"10\" fill=\"var(--primary)\" />\n<text x=\"170\" y=\"32\" fill=\"var(--btn-ink)\">root = H(h12‖h34)</text>\n<rect x=\"45\" y=\"88\" width=\"90\" height=\"26\" rx=\"9\" fill=\"var(--primary-soft)\"/><text x=\"90\" y=\"105\" fill=\"var(--primary)\">h12=H(h1‖h2)</text>\n<rect x=\"205\" y=\"88\" width=\"90\" height=\"26\" rx=\"9\" fill=\"var(--primary-soft)\"/><text x=\"250\" y=\"105\" fill=\"var(--primary)\">h34=H(h3‖h4)</text>\n<rect x=\"18\" y=\"158\" width=\"54\" height=\"26\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"45\" y=\"175\">r1</text>\n<rect x=\"108\" y=\"158\" width=\"54\" height=\"26\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"135\" y=\"175\">r2</text>\n<rect x=\"178\" y=\"158\" width=\"54\" height=\"26\" rx=\"9\" fill=\"var(--star-bg)\" stroke=\"var(--star)\"/><text x=\"205\" y=\"175\">r3 ?</text>\n<rect x=\"268\" y=\"158\" width=\"54\" height=\"26\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"295\" y=\"175\">r4</text>\n</g></svg>"
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Data at Rest",
+   "ar": "بيانات مخزّنة (Flash، قرص، قاعدة بيانات)"
+  },
+  {
+   "term": "Data in Transit",
+   "ar": "بيانات متنقلة بين الحسّاس والبوابة والسحابة"
+  },
+  {
+   "term": "Data in Use",
+   "ar": "بيانات قيد المعالجة في الذاكرة أو المعالج"
+  },
+  {
+   "term": "Encryption at Rest",
+   "ar": "تشفير البيانات المخزّنة"
+  },
+  {
+   "term": "Full-disk / File-level encryption",
+   "ar": "تشفير القرص كاملاً / تشفير كل صنف بمفتاح"
+  },
+  {
+   "term": "Blast radius",
+   "ar": "حجم الضرر إذا اختُرق جزء"
+  },
+  {
+   "term": "Secure Deletion",
+   "ar": "الحذف الآمن"
+  },
+  {
+   "term": "Cryptographic Erasure",
+   "ar": "المسح بإتلاف المفتاح"
+  },
+  {
+   "term": "Wear-leveling",
+   "ar": "توزيع الكتابة على خلايا Flash (يغيّر العناوين الفيزيائية)"
+  },
+  {
+   "term": "Hash Chain",
+   "ar": "سلسلة hash: كل قيمة تعتمد على السابقة"
+  },
+  {
+   "term": "Merkle Tree / Merkle Proof",
+   "ar": "شجرة hash / إثبات وجود سجل بـ O(log n)"
+  },
+  {
+   "term": "Root hash",
+   "ar": "قيمة الجذر التي تلخص كل السجلات"
+  },
+  {
+   "term": "TEE (Trusted Execution Environment)",
+   "ar": "بيئة تنفيذ موثوقة معزولة بالعتاد"
+  },
+  {
+   "term": "ARM TrustZone: Normal / Secure World",
+   "ar": "العالم العادي / العالم الآمن"
+  },
+  {
+   "term": "White-box cryptography",
+   "ar": "تشفير يقاوم مهاجماً يرى كل الذاكرة (يرفع التكلفة فقط)"
+  },
+  {
+   "term": "Edge vs Cloud processing",
+   "ar": "المعالجة قرب الجهاز مقابل في السحابة"
+  },
+  {
+   "term": "Data Minimization",
+   "ar": "تقليل البيانات إلى الضروري فقط"
+  },
+  {
+   "term": "Hop-by-hop encryption",
+   "ar": "تشفير كل وصلة على حدة"
+  },
+  {
+   "term": "End-to-End Encryption (E2E)",
+   "ar": "تشفير من المصدر إلى الوجهة النهائية"
+  },
+  {
+   "term": "Multi-hop / Mesh / Relay",
+   "ar": "شبكة متعددة القفزات / شبكية / عقدة ترحيل"
+  },
+  {
+   "term": "GPS Spoofing",
+   "ar": "تزوير إشارة GPS لإعطاء موقع خاطئ"
+  },
+  {
+   "term": "Jamming",
+   "ar": "التشويش لمنع استقبال الإشارة"
+  },
+  {
+   "term": "OS-NMA (Galileo)",
+   "ar": "مصادقة رسائل الملاحة"
+  },
+  {
+   "term": "IMU / Dead-reckoning",
+   "ar": "وحدة قياس الحركة / تقدير الموقع دون GPS"
+  },
+  {
+   "term": "Spatial Cloaking",
+   "ar": "إخفاء الموقع داخل منطقة فيها k مستخدمين"
+  },
+  {
+   "term": "Trajectory privacy",
+   "ar": "خصوصية المسار الكامل"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "الحالات الثلاث للبيانات وحمايتها",
+   "count": "3 حالات",
+   "remember": "1. **At Rest** (مخزّنة) ← encryption at rest، secure key storage، secure deletion.\n2. **In Transit** (متنقلة) ← TLS/DTLS، end-to-end encryption، mutual authentication.\n3. **In Use** (قيد المعالجة) ← TEE، homomorphic encryption، memory encryption.",
+   "exam": "IoT data exists in three states: at rest (stored on flash, gateway disk or cloud database), in transit (moving between sensor, gateway and cloud) and in use (processed in memory or CPU registers). Each state requires distinct protections.",
+   "hook": "**RTU** = Rest ← Transit ← Use: الرسالة في الدرج، ثم في البريد، ثم بين يديك.",
+   "one": "البيانات مخزّنة أو متنقلة أو قيد المعالجة، ولكل حالة حماية."
+  },
+  {
+   "id": "m2",
+   "title": "Encryption at Rest",
+   "count": "تعريف",
+   "remember": "- **التشفير على الوسيط الدائم.**\n- الوصول للوسيط **وحده** لا يكشف النص.\n- **المفتاح يُدار منفصلاً** عن الوسيط.",
+   "exam": "Encryption at rest: data stored on persistent media is encrypted so that access to the storage medium alone does not reveal the plaintext; decryption requires a key managed separately from the medium.",
+   "hook": "لا تضع المفتاح تحت السجادة أمام الباب.",
+   "one": "شفّر المخزَّن، واحفظ المفتاح بعيداً عنه."
+  },
+  {
+   "id": "m3",
+   "title": "Full-disk مقابل File-level encryption",
+   "count": "مقارنة من 2",
+   "remember": "| | Full-disk | File-level |\n|---|---|---|\n| المفاتيح | مفتاح واحد | مفتاح لكل صنف |\n| الميزة | بسيط | يحدّ blast radius |\n| العيب | بعد boot الكل مكشوف | أعقد |",
+   "exam": "Full-disk encryption protects a whole volume under one key decrypted once at boot (simple, but no granularity); file-level encryption uses separate keys per data category, limiting the blast radius if one subsystem is compromised.",
+   "hook": "مفتاح واحد للعمارة كلها، أو مفتاح لكل شقة.",
+   "one": "File-level أدق من Full-disk لأنه يحصر الضرر."
+  },
+  {
+   "id": "m4",
+   "title": "Secure Deletion و Cryptographic Erasure",
+   "count": "طريقتان",
+   "remember": "الحذف العادي يمسح **المرجع** فقط. الحذف الآمن بطريقتين:\n1. **Overwrite:** الكتابة فوق الموقع الفيزيائي.\n2. **Cryptographic erasure:** إتلاف **المفتاح** فقط.\n\nفي **Flash** الطريقة 2 هي العملية، لأن **wear-leveling** يغيّر الخلايا الفيزيائية.",
+   "exam": "Cryptographic erasure destroys only the encryption key, making the remaining ciphertext unrecoverable; it suits flash storage because wear-leveling makes direct overwriting unreliable.",
+   "hook": "احرق المفتاح، لا الخزنة.",
+   "one": "في Flash نحذف بإتلاف المفتاح، لا بالكتابة فوق البيانات."
+  },
+  {
+   "id": "m5",
+   "title": "Hash Chain",
+   "count": "معادلة",
+   "remember": "- $h_i = H(h_{i-1} \\parallel r_i)$ و $h_0$ ثابت.\n- تعديل $r_i$ ← يتغير $h_i$ **وكل ما بعده**.\n- $h_n$ المحفوظ بأمان يلتزم بكل التسلسل.",
+   "exam": "A hash chain computes h_i = H(h_{i-1} || r_i) with a fixed h_0. Modifying any record r_i changes h_i and every later hash, so a securely stored final hash h_n commits to the whole ordered sequence.",
+   "hook": "دومينو: حرّك قطعة، تسقط كل القطع بعدها.",
+   "one": "كل hash يحمل بصمة كل ما قبله."
+  },
+  {
+   "id": "m6",
+   "title": "Merkle Tree مقابل Hash Chain",
+   "count": "مقارنة من 2",
+   "remember": "- **Merkle:** أوراق = سجلات، كل عقدة = hash لابنيها، حتى **root**.\n- التحقق من سجل واحد: $O(\\log n)$ hash أشقاء (**Merkle proof**).\n- **Hash chain:** يجب إعادة حساب **السلسلة كلها**.\n- مثال واقعي: **Certificate Transparency**.",
+   "exam": "A Merkle tree hashes records as leaves, each internal node being the hash of its two children, up to one root hash. Unlike a hash chain, one record's inclusion and integrity can be verified with only O(log n) sibling hashes (a Merkle proof).",
+   "hook": "لتثبت أنك من العائلة يكفيك أقاربك في الطريق إلى الجد.",
+   "one": "Merkle يتحقق من سجل واحد بسرعة log n."
+  },
+  {
+   "id": "m7",
+   "title": "TEE و ARM TrustZone",
+   "count": "تعريف + مثال",
+   "remember": "- **TEE:** منطقة تنفيذ **معزولة بالعتاد** داخل المعالج.\n- لا يصلها OS ولا hypervisor.\n- تبقى سرية حتى لو اختُرق باقي النظام.\n- **TrustZone:** Normal World (التطبيقات) | Secure World (المفاتيح).",
+   "exam": "A TEE is a hardware-isolated execution region inside the processor, inaccessible to the normal OS, hypervisor or other software, so code and data inside it stay confidential and tamper-resistant even if the rest of the software stack is compromised (e.g., ARM TrustZone: Normal World vs Secure World).",
+   "hook": "غرفة محصّنة داخل البيت: اللص يدخل البيت ولا يدخل الغرفة.",
+   "one": "TEE تحمي البيانات أثناء المعالجة بعزل عتادي."
+  },
+  {
+   "id": "m8",
+   "title": "TEE و HE و White-box: افتراض العتاد",
+   "count": "3 مقاربات",
+   "remember": "1. **TEE:** تفترض **عتاداً موثوقاً**. قوتها = قوة العتاد (side channels).\n2. **HE:** لا تفترض شيئاً. ضمان **رياضي**، تكلفة حسابية عالية.\n3. **White-box:** لا تفترض شيئاً. ضمان **أضعف** (يرفع التكلفة فقط).",
+   "exam": "TEEs rely on trusted hardware isolation; homomorphic encryption assumes nothing about the hardware and gives a mathematical guarantee at a high computational cost; white-box cryptography also needs no special hardware but only raises the attacker's cost. They are three points on the hardware-trust versus computational-cost spectrum.",
+   "hook": "**ثق، احسب، أو صعّب**: TEE تثق بالعتاد، HE تحسب، White-box تصعّب.",
+   "one": "ثلاث طرق لحماية data in use، تختلف في الثقة بالعتاد."
+  },
+  {
+   "id": "m9",
+   "title": "Edge مقابل Cloud",
+   "count": "مقارنة من 2",
+   "remember": "| | Edge | Cloud |\n|---|---|---|\n| البيانات الخام | تبقى محلية | تتجمّع مركزياً |\n| الميزة | سطح إرسال أقل | قوة حساب (مثل HE) |\n| الخطر | الاختراق المادي للجهاز | هدف عالي القيمة |\n\nلا خيار آمن دائماً: حسب **threat model** و **latency** والحساب.",
+   "exam": "Edge processing keeps raw data local, reducing transmission exposure but concentrating the value of physically compromising the device; cloud processing centralizes data and risk in a well-defended high-value target with more compute. Neither is universally more secure: it depends on the threat model, latency and compute budget.",
+   "hook": "مالك في جيبك (Edge) أو في بنك كبير (Cloud): لكلٍّ خطره.",
+   "one": "مكان المعالجة يغيّر كل الوضع الأمني."
+  },
+  {
+   "id": "m10",
+   "title": "Data Minimization",
+   "count": "تعريف",
+   "remember": "- اجمع وأرسل واحفظ **الضروري فقط**.\n- **لأقل مدة** لازمة.\n- **قيد تصميمي قبل** اختيار التشفير.\n- **يكمّل** التشفير ولا يعوّضه.",
+   "exam": "Data minimization: collect, transmit and retain only the data necessary for the stated purpose and for no longer than necessary; it is a design constraint applied before choosing any cryptographic technique and complements, rather than replaces, encryption.",
+   "hook": "ما لا تجمعه لا يُسرق.",
+   "one": "أقوى حماية أحياناً: لا تجمع البيانات أصلاً."
+  },
+  {
+   "id": "m11",
+   "title": "Hop-by-hop مقابل End-to-End",
+   "count": "مقارنة + سبب الجمع",
+   "remember": "- **Hop-by-hop:** كل وصلة مشفّرة، لكن **plaintext عند كل عقدة وسيطة**.\n- **E2E:** تشفير **مرة واحدة** عند المصدر، المفتاح للمصدر والوجهة فقط.\n- نجمع **الاثنين**: العقد تحتاج **metadata** للتوجيه + defense in depth.\n- **لا يُشتق** مفتاح E2E من مادة مفتاح hop-by-hop.",
+   "exam": "Hop-by-hop encryption protects each link but leaves data in plaintext at every intermediate node; end-to-end encryption encrypts once at the origin under a key known only to the origin and the final destination. Real systems layer both, because relays need routing metadata, and keep the two keys independent.",
+   "hook": "رسالة في ظرف مختوم (E2E) داخل شاحنات مقفلة بين المدن (hop-by-hop).",
+   "one": "E2E للمحتوى، و hop-by-hop للطريق."
+  },
+  {
+   "id": "m12",
+   "title": "GPS Spoofing مقابل Jamming",
+   "count": "مقارنة + حلّان",
+   "remember": "| | Spoofing | Jamming |\n|---|---|---|\n| ماذا يفعل | إشارات **مزيفة أقوى** | **ضجيج** على الترددات |\n| النتيجة | موقع/وقت **خاطئ** يُصدَّق | **لا خدمة** |\n| الحل | إشارات **موثّقة** (Galileo OS-NMA) | **IMU** + dead-reckoning + مراقبة قوة الإشارة |",
+   "exam": "GPS spoofing broadcasts counterfeit satellite signals, stronger than the genuine ones, so the receiver computes a false position or time without noticing; jamming only floods the frequencies with noise to deny service. Spoofing is countered by authenticated navigation messages (e.g., Galileo OS-NMA); jamming is detected via signal-strength monitoring with an IMU dead-reckoning fallback.",
+   "hook": "**Spoofing يكذب، Jamming يصرخ.**",
+   "one": "التزوير يخدع، والتشويش يمنع."
+  },
+  {
+   "id": "m13",
+   "title": "خصوصية الموقع",
+   "count": "3 أفكار",
+   "remember": "1. **Spatial cloaking:** منطقة فيها **k** مستخدمين بدل النقطة (k-anonymity).\n2. **Differential privacy:** ضجيج جغرافي **محسوب** (ε-DP)، مفيد للإحصاءات.\n3. **Trajectory:** حماية كل نقطة وحدها **لا تكفي**، المسار يكشف المنزل والعمل.",
+   "exam": "Location privacy can use spatial cloaking (reporting a region containing k other users, i.e., k-anonymity for location) or differential privacy (adding calibrated geographic noise). Protecting single reports is not enough: the whole trajectory must remain ambiguous among k plausible trajectories.",
+   "hook": "**وسّع، شوّش، واحمِ الطريق كله.**",
+   "one": "النقطة تُخفى بالمنطقة أو الضجيج، والمسار يحتاج حماية أصعب."
+  },
+  {
+   "id": "m14",
+   "title": "الجدول الختامي للدرس",
+   "count": "5 صفوف",
+   "remember": "1. **At rest** ← encryption at rest + crypto erasure.\n2. **In transit** ← TLS/DTLS + E2E.\n3. **In use** ← TEE أو HE أو white-box.\n4. **Integrity** ← hash chains، Merkle trees، signatures.\n5. **Location** ← authenticated navigation، cloaking، DP.",
+   "exam": "At rest: encryption at rest and cryptographic erasure. In transit: TLS/DTLS and end-to-end encryption. In use: TEEs or computation-time protection (HE, white-box). Integrity: hash chains, Merkle trees, signatures. Location: authenticated navigation messages, spatial cloaking, differential privacy.",
+   "hook": "**3 حالات + سلامة + موقع = 5.**",
+   "one": "خمسة أبعاد لأمن بيانات IoT."
+  }
+ ],
+ "mistakes": [
+  "الخلط بين **Spoofing** و **Jamming**: الأول يعطي موقعاً خاطئاً، والثاني يمنع الإشارة. ومصادقة الإشارة **لا تنفع** ضد Jamming.",
+  "الظن أن **full-disk encryption** يحمي جهازاً مسروقاً حتى لو كان المفتاح في نفس الـ Flash ويُفك تلقائياً. لا يحمي تقريباً شيئاً.",
+  "الظن أن الكتابة فوق ملف في **Flash** تمسحه نهائياً. الـ wear-leveling قد يترك نسخاً قديمة. الحل: cryptographic erasure.",
+  "كتابة أن **hop-by-hop** يكفي للسرية. العقد الوسيطة ترى البيانات واضحة.",
+  "القول إن **Hash chain** تتحقق من سجل واحد بسرعة. هذا عمل **Merkle tree** ($O(\\log n)$).",
+  "نسيان الحالة الثالثة **Data in Use**، وهي غالباً الأضعف حماية حسب الدرس.",
+  "القول إن **Data minimization** يغني عن التشفير. هو يكمّله فقط.",
+  "حماية كل نقطة موقع منفصلة ونسيان **المسار** (trajectory)."
+ ],
+ "think": [
+  {
+   "q": "بالرجوع إلى معمارية IoT ذات الطبقات الأربع (Perception, Network, Middleware/Cloud, Application): أي طبقة تجمع الحالات الثلاث للبيانات في نفس الوقت؟ ولماذا هي هدف جذاب؟",
+   "a": "**Middleware/Cloud:** تخزّن كمية كبيرة من البيانات المجمّعة (at rest)، وتستقبل وترسل من أجهزة كثيرة (in transit)، وتجري أغلب التحليلات (in use). فتتجمع **أسطح الهجوم الثلاثة** في مكان واحد. لذلك خطأ إعداد في السحابة (bucket مكشوف، API بلا مصادقة) قد يكشف بيانات **الأسطول كله**، بينما اختراق حسّاس طرفي يكشف شريحته الصغيرة فقط."
+  },
+  {
+   "q": "بوابة خارج الخدمة سُرقت، تستعمل full-disk encryption والمفتاح في نفس الـ Flash ويُفك تلقائياً عند الإقلاع. ماذا يكسب المهاجم؟",
+   "a": "عملياً **كل شيء**. يشغّل الجهاز (أو ينسخ الـ Flash ويعيد الإقلاع) فيحصل على البيانات مفكوكة. يلزم مفتاح فك **منفصل لا يصله المهاجم** (مثل secure element يتطلب مصادقة، Session 5). وتدوير المفاتيح دورياً يحدّ مما يكشفه مفتاح واحد."
+  },
+  {
+   "q": "أعطِ مثالاً واقعياً لاستعمال Merkle trees.",
+   "a": "**Certificate Transparency** في PKI الويب: سجلات append-only قابلة للتدقيق علناً للشهادات التي تصدرها الـ CAs. أي شخص يتحقق بـ proof لوغاريتمي أن شهادة معيّنة موجودة في السجل، ويكشف الشهادات التي أصدرتها CA دون إعلان."
+  },
+  {
+   "q": "قارن TEE و Homomorphic Encryption و White-box cryptography من حيث ما تفترضه عن العتاد.",
+   "a": "**TEE** تفترض عتاد عزل موثوقاً (قوتها بقدر تنفيذه، وقد هوجمت بـ side channels). **HE** لا تفترض شيئاً، أمانها رياضي بتكلفة حسابية كبيرة. **White-box** لا تفترض عتاداً خاصاً (حين لا يوجد TEE) لكن ضمانها أضعف: ترفع تكلفة الهجوم فقط. هي 3 نقاط على طيف ثقة العتاد مقابل تكلفة الحساب."
+  },
+  {
+   "q": "كاميرا ذكية تعالج الفيديو محلياً وترسل فقط تنبيهات مشتقة مثل \"person detected\". ما الخاصية التي تحققها دون أي تقنية تشفير؟",
+   "a": "**Data minimization:** الفيديو الخام لا يغادر الجهاز، فلا يوجد نص واضح مُرسل أو مخزّن في السحابة ليُعترض. وهو يكمّل التشفير ولا يعوّضه: ترموستات يحتفظ ببيانات الوجود دقيقة بدقيقة دون حاجة قد فشل في الـ minimization مهما كان تشفيره قوياً."
+  },
+  {
+   "q": "إذا كان E2E أقوى للسرية، لماذا تستعمل شبكة mesh حقيقية hop-by-hop أيضاً؟",
+   "a": "العقد الوسيطة تحتاج **metadata** (التوجيه، نوع الرسالة) لتمرير الرسائل. لذلك يُضاف تشفير كل وصلة لـ defense in depth ولإخفاء أنماط التوجيه عن المتنصّت الخارجي. أنظمة كثيرة تجمع الاثنين، مع **فصل المفاتيح**: مفتاح E2E بين المصدر والوجهة فقط، ولا يُشتق من مادة مفتاح hop-by-hop."
+  },
+  {
+   "q": "سيارة أسطول ترسل موقعها كل 10 ثوانٍ. ماذا يعني ذلك لتطبيق k-anonymity على نقطة واحدة مقابل المسار كله؟",
+   "a": "حماية كل نقطة وحدها **لا تكفي**: بداية ونهاية التنقل اليومي تكشفان المنزل والعمل مهما أُخفيت كل نقطة. خصوصية المسار تتطلب أن يبقى **المسار كله** غامضاً بين k مسارات محتملة، وهي مشكلة أصعب بكثير من spatial cloaking لنقطة واحدة."
+  }
+ ],
+ "check": [
+  {
+   "id": "sec-08-q1",
+   "type": "mcq",
+   "q": "Which protection targets **data in use**?",
+   "options": [
+    "TLS/DTLS",
+    "TEE / secure enclave",
+    "Secure deletion",
+    "Mutual authentication"
+   ],
+   "answer": 1,
+   "explain": "TEE تحمي البيانات أثناء المعالجة. TLS و mutual authentication للبيانات المتنقلة، و secure deletion للمخزّنة."
+  },
+  {
+   "id": "sec-08-q2",
+   "type": "tf",
+   "q": "Hop-by-hop encryption keeps data encrypted at every intermediate node.",
+   "answer": false,
+   "explain": "خطأ: كل عقدة وسيطة تفك التشفير لتعيد التشفير للقفزة التالية، فترى النص واضحاً."
+  },
+  {
+   "id": "sec-08-q3",
+   "type": "mcq",
+   "q": "Why is **cryptographic erasure** preferred on flash storage?",
+   "options": [
+    "It writes faster",
+    "Wear-leveling makes direct overwriting unreliable",
+    "Flash cannot be encrypted",
+    "It physically destroys the ciphertext"
+   ],
+   "answer": 1,
+   "explain": "wear-leveling ينقل البيانات بين الخلايا، فالكتابة فوق الملف قد لا تمس النسخ القديمة. إتلاف المفتاح يجعل كل النسخ غير مقروءة."
+  },
+  {
+   "id": "sec-08-q4",
+   "type": "mcq",
+   "q": "To verify one record in a **Merkle tree** you need:",
+   "options": [
+    "All n records",
+    "O(log n) sibling hashes",
+    "Only the record itself",
+    "The whole hash chain"
+   ],
+   "answer": 1,
+   "explain": "Merkle proof = hash الأشقاء على الطريق إلى الجذر، أي O(log n)."
+  },
+  {
+   "id": "sec-08-q5",
+   "type": "tf",
+   "q": "Authenticating navigation signals (e.g., OS-NMA) protects against GPS jamming.",
+   "answer": false,
+   "explain": "خطأ: لا توجد إشارة لنصادق عليها أثناء التشويش. الحل: IMU + dead-reckoning + مراقبة قوة الإشارة."
+  },
+  {
+   "id": "sec-08-q6",
+   "type": "short",
+   "q": "Write the hash chain formula and say what happens if record $r_i$ is modified.",
+   "model": "$h_i = H(h_{i-1} \\parallel r_i)$ with a fixed $h_0$. Modifying $r_i$ changes $h_i$ and every later $h_j$ ($j > i$), so tampering is detected by recomputing the chain against the protected $h_n$.",
+   "explain": "نقطتان للعلامة: المعادلة الصحيحة + أثر التعديل على كل ما بعده."
+  },
+  {
+   "id": "sec-08-q7",
+   "type": "mcq",
+   "q": "In **ARM TrustZone**, cryptographic keys should be kept in:",
+   "options": [
+    "The Normal World",
+    "The Secure World",
+    "The application layer",
+    "The cloud database"
+   ],
+   "answer": 1,
+   "explain": "Secure World هو الـ TEE، والعتاد يمنع Normal World من قراءة ذاكرته."
+  },
+  {
+   "id": "sec-08-q8",
+   "type": "mcq",
+   "q": "Which approach assumes **no special hardware** and gives a **mathematical** guarantee at a high computational cost?",
+   "options": [
+    "TEE",
+    "Homomorphic encryption",
+    "White-box cryptography",
+    "Full-disk encryption"
+   ],
+   "answer": 1,
+   "explain": "HE: أمان رياضي بلا افتراض عتادي، لكن بتكلفة حسابية كبيرة. White-box أيضاً بلا عتاد خاص لكن ضمانها أضعف."
+  },
+  {
+   "id": "sec-08-q9",
+   "type": "tf",
+   "q": "Data minimization replaces the need for encryption.",
+   "answer": false,
+   "explain": "خطأ: يكمّل التشفير ولا يعوّضه، ويُطبّق قبل اختيار التقنية."
+  },
+  {
+   "id": "sec-08-q10",
+   "type": "short",
+   "q": "Why is applying k-anonymity to each single location report not enough?",
+   "model": "Because the sequence of reports forms a trajectory: start and end points of daily movement reveal the home and workplace even if each point is cloaked. The whole trajectory must remain ambiguous among k plausible trajectories.",
+   "explain": "الفكرة: المسار يكشف ما لا تكشفه النقطة."
+  },
+  {
+   "id": "sec-08-q11",
+   "type": "mcq",
+   "q": "Which IoT layer concentrates **all three** data states at once?",
+   "options": [
+    "Perception",
+    "Network",
+    "Middleware/Cloud",
+    "Application"
+   ],
+   "answer": 2,
+   "explain": "Middleware/Cloud تخزّن وتستقبل وتعالج في نفس الوقت، لذلك هي هدف جذاب."
+  },
+  {
+   "id": "sec-08-q12",
+   "type": "mcq",
+   "q": "Full-disk encryption on a gateway whose key is stored on the same flash chip and auto-unlocked at boot protects against device theft:",
+   "options": [
+    "Completely",
+    "Essentially not at all",
+    "Only if the key is rotated daily",
+    "Only for data in transit"
+   ],
+   "answer": 1,
+   "explain": "المهاجم يشغّل الجهاز فيحصل على كل شيء. يلزم مفتاح منفصل لا يصله (secure element بمصادقة)."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "3 حالات للبيانات",
+   "back": "At Rest · In Transit · In Use"
+  },
+  {
+   "front": "حماية Data at Rest",
+   "back": "encryption at rest · secure key storage · secure deletion"
+  },
+  {
+   "front": "حماية Data in Transit",
+   "back": "TLS/DTLS · end-to-end encryption · mutual authentication"
+  },
+  {
+   "front": "حماية Data in Use",
+   "back": "TEE / secure enclave · homomorphic encryption · memory encryption"
+  },
+  {
+   "front": "Cryptographic Erasure",
+   "back": "حذف آمن بإتلاف المفتاح فقط. مناسب لـ Flash بسبب wear-leveling."
+  },
+  {
+   "front": "معادلة Hash chain",
+   "back": "$h_i = H(h_{i-1} \\parallel r_i)$"
+  },
+  {
+   "front": "Merkle proof",
+   "back": "التحقق من سجل واحد بـ O(log n) hash أشقاء"
+  },
+  {
+   "front": "TEE",
+   "back": "منطقة تنفيذ معزولة بالعتاد، لا يصلها OS ولا hypervisor"
+  },
+  {
+   "front": "TrustZone",
+   "back": "Normal World (التطبيقات) / Secure World (المفاتيح)"
+  },
+  {
+   "front": "TEE vs HE vs White-box",
+   "back": "ثق بالعتاد · احسب رياضياً · صعّب فقط"
+  },
+  {
+   "front": "Data Minimization",
+   "back": "الضروري فقط، لأقل مدة، قبل اختيار التشفير"
+  },
+  {
+   "front": "Hop-by-hop vs E2E",
+   "back": "hop-by-hop: plaintext في العقد الوسيطة · E2E: المصدر والوجهة فقط"
+  },
+  {
+   "front": "Spoofing vs Jamming",
+   "back": "Spoofing يكذب (موقع خاطئ) · Jamming يمنع (لا إشارة)"
+  },
+  {
+   "front": "ضد Spoofing / ضد Jamming",
+   "back": "OS-NMA (رسائل موثّقة) / IMU + dead-reckoning + مراقبة الإشارة"
+  },
+  {
+   "front": "Spatial Cloaking",
+   "back": "منطقة فيها k مستخدمين بدل النقطة (k-anonymity)"
+  },
+  {
+   "front": "Trajectory privacy",
+   "back": "المسار كله غامض بين k مسارات، لا كل نقطة وحدها"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Where We Are (مكان الدرس بين الجلسات)",
+   "where": "الشرح ← أعمق",
+   "ok": true
+  },
+  {
+   "src": "The Three States of IoT Data + Figure 1",
+   "where": "الفكرة، الشرح 1، المخطط، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "ملاحظة: data in use غالباً الأضعف",
+   "where": "الشرح 1، أخطاء شائعة",
+   "ok": true
+  },
+  {
+   "src": "Think about it: الطبقة التي تجمع الحالات الثلاث",
+   "where": "تأكد من فهمك 1، سؤال 11",
+   "ok": true
+  },
+  {
+   "src": "1 Storage Security — Definition: Encryption at Rest",
+   "where": "للحفظ 2",
+   "ok": true
+  },
+  {
+   "src": "Example: Full-disk vs file-level encryption",
+   "where": "الشرح 2 (جدول)، للحفظ 3",
+   "ok": true
+  },
+  {
+   "src": "Think about it: البوابة المسروقة + تدوير المفاتيح",
+   "where": "مثال محلول، تأكد من فهمك 2",
+   "ok": true
+  },
+  {
+   "src": "1.1 Secure Deletion / Cryptographic Erasure",
+   "where": "للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "Example: لماذا crypto erasure لـ Flash (wear-leveling)",
+   "where": "الشرح 2، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "1.2 Definition: Hash Chain (المعادلة)",
+   "where": "الشرح 2، المخطط، للحفظ 5",
+   "ok": true
+  },
+  {
+   "src": "Definition: Merkle Tree (O(log n), Merkle proof)",
+   "where": "الشرح 2، المخطط، للحفظ 6",
+   "ok": true
+  },
+  {
+   "src": "Example: Merkle trees لتدقيق سجلات الأسطول",
+   "where": "الشرح 2 ← أعمق",
+   "ok": true
+  },
+  {
+   "src": "Think about it: Certificate Transparency",
+   "where": "تأكد من فهمك 3",
+   "ok": true
+  },
+  {
+   "src": "2 Processing Security — Definition: TEE",
+   "where": "للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Example: ARM TrustZone (Cortex-A, Armv8-M M23/M33)",
+   "where": "الشرح 3، للحفظ 7",
+   "ok": true
+  },
+  {
+   "src": "Think about it: TEE vs HE vs White-box",
+   "where": "الشرح 3 (جدول)، للحفظ 8، تأكد من فهمك 4",
+   "ok": true
+  },
+  {
+   "src": "2.1 Edge vs Cloud Processing Trade-offs",
+   "where": "للحفظ 9",
+   "ok": true
+  },
+  {
+   "src": "Definition: Data Minimization",
+   "where": "للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "Think about it: الكاميرا الذكية + مثال الترموستات",
+   "where": "تأكد من فهمك 5",
+   "ok": true
+  },
+  {
+   "src": "3 Transmission Security (تجميع Sessions 1–3)",
+   "where": "الشرح 4، تذكير سريع TLS/DTLS",
+   "ok": true
+  },
+  {
+   "src": "Definition: End-to-End Encryption in Multi-Hop Networks",
+   "where": "للحفظ 11",
+   "ok": true
+  },
+  {
+   "src": "Example: لماذا hop-by-hop وحده لا يكفي (mesh)",
+   "where": "الشرح 4 ← أعمق",
+   "ok": true
+  },
+  {
+   "src": "Think about it: لماذا نبقي hop-by-hop + فصل المفاتيح",
+   "where": "تأكد من فهمك 6، للحفظ 11",
+   "ok": true
+  },
+  {
+   "src": "4.1 Definition: GPS Spoofing",
+   "where": "للحفظ 12",
+   "ok": true
+  },
+  {
+   "src": "Example: Authenticated navigation (Galileo OS-NMA, TESLA)",
+   "where": "الشرح 5 ← أعمق، للحفظ 12",
+   "ok": true
+  },
+  {
+   "src": "Example: Jamming detection (IMU, dead-reckoning)",
+   "where": "الشرح 5، للحفظ 12",
+   "ok": true
+  },
+  {
+   "src": "4.2 Location Privacy + Figure 2 (Spatial cloaking, k = 15)",
+   "where": "الشرح 5، للحفظ 13",
+   "ok": true
+  },
+  {
+   "src": "Example: Differential privacy للموقع",
+   "where": "الشرح 5، للحفظ 13",
+   "ok": true
+  },
+  {
+   "src": "Think about it: نقطة واحدة مقابل المسار كله",
+   "where": "تأكد من فهمك 7، للحفظ 13",
+   "ok": true
+  },
+  {
+   "src": "5 Consolidating the Full Data Security Picture (الجدول)",
+   "where": "الشرح 6، للحفظ 14",
+   "ok": true
+  },
+  {
+   "src": "Session Summary",
+   "where": "الفكرة + للحفظ 14",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "عنوان الشكل 1 في الدرس: \"data cycles continuously through all three states\". نقلناه كما هو.",
+  "الدرس يستعمل الرمز $H$ لدالة hash دون تعريف مستقل في هذه الجلسة، فأضفنا تعريفاً عاماً في \"تذكير سريع\" وموسوماً بـ \"توضيح إضافي\"."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "بيانات IoT في **3 حالات**: مخزّنة، ومتنقلة، وقيد المعالجة. ولكل حالة حماية مختلفة، ومعها السلامة والخصوصية، وقبل كل شيء: **اجمع الضروري فقط**.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "Figure 1: البيانات تدور باستمرار بين الحالات الثلاث",
+    "items": [
+     {
+      "t": "Data at Rest",
+      "d": "مخزّنة"
+     },
+     {
+      "t": "Data in Transit",
+      "d": "متنقلة"
+     },
+     {
+      "t": "Data in Use",
+      "d": "قيد المعالجة"
+     },
+     {
+      "t": "↺ Data at Rest",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   },
+   {
+    "kind": "svg",
+    "caption": "Hash chain: تغيير r1 يغيّر h1 وكل ما بعده",
+    "svg": "<svg viewBox=\"0 0 340 70\" role=\"img\" aria-label=\"Hash chain: h0 to h1 to h2 to h3, each hash depends on the previous one\" style=\"width:100%;max-width:420px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" text-anchor=\"middle\" fill=\"currentColor\">\n<g stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\" fill=\"none\"><path d=\"M62 30 H88 M146 30 H172 M230 30 H256\"/><path d=\"M84 26 l4 4 -4 4 M168 26 l4 4 -4 4 M252 26 l4 4 -4 4\"/></g>\n<rect x=\"6\" y=\"16\" width=\"56\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"34\" y=\"34\">h0</text>\n<rect x=\"90\" y=\"16\" width=\"56\" height=\"28\" rx=\"9\" fill=\"var(--primary-soft)\"/><text x=\"118\" y=\"34\" fill=\"var(--primary)\">h1</text>\n<rect x=\"174\" y=\"16\" width=\"56\" height=\"28\" rx=\"9\" fill=\"var(--primary-soft)\"/><text x=\"202\" y=\"34\" fill=\"var(--primary)\">h2</text>\n<rect x=\"258\" y=\"16\" width=\"76\" height=\"28\" rx=\"9\" fill=\"var(--primary)\"/><text x=\"296\" y=\"34\" fill=\"var(--btn-ink)\">h3 = hn</text>\n<text x=\"118\" y=\"62\" font-size=\"10\" fill-opacity=\".7\">+ r1</text><text x=\"202\" y=\"62\" font-size=\"10\" fill-opacity=\".7\">+ r2</text><text x=\"296\" y=\"62\" font-size=\"10\" fill-opacity=\".7\">+ r3</text>\n</g></svg>"
+   },
+   {
+    "kind": "svg",
+    "caption": "Merkle tree: للتحقق من r3 يكفي h4 و h12 ثم مقارنة الـ root (أي O(log n) hash)",
+    "svg": "<svg viewBox=\"0 0 340 200\" role=\"img\" aria-label=\"Merkle tree: root hash, two internal nodes, four records\" style=\"width:100%;max-width:420px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" text-anchor=\"middle\" fill=\"currentColor\">\n<g stroke=\"currentColor\" stroke-opacity=\".35\" fill=\"none\" stroke-width=\"1.5\">\n<path d=\"M170 42 L90 92 M170 42 L250 92 M90 112 L45 162 M90 112 L135 162 M250 112 L205 162 M250 112 L295 162\"/></g>\n<rect x=\"92\" y=\"14\" width=\"156\" height=\"28\" rx=\"10\" fill=\"var(--primary)\" />\n<text x=\"170\" y=\"32\" fill=\"var(--btn-ink)\">root = H(h12‖h34)</text>\n<rect x=\"45\" y=\"88\" width=\"90\" height=\"26\" rx=\"9\" fill=\"var(--primary-soft)\"/><text x=\"90\" y=\"105\" fill=\"var(--primary)\">h12=H(h1‖h2)</text>\n<rect x=\"205\" y=\"88\" width=\"90\" height=\"26\" rx=\"9\" fill=\"var(--primary-soft)\"/><text x=\"250\" y=\"105\" fill=\"var(--primary)\">h34=H(h3‖h4)</text>\n<rect x=\"18\" y=\"158\" width=\"54\" height=\"26\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"45\" y=\"175\">r1</text>\n<rect x=\"108\" y=\"158\" width=\"54\" height=\"26\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"135\" y=\"175\">r2</text>\n<rect x=\"178\" y=\"158\" width=\"54\" height=\"26\" rx=\"9\" fill=\"var(--star-bg)\" stroke=\"var(--star)\"/><text x=\"205\" y=\"175\">r3 ?</text>\n<rect x=\"268\" y=\"158\" width=\"54\" height=\"26\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"295\" y=\"175\">r4</text>\n</g></svg>"
+   }
+  ],
+  "traps": [
+   "الخلط بين **Spoofing** و **Jamming**: الأول يعطي موقعاً خاطئاً، والثاني يمنع الإشارة. ومصادقة الإشارة **لا تنفع** ضد Jamming.",
+   "الظن أن **full-disk encryption** يحمي جهازاً مسروقاً حتى لو كان المفتاح في نفس الـ Flash ويُفك تلقائياً. لا يحمي تقريباً شيئاً.",
+   "الظن أن الكتابة فوق ملف في **Flash** تمسحه نهائياً. الـ wear-leveling قد يترك نسخاً قديمة. الحل: cryptographic erasure."
+  ],
+  "lesson": [
+   {
+    "h": "الحالات الثلاث",
+    "md": "المخزّنة: تشفير التخزين وحفظ المفاتيح والحذف الآمن. والمتنقلة: TLS أو DTLS ثم من طرف لطرف. وقيد المعالجة: TEE أو HE أو white-box.",
+    "v": 0
+   },
+   {
+    "h": "التشفير والحذف",
+    "md": "تشفير التخزين: الوصول للوسيط وحده لا يكشف النص، والمفتاح يُدار منفصلاً. والحذف العادي يمسح المرجع فقط. والحذف الآمن: الكتابة فوق البيانات، أو **إتلاف المفتاح** فتصير البيانات بلا فائدة."
+   },
+   {
+    "h": "سلسلة الـ hash و Merkle",
+    "md": "في السلسلة كل بصمة تعتمد على السابقة، فتعديل سجل يغيّر بصمته **وكل ما بعدها**. وشجرة Merkle تتحقق من سجل واحد بعدد بصمات لوغاريتمي.",
+    "v": 1
+   },
+   {
+    "h": "بيئة TEE",
+    "md": "منطقة تنفيذ معزولة بالعتاد داخل المعالج، لا يصلها نظام التشغيل، مثل ARM TrustZone. وهي تفترض **عتاداً موثوقاً**، أما HE فلا تفترض ذلك لكنها مكلفة."
+   },
+   {
+    "h": "من طرف لطرف",
+    "md": "التشفير قفزة بقفزة يحمي كل وصلة، لكن النص واضح عند كل عقدة وسيطة. والتشفير من طرف لطرف يشفّر **مرة واحدة** فلا يقرأ الوسطاء شيئاً. والحافة تبقي البيانات الخام محلياً."
+   },
+   {
+    "h": "الموقع والخصوصية",
+    "md": "التزييف يرسل إشارات GPS **مزيفة أقوى**، والتشويش يرسل **ضجيجاً**. ولحماية خصوصية الموقع: منطقة فيها $k$ مستخدمين بدل النقطة، أو ضجيج جغرافي."
+   }
+  ]
+ }
+}

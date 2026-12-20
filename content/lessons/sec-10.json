@@ -1,0 +1,729 @@
+{
+ "id": "sec-10",
+ "module": "sec",
+ "n": 10,
+ "title": "تحليل الاختراق (IDS/IPS والاستجابة للحوادث)",
+ "titleSrc": "Intrusion Analysis (prevention, detection, response; IDS vs IPS; signature vs anomaly; detection pipeline; precision/recall; NIST incident response; tools; AI)",
+ "source": {
+  "file": "session10_Intrusion_Analysis.pdf",
+  "pages": 7,
+  "teacher": "current",
+  "label": "Session 10 of 12"
+ },
+ "scope": "in",
+ "kinds": [
+  "definitions",
+  "comparisons",
+  "calculation",
+  "process"
+ ],
+ "hasPastExam": true,
+ "pastExamNote": "**في امتحان 2025/26 (الأستاذ السابق):** سؤال قصير 4 (**دور IDS** في IoT) وتمرين C1 (جدول **MQTT عادي مقابل هجوم DoS**: CPU، التأخير، التوفر، وكيف يكشفه IDS). مقارنات **IDS/IPS** و **signature/anomaly** وحساب **precision/recall** مرشحة بقوة هذه السنة.",
+ "idea": "الوقاية وحدها لا تكفي، لأن كل ضابط قد يفشل. لذلك تحليل الاختراق = **3 عمليات**:\n- **Prevention** (الجلسات 2–8) ← **Detection** (اكتشاف هجوم جارٍ) ← **Response** (احتواء ومعالجة).\n- **IDS** يراقب نسخة ويُنذر فقط؛ **IPS** في المسار ويحجب.\n- **Signature** للهجمات المعروفة؛ **Anomaly** للجديدة لكن بإنذارات كاذبة أكثر ← الأنظمة الناضجة تجمع الاثنين.\n- نقيس الكشف بـ **Precision** و **Recall**، ونستجيب بدورة **NIST** ذات 4 مراحل.",
+ "quick": [
+  "Prevention · Detection · Response",
+  "IDS = out-of-band, alerts only",
+  "IPS = inline, can block",
+  "IPS false positive → availability risk",
+  "East-west vs north-south traffic",
+  "NIDS at gateway vs HIDS on device",
+  "Signature: known, low FP, blind to zero-day",
+  "Anomaly: baseline, detects novel, more FP",
+  "Hybrid",
+  "Collection → Normalization → Correlation (SIEM) → Alerts → Triage",
+  "Precision = TP/(TP+FP)",
+  "Recall = TP/(TP+FN)",
+  "Alert fatigue (12/10,000 = 0.12%)",
+  "NIST IR: Preparation · Detection & Analysis · Containment/Eradication/Recovery · Post-incident",
+  "IoT containment = physical safety",
+  "Wireshark · Snort/Suricata · Darktrace · SIEM (Splunk) · CrowdStrike Falcon",
+  "Unsupervised ML baselines · impossible travel",
+  "Adversarial ML · retraining",
+  "Detection is probabilistic"
+ ],
+ "analogy": "**مبنى فيه حراسة:**\n- **Prevention** = الأقفال والأبواب. **Detection** = الكاميرات والإنذار. **Response** = فريق التدخل.\n- **IDS** = كاميرا تشاهد **تسجيلاً موازياً** وتصرخ «إنذار!» لكن لا تغلق أي باب. **IPS** = حارس **واقف عند الباب** يمنع من يشك فيه، لكن إن أخطأ **يمنع موظفاً حقيقياً** (وفي مصنع: قد يمنع **إشارة سلامة**).\n- **Signature** = قائمة صور **لصوص معروفين**. **Anomaly** = حارس يعرف **السلوك العادي** فيلاحظ أي شيء غريب، حتى لص جديد، لكنه يشك أيضاً في زائر بريء.\n- **Alert fatigue** = إنذار يرن 10,000 مرة في اليوم ← لا أحد يصدقه حين يأتي اللص الحقيقي.",
+ "explain": {
+  "simple": "<span class=\"label-src\">من الدرس</span>\n\n### 1) العمليات الثلاث\n| العملية | التعريف |\n|---|---|\n| **Prevention** | تقليل احتمال نجاح الاختراق (كل ما سبق في **الجلسات 2–8**: تشفير، مصادقة، تحكم بالوصول، حماية البيانات) |\n| **Detection** | تحديد علامات أن ضابط وقاية **تم تجاوزه** أو أن اختراقاً **جارٍ**، بتحليل حركة الشبكة ونشاط النظام |\n| **Response** | مجموعة الأعمال المنظمة **بعد كشف وتأكيد** الاختراق، لـ**احتوائه ومعالجته** |\n\n- **لماذا الكشف مع وقاية قوية؟** لا ضابط كامل (الجلسة 1 ← **defense in depth**). من يعتمد على الوقاية وحدها **لا يعرف متى فشلت**، فيبقى المهاجم مدة طويلة دون اكتشاف، وهي بالضبط مرحلة **Maintaining Access** التي يختبرها الاختراق الأخلاقي (الجلسة 9).\n\n### 2) IDS مقابل IPS (الشكل 1)\n| | **IDS** (Intrusion Detection System) | **IPS** (Intrusion Prevention System) |\n|---|---|---|\n| **الموقع** | **خارج المسار (out-of-band)**: يحلل **نسخة مرآة** من الحركة | **داخل المسار (inline)**: كل الحركة تمر عبره |\n| **القدرة** | **يُنذر فقط**، لا يحجب شيئاً (سلبي) | **يحجب/يُسقط** الحركة الخبيثة **في الوقت الحقيقي** قبل وصولها |\n| **أثر الإنذار الكاذب (FP)** | إنذارات مزعجة فقط، **لا يعطل** العمل | **يُسقط حركة شرعية** |\n\n- **الموقع في الشبكة** هو ما يفرق بينهما جوهرياً.\n- **لماذا IoT حذر من IPS؟** إنذار كاذب قد يجعل IPS **يُسقط بيانات حساس حرجة للسلامة** (IoT يتحكم في عمليات فيزيائية). في IT العادي الـ FP إزعاج، في IoT الصناعي قد يفقد نظام سلامة **مراقبته الحرجة**. لذلك كثير من النشرات الصناعية تشغل **IDS في وضع الكشف فقط** وتقبل استجابة أبطأ مقابل إزالة خطر **التوفر**.\n- **ربط بـ CIA:** IPS يُنشر لحماية **السرية والسلامة (integrity)**، لكن IPS عدواني أو سيئ الضبط يخرق **التوفر (Availability)** بحجب حركة شرعية.\n\n**مثال: كشف الحركة الجانبية (lateral movement):** في حالة **الكاميرا المخترقة** (الجلسة 1، شبكة مسطحة)، **NIDS** يراقب حركة **east-west** (بين الأجهزة الداخلية، لا فقط **north-south** نحو الإنترنت) سيلاحظ كاميرا خط أساسها الوحيد هو التواصل مع **السحابة**، فجأة تتصل **بواجهة إدارة الموجّه** ← **شذوذ** حتى لو لم يطابق أي توقيع. المراقبة **الداخلية** مهمة مثل مراقبة **المحيط**. ويمكن ربط هذا الشذوذ بتقنية **lateral movement** في **MITRE ATT&CK** (الجلسة 9) للتأكد من تغطية الكشف.\n\n### 3) Network-based مقابل Host-based\n| | **NIDS/NIPS** | **HIDS/HIPS** |\n|---|---|---|\n| **أين** | عند **نقطة اختناق** (غالباً **البوابة**) | على **الجهاز نفسه** |\n| **ماذا يراقب** | حركة الشبكة | **استدعاءات النظام، سلامة الملفات، سلوك العمليات** |\n| **ميزة** | **لا برنامج** على الأجهزة المقيدة ← مناسب لـ IoT | يرى اختراقاً **لا يولد حركة شبكة شاذة** |\n| **عيب** | لا يرى ما يحدث داخل الجهاز | **كلفة موارد** لا تتحملها معظم أجهزة IoT |\n\n- لذلك **المراقبة الشبكية عند البوابة** تهيمن عملياً على كشف الاختراق في IoT.\n\n### 4) طرق الكشف: Signature مقابل Anomaly\n| | **Signature-based** | **Anomaly-based** |\n|---|---|---|\n| **المبدأ** | قاعدة بيانات **أنماط هجمات معروفة** (تسلسلات بايت، بنى حزم، تسلسلات سلوك) ← ينذر عند **المطابقة** | يبني **خط أساس إحصائي للسلوك العادي** (حجم الحركة، توزيع البروتوكولات، أنماط الاتصال) في **فترة تدريب**، ثم ينذر عند **انحراف كبير** (إحصاء أو **ML**) **دون توقيع مسبق** |\n| **المزايا** | **FP منخفض جداً** للهجمات المعروفة؛ **رخيص حسابياً**؛ الإنذار **قابل للتنفيذ فوراً** (يسمي الهجمة) | يكشف هجمات **جديدة** بلا توقيع، منها **zero-day** |\n| **العيوب** | **أعمى** عن الهجمات الجديدة (ثغرة غير معلنة)؛ يحتاج **تحديثاً مستمراً** لقاعدة التواقيع (عبء مثل **إدارة الترقيعات**، الجلسة 1) | **FP كثير** حين يتغير السلوك الشرعي (تحديث firmware، ذروة استعمال حقيقية)؛ يحتاج **فترة تدريب ممثلة**؛ مهاجم **صبور** يغير سلوكه **تدريجياً** فيزيح خط الأساس نفسه |\n\n- **مثال العدادات الذكية:** IDS دُرّب شهراً كانت فيه أسعار الطاقة **منخفضة بشكل غير عادي**. حين ترتفع الأسعار ويتغير الاستهلاك الشرعي ← **موجة إنذارات كاذبة**. **الافتراض الأساسي** لـ anomaly: أن فترة التدريب **تمثل كل السلوك الشرعي المستقبلي**، وهو افتراض يُخرق كثيراً ← فترات تدريب **أطول وأكثر تمثيلاً** أو **إعادة تدريب دورية**.\n\n**النهج الهجين (Hybrid):** الأنظمة الناضجة تشغّل **الاثنين**: signature تعالج الحجم الكبير من الهجمات **المعروفة** برخص ودقة، و anomaly مخصصة لما لا تستطيع التواقيع كشفه **بنيوياً** (الأنماط الجديدة)، مع العلم أن إنذارات anomaly تحتاج **فرزاً بشرياً أدق**.\n\n### 5) مسار الكشف التشغيلي (Detection pipeline)\n1. **Collection** (جمع البيانات الخام): network taps، سجلات المضيف، سجلات التطبيقات.\n2. **Normalization**: تحويل صيغ السجلات المختلفة إلى **مخطط موحد**.\n3. **Correlation**: وظيفة **SIEM**: ربط الأحداث المرتبطة عبر المصادر.\n4. **Alerts**: الإنذارات الناتجة.\n5. **Triage**: فرز بشري (أو طبقة فرز **آلية أولية** متزايدة) لفصل الحوادث الحقيقية عن الكاذبة قبل **التصعيد** للاستجابة.\n\n- **لماذا Normalization مُستهان بها؟** IoT يولد سجلات بصيغ كثيرة: **syslog** من البوابة، **JSON** من API السحابة، صيغة **ثنائية خاصة** من لوحة إدارة المورّد. يجب تحويلها إلى مخطط مشترك (أسماء حقول وصيغ **وقت** موحدة) قبل أي ربط أو كشف ← جهد هندسي كبير هو غالباً **عنق الزجاجة الحقيقي**، لا خوارزميات الكشف.\n\n### 6) قياس أداء الكشف\n- **TP** (true positive): هجوم حقيقي **تم الإنذار به**. **FP** (false positive): نشاط شرعي **أُنذر به خطأً**. **FN** (false negative): هجوم حقيقي **فات** تماماً.\n\n$$\\text{Precision}=\\frac{TP}{TP+FP},\\qquad \\text{Recall}=\\frac{TP}{TP+FN}$$\n\n- **Precision** = كم **يُوثق** بالإنذار حين يظهر. **Recall** = أي **نسبة من الهجمات الحقيقية** تُكشف أصلاً.\n- **المفاضلة:** خفض **العتبة** (حساسية أكبر) ← **recall يرتفع** و **precision ينخفض**، والعكس؛ عموماً لا إعداد يعظّم الاثنين. فريق غارق في FP قد **يرفع العتبة عمداً** ويقبل بعض الهجمات الفائتة مقابل حجم إنذارات يمكن مراجعته جيداً.\n- **مثال الدرس:** SIEM يولد **10,000** إنذار يومياً، المؤكد منها **12** فقط ← precision ≈ $12/10000 = 0.12\\%$ ← **Alert fatigue (إرهاق الإنذارات)**: المحللون يفترضون أن أي إنذار كاذب، فيُرفض حادث حقيقي بسرعة. الخطر ليس وقتاً ضائعاً فقط بل **هجوم حقيقي مدفون** بين آلاف الإنذارات. العلاج في مراكز SOC الناضجة: **فرز متدرج (tiered triage)**: تصنيف أولي سريع، تصعيد جزء مُصفى فقط لكبار المحللين، و**مراجعة دفعية** لإنذارات anomaly منخفضة الثقة.\n\n### 7) الاستجابة للحوادث: دورة NIST (الشكل 2)\n| المرحلة | ماذا تعني |\n|---|---|\n| **1. Preparation** | إعداد **playbooks**، الأدوات، وتدريب الفريق **قبل** أي حادث |\n| **2. Detection & Analysis** | **تأكيد** أن الحدث حادث فعلاً وتحديد **نطاقه** (أي أنظمة، أي بيانات، كيف دخل المهاجم) |\n| **3. Containment, Eradication & Recovery** | **الحد** من الضرر، **إزالة** موطئ قدم المهاجم والسبب الجذري، و**استعادة** التشغيل الطبيعي |\n| **4. Post-Incident Activity** | مراجعة منظمة لـ**الدروس المستفادة** تغذي **Preparation** من جديد |\n\n- الدورة **مستمرة** لا خطية: كل حادث يقوي التحضير القادم. و**الجنائيات** (الجلسة 11) توفر الأدلة للمرحلتين **2 و 3**.\n- **IoT مختلف:** الـ IT يعزل الجهاز المخترق **فوراً** افتراضياً. لكن جهاز IoT يتحكم في **عملية فيزيائية** (مشغل صناعي، جهاز طبي): العزل الفوري قد يسبب **ضرراً فيزيائياً** أكبر من الاختراق (صمام يبقى مفتوحاً، محرك يعمل دون حلقة تحكم). لذا: **playbooks منفصلة واعية بالعملية الفيزيائية** تفرق أصول **IT** (العزل آمن غالباً) عن أصول **OT** (الاحتواء منسق مع **إجراءات إيقاف آمن**)، وغالباً مع **خبير سلامة العمليات** بجانب فريق الأمن.\n\n### 8) أدوات تحليل الاختراق\n| الأداة | الفئة | الغرض |\n|---|---|---|\n| **Wireshark** | Packet analysis | فحص **عميق على مستوى البروتوكول** للحركة الملتقطة (للاختبار في الجلسة 9 وللكشف هنا) |\n| **Snort / Suricata** | **Signature-based** IDS/IPS | محركات **مفتوحة المصدر** تطابق الحركة مع **قواعد تواقيع** محدثة باستمرار |\n| **Darktrace** | **Anomaly-based** detection | منصة تجارية تستعمل **ML** لبناء خطوط أساس سلوكية وكشف الانحرافات |\n| **SIEM** (مثل **Splunk**) | Log aggregation & correlation | **مركزة السجلات** من مصادر كثيرة للتحليل المترابط، الإنذار، والبحث على نطاق واسع |\n| **CrowdStrike Falcon** | Endpoint detection & response (EDR) | مراقبة واستجابة **على المضيف**، أساساً لـ**البوابات والخوادم** لا للحساسات المقيدة |\n\n### 9) الذكاء الاصطناعي في تحليل الاختراق\n- **ML محرك anomaly detection الحديث** (منه Darktrace): غالباً تقنيات **غير مراقبة (unsupervised)** تبني خط أساس **متعدد الأبعاد** عبر خصائص حركة كثيرة معاً، لا **عتبة واحدة**. فيكشف شذوذاً **خفياً متعدد الخصائص** (حجم الحركة عادي لكن **وجهاتها** تغيرت قليلاً). مثال مألوف: **impossible travel**: دخول من بلد ثم دخول من بلد بعيد **بعد وقت قصير جداً**.\n- **سلاح ذو حدين:** المهاجمون يستعملون **adversarial ML** لتشكيل حركتهم الخبيثة لتبدو «عادية» إحصائياً ← نموذج الكشف نفسه **هدف** يحتاج **حماية وإعادة تدريب دورية**.\n- **نشر كشف بالـ AI** = **التزام تشغيلي مستمر** لا قرار تقني لمرة واحدة: إعادة تدريب على بيانات جديدة، مراقبة **تدهور أداء النموذج**، واعتباره أصلاً قد يدرسه الخصم. نفس عبء **إدارة الشهادات** (الجلسة 6) و**تحديث التواقيع**.\n- **الكشف احتمالي لا مطلق:** لا IDS يضمن كشف كل هجوم (تقنية جديدة، خصم صبور تحت العتبة، مهاجم يدرس نموذجك). لذلك يبقى **defense in depth** ضرورياً: الكشف يقلل **احتمال ومدة** الاختراق غير المكتشف، لكنه لا يلغي الوقاية (الجلسات 2–8) ولا قدرة الاستجابة والجنائيات.\n",
+  "deep": "<span class=\"label-src\">من الدرس</span>\n\n### 1) العمليات الثلاث\n| العملية | التعريف |\n|---|---|\n| **Prevention** | تقليل احتمال نجاح الاختراق (كل ما سبق في **الجلسات 2–8**: تشفير، مصادقة، تحكم بالوصول، حماية البيانات) |\n| **Detection** | تحديد علامات أن ضابط وقاية **تم تجاوزه** أو أن اختراقاً **جارٍ**، بتحليل حركة الشبكة ونشاط النظام |\n| **Response** | مجموعة الأعمال المنظمة **بعد كشف وتأكيد** الاختراق، لـ**احتوائه ومعالجته** |\n\n- **لماذا الكشف مع وقاية قوية؟** لا ضابط كامل (الجلسة 1 ← **defense in depth**). من يعتمد على الوقاية وحدها **لا يعرف متى فشلت**، فيبقى المهاجم مدة طويلة دون اكتشاف، وهي بالضبط مرحلة **Maintaining Access** التي يختبرها الاختراق الأخلاقي (الجلسة 9).\n\n### 2) IDS مقابل IPS (الشكل 1)\n| | **IDS** (Intrusion Detection System) | **IPS** (Intrusion Prevention System) |\n|---|---|---|\n| **الموقع** | **خارج المسار (out-of-band)**: يحلل **نسخة مرآة** من الحركة | **داخل المسار (inline)**: كل الحركة تمر عبره |\n| **القدرة** | **يُنذر فقط**، لا يحجب شيئاً (سلبي) | **يحجب/يُسقط** الحركة الخبيثة **في الوقت الحقيقي** قبل وصولها |\n| **أثر الإنذار الكاذب (FP)** | إنذارات مزعجة فقط، **لا يعطل** العمل | **يُسقط حركة شرعية** |\n\n- **الموقع في الشبكة** هو ما يفرق بينهما جوهرياً.\n- **لماذا IoT حذر من IPS؟** إنذار كاذب قد يجعل IPS **يُسقط بيانات حساس حرجة للسلامة** (IoT يتحكم في عمليات فيزيائية). في IT العادي الـ FP إزعاج، في IoT الصناعي قد يفقد نظام سلامة **مراقبته الحرجة**. لذلك كثير من النشرات الصناعية تشغل **IDS في وضع الكشف فقط** وتقبل استجابة أبطأ مقابل إزالة خطر **التوفر**.\n- **ربط بـ CIA:** IPS يُنشر لحماية **السرية والسلامة (integrity)**، لكن IPS عدواني أو سيئ الضبط يخرق **التوفر (Availability)** بحجب حركة شرعية.\n\n**مثال: كشف الحركة الجانبية (lateral movement):** في حالة **الكاميرا المخترقة** (الجلسة 1، شبكة مسطحة)، **NIDS** يراقب حركة **east-west** (بين الأجهزة الداخلية، لا فقط **north-south** نحو الإنترنت) سيلاحظ كاميرا خط أساسها الوحيد هو التواصل مع **السحابة**، فجأة تتصل **بواجهة إدارة الموجّه** ← **شذوذ** حتى لو لم يطابق أي توقيع. المراقبة **الداخلية** مهمة مثل مراقبة **المحيط**. ويمكن ربط هذا الشذوذ بتقنية **lateral movement** في **MITRE ATT&CK** (الجلسة 9) للتأكد من تغطية الكشف.\n\n### 3) Network-based مقابل Host-based\n| | **NIDS/NIPS** | **HIDS/HIPS** |\n|---|---|---|\n| **أين** | عند **نقطة اختناق** (غالباً **البوابة**) | على **الجهاز نفسه** |\n| **ماذا يراقب** | حركة الشبكة | **استدعاءات النظام، سلامة الملفات، سلوك العمليات** |\n| **ميزة** | **لا برنامج** على الأجهزة المقيدة ← مناسب لـ IoT | يرى اختراقاً **لا يولد حركة شبكة شاذة** |\n| **عيب** | لا يرى ما يحدث داخل الجهاز | **كلفة موارد** لا تتحملها معظم أجهزة IoT |\n\n- لذلك **المراقبة الشبكية عند البوابة** تهيمن عملياً على كشف الاختراق في IoT.\n\n### 4) طرق الكشف: Signature مقابل Anomaly\n| | **Signature-based** | **Anomaly-based** |\n|---|---|---|\n| **المبدأ** | قاعدة بيانات **أنماط هجمات معروفة** (تسلسلات بايت، بنى حزم، تسلسلات سلوك) ← ينذر عند **المطابقة** | يبني **خط أساس إحصائي للسلوك العادي** (حجم الحركة، توزيع البروتوكولات، أنماط الاتصال) في **فترة تدريب**، ثم ينذر عند **انحراف كبير** (إحصاء أو **ML**) **دون توقيع مسبق** |\n| **المزايا** | **FP منخفض جداً** للهجمات المعروفة؛ **رخيص حسابياً**؛ الإنذار **قابل للتنفيذ فوراً** (يسمي الهجمة) | يكشف هجمات **جديدة** بلا توقيع، منها **zero-day** |\n| **العيوب** | **أعمى** عن الهجمات الجديدة (ثغرة غير معلنة)؛ يحتاج **تحديثاً مستمراً** لقاعدة التواقيع (عبء مثل **إدارة الترقيعات**، الجلسة 1) | **FP كثير** حين يتغير السلوك الشرعي (تحديث firmware، ذروة استعمال حقيقية)؛ يحتاج **فترة تدريب ممثلة**؛ مهاجم **صبور** يغير سلوكه **تدريجياً** فيزيح خط الأساس نفسه |\n\n- **مثال العدادات الذكية:** IDS دُرّب شهراً كانت فيه أسعار الطاقة **منخفضة بشكل غير عادي**. حين ترتفع الأسعار ويتغير الاستهلاك الشرعي ← **موجة إنذارات كاذبة**. **الافتراض الأساسي** لـ anomaly: أن فترة التدريب **تمثل كل السلوك الشرعي المستقبلي**، وهو افتراض يُخرق كثيراً ← فترات تدريب **أطول وأكثر تمثيلاً** أو **إعادة تدريب دورية**.\n\n**النهج الهجين (Hybrid):** الأنظمة الناضجة تشغّل **الاثنين**: signature تعالج الحجم الكبير من الهجمات **المعروفة** برخص ودقة، و anomaly مخصصة لما لا تستطيع التواقيع كشفه **بنيوياً** (الأنماط الجديدة)، مع العلم أن إنذارات anomaly تحتاج **فرزاً بشرياً أدق**.\n\n### 5) مسار الكشف التشغيلي (Detection pipeline)\n1. **Collection** (جمع البيانات الخام): network taps، سجلات المضيف، سجلات التطبيقات.\n2. **Normalization**: تحويل صيغ السجلات المختلفة إلى **مخطط موحد**.\n3. **Correlation**: وظيفة **SIEM**: ربط الأحداث المرتبطة عبر المصادر.\n4. **Alerts**: الإنذارات الناتجة.\n5. **Triage**: فرز بشري (أو طبقة فرز **آلية أولية** متزايدة) لفصل الحوادث الحقيقية عن الكاذبة قبل **التصعيد** للاستجابة.\n\n- **لماذا Normalization مُستهان بها؟** IoT يولد سجلات بصيغ كثيرة: **syslog** من البوابة، **JSON** من API السحابة، صيغة **ثنائية خاصة** من لوحة إدارة المورّد. يجب تحويلها إلى مخطط مشترك (أسماء حقول وصيغ **وقت** موحدة) قبل أي ربط أو كشف ← جهد هندسي كبير هو غالباً **عنق الزجاجة الحقيقي**، لا خوارزميات الكشف.\n\n### 6) قياس أداء الكشف\n- **TP** (true positive): هجوم حقيقي **تم الإنذار به**. **FP** (false positive): نشاط شرعي **أُنذر به خطأً**. **FN** (false negative): هجوم حقيقي **فات** تماماً.\n\n$$\\text{Precision}=\\frac{TP}{TP+FP},\\qquad \\text{Recall}=\\frac{TP}{TP+FN}$$\n\n- **Precision** = كم **يُوثق** بالإنذار حين يظهر. **Recall** = أي **نسبة من الهجمات الحقيقية** تُكشف أصلاً.\n- **المفاضلة:** خفض **العتبة** (حساسية أكبر) ← **recall يرتفع** و **precision ينخفض**، والعكس؛ عموماً لا إعداد يعظّم الاثنين. فريق غارق في FP قد **يرفع العتبة عمداً** ويقبل بعض الهجمات الفائتة مقابل حجم إنذارات يمكن مراجعته جيداً.\n- **مثال الدرس:** SIEM يولد **10,000** إنذار يومياً، المؤكد منها **12** فقط ← precision ≈ $12/10000 = 0.12\\%$ ← **Alert fatigue (إرهاق الإنذارات)**: المحللون يفترضون أن أي إنذار كاذب، فيُرفض حادث حقيقي بسرعة. الخطر ليس وقتاً ضائعاً فقط بل **هجوم حقيقي مدفون** بين آلاف الإنذارات. العلاج في مراكز SOC الناضجة: **فرز متدرج (tiered triage)**: تصنيف أولي سريع، تصعيد جزء مُصفى فقط لكبار المحللين، و**مراجعة دفعية** لإنذارات anomaly منخفضة الثقة.\n\n### 7) الاستجابة للحوادث: دورة NIST (الشكل 2)\n| المرحلة | ماذا تعني |\n|---|---|\n| **1. Preparation** | إعداد **playbooks**، الأدوات، وتدريب الفريق **قبل** أي حادث |\n| **2. Detection & Analysis** | **تأكيد** أن الحدث حادث فعلاً وتحديد **نطاقه** (أي أنظمة، أي بيانات، كيف دخل المهاجم) |\n| **3. Containment, Eradication & Recovery** | **الحد** من الضرر، **إزالة** موطئ قدم المهاجم والسبب الجذري، و**استعادة** التشغيل الطبيعي |\n| **4. Post-Incident Activity** | مراجعة منظمة لـ**الدروس المستفادة** تغذي **Preparation** من جديد |\n\n- الدورة **مستمرة** لا خطية: كل حادث يقوي التحضير القادم. و**الجنائيات** (الجلسة 11) توفر الأدلة للمرحلتين **2 و 3**.\n- **IoT مختلف:** الـ IT يعزل الجهاز المخترق **فوراً** افتراضياً. لكن جهاز IoT يتحكم في **عملية فيزيائية** (مشغل صناعي، جهاز طبي): العزل الفوري قد يسبب **ضرراً فيزيائياً** أكبر من الاختراق (صمام يبقى مفتوحاً، محرك يعمل دون حلقة تحكم). لذا: **playbooks منفصلة واعية بالعملية الفيزيائية** تفرق أصول **IT** (العزل آمن غالباً) عن أصول **OT** (الاحتواء منسق مع **إجراءات إيقاف آمن**)، وغالباً مع **خبير سلامة العمليات** بجانب فريق الأمن.\n\n### 8) أدوات تحليل الاختراق\n| الأداة | الفئة | الغرض |\n|---|---|---|\n| **Wireshark** | Packet analysis | فحص **عميق على مستوى البروتوكول** للحركة الملتقطة (للاختبار في الجلسة 9 وللكشف هنا) |\n| **Snort / Suricata** | **Signature-based** IDS/IPS | محركات **مفتوحة المصدر** تطابق الحركة مع **قواعد تواقيع** محدثة باستمرار |\n| **Darktrace** | **Anomaly-based** detection | منصة تجارية تستعمل **ML** لبناء خطوط أساس سلوكية وكشف الانحرافات |\n| **SIEM** (مثل **Splunk**) | Log aggregation & correlation | **مركزة السجلات** من مصادر كثيرة للتحليل المترابط، الإنذار، والبحث على نطاق واسع |\n| **CrowdStrike Falcon** | Endpoint detection & response (EDR) | مراقبة واستجابة **على المضيف**، أساساً لـ**البوابات والخوادم** لا للحساسات المقيدة |\n\n### 9) الذكاء الاصطناعي في تحليل الاختراق\n- **ML محرك anomaly detection الحديث** (منه Darktrace): غالباً تقنيات **غير مراقبة (unsupervised)** تبني خط أساس **متعدد الأبعاد** عبر خصائص حركة كثيرة معاً، لا **عتبة واحدة**. فيكشف شذوذاً **خفياً متعدد الخصائص** (حجم الحركة عادي لكن **وجهاتها** تغيرت قليلاً). مثال مألوف: **impossible travel**: دخول من بلد ثم دخول من بلد بعيد **بعد وقت قصير جداً**.\n- **سلاح ذو حدين:** المهاجمون يستعملون **adversarial ML** لتشكيل حركتهم الخبيثة لتبدو «عادية» إحصائياً ← نموذج الكشف نفسه **هدف** يحتاج **حماية وإعادة تدريب دورية**.\n- **نشر كشف بالـ AI** = **التزام تشغيلي مستمر** لا قرار تقني لمرة واحدة: إعادة تدريب على بيانات جديدة، مراقبة **تدهور أداء النموذج**، واعتباره أصلاً قد يدرسه الخصم. نفس عبء **إدارة الشهادات** (الجلسة 6) و**تحديث التواقيع**.\n- **الكشف احتمالي لا مطلق:** لا IDS يضمن كشف كل هجوم (تقنية جديدة، خصم صبور تحت العتبة، مهاجم يدرس نموذجك). لذلك يبقى **defense in depth** ضرورياً: الكشف يقلل **احتمال ومدة** الاختراق غير المكتشف، لكنه لا يلغي الوقاية (الجلسات 2–8) ولا قدرة الاستجابة والجنائيات.\n\n<span class=\"label-extra\">توضيح إضافي</span>\n\n### 10) مثال حساب كامل (للتدريب)\n- خلال أسبوع: **TP = 40** هجوماً كُشف، **FP = 10** إنذارات كاذبة، **FN = 20** هجوماً فات.\n- $\\text{Precision} = \\dfrac{40}{40+10} = \\dfrac{40}{50} = 0.80 = 80\\%$ ← 8 من كل 10 إنذارات حقيقية.\n- $\\text{Recall} = \\dfrac{40}{40+20} = \\dfrac{40}{60} \\approx 0.667 = 66.7\\%$ ← نكشف ثلثي الهجمات فقط.\n- **انتبه:** **TN** (نشاط عادي لم يُنذر به) **لا يدخل** في أي من الصيغتين.\n- **حيلة الحفظ:** Precision مقامها **ما أنذرنا به** (TP+FP)؛ Recall مقامها **ما كان هجوماً فعلاً** (TP+FN).\n\n### 11) ربط بامتحان 2025/26\n- **دور IDS في IoT:** يراقب الحركة ونشاط النظام، **يكشف** الأنماط المشبوهة (signature/anomaly)، **يُنذر** دون حجب، ويعمل غالباً عند **البوابة** (NIDS) لأن الأجهزة مقيدة.\n- **MQTT عادي مقابل DoS:** في الهجوم يرتفع **CPU** الوسيط (broker) و**التأخير (latency)** وتنخفض **التوفرية**؛ anomaly IDS يكشف **الانحراف عن خط الأساس** (عدد الرسائل/الاتصالات في الثانية). هذا فهم عام مبني على الدرس، والأرقام الدقيقة في الحل النموذجي **وصفية** لا مقيسة.\n"
+ },
+ "example": {
+  "title": "مثال محلول: IDS لشبكة عدادات ذكية",
+  "src": "course",
+  "md": "**المسألة (مبنية على أمثلة الدرس):** شركة كهرباء تريد كشف الاختراق في 5,000 عداد ذكي تتصل عبر بوابات. خلال شهر الاختبار: النظام أنذر **250** مرة، تبين أن **200** منها هجمات حقيقية، وفاتته **50** هجمة.\n(1) IDS أم IPS؟ (2) NIDS أم HIDS؟ (3) signature أم anomaly؟ (4) احسب precision و recall. (5) ماذا يحدث إن دُرّب النموذج في شهر غير عادي؟\n\n**الحل:**\n1. **IDS في وضع الكشف فقط** (أو IPS بحذر شديد): إنذار كاذب في IPS قد **يُسقط قراءات شرعية** ← خطر على **التوفر**.\n2. **NIDS عند البوابات:** العدادات مقيدة لا تتحمل **HIDS**.\n3. **Hybrid:** signature (مثل **Snort/Suricata**) للهجمات المعروفة برخص، و anomaly (مثل **Darktrace**) للجديدة مع فرز بشري.\n4. TP = 200، FP = 250 − 200 = **50**، FN = **50**:\n   - $\\text{Precision} = 200/(200+50) = 0.80$\n   - $\\text{Recall} = 200/(200+50) = 0.80$\n5. **موجة FP** حين يتغير السلوك الشرعي (مثلاً ارتفاع الأسعار) ← **فترة تدريب أطول وممثلة** أو **إعادة تدريب دورية**.\n\n**الدرس:** في IoT، **التوفر والسلامة** يوجهان اختيار IDS/IPS، والأرقام تُقرأ دائماً بالصيغتين معاً."
+ },
+ "diagrams": [
+  {
+   "kind": "steps",
+   "caption": "مسار الكشف التشغيلي",
+   "nodes": [
+    {
+     "t": "Collection",
+     "d": "network taps, host logs, app logs"
+    },
+    {
+     "t": "Normalization",
+     "d": "common schema, timestamps"
+    },
+    {
+     "t": "Correlation (SIEM)",
+     "d": "link related events"
+    },
+    {
+     "t": "Alerts",
+     "d": "raised for analysts"
+    },
+    {
+     "t": "Triage",
+     "d": "analysts / automated first layer"
+    },
+    {
+     "t": "Incident response",
+     "d": "escalation"
+    }
+   ]
+  },
+  {
+   "kind": "cycle",
+   "caption": "دورة NIST للاستجابة للحوادث (الشكل 2)",
+   "nodes": [
+    {
+     "t": "1. Preparation",
+     "d": "playbooks, tooling, training"
+    },
+    {
+     "t": "2. Detection & Analysis",
+     "d": "confirm and scope"
+    },
+    {
+     "t": "3. Containment, Eradication & Recovery",
+     "d": "stop, remove cause, restore"
+    },
+    {
+     "t": "4. Post-Incident Activity",
+     "d": "lessons learned → preparation"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "term": "Prevention / Detection / Response",
+   "ar": "الوقاية / الكشف / الاستجابة"
+  },
+  {
+   "term": "IDS",
+   "ar": "نظام كشف التسلل: خارج المسار، يُنذر فقط"
+  },
+  {
+   "term": "IPS",
+   "ar": "نظام منع التسلل: داخل المسار، يحجب في الوقت الحقيقي"
+  },
+  {
+   "term": "Inline / Out-of-band",
+   "ar": "داخل مسار الحركة / على نسخة مرآة"
+  },
+  {
+   "term": "East-west traffic",
+   "ar": "حركة بين الأجهزة الداخلية"
+  },
+  {
+   "term": "North-south traffic",
+   "ar": "حركة بين الشبكة الداخلية والإنترنت"
+  },
+  {
+   "term": "Lateral movement",
+   "ar": "تنقل المهاجم من جهاز مخترق إلى أجهزة أخرى داخلياً"
+  },
+  {
+   "term": "NIDS / HIDS",
+   "ar": "كشف شبكي عند البوابة / كشف على الجهاز نفسه"
+  },
+  {
+   "term": "Signature-based detection",
+   "ar": "مطابقة مع قاعدة أنماط هجمات معروفة"
+  },
+  {
+   "term": "Anomaly-based detection",
+   "ar": "كشف الانحراف عن خط أساس للسلوك العادي"
+  },
+  {
+   "term": "Baseline",
+   "ar": "خط الأساس: السلوك العادي المتعلم في فترة التدريب"
+  },
+  {
+   "term": "Zero-day",
+   "ar": "ثغرة غير معلنة لا توقيع لها"
+  },
+  {
+   "term": "SIEM",
+   "ar": "منصة جمع السجلات وربطها والإنذار"
+  },
+  {
+   "term": "Normalization",
+   "ar": "توحيد صيغ السجلات في مخطط مشترك"
+  },
+  {
+   "term": "Triage",
+   "ar": "فرز الإنذارات لفصل الحقيقي عن الكاذب"
+  },
+  {
+   "term": "TP / FP / FN",
+   "ar": "هجوم كُشف / إنذار كاذب / هجوم فات"
+  },
+  {
+   "term": "Precision / Recall",
+   "ar": "دقة الإنذار / نسبة الهجمات المكشوفة"
+  },
+  {
+   "term": "Alert fatigue",
+   "ar": "إرهاق المحللين من كثرة الإنذارات الكاذبة"
+  },
+  {
+   "term": "Playbook",
+   "ar": "دليل إجراءات مكتوب مسبقاً للاستجابة"
+  },
+  {
+   "term": "EDR",
+   "ar": "كشف واستجابة على المضيف (مثل CrowdStrike Falcon)"
+  },
+  {
+   "term": "Impossible travel",
+   "ar": "دخول من مكانين متباعدين في وقت لا يسمح بالتنقل"
+  },
+  {
+   "term": "Adversarial ML",
+   "ar": "تشكيل الهجوم ليخدع نموذج الكشف"
+  }
+ ],
+ "memorize": [
+  {
+   "id": "m1",
+   "title": "العمليات الثلاث",
+   "count": "3 تعريفات",
+   "remember": "- **Prevention:** تقليل احتمال النجاح (الجلسات 2–8).\n- **Detection:** علامات تجاوز الوقاية أو اختراق **جارٍ**.\n- **Response:** أعمال منظمة **بعد التأكيد**: احتواء ومعالجة.\n- الكشف ضروري لأن **لا ضابط كامل** (defense in depth).",
+   "exam": "Intrusion analysis is organized around three processes. Prevention reduces the likelihood of a successful intrusion (encryption, authentication, access control, data protection). Detection identifies signs that a prevention control has been bypassed or that an intrusion is underway, by analysing network traffic and system activity. Response is the organized set of actions taken once an intrusion is detected and confirmed, to contain and remediate it. Detection is needed because no prevention control is perfect.",
+   "hook": "**أقفال، كاميرات، فريق تدخل**.",
+   "one": "نمنع، نكتشف ما فات، ثم نستجيب."
+  },
+  {
+   "id": "m2",
+   "title": "IDS مقابل IPS",
+   "count": "مقارنة + IoT",
+   "remember": "- **IDS:** out-of-band، **نسخة مرآة**، **ينذر فقط**؛ FP = ضجيج.\n- **IPS:** **inline**، **يحجب** في الوقت الحقيقي؛ FP = **إسقاط حركة شرعية**.\n- IoT الصناعي: IPS قد يسقط بيانات سلامة ← خطر على **Availability** ← غالباً **IDS detection-only**.",
+   "exam": "An IDS monitors traffic or system activity, usually a mirrored copy, and raises alerts on suspicious patterns but blocks nothing. An IPS sits inline in the traffic path and can block or drop malicious traffic in real time. Placement is the fundamental difference. In IoT, an IPS false positive may drop legitimate safety-critical telemetry, violating availability, so many industrial deployments run IDS in detection-only mode, accepting slower response.",
+   "hook": "**IDS يصرخ، IPS يغلق الباب**.",
+   "one": "IDS يراقب نسخة وينذر، IPS في المسار ويحجب."
+  },
+  {
+   "id": "m3",
+   "title": "NIDS مقابل HIDS",
+   "count": "مقارنة",
+   "remember": "- **NIDS:** عند **البوابة**، بلا برنامج على الجهاز ← مناسب لـ IoT.\n- **HIDS:** على الجهاز: system calls، **سلامة الملفات**، العمليات؛ يرى ما لا يظهر في الشبكة لكن **مكلف**.\n- مراقبة **east-west** تكشف **lateral movement**.",
+   "exam": "A network-based system (NIDS/NIPS) monitors traffic at a chokepoint, typically the gateway, and requires no software on constrained devices, which suits IoT. A host-based system (HIDS/HIPS) runs on the device itself and monitors system calls, file integrity and process behaviour, detecting compromises that produce no anomalous traffic, but at a resource cost most constrained IoT devices cannot afford; gateway-level network monitoring therefore dominates IoT. Monitoring east-west traffic detects lateral movement.",
+   "hook": "**N عند الباب، H داخل الغرفة**.",
+   "one": "الشبكي عند البوابة رخيص، والمضيفي يرى أعمق لكنه مكلف."
+  },
+  {
+   "id": "m4",
+   "title": "Signature مقابل Anomaly + Hybrid",
+   "count": "مقارنة + مزايا/عيوب",
+   "remember": "- **Signature:** أنماط معروفة؛ **FP منخفض**، رخيص، إنذار يسمي الهجمة؛ **أعمى عن zero-day**، تحديث مستمر.\n- **Anomaly:** خط أساس + انحراف؛ يكشف **الجديد/zero-day**؛ **FP كثير**، تدريب ممثل، مهاجم صبور يزيح الأساس.\n- **Hybrid:** signature للحجم المعروف، anomaly للجديد + فرز بشري.",
+   "exam": "Signature-based detection matches traffic or activity against a database of known attack patterns: very low false positives for known attacks, cheap, and directly actionable, but blind to novel attacks and dependent on continuous updates. Anomaly-based detection learns a statistical baseline of normal behaviour during training and flags significant deviations: it can detect novel and zero-day attacks, but is prone to false positives when legitimate behaviour shifts, needs a representative training period, and can be evaded by gradual change. Mature deployments combine both.",
+   "hook": "**صور اللصوص المعروفين مقابل حارس يعرف العادي**.",
+   "one": "التوقيع للمعروف بدقة، والشذوذ للجديد بإنذارات أكثر."
+  },
+  {
+   "id": "m5",
+   "title": "مسار الكشف",
+   "count": "5 مراحل",
+   "remember": "**Collection ← Normalization ← Correlation (SIEM) ← Alerts ← Triage** ← تصعيد للاستجابة.\n- **Normalization** غالباً **عنق الزجاجة** (syslog، JSON، صيغ ثنائية خاصة).",
+   "exam": "The detection pipeline is: raw data collection (network taps, host logs, application logs), normalization into a consistent schema, correlation of related events across sources (the SIEM function), alert generation, and triage by human analysts or an automated first layer to separate genuine incidents from false positives before escalation to incident response. Normalization of heterogeneous IoT log formats is frequently the real bottleneck.",
+   "hook": "**اجمع، وحّد، اربط، أنذر، افرز**.",
+   "one": "من السجلات الخام إلى حادث مؤكد عبر خمس خطوات."
+  },
+  {
+   "id": "m6",
+   "title": "Precision و Recall",
+   "count": "صيغتان + مفاضلة",
+   "remember": "- $\\text{Precision}=TP/(TP+FP)$ ← الثقة في الإنذار.\n- $\\text{Recall}=TP/(TP+FN)$ ← نسبة الهجمات المكشوفة.\n- عتبة أخفض ← recall ↑، precision ↓.\n- 12/10,000 = **0.12%** ← **alert fatigue** ← tiered triage.",
+   "exam": "A true positive is a genuine attack correctly flagged, a false positive is legitimate activity flagged as an attack, and a false negative is a missed attack. Precision = TP/(TP+FP) measures how trustworthy a raised alert is; Recall = TP/(TP+FN) measures the fraction of actual attacks caught. Lowering the alert threshold usually raises recall and lowers precision. Very low precision, such as 12 genuine incidents in 10,000 alerts (0.12%), causes alert fatigue, mitigated by tiered triage.",
+   "hook": "**Precision: من أنذرنا بهم؛ Recall: من كانوا هجوماً فعلاً**.",
+   "one": "الدقة ثقة الإنذار، والاستدعاء نسبة ما كشفناه."
+  },
+  {
+   "id": "m7",
+   "title": "دورة NIST للاستجابة",
+   "count": "4 مراحل",
+   "remember": "1. **Preparation** (playbooks، أدوات، تدريب)\n2. **Detection & Analysis** (تأكيد + نطاق)\n3. **Containment, Eradication & Recovery**\n4. **Post-Incident Activity** (دروس ← التحضير)\n- **دورية** لا خطية.",
+   "exam": "The NIST incident response lifecycle has four phases: Preparation (playbooks, tooling and trained personnel before any incident); Detection and Analysis (confirming that an event is an incident and determining its scope: systems, data, entry point); Containment, Eradication and Recovery (limiting damage, removing the attacker's foothold and root cause, restoring normal operation); and Post-Incident Activity (a structured lessons-learned review that feeds back into Preparation, making the process cyclical).",
+   "hook": "**استعد، اكتشف، احتوِ، تعلّم**.",
+   "one": "أربع مراحل في دورة، والدروس تعود للتحضير."
+  },
+  {
+   "id": "m8",
+   "title": "الاحتواء في IoT",
+   "count": "قاعدة + حل",
+   "remember": "- IT: **عزل فوري** افتراضياً.\n- IoT/OT: العزل قد يترك **صماماً مفتوحاً** أو **محركاً بلا تحكم** ← ضرر فيزيائي.\n- الحل: **playbooks منفصلة** IT/OT + **إيقاف آمن** + **خبير سلامة العمليات**.",
+   "exam": "Standard IT incident response often isolates a compromised host immediately. For an IoT device controlling a physical process, immediate isolation may leave the process in an unsafe state, such as a valve left open or a motor running without its control loop, causing more harm than the intrusion. IoT organizations therefore need separate, physical-process-aware playbooks that distinguish IT assets from OT assets, coordinate containment with safe shutdown procedures and involve a process-safety expert.",
+   "hook": "**لا تقطع السلك والصمام مفتوح**.",
+   "one": "في IoT نحتوي بإيقاف آمن لا بقطع فوري."
+  },
+  {
+   "id": "m9",
+   "title": "الأدوات",
+   "count": "5",
+   "remember": "- **Wireshark:** تحليل الحزم.\n- **Snort/Suricata:** IDS/IPS **signature** مفتوح المصدر.\n- **Darktrace:** **anomaly** بالـ ML.\n- **SIEM (Splunk):** تجميع وربط السجلات.\n- **CrowdStrike Falcon:** **EDR** للبوابات والخوادم.",
+   "exam": "Intrusion analysis tools: Wireshark (deep protocol-level packet analysis), Snort and Suricata (open-source signature-based IDS/IPS engines with continuously updated rule sets), Darktrace (commercial anomaly-based detection using machine-learning behavioural baselines), SIEM platforms such as Splunk (log aggregation, correlation, alerting and search at scale), and CrowdStrike Falcon (endpoint detection and response, mainly for gateways and servers rather than constrained sensors).",
+   "hook": "**W-S-D-S-C**: نرى، نطابق، نشذ، نجمع، نحمي المضيف.",
+   "one": "أداة لكل وظيفة: حزم، تواقيع، شذوذ، سجلات، مضيف."
+  },
+  {
+   "id": "m10",
+   "title": "AI في الكشف",
+   "count": "3 أفكار",
+   "remember": "- **Unsupervised ML** + خط أساس **متعدد الأبعاد** ← شذوذ خفي؛ **impossible travel**.\n- **Adversarial ML** ← النموذج نفسه هدف ← **إعادة تدريب ومراقبة**.\n- **الكشف احتمالي** ← defense in depth يبقى ضرورياً.",
+   "exam": "Modern anomaly detection, as in Darktrace, typically uses unsupervised machine learning to build a multi-dimensional behavioural baseline and flag statistically significant deviations, catching subtle multi-feature anomalies such as impossible travel. Attackers can use adversarial machine learning to make malicious traffic look normal, so a detection model must be protected, monitored and periodically retrained: it is an ongoing operational commitment. Detection is probabilistic, not absolute, so defense in depth remains essential.",
+   "hook": "**النموذج يحرسك، ومن يحرس النموذج؟**",
+   "one": "الـ ML يكشف الخفي، لكنه هدف يحتاج صيانة، والكشف ليس مضموناً."
+  }
+ ],
+ "mistakes": [
+  "قول إن IDS **يحجب** الهجمات: IDS **ينذر فقط**؛ الحجب عمل **IPS** (inline).",
+  "قول إن الفرق بين IDS و IPS هو **طريقة الكشف**: الفرق الجوهري **الموقع في الشبكة** وقدرة الحجب.",
+  "قول إن IPS العدواني يخرق **السرية**: الخطر على **التوفر** (حجب حركة شرعية).",
+  "قول إن signature يكشف **zero-day**: لا، هو **أعمى** عن الجديد؛ anomaly هو الذي قد يكشفه.",
+  "عكس الصيغتين: Precision مقامها **TP+FP**، Recall مقامها **TP+FN**؛ و **TN** لا يدخل.",
+  "ترتيب دورة NIST خطأ، أو نسيان أنها **دورية** (Post-incident يعود للتحضير).",
+  "تطبيق «اعزل فوراً» على متحكم صناعي: قد يسبب **ضرراً فيزيائياً**؛ يجب **إيقاف آمن**.",
+  "اعتبار نشر نموذج ML **قراراً لمرة واحدة**: يحتاج **إعادة تدريب** لأن الخصم يدرسه."
+ ],
+ "think": [
+  {
+   "q": "قارن مفاضلة IPS مع ثلاثية CIA (الجلسة 1). أي ضلع يخاطر IPS العدواني بخرقه وهو يحاول حماية ضلع آخر؟",
+   "a": "**التوفر (Availability).** يُنشر IPS لحماية **السرية والسلامة** بحجب حركة المهاجم، لكن IPS عدوانياً أو سيئ الضبط يحجب **حركة شرعية** يخطئ في تصنيفها، وفي IoT هذا ليس إزعاجاً فقط بل قد يكون **خطيراً**."
+  },
+  {
+   "q": "IDS لعدادات ذكية دُرّب شهراً كانت فيه الأسعار منخفضة بشكل غير عادي، ثم ارتفعت الأسعار. ماذا يحدث، وماذا يكشف عن افتراض anomaly الأساسي؟",
+   "a": "**موجة إنذارات كاذبة**: التحول الشرعي يبدو شاذاً مقارنة بخط أساس ضيق. الافتراض: أن فترة التدريب **تمثل كل السلوك الشرعي المستقبلي**، وهو يُخرق كثيراً ← تدريب **أطول وممثل** أو **إعادة تدريب دورية**."
+  },
+  {
+   "q": "SIEM يولد 10,000 إنذار يومياً، المؤكد منها 12. ما الخطر التشغيلي؟",
+   "a": "**Alert fatigue:** precision ≈ 0.12%، فيفترض المحللون أن كل إنذار كاذب، فيُرفض **حادث حقيقي** بسرعة: هجوم مدفون بين الآلاف. العلاج: **tiered triage**، تصعيد جزء مُصفى لكبار المحللين، ومراجعة **دفعية** للإنذارات منخفضة الثقة."
+  },
+  {
+   "q": "playbook مكتوب للـ IT يقول «افصل أي مضيف مخترق فوراً». لماذا تطبيقه أعمى على متحكم IoT صناعي خطير؟",
+   "a": "الفصل قد يوقف عملية فيزيائية **في حالة غير آمنة** (صمام مفتوح، محرك بلا حلقة تحكم) فيسبب ضرراً أكبر من الاختراق. الحل: **playbooks منفصلة** تفرق **IT** (العزل آمن غالباً) عن **OT** (احتواء منسق مع **إيقاف آمن**)."
+  },
+  {
+   "q": "فريق نشر نموذج anomaly ولم يعد تدريبه أبداً؛ بعد 6 أشهر تهرب مهاجم بتقنيات adversarial مصممة ضد النموذج نفسه. ماذا يعني «نشر كشف بالـ AI»؟",
+   "a": "**التزام تشغيلي مستمر** لا قرار تقني لمرة واحدة: إعادة تدريب على بيانات جديدة، مراقبة **تدهور النموذج**، واعتباره أصلاً قد يستهدفه الخصم، مثل عبء **إدارة الشهادات** وتحديث **التواقيع**."
+  }
+ ],
+ "check": [
+  {
+   "id": "sec-10-q1",
+   "type": "mcq",
+   "q": "Which statement best distinguishes an IDS from an IPS?",
+   "options": [
+    "An IDS uses signatures, an IPS uses anomalies",
+    "An IDS analyses a copy of traffic and only alerts; an IPS is inline and can block",
+    "An IDS runs on hosts, an IPS runs on gateways",
+    "An IDS is commercial, an IPS is open source"
+   ],
+   "answer": 1,
+   "explain": "الموقع (out-of-band مقابل inline) وقدرة الحجب."
+  },
+  {
+   "id": "sec-10-q2",
+   "type": "mcq",
+   "q": "An aggressive IPS in an industrial IoT network mainly risks violating which CIA property?",
+   "options": [
+    "Confidentiality",
+    "Integrity",
+    "Availability",
+    "Non-repudiation"
+   ],
+   "answer": 2,
+   "explain": "حجب حركة شرعية = خرق التوفر."
+  },
+  {
+   "id": "sec-10-q3",
+   "type": "tf",
+   "q": "A false positive in an IDS drops legitimate traffic.",
+   "answer": false,
+   "explain": "خطأ: IDS ينذر فقط؛ الإسقاط في IPS."
+  },
+  {
+   "id": "sec-10-q4",
+   "type": "mcq",
+   "q": "Why does gateway-level network monitoring dominate IoT intrusion detection?",
+   "options": [
+    "Host-based systems cannot detect anything",
+    "Constrained devices cannot afford host-based monitoring software",
+    "Gateways never see device traffic",
+    "Signatures only work on gateways"
+   ],
+   "answer": 1,
+   "explain": "HIDS مكلف للأجهزة المقيدة؛ NIDS لا يحتاج برنامجاً عليها."
+  },
+  {
+   "id": "sec-10-q5",
+   "type": "mcq",
+   "q": "A camera that normally talks only to its cloud backend suddenly connects to the router's admin interface. This is best detected by monitoring:",
+   "options": [
+    "North-south traffic only",
+    "East-west traffic",
+    "The camera's battery level",
+    "DNS records"
+   ],
+   "answer": 1,
+   "explain": "حركة داخلية بين الأجهزة = lateral movement."
+  },
+  {
+   "id": "sec-10-q6",
+   "type": "mcq",
+   "q": "Which is a disadvantage of signature-based detection?",
+   "options": [
+    "High false-positive rate",
+    "Expensive to compute",
+    "Blind to novel (zero-day) attacks",
+    "Needs a training period"
+   ],
+   "answer": 2,
+   "explain": "لا توقيع للجديد."
+  },
+  {
+   "id": "sec-10-q7",
+   "type": "tf",
+   "q": "Anomaly-based detection can detect zero-day attacks without any pre-existing signature.",
+   "answer": true,
+   "explain": "صحيح: لأنها تسبب انحرافاً عن خط الأساس."
+  },
+  {
+   "id": "sec-10-q8",
+   "type": "mcq",
+   "q": "A patient attacker changes behaviour very gradually. Which method is most vulnerable to this?",
+   "options": [
+    "Signature-based",
+    "Anomaly-based",
+    "Write-blocking",
+    "Hashing"
+   ],
+   "answer": 1,
+   "explain": "التغير التدريجي يزيح خط الأساس المتعلم."
+  },
+  {
+   "id": "sec-10-q9",
+   "type": "mcq",
+   "q": "In the detection pipeline, which step converts syslog, JSON and proprietary formats into a common schema?",
+   "options": [
+    "Collection",
+    "Normalization",
+    "Correlation",
+    "Triage"
+   ],
+   "answer": 1,
+   "explain": "Normalization، وهي غالباً عنق الزجاجة."
+  },
+  {
+   "id": "sec-10-q10",
+   "type": "mcq",
+   "q": "Correlating related events across many sources is the core function of:",
+   "options": [
+    "A write-blocker",
+    "A SIEM",
+    "Hashcat",
+    "A HIDS agent"
+   ],
+   "answer": 1,
+   "explain": "SIEM مثل Splunk."
+  },
+  {
+   "id": "sec-10-q11",
+   "type": "short",
+   "q": "An IDS raised 50 alerts; 40 were genuine attacks. It also missed 20 attacks. Compute precision and recall.",
+   "model": "TP = 40, FP = 50 − 40 = 10, FN = 20. Precision = 40/(40+10) = 0.80. Recall = 40/(40+20) ≈ 0.667."
+  },
+  {
+   "id": "sec-10-q12",
+   "type": "tf",
+   "q": "Lowering an anomaly detector's alert threshold generally increases recall and decreases precision.",
+   "answer": true,
+   "explain": "صحيح: حساسية أكبر ← كشف أكثر وإنذارات كاذبة أكثر."
+  },
+  {
+   "id": "sec-10-q13",
+   "type": "mcq",
+   "q": "Which is the correct order of the NIST incident response lifecycle?",
+   "options": [
+    "Detection → Preparation → Recovery → Lessons",
+    "Preparation → Detection & Analysis → Containment, Eradication & Recovery → Post-Incident Activity",
+    "Containment → Detection → Preparation → Post-Incident",
+    "Identification → Preservation → Collection → Presentation"
+   ],
+   "answer": 1,
+   "explain": "الخيار الأخير مراحل الجنائيات (الجلسة 11)."
+  },
+  {
+   "id": "sec-10-q14",
+   "type": "mcq",
+   "q": "Which tool is an open-source signature-based IDS/IPS?",
+   "options": [
+    "Darktrace",
+    "Suricata",
+    "Splunk",
+    "CrowdStrike Falcon"
+   ],
+   "answer": 1,
+   "explain": "Snort/Suricata؛ Darktrace = anomaly، Splunk = SIEM، Falcon = EDR."
+  },
+  {
+   "id": "sec-10-q15",
+   "type": "short",
+   "q": "Why should deploying an AI-based anomaly detector be seen as an ongoing commitment?",
+   "model": "Attackers can use adversarial machine learning to shape traffic so it looks normal to that specific model, and legitimate behaviour drifts. The model must be periodically retrained on fresh data, its performance monitored for degradation, and it must be protected as an asset an adversary may study. Detection remains probabilistic, so defense in depth is still required."
+  }
+ ],
+ "flashcards": [
+  {
+   "front": "Prevention / Detection / Response",
+   "back": "تقليل احتمال النجاح / كشف تجاوز أو اختراق جارٍ / احتواء ومعالجة بعد التأكيد"
+  },
+  {
+   "front": "IDS",
+   "back": "out-of-band، نسخة مرآة، ينذر فقط"
+  },
+  {
+   "front": "IPS",
+   "back": "inline، يحجب في الوقت الحقيقي؛ FP يُسقط حركة شرعية"
+  },
+  {
+   "front": "لماذا IoT يفضل IDS؟",
+   "back": "IPS قد يُسقط بيانات سلامة ← خطر على التوفر"
+  },
+  {
+   "front": "NIDS vs HIDS",
+   "back": "البوابة بلا برنامج على الجهاز / على الجهاز: system calls، سلامة الملفات؛ مكلف"
+  },
+  {
+   "front": "Signature-based",
+   "back": "أنماط معروفة؛ FP منخفض، رخيص؛ أعمى عن zero-day"
+  },
+  {
+   "front": "Anomaly-based",
+   "back": "خط أساس + انحراف؛ يكشف الجديد؛ FP كثير، يحتاج تدريباً ممثلاً"
+  },
+  {
+   "front": "Detection pipeline",
+   "back": "Collection → Normalization → Correlation (SIEM) → Alerts → Triage"
+  },
+  {
+   "front": "Precision / Recall",
+   "back": "TP/(TP+FP) / TP/(TP+FN)"
+  },
+  {
+   "front": "Alert fatigue",
+   "back": "12 من 10,000 = 0.12% ← رفض حادث حقيقي؛ العلاج tiered triage"
+  },
+  {
+   "front": "NIST IR lifecycle",
+   "back": "Preparation → Detection & Analysis → Containment, Eradication & Recovery → Post-Incident"
+  },
+  {
+   "front": "Snort / Darktrace / Splunk / Falcon",
+   "back": "signature IDS / anomaly ML / SIEM / EDR"
+  }
+ ],
+ "coverage": [
+  {
+   "src": "Where We Are",
+   "where": "الفكرة",
+   "ok": true
+  },
+  {
+   "src": "1 Prevention, detection, response + Example",
+   "where": "الشرح 1، للحفظ 1",
+   "ok": true
+  },
+  {
+   "src": "2 IDS vs IPS + Figure 1",
+   "where": "الشرح 2، للحفظ 2، تأكد 1، 3",
+   "ok": true
+  },
+  {
+   "src": "Example: IoT caution about IPS + Think about it (CIA)",
+   "where": "الشرح 2، فكّر 1، تأكد 2",
+   "ok": true
+  },
+  {
+   "src": "Example: lateral movement (east-west, MITRE ATT&CK)",
+   "where": "الشرح 2، تأكد 5",
+   "ok": true
+  },
+  {
+   "src": "2.1 Network-based vs host-based",
+   "where": "الشرح 3، للحفظ 3، تأكد 4",
+   "ok": true
+  },
+  {
+   "src": "3 Signature-based (definition, pros/cons)",
+   "where": "الشرح 4، للحفظ 4، تأكد 6",
+   "ok": true
+  },
+  {
+   "src": "3 Anomaly-based (definition, pros/cons) + Think about it (smart meters)",
+   "where": "الشرح 4، فكّر 2، تأكد 7، 8",
+   "ok": true
+  },
+  {
+   "src": "3.1 Hybrid approach",
+   "where": "الشرح 4، للحفظ 4",
+   "ok": true
+  },
+  {
+   "src": "3.2 Detection pipeline + normalization example",
+   "where": "الشرح 5، المخطط 1، للحفظ 5، تأكد 9، 10",
+   "ok": true
+  },
+  {
+   "src": "3.3 Precision / recall + trade-off",
+   "where": "الشرح 6، للحفظ 6، أعمق 10، تأكد 11، 12",
+   "ok": true
+  },
+  {
+   "src": "Think about it: 10,000 alerts / 12 genuine",
+   "where": "الشرح 6، فكّر 3",
+   "ok": true
+  },
+  {
+   "src": "4 NIST incident response + Figure 2",
+   "where": "الشرح 7، المخطط 2، للحفظ 7، تأكد 13",
+   "ok": true
+  },
+  {
+   "src": "Example + Think about it: IoT containment",
+   "where": "الشرح 7، للحفظ 8، فكّر 4",
+   "ok": true
+  },
+  {
+   "src": "5 Tools (table)",
+   "where": "الشرح 8، للحفظ 9، تأكد 14",
+   "ok": true
+  },
+  {
+   "src": "6 AI: unsupervised baselines, impossible travel",
+   "where": "الشرح 9، للحفظ 10",
+   "ok": true
+  },
+  {
+   "src": "6 AI: adversarial ML + Think about it",
+   "where": "الشرح 9، فكّر 5، تأكد 15",
+   "ok": true
+  },
+  {
+   "src": "Closing note: detection is probabilistic",
+   "where": "الشرح 9",
+   "ok": true
+  },
+  {
+   "src": "Session Summary",
+   "where": "الفكرة",
+   "ok": true
+  }
+ ],
+ "sourceNotes": [
+  "الدرس لا يعطي مثالاً عددياً لحساب precision و recall غير 12/10,000؛ الأمثلة العددية الأخرى (40/10/20 و 200/50/50) **توضيح إضافي** للتدريب.",
+  "تفاصيل جدول MQTT عادي/DoS في حل امتحان 2025/26 وصفية (ارتفاع CPU والتأخير وانخفاض التوفر)، ولا يوجد في درس هذه السنة جدول مماثل."
+ ],
+ "brief": {
+  "minutes": 8,
+  "idea": "الوقاية وحدها لا تكفي لأن كل ضابط قد يفشل. لذلك: **وقاية**، ثم **كشف**، ثم **استجابة**. والكشف بـ IDS أو IPS، والاستجابة بدورة NIST.",
+  "visuals": [
+   {
+    "kind": "flow",
+    "title": "مسار الكشف التشغيلي",
+    "items": [
+     {
+      "t": "Collection",
+      "d": "network taps, host logs, app logs"
+     },
+     {
+      "t": "Normalization",
+      "d": "common schema, timestamps"
+     },
+     {
+      "t": "Correlation (SIEM)",
+      "d": "link related events"
+     },
+     {
+      "t": "Alerts",
+      "d": "raised for analysts"
+     },
+     {
+      "t": "Triage",
+      "d": "analysts / automated first layer"
+     },
+     {
+      "t": "Incident response",
+      "d": "escalation"
+     }
+    ]
+   },
+   {
+    "kind": "flow",
+    "title": "دورة NIST للاستجابة للحوادث (الشكل 2)",
+    "items": [
+     {
+      "t": "1. Preparation",
+      "d": "playbooks, tooling, training"
+     },
+     {
+      "t": "2. Detection & Analysis",
+      "d": "confirm and scope"
+     },
+     {
+      "t": "3. Containment, Eradication & Recovery",
+      "d": "stop, remove cause, restore"
+     },
+     {
+      "t": "4. Post-Incident Activity",
+      "d": "lessons learned → preparation"
+     },
+     {
+      "t": "↺ 1. Preparation",
+      "d": "ثم تتكرر الدورة"
+     }
+    ]
+   }
+  ],
+  "traps": [
+   "قول إن IDS **يحجب** الهجمات: IDS **ينذر فقط**؛ الحجب عمل **IPS** (inline).",
+   "قول إن الفرق بين IDS و IPS هو **طريقة الكشف**: الفرق الجوهري **الموقع في الشبكة** وقدرة الحجب.",
+   "قول إن IPS العدواني يخرق **السرية**: الخطر على **التوفر** (حجب حركة شرعية)."
+  ],
+  "lesson": [
+   {
+    "h": "كاشف أم مانع؟",
+    "md": "الـ IDS خارج المسار يرى **نسخة** من المرور و**ينذر فقط**. والـ IPS **داخل المسار** و**يحجب** فوراً، لكن الإنذار الخاطئ فيه يقطع خدمة سليمة."
+   },
+   {
+    "h": "الشبكة أم الجهاز؟",
+    "md": "الـ NIDS عند البوابة، بلا برنامج على الجهاز، فيناسب IoT. والـ HIDS على الجهاز نفسه يراقب استدعاءات النظام والملفات."
+   },
+   {
+    "h": "التوقيع أم الشذوذ؟",
+    "md": "كشف التوقيع يعرف الأنماط المعروفة: إنذارات خاطئة قليلة لكنه **أعمى عن zero-day**. وكشف الشذوذ يتعلم السلوك العادي فيلتقط الجديد لكن إنذاراته الخاطئة أكثر. والهجين يجمعهما."
+   },
+   {
+    "h": "مسار الكشف",
+    "md": "الجمع، ثم توحيد الصيغ، ثم الربط في SIEM، ثم الإنذارات، ثم الفرز والتصعيد. والدقة Precision تقيس الثقة في الإنذار، والاستدعاء Recall يقيس نسبة الهجمات المكشوفة.",
+    "v": 0
+   },
+   {
+    "h": "دورة NIST",
+    "md": "التحضير، ثم الكشف والتحليل، ثم الاحتواء والإزالة والاسترجاع، ثم الدروس المستفادة. وفي IoT **العزل الفوري قد يكون خطيراً**: قد يترك صماماً مفتوحاً أو محركاً بلا تحكم.",
+    "v": 1
+   }
+  ]
+ }
+}
