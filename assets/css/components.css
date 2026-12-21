@@ -362,3 +362,38 @@ textarea.answer { font-family: var(--mono); font-size: 14px; line-height: 1.6; m
 .tips-lead { color: var(--ink-2); line-height: 1.8; }
 .tips-list { margin: 0; padding-inline-start: 1.2em; display: flex; flex-direction: column; gap: 8px; line-height: 1.8; }
 @media (max-width: 360px) { .tips-rules { grid-template-columns: 1fr; } }
+
+/* ===== الملخص الشامل لمقياس (#/summary/<mid> ومنه ملفات PDF) ===== */
+.sum { display: flex; flex-direction: column; gap: var(--s5); }
+.sum-cover { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s5); border: 1px solid var(--line); border-radius: var(--r-lg, 20px); background: var(--surface); }
+.sum-cover h1 { margin: 0; }
+.sum-toc { margin: 0; padding-inline-start: 1.4em; columns: 2; column-gap: var(--s5); font-size: var(--fs-sm, .9rem); }
+.sum-lesson { display: flex; flex-direction: column; gap: var(--s3); }
+.sum-h { display: flex; gap: var(--s3); align-items: center; padding-bottom: var(--s2); border-bottom: 3px solid var(--mc, var(--primary)); break-after: avoid; }
+.sum-h h2 { margin: 0; font-size: var(--fs-lg, 1.25rem); }
+.sum-n { flex: none; min-width: 2.2em; height: 2.2em; padding: 0 .4em; display: grid; place-items: center; border-radius: 10px; background: var(--mc, var(--primary)); color: #fff; font-weight: 700; }
+.sum-idea { padding: var(--s3) var(--s4); border-radius: 12px; background: var(--mcb, var(--primary-soft)); border-inline-start: 4px solid var(--mc, var(--primary)); }
+.sum-sec h3 { display: flex; gap: var(--s2); align-items: baseline; margin: 0 0 var(--s1); font-size: var(--fs-md, 1.05rem); break-after: avoid; }
+.sum-sec h3 .n { flex: none; color: var(--mc, var(--primary)); font-weight: 700; }
+.sum-sec .prose > :first-child { margin-top: 0; }
+.sum-box { padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: 12px; }
+.sum-box h3 { margin: 0 0 var(--s2); font-size: var(--fs-md, 1.05rem); break-after: avoid; }
+.sum-box ol, .sum-box ul { margin: 0; padding-inline-start: 1.3em; display: flex; flex-direction: column; gap: var(--s2); }
+.sum-box .exam-line { margin-top: 2px; font-size: .92em; }
+.sum-box .exam-line p { margin: 0; }
+.sum-traps { border-color: #E8B4A0; background: #FFF7F3; }
+[data-theme="dark"] .sum-traps { border-color: #6B3A2A; background: #241712; }
+@media print {
+  @page { margin: 13mm 13mm 14mm; }
+  .sum { gap: 10pt; font-size: 10.5pt; line-height: 1.55; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sum .mod, .sum-n, .sum-idea, .sum-traps, .sum .dg { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sum-cover { border: 0; padding: 0 0 8pt; }
+  .sum-lesson { gap: 7pt; }
+  .sum-lesson + .sum-lesson { margin-top: 14pt; }
+  .sum-box .exam-line { font-size: 9.5pt; line-height: 1.5; padding: 5pt 8pt; }
+  .sum-sec, .sum-box li, .sum-dg, .sum-idea { break-inside: avoid; }
+  .sum-dg { zoom: .82; }
+  .sum-box { break-inside: auto; }
+  .sum-n { color: #fff !important; }
+}
+@media screen and (max-width: 600px) { .sum-toc { columns: 1; } }

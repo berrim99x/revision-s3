@@ -131,6 +131,7 @@ const ROUTES = [
   [/^\/m\/([\w-]+)$/, viewModule, 'modules'],
   [/^\/l\/([\w-]+)$/, viewLesson, 'modules'],
   [/^\/sheet\/([\w-]+)$/, viewSheet, 'modules'],
+  [/^\/summary\/([\w-]+)$/, viewSummary, 'modules'],
   [/^\/session\/(.+)$/, viewSession, 'now'],
   [/^\/plan$/, viewPlan, 'plan'],
   [/^\/mistakes$/, viewMistakes, 'mistakes'],
@@ -316,6 +317,7 @@ async function onlyThesePoints(m) {
     ${items.length ? `<ol class="stack-sm">${items.slice(0, 20).map(({ it }) => `<li>${it.star ? '⭐ ' : ''}<b>${esc(it.title)}</b> <span class="badge badge-line">${esc(it.count)}</span></li>`).join('')}</ol>` : ''}
     ${notReady ? `<p class="xsmall muted">${notReady} دروس من هذا المقياس قيد الإعداد (المرحلة 2).</p>` : ''}
     ${mk ? `<a class="btn btn-soft" href="#/mistakes">${qWord(mk)} من هذا المقياس في دفتر أخطائي</a>` : ''}
+    <a class="btn btn-secondary" href="#/summary/${m.id}">📄 الملخص الشامل</a>
     <a class="btn btn-secondary" href="#/sheet/${m.id}">${ICON.print} ورقة المراجعة السريعة</a>
   </section>`;
 }
@@ -1013,6 +1015,7 @@ async function viewModule(view, mid) {
       }).join('')}</div>
     </section>
     ${await examsSection(m)}
+    <div class="row" style="gap:8px"><a class="btn btn-primary" href="content/pdf/${m.id}.pdf" download="ملخص-${m.id}.pdf">⬇️ تنزيل الملخص PDF</a><a class="btn btn-secondary" href="#/summary/${m.id}">📄 اقرأ الملخص هنا</a></div>
     <a class="btn btn-secondary" href="#/sheet/${m.id}">${ICON.print} ورقة المراجعة السريعة</a>
   </div>`;
 }
@@ -1037,6 +1040,48 @@ async function viewSheet(view, mid) {
     ${modBadge(m)}<h1>ورقة المراجعة السريعة</h1><div class="sub-ltr">${esc(m.name)} · ${longDate(examDate(m, st))}</div>
     <div class="row no-print"><button class="btn btn-primary" id="pr">${ICON.print} اطبع أو احفظ PDF</button></div>
   </div><div class="stack">${blocks.join('')}</div>`;
+  $('#pr', view).onclick = () => window.print();
+}
+
+/* ------------------------------------------------------------------ */
+/* الملخص الشامل لمقياس (يُطبع، ومنه تُولَّد ملفات content/pdf/<mid>.pdf)    */
+/* ------------------------------------------------------------------ */
+async function viewSummary(view, mid) {
+  const m = DATA.byId[mid];
+  if (!m) return viewNotFound(view);
+  const st = store.load();
+  const ins = m.lessons.filter((x) => x.scope === 'in');
+  const outs = m.lessons.filter((x) => x.scope === 'out');
+  const exDir = langDir(mid);
+  const parts = [];
+  for (const l of ins) {
+    const L = l.ready ? await loadLesson(l.id) : null;
+    const B = L?.brief;
+    if (!B?.lesson) continue;
+    const mem = (L.memorize || []).filter((x) => x.star);
+    parts.push(`<section class="sum-lesson">
+      <header class="sum-h"><span class="sum-n">${esc(l.label || l.n)}</span><div><h2>${esc(lessonName(l))}</h2>${l.titleAr ? `<div class="sub-ltr">${esc(l.title)}</div>` : ''}</div></header>
+      <div class="sum-idea"><b>الفكرة:</b> ${mdi(B.idea)}</div>
+      ${B.lesson.map((x, n) => `<article class="sum-sec"><h3><span class="n">${n + 1}</span>${mdi(x.h)}</h3><div class="prose">${md(x.md)}</div></article>${x.v != null && B.visuals[x.v] ? `<div class="sum-dg">${diagram(B.visuals[x.v])}</div>` : ''}`).join('')}
+      ${mem.length ? `<div class="sum-box"><h3>⭐ جاء في امتحان سابق: الجملة الجاهزة</h3><ol>${mem.map((x) => `<li><b>${mdi(x.title)}</b><div class="exam-line" dir="${exDir}">${md(x.exam)}</div></li>`).join('')}</ol></div>` : ''}
+      ${B.traps?.length ? `<div class="sum-box sum-traps"><h3>⚠️ فخاخ</h3><ul>${B.traps.map((x) => `<li>${mdi(x)}</li>`).join('')}</ul></div>` : ''}
+    </section>`);
+  }
+  view.innerHTML = `<div class="sum" style="${modStyle(m)}">
+    <div class="row no-print" style="gap:8px"><a class="btn btn-primary" href="content/pdf/${m.id}.pdf" download="ملخص-${m.id}.pdf">⬇️ تنزيل الملخص PDF</a><button class="btn btn-secondary" id="pr">${ICON.print} اطبع</button></div>
+    <section class="sum-cover">
+      <div class="xsmall muted">${esc(DATA.meta.university)} · ${esc(DATA.meta.department)} · ${esc(DATA.meta.level)} ${esc(DATA.meta.specialty)} · ${esc(DATA.meta.year)}</div>
+      ${modBadge(m)}
+      <h1>ملخص ${esc(m.short || m.name)}</h1>
+      <div class="sub-ltr">${esc(m.name)}</div>
+      <p class="small">الامتحان: ${longDate(examDate(m, st))} · ${esc(DATA.meta.examDuration)}</p>
+      <p class="small">كل درس: الفكرة، ثم الشرح المختصر بخطوات، ثم ⭐ ما جاء في امتحان سابق مع جملته الجاهزة، ثم الفخاخ.</p>
+      <ol class="sum-toc">${ins.map((l) => `<li>${esc(lessonName(l))}</li>`).join('')}</ol>
+      ${outs.length ? `<p class="xsmall muted">خارج الامتحان ولم تدخل الملخص: ${outs.map((l) => esc(lessonName(l))).join('، ')}.</p>` : ''}
+      <p class="xsmall muted">ملخص غير رسمي مبني على ملفات المقياس. التفاصيل والأمثلة في المنصة: تبويب «📖 مفصّل».</p>
+    </section>
+    ${parts.join('')}
+  </div>`;
   $('#pr', view).onclick = () => window.print();
 }
 
