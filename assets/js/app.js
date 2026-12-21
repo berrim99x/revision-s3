@@ -1688,7 +1688,7 @@ function boot() {
     }
   };
   sync.subscribe(drawAvatar);
-  sync.onError((m) => toast(`⚠️ لم يُحفظ في حسابك: ${m}`));
+  sync.onError((m) => toast(`⚠️ ${m}`));
   let lastUser = null;
   sync.subscribe((s) => {
     const u = `${s.ready}|${s.user ? s.user.email : ''}`;

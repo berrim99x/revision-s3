@@ -31,7 +31,14 @@ export async function init() {
     auth = fb.getAuth(app);
     db = fb.getFirestore(app);
     await fb.setPersistence(auth, fb.browserLocalPersistence).catch(() => {});
-    fb.getRedirectResult(auth).catch((e) => { lastError = msg(e); emit(); });
+    // الدخول بإعادة التوجيه لا يكتمل في بعض المتصفحات (تمنع تخزين الطرف الثالث): نكشف ذلك ونشرح للطالب
+    const redirAt = Number(sessionStorage.getItem('rp.redirect') || 0);
+    sessionStorage.removeItem('rp.redirect');
+    fb.getRedirectResult(auth).then(() => {
+      if (redirAt && Date.now() - redirAt < 10 * 60 * 1000) setTimeout(() => {
+        if (!user) { lastError = 'لم يكتمل الدخول في هذا المتصفح. افتح المنصة في Chrome أو Safari، أو اسمح بالنوافذ المنبثقة، ثم أعد المحاولة.'; emit(); errorListeners.forEach((fn) => fn(lastError)); }
+      }, 4000);
+    }).catch((e) => { lastError = msg(e); emit(); });
     fb.onAuthStateChanged(auth, async (u) => {
       user = u; ready = true; token = null; emit();
       if (u) { refreshToken(); await pull(); }
@@ -59,6 +66,7 @@ export async function signIn() {
     // النافذة المنبثقة ممنوعة (بعض متصفحات الهاتف): نستعمل إعادة التوجيه
     if (e && /popup-blocked|operation-not-supported|cancelled-popup/.test(e.code || '')) {
       if (e.code === 'auth/cancelled-popup-request') return;
+      sessionStorage.setItem('rp.redirect', String(Date.now()));
       await fb.signInWithRedirect(auth, provider);
       return;
     }
@@ -166,7 +174,7 @@ function msg(e) {
   const c = (e && e.code) || '';
   if (c.includes('network')) return 'لا يوجد اتصال بالإنترنت. سنحفظ عندما يعود.';
   if (c.includes('unauthorized-domain')) return 'هذا الرابط غير مسموح في إعدادات Firebase.';
-  if (c.includes('permission-denied')) return 'رُفض الحفظ (قواعد Firestore).';
+  if (c.includes('permission-denied')) return 'رُفض الحفظ في حسابك (قواعد Firestore). تقدّمك باقٍ في هذا الجهاز.';
   if (c.includes('internal-error')) return 'تعذّر فتح نافذة Google. تأكد من الإنترنت ثم أعد المحاولة.';
   if (c.includes('too-many-requests')) return 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.';
   return 'حدث خطأ: ' + (c || (e && e.message) || String(e));
