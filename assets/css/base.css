@@ -94,6 +94,8 @@ ol { list-style: decimal; }
 .brand { display: inline-flex; align-items: center; gap: var(--s3); font-size: var(--fs-sm); font-weight: 500; color: var(--ink); text-decoration: none; padding-inline-start: var(--s2); }
 .brand .logo { width: 36px; height: 36px; border-radius: 12px; background: var(--btn-bg); color: var(--btn-ink); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; }
 .brand:hover { color: var(--ink); }
+.brand, .brand span { white-space: nowrap; }
+.topbar > .row { flex-wrap: nowrap; flex: none; gap: var(--s2); }
 .topnav { display: none; }
 .topbar { padding-top: calc(var(--s2) + env(safe-area-inset-top)); }
 main#view {
@@ -119,7 +121,9 @@ body.focus-mode main#view { padding-bottom: var(--s10); }
 @media (min-width: 900px) {
   .bottomnav { display: none; }
   .topnav { display: flex; gap: var(--s1); }
-  .topnav a { text-decoration: none; color: var(--ink-2); font-size: var(--fs-sm); padding: var(--s2) var(--s4); min-height: var(--tap); display: flex; align-items: center; border-radius: var(--radius-md); }
+  .topnav a { text-decoration: none; color: var(--ink-2); font-size: var(--fs-sm); padding: var(--s2) var(--s3); min-height: var(--tap); display: flex; align-items: center; border-radius: var(--radius-md); white-space: nowrap; }
+  .topnav { flex-wrap: nowrap; min-width: 0; }
+  .topbar { max-width: max(var(--maxw), 1040px); }
   .topnav a[aria-current="page"] { color: var(--primary); background: var(--primary-soft); font-weight: 600; }
   main#view { padding-bottom: var(--s12); }
   .topbar { padding-top: var(--s4); }
