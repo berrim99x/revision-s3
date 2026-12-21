@@ -4,6 +4,13 @@ import * as store from './store.js';
 import { buildPlan, examDate, quizLevel } from './planner.js';
 import { recordAnswer, dueMistakes, readiness, LEVELS, mistakesCount, lessonMastery, levelFromScore } from './srs.js';
 import { md, mdi, isolateLatin } from './render.js';
+// اتجاه النص من محتواه، لا من أول حرف (dir="auto" يقلب سؤالاً عربياً يبدأ بمصطلح لاتيني)
+// الشيفرة والمعادلات لا تُحسب
+const adir = (src) => {
+  const t = String(src || '').replace(/```[\s\S]*?```|`[^`]*`|\$[^$]*\$/g, ' ');
+  const a = (t.match(/[\u0621-\u064A]/g) || []).length, l = (t.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+  return a > 0 && a * 3 >= l ? 'rtl' : l > 0 ? 'ltr' : 'rtl';
+};
 import { planToICS } from './ics.js';
 import { viewTips } from './tips.js';
 import * as sync from './sync.js';
@@ -667,12 +674,12 @@ function runQuiz(box, qs, ctxIds, onFinish, { record = true, lessonOf } = {}) {
     if (i >= qs.length) { onFinish({ correct, total: qs.length }); return; }
     const q = qs[i];
     let opts = '';
-    if (q.type === 'mcq') opts = q.options.map((o, k) => `<button class="opt" data-k="${k}" dir="auto"><span class="k" aria-hidden="true">${'ABCDEF'[k]}</span><span>${mdi(o)}</span></button>`).join('');
+    if (q.type === 'mcq') opts = q.options.map((o, k) => `<button class="opt" data-k="${k}" dir="${adir(o)}"><span class="k" aria-hidden="true">${'ABCDEF'[k]}</span><span>${mdi(o)}</span></button>`).join('');
     else if (q.type === 'tf') opts = [true, false].map((v) => `<button class="opt" data-v="${v}" dir="ltr"><span>${v ? 'True' : 'False'}</span><span class="muted small" dir="rtl">${v ? 'صح' : 'خطأ'}</span></button>`).join('');
     else opts = `<label class="field"><span class="small muted">اكتب جوابك (بلغة الامتحان إن استطعت)</span><textarea class="input" dir="auto" id="short-ans"></textarea></label><button class="btn btn-secondary" data-show>أظهر الجواب النموذجي</button>`;
     box.innerHTML = `<div class="quiz">
       <div class="between"><span class="badge badge-line">سؤال ${i + 1} من ${qs.length}</span><span class="xsmall muted">${TYPE_LABEL[q.type] || ''}</span></div>
-      <div class="card prose" dir="auto">${md(q.q)}</div>
+      <div class="card prose" dir="${adir(q.q)}">${md(q.q)}</div>
       <div class="stack-sm" role="group" aria-label="الخيارات">${opts}</div>
       <div class="fb" aria-live="polite"></div>
     </div>`;
@@ -733,7 +740,7 @@ function flashDeck(box, cards, onDone) {
     const c = queue[0];
     box.innerHTML = `<div class="stack">
       <div class="between"><span class="flash-count" dir="ltr">${total - queue.length + 1} / ${total}</span><span class="xsmall muted">${flipped ? 'الجواب' : 'اضغط على البطاقة لتقلبها'}</span></div>
-      <button class="flash-inner btn-block" style="border:0;cursor:pointer;color:inherit" aria-label="${flipped ? 'الجواب' : 'اقلب البطاقة'}"><span class="face" dir="auto">${flipped ? `<span class="muted xsmall">${esc(c.front)}</span><b style="font-size:var(--fs-md)">${mdi(c.back)}</b>` : `<b style="font-size:var(--fs-lg)">${mdi(c.front)}</b>`}</span></button>
+      <button class="flash-inner btn-block" style="border:0;cursor:pointer;color:inherit" aria-label="${flipped ? 'الجواب' : 'اقلب البطاقة'}"><span class="face" dir="${adir(flipped ? c.back : c.front)}">${flipped ? `<span class="muted xsmall">${esc(c.front)}</span><b style="font-size:var(--fs-md)">${mdi(c.back)}</b>` : `<b style="font-size:var(--fs-lg)">${mdi(c.front)}</b>`}</span></button>
       ${flipped ? `<div class="row" style="justify-content:center"><button class="btn btn-soft" data-k="1">عرفتها</button><button class="btn btn-secondary" data-k="0">لم أعرفها</button></div>` : ''}
     </div>`;
     isolateLatin(box);
@@ -784,7 +791,7 @@ function diagram(d) {
     const max = Math.max(...d.items.map((x) => x.value));
     inner = `<div class="dg-bars">${d.items.map((x) => `<div class="dg-bar"><span class="lb">${mdi(x.label)}</span><span class="tr"><span class="fl" style="width:${Math.max(3, (x.value / max) * 100).toFixed(1)}%"></span></span><span class="v" dir="ltr">${esc(String(x.value))}${esc(d.unit || '')}</span>${x.note ? `<span class="nt">${mdi(x.note)}</span>` : ''}</div>`).join('')}</div>`;
   } else if (d.kind === 'chips') {
-    inner = `<div class="dg-chips">${d.items.map((x) => `<div class="dg-chip${x.tone ? ' tone-' + x.tone : ''}"><span class="k" dir="ltr">${esc(x.k)}</span><b dir="auto">${mdi(x.t)}</b>${x.d ? `<span>${mdi(x.d)}</span>` : ''}</div>`).join('')}</div>`;
+    inner = `<div class="dg-chips">${d.items.map((x) => `<div class="dg-chip${x.tone ? ' tone-' + x.tone : ''}"><span class="k" dir="ltr">${esc(x.k)}</span><b dir="${adir(x.t)}">${mdi(x.t)}</b>${x.d ? `<span>${mdi(x.d)}</span>` : ''}</div>`).join('')}</div>`;
   } else if (d.kind === 'chain') {
     // سلاسل قصيرة من اليسار لليمين؛ السهم ملتصق بالعقدة فلا يبقى وحيداً عند التفاف السطر
     // n.e = ما يحدث على السهم (إشارة، أمر)، فيبقى السهم مع العقدة التالية عند الالتفاف
@@ -872,7 +879,7 @@ async function viewLesson(view, lid) {
       <h3 class="small muted" style="font-weight:600">اختبر نفسك (${L.check.length} سؤالاً، تُحسب في جاهزيتك)</h3>
       <div id="lesson-quiz"><button class="btn btn-secondary btn-block" id="quiz-start">ابدأ الأسئلة</button></div>
       <details class="qa"><summary><span>كل الأسئلة مع الأجوبة (للطباعة والمراجعة)</span><span class="chev">عرض</span></summary><div class="ans stack">
-        ${L.check.map((q, i) => `<div class="stack-sm"><div dir="auto"><b>${i + 1}.</b> ${mdi(q.q)}</div>${q.options ? `<ol type="A" dir="${langDir(L.module)}">${q.options.map((o) => `<li>${mdi(o)}</li>`).join('')}</ol>` : ''}
+        ${L.check.map((q, i) => `<div class="stack-sm"><div dir="${adir(q.q)}"><b>${i + 1}.</b> ${mdi(q.q)}</div>${q.options ? `<ol type="A" dir="${langDir(L.module)}">${q.options.map((o) => `<li>${mdi(o)}</li>`).join('')}</ol>` : ''}
           <div class="exam-line" dir="${langDir(L.module)}">${langDir(L.module) === 'rtl'
             ? (q.type === 'mcq' ? `الجواب: ${'ABCDEF'[q.answer]}` : q.type === 'tf' ? `الجواب: ${q.answer ? 'صحيح' : 'خطأ'}` : md(q.model || ''))
             : (q.type === 'mcq' ? `Answer: ${'ABCDEF'[q.answer]}` : q.type === 'tf' ? `Answer: ${q.answer ? 'True' : 'False'}` : md(q.model || ''))}</div>${q.explain ? `<div class="small muted">${mdi(q.explain)}</div>` : ''}</div>`).join('')}
@@ -1198,7 +1205,7 @@ async function viewMistakes(view) {
     ${dueQs.length ? `<div class="card hero stack"><div class="between"><b>مستحق اليوم</b><span class="badge badge-bad">${dueQs.length}</span></div><div id="mq"><button class="btn btn-primary btn-block" id="mstart">ابدأ</button></div></div>`
       : `<div class="card stack-sm"><b>${Object.keys(st.mistakes).length ? 'لا أسئلة مستحقة اليوم' : 'الدفتر فارغ'}</b><span class="muted small">${Object.keys(st.mistakes).length ? 'الأسئلة الأخرى تعود في موعدها.' : 'كل خطأ في الأسئلة يُضاف هنا تلقائياً.'}</span></div>`}
     ${laterQs.length ? `<section class="stack-sm" aria-labelledby="lt-h"><h2 id="lt-h" class="small muted" style="font-weight:600">تعود لاحقاً</h2>
-      <div class="list-card">${laterQs.map(({ q, x }) => { const m = DATA.byId[x.mid]; return `<div class="lesson-row" style="${modStyle(m)}"><span class="dot"></span><span class="grow"><span class="small" dir="auto">${mdi(q.q)}</span><span class="xsmall muted">${esc(m.short)} · ${daysWord(diffDays(today, x.due))}</span></span></div>`; }).join('')}</div></section>` : ''}
+      <div class="list-card">${laterQs.map(({ q, x }) => { const m = DATA.byId[x.mid]; return `<div class="lesson-row" style="${modStyle(m)}"><span class="dot"></span><span class="grow"><span class="small" dir="${adir(q.q)}">${mdi(q.q)}</span><span class="xsmall muted">${esc(m.short)} · ${daysWord(diffDays(today, x.due))}</span></span></div>`; }).join('')}</div></section>` : ''}
   </div>`;
   const startBtn = $('#mstart', view);
   if (startBtn) {

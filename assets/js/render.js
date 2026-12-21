@@ -1,7 +1,8 @@
 // عرض المحتوى: Markdown + معادلات KaTeX + عزل المصطلحات اللاتينية داخل النص العربي
 /* global marked, katex */
 
-const MATH_RE = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
+// $ العملة (مثل 611M$) ليست معادلة: لا تبدأ معادلة بعد حرف أو رقم، ولا تنتهي قبل رقم
+const MATH_RE = /\$\$([\s\S]+?)\$\$|(?<![A-Za-z0-9\\])\$(?!\s)([^$\n]+?)(?<!\s)\$(?![0-9])/g;
 
 function renderMath(tex, display) {
   try {
@@ -32,7 +33,7 @@ export function md(src, { inline = false } = {}) {
     store.push(renderMath(d ?? i, d != null));
     return `@@MATH${store.length - 1}@@`;
   });
-  let html = inline ? marked.parseInline(protectedSrc) : marked.parse(protectedSrc, { gfm: true, breaks: false });
+  let html = inline ? marked.parseInline(protectedSrc) : marked.parse(protectedSrc, { gfm: true, breaks: true });
   html = html.replace(/@@MATH(\d+)@@/g, (m, n) => store[Number(n)]);
   html = html.replace(/<p>\s*@@CODEB(\d+)@@\s*<\/p>/g, (m, n) => code[Number(n)]);
   html = html.replace(/@@CODE[BI](\d+)@@/g, (m, n) => code[Number(n)]);
@@ -88,5 +89,68 @@ export function isolateLatin(root) {
     if (!changed) continue;
     if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
     node.parentNode.replaceChild(frag, node);
+  }
+  groupLatin(root);
+}
+
+// المرحلة الثانية: عبارة لاتينية مقطّعة على عدة عناصر (غامق، شيفرة، معادلة…) داخل سياق RTL
+// ينقلب ترتيب قطعها («le **mode noyau** est» تظهر «est mode noyau le»). نجمع القطع المتتالية
+// التي لا يفصلها إلا فراغ أو ترقيم لاتيني في عزل واحد LTR. الأسهم ← → تبقى فاصلاً: سلاسلها مقصودة من اليمين.
+const AR_LETTER = /[\u0600-\u06FF]/;
+const STRONG_L = /[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF0-9]/;
+const SEP_OK = /^[\s,.:;\/\-+=&'"()\[\]%×÷*|^_]*$/;
+const INLINE = new Set(['BDI', 'CODE', 'STRONG', 'EM', 'B', 'I', 'A', 'SPAN', 'SUB', 'SUP', 'KBD', 'MARK', 'SMALL', 'U', 'S', 'DEL', 'INS']);
+// «7)» و«(a)» ترقيم وليس قوساً مفتوحاً
+const balanced = (t0) => { const t = t0.replace(/^\s*[0-9a-zA-Z]{1,2}\)/, ''); return balanced0(t); };
+const balanced0 = (t) => (t.match(/\(/g) || []).length === (t.match(/\)/g) || []).length && (t.match(/\[/g) || []).length === (t.match(/\]/g) || []).length;
+
+function groupLatin(root) {
+  const blocks = [root, ...root.querySelectorAll('*')].filter((el) => {
+    if (el.closest(SKIP) || el.closest('.katex, bdi, [dir="ltr"], .ltr, .no-bidi, .exam-line, .term, .sub-ltr')) return false;
+    let n = 0;
+    for (const c of el.childNodes) if (c.nodeType === 1 || (c.nodeType === 3 && c.nodeValue.trim())) n++;
+    return n >= 2;
+  });
+  for (const blk of blocks) {
+    if (getComputedStyle(blk).direction !== 'rtl') continue;
+    const kids = [...blk.childNodes];
+    // كتلة كلها لاتينية (بلا عربي): عزل واحد يشمل ترقيمها، فتبقى النقطة في آخر الجملة
+    const all = blk.textContent;
+    if (!AR_LETTER.test(all) && !/[←→⇐⇒↔⟶⟵]/.test(all) && /[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF]/.test(all) && balanced(all)
+      && kids.every((c) => c.nodeType === 3 || (c.nodeType === 1 && INLINE.has(c.tagName) && getComputedStyle(c).display.startsWith('inline')))) {
+      const b = document.createElement('bdi');
+      b.setAttribute('dir', 'ltr');
+      b.className = 'lgrp';
+      blk.insertBefore(b, kids[0]);
+      for (const x of kids) b.appendChild(x);
+      continue;
+    }
+    let run = [];
+    const flush = () => {
+      // أطراف المجموعة: لا نبدأ ولا ننتهي بفاصل
+      while (run.length && !STRONG_L.test(run[0].textContent)) run.shift();
+      while (run.length && !STRONG_L.test(run[run.length - 1].textContent)) run.pop();
+      const members = run.filter((x) => STRONG_L.test(x.textContent));
+      const txt = run.map((x) => x.textContent).join('');
+      if (members.length >= 2 && /[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF]/.test(txt) && balanced(txt)) {
+        const b = document.createElement('bdi');
+        b.setAttribute('dir', 'ltr');
+        b.className = 'lgrp';
+        run[0].parentNode.insertBefore(b, run[0]);
+        for (const x of run) b.appendChild(x);
+      }
+      run = [];
+    };
+    for (const c of kids) {
+      const t = c.textContent;
+      const inline = c.nodeType === 3 || (c.nodeType === 1 && INLINE.has(c.tagName) && getComputedStyle(c).display.startsWith('inline'));
+      if (!inline || AR_LETTER.test(t) || /[←→⇐⇒↔⟶⟵]/.test(t)) { flush(); continue; }
+      if (!STRONG_L.test(t)) {
+        if (SEP_OK.test(t)) { if (run.length) run.push(c); } else flush();
+        continue;
+      }
+      run.push(c);
+    }
+    flush();
   }
 }
