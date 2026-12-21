@@ -196,7 +196,7 @@ async function viewNow(view) {
       <div class="page-head"><span class="eyebrow">مرحباً</span><h1>نبني جدولك في دقيقة</h1></div>
       <div class="card hero stack">
         <p>هذه المنصة تقول لك كل يوم <b>ماذا تراجع الآن</b>، وتعيدك إلى كل درس في الوقت المناسب حتى يوم الامتحان.</p>
-        <p class="muted small">4 أسئلة فقط: ساعاتك في اليوم، الصباح أو المساء، أيام الراحة، وطول الجلسة. التواريخ جاهزة من التوقيت الرسمي.</p>
+        <p class="muted small">4 أسئلة فقط: ساعاتك في اليوم، متى تراجع (أو متى شئت)، أيام الراحة، وطول الجلسة. التواريخ جاهزة من التوقيت الرسمي.</p>
         <a class="btn btn-primary btn-block" href="#/setup">ابدأ</a>
       </div>
       ${sync.enabled()
@@ -241,6 +241,16 @@ async function viewNow(view) {
     for (const mid of tday.pre) html += await onlyThesePoints(DATA.byId[mid]);
   }
 
+  // هدف اليوم: مجموع مدد المهام، وما أُنجز منه (يكفي إكمال المهمة، لا يهم كم استغرقت)
+  const planned = tasks.reduce((a, t) => a + (t.minutes || 0), 0);
+  const doneMin = tasks.filter((t) => t.done).reduce((a, t) => a + (t.minutes || 0), 0);
+  if (planned) {
+    const pc = Math.min(100, Math.round((doneMin / planned) * 100));
+    html += `<div class="card quiet stack-sm" aria-label="هدف اليوم"><div class="between small"><b>هدف اليوم</b><span class="muted">أنجزت <span class="num">${esc(hm(doneMin))}</span> من <span class="num">${esc(hm(planned))}</span></span></div>
+      <div class="progress-line" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><span style="width:${pc}%"></span></div>
+      ${st.settings.period === 'flex' ? '<span class="xsmall muted">وقتك مرن: أكمل المهام متى شئت اليوم. إذا أنهيت مهمة قبل مدتها فهي محسوبة لك كاملة.</span>' : ''}</div>`;
+  }
+
   if (cur) {
     const m = DATA.byId[cur.mid];
     const idx = tasks.indexOf(cur) + 1;
@@ -260,7 +270,9 @@ async function viewNow(view) {
     html += `<div class="card hero stack"><h2>اليوم راحة</h2><p class="muted">اخترتَ هذا اليوم للراحة. الراحة جزء من المراجعة: الدماغ يثبّت ما تعلّمته.</p></div>`;
   } else if (tasks.length) {
     const nextDay = plan.days.slice(1).find((d) => d.tasks.some((t) => t.type !== 'exam'));
-    html += `<div class="card hero stack"><h2>أنهيت مهام اليوم</h2><p class="muted">أحسنت. ارتح الآن.${nextDay ? ` المهمة القادمة ${daysWord(diffDays(today, nextDay.date))}.` : ''}</p></div>`;
+    const ahead = plan.days.slice(1).flatMap((d) => d.tasks).find((t) => t.type === 'learn' && !t.done);
+    html += `<div class="card hero stack"><h2>أنهيت مهام اليوم</h2><p class="muted">أحسنت. ارتح الآن.${nextDay ? ` المهمة القادمة ${daysWord(diffDays(today, nextDay.date))}.` : ''}</p>
+      ${ahead ? `<div class="stack-sm"><span class="small">بقي لك وقت وتريد أن تتقدّم؟ <span class="muted">(اختياري)</span></span><a class="btn btn-secondary btn-block" href="#/session/${encodeURIComponent(ahead.id)}">تقدّم إلى المهمة التالية</a><span class="small muted">${esc(taskTitle(ahead))}</span><span class="xsmall muted">ما تنجزه الآن يُحسب لك، ويتقدّم الجدول كله بدل أن يتأخّر.</span></div>` : ''}</div>`;
   } else if (!examsToday.length) {
     html += `<div class="card hero stack"><h2>لا مهام اليوم</h2><p class="muted">لا شيء مستحق اليوم. افتح الجدول لترى الأيام القادمة.</p></div>`;
   }
@@ -1099,9 +1111,16 @@ async function viewSummary(view, mid) {
 /* الجدول                                                               */
 /* ------------------------------------------------------------------ */
 const hm = (min) => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h}س${m ? ` ${m}د` : ''}` : `${m}د`; };
-function planRow(t) {
+const PERIOD_TXT = { morning: 'الصباح', evening: 'المساء', flex: 'وقت مرن' };
+function planRow(t, flex) {
   const m = DATA.byId[t.mid];
   const from = t.type === 'exam' ? t.time : t.start, to = t.type === 'exam' ? t.end : t.endTime;
+  if (flex && !from) {
+    const link0 = t.lid && ['learn', 'review', 'boost', 'study'].includes(t.type) ? `#/l/${t.lid}` : null;
+    const title0 = `${VERB_PREFIX.has(t.type) ? `<b>${esc(TASK_VERB[t.type])}:</b> ` : ''}${esc(taskTitle(t))}`;
+    return `<tr class="pt-${t.type}${t.done ? ' done' : ''}"><td class="pt-time num">${t.minutes ? esc(hm(t.minutes)) : ''}</td>
+    <td><div>${link0 ? `<a href="${link0}">${title0}</a>` : title0}</div><div class="row xsmall muted" style="gap:8px">${m ? `<span class="row" style="gap:6px;${modStyle(m)}"><span class="dot"></span>${esc(m.short || m.name)}</span>` : ''}${t.done ? '<span>✓ تمّت</span>' : ''}</div></td></tr>`;
+  }
   const link = t.lid && ['learn', 'review', 'boost', 'study'].includes(t.type) ? `#/l/${t.lid}` : null;
   const title = `${t.type === 'exam' ? '<span class="exam-chip">امتحان</span> ' : VERB_PREFIX.has(t.type) ? `<b>${esc(TASK_VERB[t.type])}:</b> ` : ''}${esc(taskTitle(t))}`;
   return `<tr class="pt-${t.type}${t.done ? ' done' : ''}"><td class="pt-time" dir="ltr">${from ? `${esc(from)}${to ? `<span class="pt-to">${esc(to)}</span>` : ''}` : ''}</td>
@@ -1115,9 +1134,10 @@ async function viewPlan(view) {
   const today = todayISO();
   const s = st.settings;
   const restTxt = (s.restDays || []).length ? s.restDays.map((d) => WEEKDAYS[d]).join('، ') : 'بلا';
+  const flex = s.period === 'flex';
   view.innerHTML = `<div class="page-head"><h1>جدولي</h1>
     <div class="print-only small">${esc(DATA.meta.level)} ${esc(DATA.meta.specialty)} · جدول المراجعة · ${longDate(today)}</div>
-    <div class="row xsmall" style="gap:6px"><span class="badge badge-line">${s.hoursPerDay} ساعات/يوم</span><span class="badge badge-line">${s.period === 'evening' ? 'المساء' : 'الصباح'}</span><span class="badge badge-line">راحة: ${restTxt}</span><span class="badge badge-line">جلسة ${s.sessionMin} د</span><a class="no-print small" href="#/settings">تعديل</a></div>
+    <div class="row xsmall" style="gap:6px"><span class="badge badge-line">${s.hoursPerDay} ساعات/يوم</span><span class="badge badge-line">${PERIOD_TXT[s.period] || 'الصباح'}</span><span class="badge badge-line">راحة: ${restTxt}</span><span class="badge badge-line">جلسة ${s.sessionMin} د</span><a class="no-print small" href="#/settings">تعديل</a></div>
   </div>
   <div class="stack">
     ${plan.warnings.length ? (() => {
@@ -1127,10 +1147,11 @@ async function viewPlan(view) {
       return `<details class="note amber"><summary>الوقت لا يتّسع لكل الدروس: ينقص ${minutesWord(miss)}. اقتراح: زِد ${({ 0.5: 'نصف ساعة', 1: 'ساعة', 1.5: 'ساعة ونصفاً', 2: 'ساعتين', 2.5: 'ساعتين ونصفاً' })[extra] || `${Math.ceil(extra)} ساعات`} يومياً من <a href="#/settings">الإعدادات</a>.</summary>
         <ul class="small" style="margin:6px 0 0">${plan.warnings.map((w) => `<li>${esc(DATA.byId[w.mid].short)}: ${w.lessons} دروس (${minutesWord(w.minutes)}) لم تدخل الجدول</li>`).join('')}</ul></details>`;
     })() : ''}
-    <div class="row no-print"><button class="btn btn-secondary" id="pr">${ICON.print} اطبع / PDF</button><button class="btn btn-secondary" id="ics">${ICON.cal} أضِف إلى التقويم (.ics)</button></div>
+    <div class="row no-print"><button class="btn btn-secondary" id="pr">${ICON.print} اطبع / PDF</button><button class="btn btn-secondary" id="ics">${ICON.cal} ${flex ? 'أضِف الامتحانات إلى التقويم' : 'أضِف إلى التقويم'}</button></div>
+    ${flex ? `<div class="note blue small">وقتك مرن: راجع متى شئت. المهم أن تُكمل مهام كل يوم (مدتها مكتوبة بجانب كل يوم). إذا أنهيت درساً قبل مدته فلا بأس، وإذا أنهيت يومك مبكراً تستطيع أن تتقدّم إلى مهام الغد.</div>` : ''}
     <p class="xsmall muted no-print">الجدول يُعاد حسابه كل يوم من تقدّمك. إذا فات يوم، يتوزّع الباقي تلقائياً.</p>
     <section class="card stack-sm" aria-labelledby="ov-h"><h2 id="ov-h" style="font-size:var(--fs-md)">نظرة عامة</h2>
-      <p class="xsmall muted">مقياس واحد في كل مرة، بترتيب الامتحانات، ودروسه بالترتيب. اضغط على يوم لترى توقيته.</p>
+      <p class="xsmall muted">مقياس واحد في كل مرة، بترتيب الامتحانات، ودروسه بالترتيب. اضغط على يوم لترى ${flex ? 'مهامه' : 'توقيته'}.</p>
       <table class="povr"><thead><tr><th>اليوم</th><th>ماذا</th><th>المدة</th></tr></thead><tbody>
       ${plan.days.map((d) => {
         const total = d.tasks.reduce((a, t) => a + (t.minutes || 0), 0);
@@ -1148,7 +1169,7 @@ async function viewPlan(view) {
       const tag = d.kind === 'exam' ? '<span class="badge badge-blue">يوم امتحان</span>' : d.kind === 'pre' ? '<span class="badge badge-mid">قبل الامتحان: بلا جديد</span>' : d.kind === 'rest' ? '<span class="badge badge-line">راحة</span>' : '';
       return `<section class="day${d.date === today ? ' today' : ''}${d.kind === 'rest' ? ' rest' : ''}" id="d-${d.date}" aria-label="${longDate(d.date)}">
         <div class="day-head"><strong>${d.date === today ? 'اليوم · ' : ''}${longDate(d.date)}</strong><span class="row" style="gap:6px">${tag}${total ? `<span class="xsmall muted">${minutesWord(total)}</span>` : ''}</span></div>
-        ${d.tasks.length ? `<table class="ptable"><thead><tr><th>الوقت</th><th>المهمة</th></tr></thead><tbody>${d.tasks.map((t) => planRow(t)).join('')}</tbody></table>` : `<span class="small muted">${d.kind === 'rest' ? 'يوم راحة.' : 'لا مهام.'}</span>`}
+        ${d.tasks.length ? `<table class="ptable"><thead><tr><th>${flex ? 'المدة' : 'الوقت'}</th><th>المهمة</th></tr></thead><tbody>${d.tasks.map((t) => planRow(t, flex)).join('')}</tbody></table>` : `<span class="small muted">${d.kind === 'rest' ? 'يوم راحة.' : 'لا مهام.'}</span>`}
       </section>`;
     }).join('')}
   </div>`;
@@ -1535,7 +1556,8 @@ function settingsForm(first) {
       <div class="chips">${radio('hours', [1, 2, 3, 4, 5, 6].map((h) => [h, `${h} ${h === 1 ? 'ساعة' : h === 2 ? 'ساعتان' : 'ساعات'}`]), s.hoursPerDay)}</div>
       <span class="xsmall muted">الحد الأقصى 6 ساعات. أكثر من ذلك يتعب ولا يثبت.</span></fieldset>
     <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="flabel" style="font-weight:600;margin-bottom:var(--s2)">متى تفضّل أن تراجع؟</legend>
-      <div class="chips">${radio('period', [['morning', 'الصباح (من 08:00)'], ['evening', 'المساء (من 15:00)']], s.period)}</div></fieldset>
+      <div class="chips">${radio('period', [['morning', 'الصباح (من 08:00)'], ['evening', 'المساء (من 15:00)'], ['flex', 'مرن: متى شئت']], s.period)}</div>
+      <span class="xsmall muted">«مرن»: بلا ساعة محدّدة لكل مهمة. المهم أن تُكمل مهام اليوم، ولو أنهيت قبل الوقت فلا بأس.</span></fieldset>
     <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="flabel" style="font-weight:600;margin-bottom:var(--s2)">أيام الراحة</legend>
       <div class="chips">${WEEKDAYS.map((w, i) => `<label class="chip"><input type="checkbox" name="rest" value="${i}"${(s.restDays || []).includes(i) ? ' checked' : ''}><span>${w}</span></label>`).join('')}</div>
       <span class="xsmall muted">يوم الامتحان واليوم الذي قبله لا يكونان راحة أبداً.</span></fieldset>

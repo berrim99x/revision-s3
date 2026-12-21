@@ -9,7 +9,7 @@ const DEFAULTS = () => ({
   settings: {
     setupDone: false,
     hoursPerDay: 4,        // الساعات المتاحة يومياً
-    period: 'morning',     // morning | evening
+    period: 'morning',     // morning | evening | flex (بلا ساعات محدّدة)
     restDays: [],          // أيام الراحة (0 = الأحد ... 6 = السبت)
     sessionMin: 40,        // طول الجلسة (25 إلى 45)
     theme: null,           // null = حسب الجهاز

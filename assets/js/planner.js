@@ -248,6 +248,8 @@ function toMin(hhmm) { const [h, m] = hhmm.split(':').map(Number); return h * 60
 function toHHMM(min) { return `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`; }
 
 function assignTimes(day, st, byId) {
+  // التوقيت المرن: بلا ساعات مقترحة، المهم إكمال مهام اليوم
+  if (st.settings.period === 'flex') return;
   let t = st.settings.period === 'evening' ? toMin('15:00') : toMin('08:00');
   const exam = day.tasks.find((x) => x.type === 'exam');
   const examStart = exam ? toMin(exam.time) : null;
