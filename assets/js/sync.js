@@ -8,7 +8,7 @@ import * as store from './store.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
 
 const LINK_KEY = 'rp.sync'; // { uid, at } آخر حساب رُبط بهذا الجهاز
-const DEBOUNCE = 10000;
+const DEBOUNCE = 60000; // كتابة واحدة في الدقيقة على الأكثر (حصة Firestore المجانية 20 ألف كتابة يومياً)، وحفظ فوري عند إغلاق الصفحة
 
 let fb = null, auth = null, db = null;
 let user = null, ready = false, busy = false, timer = null, lastSync = null, lastError = null;
