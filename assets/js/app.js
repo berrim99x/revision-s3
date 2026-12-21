@@ -1,7 +1,7 @@
 // التطبيق: التوجيه (hash routing) + كل الواجهات.
 // لا خادم: يقرأ content/*.json ويحفظ التقدّم في localStorage.
 import * as store from './store.js';
-import { buildPlan, examDate } from './planner.js';
+import { buildPlan, examDate, quizLevel } from './planner.js';
 import { recordAnswer, dueMistakes, readiness, LEVELS, mistakesCount, lessonMastery, levelFromScore } from './srs.js';
 import { md, mdi, isolateLatin } from './render.js';
 import { planToICS } from './ics.js';
@@ -49,6 +49,7 @@ const $ = (sel, r = document) => r.querySelector(sel);
 const $$ = (sel, r = document) => [...r.querySelectorAll(sel)];
 
 const ICON = {
+  cloud: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H8a5 5 0 1 1 1.1-9.9A6 6 0 0 1 20 11.5a3.75 3.75 0 0 1-2.5 7.5z"/></svg>',
   tips: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>',
   now: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   modules: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg>',
@@ -65,6 +66,8 @@ const ICON = {
 };
 
 const modStyle = (m) => `--mc:var(--m-${m.color});--mcb:var(--m-${m.color}-bg)`;
+// المستوى من أسئلة الدروس (التشخيص الفعلي)، وإلا من تشخيص قديم إن وُجد
+const modLevel = (st, mid) => quizLevel(st, mid) || st.levels?.[mid] || null;
 const modBadge = (m) => `<span class="mod" style="${modStyle(m)}"><span class="dot"></span>${esc(m.short || m.name)}</span>`;
 
 function ring(pct, size = 56) {
@@ -264,7 +267,7 @@ async function viewNow(view) {
 
   // بطاقتان صغيرتان: الجاهزية + دفتر الأخطاء
   const rd = readiness(next);
-  const lv = st.levels[next.id];
+  const lv = modLevel(st, next.id);
   const dueM = dueMistakes(today).length;
   html += `<div class="mini-cards">
     <a class="mini card-link" href="#/m/${next.id}" style="flex-direction:column;align-items:stretch;gap:var(--s2)">
@@ -465,7 +468,7 @@ async function viewSession(view, rawId) {
 
   const steps = stepsFor(task);
   const st = store.load();
-  const level = st.levels[task.mid] || 'yellow';
+  const level = modLevel(st, task.mid) || 'yellow';
   const ctx = { task, m, L, steps, level, step: 0, answers: [], recall: '', flash: null };
   let started = Date.now();
   const timerId = setInterval(() => {
@@ -825,7 +828,7 @@ async function viewLesson(view, lid) {
     return;
   }
 
-  const depth = st.settings.depth || ((st.levels[m.id] || 'yellow') === 'green' ? 'deep' : 'simple');
+  const depth = st.settings.depth || ((modLevel(st, m.id) || 'yellow') === 'green' ? 'deep' : 'simple');
   const mast = lessonMastery({ ...meta, qcount: meta.qcount || L.check.length });
   const SECTIONS = [
     ['idea', 'الفكرة في سطرين'], ['analogy', 'تشبيه من الحياة'], ['explain', 'الشرح خطوة بخطوة'], ['example', 'مثال محلول'],
@@ -942,16 +945,23 @@ ${B ? '' : `      <div class="between"><div class="seg" role="group" aria-label=
   $('#quiz-start', view).onclick = () => {
     const box = $('#lesson-quiz', view);
     runQuiz(box, L.check, { lid, mid: m.id }, (res) => {
-      box.innerHTML = `<div class="card stack-sm center"><b dir="ltr">${res.correct} / ${res.total}</b><span class="small muted">${res.correct < res.total ? 'الأخطاء دخلت دفتر أخطائي.' : 'كلها صحيحة.'}</span><button class="btn btn-soft" id="quiz-again">أعد الأسئلة</button></div>`;
+      box.innerHTML = `<div class="card stack-sm center"><b dir="ltr">${res.correct} / ${res.total}</b><span class="small muted">${res.correct < res.total ? 'الأخطاء دخلت دفتر أخطائي.' : 'كلها صحيحة.'}</span>${levelLine(m.id)}<button class="btn btn-soft" id="quiz-again">أعد الأسئلة</button></div>`;
       $('#quiz-again', box).onclick = () => viewLessonQuizRestart(box, L, lid, m);
     });
   };
   flashDeck($('#lesson-deck', view), L.flashcards);
 }
 
+function levelLine(mid) {
+  const lv = quizLevel(store.load(), mid);
+  const m = DATA.byId[mid];
+  return lv ? `<span class="small">🎯 مستواك في ${esc(m.short || m.name)} حتى الآن: <b>${LEVELS[lv].label}</b>. الجدول يتكيّف معه.</span>`
+    : '<span class="xsmall muted">🎯 أسئلة الدروس هي تشخيصك: بعد 6 أسئلة في هذا المقياس يتحدّد مستواك ويتكيّف الجدول معه.</span>';
+}
+
 function viewLessonQuizRestart(box, L, lid, m) {
   runQuiz(box, L.check, { lid, mid: m.id }, (res) => {
-    box.innerHTML = `<div class="card stack-sm center"><b dir="ltr">${res.correct} / ${res.total}</b><button class="btn btn-soft" id="quiz-again">أعد الأسئلة</button></div>`;
+    box.innerHTML = `<div class="card stack-sm center"><b dir="ltr">${res.correct} / ${res.total}</b>${levelLine(m.id)}<button class="btn btn-soft" id="quiz-again">أعد الأسئلة</button></div>`;
     $('#quiz-again', box).onclick = () => viewLessonQuizRestart(box, L, lid, m);
   });
 }
@@ -989,7 +999,7 @@ async function viewModule(view, mid) {
   const d = examDate(m, st);
   const p = moduleProgress(m);
   const rd = readiness(m);
-  const lv = st.levels[m.id];
+  const lv = modLevel(st, m.id);
   const ins = m.lessons.filter((l) => l.scope === 'in').length;
   const outs = m.lessons.filter((l) => l.scope === 'out').length;
   const asks = m.lessons.filter((l) => l.scope === 'ask').length;
@@ -1000,7 +1010,7 @@ async function viewModule(view, mid) {
   <div class="stack-lg">
     <div class="mini-cards">
       <div class="mini">${ring(rd)}<div class="stack-sm" style="gap:0"><span class="xsmall muted">جاهز للامتحان</span><span class="big-num">${rd == null ? '—' : rd + '%'}</span></div></div>
-      <div class="mini"><div class="stack-sm" style="gap:0"><span class="xsmall muted">مسارك</span><b>${lv ? LEVELS[lv].label : 'لم يُحدَّد'}</b><span class="xsmall muted">${lv ? LEVELS[lv].desc : m.diagnostic ? 'لم تُجرِ الاختبار التشخيصي بعد' : 'يحدده الاختبار التشخيصي (المرحلة 2)'}</span>${m.diagnostic ? `<a class="xsmall" href="#/session/${encodeURIComponent(m.id + '#diag')}">${lv ? 'أعد التشخيص' : 'ابدأ التشخيص (دقائق)'}</a>` : ''}</div></div>
+      <div class="mini"><div class="stack-sm" style="gap:0"><span class="xsmall muted">مستواك</span><b>${lv ? LEVELS[lv].label : 'لم يتحدّد بعد'}</b><span class="xsmall muted">${lv ? LEVELS[lv].desc : 'يتحدّد من أسئلة الدروس: أجب عن 6 أسئلة على الأقل'}</span></div></div>
     </div>
     <section class="card stack-sm" aria-labelledby="about-h"><h2 id="about-h" style="font-size:var(--fs-md)">على ماذا يتكلم هذا المقياس؟</h2>
       ${m.about ? `<div class="prose">${md(m.about)}</div>` : '<p class="muted small">يُكتب في المرحلة 2 (أ: خريطة الدروس).</p>'}
@@ -1088,6 +1098,16 @@ async function viewSummary(view, mid) {
 /* ------------------------------------------------------------------ */
 /* الجدول                                                               */
 /* ------------------------------------------------------------------ */
+const hm = (min) => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h}س${m ? ` ${m}د` : ''}` : `${m}د`; };
+function planRow(t) {
+  const m = DATA.byId[t.mid];
+  const from = t.type === 'exam' ? t.time : t.start, to = t.type === 'exam' ? t.end : t.endTime;
+  const link = t.lid && ['learn', 'review', 'boost', 'study'].includes(t.type) ? `#/l/${t.lid}` : null;
+  const title = `${t.type === 'exam' ? '<span class="exam-chip">امتحان</span> ' : VERB_PREFIX.has(t.type) ? `<b>${esc(TASK_VERB[t.type])}:</b> ` : ''}${esc(taskTitle(t))}`;
+  return `<tr class="pt-${t.type}${t.done ? ' done' : ''}"><td class="pt-time" dir="ltr">${from ? `${esc(from)}${to ? `<span class="pt-to">${esc(to)}</span>` : ''}` : ''}</td>
+    <td><div>${link ? `<a href="${link}">${title}</a>` : title}</div><div class="row xsmall muted" style="gap:8px">${m ? `<span class="row" style="gap:6px;${modStyle(m)}"><span class="dot"></span>${esc(m.short || m.name)}</span>` : ''}${t.minutes ? `<span>${minutesWord(t.minutes)}</span>` : ''}${t.done ? '<span>✓ تمّت</span>' : ''}</div></td></tr>`;
+}
+
 async function viewPlan(view) {
   const st = store.load();
   if (!st.settings.setupDone) { location.hash = '#/setup'; return; }
@@ -1100,18 +1120,39 @@ async function viewPlan(view) {
     <div class="row xsmall" style="gap:6px"><span class="badge badge-line">${s.hoursPerDay} ساعات/يوم</span><span class="badge badge-line">${s.period === 'evening' ? 'المساء' : 'الصباح'}</span><span class="badge badge-line">راحة: ${restTxt}</span><span class="badge badge-line">جلسة ${s.sessionMin} د</span><a class="no-print small" href="#/settings">تعديل</a></div>
   </div>
   <div class="stack">
-    ${plan.warnings.map((w) => { const m = DATA.byId[w.mid]; return `<div class="note amber">${esc(m.short)}: بقي ${minutesWord(w.minutes)} (${w.lessons} دروس) لا تتّسع قبل الامتحان. اقتراح هادئ: زِد ساعة يومياً من الإعدادات، أو قلّل أيام الراحة.</div>`; }).join('')}
+    ${plan.warnings.length ? (() => {
+      const miss = plan.warnings.reduce((a, w) => a + w.minutes, 0);
+      const learnDays = Math.max(1, plan.days.filter((d) => d.kind === 'normal').length);
+      const extra = Math.max(0.5, Math.ceil((miss / learnDays / 60) * 2) / 2);
+      return `<details class="note amber"><summary>الوقت لا يتّسع لكل الدروس: ينقص ${minutesWord(miss)}. اقتراح: زِد ${({ 0.5: 'نصف ساعة', 1: 'ساعة', 1.5: 'ساعة ونصفاً', 2: 'ساعتين', 2.5: 'ساعتين ونصفاً' })[extra] || `${Math.ceil(extra)} ساعات`} يومياً من <a href="#/settings">الإعدادات</a>.</summary>
+        <ul class="small" style="margin:6px 0 0">${plan.warnings.map((w) => `<li>${esc(DATA.byId[w.mid].short)}: ${w.lessons} دروس (${minutesWord(w.minutes)}) لم تدخل الجدول</li>`).join('')}</ul></details>`;
+    })() : ''}
     <div class="row no-print"><button class="btn btn-secondary" id="pr">${ICON.print} اطبع / PDF</button><button class="btn btn-secondary" id="ics">${ICON.cal} أضِف إلى التقويم (.ics)</button></div>
     <p class="xsmall muted no-print">الجدول يُعاد حسابه كل يوم من تقدّمك. إذا فات يوم، يتوزّع الباقي تلقائياً.</p>
+    <section class="card stack-sm" aria-labelledby="ov-h"><h2 id="ov-h" style="font-size:var(--fs-md)">نظرة عامة</h2>
+      <p class="xsmall muted">مقياس واحد في كل مرة، بترتيب الامتحانات، ودروسه بالترتيب. اضغط على يوم لترى توقيته.</p>
+      <table class="povr"><thead><tr><th>اليوم</th><th>ماذا</th><th>المدة</th></tr></thead><tbody>
+      ${plan.days.map((d) => {
+        const total = d.tasks.reduce((a, t) => a + (t.minutes || 0), 0);
+        const mids = [...new Set(d.tasks.filter((t) => t.mid && t.type !== 'mistakes').map((t) => t.mid))];
+        const what = d.kind === 'rest' ? '<span class="muted">راحة</span>'
+          : d.kind === 'exam' ? `<span class="exam-chip">امتحان</span> ${d.exam.map((x) => esc(DATA.byId[x].short)).join('، ')}${mids.filter((x) => !d.exam.includes(x)).length ? ` <span class="xsmall muted">+ تحضير ${mids.filter((x) => !d.exam.includes(x)).map((x) => esc(DATA.byId[x].short)).join('، ')}</span>` : ''}`
+          : d.kind === 'pre' ? `تحضير امتحان ${d.pre.map((x) => esc(DATA.byId[x].short)).join('، ')}`
+          : mids.map((x) => `<span class="pmod" style="${modStyle(DATA.byId[x])}"><span class="dot"></span><bdi>${esc(DATA.byId[x].short)}</bdi></span>`).join('<span class="muted"> ثم </span>') || '<span class="muted">—</span>';
+        return `<tr class="${d.date === today ? 'today' : ''}${d.kind === 'rest' ? ' rest' : ''}${d.kind === 'exam' ? ' exam' : ''}"><td><a href="#d-${d.date}" data-day="${d.date}">${d.date === today ? 'اليوم' : shortDate(d.date)}</a></td><td>${what}</td><td class="num">${total ? hm(total) : ''}</td></tr>`;
+      }).join('')}
+      </tbody></table>
+    </section>
     ${plan.days.map((d) => {
       const total = d.tasks.reduce((a, t) => a + (t.minutes || 0), 0);
       const tag = d.kind === 'exam' ? '<span class="badge badge-blue">يوم امتحان</span>' : d.kind === 'pre' ? '<span class="badge badge-mid">قبل الامتحان: بلا جديد</span>' : d.kind === 'rest' ? '<span class="badge badge-line">راحة</span>' : '';
-      return `<section class="day${d.date === today ? ' today' : ''}${d.kind === 'rest' ? ' rest' : ''}" aria-label="${longDate(d.date)}">
+      return `<section class="day${d.date === today ? ' today' : ''}${d.kind === 'rest' ? ' rest' : ''}" id="d-${d.date}" aria-label="${longDate(d.date)}">
         <div class="day-head"><strong>${d.date === today ? 'اليوم · ' : ''}${longDate(d.date)}</strong><span class="row" style="gap:6px">${tag}${total ? `<span class="xsmall muted">${minutesWord(total)}</span>` : ''}</span></div>
-        ${d.tasks.length ? d.tasks.map((t) => taskLine(t)).join('') : `<span class="small muted">${d.kind === 'rest' ? 'يوم راحة.' : 'لا مهام.'}</span>`}
+        ${d.tasks.length ? `<table class="ptable"><thead><tr><th>الوقت</th><th>المهمة</th></tr></thead><tbody>${d.tasks.map((t) => planRow(t)).join('')}</tbody></table>` : `<span class="small muted">${d.kind === 'rest' ? 'يوم راحة.' : 'لا مهام.'}</span>`}
       </section>`;
     }).join('')}
   </div>`;
+  $$('[data-day]', view).forEach((a) => { a.onclick = (e) => { e.preventDefault(); document.getElementById(`d-${a.dataset.day}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
   $('#pr', view).onclick = () => window.print();
   $('#ics', view).onclick = () => { download('revision-plan.ics', planToICS(plan, DATA.byId, new Date(), (t) => `${VERB_PREFIX.has(t.type) ? TASK_VERB[t.type] + ': ' : ''}${taskTitle(t)}`), 'text/calendar'); toast('تم تنزيل الملف. افتحه ليُضاف إلى تقويمك.'); };
 }
@@ -1526,8 +1567,8 @@ function bindSettingsForm(view, first) {
       s.settings.setupDone = true;
       if (!s.notes.lastSeen) s.notes.lastSeen = todayISO();
     });
-    toast(first ? 'جدولك جاهز.' : 'حُفظت الإعدادات وأُعيد حساب الجدول.');
-    location.hash = first ? '#/' : '#/plan';
+    toast(first ? 'جدولك جاهز. هذا هو، يوماً بيوم.' : 'حُفظت الإعدادات وأُعيد حساب الجدول.');
+    location.hash = '#/plan';
   };
 }
 
@@ -1628,6 +1669,26 @@ function boot() {
     if (location.hash.startsWith('#/setup') && store.load().settings.setupDone) location.hash = '#/';
     else router();
   });
+  // صورة الحساب في الشريط العلوي: تظهر بعد الدخول، مع نقطة خضراء إذا كان آخر حفظ ناجحاً
+  const ab = $('#acct-btn');
+  const drawAvatar = (s) => {
+    if (!ab) return;
+    ab.hidden = !s.enabled || !s.ready;
+    ab.classList.toggle('off', !s.user);
+    ab.classList.toggle('err', !!(s.user && s.lastError));
+    if (s.user) {
+      const ini = esc((s.user.name || s.user.email || '?').trim().charAt(0).toUpperCase());
+      ab.innerHTML = `${s.user.photo ? `<img src="${esc(s.user.photo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="ini">${ini}</span><span class="ok"></span>`;
+      ab.title = s.lastError ? s.lastError : `متصل: ${s.user.email || s.user.name || ''}. تقدّمك يُحفظ في حسابك.`;
+      ab.setAttribute('aria-label', ab.title);
+    } else {
+      ab.innerHTML = ICON.cloud;
+      ab.title = 'ادخل بحساب Google ليُحفظ تقدّمك';
+      ab.setAttribute('aria-label', ab.title);
+    }
+  };
+  sync.subscribe(drawAvatar);
+  sync.onError((m) => toast(`⚠️ لم يُحفظ في حسابك: ${m}`));
   let lastUser = null;
   sync.subscribe((s) => {
     const u = `${s.ready}|${s.user ? s.user.email : ''}`;

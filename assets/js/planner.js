@@ -12,10 +12,7 @@ export const LIMITS = {
   flashPreMin: 30,     // اليوم الذي يسبق الامتحان: بطاقات
   mockMin: 90,         // + امتحان تجريبي واحد بالمدة الحقيقية
   mistakesMin: 10,
-  diagMin: 8,
   boostMin: 25,
-  maxModulesPerDay: 3,
-  maxHardPerDay: 2,    // لا أكثر من مقياسين صعبين في نفس اليوم
 };
 
 const LEVEL_TIME = { red: 1.4, yellow: 1.0, green: 0.7 };   // مدة الشرح حسب المسار
@@ -39,8 +36,16 @@ export function lessonParts(lesson, level, st) {
   return { n, each };
 }
 
+// المستوى يُحسب من أسئلة الدروس نفسها (التشخيص الفعلي): آخر إجابة على كل سؤال
+export function quizLevel(st, mid) {
+  const last = Object.values(st.answers || {}).filter((a) => a.mid === mid && a.hist?.length).map((a) => a.hist[a.hist.length - 1].ok);
+  if (last.length < 6) return null;
+  const acc = last.filter(Boolean).length / last.length;
+  return acc >= 0.8 ? 'green' : acc < 0.5 ? 'red' : 'yellow';
+}
+
 export function buildPlan(modules, st, today) {
-  const level = (mid) => st.levels[mid] || 'yellow';
+  const level = (mid) => quizLevel(st, mid) || st.levels[mid] || 'yellow';
   const exams = modules.map((m) => ({ m, date: examDate(m, st) })).sort((a, b) => a.date.localeCompare(b.date));
   const last = exams.length ? exams[exams.length - 1].date : today;
   const out = { days: [], warnings: [], today, modulesOrder: exams.map((e) => e.m.id) };
@@ -90,17 +95,6 @@ export function buildPlan(modules, st, today) {
       const flashId = `${mid}#flash`, mockId = `${mid}#mock`;
       if (!isDone(flashId)) add(day, { id: flashId, type: 'flash', mid, minutes: LIMITS.flashPreMin, title: 'مراجعة خفيفة بالبطاقات: النقاط ⭐ فقط' });
       if (!isDone(mockId)) add(day, { id: mockId, type: 'mock', mid, minutes: LIMITS.mockMin, title: 'امتحان تجريبي واحد بالمدة الحقيقية' });
-    }
-  }
-
-  // 4) الاختبار التشخيصي أولاً (لمن لم يجتزه)
-  const diagQueue = modules.filter((m) => m.diagnostic && !st.levels[m.id] && !isDone(`${m.id}#diag`));
-  for (const day of days) {
-    if (!diagQueue.length) break;
-    if (day.kind === 'rest') continue;
-    while (diagQueue.length && day.used + LIMITS.diagMin <= day.cap) {
-      const m = diagQueue.shift();
-      add(day, { id: `${m.id}#diag`, type: 'diag', mid: m.id, minutes: LIMITS.diagMin, title: 'اختبار تشخيصي قصير' });
     }
   }
 
@@ -178,58 +172,69 @@ export function buildPlan(modules, st, today) {
     }
   };
 
-  // سعة التعلم المتبقية من يوم معيّن حتى موعد نهائي
-  const learnCapFrom = (i, deadline) => {
+  // 9) المحاكاة يوماً بيوم: مقياس واحد في كل مرة، بترتيب الامتحانات، ودروسه بالترتيب.
+  //    لا ننتقل إلى المقياس التالي إلا بعد إنهاء دروس الحالي، ولا نقفز بين الفصول.
+  //    إذا لم يتسع الوقت لكل الدروس، يأخذ كل مقياس حصة عادلة من الوقت الباقي (حتى لا يضيع آخر مقياس كله)،
+  //    ودروسه التي لا تتسع تظهر في التنبيه أعلى الجدول.
+  const order = exams.map((e) => e.m.id);
+  const budget = {};
+  let curMid = null;
+  const freeFrom = (i, until) => {
     let s = 0;
-    for (let j = i; j < days.length && days[j].date <= deadline; j++) {
-      if (days[j].learn) s += Math.max(0, days[j].cap - days[j].used);
-    }
-    return Math.max(1, s);
+    for (let j = i; j < days.length && days[j].date <= until; j++) if (days[j].learn) s += Math.max(0, days[j].cap - days[j].used);
+    return s * 0.85; // جزء للمراجعات
   };
-
-  // 9) المحاكاة يوماً بيوم
+  const open = (mid, date) => work[mid].chunks.length && work[mid].deadline && work[mid].deadline >= date;
+  const current = (date, i) => {
+    if (curMid && open(curMid, date) && budget[curMid] > 0) return curMid;
+    const next = order.find((mid) => mid !== curMid && budget[mid] === undefined && open(mid, date));
+    if (!next) { curMid = null; return null; }
+    const rest = order.filter((mid) => budget[mid] === undefined && open(mid, date));
+    const need = rest.reduce((a, mid) => a + remainingMin(mid), 0);
+    const cap = freeFrom(i, work[rest[rest.length - 1]].deadline);
+    budget[next] = need <= cap ? Infinity : remainingMin(next) * (cap / need);
+    curMid = next;
+    return next;
+  };
   days.forEach((day, i) => {
-    // المراجعات أولاً (الزائد ينتقل لليوم التالي بلا تكديس)
     const rq = reviewQ[day.date] || [];
+    const cur = day.learn ? current(day.date, i) : null;
+    // المراجعات: فقط لدروس المقياس الذي ندرسه اليوم، قبل الدرس الجديد مباشرة
     let count = 0;
     for (const t of rq) {
       const m = byId[t.mid];
-      const fits = day.kind !== 'rest' && count < LIMITS.maxReviewsPerDay && day.used + t.minutes <= day.cap;
+      if (t.mid !== cur) continue; // مقياس أُنهي أو لم يبدأ: يراجَع في اليوم الذي يسبق امتحانه (البطاقات)
+      const fits = count < 3 && day.used + t.minutes <= day.cap;
       if (fits) { add(day, t); count++; }
       else if (i + 1 < days.length && days[i + 1].date < examDate(m, st)) pushReview(days[i + 1].date, t);
     }
     if (!day.learn) return;
-
-    const modsToday = new Set(day.tasks.filter((t) => t.type === 'learn').map((t) => t.mid));
-    let lastMid = null;
     for (;;) {
-      // أكمل الدرس نفسه أولاً إذا بقي منه جزء ويتسع اليوم (بلا قفز بين المقاييس)
-      const cont = lastMid && work[lastMid].chunks[0];
-      if (cont && cont.part > 1 && day.used + cont.minutes + LIMITS.breakMin <= day.cap && work[lastMid].deadline >= day.date) {
-        const c = work[lastMid].chunks.shift();
-        addLearn(day, lastMid, c);
-        continue;
-      }
-      const cands = Object.entries(work)
-        .filter(([mid, w]) => w.chunks.length && w.deadline && w.deadline >= day.date)
-        .filter(([mid]) => modsToday.has(mid) || modsToday.size < LIMITS.maxModulesPerDay)
-        .filter(([mid, w]) => !w.hard || modsToday.has(mid) || [...modsToday].filter((x) => work[x].hard).length < LIMITS.maxHardPerDay)
-        .filter(([, w]) => day.used + w.chunks[0].minutes + LIMITS.breakMin <= day.cap)
-        .map(([mid, w]) => ({ mid, w, pr: (remainingMin(mid) / learnCapFrom(i, w.deadline)) * w.weight }))
-        .sort((a, b) => b.pr - a.pr);
-      if (!cands.length) break;
-      const { mid, w } = cands[0];
-      const c = w.chunks.shift();
-      modsToday.add(mid);
-      lastMid = mid;
+      const mid = current(day.date, i);
+      if (!mid) break;
+      const c = work[mid].chunks[0];
+      if (day.used + c.minutes + LIMITS.breakMin > day.cap) break;
+      work[mid].chunks.shift();
+      budget[mid] -= c.minutes;
       addLearn(day, mid, c);
+      // انتهت حصة المقياس: ما بقي من دروسه لا يدخل الجدول (يظهر في التنبيه)، بعد إكمال الدرس الذي بدأناه
+      if (budget[mid] <= 0) {
+        while (work[mid].chunks[0] && work[mid].chunks[0].part > 1) {
+          const n = work[mid].chunks[0];
+          if (day.used + n.minutes + LIMITS.breakMin > day.cap) break;
+          addLearn(day, mid, work[mid].chunks.shift());
+        }
+        if (!work[mid].chunks[0] || work[mid].chunks[0].part === 1) { work[mid].dropped = work[mid].chunks; work[mid].chunks = []; }
+        else budget[mid] = 1; // بقي جزء من درس بدأناه: يكتمل في اليوم التالي
+      }
     }
   });
 
   // 10) هل يكفي الوقت؟ رسالة هادئة بلا لوم
   for (const m of modules) {
-    const left = remainingMin(m.id);
-    if (left > 0) out.warnings.push({ mid: m.id, minutes: left, lessons: new Set(work[m.id].chunks.map((c) => c.lid)).size });
+    const rem = [...work[m.id].chunks, ...(work[m.id].dropped || [])];
+    const left = rem.reduce((a, c) => a + c.minutes, 0);
+    if (left > 0) out.warnings.push({ mid: m.id, minutes: left, lessons: new Set(rem.map((c) => c.lid)).size });
   }
 
   // 11) توقيت مقترح لكل مهمة (للعرض وملف التقويم)

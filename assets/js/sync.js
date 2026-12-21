@@ -1,21 +1,21 @@
 // المزامنة مع حساب Google (Firebase Auth + Firestore).
 // التقدّم يبقى محفوظاً في المتصفح أولاً (localStorage)، والحساب نسخة تتبعه:
-// - أول دخول على جهاز: إن وُجدت نسخة في الحساب نأخذها (حتى لا يمسح جهاز جديد تقدّماً قديماً).
-// - بعدها: الأحدث يفوز (savedAt).
-// - كل تعديل يُرسل بعد 10 ثوانٍ، وفوراً عند مغادرة الصفحة.
+// - عند كل دخول وكل فتح للصفحة: ندمج نسخة الجهاز ونسخة الحساب بلا فقدان (store.mergeStates)،
+//   ثم نحفظ النتيجة في الاثنين. لا تمسح نسخةٌ نسخةً أخرى أبداً (إلا «امسح كل شيء»).
+// - كل تعديل يُرسل بعد 20 ثانية، وفوراً عند إخفاء الصفحة أو إغلاقها (طلب keepalive يكمل بعد الإغلاق).
 // لا شيء يُحمَّل من Firebase إذا لم تُضبط FIREBASE_CONFIG.
 import * as store from './store.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
 
 const LINK_KEY = 'rp.sync'; // { uid, at } آخر حساب رُبط بهذا الجهاز
-const DEBOUNCE = 60000; // كتابة واحدة في الدقيقة على الأكثر (حصة Firestore المجانية 20 ألف كتابة يومياً)، وحفظ فوري عند إغلاق الصفحة
+const DEBOUNCE = 20000; // كتابة واحدة كل 20 ثانية على الأكثر أثناء العمل (الحصة المجانية 20 ألف كتابة يومياً)
 
 let fb = null, auth = null, db = null;
-let user = null, ready = false, busy = false, timer = null, lastSync = null, lastError = null;
+let user = null, ready = false, busy = false, timer = null, lastSync = null, lastError = null, token = null, tokenAt = 0;
 const subs = new Set();
 
 export const enabled = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
-export const status = () => ({ enabled: enabled(), ready, user: user ? { name: user.displayName, email: user.email, photo: user.photoURL } : null, lastSync, lastError, busy });
+export const status = () => ({ enabled: enabled(), ready, user: user ? { name: user.displayName, email: user.email, photo: user.photoURL } : null, lastSync, lastError, busy, pending: !!timer });
 export function subscribe(fn) { subs.add(fn); return () => subs.delete(fn); }
 const emit = () => subs.forEach((fn) => { try { fn(status()); } catch { /* */ } });
 
@@ -33,12 +33,15 @@ export async function init() {
     await fb.setPersistence(auth, fb.browserLocalPersistence).catch(() => {});
     fb.getRedirectResult(auth).catch((e) => { lastError = msg(e); emit(); });
     fb.onAuthStateChanged(auth, async (u) => {
-      user = u; ready = true; emit();
-      if (u) await pull();
+      user = u; ready = true; token = null; emit();
+      if (u) { refreshToken(); await pull(); }
     });
     store.onSave(() => schedule());
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
-    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushOnExit();
+      else if (user && Date.now() - (lastSync || 0) > 5 * 60 * 1000) pull(); // رجعت للصفحة: خذ ما حُفظ من الجهاز الآخر
+    });
+    window.addEventListener('pagehide', flushOnExit);
   } catch (e) {
     lastError = msg(e); ready = true; emit();
   }
@@ -51,6 +54,7 @@ export async function signIn() {
   provider.setCustomParameters({ prompt: 'select_account' });
   try {
     await fb.signInWithPopup(auth, provider);
+    lastError = null; emit();
   } catch (e) {
     // النافذة المنبثقة ممنوعة (بعض متصفحات الهاتف): نستعمل إعادة التوجيه
     if (e && /popup-blocked|operation-not-supported|cancelled-popup/.test(e.code || '')) {
@@ -81,25 +85,16 @@ async function pull() {
     const local = store.load();
     const link = readLink();
     const firstOnDevice = !link || link.uid !== user.uid;
-    if (snap.exists()) {
-      const remote = snap.data();
-      const remoteState = JSON.parse(remote.data || '{}');
-      const remoteAt = remote.savedAt || 0;
-      if (firstOnDevice || remoteAt > (local.savedAt || 0)) {
-        store.replaceState(remoteState);
-        writeLink();
-        lastSync = Date.now(); lastError = null;
-        onRemote({ firstOnDevice });
-      } else if ((local.savedAt || 0) > remoteAt) {
-        await push();
-      } else {
-        writeLink(); lastSync = Date.now();
-      }
-    } else {
-      await push(); // أول مرة لهذا الحساب: نرفع ما في الجهاز
-    }
+    const remoteState = snap.exists() ? JSON.parse(snap.data().data || '{}') : null;
+    const merged = remoteState ? store.mergeStates(local, remoteState) : local;
+    const key = (x) => JSON.stringify({ ...x, savedAt: 0, resetAt: 0 });
+    const changedLocal = key(merged) !== key(local);
+    const changedRemote = !remoteState || key(merged) !== key(store.mergeStates(remoteState, {}));
+    if (changedLocal) { store.replaceState(merged); onRemote({ firstOnDevice }); }
+    if (changedRemote) await push();
+    writeLink(); lastSync = Date.now(); lastError = null;
   } catch (e) {
-    lastError = msg(e);
+    lastError = msg(e); toastError();
   } finally {
     busy = false; emit();
   }
@@ -114,21 +109,53 @@ async function push() {
     writeLink();
     lastSync = Date.now(); lastError = null;
   } catch (e) {
-    lastError = msg(e);
+    lastError = msg(e); toastError();
   }
   emit();
 }
 
+// رمز الدخول جاهز مسبقاً، لأن الحفظ عند إغلاق الصفحة يجب أن يُرسل فوراً بلا انتظار
+async function refreshToken() {
+  try { token = await user.getIdToken(); tokenAt = Date.now(); } catch { token = null; }
+}
+
+// حفظ عند إخفاء الصفحة أو إغلاقها: طلب REST مع keepalive يكمل حتى بعد إغلاق الصفحة
+function pushOnExit() {
+  if (!user) return;
+  const st = store.load();
+  const body = JSON.stringify({ fields: { data: { stringValue: JSON.stringify(st) }, savedAt: { integerValue: String(st.savedAt || Date.now()) }, v: { integerValue: '1' } } });
+  if (token && Date.now() - tokenAt < 50 * 60 * 1000 && body.length < 60000) {
+    clearTimeout(timer); timer = null;
+    const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/users/${user.uid}`;
+    try {
+      fetch(url, { method: 'PATCH', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body })
+        .then((r) => { if (r.ok) { lastSync = Date.now(); writeLink(); emit(); } });
+    } catch { push(); }
+  } else push();
+  if (Date.now() - tokenAt > 40 * 60 * 1000) refreshToken();
+}
+
+let lastToast = 0;
+function toastError() {
+  if (Date.now() - lastToast < 60000) return;
+  lastToast = Date.now();
+  errorListeners.forEach((fn) => { try { fn(lastError); } catch { /* */ } });
+}
+const errorListeners = new Set();
+export function onError(fn) { errorListeners.add(fn); }
+
 function schedule() {
   if (!user) return;
-  clearTimeout(timer);
+  if (timer) return; // كتابة واحدة لكل فترة، مهما كثرت التعديلات
   timer = setTimeout(push, DEBOUNCE);
+  emit();
 }
 
 export function flush() {
   if (timer && user) return push();
   return Promise.resolve();
 }
+function flushOnExit() { if (timer && user) pushOnExit(); }
 
 export function syncNow() { return user ? pull() : Promise.resolve(); }
 
