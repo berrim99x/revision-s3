@@ -1,6 +1,6 @@
 // Service Worker: يجعل المنصة تعمل دون إنترنت بعد أول زيارة.
 // القائمة ورقم النسخة يولّدهما: python3 tools/update-sw.py
-const VERSION = 'c44de8fb90';
+const VERSION = 'af75fafc90';
 const CACHE = `rp-${VERSION}`;
 const ASSETS = [
   './',

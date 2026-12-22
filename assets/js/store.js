@@ -121,7 +121,9 @@ export function mergeStates(a, b) {
   }
   out.exams = {};
   for (const eid of new Set([...Object.keys(older.exams), ...Object.keys(newer.exams)])) out.exams[eid] = uniq([...(older.exams[eid] || []), ...(newer.exams[eid] || [])]);
-  out.boosts = uniq([...(older.boosts || []), ...(newer.boosts || [])]);
+  // محاولات امتحان محفوظة على أسئلة سابقة: تبقى من الجهتين
+  if (older.notes?.runsOld || newer.notes?.runsOld) out.notes.runsOld = { ...(older.notes?.runsOld || {}), ...(newer.notes?.runsOld || {}) };
+    out.boosts = uniq([...(older.boosts || []), ...(newer.boosts || [])]);
   out.savedAt = Math.max(a.savedAt || 0, b.savedAt || 0);
   delete out.resetAt;
   return out;

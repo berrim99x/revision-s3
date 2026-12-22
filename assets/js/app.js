@@ -1326,7 +1326,7 @@ async function viewPaper(view, eid) {
       ${p.official ? `<div class="note blue">${esc(p.official)}</div>` : ''}
       ${p.level ? `<div class="note">المستوى: <b>${esc(p.level)}</b>. سلم التنقيط مجموعه 20 بالضبط.</div>` : ''}
       <div class="row"><a class="btn btn-primary" href="#/exam/${eid}">ابدأه بالمؤقت</a><a class="btn btn-secondary" href="#/print/${eid}">${ICON.print} نسخة A4 للطباعة</a></div>
-      ${hist.length ? `<div class="note">محاولاتك: ${hist.map((h) => `<span dir="ltr">${fmtN(h.score)}/20</span> (${shortDate(h.d)})`).join('، ')}</div>` : ''}
+      ${hist.length ? `<div class="note">محاولاتك: ${hist.map((h) => `<span dir="ltr">${fmtN(h.score)}/20</span> (${shortDate(h.d)}${(h.rev || 1) !== (p.rev || 1) ? '، على الأسئلة السابقة' : ''})`).join('، ')}</div>` : ''}
       ${p.source ? `<p class="xsmall muted">المصدر: ${esc(p.source)}</p>` : ''}
     </div>
     ${p.questions.map((q) => questionCard(q, p)).join('')}
@@ -1341,7 +1341,11 @@ async function viewExam(view, eid, taskId) {
   const { m, p } = f;
   const task = taskId ? findTask(taskId) : null;
   const total = p.questions.reduce((a, q) => a + q.pts, 0);
-  const getRun = () => store.load().notes.runs?.[eid];
+  // نسخة الأسئلة: محاولة بدأت على أسئلة سابقة لا تُعرض ولا تُصحَّح على الأسئلة الجديدة، وتبقى محفوظة كما هي
+  const rev = p.rev || 1;
+  const rawRun = () => store.load().notes.runs?.[eid];
+  const getRun = () => { const r = rawRun(); return r && (r.rev || 1) === rev ? r : null; };
+  const staleRun = () => { const r = rawRun(); return r && (r.rev || 1) !== rev ? r : null; };
   const setRun = (fn) => store.update((s) => { s.notes.runs ||= {}; fn(s.notes.runs); });
   let timerId = null;
   onLeave(() => clearInterval(timerId));
@@ -1361,9 +1365,18 @@ async function viewExam(view, eid, taskId) {
       <div class="card hero stack">
         <p><b>${minutesWord(p.minutes)}</b>، على <span dir="ltr">${fmtN(total)}</span> نقطة، ${p.questions.length > 1 ? `${p.questions.length} أسئلة` : 'سؤال واحد'}.</p>
         <ul class="stack-sm small"><li>اكتب على <b>ورقة</b> كما في القاعة، أو في الخانات تحت كل سؤال.</li><li>الحلول <b>مخفية</b> حتى تنهي.</li><li>المؤقت <b>محفوظ</b>: إن أغلقت الصفحة يستمر من حيث توقف.</li><li>في الآخر تصحّح نفسك بسلم التنقيط، والدروس التي ضاعت فيها نقاط تُضاف إلى جدولك.</li></ul>
+        ${staleRun() ? '<div class="note amber">تغيّرت أسئلة هذا الامتحان. محاولتك غير المكتملة على الأسئلة السابقة محفوظة كما هي، ولن تُخلط بالأسئلة الجديدة.</div>' : ''}
         <button class="btn btn-primary btn-block" id="ex-start">ابدأ المؤقت</button>
       </div>`;
-    $('#ex-start', view).onclick = () => { setRun((r) => { r[eid] = { start: Date.now(), answers: {} }; }); rerender(); };
+    $('#ex-start', view).onclick = () => {
+      store.update((s) => {
+        s.notes.runs ||= {};
+        const old = s.notes.runs[eid];
+        if (old && (old.rev || 1) !== rev) { s.notes.runsOld ||= {}; s.notes.runsOld[`${eid}@${old.rev || 1}`] = old; }
+        s.notes.runs[eid] = { start: Date.now(), answers: {}, ...(rev > 1 ? { rev } : {}) };
+      });
+      rerender();
+    };
   };
 
   const renderWriting = (run) => {
@@ -1399,7 +1412,7 @@ async function viewExam(view, eid, taskId) {
     timerId = setInterval(tick, 1000);
     $('#ex-done', view).onclick = () => { flush(); setRun((r) => { r[eid].submitted = Date.now(); }); rerender(); };
     $('#ex-cancel', view).onclick = (e) => {
-      if (e.target.dataset.sure) { setRun((r) => { delete r[eid]; }); location.hash = `#/past/${eid}`; return; }
+      if (e.target.dataset.sure) { setRun((r) => { if ((r[eid]?.rev || 1) === rev) delete r[eid]; }); location.hash = `#/past/${eid}`; return; }
       e.target.dataset.sure = '1'; e.target.textContent = 'اضغط مرة أخرى لحذف المحاولة';
     };
   };
@@ -1444,10 +1457,10 @@ async function viewExam(view, eid, taskId) {
       const today = todayISO();
       const add = Object.entries(lost).filter(([lid, pts]) => pts >= 1 && lessonMeta(lid)?.scope === 'in').map(([lid]) => lid);
       store.update((st) => {
-        (st.exams[eid] ||= []).push({ d: today, score: Math.round(s * 100) / 100, lost });
+        (st.exams[eid] ||= []).push({ d: today, score: Math.round(s * 100) / 100, lost, ...(rev > 1 ? { rev } : {}) });
         st.boosts ||= [];
         for (const lid of add) if (!st.boosts.some((b) => b.lid === lid && b.from === today)) st.boosts.push({ lid, mid: m.id, from: today });
-        delete st.notes.runs[eid];
+        if ((st.notes.runs?.[eid]?.rev || 1) === rev) delete st.notes.runs[eid];
       });
       if (task) markDone(task);
       renderResult(s, lost, add);

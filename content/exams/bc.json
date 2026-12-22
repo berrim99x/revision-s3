@@ -25,8 +25,8 @@
   ],
   "inferences": [
    "الأستاذ الحالي **قد يغيّر الشكل كله**. الأكثر احتمالاً أن يبقى لأنه في دروسه بالتفصيل: **Shamir و Lagrange** (الدرس 10–11: الشكل 3 + تمرين)، و**Solidity** (الدرس 7: 7 listings، والدرس 8–9: re-entrancy).",
-   "الدرس 12 جديد وفيه **جدولا مقارنة جاهزان** (الأنظمة الخمسة، البروتوكولات الخمسة): مادة مثالية لـ QCM و«قارن» و«اختر».",
-   "توقّع QCM من: رأس الكتلة، nonce، rollups، sharding، `require`/mapping، re-entrancy، AMM، ABE، BGW/Yao/SPDZ.",
+   "الدرس 12 **خارج امتحان هذه السنة**، فلا تبنِ عليه. جدول «أي أداة MPC لأي مشكلة» في الدرس 10–11 مادة مثالية لـ QCM و«اختر وبرّر».",
+   "توقّع QCM من: رأس الكتلة، nonce، rollups، sharding، `require`/mapping، re-entrancy، AMM، Yao و OT، Paillier، HTLC والجسور.",
    "حضّر **كتابة عقد كامل** (لا الشرح فقط): owner + modifier + event + payable + دالة view.",
    "الامتحانات المقترحة A و B و C تغطي **3 أشكال محتملة**: نفس الشكل القديم، أسئلة محاضرة + حساب، ونسخة أصعب."
   ],
@@ -42,7 +42,7 @@
     [
      "QCM عن MPC (3 أسئلة)",
      "2.25",
-     "10–11، 12",
+     "10–11",
      "✅"
     ],
     [
@@ -90,7 +90,7 @@
     [
      "Ex1 Q1 (0.75)",
      "تقنيات MPC",
-     "10–11، 12",
+     "10–11",
      "✅"
     ],
     [
@@ -126,7 +126,7 @@
     [
      "Ex1 Q7 (0.75)",
      "Yao (طرفان)",
-     "10–11، 12",
+     "10–11",
      "✅"
     ],
     [
@@ -150,7 +150,7 @@
     [
      "Ex2 (6.5)",
      "Shamir's Secret Sharing",
-     "10–11 (+ Threshold IBE في 12)",
+     "10–11",
      "✅"
     ],
     [
@@ -191,11 +191,10 @@
      "pts": 0.75,
      "tag": "in",
      "lessons": [
-      "bc-10",
-      "bc-12"
+      "bc-10"
      ],
      "statement": "1. Which techniques are commonly used in MPC protocols?\n\n- A) Secret sharing\n- B) Proof of Work\n- C) Digital wallets\n- D) Homomorphic encryption",
-     "wants": "- **جوابان صحيحان** في الحل النموذجي: اختر الاثنين.\n- الدروس: bc-10، bc-12.",
+     "wants": "- **جوابان صحيحان** في الحل النموذجي: اختر الاثنين.\n- الدروس: bc-10.",
      "rubric": [
       {
        "pts": 0.375,
@@ -350,11 +349,10 @@
      "pts": 0.75,
      "tag": "in",
      "lessons": [
-      "bc-10",
-      "bc-12"
+      "bc-10"
      ],
      "statement": "7. Which protocol is commonly used for secure two-party computation?\n\n- A) Diffie-Hellman\n- B) RSA\n- C) SHA-256\n- D) Yao's Garbled Circuits",
-     "wants": "- جواب **واحد**.\n- الدروس: bc-10، bc-12.",
+     "wants": "- جواب **واحد**.\n- الدروس: bc-10.",
      "rubric": [
       {
        "pts": 0.75,
@@ -363,7 +361,7 @@
       }
      ],
      "answer": "**D**\n\nYao's garbled circuits are the classic protocol for secure two-party computation; Diffie-Hellman, RSA and SHA-256 are key exchange, public-key and hash primitives.",
-     "explain": "- **Yao**: طرفان، garbled circuits + OT (الدرس 10–11، وجدول البروتوكولات في الدرس 12).\n- **DH** تبادل مفاتيح، **RSA** تشفير/توقيع، **SHA-256** hash: ليست بروتوكولات MPC.",
+     "explain": "- **Yao**: طرفان، garbled circuits + OT (الدرس 10–11).\n- **DH** تبادل مفاتيح، **RSA** تشفير/توقيع، **SHA-256** hash: ليست بروتوكولات MPC.",
      "official": []
     },
     {
@@ -670,6 +668,7 @@
   },
   {
    "id": "bc-mock-a",
+   "rev": 2,
    "kind": "mock",
    "lang": "EN",
    "minutes": 90,
@@ -689,9 +688,9 @@
       "bc-06",
       "bc-07",
       "bc-08",
-      "bc-12"
+      "bc-10"
      ],
-     "statement": "Choose the correct answer(s). **Some questions have more than one correct answer.**\n\n**1.** Which elements are stored in a block header?\n\n- A) The hash of the previous block header\n- B) The full list of transactions\n- C) The Merkle root of the transactions\n- D) The miner's private key\n\n**2.** What does the per-account transaction nonce prevent?\n\n- A) Double mining\n- B) Replay attacks\n- C) Sharding\n- D) Forks\n\n**3.** Which statements about rollups are correct?\n\n- A) A ZK-Rollup posts a validity proof with each batch\n- B) An Optimistic Rollup assumes batches are valid and allows fraud proofs during a challenge window\n- C) Rollups replace layer 1\n- D) Rollups remove the need for consensus\n\n**4.** The scalability trilemma states that a blockchain cannot fully maximize at the same time:\n\n- A) Security, decentralization and scalability\n- B) Privacy, integrity and availability\n- C) Speed, cost and latency\n- D) Atomicity, consistency and durability\n\n**5.** In Solidity, what happens when a `require` condition is false?\n\n- A) Execution continues\n- B) The call reverts and its state changes are undone\n- C) The Ether sent is burned\n- D) The contract is destroyed\n\n**6.** Which statements about Solidity mappings are correct?\n\n- A) Their keys can be iterated\n- B) They have no length\n- C) They are key-value stores\n- D) They exist only in memory\n\n**7.** Which practice prevents re-entrancy in a withdraw function?\n\n- A) Checks-effects-interactions: update the balance before sending Ether\n- B) Increasing the gas price\n- C) Using a public mapping\n- D) Emitting an event before sending\n\n**8.** In a constant-product AMM (x · y = k), a large purchase causes:\n\n- A) No change in price\n- B) Slippage: the average price paid is higher than the quoted price\n- C) The pool to close\n- D) k to double\n\n**9.** Which MPC protocol is information-theoretically secure and uses Shamir sharing without public-key cryptography?\n\n- A) Yao\n- B) BGW\n- C) SPDZ\n- D) RSA\n\n**10.** In ciphertext-policy ABE (CP-ABE), the access policy is attached to:\n\n- A) The user's private key\n- B) The ciphertext\n- C) The PKG\n- D) A certificate",
+     "statement": "Choose the correct answer(s). **Some questions have more than one correct answer.**\n\n**1.** Which elements are stored in a block header?\n\n- A) The hash of the previous block header\n- B) The full list of transactions\n- C) The Merkle root of the transactions\n- D) The miner's private key\n\n**2.** What does the per-account transaction nonce prevent?\n\n- A) Double mining\n- B) Replay attacks\n- C) Sharding\n- D) Forks\n\n**3.** Which statements about rollups are correct?\n\n- A) A ZK-Rollup posts a validity proof with each batch\n- B) An Optimistic Rollup assumes batches are valid and allows fraud proofs during a challenge window\n- C) Rollups replace layer 1\n- D) Rollups remove the need for consensus\n\n**4.** The scalability trilemma states that a blockchain cannot fully maximize at the same time:\n\n- A) Security, decentralization and scalability\n- B) Privacy, integrity and availability\n- C) Speed, cost and latency\n- D) Atomicity, consistency and durability\n\n**5.** In Solidity, what happens when a `require` condition is false?\n\n- A) Execution continues\n- B) The call reverts and its state changes are undone\n- C) The Ether sent is burned\n- D) The contract is destroyed\n\n**6.** Which statements about Solidity mappings are correct?\n\n- A) Their keys can be iterated\n- B) They have no length\n- C) They are key-value stores\n- D) They exist only in memory\n\n**7.** Which practice prevents re-entrancy in a withdraw function?\n\n- A) Checks-effects-interactions: update the balance before sending Ether\n- B) Increasing the gas price\n- C) Using a public mapping\n- D) Emitting an event before sending\n\n**8.** In a constant-product AMM (x · y = k), a large purchase causes:\n\n- A) No change in price\n- B) Slippage: the average price paid is higher than the quoted price\n- C) The pool to close\n- D) k to double\n\n**9.** In Yao's garbled circuits, how does Bob obtain the labels of his own input bits without revealing those bits to Alice?\n\n- A) Alice sends him every label\n- B) Oblivious transfer\n- C) A Merkle proof\n- D) Homomorphic encryption\n\n**10.** An atomic swap (HTLC) between two blockchains guarantees that:\n\n- A) Either both parties are paid or neither is\n- B) A relay set mints wrapped tokens backed 1:1\n- C) The swap can be reversed after confirmation\n- D) Both chains use the same consensus",
      "wants": "- 10 أسئلة × 0.75. الأسئلة 1، 3، 6 لها **جوابان**.\n- اقرأ **كل** الخيارات قبل الاختيار.",
      "rubric": [
       {
@@ -737,16 +736,16 @@
       {
        "pts": 0.75,
        "t": "9: B",
-       "l": "bc-12"
+       "l": "bc-10"
       },
       {
        "pts": 0.75,
-       "t": "10: B",
-       "l": "bc-12"
+       "t": "10: A",
+       "l": "bc-10"
       }
      ],
-     "answer": "1. **A, C**: The header holds the previous block hash, the Merkle root, a timestamp, the difficulty and the nonce; transactions are in the body and private keys are never stored.\n2. **B**: Each transaction carries the sender's counter, so an old signed transaction cannot be broadcast again.\n3. **A, B**: ZK-Rollups attach a zero-knowledge validity proof; Optimistic Rollups rely on fraud proofs during a ~7-day window; both settle on layer 1.\n4. **A**: Improving one of security, decentralization and scalability usually weakens another.\n5. **B**: require throws: all state changes of the call are reverted (the gas already used is still paid).\n6. **B, C**: A mapping is a hash table from keys to values stored in contract storage; it has no length and cannot be iterated.\n7. **A**: If the state is updated before the external call, a re-entering call finds the balance already reduced.\n8. **B**: Each unit bought makes the next one more expensive along the curve x · y = k.\n9. **B**: BGW (1988) relies only on Shamir sharing; it tolerates t < n/3 malicious or t < n/2 semi-honest parties.\n10. **B**: In CP-ABE the ciphertext carries the policy and keys carry attribute sets; KP-ABE is the reverse.",
-     "explain": "- 1: رأس الكتلة (الدرس 5). 2: nonce (الدرس 5). 3–4: rollups والـ trilemma (الدرس 6). 5–6: `require` و mapping (الدرس 7). 7–8: re-entrancy و AMM (الدرس 8–9). 9–10: BGW و CP-ABE (الدرس 12).\n- **فخ 6:** mapping **لا يُعدّ** ولا طول له، وهو في **storage** لا في memory.",
+     "answer": "1. **A, C**: The header holds the previous block hash, the Merkle root, a timestamp, the difficulty and the nonce; transactions are in the body and private keys are never stored.\n2. **B**: Each transaction carries the sender's counter, so an old signed transaction cannot be broadcast again.\n3. **A, B**: ZK-Rollups attach a zero-knowledge validity proof; Optimistic Rollups rely on fraud proofs during a ~7-day window; both settle on layer 1.\n4. **A**: Improving one of security, decentralization and scalability usually weakens another.\n5. **B**: require throws: all state changes of the call are reverted (the gas already used is still paid).\n6. **B, C**: A mapping is a hash table from keys to values stored in contract storage; it has no length and cannot be iterated.\n7. **A**: If the state is updated before the external call, a re-entering call finds the balance already reduced.\n8. **B**: Each unit bought makes the next one more expensive along the curve x · y = k.\n9. **B**: Oblivious transfer gives Bob exactly the label matching each of his bits; Alice does not learn which one he took, and Bob does not see the other label.\n10. **A**: Both deposits open only with the same secret s, and deadlines refund both parties if someone stops: no bridge is needed.",
+     "explain": "- 1: رأس الكتلة (الدرس 5). 2: nonce (الدرس 5). 3–4: rollups والـ trilemma (الدرس 6). 5–6: `require` و mapping (الدرس 7). 7–8: re-entrancy و AMM (الدرس 8–9). 9–10: Yao مع OT، والمبادلة الذرية HTLC (الدرس 10–11).\n- **فخ 6:** mapping **لا يُعدّ** ولا طول له، وهو في **storage** لا في memory.",
      "official": []
     },
     {
@@ -1035,13 +1034,14 @@
   },
   {
    "id": "bc-mock-c",
+   "rev": 2,
    "kind": "mock",
    "lang": "EN",
    "minutes": 90,
    "level": "أصعب قليلاً",
    "title": "الامتحان المقترح C",
    "titleSrc": "Proposed Exam C",
-   "summary": "QCM من 8 أسئلة × 0.5 (4) + اختيار نظام التشفير وبروتوكول MPC لسيناريوهات (5) + Shamir: إعادة البناء وكشف حصة مزورة (5) + ثغرة تحكم في الوصول في توكن وإضافة burn (6).",
+   "summary": "QCM من 8 أسئلة × 0.5 (4) + اختيار التقنية المناسبة لسيناريوهات: التوسّع، التشغيل البيني، أدوات MPC (5) + Shamir: إعادة البناء وكشف حصة مزورة (5) + ثغرة تحكم في الوصول في توكن وإضافة burn (6). كل الأسئلة من الدروس داخل الامتحان.",
    "intro": "Answer on your paper. Justify every choice in one or two sentences.",
    "questions": [
     {
@@ -1052,30 +1052,31 @@
      "lessons": [
       "bc-05",
       "bc-06",
-      "bc-12"
+      "bc-08",
+      "bc-10"
      ],
-     "statement": "Choose the correct answer(s). Each question has one correct answer.\n\n**1.** Key escrow in IBE means that:\n\n- A) The PKG can derive every user's private key and decrypt any ciphertext\n- B) Users must escrow their certificates\n- C) Keys expire after a fixed time\n- D) The sender keeps a copy of the plaintext\n\n**2.** In KP-ABE, the ciphertext carries:\n\n- A) A Boolean policy\n- B) A set of attributes describing the data\n- C) The receiver's certificate\n- D) A list of revoked users\n\n**3.** Broadcast encryption must guarantee that:\n\n- A) Any coalition of users outside S cannot decrypt, even by combining keys\n- B) Only one user can decrypt\n- C) The header grows linearly with N\n- D) Identities are public keys\n\n**4.** The offline phase of SPDZ produces:\n\n- A) Beaver triples ([a], [b], [c]) with c = ab\n- B) Garbled truth tables\n- C) Merkle proofs\n- D) X.509 certificates\n\n**5.** A sandwich attack (MEV) consists of:\n\n- A) Placing one transaction before and one after a victim's transaction\n- B) Splitting a block into shards\n- C) Reusing an old signed transaction\n- D) Isolating a node with malicious peers\n\n**6.** Under EIP-1559, the base fee of a transaction is:\n\n- A) Paid to the block producer\n- B) Burned\n- C) Refunded to the sender\n- D) Sent to the called contract\n\n**7.** A soft fork is a protocol change that is:\n\n- A) Backward compatible with older nodes\n- B) Not backward compatible\n- C) Only possible in permissioned chains\n- D) A 51% attack\n\n**8.** Withdrawals from an Optimistic Rollup to layer 1 are slow mainly because of:\n\n- A) The ~7-day fraud-proof challenge window\n- B) The cost of ZK proofs\n- C) Sharding\n- D) The halving",
-     "wants": "- 8 × 0.5، جواب واحد لكل سؤال، من الدروس 5 و6 و12.",
+     "statement": "Choose the correct answer(s). Each question has one correct answer.\n\n**1.** With additive (Paillier) homomorphic encryption, multiplying two ciphertexts gives:\n\n- A) The encryption of the product of the plaintexts\n- B) The shared decryption key\n- C) The encryption of the sum of the plaintexts\n- D) A garbled truth table\n\n**2.** In a lock-and-mint bridge, to move the value back to chain A the user must:\n\n- A) Burn the wrapped tokens on chain B so the original coins are unlocked on chain A\n- B) Mine a new block on chain A\n- C) Reveal the secret of an HTLC\n- D) Wait for a 51% majority\n\n**3.** A transaction passes every validation check but reverts during EVM execution. Then:\n\n- A) It is dropped from the mempool and no fee is paid\n- B) It is replayed automatically in the next block\n- C) It creates a soft fork\n- D) It is included in a block: the fee is charged and the nonce is incremented\n\n**4.** A flash loan must be:\n\n- A) Backed by 150% collateral\n- B) Borrowed and repaid within the same transaction\n- C) Repaid within 7 days\n- D) Approved by a DAO vote\n\n**5.** A sandwich attack (MEV) consists of:\n\n- A) Placing one transaction before and one after a victim's transaction\n- B) Splitting a block into shards\n- C) Reusing an old signed transaction\n- D) Isolating a node with malicious peers\n\n**6.** Under EIP-1559, the base fee of a transaction is:\n\n- A) Paid to the block producer\n- B) Burned\n- C) Refunded to the sender\n- D) Sent to the called contract\n\n**7.** A soft fork is a protocol change that is:\n\n- A) Backward compatible with older nodes\n- B) Not backward compatible\n- C) Only possible in permissioned chains\n- D) A 51% attack\n\n**8.** Withdrawals from an Optimistic Rollup to layer 1 are slow mainly because of:\n\n- A) The ~7-day fraud-proof challenge window\n- B) The cost of ZK proofs\n- C) Sharding\n- D) The halving",
+     "wants": "- 8 × 0.5، جواب واحد لكل سؤال، من الدروس 5 و6 و8–9 و10–11.",
      "rubric": [
       {
        "pts": 0.5,
-       "t": "1: A",
-       "l": "bc-12"
+       "t": "1: C",
+       "l": "bc-10"
       },
       {
        "pts": 0.5,
-       "t": "2: B",
-       "l": "bc-12"
+       "t": "2: A",
+       "l": "bc-10"
       },
       {
        "pts": 0.5,
-       "t": "3: A",
-       "l": "bc-12"
+       "t": "3: D",
+       "l": "bc-06"
       },
       {
        "pts": 0.5,
-       "t": "4: A",
-       "l": "bc-12"
+       "t": "4: B",
+       "l": "bc-08"
       },
       {
        "pts": 0.5,
@@ -1098,74 +1099,76 @@
        "l": "bc-06"
       }
      ],
-     "answer": "1. **A**: The PKG computes every private key from msk, so it can decrypt everything, even past messages.\n2. **B**: KP-ABE: attributes in the ciphertext, policy in the key (CP-ABE is the reverse).\n3. **A**: Users in S decrypt; no coalition outside S can, and costs should be sublinear in N.\n4. **A**: Authenticated Beaver triples are generated before the inputs are known, using threshold HE or OT.\n5. **A**: A front-run plus a back-run around the victim; the attacker profits from the price movement.\n6. **B**: The base fee is burned; only the priority tip goes to the block producer.\n7. **A**: Old nodes still accept blocks produced under a soft fork; a hard fork is incompatible.\n8. **A**: Layer 1 waits for the dispute window to pass before treating a withdrawal as final.",
-     "explain": "- **فخ 2:** في **KP**-ABE النص يحمل **السمات** (والسياسة في المفتاح).\n- **فخ 6:** الـ base fee **يُحرق**، والـ tip فقط للمنتج.",
+     "answer": "1. **C**: Additive Paillier: E(a) · E(b) = E(a + b). This is how encrypted votes are counted without decrypting each vote.\n2. **A**: Lock on A + mint on B; the way back is burn on B + unlock on A. All locked coins sit in one contract guarded by a small relay set.\n3. **D**: Rejected at validation = no fee and nonce unchanged. Reverted during execution = included, fee paid (the nodes did the work), nonce incremented.\n4. **B**: If the loan plus fee is not repaid in the same transaction, the whole transaction reverts as if the loan never existed (atomicity).\n5. **A**: A front-run plus a back-run around the victim; the attacker profits from the price movement.\n6. **B**: The base fee is burned; only the priority tip goes to the block producer.\n7. **A**: Old nodes still accept blocks produced under a soft fork; a hard fork is incompatible.\n8. **A**: Layer 1 waits for the dispute window to pass before treating a withdrawal as final.",
+     "explain": "- **فخ 3:** معاملة تفشل **أثناء التنفيذ** تدخل الكتلة وتدفع الرسوم، عكس معاملة تُرفض **في التحقق** (لا رسوم).\n- **فخ 6:** الـ base fee **يُحرق**، والـ tip فقط للمنتج.",
      "official": []
     },
     {
      "id": "ex2",
-     "title": "Exercise 2: Choosing schemes and protocols",
+     "title": "Exercise 2: Choosing the right technique",
      "pts": 5,
-     "tag": "out",
+     "tag": "in",
      "lessons": [
-      "bc-12"
+      "bc-05",
+      "bc-06",
+      "bc-10"
      ],
-     "statement": "**Part A (2.5 pts).** For each case choose IBE, CP-ABE, KP-ABE, Broadcast Encryption or Threshold IBE, and justify:\na) A university wants anyone to encrypt to `prof@univ.dz` without certificates.\nb) A streaming service must exclude every month the subscribers who did not pay.\nc) Lab reports must be readable only by users who are \"Researcher AND (Cardiology OR Neurology)\".\nd) A data market where each buyer's key encodes the data types they purchased.\ne) Five ministries refuse to let one server hold the master secret key.\n\n**Part B (2.5 pts).** For each case choose a protocol or tool from the course and justify:\nf) Two companies want to know which of their bids is higher, and nothing else.\ng) Seven hospitals compute statistics with security against a dishonest majority.\nh) A client and a server run neural-network inference mixing matrix multiplications and ReLU.\ni) A Java enterprise team wants an MPC framework.\nj) n parties want information-theoretic security without public-key cryptography, with an honest majority.",
+     "statement": "**Part A (2.5 pts).** For each case choose an oracle, a ZK-Rollup, an Optimistic Rollup, a state channel, sharding or an atomic swap, and justify:\na) An insurance contract must pay farmers automatically when the official rainfall is below a threshold.\nb) Two users want thousands of instant, almost free micro-payments between them, touching layer 1 only to open and close.\nc) An exchange wants a layer 2 where withdrawals to layer 1 are fast because every batch is proven valid.\nd) A layer 1 wants to raise its throughput about k times by splitting the network into parallel sub-networks.\ne) Alice wants to exchange her BTC for Bob's ETH without trusting a bridge: both are paid or neither.\n\n**Part B (2.5 pts).** For each case choose secret sharing, garbled circuits, homomorphic encryption, zero-knowledge proofs or threshold signatures, and justify:\nf) Three employees want their average salary without revealing their salaries.\ng) Two companies want to know which of their bids is higher, and nothing else.\nh) A city wants to count encrypted votes so that no single server can decrypt an individual vote.\ni) A protocol that is secure against semi-honest parties must now resist parties that send wrong messages.\nj) A custody company wants a wallet key that never exists in one place, while any 3 of its 5 servers can sign.",
      "wants": "- 10 حالات × 0.5: **الاختيار (0.25) + سبب من الدرس (0.25)**.",
      "rubric": [
       {
        "pts": 0.5,
-       "t": "a) IBE",
-       "l": "bc-12"
+       "t": "a) Oracle (مثل Chainlink)",
+       "l": "bc-05"
       },
       {
        "pts": 0.5,
-       "t": "b) Broadcast Encryption",
-       "l": "bc-12"
+       "t": "b) State channel (مثل Lightning)",
+       "l": "bc-06"
       },
       {
        "pts": 0.5,
-       "t": "c) CP-ABE",
-       "l": "bc-12"
+       "t": "c) ZK-Rollup",
+       "l": "bc-06"
       },
       {
        "pts": 0.5,
-       "t": "d) KP-ABE",
-       "l": "bc-12"
+       "t": "d) Sharding",
+       "l": "bc-06"
       },
       {
        "pts": 0.5,
-       "t": "e) Threshold IBE",
-       "l": "bc-12"
+       "t": "e) Atomic swap (HTLC)",
+       "l": "bc-10"
       },
       {
        "pts": 0.5,
-       "t": "f) Yao's garbled circuits",
-       "l": "bc-12"
+       "t": "f) Secret sharing (المشاركة الجمعية)",
+       "l": "bc-10"
       },
       {
        "pts": 0.5,
-       "t": "g) SPDZ (SCALE-MAMBA أو MP-SPDZ)",
-       "l": "bc-12"
+       "t": "g) Yao's garbled circuits",
+       "l": "bc-10"
       },
       {
        "pts": 0.5,
-       "t": "h) ABY",
-       "l": "bc-12"
+       "t": "h) Homomorphic encryption (Paillier) بمفتاح مقسّم",
+       "l": "bc-10"
       },
       {
        "pts": 0.5,
-       "t": "i) FRESCO",
-       "l": "bc-12"
+       "t": "i) Zero-knowledge proofs",
+       "l": "bc-10"
       },
       {
        "pts": 0.5,
-       "t": "j) BGW",
-       "l": "bc-12"
+       "t": "j) Threshold signatures",
+       "l": "bc-10"
       }
      ],
-     "answer": "a) **IBE**: the identity string is the public key, so no certificate is needed.\nb) **Broadcast Encryption** (e.g., Naor-Pinkas): an explicit set of subscribers with efficient revocation; the header grows with the number of revoked users.\nc) **CP-ABE**: the policy is attached to the ciphertext and users' keys hold attributes.\nd) **KP-ABE**: the policy is in the key; ciphertexts carry attributes describing the data.\ne) **Threshold IBE**: msk is Shamir-shared among the ministries; any t issue keys together and fewer than t learn nothing, which removes key escrow by a single PKG.\nf) **Yao's garbled circuits**: two parties and a Boolean comparison whose only output is one bit.\ng) **SPDZ** (via SCALE-MAMBA or MP-SPDZ): malicious security with a dishonest majority.\nh) **ABY**: two-party and switches between arithmetic sharing (matrix products) and Boolean/Yao circuits (ReLU, comparisons).\ni) **FRESCO**: Java framework for enterprise deployments.\nj) **BGW**: Shamir sharing only, information-theoretic, secure for t < n/2 semi-honest (t < n/3 malicious).",
-     "explain": "- كل الإجابات من جدولي المقارنة في الدرس 12 ومن سؤال «كيف تختار أداة MPC».\n- **التمييز الحاسم:** «بالأسماء» = Broadcast، «بالشروط» = ABE، «بلا شهادة» = IBE، «لا خادم وحده» = Threshold.",
+     "answer": "a) **Oracle**: the blockchain is a deterministic closed system and cannot fetch the rainfall itself; an oracle (ideally decentralized, e.g., Chainlink) posts it on-chain as a transaction.\nb) **State channel**: funds are locked in a multi-signature contract on L1, signed state updates are exchanged off-chain (instant and free) and only the final state is submitted (e.g., Lightning Network).\nc) **ZK-Rollup**: each batch comes with a zero-knowledge validity proof that L1 verifies at once, so withdrawals do not wait for a challenge window (unlike an Optimistic Rollup, ~7 days).\nd) **Sharding**: parallel shards, each with its own state and validators; with k shards throughput can grow about k times (cross-shard atomicity is the difficulty).\ne) **Atomic swap (HTLC)**: Alice publishes H(s), both lock funds that open only with s, and deadlines refund both if someone stops, so both are paid or neither.\nf) **Secret sharing** (additive): each splits its salary into random pieces; the announced sums add up to the total, and no single piece reveals a salary.\ng) **Yao's garbled circuits**: two parties and a comparison (a yes/no decision) whose only output is one bit; oblivious transfer delivers the second company's input labels.\nh) **Homomorphic encryption** (additive Paillier): multiplying ciphertexts adds the votes, and the decryption key is itself shared so no single server can decrypt.\ni) **Zero-knowledge proofs**: each party proves that every message was computed correctly without revealing its input, so cheaters are detected (practical protocols such as SPDZ use lighter checks).\nj) **Threshold signatures**: the key is split into 5 shares on 5 servers; any 3 run an MPC protocol to sign and the full key is never rebuilt in one place.",
+     "explain": "- كل الإجابات من الدروس 5 (oracle)، و6 (التوسّع)، و10–11 (التشغيل البيني وجدول «أي أداة MPC لأي مشكلة»).\n- **التمييز الحاسم:** «سحب سريع» = **ZK**، «طرفان ودفعات كثيرة» = **state channel**، «بلا جسر، الكل أو لا شيء» = **HTLC**، «من الأكبر؟ بين طرفين» = **Yao**، «جمع أصوات مشفرة» = **Paillier**، «3 من 5 يوقّعون» = **threshold signatures**.",
      "official": []
     },
     {
@@ -1174,8 +1177,7 @@
      "pts": 5,
      "tag": "in",
      "lessons": [
-      "bc-10",
-      "bc-12"
+      "bc-10"
      ],
      "statement": "A secret S was shared with t = 3. You receive the shares **(1, 9)**, **(2, 19)** and **(4, 57)**.\n\n1) Reconstruct S with Lagrange interpolation. (2 pts)\n2) Find the full polynomial f(x). (1 pt)\n3) Participant 3 then sends the share (3, 36). Is it consistent? What does this show about malicious participants? (1 pt)\n4) Explain why this scheme is called information-theoretically secure. (1 pt)",
      "wants": "- **Lagrange بحصص متفرقة** + إيجاد المعاملات + فكرة **كشف الغش** (malicious) + معنى information-theoretic.",
@@ -1202,7 +1204,7 @@
       },
       {
        "pts": 0.5,
-       "t": "مع حصص زائدة يمكن كشف الغش؛ ضد malicious نحتاج فحوصاً (MACs، ZKP)",
+       "t": "مع حصص زائدة يمكن كشف الغش؛ ضد malicious نحتاج فحوصاً (ZKP، أو فحوص SPDZ الأخف)",
        "l": "bc-10"
       },
       {
@@ -1211,8 +1213,8 @@
        "l": "bc-10"
       }
      ],
-     "answer": "1) With x = 1, 2, 4: L₁(0) = (0−2)(0−4)/((1−2)(1−4)) = 8/3, L₂(0) = (0−1)(0−4)/((2−1)(2−4)) = −2, L₄(0) = (0−1)(0−2)/((4−1)(4−2)) = 1/3.\n\n$$\\begin{aligned} S &= \\tfrac{8}{3}(9) - 2(19) + \\tfrac{1}{3}(57) \\\\ &= 24 - 38 + 19 = 5 \\end{aligned}$$\n\n2) f(x) = 5 + a₁x + a₂x². From x = 1: a₁ + a₂ = 4; from x = 2: 2a₁ + 4a₂ = 14, i.e., a₁ + 2a₂ = 7. So a₂ = 3, a₁ = 1: **f(x) = 5 + x + 3x²** (check: f(4) = 5 + 4 + 48 = 57 ✓).\n\n3) f(3) = 5 + 3 + 27 = 35 ≠ 36, so the share is inconsistent: participant 3 lied (or the share was corrupted). Extra shares let honest parties detect cheating; against malicious parties MPC protocols need additional checks such as MACs (SPDZ) or zero-knowledge proofs.\n\n4) Fewer than t shares give fewer equations than unknown coefficients, so every value of S is equally possible: no information leaks even to an adversary with unlimited computing power.",
-     "explain": "- **فحص سريع:** مجموع المعاملات $\\tfrac{8}{3} - 2 + \\tfrac{1}{3} = 1$ ✓.\n- السؤال 3 يربط Shamir بفكرة **الخصم الخبيث** (الدرس 10–11) و MACs في SPDZ (الدرس 12).\n- كل الأرقام متحقق منها آلياً.",
+     "answer": "1) With x = 1, 2, 4: L₁(0) = (0−2)(0−4)/((1−2)(1−4)) = 8/3, L₂(0) = (0−1)(0−4)/((2−1)(2−4)) = −2, L₄(0) = (0−1)(0−2)/((4−1)(4−2)) = 1/3.\n\n$$\\begin{aligned} S &= \\tfrac{8}{3}(9) - 2(19) + \\tfrac{1}{3}(57) \\\\ &= 24 - 38 + 19 = 5 \\end{aligned}$$\n\n2) f(x) = 5 + a₁x + a₂x². From x = 1: a₁ + a₂ = 4; from x = 2: 2a₁ + 4a₂ = 14, i.e., a₁ + 2a₂ = 7. So a₂ = 3, a₁ = 1: **f(x) = 5 + x + 3x²** (check: f(4) = 5 + 4 + 48 = 57 ✓).\n\n3) f(3) = 5 + 3 + 27 = 35 ≠ 36, so the share is inconsistent: participant 3 lied (or the share was corrupted). Extra shares let honest parties detect cheating; against malicious parties MPC protocols need additional checks: zero-knowledge proofs for every message, or the lighter checks of practical protocols such as SPDZ.\n\n4) Fewer than t shares give fewer equations than unknown coefficients, so every value of S is equally possible: no information leaks even to an adversary with unlimited computing power.",
+     "explain": "- **فحص سريع:** مجموع المعاملات $\\tfrac{8}{3} - 2 + \\tfrac{1}{3} = 1$ ✓.\n- السؤال 3 يربط Shamir بفكرة **الخصم الخبيث** وطرق كشفه (ZKP أو فحوص SPDZ) من الدرس 10–11.\n- كل الأرقام متحقق منها آلياً.",
      "official": []
     },
     {
