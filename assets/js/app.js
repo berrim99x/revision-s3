@@ -1,8 +1,8 @@
 // التطبيق: التوجيه (hash routing) + كل الواجهات.
 // لا خادم: يقرأ content/*.json ويحفظ التقدّم في localStorage.
 import * as store from './store.js';
-import { buildPlan, examDate, quizLevel } from './planner.js';
-import { recordAnswer, dueMistakes, readiness, LEVELS, mistakesCount, lessonMastery, levelFromScore } from './srs.js';
+import { buildPlan, examDate, quizLevel, countsFn } from './planner.js';
+import { recordAnswer, dueMistakes, readiness, LEVELS, mistakesCount, lessonMastery, levelFromScore, setCounts } from './srs.js';
 import { md, mdi, isolateLatin } from './render.js';
 // اتجاه النص من محتواه، لا من أول حرف (dir="auto" يقلب سؤالاً عربياً يبدأ بمصطلح لاتيني)
 // الشيفرة والمعادلات لا تُحسب
@@ -29,6 +29,8 @@ async function loadData() {
   DATA.byId = Object.fromEntries(DATA.modules.map((m) => [m.id, m]));
   DATA.lessonIndex = {};
   for (const m of DATA.modules) for (const l of m.lessons) DATA.lessonIndex[l.id] = { l, m };
+  COUNTS = countsFn(DATA.modules);
+  setCounts(COUNTS);
   return DATA;
 }
 
@@ -74,7 +76,8 @@ const ICON = {
 
 const modStyle = (m) => `--mc:var(--m-${m.color});--mcb:var(--m-${m.color}-bg)`;
 // المستوى من أسئلة الدروس (التشخيص الفعلي)، وإلا من تشخيص قديم إن وُجد
-const modLevel = (st, mid) => quizLevel(st, mid) || st.levels?.[mid] || null;
+let COUNTS = () => true; // يُضبط بعد تحميل المقاييس: الدروس داخل الامتحان فقط
+const modLevel = (st, mid) => quizLevel(st, mid, COUNTS) || st.levels?.[mid] || null;
 const modBadge = (m) => `<span class="mod" style="${modStyle(m)}"><span class="dot"></span>${esc(m.short || m.name)}</span>`;
 
 function ring(pct, size = 56) {
@@ -96,6 +99,7 @@ function teacherBadge(m) {
 
 function scopeBadge(l) {
   if (l.scope === 'out') return '<span class="badge badge-out">خارج الامتحان</span>';
+  if (l.scope === 'prep') return '<span class="badge badge-blue">تمهيد بالمخططات</span>';
   if (l.scope === 'ask') return '<span class="badge badge-mid">ننتظر تأكيدك</span>';
   return '<span class="badge badge-in">داخل الامتحان</span>';
 }
@@ -832,7 +836,7 @@ async function viewLesson(view, lid) {
   const L = await loadLesson(lid);
 
   const head = `<div class="page-head">
-    <a class="eyebrow" href="#/m/${m.id}" style="text-decoration:none">${esc(m.short || m.name)} · الدرس ${meta.label || meta.n}</a>
+    <a class="eyebrow" href="#/m/${m.id}" style="text-decoration:none">${esc(m.short || m.name)} · ${meta.scope === 'prep' ? 'تمهيد' : `الدرس ${meta.label || meta.n}`}</a>
     <h1>${esc(lessonName(meta))}</h1>
     ${meta.titleAr ? `<div class="sub-ltr">${esc(meta.title)}</div>` : ''}
     <div class="row" style="gap:8px">${modBadge(m)}${scopeBadge(meta)}${L?.source?.teacher === 'current' ? '<span class="badge badge-ok">الأستاذ الحالي</span>' : ''}${L?.source?.label ? `<span class="badge badge-line" dir="ltr">${esc(L.source.label)}</span>` : ''}<span class="badge badge-line">${minutesWord(meta.minutes)}</span></div>
@@ -855,12 +859,16 @@ async function viewLesson(view, lid) {
     ['check', '❓ أسئلة للتحقق'], ['flash', 'بطاقات'], ['cover', '✔️ قائمة التغطية'],
   ];
   const B = L.brief;
-  const lv = B ? (st.settings.lessonTab || (B.lesson ? 'short' : 'brief')) : 'full';
+  // التمهيد: تبويب واحد بالمخططات، بلا أسئلة ولا إتقان (لا يُحسب في التقدّم)
+  const prep = meta.scope === 'prep';
+  const nextLesson = prep ? m.lessons[m.lessons.indexOf(meta) + 1] : null;
+  const lv = prep ? 'short' : B ? (st.settings.lessonTab || (B.lesson ? 'short' : 'brief')) : 'full';
   const exDir = langDir(L.module);
   const shortHtml = B?.lesson ? `<div class="stack" id="short"${lv === 'short' ? '' : ' hidden'}>
       <section class="brief-idea"><span class="brief-k">الفكرة</span><div class="prose">${md(B.idea)}</div>${B.note ? `<span class="xsmall muted">${mdi(B.note)}</span>` : ''}</section>
       ${B.lesson.map((x, n) => `<article class="brief-sec"><h3><span class="n">${n + 1}</span>${mdi(x.h)}</h3><div class="prose">${md(x.md)}</div></article>${x.v != null && B.visuals[x.v] ? diagram(B.visuals[x.v]) : ''}`).join('')}
-      <div class="brief-actions"><button class="btn btn-primary btn-block" data-lv="brief">📝 راجع بسرعة: النقاط والجمل الجاهزة</button></div>
+      ${prep ? `<div class="brief-actions">${nextLesson ? `<a class="btn btn-primary btn-block" href="#/l/${nextLesson.id}">جاهز؟ ابدأ الدرس ${esc(nextLesson.n)}: ${esc(lessonName(nextLesson))}</a>` : ''}</div>`
+        : '<div class="brief-actions"><button class="btn btn-primary btn-block" data-lv="brief">📝 راجع بسرعة: النقاط والجمل الجاهزة</button></div>'}
     </div>` : '';
   const briefHtml = B ? `<div class="brief stack" id="brief"${lv === 'brief' ? '' : ' hidden'}>
       <section class="brief-idea"><span class="brief-k">الفكرة</span><div class="prose">${md(B.idea)}</div>${B.note ? `<span class="xsmall muted">${mdi(B.note)}</span>` : ''}</section>
@@ -895,8 +903,9 @@ async function viewLesson(view, lid) {
   <div class="stack-lg">
     <div class="stack">
       ${meta.scope === 'out' ? `<div class="note">${esc(meta.why || 'خارج الامتحان')}. للفهم فقط: لا يدخل الجدول ولا الامتحانات المقترحة.</div>` : ''}
-      ${B ? `<div class="seg seg-wide" role="group" aria-label="طريقة عرض الدرس">${B.lesson ? `<button data-lv="short" aria-pressed="${lv === 'short'}">📘 الدرس</button>` : ''}<button data-lv="brief" aria-pressed="${lv === 'brief'}">📝 مراجعة</button><button data-lv="full" aria-pressed="${lv === 'full'}">📖 مفصّل</button></div>` : ''}
-      <div class="card tight stack-sm"><div class="between small"><span>إتقانك (من إجاباتك)</span><span dir="ltr">${mast.correct} / ${Math.max(meta.qcount || 0, mast.seen)}</span></div>${bar(mast.value)}</div>
+      ${prep ? '<div class="note blue">تمهيد اختياري: لا يُحسب في تقدّمك ولا في الجدول. فقط ما تحتاجه من الدروس 1 إلى 4 لتفهم الدروس الداخلة في الامتحان.</div>' : ''}
+      ${B && !prep ? `<div class="seg seg-wide" role="group" aria-label="طريقة عرض الدرس">${B.lesson ? `<button data-lv="short" aria-pressed="${lv === 'short'}">📘 الدرس</button>` : ''}<button data-lv="brief" aria-pressed="${lv === 'brief'}">📝 مراجعة</button><button data-lv="full" aria-pressed="${lv === 'full'}">📖 مفصّل</button></div>` : ''}
+      ${prep ? '' : `<div class="card tight stack-sm"><div class="between small"><span>إتقانك (من إجاباتك)</span><span dir="ltr">${mast.correct} / ${Math.max(meta.qcount || 0, mast.seen)}</span></div>${bar(mast.value)}</div>`}
     </div>
     ${shortHtml}
     ${briefHtml}
@@ -929,7 +938,7 @@ ${B ? '' : `      <div class="between"><div class="seg" role="group" aria-label=
     ${L.sourceNotes?.length ? `<section class="card quiet stack-sm" aria-labelledby="sn-h"><h2 id="sn-h" class="small" style="font-weight:700">ملاحظات على المصدر</h2><ul class="small">${L.sourceNotes.map((n) => `<li>${mdi(n)}</li>`).join('')}</ul>
       <p class="xsmall muted">المصدر: <span dir="ltr">${esc(L.source.file)}</span>${L.source.where ? `، ${esc(L.source.where)}` : L.source.pages ? ` (${countWord(L.source.pages, ['صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة'])})` : ''}.</p></section>` : ''}
     </div>
-    ${B ? `<section class="lsec" id="s-check" aria-labelledby="h-check"><h2 id="h-check" tabindex="-1">❓ اختبر نفسك</h2>${checkInner}</section>
+    ${B ? `${L.check.length ? `<section class="lsec" id="s-check" aria-labelledby="h-check"><h2 id="h-check" tabindex="-1">❓ اختبر نفسك</h2>${checkInner}</section>` : ''}
     <section class="lsec" id="s-flash" aria-labelledby="h-flash"><h2 id="h-flash" tabindex="-1">🃏 بطاقات</h2><div id="lesson-deck"></div></section>` : ''}
   </div>`;
 
@@ -961,7 +970,7 @@ ${B ? '' : `      <div class="between"><div class="seg" role="group" aria-label=
   $$('[data-to]', view).forEach((b) => {
     b.onclick = () => { const s = document.getElementById(b.dataset.to); s.scrollIntoView({ behavior: 'smooth', block: 'start' }); $('h2', s).focus({ preventScroll: true }); };
   });
-  $('#quiz-start', view).onclick = () => {
+  if ($('#quiz-start', view)) $('#quiz-start', view).onclick = () => {
     const box = $('#lesson-quiz', view);
     runQuiz(box, L.check, { lid, mid: m.id }, (res) => {
       box.innerHTML = `<div class="card stack-sm center"><b dir="ltr">${res.correct} / ${res.total}</b><span class="small muted">${res.correct < res.total ? 'الأخطاء دخلت دفتر أخطائي.' : 'كلها صحيحة.'}</span>${levelLine(m.id)}<button class="btn btn-soft" id="quiz-again">أعد الأسئلة</button></div>`;
@@ -972,7 +981,7 @@ ${B ? '' : `      <div class="between"><div class="seg" role="group" aria-label=
 }
 
 function levelLine(mid) {
-  const lv = quizLevel(store.load(), mid);
+  const lv = quizLevel(store.load(), mid, COUNTS);
   const m = DATA.byId[mid];
   return lv ? `<span class="small">🎯 مستواك في ${esc(m.short || m.name)} حتى الآن: <b>${LEVELS[lv].label}</b>. الجدول يتكيّف معه.</span>`
     : '<span class="xsmall muted">🎯 أسئلة الدروس هي تشخيصك: بعد 6 أسئلة في هذا المقياس يتحدّد مستواك ويتكيّف الجدول معه.</span>';
@@ -1038,7 +1047,7 @@ async function viewModule(view, mid) {
     <section class="stack" aria-labelledby="map-h"><h2 id="map-h" style="font-size:var(--fs-md)">خريطة الدروس</h2>
       <div class="list-card">${m.lessons.map((l) => {
         const ls = st.lessons[l.id] || {};
-        return `<a class="lesson-row${l.scope === 'out' ? ' out' : ''}" href="#/l/${l.id}"><span class="num">${esc(l.n)}</span>
+        return `<a class="lesson-row${l.scope === 'out' ? ' out' : ''}${l.scope === 'prep' ? ' prep' : ''}" href="#/l/${l.id}"><span class="num">${l.scope === 'prep' ? '✦' : esc(l.label || l.n)}</span>
           <span class="grow"><span>${esc(lessonName(l))}</span>${l.titleAr ? `<span class="sub-ltr">${esc(l.title)}</span>` : ''}
           <span class="row xsmall" style="gap:6px;margin-top:4px">${l.label ? `<span class="badge badge-line" dir="ltr">${esc(l.label)}</span>` : ''}${scopeBadge(l)}${l.ready ? '<span class="badge badge-blue">جاهز</span>' : '<span class="badge badge-line">قيد الإعداد</span>'}${ls.studied ? '<span class="badge badge-ok">درستَه</span>' : ''}${l.why ? `<span class="muted">${esc(l.why)}</span>` : ''}</span></span></a>`;
       }).join('')}</div>
@@ -1192,7 +1201,7 @@ async function viewMistakes(view) {
   const st = store.load();
   const today = todayISO();
   const due = dueMistakes(today);
-  const later = Object.entries(st.mistakes).filter(([, x]) => x.due > today).map(([qid, x]) => ({ qid, ...x })).sort((a, b) => a.due.localeCompare(b.due));
+  const later = Object.entries(st.mistakes).filter(([, x]) => x.due > today && COUNTS(x.lid)).map(([qid, x]) => ({ qid, ...x })).sort((a, b) => a.due.localeCompare(b.due));
   const findQ = async (x) => { const L = await loadLesson(x.lid); return L?.check.find((q) => q.id === x.qid) || null; };
   const dueQs = [];
   for (const x of due) { const q = await findQ(x); if (q) dueQs.push({ q, x }); }
@@ -1203,7 +1212,7 @@ async function viewMistakes(view) {
     <p class="muted small">كل سؤال أخطأت فيه يعود بعد يوم، ثم 3 أيام، ثم 7. يخرج من الدفتر بعد إجابتين صحيحتين متتاليتين.</p></div>
   <div class="stack">
     ${dueQs.length ? `<div class="card hero stack"><div class="between"><b>مستحق اليوم</b><span class="badge badge-bad">${dueQs.length}</span></div><div id="mq"><button class="btn btn-primary btn-block" id="mstart">ابدأ</button></div></div>`
-      : `<div class="card stack-sm"><b>${Object.keys(st.mistakes).length ? 'لا أسئلة مستحقة اليوم' : 'الدفتر فارغ'}</b><span class="muted small">${Object.keys(st.mistakes).length ? 'الأسئلة الأخرى تعود في موعدها.' : 'كل خطأ في الأسئلة يُضاف هنا تلقائياً.'}</span></div>`}
+      : `<div class="card stack-sm"><b>${mistakesCount() ? 'لا أسئلة مستحقة اليوم' : 'الدفتر فارغ'}</b><span class="muted small">${mistakesCount() ? 'الأسئلة الأخرى تعود في موعدها.' : 'كل خطأ في الأسئلة يُضاف هنا تلقائياً.'}</span></div>`}
     ${laterQs.length ? `<section class="stack-sm" aria-labelledby="lt-h"><h2 id="lt-h" class="small muted" style="font-weight:600">تعود لاحقاً</h2>
       <div class="list-card">${laterQs.map(({ q, x }) => { const m = DATA.byId[x.mid]; return `<div class="lesson-row" style="${modStyle(m)}"><span class="dot"></span><span class="grow"><span class="small" dir="${adir(q.q)}">${mdi(q.q)}</span><span class="xsmall muted">${esc(m.short)} · ${daysWord(diffDays(today, x.due))}</span></span></div>`; }).join('')}</div></section>` : ''}
   </div>`;

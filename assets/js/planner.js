@@ -37,15 +37,24 @@ export function lessonParts(lesson, level, st) {
 }
 
 // المستوى يُحسب من أسئلة الدروس نفسها (التشخيص الفعلي): آخر إجابة على كل سؤال
-export function quizLevel(st, mid) {
-  const last = Object.values(st.answers || {}).filter((a) => a.mid === mid && a.hist?.length).map((a) => a.hist[a.hist.length - 1].ok);
+// counts(lid): هل الدرس داخل الامتحان؟ إجابات الدروس خارج الامتحان والتمهيد لا تحدد المستوى
+export function quizLevel(st, mid, counts = () => true) {
+  const last = Object.values(st.answers || {}).filter((a) => a.mid === mid && a.hist?.length && counts(a.lid)).map((a) => a.hist[a.hist.length - 1].ok);
   if (last.length < 6) return null;
   const acc = last.filter(Boolean).length / last.length;
   return acc >= 0.8 ? 'green' : acc < 0.5 ? 'red' : 'yellow';
 }
 
+// الدروس التي تُحسب: داخل الامتحان فقط
+export function countsFn(modules) {
+  const inLids = new Set(modules.flatMap((m) => m.lessons.filter((l) => l.scope === 'in').map((l) => l.id)));
+  const known = new Set(modules.flatMap((m) => m.lessons.map((l) => l.id)));
+  return (lid) => !lid || !known.has(lid) || inLids.has(lid);
+}
+
 export function buildPlan(modules, st, today) {
-  const level = (mid) => quizLevel(st, mid) || st.levels[mid] || 'yellow';
+  const counts = countsFn(modules);
+  const level = (mid) => quizLevel(st, mid, counts) || st.levels[mid] || 'yellow';
   const exams = modules.map((m) => ({ m, date: examDate(m, st) })).sort((a, b) => a.date.localeCompare(b.date));
   const last = exams.length ? exams[exams.length - 1].date : today;
   const out = { days: [], warnings: [], today, modulesOrder: exams.map((e) => e.m.id) };
@@ -80,7 +89,8 @@ export function buildPlan(modules, st, today) {
   };
 
   // 2) المهام التي أُنجزت اليوم تبقى في قائمة اليوم (حتى لا تتحرك "مهمة 1 من 3")
-  const doneToday = Object.entries(st.done || {}).filter(([, v]) => v && v.d === today && v.task);
+  // (مهمة درس خارج الامتحان لا تدخل هدف اليوم)
+  const doneToday = Object.entries(st.done || {}).filter(([, v]) => v && v.d === today && v.task && counts(v.task.lid));
   for (const [, v] of doneToday) add(days[0], { ...v.task, done: true });
 
   const isDone = (id) => !!st.done?.[id];
@@ -101,6 +111,7 @@ export function buildPlan(modules, st, today) {
   // 5) دفتر الأخطاء: الأسئلة المستحقة
   const mistakesByDay = {};
   for (const [, mk] of Object.entries(st.mistakes || {})) {
+    if (!counts(mk.lid)) continue;
     const d = mk.due < today ? today : mk.due;
     (mistakesByDay[d] ||= 0);
     mistakesByDay[d] += 1;
@@ -126,7 +137,7 @@ export function buildPlan(modules, st, today) {
   const lessonById = {};
   for (const m of modules) for (const l of m.lessons) lessonById[l.id] = { l, m };
   for (const [lid, ls] of Object.entries(st.lessons || {})) {
-    if (!ls.studied || !lessonById[lid]) continue;
+    if (!ls.studied || !lessonById[lid] || lessonById[lid].l.scope !== 'in') continue;
     const { m } = lessonById[lid];
     let prev = ls.studied;
     INTERVALS.forEach((k, i) => {

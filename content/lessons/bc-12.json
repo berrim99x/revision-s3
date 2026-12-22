@@ -10,7 +10,7 @@
   "teacher": "current",
   "label": "Session 12"
  },
- "scope": "in",
+ "scope": "out",
  "kinds": [
   "concepts",
   "comparison"

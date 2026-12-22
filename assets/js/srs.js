@@ -4,6 +4,11 @@ import { addDays } from './util.js';
 
 export const INTERVALS = [1, 3, 7]; // ارجع بعد يوم، ثم 3 أيام، ثم 7 أيام
 
+// هل يُحسب هذا الدرس؟ (الدروس خارج الامتحان والتمهيد لا تُحسب). تضبطه app.js بعد تحميل المقاييس.
+// السجلات المحفوظة لا تُحذف أبداً: نتجاهلها فقط في الحساب.
+let counts = () => true;
+export function setCounts(fn) { counts = fn; }
+
 // تسجيل إجابة على سؤال (من الدرس، الاختبار التشخيصي، أو دفتر الأخطاء)
 export function recordAnswer({ qid, lid, mid, ok, today }) {
   update((s) => {
@@ -30,12 +35,12 @@ export function recordAnswer({ qid, lid, mid, ok, today }) {
 export function dueMistakes(today) {
   const s = load();
   return Object.entries(s.mistakes)
-    .filter(([, m]) => m.due <= today)
+    .filter(([, m]) => m.due <= today && counts(m.lid))
     .map(([qid, m]) => ({ qid, ...m }));
 }
 
 export function mistakesCount() {
-  return Object.keys(load().mistakes).length;
+  return Object.values(load().mistakes).filter((m) => counts(m.lid)).length;
 }
 
 // إتقان درس = نسبة أسئلته التي كانت آخر إجابة عليها صحيحة
