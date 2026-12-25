@@ -209,17 +209,36 @@ export function buildPlan(modules, st, today) {
   };
   days.forEach((day, i) => {
     const rq = reviewQ[day.date] || [];
-    const cur = day.learn ? current(day.date, i) : null;
+    // تبديل اختاره الطالب لهذا اليوم: يدرس مقياساً آخر، وما كان مقرراً ينتقل إلى الأيام التالية
+    if (day.learn) day.choices = order.filter((mid) => open(mid, day.date));
+    const sw = st.swaps?.[day.date];
+    const swapMid = sw && !sw.off && day.learn && byId[sw.use] && open(sw.use, day.date) ? sw.use : null;
+    if (swapMid) day.swap = { use: swapMid, from: sw.from || [] };
+    const cur = swapMid || (day.learn ? current(day.date, i) : null);
     // المراجعات: فقط لدروس المقياس الذي ندرسه اليوم، قبل الدرس الجديد مباشرة
     let count = 0;
     for (const t of rq) {
       const m = byId[t.mid];
-      if (t.mid !== cur) continue; // مقياس أُنهي أو لم يبدأ: يراجَع في اليوم الذي يسبق امتحانه (البطاقات)
+      if (t.mid !== cur) {
+        // في يوم مبدَّل لا تضيع مراجعات المقياس المؤجَّل: تنتقل إلى الغد
+        if (swapMid && i + 1 < days.length && days[i + 1].date < examDate(m, st)) pushReview(days[i + 1].date, t);
+        continue; // مقياس أُنهي أو لم يبدأ: يراجَع في اليوم الذي يسبق امتحانه (البطاقات)
+      }
       const fits = count < 3 && day.used + t.minutes <= day.cap;
       if (fits) { add(day, t); count++; }
       else if (i + 1 < days.length && days[i + 1].date < examDate(m, st)) pushReview(days[i + 1].date, t);
     }
     if (!day.learn) return;
+    if (swapMid) {
+      while (work[swapMid].chunks.length) {
+        const c = work[swapMid].chunks[0];
+        if (day.used + c.minutes + LIMITS.breakMin > day.cap) break;
+        work[swapMid].chunks.shift();
+        if (budget[swapMid] !== undefined) budget[swapMid] -= c.minutes;
+        addLearn(day, swapMid, c);
+      }
+      return;
+    }
     for (;;) {
       const mid = current(day.date, i);
       if (!mid) break;

@@ -23,6 +23,7 @@ const DEFAULTS = () => ({
   exams: {},      // { eid: [{ d, score, lost: { lid: pts } }] }
   boosts: [],     // [{ lid, mid, from }] دروس يجب إعادتها بعد امتحان تجريبي
   done: {},       // { taskId: 'date' }
+  swaps: {},      // تبديل مقياس يوم: { date: { use: mid, from: [mid], at } } أو { off: true, at } بعد التراجع
   notes: { lastSeen: null },
 });
 
@@ -121,6 +122,9 @@ export function mergeStates(a, b) {
   }
   out.exams = {};
   for (const eid of new Set([...Object.keys(older.exams), ...Object.keys(newer.exams)])) out.exams[eid] = uniq([...(older.exams[eid] || []), ...(newer.exams[eid] || [])]);
+  // تبديلات الجدول: لكل يوم الأحدث (التراجع يُحفظ كـ off حتى لا يعود من الجهاز الآخر)
+  out.swaps = { ...(older.swaps || {}) };
+  for (const [d, v] of Object.entries(newer.swaps || {})) if (!out.swaps[d] || (v?.at || 0) >= (out.swaps[d]?.at || 0)) out.swaps[d] = v;
   // محاولات امتحان محفوظة على أسئلة سابقة: تبقى من الجهتين
   if (older.notes?.runsOld || newer.notes?.runsOld) out.notes.runsOld = { ...(older.notes?.runsOld || {}), ...(newer.notes?.runsOld || {}) };
     out.boosts = uniq([...(older.boosts || []), ...(newer.boosts || [])]);

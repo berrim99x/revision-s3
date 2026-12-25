@@ -277,6 +277,8 @@ async function viewNow(view) {
       <div class="between xsmall muted"><span>مهمة اليوم ${idx} من ${tasks.length}</span>${cur.start ? `<span>مقترحة على <span dir="ltr">${esc(cur.start)}</span></span>` : ''}</div>
       <a class="btn btn-primary btn-block" href="#/session/${encodeURIComponent(cur.id)}">ابدأ</a>
     </article>`;
+    if (tday.swap) html += `<p class="small muted center">اليوم تدرس ${esc(DATA.byId[tday.swap.use].short)} بدل ${esc(shortsOf(tday.swap.from) || 'المقرر')}. <button class="swap-link" type="button" data-swap="${today}">غيّر</button> · <button class="swap-link" type="button" data-unswap="${today}">تراجع</button></p>`;
+    else if (canSwap(tday)) html += `<p class="small muted center">لا تريد ${esc(shortsOf(dayMain(tday)))} اليوم؟ <button class="swap-link" type="button" data-swap="${today}">ادرس مقياساً آخر مكانه</button></p>`;
   } else if (tday && tday.kind === 'rest' && !tasks.length) {
     html += `<div class="card hero stack"><h2>اليوم راحة</h2><p class="muted">اخترتَ هذا اليوم للراحة. الراحة جزء من المراجعة: الدماغ يثبّت ما تعلّمته.</p></div>`;
   } else if (tasks.length) {
@@ -320,6 +322,7 @@ async function viewNow(view) {
   }
   html += `</div>`;
   view.innerHTML = html;
+  bindSwaps(view, () => router());
   const nb = $('#now-signin', view);
   if (nb) nb.onclick = () => sync.signIn().catch(() => toast(sync.status().lastError || 'تعذّر الدخول.'));
 }
@@ -1126,6 +1129,86 @@ async function viewSummary(view, mid) {
 /* ------------------------------------------------------------------ */
 /* الجدول                                                               */
 /* ------------------------------------------------------------------ */
+/* تبديل مقياس يوم: «لا أريد هذا المقياس اليوم، أدرس آخر مكانه» */
+const dayMain = (d) => [...new Set(d.tasks.filter((t) => t.type === 'learn' && !t.done).map((t) => t.mid))];
+function swapOptions(d) {
+  const from = d.swap ? [d.swap.use] : dayMain(d);
+  return (d.choices || []).filter((mid) => !(from.length === 1 && from[0] === mid));
+}
+const canSwap = (d) => !!d && d.learn && (!!d.swap || swapOptions(d).length > 0);
+const shortsOf = (mids) => mids.map((x) => DATA.byId[x]?.short).filter(Boolean).join(' ثم ');
+function actionToast(msg, label, fn, ms = 8000) {
+  document.querySelectorAll('.toast.action').forEach((x) => x.remove());
+  const t = document.createElement('div');
+  t.className = 'toast action'; t.setAttribute('role', 'status');
+  const span = document.createElement('span'); span.textContent = msg;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+  b.onclick = () => { t.remove(); fn(); };
+  t.append(span, b); document.body.appendChild(t);
+  setTimeout(() => t.remove(), ms);
+}
+function undoSwap(date, after) {
+  store.update((s) => { s.swaps ||= {}; s.swaps[date] = { off: true, at: Date.now() }; });
+  toast('رجع اليوم كما كان في الجدول.');
+  after?.();
+}
+function openSwap(date, after) {
+  const today = todayISO();
+  const before = getPlan();
+  const d = before.days.find((x) => x.date === date);
+  if (!canSwap(d)) return;
+  const from = d.swap ? d.swap.from : dayMain(d);
+  const curTxt = shortsOf(d.swap ? [d.swap.use] : from) || 'لا دروس جديدة';
+  const opts = swapOptions(d);
+  const when = date === today ? 'اليوم' : `يوم ${longDate(date)}`;
+  const dlg = document.createElement('dialog');
+  dlg.className = 'sheet'; dlg.setAttribute('aria-labelledby', 'swap-h');
+  dlg.innerHTML = `<div class="sheet-body"><div class="sheet-grip" aria-hidden="true"></div>
+    <h2 id="swap-h" style="font-size:var(--fs-lg)">ماذا تدرس ${esc(when)}؟</h2>
+    <p class="small">المقرر ${esc(when)}: <b>${esc(curTxt)}</b>${d.swap ? ` <span class="muted">(بدل ${esc(shortsOf(from))})</span>` : ''}.</p>
+    <p class="xsmall muted">اختر مقياساً تدرسه مكانه. لا شيء يضيع: ما تؤجّله ينتقل إلى الأيام التالية قبل امتحانه، ومراجعاته إلى الغد.</p>
+    <div class="stack-sm">${opts.map((mid) => {
+      const m = DATA.byId[mid];
+      return `<button class="swap-opt" type="button" data-use="${esc(mid)}" style="${modStyle(m)}"><span>${modBadge(m)}<span class="xsmall muted">امتحانه ${daysWord(diffDays(date, examDate(m, store.load())))}</span></span><span class="small" aria-hidden="true">←</span></button>`;
+    }).join('') || '<p class="small muted">لا يوجد مقياس آخر بقيت له دروس قبل امتحانه.</p>'}</div>
+    ${d.swap ? '<button class="btn btn-secondary btn-block" type="button" data-undo>رجوع إلى الجدول الأصلي</button>' : ''}
+    <button class="btn btn-ghost btn-block" type="button" data-close>إلغاء</button></div>`;
+  document.body.appendChild(dlg);
+  const close = () => { dlg.close(); dlg.remove(); };
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg || e.target.closest('[data-close]')) { close(); return; }
+    if (e.target.closest('[data-undo]')) { close(); undoSwap(date, after); return; }
+    const b = e.target.closest('[data-use]');
+    if (!b) return;
+    const use = b.dataset.use;
+    close();
+    store.update((s) => { s.swaps ||= {}; s.swaps[date] = { use, from, at: Date.now() }; });
+    const now = getPlan();
+    if (!now.days.find((x) => x.date === date)?.swap) {
+      store.update((s) => { s.swaps[date] = { off: true, at: Date.now() }; });
+      toast('تعذّر التبديل: لم تبقَ لهذا المقياس دروس قبل امتحانه.');
+      after?.();
+      return;
+    }
+    const worse = now.warnings.filter((w) => w.minutes > (before.warnings.find((x) => x.mid === w.mid)?.minutes || 0)).map((w) => DATA.byId[w.mid]?.short);
+    const msg = worse.length ? `تم. تنبيه: لم يعد الوقت يتّسع لكل دروس ${worse.join('، ')} قبل ${worse.length > 1 ? 'امتحاناتها' : 'امتحانه'}.` : `تم: ${DATA.byId[use].short} ${when}، والمؤجَّل انتقل إلى الأيام التالية.`;
+    actionToast(msg, 'تراجع', () => undoSwap(date, after), worse.length ? 12000 : 8000);
+    after?.();
+  });
+  dlg.addEventListener('close', () => { if (dlg.isConnected) dlg.remove(); });
+  dlg.showModal();
+}
+function bindSwaps(view, after) {
+  if (view.dataset.swapBound) return;
+  view.dataset.swapBound = '1';
+  view.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-swap]');
+    if (a) { e.preventDefault(); openSwap(a.dataset.swap, after); return; }
+    const u = e.target.closest('[data-unswap]');
+    if (u) { e.preventDefault(); undoSwap(u.dataset.unswap, after); }
+  });
+}
+
 const hm = (min) => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h}س${m ? ` ${m}د` : ''}` : `${m}د`; };
 const PERIOD_TXT = { morning: 'الصباح', evening: 'المساء', flex: 'وقت مرن' };
 function planRow(t, flex) {
@@ -1184,11 +1267,13 @@ async function viewPlan(view) {
       const total = d.tasks.reduce((a, t) => a + (t.minutes || 0), 0);
       const tag = d.kind === 'exam' ? '<span class="badge badge-blue">يوم امتحان</span>' : d.kind === 'pre' ? '<span class="badge badge-mid">قبل الامتحان: بلا جديد</span>' : d.kind === 'rest' ? '<span class="badge badge-line">راحة</span>' : '';
       return `<section class="day${d.date === today ? ' today' : ''}${d.kind === 'rest' ? ' rest' : ''}" id="d-${d.date}" aria-label="${longDate(d.date)}">
-        <div class="day-head"><strong>${d.date === today ? 'اليوم · ' : ''}${longDate(d.date)}</strong><span class="row" style="gap:6px">${tag}${total ? `<span class="xsmall muted">${minutesWord(total)}</span>` : ''}</span></div>
+        <div class="day-head"><strong>${d.date === today ? 'اليوم · ' : ''}${longDate(d.date)}</strong><span class="row" style="gap:6px">${tag}${d.swap ? '<span class="badge badge-mid">مبدَّل</span>' : ''}${total ? `<span class="xsmall muted">${minutesWord(total)}</span>` : ''}${canSwap(d) ? `<button class="swap-link xsmall no-print" type="button" data-swap="${d.date}">بدّل المقياس</button>` : ''}</span></div>
+        ${d.swap ? `<p class="xsmall muted no-print">تدرس ${esc(DATA.byId[d.swap.use].short)} بدل ${esc(shortsOf(d.swap.from) || 'المقرر')}. <button class="swap-link" type="button" data-unswap="${d.date}">تراجع</button></p>` : ''}
         ${d.tasks.length ? `<table class="ptable"><thead><tr><th>${flex ? 'المدة' : 'الوقت'}</th><th>المهمة</th></tr></thead><tbody>${d.tasks.map((t) => planRow(t, flex)).join('')}</tbody></table>` : `<span class="small muted">${d.kind === 'rest' ? 'يوم راحة.' : 'لا مهام.'}</span>`}
       </section>`;
     }).join('')}
   </div>`;
+  bindSwaps(view, () => router());
   $$('[data-day]', view).forEach((a) => { a.onclick = (e) => { e.preventDefault(); document.getElementById(`d-${a.dataset.day}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
   $('#pr', view).onclick = () => window.print();
   $('#ics', view).onclick = () => { download('revision-plan.ics', planToICS(plan, DATA.byId, new Date(), (t) => `${VERB_PREFIX.has(t.type) ? TASK_VERB[t.type] + ': ' : ''}${taskTitle(t)}`), 'text/calendar'); toast('تم تنزيل الملف. افتحه ليُضاف إلى تقويمك.'); };
