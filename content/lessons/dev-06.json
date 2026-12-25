@@ -732,7 +732,7 @@
       "def": "Agile تطوير تكراري بدفعات صغيرة. Scrum يطبّقه بـ sprints وأدوار. Kanban لوحة بتدفق مستمر.",
       "pts": [
        "**Scrum:** sprints من 1 إلى 4 أسابيع، Product Owner و Scrum Master و Developers، backlog، daily scrum.",
-       "**Kanban:** To do ← In progress ← Done، مع WIP limit."
+       "**Kanban:** لوحة بثلاثة أعمدة: `To do` و`In progress` و`Done`، مع حد للعمل الجاري (WIP limit)."
       ],
       "keep": "==Scrum = sprints وأدوار، Kanban = لوحة و WIP limit==."
      },
