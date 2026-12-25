@@ -504,5 +504,237 @@
     "md": "افحص بالترتيب: الحزم، ترتيب الملف، الأزواج والأقواس، أسماء الأوامر، الماكرو، الرياضيات، label و ref، المراجع، الصور، الجداول، ثم قارن بالصورة. والجواب: **جدول الأخطاء** ثم **الملف المصحّح كاملاً**."
    }
   ]
+ },
+ "core": {
+  "minutes": 30,
+  "hook": "الجزء الأخير من كل تمرين تصحيح: المراجع والاستشهادات. ثم نجمع كل الدروس الثلاثة في طريقة واحدة لتصحيح أي ملف في الامتحان.",
+  "parts": [
+   {
+    "title": "المراجع",
+    "sub": "ملف .bib يحفظ المراجع، وملف .tex يستشهد بها.",
+    "sections": [
+     {
+      "h": "مدخل في ملف .bib",
+      "en": "BibTeX entry",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "def": "كل مرجع في ملف .bib = نوع + مفتاح + حقول.",
+      "pts": [
+       "**النوع:** `@article` مجلة، `@inproceedings` مؤتمر (حقل **booktitle**)، `@book` كتاب، `@misc` موقع ويب (url).",
+       "**المفتاح:** الاسم الذي نكتبه لاحقاً في `\\cite`، مثل `isensee2021nnunet`.",
+       "**الحقول:** author، title، journal، volume، number، pages، year."
+      ],
+      "ex": "```bibtex\n@article{isensee2021nnunet,\n  author  = {Isensee, Fabian and Jaeger, Paul F.},\n  title   = {nnU-Net: A Self-configuring Method},\n  journal = {Nature Methods},\n  pages   = {203--211},\n  year    = {2021}\n}\n```",
+      "keep": "- ==المؤلفون يُفصلون بـ and== لا بفواصل.\n- ==الصفحات بشرطتين: `203--211`==.\n- مؤتمر = ==booktitle==.",
+      "hook": "نوع، مفتاح، ثم من؟ ماذا؟ أين؟ متى؟"
+     },
+     {
+      "h": "الأوامر الثلاثة في .tex",
+      "en": "\\cite, \\bibliographystyle, \\bibliography",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "المراجع جاهزة في .bib. الآن نربطها بالوثيقة بثلاثة أوامر.",
+      "def": "نستشهد بالمفتاح، ونختار شكل القائمة، ثم نطبعها حيث نريد.",
+      "pts": [
+       "عدة مراجع في `\\cite` واحد مفصولة بفاصلة: `\\cite{key1,key2}`.",
+       "`\\bibliography{references}` يكتب اسم الملف **بلا .bib**، ويوضع حيث تريد القائمة (عادة في الآخر).",
+       "الترجمة 4 مرات: `pdflatex` ← `bibtex` ← `pdflatex` ← `pdflatex` حتى تظهر الأرقام [1] صحيحة."
+      ],
+      "v": {
+       "kind": "svg",
+       "caption": "سلسلة الترجمة مع BibTeX: 4 مرات حتى تظهر الأرقام [1] صحيحة",
+       "svg": "<svg viewBox=\"0 0 360 120\" role=\"img\" aria-label=\"BibTeX workflow: pdflatex, bibtex, pdflatex, pdflatex\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" text-anchor=\"middle\" fill=\"currentColor\">\n<g stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\" fill=\"none\"><path d=\"M84 40 H100 M170 40 H186 M256 40 H272\"/><path d=\"M96 36 l4 4 -4 4 M182 36 l4 4 -4 4 M268 36 l4 4 -4 4\"/></g>\n<rect x=\"6\" y=\"24\" width=\"78\" height=\"32\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"45\" y=\"44\">pdflatex</text>\n<rect x=\"100\" y=\"24\" width=\"70\" height=\"32\" rx=\"10\" fill=\"var(--primary)\"/><text x=\"135\" y=\"44\" fill=\"var(--btn-ink)\">bibtex</text>\n<rect x=\"186\" y=\"24\" width=\"70\" height=\"32\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"221\" y=\"44\">pdflatex</text>\n<rect x=\"272\" y=\"24\" width=\"82\" height=\"32\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"313\" y=\"44\">pdflatex</text>\n<text x=\"45\" y=\"76\" font-size=\"10\">writes keys</text><text x=\"135\" y=\"76\" font-size=\"10\">reads .bib</text><text x=\"221\" y=\"76\" font-size=\"10\">adds list</text><text x=\"313\" y=\"76\" font-size=\"10\">fixes [1]</text>\n<text x=\"180\" y=\"104\" font-size=\"10\" fill=\"var(--primary)\">.tex: \\cite{key} + \\bibliographystyle{IEEEtran} + \\bibliography{references}</text>\n</g></svg>"
+      },
+      "keep": "==`\\cite{key}` ← `\\bibliographystyle{IEEEtran}` ← `\\bibliography{references}`==.",
+      "hook": "استشهد، شكّل، اطبع."
+     },
+     {
+      "h": "لا تخلط النظامين",
+      "en": "BibTeX vs biblatex",
+      "mem": true,
+      "atk": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "خطأ تكرر في الامتحان والفرض معاً: أمر من نظام وأمر من نظام آخر.",
+      "def": "يوجد نظامان للمراجع، ولكل واحد أوامره. لا نأخذ أمراً من هذا وأمراً من ذاك.",
+      "pts": [
+       "**الخطأ:** `\\bibliographystyle{IEEEtran}` مع `\\printbibliography`. بلا حزمة biblatex، `\\printbibliography` أمر غير معرّف.",
+       "**التصحيح:** احذفه واكتب `\\bibliography{references}`."
+      ],
+      "v": {
+       "kind": "compare",
+       "title": "لا تخلط الطريقتين",
+       "cols": [
+        {
+         "t": "BibTeX",
+         "tone": "blue",
+         "items": [
+          "`\\bibliographystyle{}`",
+          "`\\bibliography{}`",
+          "برنامج bibtex"
+         ]
+        },
+        {
+         "t": "biblatex",
+         "tone": "purple",
+         "items": [
+          "`\\addbibresource{}`",
+          "`\\printbibliography`",
+          "برنامج biber"
+         ]
+        }
+       ]
+      },
+      "keep": "==style + bibliography معاً== (BibTeX)، أو ==biblatex + addbibresource + printbibliography معاً==."
+     },
+     {
+      "h": "cite مقابل ref",
+      "en": "\\cite vs \\ref",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "أمران يكتبان رقماً، لكن كل واحد يشير إلى مكان مختلف.",
+      "def": "`\\cite` يشير إلى مرجع في ملف .bib، و `\\ref` يشير إلى صورة أو جدول أو معادلة داخل الوثيقة.",
+      "pts": [
+       "أخطاء الفرض: `\\ref{hatamizadeh2022unetr}` لمرجع، و `\\cite{eq1:loss}` لمعادلة.",
+       "خطأ الامتحان: `\\cite{unknown2023glaucoma}` مفتاح غير موجود في .bib، فيظهر [?]."
+      ],
+      "keep": "==cite للخارج (.bib)، ref للداخل (label)==. والمفتاح ==يجب أن يكون موجوداً==.",
+      "hook": "cite للخارج، ref للداخل."
+     },
+     {
+      "h": "الروابط",
+      "en": "\\url, \\href, hyperref",
+      "past": "جاء في الامتحانات السابقة",
+      "def": "الرابط يُكتب داخل `\\url{...}` كاملاً مع `https://`.",
+      "pts": [
+       "رابط في حاشية (امتحان 2025/26): `repository\\footnote{\\url{https://refuge.grand-challenge.org}}`.",
+       "`\\href{url}{text}` نص قابل للنقر، وحزمة **hyperref** تجعل `\\ref` و `\\cite` قابلة للنقر."
+      ],
+      "keep": "حزمة ==url أو hyperref==، و ==الرابط داخل `\\url` دائماً==."
+     }
+    ]
+   },
+   {
+    "title": "طريقة تصحيح ملف في الامتحان",
+    "sub": "كل ما سبق في الدروس الثلاثة، مرتب في 12 فحصاً.",
+    "sections": [
+     {
+      "h": "الفحوص الاثنا عشر",
+      "en": "Debugging checklist",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "def": "اقرأ الملف مرتين: مرة للأخطاء، ومرة لمقارنته بصورة الـ PDF.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "title": "من أعلى الملف إلى أسفله",
+       "items": [
+        {
+         "t": "الحزم",
+         "d": "لكل أمر حزمته"
+        },
+        {
+         "t": "الترتيب",
+         "d": "لا نص قبل الوثيقة، `\\maketitle` بعدها"
+        },
+        {
+         "t": "الأزواج",
+         "d": "كل begin له end، كل { لها }"
+        },
+        {
+         "t": "أسماء الأوامر",
+         "d": "`\\texbf`، `geomatry`"
+        },
+        {
+         "t": "الماكرو",
+         "d": "الاسم المعرَّف + `{}`"
+        },
+        {
+         "t": "الرياضيات",
+         "d": "$، `_2^2`، لا سطر فارغ"
+        },
+        {
+         "t": "الإحالات",
+         "d": "نفس المفتاح، label بعد caption"
+        },
+        {
+         "t": "الاستشهادات",
+         "d": "cite للمراجع، مفتاح موجود"
+        },
+        {
+         "t": "الصور",
+         "d": "`\\includegraphics` داخل figure"
+        },
+        {
+         "t": "الجداول",
+         "d": "الأعمدة، end tabular، multirow"
+        },
+        {
+         "t": "المراجع",
+         "d": "style + bibliography"
+        },
+        {
+         "t": "الصورة",
+         "d": "كل فرق مع الـ PDF = خطأ",
+         "tone": "green"
+        }
+       ]
+      },
+      "keep": "==حزم، ترتيب، أزواج، أوامر، ماكرو، رياضيات، إحالات، استشهادات، صور، جداول، مراجع، صورة==.",
+      "hook": "من أعلى الملف إلى أسفله، ثم الصورة."
+     },
+     {
+      "h": "شكل الجواب",
+      "en": "Answer format",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "وجدت الأخطاء. كيف تكتبها لتأخذ كل النقاط؟",
+      "def": "جدول أخطاء، ثم الملف المصحّح كاملاً.",
+      "pts": [
+       "**جدول الأخطاء:** رقم السطر، الخطأ، التصحيح.",
+       "**الملف كاملاً** لأن السؤال يقول «write the correct LaTeX source code».",
+       "علّق على كل تصحيح بـ `% ...` إن سمح الوقت، مثل حلول الأستاذة."
+      ],
+      "keep": "==جدول (سطر، خطأ، تصحيح) + الملف المصحّح كاملاً==.",
+      "hook": "شخّص ثم اكتب."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب الترجمة مع BibTeX",
+     "items": [
+      "pdflatex",
+      "bibtex",
+      "pdflatex",
+      "pdflatex (الأرقام صحيحة)"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل كل أمر بنظامه أو هدفه",
+     "pairs": [
+      [
+       "`\\printbibliography`",
+       "biblatex"
+      ],
+      [
+       "`\\bibliography{references}`",
+       "BibTeX"
+      ],
+      [
+       "`\\cite{key}`",
+       "مرجع في .bib"
+      ],
+      [
+       "`\\ref{fig:x}`",
+       "صورة داخل الوثيقة"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

@@ -33,7 +33,9 @@ export function md(src, { inline = false } = {}) {
     store.push(renderMath(d ?? i, d != null));
     return `@@MATH${store.length - 1}@@`;
   });
-  let html = inline ? marked.parseInline(protectedSrc) : marked.parse(protectedSrc, { gfm: true, breaks: true });
+  // ==نص== = ما يُحفظ حرفياً (علامة الحفظ)
+  const marked2 = protectedSrc.replace(/==(?!=)(\S(?:[^\n]*?\S)?)==/g, '<mark class="mm">$1</mark>');
+  let html = inline ? marked.parseInline(marked2) : marked.parse(marked2, { gfm: true, breaks: true });
   html = html.replace(/@@MATH(\d+)@@/g, (m, n) => store[Number(n)]);
   html = html.replace(/<p>\s*@@CODEB(\d+)@@\s*<\/p>/g, (m, n) => code[Number(n)]);
   html = html.replace(/@@CODE[BI](\d+)@@/g, (m, n) => code[Number(n)]);

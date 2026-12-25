@@ -26,7 +26,7 @@
         if (q === 'lux' || q === 'classic') localStorage.setItem('rp.skin', q);
         k = localStorage.getItem('rp.skin');
       } catch (e) {}
-      if ((k || window.RP_DEFAULT_SKIN || 'classic') === 'lux') document.documentElement.setAttribute('data-skin', 'lux');
+      if ((k || window.RP_DEFAULT_SKIN || 'lux') === 'lux') document.documentElement.setAttribute('data-skin', 'lux');
     })();
   </script>
   <link rel="preload" href="assets/fonts/readex-pro-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>

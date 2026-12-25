@@ -591,5 +591,374 @@
     "v": 0
    }
   ]
+ },
+ "core": {
+  "minutes": 35,
+  "hook": "في كل امتحان تعطيك الأستاذة ملف LaTeX فيه أخطاء وتطلب تصحيحه، أو صورة وثيقة وتطلب كتابة الكود. هذا الدرس هو الأساس: أين يوضع كل أمر، ولماذا يسقط الترجمة.",
+  "parts": [
+   {
+    "title": "ملف LaTeX من الصفر",
+    "sub": "ملف نصي فيه أوامر، يُترجم إلى PDF. أولاً: أين نكتب ماذا؟",
+    "sections": [
+     {
+      "h": "هيكل الملف: جزءان",
+      "en": "Preamble and document body",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "def": "كل ملف LaTeX جزءان: مقدّمة نجهّز فيها الأدوات، ثم جسم نكتب فيه الوثيقة.",
+      "pts": [
+       "**المقدّمة (preamble):** من `\\documentclass` إلى قبل `\\begin{document}`. فيها الصنف، والحزم، والماكرو، و `\\title` و `\\author` و `\\date`.",
+       "**الجسم (body):** بين `\\begin{document}` و `\\end{document}`. فيه `\\maketitle`، والملخص، والفصول، والنص.",
+       "لماذا هذا مهم؟ لأن LaTeX لا يقبل نصاً يُطبع قبل أن تبدأ الوثيقة."
+      ],
+      "ex": "```latex\n\\documentclass[12pt,a4paper]{report}\n\\usepackage[utf8]{inputenc}\n\\title{Deep Learning for Glaucoma Detection}\n\\author{Student Name}\n\\date{\\today}\n\\begin{document}\n\\maketitle\n\\chapter{Introduction}\nText of the chapter.\n\\end{document}\n```",
+      "v": {
+       "kind": "svg",
+       "caption": "تشريح ملف LaTeX: المقدّمة ثم الجسم",
+       "svg": "<svg viewBox=\"0 0 360 250\" role=\"img\" aria-label=\"Anatomy of a LaTeX file: preamble then document body\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" fill=\"currentColor\">\n<rect x=\"8\" y=\"8\" width=\"344\" height=\"104\" rx=\"14\" fill=\"var(--primary-soft)\"/>\n<text x=\"20\" y=\"28\" font-weight=\"700\" fill=\"var(--primary)\">PREAMBLE (before \\begin{document})</text>\n<text x=\"20\" y=\"48\">\\documentclass[12pt,a4paper]{report}</text>\n<text x=\"20\" y=\"66\">\\usepackage{...}   % packages</text>\n<text x=\"20\" y=\"84\">\\newcommand{\\adn}{...}  % macros</text>\n<text x=\"20\" y=\"102\">\\title{...} \\author{...} \\date{\\today}</text>\n<rect x=\"8\" y=\"122\" width=\"344\" height=\"120\" rx=\"14\" fill=\"var(--surface-2)\" stroke=\"var(--primary)\" stroke-opacity=\".5\"/>\n<text x=\"20\" y=\"142\" font-weight=\"700\" fill=\"var(--primary)\">\\begin{document}</text>\n<text x=\"34\" y=\"160\">\\maketitle</text>\n<text x=\"34\" y=\"178\">\\begin{abstract} ... \\end{abstract}</text>\n<text x=\"34\" y=\"196\">\\chapter{...} \\section{...} text</text>\n<text x=\"34\" y=\"214\">\\bibliography{...}</text>\n<text x=\"20\" y=\"234\" font-weight=\"700\" fill=\"var(--primary)\">\\end{document}</text>\n</g></svg>"
+      },
+      "keep": "- ==لا نص قبل `\\begin{document}`== (خطأ فرض 2024/25: «Bonjour» في السطر 7).\n- ==`\\maketitle` بعد `\\begin{document}`== (خطأ امتحان 2025/26).",
+      "hook": "جهّز ثم اكتب: الأدوات قبل الورقة، والكتابة داخل الورقة."
+     },
+     {
+      "h": "أصناف الوثائق",
+      "en": "Document classes",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "أول سطر في المقدّمة يختار نوع الوثيقة، وهذا الاختيار يحدد أي الأوامر مسموحة.",
+      "def": "الصنف يحدد شكل الوثيقة: مقال، أو تقرير، أو كتاب.",
+      "pts": [
+       "الخيارات بين `[ ]`: حجم الخط `10pt` `11pt` `12pt`، والورق `a4paper`.",
+       "حجم A4 بطريقتين: `\\documentclass[a4paper]{report}` أو `\\usepackage[a4paper]{geometry}`."
+      ],
+      "v": {
+       "kind": "compare",
+       "title": "أي صنف فيه ماذا؟",
+       "cols": [
+        {
+         "t": "article",
+         "items": [
+          "بلا `\\chapter`",
+          "فيه abstract",
+          "مقال قصير، فرض"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "report",
+         "items": [
+          "فيه `\\chapter`",
+          "فيه abstract",
+          "تقرير، مذكرة"
+         ],
+         "tone": "green"
+        },
+        {
+         "t": "book",
+         "items": [
+          "فيه `\\chapter`",
+          "**بلا** abstract",
+          "كتاب"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "keep": "==article بلا chapter==، ==report فيه chapter و abstract==، ==book بلا abstract==.",
+      "hook": "مقال قصير، تقرير بفصول، كتاب بلا ملخص."
+     },
+     {
+      "h": "العناوين",
+      "en": "Sectioning",
+      "link": "بعد اختيار الصنف، نقسم النص بعناوين.",
+      "def": "أوامر العناوين مرتبة من الأكبر إلى الأصغر، وLaTeX يرقّمها ويبني منها الفهرس.",
+      "pts": [
+       "الترتيب: `\\part` ← `\\chapter` ← `\\section` ← `\\subsection` ← `\\subsubsection` ← `\\paragraph`.",
+       "النجمة تلغي الترقيم: `\\section*{Introduction}`.",
+       "`\\tableofcontents` يولّد الفهرس تلقائياً من العناوين."
+      ],
+      "v": {
+       "kind": "svg",
+       "caption": "مستويات العناوين. `\\chapter` موجود في report و book فقط",
+       "svg": "<svg viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"Sectioning levels: part, chapter, section, subsection, subsubsection, paragraph\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" fill=\"currentColor\">\n<rect x=\"8\" y=\"8\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--surface-2)\"/><text x=\"16\" y=\"22\">\\part        -1</text>\n<rect x=\"24\" y=\"32\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"32\" y=\"46\" fill=\"var(--btn-ink)\">\\chapter      0</text>\n<rect x=\"40\" y=\"56\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"48\" y=\"70\" fill=\"var(--primary)\">\\section      1</text>\n<rect x=\"56\" y=\"80\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"64\" y=\"94\" fill=\"var(--primary)\">\\subsection   2</text>\n<rect x=\"72\" y=\"104\" width=\"160\" height=\"20\" rx=\"7\" fill=\"var(--surface-2)\"/><text x=\"80\" y=\"118\">\\subsubsection 3</text>\n<rect x=\"88\" y=\"128\" width=\"150\" height=\"20\" rx=\"7\" fill=\"var(--surface-2)\"/><text x=\"96\" y=\"142\">\\paragraph    4</text>\n<text x=\"250\" y=\"46\" font-size=\"10\">report / book only</text>\n<path d=\"M176 42 H246\" stroke=\"currentColor\" stroke-opacity=\".4\"/>\n</g></svg>"
+      },
+      "keep": "كل نزول درجة يضيف ==sub==. و ==`\\chapter` في report و book فقط==.",
+      "hook": "جزء ← فصل ← قسم ← تحت قسم."
+     },
+     {
+      "h": "العنوان والمؤلف والتاريخ",
+      "en": "\\title, \\author, \\date, \\maketitle",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "العناوين تقسم النص، لكن صفحة العنوان نفسها تُبنى بطريقة أخرى.",
+      "def": "نعرّف العنوان والمؤلف والتاريخ في المقدّمة، ثم نطبعها بـ `\\maketitle` داخل الجسم.",
+      "pts": [
+       "`\\date{\\today}` يكتب تاريخ اليوم.",
+       "الوقت يحتاج حزمة **datetime**: `\\date{\\today{} à \\currenttime}`."
+      ],
+      "keep": "الترتيب: ==`\\title` ← `\\author` ← `\\date` في المقدّمة، ثم `\\maketitle` في الجسم==. الوقت = حزمة ==datetime==.",
+      "hook": "عنوان، مؤلف، تاريخ، ثم اطبع."
+     }
+    ]
+   },
+   {
+    "title": "تنسيق النص",
+    "sub": "الآن نكتب داخل الجسم: خط، بيئات، حواشٍ، اختصارات.",
+    "sections": [
+     {
+      "h": "أوامر تنسيق النص",
+      "en": "Text formatting",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "def": "كل أمر تنسيق يأخذ النص بين قوسين `{ }` ويغيّر شكله.",
+      "pts": [
+       "الحجم يُكتب داخل قوسين حول النص: `{\\large ...}` أو `{\\Huge ...}`.",
+       "خطأ فرض 2024/25: `\\texbf` بدل `\\textbf` ← الرسالة **Undefined control sequence** (أمر غير معروف)."
+      ],
+      "v": {
+       "kind": "pairs",
+       "title": "الأمر ← النتيجة",
+       "items": [
+        {
+         "a": "غامق (bold)",
+         "b": "`\\textbf{...}`"
+        },
+        {
+         "a": "مائل (italic)",
+         "b": "`\\textit{...}`"
+        },
+        {
+         "a": "تأكيد",
+         "b": "`\\emph{...}`"
+        },
+        {
+         "a": "تسطير",
+         "b": "`\\underline{...}`"
+        },
+        {
+         "a": "خط الآلة الكاتبة",
+         "b": "`\\texttt{...}`"
+        }
+       ]
+      },
+      "keep": "==bf = bold face==، ==it = italic==، ==tt = typewriter==.",
+      "hook": "اسم الأمر يحمل معناه: text + bf، text + it، text + tt."
+     },
+     {
+      "h": "البيئات والقوائم",
+      "en": "Environments and lists",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "الأوامر السابقة تغيّر كلمات. أما البيئة فتغيّر كتلة كاملة من النص.",
+      "def": "البيئة كتلة تُفتح بـ `\\begin{اسم}` وتُغلق بـ `\\end{اسم}` بنفس الاسم تماماً.",
+      "pts": [
+       "المحاذاة: `center`، `flushleft`، `flushright`.",
+       "القوائم: `itemize` نقاط، `enumerate` أرقام، `description` مصطلح وشرحه. كل عنصر يبدأ بـ `\\item`."
+      ],
+      "ex": "```latex\n\\begin{itemize}\n  \\item Data collection\n  \\item Training\n\\end{itemize}\n```",
+      "keep": "==كل `\\begin{x}` يُغلق بـ `\\end{x}` بنفس الاسم==. خطأ متكرر: `\\begin{center}` ثم `\\end{tiny}`.",
+      "hook": "البيئة باب: تدخل من باب وتخرج من نفس الباب."
+     },
+     {
+      "h": "الحاشية",
+      "en": "Footnote",
+      "past": "جاء في الامتحانات السابقة",
+      "def": "`\\footnote{...}` يضع رقماً صغيراً فوق الكلمة، والنص أسفل الصفحة.",
+      "pts": [
+       "تُكتب **مباشرة بعد الكلمة بلا فراغ**.",
+       "حاشية فيها رابط: `\\footnote{\\url{https://...}}`."
+      ],
+      "ex": "`outils fondamentaux\\footnote{Bien que fondamentaux, ...}`",
+      "keep": "==`\\footnote` ملتصقة بكلمتها بلا فراغ==.",
+      "hook": "الحاشية تلتصق بكلمتها مثل ظلّها."
+     },
+     {
+      "h": "الماكرو",
+      "en": "\\newcommand (macro)",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "إذا تكررت عبارة طويلة في النص، نختصرها بأمر من صنعنا.",
+      "def": "الماكرو أمر جديد نعرّفه في المقدّمة، فإذا كتبناه في النص وضع LaTeX مكانه العبارة الطويلة.",
+      "pts": [
+       "التعريف: `\\newcommand{\\adn}{acide désoxyribonucléique}`، ثم نكتب `\\adn` في النص.",
+       "**فخ الفراغ:** LaTeX يبلع الفراغ بعد أمر مكتوب بحروف، فـ `\\adn est` تعطي «désoxyribonucléiqueest».",
+       "في امتحان 2025/26 الماكرو اسمه `\\dataset`، فكتابة `\\REFUGE` خطأ (أمر غير معرّف)."
+      ],
+      "keep": "- الحل لفخ الفراغ: ==`\\adn{}` أو `\\adn\\ `==.\n- ==نستعمل الماكرو باسمه المعرَّف فقط==.\n- مع وسيط: `\\newcommand{\\vect}[1]{\\mathbf{#1}}`.",
+      "hook": "الماكرو اختصار، و`{}` بعده تحفظ الفراغ."
+     },
+     {
+      "h": "الأحرف الخاصة والتعليق",
+      "en": "Special characters and comments",
+      "def": "بعض الأحرف لها معنى عند LaTeX، فلكتابتها كنص نضع قبلها `\\`.",
+      "pts": [
+       "الأحرف: `# $ % & _ { } ~ ^ \\`.",
+       "`%` يبدأ **تعليقاً**: كل ما بعده في السطر لا يُطبع.",
+       "`~` فراغ لا ينكسر: `Figure~\\ref{...}` فلا يبقى الرقم وحده في سطر."
+      ],
+      "keep": "كنص: ==`\\# \\$ \\% \\& \\_ \\{ \\}`==. و ==`%` = تعليق==.",
+      "hook": "كل حرف خاص يحتاج شرطة مائلة قبله."
+     }
+    ]
+   },
+   {
+    "title": "الحزم والأخطاء",
+    "sub": "لماذا يرفض LaTeX أمراً صحيحاً؟ غالباً لأن حزمته غير محمّلة.",
+    "sections": [
+     {
+      "h": "أي حزمة لأي أمر؟",
+      "en": "Packages: \\usepackage",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "def": "الحزمة إضافة تُحمَّل في المقدّمة بـ `\\usepackage{...}`، وتعطي أوامر جديدة.",
+      "pts": [
+       "أمر بلا حزمته = **Undefined control sequence**.",
+       "لذلك أول سؤال عند التصحيح: هل الحزمة موجودة ومكتوبة صحيحاً؟"
+      ],
+      "v": {
+       "kind": "pairs",
+       "play": true,
+       "title": "الحزمة ← ما تعطيه",
+       "items": [
+        {
+         "a": "`\\includegraphics`",
+         "b": "graphicx"
+        },
+        {
+         "a": "`\\text`، `\\eqref`، `align`",
+         "b": "amsmath"
+        },
+        {
+         "a": "`\\mathbb{R}`",
+         "b": "amssymb"
+        },
+        {
+         "a": "`\\multirow`",
+         "b": "multirow"
+        },
+        {
+         "a": "`\\url`",
+         "b": "hyperref / url"
+        },
+        {
+         "a": "`[1, 2]` في الاستشهاد",
+         "b": "cite"
+        },
+        {
+         "a": "`[H]` للصورة",
+         "b": "float"
+        },
+        {
+         "a": "A4 والهوامش",
+         "b": "geometry"
+        },
+        {
+         "a": "`\\currenttime`",
+         "b": "datetime"
+        }
+       ]
+      },
+      "keep": "==graphicx، amsmath، amssymb، multirow، hyperref، cite، float، geometry، datetime، fncychap== وأمر كل واحدة.",
+      "hook": "أمر بلا حزمته = Undefined control sequence."
+     },
+     {
+      "h": "الأخطاء الستة في فرض 2024/25",
+      "en": "Six compilation errors",
+      "atk": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "كل ما سبق يجتمع في سؤال واحد يتكرر: صحّح الملف.",
+      "def": "الفرض أعطى ملفاً فيه 6 أخطاء، وكل خطأ يكسر قاعدة من قواعد هذا الدرس.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "title": "افحص بهذا الترتيب",
+       "items": [
+        {
+         "t": "اسم حزمة خاطئ",
+         "d": "`geomatry` بدل `geometry`",
+         "tone": "red"
+        },
+        {
+         "t": "نص قبل الوثيقة",
+         "d": "قبل `\\begin{document}`",
+         "tone": "red"
+        },
+        {
+         "t": "أمر خاطئ",
+         "d": "`\\texbf` بدل `\\textbf`",
+         "tone": "red"
+        },
+        {
+         "t": "بيئة تُغلق باسم آخر",
+         "d": "`center` ثم `\\end{tiny}`",
+         "tone": "red"
+        },
+        {
+         "t": "قوس زائد",
+         "d": "`}` بلا فتح",
+         "tone": "red"
+        },
+        {
+         "t": "بيئة لم تُغلق",
+         "d": "`flushleft` بلا `\\end`",
+         "tone": "red"
+        }
+       ]
+      },
+      "keep": "==حزمة، مكان، أمر، باب، قوس، إغلاق==.",
+      "hook": "افحص من الأعلى إلى الأسفل: المقدّمة أولاً ثم الجسم."
+     },
+     {
+      "h": "شكل الفصول",
+      "en": "fncychap",
+      "past": "جاء في الامتحانات السابقة",
+      "def": "حزمة تغيّر شكل عنوان الفصل، مثل الخطوط العريضة فوق CHAPTER 1 وتحته في صورة امتحان 2025/26.",
+      "pts": [
+       "تعمل مع `\\chapter` فقط، أي في report و book."
+      ],
+      "keep": "==`\\usepackage[Conny]{fncychap}`==. الأشكال: Sonny، Lenny، Glenn، Conny، Rejne، Bjarne، Bjornstrup.",
+      "hook": "Conny يرسم الخطوط فوق CHAPTER وتحته."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب أسطر الملف",
+     "items": [
+      "`\\documentclass{report}`",
+      "`\\usepackage{graphicx}`",
+      "`\\title{...}`",
+      "`\\begin{document}`",
+      "`\\maketitle`",
+      "`\\end{document}`"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل الأمر بحزمته",
+     "pairs": [
+      [
+       "`\\includegraphics`",
+       "graphicx"
+      ],
+      [
+       "`\\mathbb{R}`",
+       "amssymb"
+      ],
+      [
+       "`\\multirow`",
+       "multirow"
+      ],
+      [
+       "`\\currenttime`",
+       "datetime"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

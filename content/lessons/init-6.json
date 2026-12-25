@@ -858,5 +858,275 @@
     "md": "الملخص آخر ما يُكتب وأول ما يُقرأ. وراجع من الأكبر إلى الأصغر: المنطق، ثم البنية، ثم اللغة. والذكاء الاصطناعي مساعد، والمسؤولية لك."
    }
   ]
+ },
+ "core": {
+  "minutes": 30,
+  "hook": "المذكرة ليست مجموعة فصول، بل حجّة واحدة طويلة: مشكلة، ثم سؤال، ثم دليل، ثم إسهام. هذا الدرس يبني الحجّة حلقة حلقة.",
+  "parts": [
+   {
+    "title": "المذكرة حجّة واحدة",
+    "sub": "كل عنصر يقود إلى التالي.",
+    "sections": [
+     {
+      "h": "سلسلة الاستدلال",
+      "en": "Research elements",
+      "mem": true,
+      "def": "مشكلة مهمة لا تحلّها المعرفة السابقة، فنطرح سؤالاً، ونختار منهجاً، ونجمع أدلة، ونثبت إسهاماً بحدوده.",
+      "v": {
+       "kind": "flow",
+       "title": "المذكرة حجّة واحدة: كل عنصر يقود إلى التالي (جدول Research element)",
+       "items": [
+        {
+         "t": "Problem",
+         "d": "ما المشكلة؟"
+        },
+        {
+         "t": "Gap",
+         "d": "ماذا ينقص؟"
+        },
+        {
+         "t": "Question",
+         "d": "ماذا سندرس؟"
+        },
+        {
+         "t": "Objective",
+         "d": "ماذا سننجز؟"
+        },
+        {
+         "t": "Method",
+         "d": "كيف؟"
+        },
+        {
+         "t": "Evidence",
+         "d": "ماذا حصلنا؟"
+        },
+        {
+         "t": "Contribution",
+         "d": "ما الجديد؟"
+        },
+        {
+         "t": "↺ Problem",
+         "d": "ثم تتكرر الدورة"
+        }
+       ],
+       "play": true
+      },
+      "keep": "==Problem ← Gap ← Question ← Objective ← Method ← Evidence ← Contribution==.",
+      "hook": "مشكلة، ثغرة، سؤال، هدف، منهج، دليل، إسهام."
+     },
+     {
+      "h": "من الموضوع إلى المشكلة",
+      "en": "Topic vs problem statement",
+      "link": "أول حلقة هي المشكلة، وأكثر خطأ هو الخلط بينها وبين الموضوع.",
+      "def": "الموضوع واسع، والمشكلة محددة: فيها ظاهرة وسياق وصعوبة وحاجة للبحث.",
+      "ex": "«Artificial intelligence in education» موضوع. «كيف تحسّن نماذج التعلم التكيفي الكشف المبكر عن الطلبة المهددين بالتسرب مع بيانات محدودة؟» أقرب إلى مشكلة.",
+      "pts": [
+       "قبل المقدمة اكتب **problem statement** في فقرة أو فقرتين: السياق، الصعوبة، ما هو غير كافٍ، ولماذا يهم."
+      ],
+      "keep": "==الموضوع واسع، المشكلة محددة==. ضعيف: *AI is increasingly used...*",
+      "hook": "الموضوع خريطة بلد، المشكلة عنوان بيت."
+     },
+     {
+      "h": "أنواع الثغرة",
+      "en": "Research gap: 5 types",
+      "mem": true,
+      "link": "المشكلة موجودة. لماذا لم تحلّها الأبحاث السابقة؟ هذه هي الثغرة.",
+      "def": "الثغرة تحدد ما هو غير كافٍ في الأدبيات، وتنبع منها، لا من «few studies have investigated X».",
+      "v": {
+       "kind": "pairs",
+       "play": true,
+       "title": "النوع ← مثال",
+       "items": [
+        {
+         "a": "العلاقة بين A وB غير موصوفة بما يكفي",
+         "b": "Knowledge"
+        },
+        {
+         "a": "الطرق تحتاج بيانات موسومة كثيرة",
+         "b": "Methodological"
+        },
+        {
+         "a": "البدائل لا تُقارن بنفس البروتوكول",
+         "b": "Evaluation"
+        },
+        {
+         "a": "الأدلة من مخابر مضبوطة فقط",
+         "b": "Contextual"
+        },
+        {
+         "a": "A وB يُدرسان كلاً على حدة",
+         "b": "Integration"
+        }
+       ]
+      },
+      "keep": "==معرفة، منهج، تقييم، سياق، دمج==.",
+      "hook": "م م ت س د."
+     },
+     {
+      "h": "السؤال والأهداف والفرضيات",
+      "en": "Research question, objectives, hypotheses",
+      "mem": true,
+      "link": "نحوّل الثغرة إلى سؤال يمكن الإجابة عنه.",
+      "def": "السؤال مركز المذكرة، والهدف ما ستفعله الدراسة، والفرضية توقع نختبره.",
+      "v": {
+       "kind": "compare",
+       "title": "جيد مقابل ضعيف",
+       "cols": [
+        {
+         "t": "جيد",
+         "items": [
+          "*How does X affect Y under condition Z?*",
+          "*To develop and evaluate a framework for…*",
+          "*H1: A will produce lower error than B under Z.*"
+         ],
+         "tone": "green"
+        },
+        {
+         "t": "ضعيف",
+         "items": [
+          "*Study of X and Y.*",
+          "*To study…*",
+          "*A is better.*"
+         ],
+         "tone": "red"
+        }
+       ]
+      },
+      "pts": [
+       "الأهداف الخاصة مهام **قابلة للملاحظة**: *To compare A and B using metric M under protocol P.*"
+      ],
+      "keep": "- ==سؤال يسأل، هدف يفعل، فرضية تتوقع==.\n- ==الفرضيات ليست إلزامية== (بحث استكشافي، تصميمي، نوعي)."
+     }
+    ]
+   },
+   {
+    "title": "الأدبيات وبناء الفصول",
+    "sub": "نقرأ ما كُتب، ثم نرتب المذكرة.",
+    "sections": [
+     {
+      "h": "البحث في الأدبيات والمصفوفة",
+      "en": "Literature search and matrix",
+      "mem": true,
+      "def": "البحث يبدأ بسؤال لا بجمع عشوائي، ونسجّل كل مقال في مصفوفة لنكشف الأنماط والثغرات.",
+      "pts": [
+       "عرّف المفاهيم ومرادفاتها، حدّد قواعد البيانات، سجّل معايير الإدراج والإقصاء.",
+       "اقرأ العناوين والملخصات أولاً، ثم المقالات المفتاحية. تتبّع المراجع للخلف وللأمام."
+      ],
+      "keep": "المصفوفة 6 أعمدة: ==Source، Problem، Method، Data/Context، Main result، Limitation==.",
+      "hook": "مصدر، مشكلة، منهج، بيانات، نتيجة، حدّ."
+     },
+     {
+      "h": "مراجعة وصفية مقابل نقدية",
+      "en": "Descriptive vs critical review",
+      "mem": true,
+      "link": "المصفوفة ليست المراجعة. المراجعة ما نستنتجه منها.",
+      "def": "الوصفية تجيب «من فعل ماذا؟». النقدية تسأل ماذا تقول الدراسات مجتمعة، وهي المطلوبة في الماستر.",
+      "keep": "النقدية تسأل: ==أين تتفق؟ أين تختلف؟ لماذا؟ أي مناهج تناسب؟ ماذا بقي؟==",
+      "hook": "ماذا؟ اتفاق؟ اختلاف؟ لماذا؟ ملاءمة؟ باقٍ؟"
+     },
+     {
+      "h": "هندسة المذكرة",
+      "en": "Thesis architecture: 7 chapters",
+      "mem": true,
+      "def": "سبعة فصول، ولكل فصل سؤاله المركزي. المهم الاستمرارية المنطقية لا الأسماء.",
+      "v": {
+       "kind": "svg",
+       "caption": "هندسة المذكرة: 7 فصول، ولكل فصل سؤاله المركزي (الأسماء قد تختلف حسب المؤسسة)",
+       "svg": "<svg viewBox=\"0 0 360 219\" role=\"img\" aria-label=\"Thesis architecture: 7 chapters, each with its core question\" style=\"width:100%;max-width:520px;direction:ltr\"><defs><marker id=\"ah6\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"currentColor\"/></marker></defs><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><rect x=\"6\" y=\"8\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"81\" y=\"22.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"var(--btn-ink)\">General Introduction</text><text x=\"166\" y=\"22.5\" font-size=\"8\" font-style=\"italic\">Why is this research necessary?</text><path d=\"M81 30 V36\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"37\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"51.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">State of the Art</text><text x=\"166\" y=\"51.5\" font-size=\"8\" font-style=\"italic\">What is known / unresolved?</text><path d=\"M81 59 V65\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"66\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"80.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">Methodology / Approach</text><text x=\"166\" y=\"80.5\" font-size=\"8\" font-style=\"italic\">How will it be investigated?</text><path d=\"M81 88 V94\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"95\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"109.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">Experiments / Study design</text><text x=\"166\" y=\"109.5\" font-size=\"8\" font-style=\"italic\">(protocol of the study)</text><path d=\"M81 117 V123\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"124\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"138.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">Results</text><text x=\"166\" y=\"138.5\" font-size=\"8\" font-style=\"italic\">What was observed or obtained?</text><path d=\"M81 146 V152\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"153\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary-soft)\"/><text x=\"81\" y=\"167.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"currentColor\">Discussion</text><text x=\"166\" y=\"167.5\" font-size=\"8\" font-style=\"italic\">What do the results mean?</text><path d=\"M81 175 V181\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah6)\"/><rect x=\"6\" y=\"182\" width=\"150\" height=\"22\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"81\" y=\"196.5\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"var(--btn-ink)\">General Conclusion</text><text x=\"166\" y=\"196.5\" font-size=\"8\" font-style=\"italic\">What has the thesis established?</text></g></svg>"
+      },
+      "keep": "==Introduction ← State of the Art ← Methodology ← Experiments ← Results ← Discussion ← Conclusion==.",
+      "hook": "لماذا، ماذا نعرف، كيف، جرّبنا، وجدنا، يعني، أثبتنا."
+     }
+    ]
+   },
+   {
+    "title": "من النتائج إلى الخاتمة",
+    "sub": "نعرض، ثم نفسّر، ثم نحدد ما أضفناه.",
+    "sections": [
+     {
+      "h": "النتائج مقابل المناقشة",
+      "en": "Results vs Discussion",
+      "mem": true,
+      "def": "النتائج تعرض الأدلة: ماذا لوحظ. والمناقشة تفسّرها: ماذا يعني ولماذا.",
+      "pts": [
+       "**اختبار الحذف:** احذف التفسير من النتائج. إذا لم يبقَ ما يخبر القارئ بما قيس، فالنتائج ناقصة.",
+       "وإذا كانت المناقشة تكرر الأرقام بلا تفسير، فهي ليست مناقشة."
+      ],
+      "keep": "==النتائج: ماذا؟ المناقشة: لماذا؟==",
+      "hook": "تُعرض الأدلة، ثم تُفسَّر."
+     },
+     {
+      "h": "المناقشة القوية",
+      "en": "Strong discussion",
+      "link": "كيف نفسّر دون أن ندّعي أكثر من الدليل؟",
+      "def": "المناقشة 7 عمليات، ولغتها حذرة على قدر الدليل.",
+      "ex": "حذِر: *The observed improvement suggests that the proposed procedure may help reduce... under the tested conditions.*\nمبالغ: *The proposed procedure solves acquisition variability and is universally superior.*",
+      "keep": "==نتيجة، تفسير، مقارنة، سبب الفرق، أثر، حدود، جواب السؤال==. و ==لا تدّعِ أكثر من الدليل==."
+     },
+     {
+      "h": "الإسهام والحدود والخاتمة",
+      "en": "Contribution, limitations, conclusion",
+      "mem": true,
+      "def": "الإسهام ما تضيفه المذكرة، والحدود مجال صلاحية الخلاصات، والخاتمة تعود للمشكلة.",
+      "pts": [
+       "«We developed a new method» ناقصة إلا إذا عرف القارئ: ما الجديد؟ أي مشكلة؟ ما الدليل؟",
+       "**الحدود ليست اعترافاً بالفشل:** البيانات، العينة، الافتراضات، القياس، الصلاحية الخارجية، مع شرح آثارها.",
+       "الخاتمة ليست نسخة مضغوطة من النتائج: مشكلة ← نتائج مركزية ← إسهام ← حدود ← آفاق."
+      ],
+      "keep": "أنواع الإسهام: ==methodological، empirical، theoretical، computational، practical، integrative==.",
+      "hook": "مشكلة، نتائج، إسهام، حدود، آفاق."
+     },
+     {
+      "h": "ملخص المذكرة",
+      "en": "Thesis abstract",
+      "mem": true,
+      "past": "يشبه التمرين 1 في امتحان 2025/26",
+      "link": "آخر ما يُكتب: الملخص، ثم المقدمة.",
+      "def": "ملخص المذكرة يمر بخمس محطات بالترتيب.",
+      "keep": "==مشكلة ← هدف ← منهج ← نتائج ← إسهام==. و ==المقدمة تُكتب أخيراً==.",
+      "hook": "م ه م ن إ."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب سلسلة الاستدلال",
+     "items": [
+      "Problem",
+      "Gap",
+      "Question",
+      "Objective",
+      "Method",
+      "Evidence",
+      "Contribution"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل المثال بنوع الثغرة",
+     "pairs": [
+      [
+       "الطرق تحتاج بيانات موسومة كثيرة",
+       "Methodological"
+      ],
+      [
+       "الأدلة من مخابر مضبوطة فقط",
+       "Contextual"
+      ],
+      [
+       "A وB يُدرسان منفصلين",
+       "Integration"
+      ],
+      [
+       "البدائل لا تُقارن بنفس البروتوكول",
+       "Evaluation"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

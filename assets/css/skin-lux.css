@@ -343,3 +343,27 @@
 [data-skin="lux"] .dg-pairs .b { font-family: var(--font); }
 .lc-li > summary { grid-template-columns: 58px 1fr; }
 .lc-li .num { white-space: nowrap; }
+/* الربط بين المصطلحات، علامة «احفظ»، المثال، صندوق الحفظ */
+.lc-link { color: var(--ink-2); font-size: 15px; line-height: 1.7; margin-bottom: var(--s2); padding-inline-start: 12px; border-inline-start: 2px solid var(--rule); }
+.lc-mem { display: inline-block; vertical-align: middle; font-family: var(--font); font-size: 12px; font-weight: 700; line-height: 1; padding: 5px 8px; border-radius: 6px; color: #fff; background: var(--memo); margin-inline-start: 4px; }
+[data-theme="dark"] .lc-mem { color: #15231E; }
+.lc-li summary .lc-mem { margin: 4px 0 0; justify-self: start; width: max-content; }
+mark.mm { background: linear-gradient(transparent 55%, color-mix(in srgb, var(--memo) 30%, transparent) 55%); color: inherit; font-weight: 700; padding: 0 1px; }
+.lc-exm { border: 1.5px solid var(--line); padding: var(--s3) var(--s4); display: grid; gap: 4px; background: var(--surface-2); }
+.lc-exm > b { color: var(--primary); font-size: 15px; }
+.lc-exm .prose { font-size: 16px; }
+.lc-keep { border: 1.5px solid var(--memo); border-inline-start-width: 5px; padding: var(--s3) var(--s4); display: grid; gap: 6px; background: var(--memo-bg); }
+.lc-keep > b { color: var(--memo); font-size: 15px; }
+.lc-keep .prose { font-size: 16px; font-weight: 500; }
+.lc-keep .prose ul, .lc-keep .prose ol { display: grid; gap: 2px; }
+/* نصيب الدرس من الامتحانات السابقة */
+.chance { display: grid; gap: 2px; padding: var(--s2) var(--s3); border-inline-start: 4px solid currentColor; background: rgba(255, 255, 255, .1); }
+.chance b { font-size: 16px; }
+.chance span { font-size: 13px; opacity: .9; }
+.lc-top .chance { color: var(--band-ink); }
+.lc-top .chance.ch-high { border-color: #FFB3BF; }
+.chance-b.ch-high { color: var(--bad); border: 1.5px solid var(--bad); background: var(--bg); }
+.chance-b.ch-mid { color: var(--mid); border: 1.5px solid var(--mid); background: var(--bg); }
+.chance-b.ch-low, .chance-b.ch-none { color: var(--ink-2); border: 1.5px solid var(--line); background: var(--bg); }
+.lc-exm > *, .lc-keep > *, .lc-d > *, .lc-guard > * { min-width: 0; }
+.lc-exm pre, .lc-keep pre, .lc-d pre { overflow-x: auto; max-width: 100%; font-size: 13px; }

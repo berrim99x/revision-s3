@@ -53,7 +53,7 @@
  ],
  "keywords": [
   {
-   "term": "$...$  /  \\( ... \\)",
+   "term": "`$...$`  /  `\\( ... \\)`",
    "ar": "رياضيات داخل السطر"
   },
   {
@@ -460,7 +460,7 @@
  ],
  "coverage": [
   {
-   "src": "Exam 2025/26: BCE، Dice (\\label ناقص)، regularization (_2_2)، gradient descent (\\eta و \\mathcal{L} بلا $)، \\R^n",
+   "src": "Exam 2025/26: BCE، Dice (`\\label` ناقص)، regularization (`_2_2`)، gradient descent (`\\eta` و `\\mathcal{L}` خارج وضع الرياضيات)، \\R^n",
    "where": "الشرح 1–3، للحفظ 2، 3، 8",
    "ok": true,
    "star": true
@@ -496,7 +496,7 @@
    "star": true
   },
   {
-   "src": "Assignment Ex1: MSE، y_i بلا $، \\cite{eq1:loss} بدل \\ref{eq:loss}، \\text، \\[ \\qquad \\]، lambda و w_j بلا $",
+   "src": "Assignment Ex1: MSE، `y_i` خارج وضع الرياضيات، `\\cite{eq1:loss}` بدل `\\ref{eq:loss}`، `\\text`، `\\[ \\qquad \\]`، `lambda` و `w_j` خارج وضع الرياضيات",
    "where": "الشرح 1–3، للحفظ 3، 8",
    "ok": true,
    "star": true
@@ -525,7 +525,7 @@
  ],
  "sourceNotes": [
   "حل الأستاذة لمعادلة Gabor (الفرض 2024/25) يترك أسطراً فارغة داخل `equation`. جرّبناه: يعطي خطأ Missing $ inserted. احذف الأسطر الفارغة.",
-  "حل امتحان 2025/26 كتب التصحيح `$\\R^n$`. لكن `\\R` غير معرّف في LaTeX حتى داخل $. الصحيح `$\\mathbb{R}^n$` مع amssymb، أو تعريف `\\newcommand{\\R}{\\mathbb{R}}`.",
+  "حل امتحان 2025/26 كتب التصحيح `$\\R^n$`. لكن `\\R` غير معرّف في LaTeX حتى داخل وضع الرياضيات. الصحيح `$\\mathbb{R}^n$` مع amssymb، أو تعريف `\\newcommand{\\R}{\\mathbb{R}}`.",
   "حل امتحان 2025/26 يستعمل `[H]` للجدول المصحّح، والحزمة float موجودة في الملف الأصلي، فهذا صحيح.",
   "كل كتل الشيفرة في هذا الدرس جُرّبت بـ pdflatex (TeX Live 2023) دون أخطاء."
  ],
@@ -571,5 +571,246 @@
     "v": 0
    }
   ]
+ },
+ "core": {
+  "minutes": 35,
+  "hook": "امتحان 2025/26 كله تقريباً: معادلات خاطئة، وصورة بلا ملف، وجدول ناقص، وإحالات لا تجد هدفها. هذا الدرس يشرح القواعد التي تكشف كل خطأ.",
+  "parts": [
+   {
+    "title": "المعادلات",
+    "sub": "أي رمز رياضي له مكان خاص، وإلا توقفت الترجمة.",
+    "sections": [
+     {
+      "h": "أوضاع الرياضيات",
+      "en": "Math modes",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "def": "الرياضيات تُكتب في وضع خاص: داخل السطر، أو في سطر مستقل مرقّم أو غير مرقّم.",
+      "pts": [
+       "**داخل السطر:** `$ ... $`.",
+       "**سطر مستقل بلا رقم:** `\\[ ... \\]` أو `equation*`.",
+       "**سطر مستقل مرقّم:** `\\begin{equation} ... \\end{equation}` فيظهر (1)، أو (3.1) في report.",
+       "**عدة أسطر:** `align`، والمحاذاة عند `&`، ورقم لكل سطر. ونسخها بلا رقم تحتاج amsmath."
+      ],
+      "keep": "- ==أي رمز رياضي في النص بين `$...$`==، وإلا **Missing $ inserted**.\n- ==لا سطر فارغ داخل equation==.",
+      "hook": "دولار للسطر، equation للرقم."
+     },
+     {
+      "h": "الأوامر الرياضية الأساسية",
+      "en": "Basic math commands",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "عرفنا أين نكتب المعادلة. الآن: بماذا نكتبها؟",
+      "def": "كل شكل رياضي له أمر: أس، كسر، مجموع، حروف يونانية، شعاع.",
+      "v": {
+       "kind": "pairs",
+       "play": true,
+       "title": "تريد ← اكتب",
+       "items": [
+        {
+         "a": "أس ومؤشر",
+         "b": "`x^{2n}`، `w_{t+1}`"
+        },
+        {
+         "a": "كسر",
+         "b": "`\\frac{1}{N}`"
+        },
+        {
+         "a": "مجموع",
+         "b": "`\\sum_{i=1}^{N}`"
+        },
+        {
+         "a": "جذر",
+         "b": "`\\sqrt{x}`"
+        },
+        {
+         "a": "قبعة وخط",
+         "b": "`\\hat{y}`، `\\bar{x}`"
+        },
+        {
+         "a": "شعاع وخط مزخرف",
+         "b": "`\\mathbf{w}`، `\\mathcal{L}`"
+        },
+        {
+         "a": "نص قائم",
+         "b": "`\\mathrm{BCE}`، `\\text{total}`"
+        },
+        {
+         "a": "مجموعة الأعداد",
+         "b": "`\\mathbb{R}^n`"
+        },
+        {
+         "a": "أقواس على قدر المحتوى",
+         "b": "`\\left( ... \\right)`"
+        }
+       ]
+      },
+      "ex": "كل معادلات الأوراق السابقة دوال خسارة في التعلّم العميق، مثل: $\\mathcal{L}_{\\mathrm{BCE}} = -\\frac{1}{N}\\sum_{i=1}^{N} y_i \\log \\hat{y}_i$",
+      "keep": "كسر ==`\\frac`==، مجموع ==`\\sum_{}^{}`==، قبعة ==`\\hat`==، شعاع ==`\\mathbf`==، خط مزخرف ==`\\mathcal`==، أعداد ==`\\mathbb{R}`== (amssymb).",
+      "hook": "كسر، مجموع، قبعة، شعاع، خط مزخرف: معادلات التعلّم العميق كلها منها."
+     },
+     {
+      "h": "أخطاء المعادلات في الامتحانات",
+      "en": "Math errors",
+      "atk": true,
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "بهذه الأوامر نكشف أخطاء الامتحان الخمسة.",
+      "def": "خمسة أخطاء تتكرر، ولكل واحد رسالة خطأ تعرفه بها.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "title": "الخطأ ← التصحيح",
+       "items": [
+        {
+         "t": "رمز خارج $",
+         "d": "Missing $ inserted ← ضعه بين `$...$`",
+         "tone": "red"
+        },
+        {
+         "t": "`_2_2`",
+         "d": "Double subscript ← `_2^2`",
+         "tone": "red"
+        },
+        {
+         "t": "`\\R^n`",
+         "d": "أمر غير معرّف ← `\\mathbb{R}^n` مع amssymb",
+         "tone": "red"
+        },
+        {
+         "t": "سطر فارغ داخل equation",
+         "d": "Missing $ inserted ← احذفه",
+         "tone": "red"
+        },
+        {
+         "t": "`\\ref` بلا `\\label`",
+         "d": "يظهر ?? ← أضف `\\label`",
+         "tone": "red"
+        }
+       ]
+      },
+      "keep": "==خارج، مكرر، مجهول، فارغ، بلا اسم==."
+     }
+    ]
+   },
+   {
+    "title": "الإحالات والصور والجداول",
+    "sub": "الصورة والجدول يُرقّمان، والنص يشير إليهما بالرقم.",
+    "sections": [
+     {
+      "h": "الإحالات",
+      "en": "\\label, \\ref, \\eqref",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "def": "نعطي العنصر اسماً بـ `\\label`، ثم نذكره في النص بـ `\\ref` فيكتب LaTeX رقمه.",
+      "pts": [
+       "`Equation~\\ref{eq:dice}` تعطي «Equation 3.2»، و `\\eqref{eq:dice}` تعطي «(3.2)» مع amsmath.",
+       "خطأ الامتحان: `\\ref{fig:fundus_image}` و `\\label{fig:glaucoma_example}`: اسمان مختلفان."
+      ],
+      "keep": "- ==نفس المفتاح بالضبط في `\\label` و `\\ref`==.\n- ==`\\label` بعد `\\caption`==، وإلا أخذ رقماً خاطئاً.\n- مرجع بلا label يظهر ==??==.",
+      "hook": "سمِّ ثم نادِ بنفس الاسم."
+     },
+     {
+      "h": "بيئة الصورة",
+      "en": "figure environment",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "أول عنصر نعطيه label هو الصورة.",
+      "def": "الصورة داخل بيئة `figure`: إطار عائم فيه الصورة والتعليق والاسم.",
+      "pts": [
+       "خطأ الامتحان: `figure` فيها `\\caption` و `\\label` لكن **بلا** `\\includegraphics`.",
+       "الموضع: `[h]` هنا، `[t]` أعلى، `[b]` أسفل، `[p]` صفحة خاصة، `[H]` هنا بالضبط مع حزمة float."
+      ],
+      "ex": "```latex\n\\begin{figure}[h]\n\\centering\n\\includegraphics[width=0.6\\textwidth]{fundus_image.jpg}\n\\caption{Example of retinal fundus image.}\n\\label{fig:fundus}\n\\end{figure}\n```",
+      "keep": "الترتيب: ==`\\centering` ← `\\includegraphics` ← `\\caption` ← `\\label`==. الحزمة ==graphicx==.",
+      "hook": "وسّط، أدرج، علّق، سمِّ."
+     },
+     {
+      "h": "بنية الجدول",
+      "en": "table and tabular",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "الجدول يشبه الصورة: إطار عائم، لكن بداخله شبكة.",
+      "def": "`table` هو الإطار (رقم وتعليق)، و `tabular` هو الشبكة نفسها.",
+      "pts": [
+       "الأعمدة: `l` يسار، `c` وسط، `r` يمين، `p{4cm}` عرض ثابت. و `|` خط عمودي.",
+       "`&` يفصل الخلايا، `\\\\` ينهي الصف، `\\hline` خط أفقي كامل."
+      ],
+      "ex": "```latex\n\\begin{table}[h]\n\\centering\n\\caption{Results}\n\\begin{tabular}{|l|c|c|}\n\\hline\nModel & Accuracy & AUC \\\\\n\\hline\nCNN & 0.91 & 0.95 \\\\\n\\hline\n\\end{tabular}\n\\label{tab:results}\n\\end{table}\n```",
+      "keep": "==`&` خلية، `\\\\` صف، `\\hline` خط==. و ==أغلق tabular قبل table== (خطأ الامتحان: `\\end{tabular}` ناقص).",
+      "hook": "الإطار يحمل الشبكة، والشبكة تُغلق أولاً."
+     },
+     {
+      "h": "دمج الخلايا",
+      "en": "multicolumn, multirow, cline",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "أصعب جزء في الجدول: خلية تأخذ أكثر من مكان.",
+      "def": "`\\multicolumn` يدمج أعمدة أفقياً، و `\\multirow` يدمج صفوفاً عمودياً.",
+      "pts": [
+       "`\\multicolumn{2}{c|}{Espagne}`: خلية بعرض عمودين.",
+       "`\\multirow{2}{*}{Transformer}`: خلية بطول صفّين (حزمة multirow)، والصف التالي يبدأ بخلية فارغة `&`.",
+       "`\\cline{2-4}`: خط تحت الأعمدة 2 إلى 4 فقط."
+      ],
+      "v": {
+       "kind": "svg",
+       "caption": "multicolumn يدمج أفقياً، multirow يدمج عمودياً، و cline خط جزئي",
+       "svg": "<svg viewBox=\"0 0 360 170\" role=\"img\" aria-label=\"multicolumn merges cells horizontally; multirow merges cells vertically\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"11\" fill=\"currentColor\" text-anchor=\"middle\">\n<text x=\"85\" y=\"16\" font-weight=\"700\" fill=\"var(--primary)\">\\multicolumn{2}{c|}{A}</text>\n<rect x=\"10\" y=\"26\" width=\"150\" height=\"30\" fill=\"var(--primary-soft)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"85\" y=\"45\" fill=\"var(--primary)\">A  (2 columns)</text>\n<rect x=\"10\" y=\"56\" width=\"75\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"47\" y=\"75\">x</text>\n<rect x=\"85\" y=\"56\" width=\"75\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"122\" y=\"75\">y</text>\n<text x=\"272\" y=\"16\" font-weight=\"700\" fill=\"var(--primary)\">\\multirow{2}{*}{B}</text>\n<rect x=\"200\" y=\"26\" width=\"80\" height=\"60\" fill=\"var(--primary-soft)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"240\" y=\"60\" fill=\"var(--primary)\">B</text>\n<rect x=\"280\" y=\"26\" width=\"70\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"315\" y=\"45\">0.93</text>\n<rect x=\"280\" y=\"56\" width=\"70\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".5\"/><text x=\"315\" y=\"75\">0.94</text>\n<text x=\"275\" y=\"104\" font-size=\"10\">row 2 starts with an empty cell: &amp;</text>\n<text x=\"85\" y=\"104\" font-size=\"10\">one cell, spans 2 columns</text>\n<text x=\"180\" y=\"132\" font-size=\"10\" fill=\"var(--primary)\">\\cline{2-4} = line under columns 2 to 4 only</text>\n<text x=\"180\" y=\"152\" font-size=\"10\">\\hline = line under the whole row</text>\n</g></svg>"
+      },
+      "ex": "جدول امتحان 2025/26: 4 أعمدة و Transformer على صفّين:\n```latex\n\\multirow{2}{*}{Transformer} & 0.93 & 0.96 & Standard training \\\\\n\\cline{2-4}\n & 0.94 & 0.97 & Fine-tuned version \\\\\n```",
+      "keep": "==column = عرض، row = طول==. وبعد multirow ==الصف التالي يبدأ بـ `&` فارغ==.",
+      "hook": "multirow يترك مكاناً فارغاً تحته."
+     },
+     {
+      "h": "جداول booktabs",
+      "en": "booktabs",
+      "def": "حزمة تعطي خطوطاً أنيقة للجدول بدل `\\hline`.",
+      "pts": [
+       "انقل مكان `\\caption` كما في الصورة: فوق الجدول (2025/26) أو تحته (2024/25)."
+      ],
+      "keep": "==`\\toprule`، `\\midrule`، `\\bottomrule`==.",
+      "hook": "أعلى، وسط، أسفل."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب بيئة الصورة",
+     "items": [
+      "`\\begin{figure}[h]`",
+      "`\\centering`",
+      "`\\includegraphics{...}`",
+      "`\\caption{...}`",
+      "`\\label{fig:...}`",
+      "`\\end{figure}`"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل الخطأ بتصحيحه",
+     "pairs": [
+      [
+       "`_2_2`",
+       "`_2^2`"
+      ],
+      [
+       "`\\R^n`",
+       "`\\mathbb{R}^n`"
+      ],
+      [
+       "`\\eta` في النص",
+       "`$\\eta$`"
+      ],
+      [
+       "?? مكان الرقم",
+       "أضف `\\label`"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

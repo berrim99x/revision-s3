@@ -788,5 +788,359 @@
     "md": "كلمات قوية مثل demonstrates لما أثبتّه فعلاً، ومتوسطة مثل suggests، ومحدودة مثل may. وتجنّب المبالغة مثل novel و revolutionary."
    }
   ]
+ },
+ "core": {
+  "minutes": 30,
+  "hook": "لماذا يُرفض مقال فيه نتائج جيدة؟ لأن القارئ لم يفهم ما المشكلة ولماذا تهم. هذا الدرس يرتب كتابة المقال في 15 خطوة: فكّر، ثم نظّم، ثم اكتب.",
+  "parts": [
+   {
+    "title": "هدف المقال",
+    "sub": "قبل الخطوات: ماذا يجب أن يفهم القارئ؟",
+    "sections": [
+     {
+      "h": "السلسلة المنطقية للمقال",
+      "en": "Scientific argument chain",
+      "mem": true,
+      "def": "المقال يوصل حجّة علمية مدعومة بالأدلة، وكل حلقة فيه تقود إلى التالية.",
+      "pts": [
+       "القارئ يجب أن يفهم 8 أشياء: المشكلة، أهميتها، ما نعرف، ما ينقص، ماذا فعلنا، ماذا وجدنا، ماذا يعني، الإسهام."
+      ],
+      "v": {
+       "kind": "flow",
+       "title": "السلسلة المنطقية للمقال (Part I): كل حلقة تقود إلى التالية",
+       "items": [
+        {
+         "t": "Problem",
+         "d": "المشكلة"
+        },
+        {
+         "t": "Gap",
+         "d": "الثغرة"
+        },
+        {
+         "t": "Question",
+         "d": "السؤال"
+        },
+        {
+         "t": "Approach",
+         "d": "المنهج"
+        },
+        {
+         "t": "Evidence",
+         "d": "الأدلة"
+        },
+        {
+         "t": "Interpretation",
+         "d": "التفسير"
+        },
+        {
+         "t": "Contribution",
+         "d": "الإسهام"
+        },
+        {
+         "t": "↺ Problem",
+         "d": "ثم تتكرر الدورة"
+        }
+       ],
+       "play": true
+      },
+      "keep": "==Problem ← Knowledge ← Gap ← Question ← Approach ← Evidence ← Finding ← Interpretation ← Contribution==.",
+      "hook": "مشكلة، معرفة، ثغرة، سؤال، منهج، دليل، نتيجة، تفسير، إسهام."
+     },
+     {
+      "h": "الخطوات الـ 15 في 3 مراحل",
+      "en": "15 steps: think, organize, write",
+      "mem": true,
+      "link": "هذه السلسلة لا تُكتب دفعة واحدة، بل في 3 مراحل.",
+      "def": "الخطوات 1 إلى 5 للتفكير، و6 إلى 10 للتنظيم، و11 إلى 15 للكتابة.",
+      "v": {
+       "kind": "svg",
+       "caption": "15 خطوة في 3 مراحل: فكّر، نظّم، اكتب (Part X)",
+       "svg": "<svg viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"15 steps in 3 phases: think 1-5, organize 6-10, write 11-15\" style=\"width:100%;max-width:460px;direction:ltr\">\n<g font-family=\"Readex Pro, sans-serif\" font-size=\"11\" fill=\"currentColor\">\n<rect x=\"6\" y=\"10\" width=\"110\" height=\"130\" rx=\"14\" fill=\"var(--primary)\"/><text x=\"61\" y=\"32\" text-anchor=\"middle\" font-weight=\"700\" fill=\"var(--btn-ink)\">THINK</text>\n<text x=\"16\" y=\"54\" fill=\"var(--btn-ink)\">1 Message</text><text x=\"16\" y=\"72\" fill=\"var(--btn-ink)\">2 Problem</text><text x=\"16\" y=\"90\" fill=\"var(--btn-ink)\">3 Gap</text><text x=\"16\" y=\"108\" fill=\"var(--btn-ink)\">4 Contribution</text><text x=\"16\" y=\"126\" fill=\"var(--btn-ink)\">5 Argument</text>\n<rect x=\"125\" y=\"10\" width=\"110\" height=\"130\" rx=\"14\" fill=\"var(--primary-soft)\"/><text x=\"180\" y=\"32\" text-anchor=\"middle\" font-weight=\"700\" fill=\"var(--primary)\">ORGANIZE</text>\n<text x=\"135\" y=\"54\">6 Evidence map</text><text x=\"135\" y=\"72\">7 Results</text><text x=\"135\" y=\"90\">8 Methods</text><text x=\"135\" y=\"108\">9 Discussion</text><text x=\"135\" y=\"126\">10 Introduction</text>\n<rect x=\"244\" y=\"10\" width=\"110\" height=\"130\" rx=\"14\" fill=\"var(--surface-2)\"/><text x=\"299\" y=\"32\" text-anchor=\"middle\" font-weight=\"700\" fill=\"var(--primary)\">WRITE</text>\n<text x=\"254\" y=\"54\">11 Paragraphs</text><text x=\"254\" y=\"72\">12 Sentences</text><text x=\"254\" y=\"90\">13 Transitions</text><text x=\"254\" y=\"108\">14 Title/Abstract</text><text x=\"254\" y=\"126\">15 Revise</text>\n</g></svg>"
+      },
+      "keep": "==فكّر 1–5، نظّم 6–10، اكتب 11–15==. والمقدمة تُبنى في ==الخطوة 10== لا الأولى.",
+      "hook": "فكّر، نظّم، اكتب."
+     }
+    ]
+   },
+   {
+    "title": "فكّر: الخطوات 1–5",
+    "sub": "ماذا أقول؟ ولماذا يهم؟",
+    "sections": [
+     {
+      "h": "الرسالة المركزية",
+      "en": "Central message (step 1)",
+      "def": "أهم شيء تريد أن يتذكره القارئ، في جملة واحدة.",
+      "pts": [
+       "صيغة: *We investigated X using Y and found Z, which provides evidence that...*",
+       "اختبار: أكمل «*This paper demonstrates that...*»."
+      ],
+      "keep": "==الرسالة ≠ الموضوع ≠ العنوان ≠ المنهج ≠ قائمة نتائج==.",
+      "hook": "جملة واحدة يحفظها القارئ."
+     },
+     {
+      "h": "الموضوع مقابل المشكلة",
+      "en": "Topic vs problem (step 2)",
+      "link": "لتكتب الرسالة، يجب أن تعرف المشكلة بدقة.",
+      "def": "الموضوع مجال عام، والمشكلة شيء محدد لا يعمل أو غير مؤكد.",
+      "ex": "«AI in agriculture» موضوع. «الأنظمة الحالية تعتمد على نوع واحد من البيانات فتضيّع معلومات التربة والبيئة» مشكلة.",
+      "keep": "اسأل: ==ما الذي لا يعمل؟ ما غير المؤكد؟ ما الحدّ؟==",
+      "hook": "الموضوع غرفة، والمشكلة الشقّ في جدارها."
+     },
+     {
+      "h": "الثغرة والإسهام",
+      "en": "Research gap and contribution (steps 3–4)",
+      "mem": true,
+      "link": "المشكلة موجودة. فماذا ينقص في الأدبيات، وماذا تضيف أنت؟",
+      "def": "الثغرة ما ينقص أو غير كافٍ أو متناقض في الأبحاث السابقة. والإسهام ما يضيفه عملك لسدّها.",
+      "pts": [
+       "الثغرة **لا تُخترع**. «Few studies have used our algorithm» ثغرة ضعيفة.",
+       "الإسهام: «*The main contribution of this study is...*»، رئيسي وثانوي، و**قابل للتحقق**، بلا «innovative and powerful»."
+      ],
+      "keep": "- ==الثغرة تُكتشف ولا تُصنع==.\n- ==الإسهام قابل للتحقق==، لا مدح.",
+      "hook": "قل ماذا أضفت، لا كم هو رائع."
+     },
+     {
+      "h": "بنية الحجّة",
+      "en": "Argument structure (step 5)",
+      "mem": true,
+      "def": "كل ادعاء يحتاج دليلاً وتفسيراً قبل أن نستنتج.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "title": "الحجّة في 4 خطوات",
+       "items": [
+        {
+         "t": "Claim",
+         "d": "ادّعِ"
+        },
+        {
+         "t": "Evidence",
+         "d": "أثبت"
+        },
+        {
+         "t": "Reasoning",
+         "d": "فسّر"
+        },
+        {
+         "t": "Conclusion",
+         "d": "استنتج",
+         "tone": "green"
+        }
+       ]
+      },
+      "keep": "==Claim ← Evidence ← Reasoning ← Conclusion==. و ==الارتباط ليس سببية==.",
+      "hook": "ادّعِ، أثبت، فسّر، استنتج."
+     }
+    ]
+   },
+   {
+    "title": "نظّم: الخطوات 6–10",
+    "sub": "نرتب الأدلة قبل أن نكتب الأقسام.",
+    "sections": [
+     {
+      "h": "خريطة الأدلة وترتيب النتائج",
+      "en": "Evidence map and results (steps 6–7)",
+      "def": "نربط كل ادعاء بدليله، ثم نرتب النتائج حسب الأسئلة لا حسب ترتيب التجارب.",
+      "keep": "==كل ادعاء مهم يمكن تتبّعه إلى دليل==.",
+      "hook": "سؤال ثم دليله، لا يوم التجربة."
+     },
+     {
+      "h": "النتائج مقابل المناقشة",
+      "en": "Results vs Discussion (step 9)",
+      "mem": true,
+      "link": "بعد ترتيب النتائج، نفصلها عن تفسيرها.",
+      "def": "النتائج: ماذا لاحظنا. المناقشة: ماذا يعني ذلك.",
+      "ex": "Results: *The proposed method achieved an accuracy of 94.2%.*\nDiscussion: *The higher accuracy may be associated with the integration of complementary features...*",
+      "pts": [
+       "المناقشة 7 خطوات: النتيجة الرئيسية، التفسير، المقارنة، شرح الاتفاق والاختلاف، الآثار، الحدود، البحث المستقبلي.",
+       "المنهج (الخطوة 8): سؤال ← تصميم ← بيانات ← إجراء ← تحليل ← تقييم، بلا «because it is widely used»."
+      ],
+      "keep": "==Results = ماذا لاحظنا، Discussion = ماذا يعني==.",
+      "hook": "النتائج عيون، والمناقشة عقل."
+     },
+     {
+      "h": "نموذج CARS للمقدمة",
+      "en": "CARS model (Swales, step 10)",
+      "mem": true,
+      "link": "الآن فقط نكتب المقدمة، لأننا نعرف الثغرة والإسهام.",
+      "def": "المقدمة 3 حركات: نرسم الميدان، ثم نُظهر الثغرة، ثم نضع عملنا فيها.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "title": "الحركات الثلاث",
+       "items": [
+        {
+         "t": "Move 1: establish a territory",
+         "d": "الميدان وأهميته"
+        },
+        {
+         "t": "Move 2: establish a niche",
+         "d": "الثغرة: However، Despite these advances"
+        },
+        {
+         "t": "Move 3: occupy the niche",
+         "d": "عملك: To address this gap, we propose",
+         "tone": "green"
+        }
+       ]
+      },
+      "keep": "==Territory ← Niche ← Occupy==.",
+      "hook": "أرض، شقّ، ثم ادخل الشقّ."
+     }
+    ]
+   },
+   {
+    "title": "اكتب: الخطوات 11–15",
+    "sub": "الفقرة، الجملة، الملخص، المراجعة.",
+    "sections": [
+     {
+      "h": "الفقرة والجملة والروابط",
+      "en": "Paragraph, sentence, transitions (11–13)",
+      "def": "الفقرة فكرة واحدة، والجملة واضحة وموجزة، والرابط يعبّر عن علاقة حقيقية.",
+      "pts": [
+       "الفقرة: topic sentence ← دليل ← شرح ← انتقال.",
+       "الروابط: إضافة Furthermore، تعارض However، نتيجة Therefore، تقييد Although. لا رابط للزينة."
+      ],
+      "keep": "==فكرة واحدة، جملة واضحة، رابط صادق==."
+     },
+     {
+      "h": "الملخص",
+      "en": "Abstract",
+      "mem": true,
+      "past": "جاء في الامتحانات السابقة",
+      "link": "الملخص يُكتب بعد كل شيء، لأنه مقال مصغّر.",
+      "def": "الملخص مقال مصغّر يجيب عن 6 أسئلة بالترتيب.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "title": "بنية الملخص",
+       "items": [
+        {
+         "t": "Background",
+         "d": "لماذا المشكلة مهمة؟"
+        },
+        {
+         "t": "Problem / Gap",
+         "d": "ما الناقص؟"
+        },
+        {
+         "t": "Objective",
+         "d": "ماذا أردنا؟"
+        },
+        {
+         "t": "Methods",
+         "d": "كيف؟"
+        },
+        {
+         "t": "Main results",
+         "d": "ماذا وجدنا؟"
+        },
+        {
+         "t": "Conclusion",
+         "d": "ماذا يعني؟",
+         "tone": "green"
+        }
+       ]
+      },
+      "pts": [
+       "لا عموميات فقط، ولا معلومة غير موجودة في المقال.",
+       "**العنوان:** ماذا + كيف + أين، مثل *Multimodal Learning for Crop Disease Prediction Using Environmental and Soil Data*. بلا «novel, powerful»."
+      ],
+      "keep": "==Background ← Gap ← Objective ← Methods ← Results ← Conclusion==.",
+      "hook": "لماذا، ما الناقص، ماذا أردنا، كيف، ماذا وجدنا، ماذا يعني."
+     },
+     {
+      "h": "اللغة المحسوبة والمراجعة",
+      "en": "Calibrated language and revision (step 15)",
+      "mem": true,
+      "def": "قوة الفعل على قدر قوة الدليل، والمراجعة تبدأ بالعلم قبل اللغة.",
+      "v": {
+       "kind": "compare",
+       "title": "قوة الدليل ← الفعل",
+       "cols": [
+        {
+         "t": "قوي",
+         "items": [
+          "demonstrates",
+          "establishes",
+          "confirms"
+         ],
+         "tone": "green"
+        },
+        {
+         "t": "متوسط",
+         "items": [
+          "suggests",
+          "indicates"
+         ],
+         "tone": "amber"
+        },
+        {
+         "t": "محدود",
+         "items": [
+          "may، might، could",
+          "is consistent with"
+         ],
+         "tone": "gray"
+        }
+       ]
+      },
+      "pts": [
+       "المراجعة على 5 مستويات: المنطق العلمي، البنية، الأدلة، اللغة، متطلبات المجلة."
+      ],
+      "keep": "- ==صوت الفعل على قدر الدليل==.\n- المراجعة: ==العلم أولاً ثم البنية ثم اللغة==.",
+      "hook": "من الأساس إلى الطلاء."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب بنية الملخص",
+     "items": [
+      "Background",
+      "Problem / Gap",
+      "Objective",
+      "Methods",
+      "Main results",
+      "Conclusion"
+     ]
+    },
+    {
+     "kind": "order",
+     "title": "رتّب حركات CARS",
+     "items": [
+      "Establish a territory",
+      "Establish a niche",
+      "Occupy the niche"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل قوة الدليل بالفعل",
+     "pairs": [
+      [
+       "دليل قوي",
+       "demonstrates"
+      ],
+      [
+       "دليل متوسط",
+       "suggests"
+      ],
+      [
+       "دليل محدود",
+       "may"
+      ],
+      [
+       "تعارض",
+       "However"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

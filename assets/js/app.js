@@ -921,6 +921,16 @@ function ixMatch(box, it, n) {
   $('[data-rst]', box).onclick = () => { pairs = {}; sel = null; paint(); };
 }
 
+// نصيب الدرس من نقاط الامتحانات السابقة (tools/chance.py): تقدير من الأدلة فقط
+const CH_LV = { high: ['مرتفع', 'ch-high'], mid: ['متوسط', 'ch-mid'], low: ['ضعيف', 'ch-low'], none: ['لم يأتِ سابقاً', 'ch-none'] };
+function chanceBadge(l, long = false) {
+  const c = l?.chance;
+  if (!c || !CH_LV[c.level]) return '';
+  const [w, cls] = CH_LV[c.level];
+  const t = c.level === 'none' ? `في الامتحانات السابقة: ${w}` : `في الامتحانات السابقة: <span dir="ltr">${c.pct}%</span> · ${w}`;
+  return long ? `<div class="chance ${cls}"><b>${t}</b><span>نصيبه من نقاط ${esc(c.basis)}${c.level === 'none' ? '. هذا لا يعني أنه لن يأتي' : ''}. تقدير وليس وعداً.</span></div>` : `<span class="badge chance-b ${cls}">${t}</span>`;
+}
+
 function viewLessonCore(view, { meta, m, st, L, lid, head }) {
   const C = L.core;
   const B = L.brief || {};
@@ -933,10 +943,14 @@ function viewLessonCore(view, { meta, m, st, L, lid, head }) {
   let part = st.settings.lessonPart === 'quick' ? 'quick' : 'learn';
   const terms = C.parts.flatMap((p) => p.sections);
   // المصطلح: الاسم ← تعريف عربي قصير ← جواب الامتحان على ورقة مسطرة ← الرسم
+  // الفهم أولاً (تعريف بسيط، شرح بخطوات، مثال)، ثم «احفظ» منفصلة بوضوح عما يُفهم فقط
   const body = (x) => `${x.def || x.pts ? `<div class="lc-d">${x.def ? `<p>${mdi(x.def)}</p>` : ''}${x.pts ? `<ul>${x.pts.map((p) => `<li>${mdi(p)}</li>`).join('')}</ul>` : ''}</div>` : ''}
       ${x.md ? `<div class="lc-d"><div class="prose">${md(x.md)}</div></div>` : ''}
+      ${x.ex ? `<div class="lc-exm"><b>مثال</b><div class="prose">${md(x.ex)}</div></div>` : ''}
       ${x.guard ? `<div class="lc-guard"><b>${esc(x.guard.t || 'الدفاع')}</b><ul>${x.guard.items.map((g) => `<li>${mdi(g)}</li>`).join('')}</ul></div>` : ''}
-      ${x.exam ? `<span class="lc-exk">${exK}</span><div class="lc-ex" dir="${exDir}" lang="${exLang}">${md(x.exam)}</div>` : ''}`;
+`;
+  const keepBox = (x) => `${x.keep || x.hook ? `<div class="lc-keep"><b>احفظ</b>${x.keep ? `<div class="prose">${md(x.keep)}</div>` : ''}${x.hook ? `<span class="lc-hookline">حيلة للحفظ: ${mdi(x.hook)}</span>` : ''}</div>` : ''}`;
+  const memTag = (x) => (x.mem ? '<span class="lc-mem" title="يُحفظ">احفظ</span>' : '');
   let n = 0;
   const learn = `<div class="stack-lg" id="lc-learn"${part === 'learn' ? '' : ' hidden'}>
     <ol class="lc-toc">${C.parts.map((p, pi) => `<li><button type="button" data-go="lp-${pi}">${mdi(p.title)}</button></li>`).join('')}<li><button type="button" data-go-quick="q-terms">كل مصطلحات الدرس</button></li>${L.check.length ? '<li><button type="button" data-go-quick="q-q">أسئلة الأستاذ</button></li>' : ''}</ol>
@@ -944,11 +958,12 @@ function viewLessonCore(view, { meta, m, st, L, lid, head }) {
       <header class="lc-part" id="lp-${pi}"><h2 id="lp-${pi}h">${mdi(p.title)}</h2>${p.sub ? `<p>${mdi(p.sub)}</p>` : ''}</header>
       ${p.sections.map((x) => { n++; return `<article class="lc-t${x.atk ? ' atk' : ''}${x.v ? ' has-v' : ''}" id="cs-${n}" aria-labelledby="ch-${n}">
         <div class="stack">
-          <div><h3 id="ch-${n}"><span class="num">${LN}.${n}</span> ${mdi(x.h)}</h3>
+          <div>${x.link ? `<p class="lc-link">${mdi(x.link)}</p>` : ''}<h3 id="ch-${n}"><span class="num">${LN}.${n}</span> ${mdi(x.h)} ${memTag(x)}</h3>
           ${x.en ? `<div class="lc-en" lang="en">${esc(x.en)}</div>` : ''}${x.past ? `<div class="lc-past">${esc(x.past)}</div>` : ''}</div>
           ${body(x)}
         </div>
         ${x.v ? diagram(x.v) : ''}
+        ${keepBox(x)}
         ${x.recall ? `<div class="lc-recall"><span class="k">توقّف وتذكّر</span><div class="q">${mdi(x.recall.q)}</div><button type="button" data-reveal>أظهر الجواب</button><div class="a prose small" hidden>${md(x.recall.a)}</div></div>` : ''}
       </article>`; }).join('')}
     </section>`).join('')}
@@ -958,7 +973,7 @@ function viewLessonCore(view, { meta, m, st, L, lid, head }) {
   const Q = C.quick || {};
   const quick = `<div class="stack-lg" id="lc-quick"${part === 'quick' ? '' : ' hidden'}>
     <section aria-labelledby="q-terms"><header class="lc-qh"><h2 id="q-terms">كل مصطلحات الدرس</h2><p>الاسم فقط. تذكّر الجواب، ثم اضغط لترى إن كنت محقاً.</p></header>
-      <div class="lc-lis">${terms.map((x, i) => `<details class="lc-li"><summary><span class="num">${LN}.${i + 1}</span><span>${x.en ? `<b lang="en">${esc(x.en)}</b><span class="ar2">${mdi(x.h)}</span>` : `<b>${mdi(x.h)}</b>`}${x.past ? `<span class="st">${esc(x.past)}</span>` : ''}</span></summary><div>${body(x)}${x.hook ? `<span class="lc-hookline">للحفظ: ${mdi(x.hook)}</span>` : ''}</div></details>`).join('')}</div></section>
+      <div class="lc-lis">${terms.map((x, i) => `<details class="lc-li"><summary><span class="num">${LN}.${i + 1}</span><span>${x.en ? `<b lang="en">${esc(x.en)}</b><span class="ar2">${mdi(x.h)}</span>` : `<b>${mdi(x.h)}</b>`}${x.past ? `<span class="st">${esc(x.past)}</span>` : ''}${x.mem ? '<span class="lc-mem">احفظ</span>' : ''}</span></summary><div>${body(x)}${keepBox(x)}</div></details>`).join('')}</div></section>
     ${(Q.formulas || []).length ? `<section class="stack" aria-labelledby="q-f"><header class="lc-qh"><h2 id="q-f">القانون</h2></header>${Q.formulas.map((f) => diagram({ kind: 'formula', ...f })).join('')}</section>` : ''}
     ${(B.traps || []).length ? `<section class="stack-sm" aria-labelledby="q-t"><header class="lc-qh"><h2 id="q-t">فخاخ الامتحان</h2></header>${B.traps.map((x) => `<div class="pitfall">${ICON.alert}<div>${mdi(x)}</div></div>`).join('')}</section>` : ''}
     ${(Q.interact || []).length ? `<section class="stack" aria-labelledby="q-x"><header class="lc-qh"><h2 id="q-x">تمرّن بسرعة</h2><p>بلا علامات: للتذكّر فقط.</p></header>${Q.interact.map((_, i) => `<div class="ix" data-ix="${i}"></div>`).join('')}</section>` : ''}
@@ -970,7 +985,7 @@ function viewLessonCore(view, { meta, m, st, L, lid, head }) {
     ${L.sourceNotes?.length ? `<section class="card quiet stack-sm"><b class="small">ملاحظات على المصدر</b><ul class="small">${L.sourceNotes.map((x) => `<li>${mdi(x)}</li>`).join('')}</ul></section>` : ''}
   </div>`;
 
-  const top = head.replace('<div class="page-head">', '<div class="page-head lc-top">').replace(/<\/div>\s*$/, `${C.hook ? `<p class="lc-hook">${mdi(C.hook)}</p>` : ''}</div>`);
+  const top = head.replace('<div class="page-head">', '<div class="page-head lc-top">').replace(/<\/div>\s*$/, `${chanceBadge(meta, true)}${C.hook ? `<p class="lc-hook">${mdi(C.hook)}</p>` : ''}</div>`);
   view.innerHTML = `<div class="lc-progress" aria-hidden="true"><span></span></div>${top}
   <div class="stack-lg">
     <div class="stack">
@@ -1239,7 +1254,7 @@ async function viewModule(view, mid) {
         const ls = st.lessons[l.id] || {};
         return `<a class="lesson-row${l.scope === 'out' ? ' out' : ''}${l.scope === 'prep' ? ' prep' : ''}" href="#/l/${l.id}"><span class="num">${l.scope === 'prep' ? '✦' : esc(l.label || l.n)}</span>
           <span class="grow"><span>${esc(lessonName(l))}</span>${l.titleAr ? `<span class="sub-ltr">${esc(l.title)}</span>` : ''}
-          <span class="row xsmall" style="gap:6px;margin-top:4px">${l.label ? `<span class="badge badge-line" dir="ltr">${esc(l.label)}</span>` : ''}${scopeBadge(l)}${l.ready ? '<span class="badge badge-blue">جاهز</span>' : '<span class="badge badge-line">قيد الإعداد</span>'}${ls.studied ? '<span class="badge badge-ok">درستَه</span>' : ''}${l.why ? `<span class="muted">${esc(l.why)}</span>` : ''}</span></span></a>`;
+          <span class="row xsmall" style="gap:6px;margin-top:4px">${l.label ? `<span class="badge badge-line" dir="ltr">${esc(l.label)}</span>` : ''}${scopeBadge(l)}${l.ready ? '<span class="badge badge-blue">جاهز</span>' : '<span class="badge badge-line">قيد الإعداد</span>'}${ls.studied ? '<span class="badge badge-ok">درستَه</span>' : ''}${chanceBadge(l)}${l.why ? `<span class="muted">${esc(l.why)}</span>` : ''}</span></span></a>`;
       }).join('')}</div>
     </section>
     ${await examsSection(m)}
@@ -1912,6 +1927,9 @@ async function viewSettings(view) {
     ${settingsForm(false)}
     <section class="card stack" aria-labelledby="th-h"><h2 id="th-h" style="font-size:var(--fs-md)">المظهر</h2>
       <div class="chips">${[['auto', 'حسب الجهاز'], ['light', 'نهاري'], ['dark', 'ليلي']].map(([v, t]) => `<label class="chip"><input type="radio" name="theme" value="${v}"${th === v ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></section>
+    <section class="card stack" aria-labelledby="sk-h"><h2 id="sk-h" style="font-size:var(--fs-md)">التصميم</h2>
+      <div class="chips">${[['lux', 'الدفتر (الجديد)'], ['classic', 'الكلاسيكي']].map(([v, t]) => `<label class="chip"><input type="radio" name="skin" value="${v}"${(skinLux() ? 'lux' : 'classic') === v ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>
+      <p class="xsmall muted">الدروس الجديدة (درس بالرسم + مراجعة سريعة) تظهر في تصميم الدفتر فقط.</p></section>
     ${sync.enabled() ? '<section class="card stack" aria-labelledby="ac-h" id="acct"></section>' : ''}
     <section class="card stack" aria-labelledby="bk-h"><h2 id="bk-h" style="font-size:var(--fs-md)">نسخة احتياطية</h2>
       <p class="small muted">${sync.enabled() ? 'نسخة في ملف، إن أردت الاحتفاظ بها بنفسك.' : 'تقدّمك محفوظ في هذا المتصفح فقط. انقله إلى جهاز آخر بملف.'}</p>
@@ -1944,6 +1962,7 @@ async function viewSettings(view) {
     draw(sync.status());
     cleanups.push(sync.subscribe(draw));
   }
+  $$('input[name="skin"]', view).forEach((r) => { r.onchange = () => { try { localStorage.setItem('rp.skin', r.value); } catch (e) {} if (r.value === 'lux') document.documentElement.setAttribute('data-skin', 'lux'); else document.documentElement.removeAttribute('data-skin'); }; });
   $$('input[name="theme"]', view).forEach((r) => { r.onchange = () => { store.update((s) => { s.settings.theme = r.value === 'auto' ? null : r.value; }); applyTheme(); }; });
   $('#exp', view).onclick = () => download(`revision-backup-${todayISO()}.json`, store.exportJSON(), 'application/json');
   $('#imp', view).onchange = async (e) => {

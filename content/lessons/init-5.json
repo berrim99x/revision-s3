@@ -833,5 +833,301 @@
     "v": 2
    }
   ]
+ },
+ "core": {
+  "minutes": 35,
+  "hook": "التمرين 1 في امتحان 2025/26 (5 نقاط): تقييم ملخص مقال حسب قواعد هذه الشرائح. والدرس كله يتبع مقالك من الفكرة إلى القبول.",
+  "parts": [
+   {
+    "title": "قبل الكتابة",
+    "sub": "هل عندك ما يستحق النشر؟ وأين تنشره؟",
+    "sections": [
+     {
+      "h": "النشر العلمي: هل أنت جاهز؟",
+      "en": "Publication scientifique",
+      "def": "النشر العلمي تقرير مكتوب ومنشور يصف نتائج بحث أصلي.",
+      "pts": [
+       "جودة المقال تتعلق بتنظيم أفكارك: هو يلخّص أجوبتك عن أسئلة البحث.",
+       "قبل أن تبدأ، أجب عن 4 أسئلة. إذا كانت كلها «نعم» فابدأ المخطوط (manuscrit)."
+      ],
+      "keep": "الأسئلة الأربعة: ==جديد؟ فيه تحدٍّ؟ موضوع حالي؟ يقدّم حلولاً؟==",
+      "hook": "جديد، تحدٍّ، حالي، حلول."
+     },
+     {
+      "h": "أنواع المخطوط",
+      "en": "Types of manuscripts",
+      "link": "إذا كنت جاهزاً، اختر شكل ما تنشره.",
+      "def": "ثلاثة أنواع، تختلف في الطول وفي الجديد الذي تقدمه.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Articles complets",
+         "items": [
+          "الأهم",
+          "إنجاز معتبر من البحث"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Lettres / Short communications",
+         "items": [
+          "نشر سريع ومبكر",
+          "أقصر بكثير"
+         ],
+         "tone": "green"
+        },
+        {
+         "t": "Review / Perspectives",
+         "items": [
+          "يلخّص التطورات",
+          "لا معلومة جديدة، غالباً بدعوة"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "keep": "==كامل، قصير، مراجعة==. والمراجعة ==لا تقدم معلومة جديدة==.",
+      "hook": "فيلم كامل، مقطع قصير، وتقرير عن أفلام."
+     },
+     {
+      "h": "اختيار المجلة",
+      "en": "Choosing a journal, Guide for Authors",
+      "def": "نختار المجلة بمساعدة المشرف والمراجع، ثم نطبّق دليلها من أول مسودة.",
+      "pts": [
+       "المراجع التي تستشهد بها تدلّك غالباً على المجلة المناسبة.",
+       "في صفحة المجلة: **Aims and scope**، هل مجالك داخل نطاقها؟",
+       "**Guide for Authors:** التنسيق، الاستشهادات، الأشكال. تطبيقه يوفّر وقتك ووقت المحررين."
+      ],
+      "keep": "==مجلة واحدة فقط في كل مرة==: الإرسال المتزامن ممنوع أخلاقياً.",
+      "hook": "مشرف، مراجع، واحدة، دليل."
+     }
+    ]
+   },
+   {
+    "title": "واجهة المقال",
+    "sub": "ما يقرؤه الناس أولاً: العنوان والملخص والكلمات المفتاحية.",
+    "sections": [
+     {
+      "h": "بنية المقال",
+      "en": "IMRAD",
+      "mem": true,
+      "def": "النص الرئيسي للمقال يتبع ترتيباً ثابتاً اسمه IMRAD.",
+      "pts": [
+       "قبله: العنوان، المؤلف، الملخص، الكلمات المفتاحية، بسيطة ليسهل إيجادها (informatif، attractif، effectif).",
+       "بعده: الشكر، المراجع، المواد الإضافية.",
+       "**المساحة ثمينة:** إذا كفت x كلمة فلا تكتب x+1."
+      ],
+      "keep": "==Introduction، Méthodes، Résultats، And، Discussion==.",
+      "hook": "IMRAD: مقدمة، منهج، نتائج، و، مناقشة."
+     },
+     {
+      "h": "العنوان الفعّال",
+      "en": "Titre",
+      "mem": true,
+      "link": "أول ما يراه القارئ والمحكّم هو العنوان.",
+      "def": "العنوان الجيد محدد ويعكس المحتوى، لأن القرّاء مؤلفون قد يستشهدون بك.",
+      "keep": "4 خصائص: ==يبدأ بكلمة مفتاحية، جذاب وبسيط ومحدد، 10–12 كلمة، بلا اختصارات غير مألوفة==.",
+      "hook": "كلمة مفتاحية أولاً، 10–12، بلا اختصار."
+     },
+     {
+      "h": "الملخص",
+      "en": "Résumé (abstract)",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26 (5 نقاط)",
+      "link": "بعد العنوان، الملخص هو ما يقرر هل يُقرأ عملك أم لا.",
+      "def": "الملخص إعلان مقالك (bande-annonce): يُفهم دون قراءة المقال كله.",
+      "pts": [
+       "دقيق: كلمات ذات معنى محدد.",
+       "على المؤلف 5 واجبات: السياق وسؤال البحث في الجمل الأولى، لمحة عن المنهج، النتائج في 4 أو 5 جمل، بلا jargon ولا مراجع، والآثار في جملة أو جملتين."
+      ],
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "title": "تسلسل الملخص",
+       "items": [
+        {
+         "t": "مقدمة في سطر",
+         "d": "السياق وسؤال البحث"
+        },
+        {
+         "t": "ماذا فعلت",
+         "d": "الأهداف"
+        },
+        {
+         "t": "كيف",
+         "d": "المنهج"
+        },
+        {
+         "t": "ماذا حققت",
+         "d": "النتائج في 4–5 جمل"
+        },
+        {
+         "t": "كيف يؤثر في مجالك",
+         "d": "الخاتمة في 1–2 جملة",
+         "tone": "green"
+        }
+       ]
+      },
+      "keep": "- ==150–200 كلمة==.\n- ==لا مقارنة بالأدبيات==، ==لا مراجع==، ==لا jargon ولا اختصارات نادرة==.\n- ==سطر ← ماذا ← كيف ← ماذا وجدت ← ماذا يعني==.",
+      "hook": "إعلان، دقيق، 150–200، بلا مقارنة، بلا jargon."
+     },
+     {
+      "h": "الملخص المرئي والكلمات المفتاحية",
+      "en": "Résumé graphique, mots-clés",
+      "def": "الملخص المرئي صورة تُفهم بنظرة واحدة، والكلمات المفتاحية بطاقة مخطوطك للفهرسة.",
+      "pts": [
+       "الملخص المرئي: يصوّر عملية أو نقطة، له بداية ونهاية، يُقرأ من الأعلى للأسفل أو من اليسار لليمين، بخط كبير.",
+       "الكلمات المفتاحية: بسيطة ومحددة، **بلا اختصارات قوية** (حتى GC، HPLC، ADN)."
+      ],
+      "keep": "==صورة بنظرة==، و ==كلمات مفتاحية بلا اختصارات==."
+     }
+    ]
+   },
+   {
+    "title": "أقسام المقال",
+    "sub": "ماذا نضع في كل قسم من IMRAD؟",
+    "sections": [
+     {
+      "h": "المقدمة",
+      "en": "Introduction (Figure 1)",
+      "mem": true,
+      "def": "المقدمة تجيب: لماذا عملك مفيد؟ وتسير من العام إلى الخاص مثل هرم مقلوب.",
+      "v": {
+       "kind": "svg",
+       "caption": "Figure 1 (الشريحة 24): عناصر المقدمة الخمسة، وFigure 2 (الشريحة 32): عناصر النتائج والمناقشة السبعة. أعدنا رسمهما.",
+       "svg": "<svg viewBox=\"0 0 360 214\" role=\"img\" aria-label=\"Figure 1: introduction in 5 elements (inverted pyramid). Figure 2: results and discussion in 7 elements (pyramid).\" style=\"width:100%;max-width:560px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><text x=\"90\" y=\"12\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--primary)\">INTRODUCTION (Fig. 1)</text><text x=\"270\" y=\"12\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--primary)\">RESULTS &amp; DISCUSSION (Fig. 2)</text><rect x=\"6.0\" y=\"22\" width=\"168\" height=\"30\" rx=\"6\" fill=\"var(--primary-soft)\"/><text x=\"90\" y=\"41\" text-anchor=\"middle\" font-size=\"8.5\">1 Theoretical perspectives</text><rect x=\"15.0\" y=\"56\" width=\"150\" height=\"30\" rx=\"6\" fill=\"var(--primary-soft)\"/><text x=\"90\" y=\"75\" text-anchor=\"middle\" font-size=\"8.5\">2 Review of literature</text><rect x=\"24.0\" y=\"90\" width=\"132\" height=\"30\" rx=\"6\" fill=\"var(--primary-soft)\"/><text x=\"90\" y=\"109\" text-anchor=\"middle\" font-size=\"8.5\">3 Research gap</text><rect x=\"33.0\" y=\"124\" width=\"114\" height=\"30\" rx=\"6\" fill=\"var(--primary-soft)\"/><text x=\"90\" y=\"143\" text-anchor=\"middle\" font-size=\"8.5\">4 Significance</text><rect x=\"42.0\" y=\"158\" width=\"96\" height=\"30\" rx=\"6\" fill=\"var(--primary-soft)\"/><text x=\"90\" y=\"177\" text-anchor=\"middle\" font-size=\"8.5\">5 Objectives</text><rect x=\"220.0\" y=\"22\" width=\"100\" height=\"22\" rx=\"6\" fill=\"var(--surface-2)\" stroke=\"var(--primary)\" stroke-width=\"0.6\"/><text x=\"270\" y=\"36.5\" text-anchor=\"middle\" font-size=\"8\">1 Mini synopsis</text><rect x=\"214.0\" y=\"47\" width=\"112\" height=\"22\" rx=\"6\" fill=\"var(--surface-2)\" stroke=\"var(--primary)\" stroke-width=\"0.6\"/><text x=\"270\" y=\"61.5\" text-anchor=\"middle\" font-size=\"8\">2 Description of results</text><rect x=\"208.0\" y=\"72\" width=\"124\" height=\"22\" rx=\"6\" fill=\"var(--surface-2)\" stroke=\"var(--primary)\" stroke-width=\"0.6\"/><text x=\"270\" y=\"86.5\" text-anchor=\"middle\" font-size=\"8\">3 Research significance</text><rect x=\"202.0\" y=\"97\" width=\"136\" height=\"22\" rx=\"6\" fill=\"var(--surface-2)\" stroke=\"var(--primary)\" stroke-width=\"0.6\"/><text x=\"270\" y=\"111.5\" text-anchor=\"middle\" font-size=\"8\">4 Comparison of results</text><rect x=\"196.0\" y=\"122\" width=\"148\" height=\"22\" rx=\"6\" fill=\"var(--surface-2)\" stroke=\"var(--primary)\" stroke-width=\"0.6\"/><text x=\"270\" y=\"136.5\" text-anchor=\"middle\" font-size=\"8\">5 Limitations of the study</text><rect x=\"190.0\" y=\"147\" width=\"160\" height=\"22\" rx=\"6\" fill=\"var(--surface-2)\" stroke=\"var(--primary)\" stroke-width=\"0.6\"/><text x=\"270\" y=\"161.5\" text-anchor=\"middle\" font-size=\"8\">6 Impacts and application</text><rect x=\"184.0\" y=\"172\" width=\"172\" height=\"22\" rx=\"6\" fill=\"var(--surface-2)\" stroke=\"var(--primary)\" stroke-width=\"0.6\"/><text x=\"270\" y=\"186.5\" text-anchor=\"middle\" font-size=\"8\">7 Future perspectives</text></g></svg>"
+      },
+      "pts": [
+       "تجنّب: كلمات زائدة، وخلط المقدمة بالنتائج، وعبارات «nouvelle» و «première fois» و «changement de paradigme» إلا باعتدال."
+      ],
+      "keep": "5 فقرات: ==نظرية ← أدبيات ← ثغرة ← أهمية ← أهداف==.",
+      "hook": "هرم مقلوب من العام إلى الخاص."
+     },
+     {
+      "h": "المنهج والنتائج",
+      "en": "Méthodes, Résultats",
+      "link": "بعد أن عرف القارئ الهدف، يريد أن يعرف كيف عملت وماذا وجدت.",
+      "def": "المنهج يسمح لغيرك بإعادة التجربة، والنتائج تعرض المهم دون إخفاء بيانات.",
+      "pts": [
+       "المنهج: طريقة منشورة = مرجع وملخص عام، والوصف الناقص قد يؤدي إلى الرفض.",
+       "النتائج: **الجداول** للنتائج التجريبية، و**الرسوم** فقط للمقارنة مع أعمال سابقة أو قيم نظرية.",
+       "الشكل الجميل: 3 أو 4 بيانات، محاور مقروءة، دقة عالية، ألوان عند الحاجة فقط، مقروء بالأبيض والأسود."
+      ],
+      "keep": "==المنهج = وصفة يعيدها غيرك==. ==جدول للقياس، رسم للمقارنة==."
+     },
+     {
+      "h": "المناقشة",
+      "en": "Discussion (Figure 2)",
+      "mem": true,
+      "def": "أهم قسم: «بِع بياناتك». أغلب المخطوطات تُرفض بسبب ضعف المناقشة.",
+      "pts": [
+       "ناقش النتائج دون تكرارها، وقارن مع المنشور، ولا تتجاهل الأعمال المخالفة."
+      ],
+      "keep": "7 عناصر: ==Mini synopsis ← Description ← Significance ← Comparison ← Limitations ← Impacts ← Future perspectives==.",
+      "hook": "ملخص، وصف، أهمية، مقارنة، حدود، أثر، آفاق."
+     },
+     {
+      "h": "الخاتمة والمراجع",
+      "en": "Conclusion (Figure 3), Références",
+      "def": "الخاتمة تبرر علمياً وتفتح الامتداد، ولا تكرر الملخص. والمراجع أكثر قسم يُهمَل.",
+      "v": {
+       "kind": "svg",
+       "caption": "Figure 3 (الشريحة 35): العناصر الثمانية للخاتمة. أعدنا رسمها.",
+       "svg": "<svg viewBox=\"0 0 360 226\" role=\"img\" aria-label=\"Figure 3: the 8 elements of a conclusion around a centre\" style=\"width:100%;max-width:460px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><line x1=\"180\" y1=\"112\" x2=\"180.0\" y2=\"28.0\" stroke=\"var(--line)\" stroke-width=\"1\"/><line x1=\"180\" y1=\"112\" x2=\"239.4\" y2=\"52.6\" stroke=\"var(--line)\" stroke-width=\"1\"/><line x1=\"180\" y1=\"112\" x2=\"264.0\" y2=\"112.0\" stroke=\"var(--line)\" stroke-width=\"1\"/><line x1=\"180\" y1=\"112\" x2=\"239.4\" y2=\"171.4\" stroke=\"var(--line)\" stroke-width=\"1\"/><line x1=\"180\" y1=\"112\" x2=\"180.0\" y2=\"196.0\" stroke=\"var(--line)\" stroke-width=\"1\"/><line x1=\"180\" y1=\"112\" x2=\"120.6\" y2=\"171.4\" stroke=\"var(--line)\" stroke-width=\"1\"/><line x1=\"180\" y1=\"112\" x2=\"96.0\" y2=\"112.0\" stroke=\"var(--line)\" stroke-width=\"1\"/><line x1=\"180\" y1=\"112\" x2=\"120.6\" y2=\"52.6\" stroke=\"var(--line)\" stroke-width=\"1\"/><circle cx=\"180\" cy=\"112\" r=\"31\" fill=\"var(--primary)\"/><text x=\"180\" y=\"115.5\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"var(--btn-ink)\">Conclusion</text><circle cx=\"180.0\" cy=\"28.0\" r=\"26\" fill=\"var(--surface)\" stroke=\"var(--primary)\" stroke-width=\"1.2\"/><text x=\"180.0\" y=\"26.0\" text-anchor=\"middle\" font-size=\"6.5\">Connect with</text><text x=\"180.0\" y=\"35.0\" text-anchor=\"middle\" font-size=\"6.5\">introduction</text><circle cx=\"239.4\" cy=\"52.6\" r=\"26\" fill=\"var(--surface)\" stroke=\"var(--primary)\" stroke-width=\"1.2\"/><text x=\"239.4\" y=\"50.6\" text-anchor=\"middle\" font-size=\"6.5\">Restate the</text><text x=\"239.4\" y=\"59.6\" text-anchor=\"middle\" font-size=\"6.5\">questions</text><circle cx=\"264.0\" cy=\"112.0\" r=\"26\" fill=\"var(--surface)\" stroke=\"var(--primary)\" stroke-width=\"1.2\"/><text x=\"264.0\" y=\"110.0\" text-anchor=\"middle\" font-size=\"6.5\">Summarize</text><text x=\"264.0\" y=\"119.0\" text-anchor=\"middle\" font-size=\"6.5\">main findings</text><circle cx=\"239.4\" cy=\"171.4\" r=\"26\" fill=\"var(--surface)\" stroke=\"var(--primary)\" stroke-width=\"1.2\"/><text x=\"239.4\" y=\"169.4\" text-anchor=\"middle\" font-size=\"6.5\">Highlight</text><text x=\"239.4\" y=\"178.4\" text-anchor=\"middle\" font-size=\"6.5\">novelty</text><circle cx=\"180.0\" cy=\"196.0\" r=\"26\" fill=\"var(--surface)\" stroke=\"var(--primary)\" stroke-width=\"1.2\"/><text x=\"180.0\" y=\"194.0\" text-anchor=\"middle\" font-size=\"6.5\">Focus to</text><text x=\"180.0\" y=\"203.0\" text-anchor=\"middle\" font-size=\"6.5\">implications</text><circle cx=\"120.6\" cy=\"171.4\" r=\"26\" fill=\"var(--surface)\" stroke=\"var(--primary)\" stroke-width=\"1.2\"/><text x=\"120.6\" y=\"169.4\" text-anchor=\"middle\" font-size=\"6.5\">Address</text><text x=\"120.6\" y=\"178.4\" text-anchor=\"middle\" font-size=\"6.5\">limitations</text><circle cx=\"96.0\" cy=\"112.0\" r=\"26\" fill=\"var(--surface)\" stroke=\"var(--primary)\" stroke-width=\"1.2\"/><text x=\"96.0\" y=\"110.0\" text-anchor=\"middle\" font-size=\"6.5\">Suggest future</text><text x=\"96.0\" y=\"119.0\" text-anchor=\"middle\" font-size=\"6.5\">directions</text><circle cx=\"120.6\" cy=\"52.6\" r=\"26\" fill=\"var(--surface)\" stroke=\"var(--primary)\" stroke-width=\"1.2\"/><text x=\"120.6\" y=\"50.6\" text-anchor=\"middle\" font-size=\"6.5\">End: strong,</text><text x=\"120.6\" y=\"59.6\" text-anchor=\"middle\" font-size=\"6.5\">memorable</text></g></svg>"
+      },
+      "pts": [
+       "الفقرة الأخيرة: أسئلة بحث محددة لم تعالجها الدراسة.",
+       "المراجع: المنشورات الأساسية فقط، بلا استشهاد ذاتي مفرط، وتحقق من تطابق النص مع القائمة."
+      ],
+      "keep": "- الخاتمة ==لا تكرر الملخص==.\n- المراجع ==10–15 مقالاً==.",
+      "hook": "قليل، أساسي، 10–15، بلا أنا، متطابق."
+     }
+    ]
+   },
+   {
+    "title": "بعد الإرسال",
+    "sub": "من رسالة التقديم إلى القرار.",
+    "sections": [
+     {
+      "h": "رسالة التقديم والمحكّمون",
+      "en": "Cover letter, suggested reviewers",
+      "def": "رسالة التقديم «تبيع» عملك للمجلة مثل طلب وظيفة، ورسالة سيئة قد تسبب الرفض.",
+      "keep": "المحكّمون: ==3–6، من منطقتين على الأقل، ليس المشرف ولا الأصدقاء==.",
+      "hook": "رسالة = طلب وظيفة."
+     },
+     {
+      "h": "مسار المخطوط وأسباب الرفض",
+      "en": "Manuscript trajectory, rejection",
+      "link": "أرسلت. ماذا يحدث لمخطوطك؟",
+      "def": "المحرر يفحص الشروط الأساسية، ثم المحكّمون يقيّمون، ثم المحرر يقرر.",
+      "v": {
+       "kind": "svg",
+       "caption": "مسار المخطوط (الشريحة 41): المؤلف، المحرر، المحكّم. أعدنا رسمه.",
+       "svg": "<svg viewBox=\"0 0 360 252\" role=\"img\" aria-label=\"Manuscript trajectory: author submits; editor checks basic requirements (no: reject; yes: assign reviewers); reviewers review and recommend; editor collects recommendations and decides: reject, revision required (author revises and resubmits) or accept.\" style=\"width:100%;max-width:560px;direction:ltr\"><defs><marker id=\"ah5\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"currentColor\"/></marker></defs><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\" font-size=\"7.5\"><line x1=\"100\" y1=\"0\" x2=\"100\" y2=\"252\" stroke=\"var(--line)\" stroke-dasharray=\"3 3\"/><line x1=\"262\" y1=\"0\" x2=\"262\" y2=\"252\" stroke=\"var(--line)\" stroke-dasharray=\"3 3\"/><text x=\"50\" y=\"11\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--primary)\">Author</text><text x=\"181\" y=\"11\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--primary)\">Editor</text><text x=\"311\" y=\"11\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--primary)\">Reviewer</text><rect x=\"10\" y=\"16\" width=\"80\" height=\"24\" rx=\"7\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-width=\"0.9\"/><text x=\"50.0\" y=\"31.0\" text-anchor=\"middle\">Submit a paper</text><path d=\"M180 28 L228 46 L180 64 L132 46 z\" fill=\"var(--primary-soft)\" stroke=\"currentColor\" stroke-width=\"0.9\"/><text x=\"180\" y=\"45\" text-anchor=\"middle\">Basic require-</text><text x=\"180\" y=\"54\" text-anchor=\"middle\">ments met?</text><rect x=\"140\" y=\"80\" width=\"80\" height=\"22\" rx=\"7\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-width=\"0.9\"/><text x=\"180.0\" y=\"94.0\" text-anchor=\"middle\">Assign reviewers</text><rect x=\"272\" y=\"78\" width=\"80\" height=\"32\" rx=\"7\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-width=\"0.9\"/><text x=\"312.0\" y=\"92.5\" text-anchor=\"middle\">Review and give</text><text x=\"312.0\" y=\"101.5\" text-anchor=\"middle\">recommendation</text><rect x=\"130\" y=\"120\" width=\"100\" height=\"26\" rx=\"7\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-width=\"0.9\"/><text x=\"180.0\" y=\"131.5\" text-anchor=\"middle\">Collect reviewers'</text><text x=\"180.0\" y=\"140.5\" text-anchor=\"middle\">recommendations</text><path d=\"M180 158 L228 176 L180 194 L132 176 z\" fill=\"var(--primary-soft)\" stroke=\"currentColor\" stroke-width=\"0.9\"/><text x=\"180\" y=\"175\" text-anchor=\"middle\">Make a</text><text x=\"180\" y=\"184\" text-anchor=\"middle\">decision</text><rect x=\"10\" y=\"164\" width=\"80\" height=\"24\" rx=\"7\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-width=\"0.9\"/><text x=\"50.0\" y=\"179.0\" text-anchor=\"middle\">Revise the paper</text><circle cx=\"112\" cy=\"138\" r=\"8\" fill=\"#d33\" stroke=\"currentColor\"/><text x=\"101\" y=\"141\" text-anchor=\"end\" font-weight=\"700\">REJECT</text><circle cx=\"180\" cy=\"238\" r=\"8\" fill=\"#2a2\" stroke=\"currentColor\"/><text x=\"200\" y=\"241\" font-weight=\"700\">ACCEPT</text><path d=\"M90 28 H178\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah5)\"/><path d=\"M180 64 V79\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah5)\"/><text x=\"185\" y=\"74\" font-size=\"7\">[Yes]</text><path d=\"M132 46 H112 V129\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah5)\"/><text x=\"114\" y=\"42\" font-size=\"7\">[No]</text><path d=\"M220 91 H271\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah5)\"/><path d=\"M312 110 V133 H231\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah5)\"/><path d=\"M180 146 V157\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah5)\"/><path d=\"M160 167 L119 143\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah5)\"/><text x=\"126\" y=\"166\" font-size=\"7\">[Reject]</text><path d=\"M132 176 H91\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah5)\"/><text x=\"94\" y=\"200\" font-size=\"7\">[Revision required]</text><path d=\"M50 164 V41\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah5)\"/><path d=\"M180 194 V229\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" marker-end=\"url(#ah5)\"/><text x=\"185\" y=\"214\" font-size=\"7\">[Accept]</text></g></svg>"
+      },
+      "keep": "- القرار: ==رفض / مراجعة مطلوبة / قبول==.\n- أسباب الرفض: ==غير مثير، غير جديد، بلا عمق، إضافة صغيرة، غير مفيد==.",
+      "hook": "مؤلف ← محرر ← محكّم ← محرر ← قرار."
+     },
+     {
+      "h": "إعادة الصياغة غير المقبولة",
+      "en": "Paraphrasing plagiarism",
+      "mem": true,
+      "atk": true,
+      "def": "إعادة الصياغة قول أفكار غيرك دون نسخ حرفي، لكنها تصبح انتحالاً في 3 حالات.",
+      "keep": "- انتحال إذا: ==جمل من المصدر بلا تنصيص==، أو ==قلّدت بنية الجملة==، أو ==قلّدت تنظيم الفقرة==.\n- ==حتى مع الاستشهاد الدقيق==.",
+      "hook": "كلمات، جملة، فقرة: إذا قلّدت أيّاً منها فهو انتحال."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب تسلسل الملخص",
+     "items": [
+      "مقدمة في سطر",
+      "الأهداف",
+      "المنهج",
+      "النتائج",
+      "الأثر على المجال"
+     ]
+    },
+    {
+     "kind": "order",
+     "title": "رتّب فقرات المقدمة",
+     "items": [
+      "المنظور النظري",
+      "مراجعة الأدبيات",
+      "الثغرة",
+      "أهمية البحث",
+      "الأهداف"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل الرقم بقاعدته",
+     "pairs": [
+      [
+       "150–200",
+       "كلمات الملخص"
+      ],
+      [
+       "10–12",
+       "كلمات العنوان"
+      ],
+      [
+       "3–6",
+       "المحكّمون المقترحون"
+      ],
+      [
+       "10–15",
+       "المراجع"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

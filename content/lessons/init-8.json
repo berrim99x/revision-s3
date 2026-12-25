@@ -709,5 +709,210 @@
     "md": "الدقيقة الأولى تقرر انتباه الجمهور، فابدأ بمحفّز. وأبطئ في الخاتمة لأنها ما يبقى. والسؤال بعد العرض فرصة لا هجوم. وفي مناقشة المذكرة: اعرض القصة لا الفهرس."
    }
   ]
+ },
+ "core": {
+  "minutes": 25,
+  "hook": "المعلومة في العرض الشفهي تُسمع مرة واحدة ولا يرجع إليها الجمهور. لذلك يجب أن يكون العرض خطياً ومنظماً وبسيطاً.",
+  "parts": [
+   {
+    "title": "ما هو التواصل الشفهي؟",
+    "sub": "التعريف والمخطط وما يكشفه عنك.",
+    "sections": [
+     {
+      "h": "التعريف ولماذا هو مهم",
+      "en": "Communication orale",
+      "mem": true,
+      "def": "إيصال رسائل بلغة مختارة وصوت مضبوط، ليقبل الجمهور الرسالة ويتبناها.",
+      "pts": [
+       "مهم في: مناقشة المذكرة أمام لجنة، مقابلة العمل، والاجتماعات والتقارير في المهنة."
+      ],
+      "keep": "المعلومة تُنقل مرة واحدة، لذلك العرض: ==LINÉAIRE، STRUCTURÉE، SIMPLE==.",
+      "hook": "خطي، منظم، بسيط."
+     },
+     {
+      "h": "مخطط التواصل",
+      "en": "Schéma de communication",
+      "mem": true,
+      "def": "المرسل يرمّز الرسالة، والمستقبل يفك ترميزها، والتشويش يعترضها، والتغذية الراجعة تعود للمرسل.",
+      "v": {
+       "kind": "svg",
+       "caption": "مخطط التواصل الشفهي (الشريحة 71). أعدنا رسمه.",
+       "svg": "<svg viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"Communication schema: sender encodes a signal (message) to the receiver who decodes it; noise disturbs the channel; feedback returns from receiver to sender\" style=\"width:100%;max-width:540px;direction:ltr\"><defs><marker id=\"ah8\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"currentColor\"/></marker></defs><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><rect x=\"8\" y=\"48\" width=\"76\" height=\"28\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"46\" y=\"66\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">Émetteur</text><rect x=\"276\" y=\"48\" width=\"76\" height=\"28\" rx=\"7\" fill=\"var(--primary)\"/><text x=\"314\" y=\"66\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">Récepteur</text><path d=\"M84 62 H275\" stroke=\"currentColor\" stroke-width=\"1.2\" marker-end=\"url(#ah8)\"/><ellipse cx=\"128\" cy=\"62\" rx=\"26\" ry=\"10\" fill=\"var(--surface)\" stroke=\"currentColor\"/><text x=\"128\" y=\"65\" text-anchor=\"middle\" font-size=\"8\">signal</text><text x=\"128\" y=\"88\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">Message</text><rect x=\"20\" y=\"12\" width=\"56\" height=\"20\" rx=\"4\" fill=\"none\" stroke=\"#d33\" stroke-dasharray=\"3 2\"/><text x=\"48\" y=\"26\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">Codage</text><rect x=\"274\" y=\"86\" width=\"64\" height=\"20\" rx=\"4\" fill=\"none\" stroke=\"#d33\" stroke-dasharray=\"3 2\"/><text x=\"306\" y=\"100\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">Décodage</text><ellipse cx=\"236\" cy=\"26\" rx=\"30\" ry=\"13\" fill=\"var(--surface-2)\" stroke=\"currentColor\"/><text x=\"236\" y=\"29\" text-anchor=\"middle\" font-size=\"8.5\">BRUIT</text><path d=\"M236 39 V58\" stroke=\"currentColor\" stroke-dasharray=\"2 2\"/><path d=\"M314 76 C300 140, 60 140, 46 80\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" marker-end=\"url(#ah8)\"/><rect x=\"152\" y=\"118\" width=\"56\" height=\"18\" rx=\"4\" fill=\"var(--surface)\" stroke=\"currentColor\"/><text x=\"180\" y=\"130\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">feedback</text></g></svg>"
+      },
+      "keep": "==Émetteur (Codage) ← Message ← Récepteur (Décodage)==، مع ==BRUIT== و ==feedback==.",
+      "hook": "مرسل يرمّز، مستقبل يفك، تشويش يعترض، تغذية ترجع."
+     },
+     {
+      "h": "ما يكشفه العرض الجيد",
+      "en": "6 qualities",
+      "def": "المحاضرة الجيدة تكشف ست قدرات عند المتكلم.",
+      "keep": "==عرض تعليمي، تفكير شخصي، روح نقدية، شدّ الانتباه، إدارة التوتر، امتلاك الموضوع==.",
+      "hook": "تعليم، تفكير، نقد، انتباه، هدوء، إتقان."
+     }
+    ]
+   },
+   {
+    "title": "التحضير",
+    "sub": "أطول مرحلة: من جمع المعلومات إلى التدريب.",
+    "sections": [
+     {
+      "h": "المرحلتان والخطوات التسع",
+      "en": "Préparation, présentation",
+      "mem": true,
+      "def": "مرحلتان: التحضير (الأطول) ثم العرض نفسه. والتحضير 9 خطوات.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "title": "خطوات التحضير",
+       "items": [
+        {
+         "t": "جمع المعلومات والتحليل",
+         "d": "الظروف، الجمهور، الوقت، الوسائل"
+        },
+        {
+         "t": "تخطيط المحتوى"
+        },
+        {
+         "t": "أهداف التواصل"
+        },
+        {
+         "t": "المعلومات والتوثيق"
+        },
+        {
+         "t": "الخطة والتنظيم"
+        },
+        {
+         "t": "تحضير الشرائح"
+        },
+        {
+         "t": "تحضير الخطاب الشفهي"
+        },
+        {
+         "t": "مذكرات التذكير"
+        },
+        {
+         "t": "التدريبات",
+         "d": "Répétitions",
+         "tone": "green"
+        }
+       ]
+      },
+      "keep": "==حلّل، خطّط، استهدف، وثّق، رتّب، الشرائح، الخطاب، المذكرات، تدرّب==."
+     },
+     {
+      "h": "قواعد الشرائح",
+      "en": "Slides",
+      "mem": true,
+      "link": "أكثر خطوة تأخذ وقتاً هي الشرائح.",
+      "def": "لكل شريحة عنوان يشرح محتواها، وكلمات لا جمل، دون ازدحام.",
+      "keep": "- ==1 شريحة = فكرة واحدة = دقيقة واحدة==.\n- ==رسم أفضل من جدول، وجدول أفضل من نص==.",
+      "hook": "عنوان، فكرة، دقيقة، كلمات، رسم."
+     },
+     {
+      "h": "شريحة النتائج: قاعدة QRC",
+      "en": "Quoi, Résultat, Conclusion",
+      "mem": true,
+      "def": "أهم نوع من الشرائح، وتُبنى بثلاثة أجزاء.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "items": [
+        {
+         "t": "Q: Quoi?",
+         "d": "عنوان يوضّح هدف التجربة، وقد يكون سؤالاً"
+        },
+        {
+         "t": "R: Résultat",
+         "d": "صورة أو منحنى أو جدول، مع légende دائماً"
+        },
+        {
+         "t": "C: Conclusion",
+         "d": "خلاصتك أسفل الشريحة",
+         "tone": "green"
+        }
+       ]
+      },
+      "keep": "==لا تترك الجمهور يستنتج غير ما تريد==.",
+      "hook": "سؤال، دليل، جواب."
+     },
+     {
+      "h": "الخطة وتوزيع الوقت",
+      "en": "Plan, 20 minutes",
+      "mem": true,
+      "def": "العرض مقدمة وتطوير وخاتمة، والتطوير يأخذ أغلب الوقت.",
+      "v": {
+       "kind": "svg",
+       "caption": "توزيع وقت عرض من 20 دقيقة (الشريحة 89): C صحيح، وA وB مشطوبان.",
+       "svg": "<svg viewBox=\"0 0 360 118\" role=\"img\" aria-label=\"Time split of a 20-minute talk: C = 4, 12, 4 minutes is correct; A = 7, 7, 7 and B = 6, 7, 6 are crossed out\" style=\"width:100%;max-width:540px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><text x=\"10\" y=\"23\" font-size=\"10\" font-weight=\"700\">C</text><rect x=\"26.0\" y=\"8\" width=\"50.8\" height=\"22\" rx=\"5\" fill=\"var(--primary-soft)\"/><text x=\"51.4\" y=\"22.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Intro 4′</text><rect x=\"78.8\" y=\"8\" width=\"156.4\" height=\"22\" rx=\"5\" fill=\"var(--primary)\"/><text x=\"157.0\" y=\"22.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"var(--btn-ink)\">Développement 12′</text><rect x=\"237.2\" y=\"8\" width=\"50.8\" height=\"22\" rx=\"5\" fill=\"var(--primary-soft)\"/><text x=\"262.6\" y=\"22.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Conclusion 4′</text><text x=\"296.0\" y=\"23\" font-size=\"8\" font-weight=\"700\" fill=\"var(--primary)\">✓ 20′</text><text x=\"10\" y=\"59\" font-size=\"10\" font-weight=\"700\">A</text><rect x=\"26.0\" y=\"44\" width=\"90.4\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"71.2\" y=\"58.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Intro 7′</text><rect x=\"118.4\" y=\"44\" width=\"90.4\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"163.6\" y=\"58.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Dév. 7′</text><rect x=\"210.8\" y=\"44\" width=\"90.4\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"256.0\" y=\"58.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Concl. 7′</text><text x=\"309.2\" y=\"59\" font-size=\"8\" font-weight=\"700\" fill=\"#d33\">✗ 21′</text><path d=\"M26 55 H301.2\" stroke=\"#d33\" stroke-width=\"1.6\"/><text x=\"10\" y=\"95\" font-size=\"10\" font-weight=\"700\">B</text><rect x=\"26.0\" y=\"80\" width=\"77.2\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"64.6\" y=\"94.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Intro 6′</text><rect x=\"105.2\" y=\"80\" width=\"90.4\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"150.4\" y=\"94.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Dév. 7′</text><rect x=\"197.6\" y=\"80\" width=\"77.2\" height=\"22\" rx=\"5\" fill=\"var(--surface-2)\"/><text x=\"236.2\" y=\"94.5\" text-anchor=\"middle\" font-size=\"7.5\" fill=\"currentColor\">Concl. 6′</text><text x=\"282.8\" y=\"95\" font-size=\"8\" font-weight=\"700\" fill=\"#d33\">✗ 19′</text><path d=\"M26 91 H274.8\" stroke=\"#d33\" stroke-width=\"1.6\"/></g></svg>"
+      },
+      "pts": [
+       "**المقدمة:** صفحة العنوان، خطة العرض، السياق والأهداف.",
+       "**التطوير:** المشكلة، الحالة الراهنة، الإسهامات، النتائج.",
+       "**الخاتمة:** الأفكار الرئيسية، التقييم، الآفاق."
+      ],
+      "keep": "عرض 20 دقيقة: ==مقدمة 4 دقائق، تطوير 12، خاتمة 4==. والتوزيعان الآخران في الشريحة مشطوبان.",
+      "hook": "4–12–4: الوسط ثلاثة أضعاف الطرف."
+     }
+    ]
+   },
+   {
+    "title": "يوم العرض",
+    "sub": "الإلقاء ثم الأسئلة.",
+    "sections": [
+     {
+      "h": "قواعد الإلقاء",
+      "en": "6 rules",
+      "mem": true,
+      "def": "ست قواعد للإلقاء الجيد.",
+      "keep": "==لا يُقرأ أبداً، محضَّر غير محفوظ، لغة سليمة، مصطلحات دقيقة، صوت مسموع، يتكيّف مع الجمهور==.",
+      "hook": "لا قراءة، لا حفظ، لغة، دقة، صوت، مرونة."
+     },
+     {
+      "h": "الأسئلة بعد العرض",
+      "en": "Questions",
+      "mem": true,
+      "def": "أغلب الفروق في النقاط الشفهية تأتي من الأجوبة على الأسئلة.",
+      "pts": [
+       "لم تفهم أبداً؟ اطلب إعادته. غير متأكد؟ أعد صياغته: «vous me demandez si…»."
+      ],
+      "keep": "==استمع للسؤال كاملاً==، ثم ==جواب مُعلَّل لكن موجز==. و ==لا تجب قبل نهاية السؤال==.",
+      "hook": "استمع، افهم، أجب باختصار."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب عناصر مخطط التواصل",
+     "items": [
+      "Émetteur",
+      "Codage",
+      "Message",
+      "Décodage",
+      "Récepteur"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل الحرف بمعناه في QRC",
+     "pairs": [
+      [
+       "Q",
+       "هدف التجربة"
+      ],
+      [
+       "R",
+       "الصورة أو المنحنى مع légende"
+      ],
+      [
+       "C",
+       "خلاصتك أسفل الشريحة"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

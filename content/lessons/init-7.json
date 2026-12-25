@@ -623,5 +623,199 @@
     "md": "تحقق من كل مرجع: هل هو موجود؟ هل يقول فعلاً ما نُسب إليه؟ ومرجع لم تقرأه لا تستشهد به. وسجّل استعمالك من اليوم الأول."
    }
   ]
+ },
+ "core": {
+  "minutes": 25,
+  "hook": "السؤال ليس «هل استعملت AI؟» بل: كيف ساهم، وبأي حجم، وكيف تحققت منه؟ هذا الدرس يجيب عن متى ولماذا وكيف نُفصح.",
+  "parts": [
+   {
+    "title": "لماذا الحذر؟",
+    "sub": "المرجع وأسباب الاستعمال المسؤول.",
+    "sections": [
+     {
+      "h": "المرجع والفكرة المركزية",
+      "en": "AMEE Guide No. 192",
+      "def": "دليل AMEE رقم 192 (Cleland وآخرون، Medical Teacher، 2026) عن متى وكيف نُفصح عن استعمال AI في النشر الأكاديمي.",
+      "pts": [
+       "من مجال تعليم المهن الصحية، لكن مبادئه تنطبق على الماستر والدكتوراه.",
+       "الدليل ليس مع ولا ضد AI: يركّز على الاستعمال والتصريح المسؤولين."
+      ],
+      "keep": "السؤال المركزي: ==كيف ساهم؟ بأي حجم؟ كيف تحققت؟==",
+      "hook": "كيف؟ كم؟ تحقّق؟"
+     },
+     {
+      "h": "لماذا الاستعمال المسؤول؟",
+      "en": "5 reasons",
+      "mem": true,
+      "link": "لماذا لا نستعمل AI بحرية دون قيود؟",
+      "def": "خمسة أسباب تجعل الاستعمال المسؤول ضرورياً.",
+      "pts": [
+       "**Authorship:** AI لا يمكن أن يكون مؤلفاً، والبشر مسؤولون عن الدقة والأصالة والنزاهة.",
+       "**Verification:** المخرجات تُفحص مقابل المصادر الأصلية والبيانات.",
+       "**Plagiarism and bias:** قد يعيد نصاً بلا نسبة، أو محتوى منحازاً، أو مراجع مختلقة.",
+       "**Privacy:** المواد السرية أو غير المنشورة لا تُدخل فيه.",
+       "**Journal requirements:** السياسات تختلف وتتغير."
+      ],
+      "keep": "==مؤلف، تحقق، انتحال وتحيز، سرية، سياسة المجلة==. و ==AI لا يكون مؤلفاً أبداً==.",
+      "hook": "م ت ا س م."
+     }
+    ]
+   },
+   {
+    "title": "متى نُفصح؟",
+    "sub": "حسب دور الأداة وحجم مساهمتها.",
+    "sections": [
+     {
+      "h": "AI-assisted مقابل AI-generated",
+      "mem": true,
+      "def": "assisted: نص بشري حسّنه AI. generated: محتوى أولي ولّده AI.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "AI-assisted",
+         "items": [
+          "البداية نص بشري",
+          "نحو، إملاء، وضوح",
+          "المؤلف متحكم",
+          "قد يكون تحريراً روتينياً"
+         ],
+         "tone": "green"
+        },
+        {
+         "t": "AI-generated",
+         "items": [
+          "البداية محتوى من AI",
+          "نص كبير، جداول، أشكال، شيفرة",
+          "يجب تقييم حجمه والتحقق",
+          "الأرجح أنه يحتاج إفصاحاً"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "pts": [
+       "الحد بينهما قد يكون غامضاً، لذلك المهم **طبيعة وحجم** التدخل، لا تصنيف نعم/لا."
+      ],
+      "keep": "==assisted = أنت تكتب وهو يصحح. generated = هو يكتب وأنت تتحقق==."
+     },
+     {
+      "h": "لماذا نُفصح؟",
+      "en": "3 values",
+      "mem": true,
+      "def": "الإفصاح يخدم ثلاث قيم.",
+      "keep": "==Transparency، Integrity، Accountability==: شفافية، نزاهة، مساءلة.",
+      "hook": "ش ن م."
+     },
+     {
+      "h": "سلّم التدخل ومتى نُفصح",
+      "en": "Materially shapes",
+      "mem": true,
+      "link": "كلما صعدت درجة في السلّم، زادت ضرورة الإفصاح.",
+      "def": "نُفصح كلما شكّل AI البحث أو المخطوط بشكل جوهري (materially shapes): في الأسئلة أو المناهج أو الادعاءات أو التفسير.",
+      "v": {
+       "kind": "svg",
+       "caption": "سلّم تدخل AI: 5 درجات من الشكل إلى الاستدلال العلمي. الدرجات الداكنة جوهرية، يُفصَح عنها حسب السياسة.",
+       "svg": "<svg viewBox=\"0 0 360 170\" role=\"img\" aria-label=\"Progression of AI involvement in 5 steps, from routine correction of form to substantive contribution to scientific reasoning\" style=\"width:100%;max-width:560px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><rect x=\"6\" y=\"106\" width=\"68\" height=\"34\" rx=\"6\" fill=\"var(--primary-soft)\"/><text x=\"40.0\" y=\"120\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"currentColor\">Correction of</text><text x=\"40.0\" y=\"130\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"currentColor\">form</text><text x=\"40.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"currentColor\">1</text><rect x=\"76\" y=\"84\" width=\"68\" height=\"56\" rx=\"6\" fill=\"var(--primary-soft)\"/><text x=\"110.0\" y=\"98\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"currentColor\">Improvement of</text><text x=\"110.0\" y=\"108\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"currentColor\">expression</text><text x=\"110.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"currentColor\">2</text><rect x=\"146\" y=\"62\" width=\"68\" height=\"78\" rx=\"6\" fill=\"var(--primary)\"/><text x=\"180.0\" y=\"76\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">Production of</text><text x=\"180.0\" y=\"86\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">content</text><text x=\"180.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">3</text><rect x=\"216\" y=\"40\" width=\"68\" height=\"100\" rx=\"6\" fill=\"var(--primary)\"/><text x=\"250.0\" y=\"54\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">Contribution to</text><text x=\"250.0\" y=\"64\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">analysis</text><text x=\"250.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">4</text><rect x=\"286\" y=\"18\" width=\"68\" height=\"122\" rx=\"6\" fill=\"var(--primary)\"/><text x=\"320.0\" y=\"32\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">Contribution to</text><text x=\"320.0\" y=\"42\" text-anchor=\"middle\" font-size=\"7.2\" fill=\"var(--btn-ink)\">scientific reasoning</text><text x=\"320.0\" y=\"134\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"var(--btn-ink)\">5</text><text x=\"40\" y=\"156\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"700\" fill=\"var(--primary)\">routine</text><text x=\"300\" y=\"156\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"700\" fill=\"var(--primary)\">substantive / epistemic → disclose</text><path d=\"M8 162 H352\" stroke=\"var(--line)\" stroke-width=\"1\"/></g></svg>"
+      },
+      "pts": [
+       "إملاء أو نحو أو تحسين جمل: روتيني غالباً، تحقق من السياسة.",
+       "نص كبير، تلخيص أدبيات، إحصاء، أشكال أو شيفرة، تفسير النتائج: جوهري، تحقق وأفصح."
+      ],
+      "keep": "- السلّم: ==شكل ← تعبير ← محتوى ← تحليل ← استدلال==.\n- القاعدة: ==أفصح عندما يتجاوز الاستعمال التصحيح النحوي البسيط==.",
+      "hook": "شكل = روتيني؛ محتوى وتفسير = إفصاح."
+     }
+    ]
+   },
+   {
+    "title": "كيف نُفصح؟",
+    "sub": "داخل الفريق أولاً، ثم في المقال.",
+    "sections": [
+     {
+      "h": "الإفصاح الداخلي ثم الخارجي",
+      "en": "Internal vs external disclosure",
+      "def": "الداخلي نقاش داخل الفريق قبل الإرسال، والخارجي تصريح في المقال المرسل.",
+      "keep": "==أخبر مشرفك قبل أن تخبر المجلة==."
+     },
+     {
+      "h": "أسئلة الإفصاح الخمسة",
+      "en": "Who, what, why, how much, how verified",
+      "mem": true,
+      "def": "الإفصاح تقرير منهجي روتيني، لا اعتراف: الأداة والإصدار، المهمة، الحجم، التحقق، والمسؤولية البشرية.",
+      "v": {
+       "kind": "flow",
+       "title": "ما يجب أن يجيب عنه الإفصاح: 5 أسئلة (How to disclose)",
+       "items": [
+        {
+         "t": "WHO?",
+         "d": "من استعمل الأداة وبأي دور؟"
+        },
+        {
+         "t": "WHAT?",
+         "d": "ماذا فعلت؟"
+        },
+        {
+         "t": "WHY?",
+         "d": "لماذا استُعملت؟"
+        },
+        {
+         "t": "HOW MUCH?",
+         "d": "ما حجم إسهامها؟"
+        },
+        {
+         "t": "HOW VERIFIED?",
+         "d": "كيف تحققنا من مخرجاتها؟"
+        },
+        {
+         "t": "↺ WHO?",
+         "d": "ثم تتكرر الدورة"
+        }
+       ],
+       "play": true
+      },
+      "ex": "ضعيف: *We used ChatGPT for research and writing.* (لا مهام، لا حجم، لا تحقق).\nجيد: *During manuscript preparation, [tool/version] was used for [specific tasks]. Outputs ... were independently checked against [sources/data] ... and the authors retained full responsibility.*",
+      "keep": "==من؟ ماذا؟ لماذا؟ كم؟ كيف تحققت؟==",
+      "hook": "أداة، مهمة، تحقق، مسؤولية."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب سلّم التدخل من الأخف",
+     "items": [
+      "تصحيح الشكل",
+      "تحسين التعبير",
+      "إنتاج المحتوى",
+      "المساهمة في التحليل",
+      "المساهمة في الاستدلال"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل الاستعمال بحكمه",
+     "pairs": [
+      [
+       "تصحيح الإملاء",
+       "روتيني غالباً"
+      ],
+      [
+       "توليد نص كبير",
+       "جوهري: أفصح"
+      ],
+      [
+       "تفسير النتائج",
+       "جوهري ومعرفي"
+      ],
+      [
+       "AI كمؤلف",
+       "ممنوع"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }
