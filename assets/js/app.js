@@ -1327,6 +1327,18 @@ async function viewSummary(view, mid) {
   for (const l of ins) {
     const L = l.ready ? await loadLesson(l.id) : null;
     const B = L?.brief;
+    if (L?.core) {
+      // ملخص من درس «الدفتر»: لكل مصطلح التعريف والنقاط والقانون و«احفظ»، والرسم لما يُحفظ فقط. بلا جمل الامتحان الجاهزة (حُذفت بطلب المستخدم)
+      let n = 0;
+      const LN = L.n ?? l.n;
+      parts.push(`<section class="sum-lesson sum-core">
+      <header class="sum-h"><span class="sum-n">${esc(l.label || l.n)}</span><div><h2>${esc(lessonName(l))}</h2>${l.titleAr ? `<div class="sub-ltr">${esc(l.title)}</div>` : ''}${chanceBadge(l)}</div></header>
+      ${L.core.hook ? `<div class="sum-idea">${mdi(L.core.hook)}</div>` : ''}
+      ${L.core.parts.map((pt) => `<h3 class="sum-part">${mdi(pt.title)}</h3>${pt.sections.map((x) => { n++; return coreArticle({ ...x, ex: null, recall: null, link: null, v: x.mem && x.v && ['compare', 'formula', 'bars', 'chips', 'layers', 'pairs'].includes(x.v.kind) ? x.v : null }, LN, n); }).join('')}`).join('')}
+      ${B?.traps?.length ? `<div class="sum-box sum-traps"><h3>⚠️ فخاخ</h3><ul>${B.traps.map((x) => `<li>${mdi(x)}</li>`).join('')}</ul></div>` : ''}
+    </section>`);
+      continue;
+    }
     if (!B?.lesson) continue;
     const mem = (L.memorize || []).filter((x) => x.star);
     parts.push(`<section class="sum-lesson">
@@ -1345,10 +1357,10 @@ async function viewSummary(view, mid) {
       <h1>ملخص ${esc(m.short || m.name)}</h1>
       <div class="sub-ltr">${esc(m.name)}</div>
       <p class="small">الامتحان: ${longDate(examDate(m, st))} · ${esc(DATA.meta.examDuration)}</p>
-      <p class="small">كل درس: الفكرة، ثم الشرح المختصر بخطوات، ثم ⭐ ما جاء في امتحان سابق مع جملته الجاهزة، ثم الفخاخ.</p>
+      <p class="small">كل درس: مصطلحاته بالترتيب، لكل مصطلح تعريف بسيط ونقاطه، وما يجب حفظه معلَّم «احفظ»، والرسم لما يُحفظ، ثم الفخاخ. الأحمر: جاء في امتحان سابق.</p>
       <ol class="sum-toc">${ins.map((l) => `<li>${esc(lessonName(l))}</li>`).join('')}</ol>
       ${outs.length ? `<p class="xsmall muted">خارج الامتحان ولم تدخل الملخص: ${outs.map((l) => esc(lessonName(l))).join('، ')}.</p>` : ''}
-      <p class="xsmall muted">ملخص غير رسمي مبني على ملفات المقياس. التفاصيل والأمثلة في المنصة: تبويب «📖 مفصّل».</p>
+      <p class="xsmall muted">ملخص غير رسمي مبني على ملفات المقياس. الأمثلة والتمارين في صفحة كل درس على المنصة.</p>
     </section>
     ${parts.join('')}
   </div>`;

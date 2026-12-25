@@ -18,7 +18,7 @@
   "exercises"
  ],
  "hasPastExam": true,
- "pastExamNote": "**Part A و C في امتحاني الساعة:** تعريف **CPS** و**النظام المدمج** مع مثال (4 عناصر)، **latency / jitter / throughput**، **UART + newline**، **I2C مقابل SPI**، **watchdog**؛ ثم **utilization U** و**Rate Monotonic** (T1 و T2 أو ثلاث مهام)، و**الطاقة**: النوم مقابل التأخير والموثوقية. **hysteresis** و **moving average** و **sampling rate** في الدرس 2.",
+ "pastExamNote": "**Part A و C في امتحاني الساعة:** تعريف **CPS** و**النظام المدمج** مع مثال (4 عناصر)، **latency / jitter / throughput**، **UART + newline**، **I2C مقابل SPI**، **watchdog**؛ ثم **utilization U** و**Rate Monotonic** (مهمتان T1 و T2 أو ثلاث مهام)، و**الطاقة**: النوم مقابل التأخير والموثوقية. **hysteresis** و **moving average** و **sampling rate** في الدرس 2.",
  "idea": "**النظام المدمج** = حاسوب صغير (MCU + برنامج) **مخفي داخل جهاز** يؤدي مهمة واحدة بموارد محدودة وقيود **زمنية**. **CPS** = حلقة **حساب + شبكة + عملية فيزيائية**: حساسات ← controller ← actuators ← العالم. لتحكم جيد نقيس **التأخير (latency)**، **عدم انتظامه (jitter)**، و**الكمية (throughput)**؛ نختار **الناقل** (UART، I2C، SPI)؛ نحمي البرنامج بـ **watchdog**؛ نتأكد أن المهام **تلحق** ($U = \\sum C/T$، Rate Monotonic)؛ ونوفّر **الطاقة** بالنوم مع قبول ثمنه.",
  "quick": [
   "Embedded system: 4 عناصر",
