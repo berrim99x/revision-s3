@@ -1,6 +1,6 @@
 // Service Worker: يجعل المنصة تعمل دون إنترنت بعد أول زيارة.
 // القائمة ورقم النسخة يولّدهما: python3 tools/update-sw.py
-const VERSION = '13f77f84cd';
+const VERSION = 'ac4079018e';
 const CACHE = `rp-${VERSION}`;
 const ASSETS = [
   './',
@@ -8,7 +8,20 @@ const ASSETS = [
   './assets/css/components.css',
   './assets/css/fonts.css',
   './assets/css/print.css',
+  './assets/css/skin-lux.css',
   './assets/css/tokens.css',
+  './assets/fonts/ibm-plex-sans-arabic-arabic-400.woff2',
+  './assets/fonts/ibm-plex-sans-arabic-arabic-500.woff2',
+  './assets/fonts/ibm-plex-sans-arabic-arabic-600.woff2',
+  './assets/fonts/ibm-plex-sans-arabic-arabic-700.woff2',
+  './assets/fonts/ibm-plex-sans-arabic-latin-400.woff2',
+  './assets/fonts/ibm-plex-sans-arabic-latin-500.woff2',
+  './assets/fonts/ibm-plex-sans-arabic-latin-600.woff2',
+  './assets/fonts/ibm-plex-sans-arabic-latin-700.woff2',
+  './assets/fonts/ibm-plex-sans-arabic-latin-ext-400.woff2',
+  './assets/fonts/ibm-plex-sans-arabic-latin-ext-500.woff2',
+  './assets/fonts/ibm-plex-sans-arabic-latin-ext-600.woff2',
+  './assets/fonts/ibm-plex-sans-arabic-latin-ext-700.woff2',
   './assets/fonts/jetbrains-mono-latin-400-normal.woff2',
   './assets/fonts/jetbrains-mono-latin-500-normal.woff2',
   './assets/fonts/readex-pro-arabic-400-normal.woff2',

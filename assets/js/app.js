@@ -829,6 +829,148 @@ function memCard(x, L) {
 }
 
 /* ------------------------------------------------------------------ */
+/* الدرس بجزأين (core): «الدرس» سهل بالمخططات + «مراجعة سريعة» قبل الامتحان */
+/* ------------------------------------------------------------------ */
+const skinLux = () => document.documentElement.dataset.skin === 'lux';
+const PART_K = ['الجزء الأول', 'الجزء الثاني', 'الجزء الثالث', 'الجزء الرابع'];
+const shuffled = (arr, seed = 7) => {
+  // خلط ثابت لكل عنصر حتى لا يتغيّر الترتيب عند كل رسم، ولا يطابق الترتيب الصحيح
+  const a = arr.map((x, i) => ({ x, i, k: ((i + 1) * 2654435761 * seed) % 1000 }));
+  a.sort((p, q) => p.k - q.k);
+  if (a.every((v, i) => v.i === i)) a.push(a.shift());
+  return a;
+};
+const ltrSpan = (t) => (/[\u0600-\u06FF]/.test(t) ? mdi(t) : `<span class="lt">${mdi(t)}</span>`);
+
+function ixOrder(box, it, n) {
+  const items = shuffled(it.items, n + 3);
+  box.innerHTML = `<div class="ix-h"><b>${mdi(it.title)}</b><span>اضغط بالترتيب الصحيح</span></div>
+    <div class="ix-items">${items.map((o) => `<button type="button" class="ix-it" data-i="${o.i}"><span class="o"></span><span>${ltrSpan(o.x)}</span></button>`).join('')}</div>
+    <div class="ix-foot"><button type="button" class="btn btn-secondary" data-chk disabled>تحقّق</button><button type="button" class="btn btn-ghost" data-rst>من جديد</button><span class="ix-msg" aria-live="polite"></span></div>`;
+  let seq = [];
+  const btns = $$('.ix-it', box), chk = $('[data-chk]', box), msg = $('.ix-msg', box);
+  const paint = () => { btns.forEach((b) => { const k = seq.indexOf(Number(b.dataset.i)); b.classList.toggle('on', k >= 0); b.classList.remove('ok', 'no'); $('.o', b).textContent = k >= 0 ? k + 1 : ''; }); chk.disabled = seq.length !== items.length; msg.textContent = ''; msg.className = 'ix-msg'; };
+  btns.forEach((b) => { b.onclick = () => { const i = Number(b.dataset.i); seq = seq.includes(i) ? seq.filter((x) => x !== i) : [...seq, i]; paint(); }; });
+  chk.onclick = () => {
+    let good = 0;
+    btns.forEach((b) => { const k = seq.indexOf(Number(b.dataset.i)); const ok = k === Number(b.dataset.i); if (ok) good++; b.classList.add(ok ? 'ok' : 'no'); });
+    msg.textContent = good === items.length ? 'ممتاز: الترتيب صحيح.' : `${good} من ${items.length} في مكانها. الأخضر صحيح، أعد الباقي.`;
+    msg.className = `ix-msg ${good === items.length ? 'ok' : 'no'}`;
+  };
+  $('[data-rst]', box).onclick = () => { seq = []; paint(); };
+}
+
+function ixMatch(box, it, n) {
+  const left = it.pairs.map((p, i) => ({ x: p[0], i }));
+  const right = shuffled(it.pairs.map((p) => p[1]), n + 5);
+  const tones = ['var(--m-net)', 'var(--m-ml)', 'var(--m-dev)', 'var(--m-eth)', 'var(--m-bc)', 'var(--m-sec)'];
+  box.innerHTML = `<div class="ix-h"><b>${mdi(it.title)}</b><span>اختر من اليمين ثم ما يقابله</span></div>
+    <div class="ix-match"><div class="col">${left.map((o) => `<button type="button" class="ix-it" data-l="${o.i}"><span class="tag"></span><span>${ltrSpan(o.x)}</span></button>`).join('')}</div>
+    <div class="col">${right.map((o) => `<button type="button" class="ix-it" data-r="${o.i}"><span class="tag"></span><span>${ltrSpan(o.x)}</span></button>`).join('')}</div></div>
+    <div class="ix-foot"><button type="button" class="btn btn-secondary" data-chk disabled>تحقّق</button><button type="button" class="btn btn-ghost" data-rst>من جديد</button><span class="ix-msg" aria-live="polite"></span></div>`;
+  let sel = null; let pairs = {}; // left index -> right index
+  const L = $$('[data-l]', box), R = $$('[data-r]', box), chk = $('[data-chk]', box), msg = $('.ix-msg', box);
+  const paint = () => {
+    const used = Object.values(pairs);
+    L.forEach((b) => { const l = Number(b.dataset.l); const has = pairs[l] != null; b.classList.toggle('on', sel === l); b.classList.toggle('paired', has); b.classList.remove('ok', 'no'); $('.tag', b).style.background = has ? tones[Object.keys(pairs).indexOf(String(l)) % tones.length] : ''; });
+    R.forEach((b) => { const r = Number(b.dataset.r); const l = Object.keys(pairs).find((k) => pairs[k] === r); b.classList.toggle('paired', l != null); b.classList.remove('ok', 'no', 'on'); $('.tag', b).style.background = l != null ? tones[Object.keys(pairs).indexOf(l) % tones.length] : ''; });
+    chk.disabled = used.length !== left.length; msg.textContent = ''; msg.className = 'ix-msg';
+  };
+  L.forEach((b) => { b.onclick = () => { const l = Number(b.dataset.l); if (pairs[l] != null) { delete pairs[l]; sel = l; } else sel = sel === l ? null : l; paint(); }; });
+  R.forEach((b) => { b.onclick = () => { if (sel == null) { msg.textContent = 'اختر أولاً من العمود الأيمن.'; return; } const r = Number(b.dataset.r); for (const k of Object.keys(pairs)) if (pairs[k] === r) delete pairs[k]; pairs[sel] = r; sel = null; paint(); }; });
+  chk.onclick = () => {
+    let good = 0;
+    L.forEach((b) => { const l = Number(b.dataset.l); const ok = pairs[l] === l; if (ok) good++; b.classList.add(ok ? 'ok' : 'no'); });
+    R.forEach((b) => { const r = Number(b.dataset.r); const l = Object.keys(pairs).find((k) => pairs[k] === r); b.classList.add(Number(l) === r ? 'ok' : 'no'); });
+    msg.textContent = good === left.length ? 'ممتاز: كل الأزواج صحيحة.' : `${good} من ${left.length} صحيحة. اضغط «من جديد» وحاول.`;
+    msg.className = `ix-msg ${good === left.length ? 'ok' : 'no'}`;
+  };
+  $('[data-rst]', box).onclick = () => { pairs = {}; sel = null; paint(); };
+}
+
+function viewLessonCore(view, { meta, m, st, L, lid, head }) {
+  const C = L.core;
+  const B = L.brief || {};
+  const exDir = langDir(L.module);
+  const mast = lessonMastery({ ...meta, qcount: meta.qcount || L.check.length });
+  // الجزء المعروض: مفتاح خاص بهذا الشكل حتى لا يلمس اختيار التبويب في الشكل القديم (lessonTab)
+  let part = st.settings.lessonPart === 'quick' ? 'quick' : 'learn';
+  let n = 0;
+  const map = C.parts.map((p, pi) => `<li class="pt">${esc(PART_K[pi] || '')}: ${mdi(p.title)}</li>${p.sections.map((x) => { n++; return `<li><a href="#cs-${n}" data-cs="${n}"><span class="n">${n}</span><span>${mdi(x.h)}</span></a></li>`; }).join('')}`).join('');
+  n = 0;
+  const learn = `<div class="stack-lg" id="lc-learn"${part === 'learn' ? '' : ' hidden'}>
+    <p class="lc-hook"><span class="k">سؤال الدرس</span>${mdi(C.hook)}</p>
+    <details class="lc-map"><summary><span>خريطة الدرس: ${C.parts.reduce((a, p) => a + p.sections.length, 0)} أفكار متسلسلة</span><span class="chev">عرض</span></summary><ol>${map}</ol></details>
+    ${C.parts.map((p, pi) => `<section class="stack-lg" aria-labelledby="lp-${pi}">
+      <header class="lc-part"><span class="k">${esc(PART_K[pi] || '')}</span><h2 id="lp-${pi}">${mdi(p.title)}</h2></header>
+      ${p.sections.map((x) => { n++; return `<article class="lc-sec" id="cs-${n}" aria-labelledby="ch-${n}">
+        <h3 id="ch-${n}"><span class="n">${String(n).padStart(2, '0')}</span><span>${mdi(x.h)}</span></h3>
+        <div class="prose">${md(x.md)}</div>
+        ${x.v ? diagram(x.v) : ''}
+        ${x.recall ? `<div class="lc-recall"><span class="k">توقّف وتذكّر</span><div class="q">${mdi(x.recall.q)}</div><button type="button" data-reveal>أظهر الجواب</button><div class="a prose small" hidden>${md(x.recall.a)}</div></div>` : ''}
+      </article>`; }).join('')}
+    </section>`).join('')}
+    <div class="lc-next"><b>أنهيت الدرس</b><p>الآن ثبّته في ${C.quickMinutes || 8} دقائق: النقاط التي تُحفظ، الفخاخ، وتمارين قصيرة.</p><button class="btn btn-primary btn-block" type="button" data-part="quick">انتقل إلى المراجعة السريعة</button></div>
+  </div>`;
+
+  const Q = C.quick || {};
+  const stars = L.memorize.filter((x) => x.star).length;
+  const quick = `<div class="stack-lg" id="lc-quick"${part === 'quick' ? '' : ' hidden'}>
+    ${B.idea ? `<section class="brief-idea"><span class="brief-k">الدرس في سطرين</span><div class="prose">${md(B.idea)}</div></section>` : ''}
+    <section class="stack" aria-labelledby="q-mem"><div class="lc-qh"><h2 id="q-mem">ما يجب حفظه</h2><span class="xsmall">${L.memorize.length} نقطة${stars ? `، ⭐ ${stars} جاءت في امتحان` : ''}</span></div>
+      <ol class="lc-pts">${L.memorize.map((x) => `<li class="${x.star ? 'star' : ''}"><span class="t">${x.star ? '<span class="s" aria-label="جاءت في امتحان">⭐</span>' : ''}<span>${mdi(x.title)}</span></span><div class="prose">${md(x.remember)}</div>
+        <details><summary>الجملة الجاهزة للامتحان</summary><div class="exam-line" dir="${exDir}">${md(x.exam)}</div></details></li>`).join('')}</ol></section>
+    ${(Q.formulas || []).length ? `<section class="stack" aria-labelledby="q-f"><div class="lc-qh"><h2 id="q-f">القانون</h2></div>${Q.formulas.map((f) => diagram({ kind: 'formula', ...f })).join('')}</section>` : ''}
+    ${(B.traps || []).length ? `<section class="stack-sm" aria-labelledby="q-t"><div class="lc-qh"><h2 id="q-t">فخاخ الامتحان</h2></div>${B.traps.map((x) => `<div class="pitfall">${ICON.alert}<div>${mdi(x)}</div></div>`).join('')}</section>` : ''}
+    ${(Q.interact || []).length ? `<section class="stack" aria-labelledby="q-x"><div class="lc-qh"><h2 id="q-x">تمرّن بسرعة</h2><span class="xsmall">بلا علامات: للتذكّر فقط</span></div>${Q.interact.map((_, i) => `<div class="ix" data-ix="${i}"></div>`).join('')}</section>` : ''}
+    ${L.check.length ? `<section class="stack" aria-labelledby="q-q"><div class="lc-qh"><h2 id="q-q">اختبر نفسك</h2><span class="xsmall">${L.check.length} سؤالاً، تُحسب في جاهزيتك</span></div><div id="lesson-quiz"><button class="btn btn-secondary btn-block" id="quiz-start">ابدأ الأسئلة</button></div></section>` : ''}
+    <section class="stack" aria-labelledby="q-c"><div class="lc-qh"><h2 id="q-c">بطاقات</h2><span class="xsmall">${L.flashcards.length} بطاقة</span></div><div id="lesson-deck"></div></section>
+    <details class="qa"><summary><span>الكلمات المفتاحية وقائمة التغطية</span><span class="chev">عرض</span></summary><div class="ans stack">
+      <div class="kw">${L.keywords.map((k) => `<div class="term">${esc(k.term ?? k.t)}</div><div>${mdi(k.ar ?? k.d)}</div>`).join('')}</div>
+      <ul class="cover">${L.coverage.map((c) => `<li><span class="st${c.ok ? '' : ' no'}">${c.ok ? '✓' : '!'}</span><div class="stack-sm" style="gap:0"><span>${c.star ? '⭐ ' : ''}${esc(c.src)}</span><span class="xsmall muted">${esc(c.where)}</span></div></li>`).join('')}</ul></div></details>
+    ${L.sourceNotes?.length ? `<section class="card quiet stack-sm"><b class="small">ملاحظات على المصدر</b><ul class="small">${L.sourceNotes.map((x) => `<li>${mdi(x)}</li>`).join('')}</ul></section>` : ''}
+  </div>`;
+
+  view.innerHTML = `<div class="lc-progress" aria-hidden="true"><span></span></div>${head}
+  <div class="stack-lg">
+    <div class="stack">
+      ${meta.scope === 'out' ? `<div class="note">${esc(meta.why || 'خارج الامتحان')}. للفهم فقط: لا يدخل الجدول ولا الامتحانات المقترحة.</div>` : ''}
+      ${L.pastExamNote ? `<div class="note">${mdi(L.pastExamNote)}</div>` : ''}
+      <div class="card tight stack-sm"><div class="between small"><span>إتقانك (من إجاباتك)</span><span dir="ltr">${mast.correct} / ${Math.max(meta.qcount || 0, mast.seen)}</span></div>${bar(mast.value)}</div>
+      <div class="lc-tabs" role="group" aria-label="جزء الدرس"><button type="button" data-part="learn" aria-pressed="${part === 'learn'}">الدرس<small>${C.minutes} دقيقة، بالمخططات</small></button><button type="button" data-part="quick" aria-pressed="${part === 'quick'}">مراجعة سريعة<small>قبل الامتحان</small></button></div>
+    </div>
+    ${learn}
+    ${quick}
+  </div>`;
+
+  const setPart = (v) => {
+    part = v;
+    store.update((x) => { x.settings.lessonPart = v; });
+    $$('.lc-tabs [data-part]', view).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.part === v)));
+    $('#lc-learn', view).hidden = v !== 'learn';
+    $('#lc-quick', view).hidden = v !== 'quick';
+    $('.lc-tabs', view).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  $$('[data-part]', view).forEach((b) => { b.onclick = () => setPart(b.dataset.part); });
+  $$('[data-reveal]', view).forEach((b) => { b.onclick = () => { const a = b.nextElementSibling; a.hidden = !a.hidden; b.textContent = a.hidden ? 'أظهر الجواب' : 'أخفِ الجواب'; }; });
+  $$('[data-cs]', view).forEach((a) => { a.onclick = (e) => { e.preventDefault(); document.getElementById(`cs-${a.dataset.cs}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+  (Q.interact || []).forEach((it, i) => { const box = $(`[data-ix="${i}"]`, view); if (box) (it.kind === 'order' ? ixOrder : ixMatch)(box, it, i); });
+  // شريط تقدّم القراءة في الأعلى
+  const pb = $('.lc-progress span', view);
+  const onScroll = () => { if (!pb.isConnected) { window.removeEventListener('scroll', onScroll); return; } const h = document.documentElement.scrollHeight - innerHeight; pb.style.width = `${h > 0 ? Math.min(100, (scrollY / h) * 100) : 0}%`; };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  onLeave(() => window.removeEventListener('scroll', onScroll));
+  if ($('#quiz-start', view)) $('#quiz-start', view).onclick = () => {
+    const box = $('#lesson-quiz', view);
+    runQuiz(box, L.check, { lid, mid: m.id }, (res) => {
+      box.innerHTML = `<div class="card stack-sm center"><b dir="ltr">${res.correct} / ${res.total}</b><span class="small muted">${res.correct < res.total ? 'الأخطاء دخلت دفتر أخطائي.' : 'كلها صحيحة.'}</span>${levelLine(m.id)}<button class="btn btn-soft" id="quiz-again">أعد الأسئلة</button></div>`;
+      $('#quiz-again', box).onclick = () => viewLessonQuizRestart(box, L, lid, m);
+    });
+  };
+  flashDeck($('#lesson-deck', view), L.flashcards);
+}
+
+/* ------------------------------------------------------------------ */
 /* صفحة الدرس                                                           */
 /* ------------------------------------------------------------------ */
 async function viewLesson(view, lid) {
@@ -854,6 +996,10 @@ async function viewLesson(view, lid) {
     return;
   }
 
+  if (L.core && meta.scope !== 'prep' && skinLux()) {
+    const h = head.replace(`${minutesWord(meta.minutes)}</span>`, `${minutesWord(L.core.minutes || meta.minutes)}</span>`);
+    return viewLessonCore(view, { meta, m, st, L, lid, head: h });
+  }
   const depth = st.settings.depth || ((modLevel(st, m.id) || 'yellow') === 'green' ? 'deep' : 'simple');
   const mast = lessonMastery({ ...meta, qcount: meta.qcount || L.check.length });
   const SECTIONS = [

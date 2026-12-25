@@ -19,6 +19,14 @@
       try { t = (JSON.parse(localStorage.getItem('rp.v1') || '{}').settings || {}).theme; } catch (e) {}
       if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
+      // التصميم: ?skin=lux أو ?skin=classic يُحفظ في هذا الجهاز؛ وإلا الافتراضي
+      var k = null;
+      try {
+        var q = new URLSearchParams(location.search).get('skin');
+        if (q === 'lux' || q === 'classic') localStorage.setItem('rp.skin', q);
+        k = localStorage.getItem('rp.skin');
+      } catch (e) {}
+      if ((k || window.RP_DEFAULT_SKIN || 'classic') === 'lux') document.documentElement.setAttribute('data-skin', 'lux');
     })();
   </script>
   <link rel="preload" href="assets/fonts/readex-pro-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,6 +34,7 @@
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/skin-lux.css">
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="assets/css/print.css">
   <script defer src="assets/vendor/katex/katex.min.js"></script>
