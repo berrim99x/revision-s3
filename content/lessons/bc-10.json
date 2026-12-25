@@ -797,14 +797,22 @@
  },
  "core": {
   "minutes": 25,
-  "hook": "كيف ينتقل مال من سلسلة إلى أخرى دون أن نثق بأحد؟ وكيف يحسب ثلاثة زملاء متوسط رواتبهم دون أن يعرف أحدهم راتب الآخر؟ هذان سؤالا الدرس.",
+  "hook": "كيف ينتقل مال من سلسلة إلى أخرى دون أن نثق بأحد؟ وكيف يحسب ثلاثة زملاء متوسط رواتبهم دون أن يعرف أحدهم راتب الآخر؟ تمرين Shamir وحده كان عليه 6.5 نقطة.",
   "parts": [
    {
-    "title": "التشغيل البيني: نقل القيمة بين السلاسل",
+    "title": "ربط السلاسل",
+    "sub": "كل سلسلة جزيرة. كيف ينتقل المال بينها؟",
     "sections": [
      {
-      "h": "المشكلة: كل سلسلة جزيرة",
-      "md": "لكل سلسلة قواعدها في التحقق، فـ Ethereum **لا يستطيع أن يرى** ما يحدث على Bitcoin. جعل السلاسل تعمل معاً اسمه **Interoperability**، والحل الجيد يحقق هدفين:\n\n1. **التحقق (Verifiability):** السلسلة B تتأكد مما حدث على A **دون وسيط موثوق**.\n2. **الذرّية (Atomicity):** التحويل يتم **كاملاً على السلسلتين أو لا يتم أبداً**، فلا يبقى نصف تحويل.",
+      "h": "التشغيل البيني بين السلاسل",
+      "en": "Interoperability",
+      "def": "جعل سلاسل منفصلة تعمل معاً، لأن Ethereum لا يستطيع أن يرى ما يحدث على Bitcoin.",
+      "pts": [
+       "**التحقق:** السلسلة B تتأكد بنفسها مما حدث على A، بلا وسيط موثوق.",
+       "**الذرّية:** التحويل يتم كاملاً على السلسلتين أو لا يتم أبداً."
+      ],
+      "exam": "Interoperability means making **separate blockchains work together**.\n- **Verifiability:** chain B checks what happened on chain A without trusting an intermediary.\n- **Atomicity:** a transfer happens fully on both chains **or not at all**.",
+      "hook": "أتحقق بنفسي، وكله أو لا شيء.",
       "v": {
        "kind": "compare",
        "title": "هدفا أي حل",
@@ -829,15 +837,23 @@
       }
      },
      {
-      "h": "الحل الأشهر: جسر lock-and-mint",
-      "md": "لنقل **1 ETH** من Ethereum إلى Polygon:\n\n1. المستخدم **يقفل** 1 ETH في عقد على Ethereum.\n2. عقد **relay** تشهد أن القفل حدث.\n3. Polygon **يُصدر** 1 wETH مغطى **1 مقابل 1** بالـ ETH المقفل.\n4. للعودة: **نحرق** الـ wETH، ثم **يُفتح القفل** عن الـ ETH الأصلي.\n\n**نقطة الضعف:** كل العملات المقفلة في **عقد واحد** تحميه **مجموعة صغيرة** من عقد relay. من يسيطر عليها يأخذ كل شيء دفعة واحدة، لذلك الجسور في رأس قائمة السرقات، مثل Ronin بـ 625 مليون دولار.",
+      "h": "الجسر",
+      "en": "Bridge (lock-and-mint)",
+      "def": "خدمة تنقل القيمة بين سلسلتين: تقفل العملة على A وتُصدر نسخة مغلّفة منها على B.",
+      "pts": [
+       "مثال: 1 ETH يُقفل على Ethereum، فيصدر 1 wETH على Polygon، مغطى 1 مقابل 1.",
+       "للرجوع: نحرق الـ wETH ثم يُفتح القفل عن الـ ETH."
+      ],
+      "exam": "A lock-and-mint bridge moves value **between two chains**.\n- The user **locks** coins in a contract on chain A.\n- **Relay nodes** attest the lock.\n- Chain B **mints wrapped tokens**, backed 1:1.\n- Going back: the wrapped tokens are **burned** and the coins **unlocked**.",
+      "hook": "غرفة المعاطف: التذكرة تتجول والمعطف مقفل.",
       "v": {
        "kind": "flow",
-       "title": "الشكل 1 من الدرس، جسر lock-and-mint: الـ ETH المقفل على A يغطي الـ wETH على B (والعكس: burn ثم unlock)",
+       "play": true,
+       "title": "نقل 1 ETH إلى Polygon",
        "items": [
         {
          "t": "Lock",
-         "d": "قفل ETH في عقد A"
+         "d": "قفل ETH في عقد على A"
         },
         {
          "t": "Relay",
@@ -851,53 +867,107 @@
          "t": "Burn → Unlock",
          "d": "طريق العودة"
         }
+       ],
+       "caps": [
+        "المستخدم يقفل 1 ETH في عقد على Ethereum.",
+        "عقد relay تشهد للسلسلة الأخرى أن القفل حدث (بتوقيعات multisig أو برهان ZK).",
+        "Polygon يُصدر 1 wETH مغطى 1 مقابل 1 بالـ ETH المقفل.",
+        "للعودة: يُحرق الـ wETH، ثم يُفتح القفل عن الـ ETH الأصلي."
        ]
-      },
-      "recall": {
-       "q": "لماذا الجسر هدف أغلى للمهاجم من محفظة مستخدم؟",
-       "a": "لأنه يجمع أصول **كل** المستخدمين في مكان واحد تحميه مجموعة صغيرة من عقد relay: اختراق واحد يأخذ كل شيء."
       }
      },
      {
-      "h": "بديل بلا جسر: المبادلة الذرية HTLC",
-      "md": "أليس تريد ETH من بوب مقابل BTC، دون جسر ودون ثقة:\n\n1. أليس تختار سراً $s$ وتنشر **بصمته** $H(s)$.\n2. أليس تقفل BTC، وبوب يقفل ETH. كل قفل **يُفتح فقط لمن يُظهر** $s$.\n3. عندما تأخذ أليس الـ ETH **تكشف** $s$ علناً، فيستعمله بوب ليأخذ الـ BTC.\n4. إذا توقف أحدهما، **مهلة زمنية** تعيد المال إلى صاحبه.\n\nالنتيجة: **إما يُدفع للاثنين أو لا لأحد**.",
+      "h": "خطر الجسور",
+      "en": "Bridge risk: single point of failure",
+      "atk": true,
+      "def": "كل العملات المقفلة في عقد واحد تحميه مجموعة صغيرة من عقد relay. من يسيطر عليها يأخذ كل شيء دفعة واحدة.",
+      "pts": [
+       "لذلك الجسور في رأس قائمة السرقات."
+      ],
+      "exam": "All locked coins sit in **one contract** protected by a **small relay set**: a **single point of failure**.\n- Whoever controls the relay takes everything at once.\n- This is why **bridges lead crypto thefts** (Ronin: 625 million dollars).",
+      "hook": "اسرق الغرفة، تسرق كل المعاطف.",
       "v": {
-       "kind": "chain",
-       "title": "المبادلة الذرية في سطر",
-       "rows": [
-        [
-         {
-          "t": "H(s)",
-          "d": "أليس تنشر البصمة"
-         },
-         {
-          "t": "قفلان",
-          "d": "يفتحهما السر",
-          "e": "BTC و ETH"
-         },
-         {
-          "t": "أليس تأخذ",
-          "d": "وتكشف s",
-          "tone": "green"
-         },
-         {
-          "t": "بوب يأخذ",
-          "d": "بنفس s",
-          "tone": "green"
-         }
-        ]
+       "kind": "bars",
+       "title": "أكبر سرقات الجسور في الدرس",
+       "unit": "M$",
+       "items": [
+        {
+         "label": "Ronin",
+         "value": 625
+        },
+        {
+         "label": "Poly Network",
+         "value": 611,
+         "note": "أُعيدت لاحقاً"
+        },
+        {
+         "label": "Wormhole",
+         "value": 320
+        },
+        {
+         "label": "Nomad",
+         "value": 190
+        }
        ]
       }
      },
      {
-      "h": "لماذا لا يوجد حل كامل؟",
-      "md": "لا حل حقق الثلاثة معاً، وهذا اسمه **Interoperability Trilemma**:\n\n- **IBC** في Cosmos بلا ثقة ويقبل أي رسالة، لكنه **لا يعمل مع أي سلسلة**.\n- **المبادلة الذرية** بلا ثقة، لكنها **للعملات فقط**.\n- **الجسر الموثوق** يعمل مع الكل، لكنه **يطلب الثقة**.\n\nوالصعوبة لها 3 أسباب: سرعات **finality** مختلفة (Bitcoin نحو 60 دقيقة)، ونماذج بيانات مختلفة (**UTXO** مقابل الحسابات)، وإجماع مختلف يجب التحقق منه داخل سلسلتك.",
+      "h": "المبادلة الذرية",
+      "en": "Atomic swap (HTLC)",
+      "def": "تبادل عملتين بين شخصين على سلسلتين، دون جسر ودون ثقة.",
+      "pts": [
+       "المالان مقفلان بنفس البصمة $H(s)$: يفتحهما فقط من يُظهر السر $s$.",
+       "مهلة زمنية تعيد المال إلى صاحبه إذا توقف أحدهما."
+      ],
+      "exam": "An atomic swap exchanges coins on **two chains without a bridge**.\n- Alice publishes **H(s)** for a secret s.\n- Both lock funds that open **only with s**.\n- Alice **reveals s** when she claims, so Bob can claim too.\n- **Deadlines** refund both if someone stops: both are paid **or neither**.",
+      "hook": "كلمة سر واحدة تفتح الخزنتين، وإن لم تُقل عادت الأموال.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "title": "أليس تريد ETH من بوب مقابل BTC",
+       "items": [
+        {
+         "t": "H(s)",
+         "d": "أليس تنشر بصمة سرها"
+        },
+        {
+         "t": "قفلان",
+         "d": "BTC و ETH، يفتحهما s"
+        },
+        {
+         "t": "أليس تأخذ ETH",
+         "d": "وتكشف s علناً",
+         "tone": "green"
+        },
+        {
+         "t": "بوب يأخذ BTC",
+         "d": "بنفس s",
+         "tone": "green"
+        }
+       ],
+       "caps": [
+        "أليس تختار سراً s وتنشر بصمته H(s) فقط.",
+        "أليس تقفل BTC وبوب يقفل ETH. كل قفل يُفتح فقط لمن يُظهر s، ومع كل قفل مهلة زمنية.",
+        "لتأخذ أليس الـ ETH يجب أن تكشف s، فيصبح علنياً.",
+        "بوب يستعمل نفس s ليأخذ الـ BTC: إما يُدفع للاثنين أو لا لأحد."
+       ]
+      }
+     },
+     {
+      "h": "معضلة التوافق الثلاثية",
+      "en": "Interoperability trilemma",
+      "def": "لا يوجد حل يجمع الثلاثة: بلا ثقة، ومع أي سلسلة، ولأي رسالة.",
+      "pts": [
+       "الصعوبة: سرعات finality مختلفة (Bitcoin نحو 60 دقيقة)، ونماذج بيانات مختلفة (UTXO مقابل الحسابات)، وإجماع مختلف."
+      ],
+      "exam": "No solution yet achieves **trustlessness**, **extensibility** (any chain) and **generality** (any message).\n- IBC loses extensibility.\n- Atomic swaps lose generality.\n- Trusted bridges lose trustlessness.",
+      "hook": "«بلا ثقة، مع الجميع، لكل شيء»: اختر اثنين.",
       "v": {
        "kind": "pairs",
        "title": "من يخسر ماذا؟",
        "items": [
         {
-         "a": "IBC",
+         "a": "IBC في Cosmos",
          "b": "loses extensibility"
         },
         {
@@ -915,13 +985,23 @@
     ]
    },
    {
-    "title": "الحساب متعدد الأطراف MPC ⭐",
+    "title": "الحساب متعدد الأطراف",
+    "sub": "نحسب معاً دون أن نكشف مدخلاتنا.",
     "sections": [
      {
-      "h": "الفكرة: نحسب معاً دون أن نكشف",
-      "md": "عدة أطراف، لكل واحد مدخل سري $x_i$، يحسبون معاً $f(x_1, \\dots, x_n)$ **ويبقى كل مدخل سرياً**. نريد **3 أهداف**:\n\n1. **Correctness:** النتيجة هي القيمة الحقيقية.\n2. **Privacy:** لا أحد يعرف عن مدخل غيره **إلا ما تكشفه النتيجة نفسها**.\n3. **Independence:** لا أحد يختار مدخله بعد رؤية مدخلات الآخرين.\n\nوأغلب البروتوكولات تمر بنفس المراحل الثلاث:",
+      "h": "الحساب الآمن متعدد الأطراف",
+      "en": "Secure Multi-Party Computation (MPC)",
+      "past": "جاء في امتحان 2025/26",
+      "def": "عدة أطراف، لكل واحد مدخل سري، يحسبون معاً دالة على المدخلات ويبقى كل مدخل سرياً.",
+      "pts": [
+       "**3 أهداف:** نتيجة صحيحة، ولا أحد يعرف أكثر مما تكشفه النتيجة، ولا أحد يختار مدخله بعد رؤية مدخلات غيره.",
+       "**3 مراحل:** قسّم، احسب على القطع، اكشف النتيجة فقط."
+      ],
+      "exam": "MPC lets several parties, each with a **private input** $x_i$, jointly compute $f(x_1, ..., x_n)$ while **keeping their inputs secret**.\n- Goals: **correctness**, **privacy**, **independence of inputs**.\n- Phases: **share**, **compute** on the shares, **reveal** only the result.",
+      "hook": "«صحيح، سري، مستقل» في «قسّم، احسب، اكشف».",
       "v": {
        "kind": "flow",
+       "play": true,
        "title": "المراحل الثلاث لأغلب بروتوكولات MPC",
        "items": [
         {
@@ -936,29 +1016,46 @@
          "t": "Reveal",
          "d": "النتيجة النهائية فقط"
         }
+       ],
+       "caps": [
+        "كل طرف يقسم مدخله السري إلى قطع تبدو عشوائية ويوزعها.",
+        "الحساب يتم على القطع، فلا أحد يرى مدخلاً كاملاً.",
+        "في النهاية تُكشف النتيجة فقط."
        ]
       }
      },
      {
-      "h": "أول مثال: متوسط الرواتب",
-      "md": "كل طرف يقسم راتبه إلى **3 قطع عشوائية المظهر**: يحتفظ بواحدة ويرسل واحدة لكل زميل. ثم **يجمع كل طرف القطع التي عنده ويعلن المجموع**.\n\n| | يحتفظ | يرسل | يعلن |\n|---|---|---|---|\n| أليس 50 | 25 | 17 لبوب، 8 لكارول | **75** |\n| بوب 60 | 15 | 40 لأليس، 5 لكارول | **52** |\n| كارول 70 | 40 | 10 لأليس، 20 لبوب | **53** |\n\n$75 + 52 + 53 = 180$، أي المتوسط **60**. وكل قطعة يراها بوب تبدو **عشوائية**، فلا يعرف شيئاً عن راتب أليس.",
+      "h": "تقاسم السر بالجمع",
+      "en": "Additive secret sharing",
+      "def": "كل طرف يقسم سره إلى قطع عشوائية مجموعها السر، يحتفظ بواحدة ويرسل واحدة لكل زميل.",
+      "md": "مثال الدرس: متوسط الرواتب 50 و60 و70.\n\n- **أليس 50:** تحتفظ بـ 25، وترسل 17 لبوب و 8 لكارول.\n- **بوب 60:** يحتفظ بـ 15، ويرسل 40 لأليس و 5 لكارول.\n- **كارول 70:** تحتفظ بـ 40، وترسل 10 لأليس و 20 لبوب.\n\nكل طرف يعلن مجموع ما عنده: أليس **75**، بوب **52**، كارول **53**. والمجموع $75 + 52 + 53 = 180$، أي المتوسط **60**. وكل قطعة وحدها تبدو عشوائية.",
+      "exam": "Each party splits its salary into **random-looking pieces**, keeps one and sends one to each other party.\n- Each party broadcasts **the sum of the pieces it holds**.\n- The broadcasts add up to the **total of the salaries**.\n- Each single view looks **random**.",
+      "hook": "كل قطعة وحدها ضجيج، والمجموع موسيقى.",
       "recall": {
        "q": "لماذا مجموع الإعلانات يساوي مجموع الرواتب بالضبط؟",
-       "a": "لأن كل قطعة تُعدّ **مرة واحدة** في إعلان طرف واحد، فالعشوائيات تلغي بعضها في المجموع."
+       "a": "لأن كل قطعة تُعدّ **مرة واحدة** في إعلان طرف واحد."
       }
      },
      {
-      "h": "من أين جاء MPC؟",
-      "md": "أربعة تواريخ تُحفظ، وأولها جاء في الامتحان:",
+      "h": "تاريخ MPC",
+      "en": "Yao's Millionaires Problem (1982)",
+      "past": "جاء في امتحان 2025/26",
+      "def": "أول مسألة MPC: مليونيران يعرفان من الأغنى دون كشف ثروتهما. Yao اخترع لها garbled circuits.",
+      "pts": [
+       "بعدها: GMW سنة 1987، وBGW سنة 1988، وSPDZ سنة 2012."
+      ],
+      "exam": "**Yao's Millionaires Problem (1982):** two millionaires learn **who is richer** without revealing their wealth. Yao invented **garbled circuits**.\n- **GMW (1987):** any function, many parties.\n- **BGW (1988):** secure against unlimited computing power.\n- **SPDZ (2012):** practical protection against cheaters.",
+      "hook": "82، 87، 88، 2012.",
       "v": {
        "kind": "chips",
+       "play": true,
        "title": "الخط الزمني",
        "items": [
         {
          "k": "1982",
          "t": "Yao",
-         "d": "المليونيران و garbled circuits ⭐",
-         "tone": "amber"
+         "d": "المليونيران و garbled circuits",
+         "tone": "red"
         },
         {
          "k": "1987",
@@ -968,28 +1065,96 @@
         {
          "k": "1988",
          "t": "BGW",
-         "d": "آمن حتى ضد قوة حساب غير محدودة"
+         "d": "آمن ضد قوة حساب غير محدودة"
         },
         {
          "k": "2012",
          "t": "SPDZ",
          "d": "الحماية من الغشاشين صارت عملية"
         }
+       ],
+       "caps": [
+        "1982: مسألة المليونيرين لـ Yao، أول مسألة MPC، ومعها garbled circuits.",
+        "1987: GMW تثبت أن أي دالة تُحسب بأمان بين عدة أطراف.",
+        "1988: BGW بروتوكولات آمنة حتى ضد قوة حساب غير محدودة.",
+        "2012: SPDZ جعلت الحماية من الأطراف الغشاشة عملية."
        ]
       }
      },
      {
-      "h": "تقسيم Shamir بعتبة t ⭐",
-      "md": "نقسم السر إلى **n حصص** بحيث **أي t حصص تعيده**، و **t − 1 حصة لا تكشف شيئاً**.\n\n**مثال الدرس:** السر 42، و t = 3، و n = 5.\n\n1. نختار كثير حدود عشوائياً **من الدرجة t − 1 = 2** وقيمته في الصفر هي السر: $f(x) = 42 + 7x + 3x^2$.\n2. الطرف $i$ يأخذ $f(i)$: الحصص 52، 68، 90، 118، 152. أما $f(0)$ فهو السر و**لا يُوزَّع أبداً**.\n3. أي 3 حصص تعيد السر بـ **Lagrange**:\n\n$$f(0) = \\sum_i s_i \\prod_{j \\ne i} \\frac{0 - x_j}{x_i - x_j}$$",
+      "h": "نوعا الخصم",
+      "en": "Semi-honest vs malicious adversary",
+      "def": "شبه الأمين يتبع البروتوكول بدقة لكنه يدرس كل ما يراه. الخبيث قد يفعل أي شيء.",
+      "pts": [
+       "الخبيث: رسائل خاطئة، انسحاب، تغيير مدخله، تواطؤ.",
+       "الحماية من الخبيث أغلى، والغشاش يستطيع فقط إيقاف الحساب."
+      ],
+      "exam": "A **semi-honest** (honest-but-curious) party follows the protocol but **studies everything it sees**.\n- A **malicious** party may do **anything** (wrong messages, aborting, changing its input).\n- Upgrade: attach **zero-knowledge proofs** that each message is correct.",
+      "hook": "الفضولي يتلصص، والخبيث يخرّب.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Semi-honest",
+         "items": [
+          "يتبع البروتوكول ويتجسس",
+          "حمايته أسهل"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Malicious",
+         "items": [
+          "يفعل أي شيء",
+          "يحتاج ZKP أو فحوصاً"
+         ],
+         "tone": "red"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "title": "تقاسم السر بطريقة Shamir",
+    "sub": "الفكرة، ثم لماذا تعمل. التمرين في المراجعة السريعة.",
+    "sections": [
+     {
+      "h": "تقاسم السر لـ Shamir",
+      "en": "Shamir's secret sharing (t, n)",
+      "past": "جاء في امتحان 2025/26",
+      "def": "نقسم السر إلى n حصة: أي t حصص تعيده، وأقل من t لا يكشف شيئاً.",
+      "pts": [
+       "نختار كثير حدود عشوائياً من الدرجة t − 1 حيث $f(0)$ = السر.",
+       "الحصة رقم i هي $f(i)$، ونعيد السر بـ Lagrange.",
+       "مثال الدرس: السر 42، t = 3، n = 5، و $f(x) = 42 + 7x + 3x^2$."
+      ],
+      "exam": "Shamir's (t, n) scheme hides the secret as **f(0)** of a **random polynomial of degree t − 1**.\n- Party i receives the share **(i, f(i))**.\n- **Any t shares** rebuild f(0) by **Lagrange interpolation**.\n- **t − 1 shares reveal nothing** (information-theoretic security).",
+      "hook": "t نقاط ترسم المنحنى، و t − 1 ترسم كل المنحنيات.",
       "v": {
        "kind": "svg",
-       "caption": "الشكل 3 من الدرس، Shamir بعتبة 3 من أصل 5 حصص: السر هو تقاطع القطع المكافئ مع المحور العمودي. 3 نقاط تحدده؛ نقطتان تقبلان كل سر",
-       "svg": "<svg viewBox=\"0 0 360 210\" role=\"img\" aria-label=\"Parabola f(x) = 42 + 7x + 3x squared; the secret 42 is where it crosses the y axis; the five shares are the points at x = 1 to 5\" style=\"width:100%;max-width:440px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" fill=\"currentColor\">\n<path d=\"M34 8 V186 H354\" stroke=\"currentColor\" stroke-opacity=\".5\" fill=\"none\"/>\n<polyline points=\"34.0,140.6 39.8,139.9 45.6,139.0 51.4,138.1 57.2,137.1 63.0,136.1 68.8,134.9 74.6,133.8 80.4,132.5 86.2,131.2 92.0,129.8 97.8,128.4 103.6,126.9 109.4,125.3 115.2,123.7 121.0,122.0 126.8,120.2 132.6,118.4 138.4,116.5 144.2,114.6 150.0,112.6 155.8,110.5 161.6,108.3 167.4,106.1 173.2,103.8 179.0,101.5 184.8,99.1 190.6,96.6 196.4,94.1 202.2,91.5 208.0,88.8 213.8,86.1 219.6,83.3 225.4,80.4 231.2,77.5 237.0,74.5 242.8,71.4 248.6,68.3 254.4,65.1 260.2,61.9 266.0,58.6 271.8,55.2 277.6,51.7 283.4,48.2 289.2,44.6 295.0,41.0 300.8,37.3 306.6,33.5 312.4,29.7 318.2,25.8 324.0,21.8 329.8,17.8 335.6,13.7\" fill=\"none\" stroke=\"var(--primary)\" stroke-width=\"2\"/>\n<circle cx=\"34\" cy=\"140.6\" r=\"5\" fill=\"none\" stroke=\"var(--primary)\" stroke-width=\"2\"/>\n<text x=\"42\" y=\"160.6\" font-size=\"10\" font-weight=\"700\">secret f(0) = 42 (never shared)</text>\n<circle cx=\"92\" cy=\"129.8\" r=\"4.5\" fill=\"var(--primary)\"/><text x=\"86\" y=\"121.8\" font-size=\"10\" text-anchor=\"end\">(1,52)</text><circle cx=\"150\" cy=\"112.6\" r=\"4.5\" fill=\"var(--primary)\"/><text x=\"144\" y=\"104.6\" font-size=\"10\" text-anchor=\"end\">(2,68)</text><circle cx=\"208\" cy=\"88.8\" r=\"4.5\" fill=\"var(--primary)\"/><text x=\"202\" y=\"80.8\" font-size=\"10\" text-anchor=\"end\">(3,90)</text><circle cx=\"266\" cy=\"58.6\" r=\"4.5\" fill=\"var(--primary)\"/><text x=\"260\" y=\"50.6\" font-size=\"10\" text-anchor=\"end\">(4,118)</text><circle cx=\"324\" cy=\"21.8\" r=\"4.5\" fill=\"var(--primary)\"/><text x=\"318\" y=\"13.8\" font-size=\"10\" text-anchor=\"end\">(5,152)</text>\n<text x=\"352\" y=\"202\" font-size=\"10\" text-anchor=\"end\">x</text>\n<text x=\"28\" y=\"16\" font-size=\"10\" text-anchor=\"end\">f(x)</text>\n</g></svg>"
+       "play": true,
+       "title": "Shamir بعتبة 3 من 5",
+       "svg": "<svg viewBox=\"0 0 360 210\" role=\"img\" aria-label=\"Shamir t = 3: three shares, the parabola through them, and the secret f(0) = 42\" style=\"width:100%;max-width:440px;direction:ltr\"><g font-family=\"IBM Plex Sans Arabic, sans-serif\" fill=\"var(--ink)\"><path d=\"M34 8 V186 H354\" stroke=\"var(--ink)\" stroke-width=\"1.6\" fill=\"none\"/><text x=\"350\" y=\"202\" font-size=\"11\" text-anchor=\"end\">x</text><text x=\"30\" y=\"16\" font-size=\"11\" text-anchor=\"end\">f(x)</text><g data-step=\"1\"><circle cx=\"92.0\" cy=\"155.6\" r=\"5\" fill=\"var(--primary)\"/><text x=\"85.0\" y=\"146.6\" font-size=\"11\" text-anchor=\"end\" fill=\"var(--ink)\">(1,52)</text></g><g data-step=\"1\"><circle cx=\"150.0\" cy=\"140.4\" r=\"5\" fill=\"var(--primary)\"/><text x=\"143.0\" y=\"131.4\" font-size=\"11\" text-anchor=\"end\" fill=\"var(--ink)\">(2,68)</text></g><g data-step=\"1\"><circle cx=\"208.0\" cy=\"119.5\" r=\"5\" fill=\"var(--primary)\"/><text x=\"201.0\" y=\"110.5\" font-size=\"11\" text-anchor=\"end\" fill=\"var(--ink)\">(3,90)</text></g><g data-step=\"2\"><polyline points=\"34.0,165.1 39.8,164.4 45.6,163.7 51.4,162.8 57.2,162.0 63.0,161.1 68.8,160.1 74.6,159.0 80.4,158.0 86.2,156.8 92.0,155.6 97.8,154.3 103.6,153.0 109.4,151.6 115.2,150.2 121.0,148.7 126.8,147.2 132.6,145.6 138.4,143.9 144.2,142.2 150.0,140.4 155.8,138.6 161.6,136.7 167.4,134.7 173.2,132.7 179.0,130.7 184.8,128.5 190.6,126.4 196.4,124.1 202.2,121.8 208.0,119.5 213.8,117.1 219.6,114.6 225.4,112.1 231.2,109.5 237.0,106.9 242.8,104.2 248.6,101.5 254.4,98.7 260.2,95.8 266.0,92.9 271.8,89.9 277.6,86.9 283.4,83.8 289.2,80.7 295.0,77.5 300.8,74.2 306.6,70.9 312.4,67.5 318.2,64.1 324.0,60.6 329.8,57.1 335.6,53.5\" fill=\"none\" stroke=\"var(--primary)\" stroke-width=\"2.2\"/></g><g data-step=\"3\"><circle cx=\"34\" cy=\"165.1\" r=\"7\" fill=\"var(--bg)\" stroke=\"var(--bad)\" stroke-width=\"2.6\"/><text x=\"46\" y=\"187.1\" font-size=\"12\" font-weight=\"700\" fill=\"var(--bad)\">secret f(0) = 42</text></g><g data-step=\"4\"><circle cx=\"266.0\" cy=\"92.9\" r=\"5\" fill=\"var(--primary)\"/><text x=\"259.0\" y=\"83.9\" font-size=\"11\" text-anchor=\"end\" fill=\"var(--ink)\">(4,118)</text></g><g data-step=\"4\"><circle cx=\"324.0\" cy=\"60.6\" r=\"5\" fill=\"var(--primary)\"/><text x=\"317.0\" y=\"51.6\" font-size=\"11\" text-anchor=\"end\" fill=\"var(--ink)\">(5,152)</text></g></g></svg>",
+       "caps": [
+        "3 حصص: (1,52) و(2,68) و(3,90).",
+        "ثلاث نقاط تحدد قطعاً مكافئاً واحداً من الدرجة 2.",
+        "السر هو تقاطعه مع المحور العمودي: $f(0) = 42$، ولا يُوزَّع أبداً.",
+        "الحصتان الباقيتان (4,118) و(5,152) على نفس المنحنى."
+       ]
       }
      },
      {
       "h": "لماذا t − 1 حصة لا تكفي؟",
-      "md": "أصغر حالة توضح الفكرة: مع **t = 2** كثير الحدود **خط مستقيم**. نقطتان تحددان الخط، والخط يقطع المحور عند السر. لكن **بنقطة واحدة** يوجد خط يمر بها لكل سر ممكن، فلا نعرف شيئاً.\n\nوالقاعدة العامة: t − 1 حصة تعطي **معادلات أقل من المجاهيل**، فكل سر يبقى ممكناً. هذا أمن **information-theoretic**: لا يعتمد على قوة الحاسوب.",
+      "en": "Threshold t: why t − 1 shares are not enough",
+      "past": "جاء في امتحان 2025/26",
+      "def": "العتبة t هي أقل عدد حصص يعيد السر. مع t − 1 حصة يبقى كل سر ممكناً.",
+      "pts": [
+       "مع t = 2 كثير الحدود خط: نقطة واحدة يمر بها خط لكل سر ممكن.",
+       "t − 1 حصة تعطي معادلات أقل من المجاهيل، فلا حل وحيد."
+      ],
+      "exam": "The **threshold t** is the **minimum number of shares** needed to rebuild the secret.\n- With t − 1 shares there are **fewer equations than unknowns**.\n- **Infinitely many polynomials** fit, each with a different f(0): **every secret stays possible**.",
+      "hook": "معادلتان لثلاثة مجاهيل = لغز بلا حل وحيد.",
       "v": {
        "kind": "compare",
        "title": "مع t = 3",
@@ -1016,38 +1181,102 @@
        "q": "مع t = 3، ما درجة كثير الحدود؟ وهل نوزّع f(0)؟",
        "a": "الدرجة **t − 1 = 2**. ولا نوزّع f(0) أبداً لأنه السر نفسه: الحصص تبدأ من x = 1."
       }
+     }
+    ]
+   },
+   {
+    "title": "أدوات MPC الأخرى",
+    "sub": "أي أداة لأي مشكلة؟",
+    "sections": [
+     {
+      "h": "دوائر Yao المشوّشة والنقل غير المُدرَك",
+      "en": "Yao's garbled circuits and oblivious transfer (OT)",
+      "past": "جاء في امتحان 2025/26",
+      "def": "أليس تحوّل الحساب إلى دائرة بوابات مقفلة، وبوب يفتح صفاً واحداً لكل بوابة فيعرف النتيجة فقط.",
+      "pts": [
+       "لكل سلك labelان عشوائيان: واحد لـ 0 وواحد لـ 1.",
+       "بـ OT يأخذ بوب labels مدخله، وأليس لا تعرف ماذا أخذ."
+      ],
+      "exam": "In Yao's garbled circuits, Alice turns the computation into a **Boolean circuit**, gives each wire **two random labels** and **encrypts each gate's table**.\n- Bob opens **exactly one row per gate** and learns **only the output**.\n- **Oblivious transfer:** Bob receives $m_b$ only, and Alice does not learn b.",
+      "hook": "صناديق مقفلة لكل بوابة، ومفتاح واحد يفتح واحداً فقط.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "title": "من الدالة إلى النتيجة",
+       "items": [
+        {
+         "t": "Circuit",
+         "d": "أليس تكتب الحساب بوابات"
+        },
+        {
+         "t": "Labels",
+         "d": "labelان عشوائيان لكل سلك"
+        },
+        {
+         "t": "Garble",
+         "d": "تشفير جدول كل بوابة"
+        },
+        {
+         "t": "OT",
+         "d": "بوب يأخذ labels مدخله"
+        },
+        {
+         "t": "Evaluate",
+         "d": "صف واحد لكل بوابة ← النتيجة",
+         "tone": "green"
+        }
+       ],
+       "caps": [
+        "أليس تحوّل الحساب إلى دائرة منطقية من بوابات.",
+        "لكل سلك labelان عشوائيان: واحد يعني 0 وواحد يعني 1.",
+        "أليس تشفّر جدول الحقيقة لكل بوابة وترسل الدائرة لبوب.",
+        "بوب يأخذ labels بتات مدخله بالنقل غير المُدرَك، دون أن تعرف أليس بتاته.",
+        "بوب يفتح صفاً واحداً في كل بوابة، ولا يعرف إلا النتيجة."
+       ]
+      }
      },
      {
-      "h": "نوعان من الخصوم",
-      "md": "**الخصم شبه الأمين** يتبع البروتوكول بدقة لكنه يدرس كل ما يراه. **الخصم الخبيث** يفعل أي شيء: رسائل خاطئة، انسحاب، تغيير مدخله. الحماية من الخبيث **أغلى**، لكن البروتوكول يبقى يحمي المدخلات، والغشاش يستطيع فقط **إيقاف** الحساب.",
+      "h": "التشفير المتماثل الشكل والبراهين",
+      "en": "Homomorphic encryption and ZKP in MPC",
+      "past": "جاء في امتحان 2025/26",
+      "def": "التشفير المتماثل الشكل يحسب مباشرة على المشفَّر. البرهان المعدوم المعرفة يثبت اتباع القواعد دون كشف السر.",
+      "pts": [
+       "مع Paillier: ضرب النصين المشفرين = تشفير المجموع.",
+       "مفتاح الفك نفسه مقسّم، فلا خادم يفك وحده (مثال: عدّ الأصوات)."
+      ],
+      "exam": "Homomorphic encryption allows **computation on ciphertexts**: with Paillier, **multiplying ciphertexts gives the encryption of the sum**.\n- In MPC the **decryption key is shared**, so no single server can decrypt.\n- **Zero-knowledge proofs:** a party proves it followed the rules **without revealing its secret**.",
+      "hook": "صندوق اقتراع مقفل يُجمع دون أن يُفتح.",
       "v": {
        "kind": "compare",
        "cols": [
         {
-         "t": "Semi-honest",
+         "t": "Homomorphic encryption",
          "items": [
-          "يتبع البروتوكول ويتجسس",
-          "حمايته أسهل",
-          "مثال: زملاء يحسبون متوسطاً"
-         ]
+          "حساب على المشفَّر",
+          "عدّ أصوات مشفرة"
+         ],
+         "tone": "blue"
         },
         {
-         "t": "Malicious",
+         "t": "Zero-knowledge proofs",
          "items": [
-          "يفعل أي شيء",
-          "يحتاج ZKP أو فحوصاً",
-          "مثال: مفتاح بنك على 5 خوادم"
+          "إثبات بلا كشف",
+          "كشف الغشاشين"
          ],
-         "tone": "red"
+         "tone": "green"
         }
        ]
       }
      },
      {
-      "h": "الأدوات: أي أداة لأي عمل؟ ⭐",
-      "md": "- **Garbled circuits** من Yao: أليس تحوّل الحساب إلى بوابات، وتضع لكل سلك **labelين عشوائيين** (واحد لـ 0 وواحد لـ 1)، وتشفّر جدول كل بوابة. بوب **يفتح صفاً واحداً لكل بوابة** ويعرف النتيجة فقط.\n- **Oblivious transfer:** بوب يأخذ رسالة من اثنتين، وأليس **لا تعرف أيهما**. هكذا يحصل على labels مدخله دون كشفه.\n- **Homomorphic encryption:** حساب على المشفَّر. مع Paillier **ضرب النصين المشفرين = تشفير المجموع**، ومفتاح الفك مقسّم فلا خادم يفك وحده.\n- **Zero-knowledge proofs:** كل طرف يثبت أنه اتبع القواعد دون كشف سره، وبها نكشف الغشاشين.",
+      "h": "أي أداة لأي مشكلة؟",
+      "en": "Which tool for which problem?",
+      "def": "لكل أداة استعمال نموذجي، ويُسأل عنه كثيراً في QCM.",
+      "exam": "- **Secret sharing:** sums, key protection, threshold wallets.\n- **Garbled circuits:** comparisons between two parties.\n- **Oblivious transfer:** delivering Bob's input labels.\n- **Homomorphic encryption:** vote counting.\n- **ZKP:** detecting cheaters.",
+      "hook": "«اقسم، قارن، اختر، اجمع، أثبت».",
       "v": {
        "kind": "pairs",
+       "play": true,
        "title": "الأداة ← الاستعمال النموذجي",
        "items": [
         {
@@ -1055,7 +1284,7 @@
          "b": "Secret sharing"
         },
         {
-         "a": "مقارنة بين طرفين، نعم أو لا",
+         "a": "مقارنة بين طرفين",
          "b": "Garbled circuits"
         },
         {
@@ -1070,12 +1299,51 @@
          "a": "كشف الغشاشين",
          "b": "Zero-knowledge proofs"
         }
+       ],
+       "caps": [
+        "المجاميع وحماية المفاتيح والمحافظ بعتبة: Secret sharing.",
+        "المقارنة وقرار نعم أو لا بين طرفين: Garbled circuits.",
+        "إيصال labels مدخل بوب دون كشفه: Oblivious transfer.",
+        "عدّ الأصوات والتجميع المشفر: Homomorphic encryption.",
+        "كشف الغشاشين في MPC ضد الخبيث: Zero-knowledge proofs."
        ]
       }
      },
      {
-      "h": "MPC مع البلوكشين",
-      "md": "مثال الدرس: منصة تقسم **مفتاح محفظة** إلى 5 حصص على 5 خوادم، وأي **3 منها** تشغّل MPC لتوقيع سحب. **المفتاح الكامل لا يوجد في مكان واحد أبداً**، واختراق خادمين لا يعطي شيئاً.\n\nوالخلاصة التي تُكتب: **MPC يعطي الخصوصية، والبلوكشين يعطي الاتفاق والتحقق العلني**. معاً: نتيجة يراها الجميع، ومدخلات لا يراها أحد."
+      "h": "التوقيع بالعتبة والبلوكشين",
+      "en": "Threshold signature (MPC + blockchain)",
+      "def": "مفتاح محفظة مقسّم إلى 5 حصص على 5 خوادم، وأي 3 منها توقّع معاً. المفتاح الكامل لا يوجد في مكان واحد أبداً.",
+      "pts": [
+       "MPC يعطي الخصوصية، والبلوكشين يعطي الاتفاق والتحقق العلني.",
+       "تطبيقات أخرى: التقاطع السري بين قائمتين (PSI)، وتعلم آلي مشترك، ومزادات سرية."
+      ],
+      "exam": "With **threshold signatures**, a wallet key is split into **5 shares on 5 servers**; **any 3** run MPC to sign.\n- The **full key never exists** in one place.\n- **MPC gives privacy**, the **blockchain gives agreement and public verification**.",
+      "hook": "مفتاح لا يجتمع أبداً، وتوقيع يظهر للجميع.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "title": "سحب من محفظة بعتبة 3 من 5",
+       "items": [
+        {
+         "t": "5 حصص",
+         "d": "على 5 خوادم"
+        },
+        {
+         "t": "أي 3 خوادم",
+         "d": "تشغّل MPC عند طلب سحب"
+        },
+        {
+         "t": "توقيع صحيح",
+         "d": "بلا مفتاح كامل",
+         "tone": "green"
+        }
+       ],
+       "caps": [
+        "المفتاح مقسّم إلى 5 حصص، كل حصة على خادم.",
+        "أي 3 خوادم تشغّل بروتوكول MPC معاً. اختراق خادمين لا يعطي شيئاً.",
+        "يخرج توقيع صحيح يتحقق منه الجميع على البلوكشين، دون أن يجتمع المفتاح أبداً."
+       ]
+      }
      }
     ]
    }

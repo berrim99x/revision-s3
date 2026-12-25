@@ -1,6 +1,6 @@
 // Service Worker: يجعل المنصة تعمل دون إنترنت بعد أول زيارة.
 // القائمة ورقم النسخة يولّدهما: python3 tools/update-sw.py
-const VERSION = 'ac4079018e';
+const VERSION = '55af51fa7e';
 const CACHE = `rp-${VERSION}`;
 const ASSETS = [
   './',
@@ -10,6 +10,8 @@ const ASSETS = [
   './assets/css/print.css',
   './assets/css/skin-lux.css',
   './assets/css/tokens.css',
+  './assets/fonts/aref-ruqaa-arabic-700.woff2',
+  './assets/fonts/aref-ruqaa-latin-700.woff2',
   './assets/fonts/ibm-plex-sans-arabic-arabic-400.woff2',
   './assets/fonts/ibm-plex-sans-arabic-arabic-500.woff2',
   './assets/fonts/ibm-plex-sans-arabic-arabic-600.woff2',

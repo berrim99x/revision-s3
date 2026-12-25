@@ -175,6 +175,7 @@ async function router() {
     if (match) { fn = f; tab = t; break; }
   }
   $$('[data-tab]').forEach((a) => (a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  document.documentElement.dataset.tab = tab || '';
   // أثناء الجلسة: بلا شريط تنقل سفلي، للتركيز
   document.body.classList.toggle('focus-mode', path.startsWith('/session/') || path.startsWith('/exam/'));
   view.innerHTML = '';
@@ -184,6 +185,7 @@ async function router() {
 
 function afterRender(view, { focus = true } = {}) {
   isolateLatin(view);
+  wirePlay(view);
   const h1 = $('h1', view);
   if (h1) {
     document.title = `${h1.textContent.trim()} · مراجعة S3`;
@@ -810,7 +812,38 @@ function diagram(d) {
   } else if (d.kind === 'formula') {
     inner = `<div class="dg-formula"><div class="tex">${md('$$' + d.tex + '$$')}</div>${d.legend ? `<ul>${d.legend.map((x) => `<li><span dir="ltr">${md('$' + x.s + '$', { inline: true })}</span> ${mdi(x.d)}</li>`).join('')}</ul>` : ''}</div>`;
   }
-  return `<figure class="diagram${d.kind ? ' dg-' + d.kind + '-fig' : ''}">${d.title ? `<b class="dg-title">${mdi(d.title)}</b>` : ''}${inner}${d.caption ? `<figcaption>${mdi(d.caption)}</figcaption>` : ''}</figure>`;
+  // play: رسم بخطوات (السابق / التالي)، وتحت كل خطوة جملتها
+  const play = d.play ? `<div class="dg-caps" hidden>${(d.caps || []).map((c) => `<span>${mdi(c)}</span>`).join('')}</div><div class="dg-ui"><p class="cap" aria-live="polite"></p><div class="st"><button type="button" data-prev>السابق</button><span></span><button type="button" class="go" data-next>التالي</button></div></div>` : '';
+  return `<figure class="diagram${d.kind ? ' dg-' + d.kind + '-fig' : ''}"${d.play ? ' data-play' : ''}>${d.title ? `<b class="dg-title">${mdi(d.title)}</b>` : ''}${inner}${d.caption && !d.play ? `<figcaption>${mdi(d.caption)}</figcaption>` : ''}${play}</figure>`;
+}
+
+// يربط كل رسم بخطوات داخل root: الخطوات من [data-step] في الرسم، وإلا عناصر الرسم بالترتيب
+function wirePlay(root) {
+  $$('figure[data-play]', root).forEach((fig) => {
+    if (fig.dataset.wired) return;
+    fig.dataset.wired = '1';
+    let els = $$('[data-step]', fig);
+    if (!els.length) {
+      els = $$('.dg-flow > li, .dg-chain .row-ch > *, .cycle .node, .dg-layer, .dg-col, .dg-pairs .pr, .dg-chip', fig);
+      els.forEach((e, i) => { e.dataset.step = i + 1; });
+    }
+    const caps = $$('.dg-caps > span', fig);
+    const total = Math.max(...els.map((e) => Number(e.dataset.step)));
+    const cap = $('.cap', fig), cnt = $('.st span', fig), prev = $('[data-prev]', fig), next = $('[data-next]', fig);
+    const cumulative = !!$('svg [data-step]', fig);
+    let k = 1;
+    const show = () => {
+      els.forEach((e) => { const s = Number(e.dataset.step); e.classList.toggle('off', s > k); e.classList.toggle('now', !cumulative && s === k && total > 1); });
+      const el = els.find((e) => Number(e.dataset.step) === k);
+      cap.innerHTML = caps[k - 1]?.innerHTML || esc(el ? ([...el.children].map((c) => c.textContent.trim()).filter(Boolean).join('، ') || el.textContent.trim()) : '');
+      cnt.textContent = `${k} / ${total}`;
+      prev.disabled = k <= 1;
+      next.textContent = k >= total ? 'من البداية' : 'التالي';
+    };
+    prev.onclick = () => { if (k > 1) { k--; show(); } };
+    next.onclick = () => { k = k >= total ? 1 : k + 1; show(); };
+    show();
+  });
 }
 
 // اتجاه نص «لغة الامتحان»: العربية من اليمين، والباقي من اليسار
@@ -892,52 +925,59 @@ function viewLessonCore(view, { meta, m, st, L, lid, head }) {
   const C = L.core;
   const B = L.brief || {};
   const exDir = langDir(L.module);
+  const exLang = ({ EN: 'en', FR: 'fr', AR: 'ar' })[DATA.byId[L.module]?.paperLang] || 'en';
+  const exK = exLang === 'ar' ? 'اكتبها في الامتحان' : exLang === 'fr' ? 'اكتبها في الامتحان (بالفرنسية)' : 'اكتبها في الامتحان (بالإنجليزية)';
   const mast = lessonMastery({ ...meta, qcount: meta.qcount || L.check.length });
+  const LN = L.n ?? meta.n;
   // الجزء المعروض: مفتاح خاص بهذا الشكل حتى لا يلمس اختيار التبويب في الشكل القديم (lessonTab)
   let part = st.settings.lessonPart === 'quick' ? 'quick' : 'learn';
+  const terms = C.parts.flatMap((p) => p.sections);
+  // المصطلح: الاسم ← تعريف عربي قصير ← جواب الامتحان على ورقة مسطرة ← الرسم
+  const body = (x) => `${x.def || x.pts ? `<div class="lc-d">${x.def ? `<p>${mdi(x.def)}</p>` : ''}${x.pts ? `<ul>${x.pts.map((p) => `<li>${mdi(p)}</li>`).join('')}</ul>` : ''}</div>` : ''}
+      ${x.md ? `<div class="lc-d"><div class="prose">${md(x.md)}</div></div>` : ''}
+      ${x.guard ? `<div class="lc-guard"><b>${esc(x.guard.t || 'الدفاع')}</b><ul>${x.guard.items.map((g) => `<li>${mdi(g)}</li>`).join('')}</ul></div>` : ''}
+      ${x.exam ? `<span class="lc-exk">${exK}</span><div class="lc-ex" dir="${exDir}" lang="${exLang}">${md(x.exam)}</div>` : ''}`;
   let n = 0;
-  const map = C.parts.map((p, pi) => `<li class="pt">${esc(PART_K[pi] || '')}: ${mdi(p.title)}</li>${p.sections.map((x) => { n++; return `<li><a href="#cs-${n}" data-cs="${n}"><span class="n">${n}</span><span>${mdi(x.h)}</span></a></li>`; }).join('')}`).join('');
-  n = 0;
   const learn = `<div class="stack-lg" id="lc-learn"${part === 'learn' ? '' : ' hidden'}>
-    <p class="lc-hook"><span class="k">سؤال الدرس</span>${mdi(C.hook)}</p>
-    <details class="lc-map"><summary><span>خريطة الدرس: ${C.parts.reduce((a, p) => a + p.sections.length, 0)} أفكار متسلسلة</span><span class="chev">عرض</span></summary><ol>${map}</ol></details>
-    ${C.parts.map((p, pi) => `<section class="stack-lg" aria-labelledby="lp-${pi}">
-      <header class="lc-part"><span class="k">${esc(PART_K[pi] || '')}</span><h2 id="lp-${pi}">${mdi(p.title)}</h2></header>
-      ${p.sections.map((x) => { n++; return `<article class="lc-sec" id="cs-${n}" aria-labelledby="ch-${n}">
-        <h3 id="ch-${n}"><span class="n">${String(n).padStart(2, '0')}</span><span>${mdi(x.h)}</span></h3>
-        <div class="prose">${md(x.md)}</div>
+    <ol class="lc-toc">${C.parts.map((p, pi) => `<li><button type="button" data-go="lp-${pi}">${mdi(p.title)}</button></li>`).join('')}<li><button type="button" data-go-quick="q-terms">كل مصطلحات الدرس</button></li>${L.check.length ? '<li><button type="button" data-go-quick="q-q">أسئلة الأستاذ</button></li>' : ''}</ol>
+    ${C.parts.map((p, pi) => `<section aria-labelledby="lp-${pi}h">
+      <header class="lc-part" id="lp-${pi}"><h2 id="lp-${pi}h">${mdi(p.title)}</h2>${p.sub ? `<p>${mdi(p.sub)}</p>` : ''}</header>
+      ${p.sections.map((x) => { n++; return `<article class="lc-t${x.atk ? ' atk' : ''}${x.v ? ' has-v' : ''}" id="cs-${n}" aria-labelledby="ch-${n}">
+        <div class="stack">
+          <div><h3 id="ch-${n}"><span class="num">${LN}.${n}</span> ${mdi(x.h)}</h3>
+          ${x.en ? `<div class="lc-en" lang="en">${esc(x.en)}</div>` : ''}${x.past ? `<div class="lc-past">${esc(x.past)}</div>` : ''}</div>
+          ${body(x)}
+        </div>
         ${x.v ? diagram(x.v) : ''}
         ${x.recall ? `<div class="lc-recall"><span class="k">توقّف وتذكّر</span><div class="q">${mdi(x.recall.q)}</div><button type="button" data-reveal>أظهر الجواب</button><div class="a prose small" hidden>${md(x.recall.a)}</div></div>` : ''}
       </article>`; }).join('')}
     </section>`).join('')}
-    <div class="lc-next"><b>أنهيت الدرس</b><p>الآن ثبّته في ${C.quickMinutes || 8} دقائق: النقاط التي تُحفظ، الفخاخ، وتمارين قصيرة.</p><button class="btn btn-primary btn-block" type="button" data-part="quick">انتقل إلى المراجعة السريعة</button></div>
+    <div class="lc-next"><b>أنهيت الدرس</b><p>الآن راجعه في ${C.quickMinutes || 8} دقائق: كل المصطلحات بأسمائها فقط، ثم أسئلة الأستاذ.</p><button class="btn btn-primary btn-block" type="button" data-part="quick">انتقل إلى المراجعة السريعة</button></div>
   </div>`;
 
   const Q = C.quick || {};
-  const stars = L.memorize.filter((x) => x.star).length;
   const quick = `<div class="stack-lg" id="lc-quick"${part === 'quick' ? '' : ' hidden'}>
-    ${B.idea ? `<section class="brief-idea"><span class="brief-k">الدرس في سطرين</span><div class="prose">${md(B.idea)}</div></section>` : ''}
-    <section class="stack" aria-labelledby="q-mem"><div class="lc-qh"><h2 id="q-mem">ما يجب حفظه</h2><span class="xsmall">${L.memorize.length} نقطة${stars ? `، ⭐ ${stars} جاءت في امتحان` : ''}</span></div>
-      <ol class="lc-pts">${L.memorize.map((x) => `<li class="${x.star ? 'star' : ''}"><span class="t">${x.star ? '<span class="s" aria-label="جاءت في امتحان">⭐</span>' : ''}<span>${mdi(x.title)}</span></span><div class="prose">${md(x.remember)}</div>
-        <details><summary>الجملة الجاهزة للامتحان</summary><div class="exam-line" dir="${exDir}">${md(x.exam)}</div></details></li>`).join('')}</ol></section>
-    ${(Q.formulas || []).length ? `<section class="stack" aria-labelledby="q-f"><div class="lc-qh"><h2 id="q-f">القانون</h2></div>${Q.formulas.map((f) => diagram({ kind: 'formula', ...f })).join('')}</section>` : ''}
-    ${(B.traps || []).length ? `<section class="stack-sm" aria-labelledby="q-t"><div class="lc-qh"><h2 id="q-t">فخاخ الامتحان</h2></div>${B.traps.map((x) => `<div class="pitfall">${ICON.alert}<div>${mdi(x)}</div></div>`).join('')}</section>` : ''}
-    ${(Q.interact || []).length ? `<section class="stack" aria-labelledby="q-x"><div class="lc-qh"><h2 id="q-x">تمرّن بسرعة</h2><span class="xsmall">بلا علامات: للتذكّر فقط</span></div>${Q.interact.map((_, i) => `<div class="ix" data-ix="${i}"></div>`).join('')}</section>` : ''}
-    ${L.check.length ? `<section class="stack" aria-labelledby="q-q"><div class="lc-qh"><h2 id="q-q">اختبر نفسك</h2><span class="xsmall">${L.check.length} سؤالاً، تُحسب في جاهزيتك</span></div><div id="lesson-quiz"><button class="btn btn-secondary btn-block" id="quiz-start">ابدأ الأسئلة</button></div></section>` : ''}
-    <section class="stack" aria-labelledby="q-c"><div class="lc-qh"><h2 id="q-c">بطاقات</h2><span class="xsmall">${L.flashcards.length} بطاقة</span></div><div id="lesson-deck"></div></section>
+    <section aria-labelledby="q-terms"><header class="lc-qh"><h2 id="q-terms">كل مصطلحات الدرس</h2><p>الاسم فقط. تذكّر الجواب، ثم اضغط لترى إن كنت محقاً.</p></header>
+      <div class="lc-lis">${terms.map((x, i) => `<details class="lc-li"><summary><span class="num">${LN}.${i + 1}</span><span>${x.en ? `<b lang="en">${esc(x.en)}</b><span class="ar2">${mdi(x.h)}</span>` : `<b>${mdi(x.h)}</b>`}${x.past ? `<span class="st">${esc(x.past)}</span>` : ''}</span></summary><div>${body(x)}${x.hook ? `<span class="lc-hookline">للحفظ: ${mdi(x.hook)}</span>` : ''}</div></details>`).join('')}</div></section>
+    ${(Q.formulas || []).length ? `<section class="stack" aria-labelledby="q-f"><header class="lc-qh"><h2 id="q-f">القانون</h2></header>${Q.formulas.map((f) => diagram({ kind: 'formula', ...f })).join('')}</section>` : ''}
+    ${(B.traps || []).length ? `<section class="stack-sm" aria-labelledby="q-t"><header class="lc-qh"><h2 id="q-t">فخاخ الامتحان</h2></header>${B.traps.map((x) => `<div class="pitfall">${ICON.alert}<div>${mdi(x)}</div></div>`).join('')}</section>` : ''}
+    ${(Q.interact || []).length ? `<section class="stack" aria-labelledby="q-x"><header class="lc-qh"><h2 id="q-x">تمرّن بسرعة</h2><p>بلا علامات: للتذكّر فقط.</p></header>${Q.interact.map((_, i) => `<div class="ix" data-ix="${i}"></div>`).join('')}</section>` : ''}
+    ${L.check.length ? `<section class="stack" aria-labelledby="q-q"><header class="lc-qh"><h2 id="q-q">أسئلة الأستاذ</h2><p>${L.check.length} سؤالاً بأسلوب امتحانه، تُحسب في جاهزيتك.</p></header><div id="lesson-quiz"><button class="btn btn-primary btn-block" id="quiz-start">ابدأ الأسئلة</button></div></section>` : ''}
+    <section class="stack" aria-labelledby="q-c"><header class="lc-qh"><h2 id="q-c">بطاقات</h2><p>${L.flashcards.length} بطاقة.</p></header><div id="lesson-deck"></div></section>
     <details class="qa"><summary><span>الكلمات المفتاحية وقائمة التغطية</span><span class="chev">عرض</span></summary><div class="ans stack">
       <div class="kw">${L.keywords.map((k) => `<div class="term">${esc(k.term ?? k.t)}</div><div>${mdi(k.ar ?? k.d)}</div>`).join('')}</div>
       <ul class="cover">${L.coverage.map((c) => `<li><span class="st${c.ok ? '' : ' no'}">${c.ok ? '✓' : '!'}</span><div class="stack-sm" style="gap:0"><span>${c.star ? '⭐ ' : ''}${esc(c.src)}</span><span class="xsmall muted">${esc(c.where)}</span></div></li>`).join('')}</ul></div></details>
     ${L.sourceNotes?.length ? `<section class="card quiet stack-sm"><b class="small">ملاحظات على المصدر</b><ul class="small">${L.sourceNotes.map((x) => `<li>${mdi(x)}</li>`).join('')}</ul></section>` : ''}
   </div>`;
 
-  view.innerHTML = `<div class="lc-progress" aria-hidden="true"><span></span></div>${head}
+  const top = head.replace('<div class="page-head">', '<div class="page-head lc-top">').replace(/<\/div>\s*$/, `${C.hook ? `<p class="lc-hook">${mdi(C.hook)}</p>` : ''}</div>`);
+  view.innerHTML = `<div class="lc-progress" aria-hidden="true"><span></span></div>${top}
   <div class="stack-lg">
     <div class="stack">
       ${meta.scope === 'out' ? `<div class="note">${esc(meta.why || 'خارج الامتحان')}. للفهم فقط: لا يدخل الجدول ولا الامتحانات المقترحة.</div>` : ''}
       ${L.pastExamNote ? `<div class="note">${mdi(L.pastExamNote)}</div>` : ''}
       <div class="card tight stack-sm"><div class="between small"><span>إتقانك (من إجاباتك)</span><span dir="ltr">${mast.correct} / ${Math.max(meta.qcount || 0, mast.seen)}</span></div>${bar(mast.value)}</div>
-      <div class="lc-tabs" role="group" aria-label="جزء الدرس"><button type="button" data-part="learn" aria-pressed="${part === 'learn'}">الدرس<small>${C.minutes} دقيقة، بالمخططات</small></button><button type="button" data-part="quick" aria-pressed="${part === 'quick'}">مراجعة سريعة<small>قبل الامتحان</small></button></div>
+      <div class="lc-tabs" role="group" aria-label="جزء الدرس"><button type="button" data-part="learn" aria-pressed="${part === 'learn'}">الدرس<small>${terms.length} مصطلحاً بالرسم</small></button><button type="button" data-part="quick" aria-pressed="${part === 'quick'}">مراجعة سريعة<small>قبل الامتحان</small></button></div>
     </div>
     ${learn}
     ${quick}
@@ -953,7 +993,8 @@ function viewLessonCore(view, { meta, m, st, L, lid, head }) {
   };
   $$('[data-part]', view).forEach((b) => { b.onclick = () => setPart(b.dataset.part); });
   $$('[data-reveal]', view).forEach((b) => { b.onclick = () => { const a = b.nextElementSibling; a.hidden = !a.hidden; b.textContent = a.hidden ? 'أظهر الجواب' : 'أخفِ الجواب'; }; });
-  $$('[data-cs]', view).forEach((a) => { a.onclick = (e) => { e.preventDefault(); document.getElementById(`cs-${a.dataset.cs}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+  $$('[data-go]', view).forEach((a) => { a.onclick = () => document.getElementById(a.dataset.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $$('[data-go-quick]', view).forEach((a) => { a.onclick = () => { setPart('quick'); setTimeout(() => document.getElementById(a.dataset.goQuick)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }; });
   (Q.interact || []).forEach((it, i) => { const box = $(`[data-ix="${i}"]`, view); if (box) (it.kind === 'order' ? ixOrder : ixMatch)(box, it, i); });
   // شريط تقدّم القراءة في الأعلى
   const pb = $('.lc-progress span', view);
