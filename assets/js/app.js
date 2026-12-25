@@ -827,6 +827,7 @@ function wirePlay(root) {
       els = $$('.dg-flow > li, .dg-chain .row-ch > *, .cycle .node, .dg-layer, .dg-col, .dg-pairs .pr, .dg-chip', fig);
       els.forEach((e, i) => { e.dataset.step = i + 1; });
     }
+    if (els.length < 2) { $('.dg-ui', fig)?.remove(); $('.dg-caps', fig)?.remove(); fig.removeAttribute('data-play'); return; }  // رسم بلا خطوات: يظهر كاملاً
     const caps = $$('.dg-caps > span', fig);
     const total = Math.max(...els.map((e) => Number(e.dataset.step)));
     const cap = $('.cap', fig), cnt = $('.st span', fig), prev = $('[data-prev]', fig), next = $('[data-next]', fig);
@@ -2013,6 +2014,20 @@ function boot() {
   });
   // صورة الحساب في الشريط العلوي: تظهر بعد الدخول، مع نقطة خضراء إذا كان آخر حفظ ناجحاً
   const ab = $('#acct-btn');
+  // الصورة تُرسم مرة واحدة لكل رابط (لا نعيد تحميلها مع كل حفظ)، ونحفظ نسخة صغيرة محلياً لتظهر بلا إنترنت.
+  // rp.avatar ليس جزءاً من حالة التقدّم.
+  let avKey = null;
+  const avCache = () => { try { return JSON.parse(localStorage.getItem('rp.avatar') || 'null'); } catch { return null; } };
+  const keepAvatar = (url) => {
+    const c = avCache();
+    if (c && c.url === url && c.data) return;
+    fetch(url, { referrerPolicy: 'no-referrer', mode: 'cors', credentials: 'omit' }).then((r) => r.ok ? r.blob() : null).then((b) => {
+      if (!b || b.size > 60000) return;
+      const fr = new FileReader();
+      fr.onload = () => { try { localStorage.setItem('rp.avatar', JSON.stringify({ url, data: fr.result })); } catch {} };
+      fr.readAsDataURL(b);
+    }).catch(() => {});
+  };
   const drawAvatar = (s) => {
     if (!ab) return;
     ab.hidden = !s.enabled || !s.ready;
@@ -2020,10 +2035,26 @@ function boot() {
     ab.classList.toggle('err', !!(s.user && s.lastError));
     if (s.user) {
       const ini = esc((s.user.name || s.user.email || '?').trim().charAt(0).toUpperCase());
-      ab.innerHTML = `${s.user.photo ? `<img src="${esc(s.user.photo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="ini">${ini}</span><span class="ok"></span>`;
+      const key = `${s.user.photo || ''}|${ini}`;
+      if (key !== avKey) {
+        avKey = key;
+        const c = avCache();
+        const src = s.user.photo ? ((c && c.url === s.user.photo && c.data) || s.user.photo) : '';
+        ab.innerHTML = `${src ? `<img alt="" referrerpolicy="no-referrer" decoding="async">` : ''}<span class="ini">${ini}</span><span class="ok"></span>`;
+        const im = ab.querySelector('img');
+        if (im) {
+          im.onerror = () => {
+            // الرابط المحفوظ فشل: جرّب الرابط الأصلي مرة واحدة، وإلا يبقى الحرف الأول
+            if (im.dataset.tried !== '1' && src !== s.user.photo) { im.dataset.tried = '1'; im.src = s.user.photo; } else im.remove();
+          };
+          im.src = src;
+          if (src === s.user.photo) keepAvatar(s.user.photo);
+        }
+      }
       ab.title = s.lastError ? s.lastError : `متصل: ${s.user.email || s.user.name || ''}. تقدّمك يُحفظ في حسابك.`;
       ab.setAttribute('aria-label', ab.title);
     } else {
+      avKey = null;
       ab.innerHTML = ICON.cloud;
       ab.title = 'ادخل بحساب Google ليُحفظ تقدّمك';
       ab.setAttribute('aria-label', ab.title);

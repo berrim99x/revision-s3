@@ -571,5 +571,269 @@
     "md": "السحابة مركزية، مرنة، وتتوسع بسهولة. والضباب fog موزّع على الحافة عند البوابات الذكية، فالتأخير أقل، ويضيف معالجة أولية وتخزيناً وأمناً قرب الأجهزة."
    }
   ]
+ },
+ "core": {
+  "minutes": 20,
+  "hook": "كل المقياس مبني على هذا الدرس: ما هو «الشيء»، ممّ يتكوّن، وأين تقع الشبكة بين الطبقات. وفي امتحان 2025/26 جاء سؤال QCM 7 «IoT devices can be» من التصميم المادي هنا.",
+  "parts": [
+   {
+    "title": "ما هو IoT؟",
+    "sub": "التعريف أولاً، ثم «الشيء الذكي»، ثم الخصائص.",
+    "sections": [
+     {
+      "h": "تعريف IoT",
+      "en": "Internet of Things",
+      "mem": true,
+      "def": "شبكة تربط أشياء لها هوية فريدة بالإنترنت. تستشعر وتتصرف، وتتبادل البيانات بأقل تدخل بشري.",
+      "pts": [
+       "لا يوجد تعريف واحد. **IEEE:** أشياء لها هوية فريدة، نجمع معلومات عنها ونغيّر حالتها من أي مكان وفي أي وقت.",
+       "**ITU (Y.2060):** بنية تحتية عالمية تربط أشياء مادية وافتراضية بتقنيات اتصال متوافقة (interoperable).",
+       "**Cisco:** حساسات على أشياء تعطي بيانات، تُحلَّل وتطلق أفعالاً آلية.",
+       "الشعار: «anything, anytime, anywhere». والمصطلح من Kevin Ashton سنة 1999."
+      ],
+      "keep": "==هوية فريدة + اتصال بالإنترنت + استشعار وتشغيل + بأقل تدخل بشري==.",
+      "hook": "هوية + إنترنت + استشعار + بلا إنسان."
+     },
+     {
+      "h": "الشيء الذكي والبيئة الذكية",
+      "en": "Smart object, smart environment",
+      "link": "التعريف يتكلم عن «أشياء». فما الذي يجعل الشيء ذكياً؟",
+      "def": "الشيء الذكي شيء مادي فيه معالجة وحساسات وتخزين وشبكة، وله هوية رقمية فريدة.",
+      "pts": [
+       "أمثلة: إضاءة، باب، ثلاجة، وأيضاً هاتف، حساس، actuator، بطاقة RFID.",
+       "**البيئة الذكية** = مكان عادي + حساسات ومشغلات وشاشات وحوسبة وشبكة، فيصبح سلوكه ذكياً."
+      ],
+      "ex": "في البيت الذكي: حساس حركة يكتشفك، فيشتعل الضوء وحده، وWi-Fi أو ZigBee يربط الكل."
+     },
+     {
+      "h": "خصائص IoT",
+      "en": "IoT characteristics",
+      "mem": true,
+      "def": "اثنتا عشرة خاصية، وأهمها التي تميّز IoT عن الإنترنت العادي.",
+      "pts": [
+       "**يتكيف ويضبط نفسه:** dynamic & self-adapting، self-configuring.",
+       "**يتكلم لغات متوافقة:** interoperable communication protocols.",
+       "**له اسم:** unique identity، ومندمج في شبكة المعلومات.",
+       "**متصل دائماً:** ubiquitous connectivity، interconnectivity.",
+       "**مختلف ومتغير:** heterogeneity، dynamic changes (نشط أو خامل، يتصل أو ينقطع).",
+       "**كثير جداً:** enormous scale، وهو شبكة الجيل القادم NGN."
+      ],
+      "keep": "==تكيف ذاتي، ضبط ذاتي، بروتوكولات متوافقة، هوية فريدة، تنوع، تغير، حجم هائل==.",
+      "hook": "يتكيف، يضبط نفسه، يتكلم لغات كثيرة، له اسم، مختلف، متغير، وكثير جداً."
+     }
+    ]
+   },
+   {
+    "title": "ممّ يتكوّن IoT؟",
+    "sub": "العناصر، ثم مكونات الجهاز، ثم الطبقات.",
+    "sections": [
+     {
+      "h": "عناصر IoT الستة",
+      "en": "IoT elements",
+      "mem": true,
+      "def": "ستة عناصر يحتاجها أي نظام IoT، بالترتيب من «أعرف الشيء» إلى «أفهم بياناته».",
+      "v": {
+       "kind": "pairs",
+       "title": "العنصر ← مثال",
+       "play": true,
+       "items": [
+        {
+         "a": "Identification",
+         "b": "هوية وعنوان: IPv6 هو الأنسب"
+        },
+        {
+         "a": "Sensing",
+         "b": "حساسات ترسل البيانات للسحابة"
+        },
+        {
+         "a": "Communication",
+         "b": "NFC، Wi-Fi، RFID، Bluetooth، LTE"
+        },
+        {
+         "a": "Computation",
+         "b": "MCU، Arduino، Raspberry Pi، Contiki"
+        },
+        {
+         "a": "Services",
+         "b": "هوية، تجميع، تعاون، انتشار"
+        },
+        {
+         "a": "Semantic",
+         "b": "استخراج المعنى: OWL، RDF"
+        }
+       ]
+      },
+      "keep": "==Identification، Sensing، Communication، Computation، Services، Semantic==.",
+      "hook": "أعرّف، أستشعر، أتصل، أحسب، أخدم، أفهم."
+     },
+     {
+      "h": "التصميم المادي",
+      "en": "Physical design",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "link": "العناصر عامة. أما داخل الجهاز نفسه فهناك أربعة مكونات.",
+      "def": "أربعة مكونات تجعل الشيء ذكياً ومتصلاً.",
+      "v": {
+       "kind": "pairs",
+       "title": "المكوّن ← دوره",
+       "play": true,
+       "items": [
+        {
+         "a": "Sensor",
+         "b": "يحوّل مثيراً إلى إشارة كهربائية"
+        },
+        {
+         "a": "Actuator",
+         "b": "ينفذ فعلاً مادياً: طاقة ← حركة"
+        },
+        {
+         "a": "Controller (MCU)",
+         "b": "معالج + ذاكرة + منافذ I/O"
+        },
+        {
+         "a": "Communicator",
+         "b": "راديو منخفض الطاقة نحو البوابة"
+        }
+       ]
+      },
+      "guard": {
+       "t": "سؤال الامتحان",
+       "items": [
+        "«IoT devices can be»: الصحيح ==controllers and actuators، sensors، gateways==.",
+        "و**switches** ليست من أجهزة IoT في الدرس."
+       ]
+      },
+      "keep": "==Sensor، Actuator، Controller، Communicator==.",
+      "hook": "يحس، يتحرك، يفكر، يتكلم."
+     },
+     {
+      "h": "المعمارية ذات الطبقات الثلاث",
+      "en": "3-layer architecture",
+      "mem": true,
+      "link": "كيف ترتب هذه الأجهزة في نظام كامل؟ في طبقات.",
+      "def": "لا توجد معمارية مرجعية واحدة مقبولة عالمياً، والأشهر هي ثلاث طبقات.",
+      "v": {
+       "kind": "flow",
+       "title": "معمارية IoT ذات الطبقات الثلاث (الشريحة 43)",
+       "items": [
+        {
+         "t": "Perception layer",
+         "d": "RFID, barcode, GPS, sensors"
+        },
+        {
+         "t": "Network layer",
+         "d": "3G, Wi-Fi, Bluetooth, ZigBee"
+        },
+        {
+         "t": "Application layer",
+         "d": "smart city, e-health, industry"
+        }
+       ],
+       "play": true
+      },
+      "pts": [
+       "**Perception** تجمع البيانات من العالم المادي (الحواس)، **Network** تنقلها، **Application** تقدم الخدمة للمجتمع والصناعة.",
+       "**IEEE P2413** معمارية من 3 طبقات أيضاً."
+      ],
+      "keep": "==Perception ← Network ← Application==.",
+      "hook": "أحس ← أنقل ← أستعمل."
+     },
+     {
+      "h": "نموذج ITU-T Y.2060",
+      "en": "ITU reference model",
+      "def": "أربع طبقات، ومعها قدرتان تغطيان كل الطبقات: الإدارة والأمن.",
+      "v": {
+       "kind": "flow",
+       "title": "نموذج ITU-T Y.2060 (الشريحتان 38–39) + Management و Security على كل الطبقات",
+       "items": [
+        {
+         "t": "Application layer",
+         "d": "e-health, e-governance, smart city"
+        },
+        {
+         "t": "Service & application support",
+         "d": "generic + specific support"
+        },
+        {
+         "t": "Network layer",
+         "d": "connectivity, routing, mobility"
+        },
+        {
+         "t": "Device layer",
+         "d": "devices, gateways, protocol translation"
+        }
+       ],
+       "play": true
+      },
+      "keep": "==Application، Service support، Network، Device + Management و Security==.",
+      "hook": "4 طوابق + حارس + مدير."
+     },
+     {
+      "h": "السحابة والضباب",
+      "en": "Cloud vs Fog computing",
+      "def": "السحابة تعالج مركزياً وبعيداً. الضباب يعالج قريباً من الأجهزة، على الحافة والبوابات.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Cloud",
+         "items": [
+          "معالجة مركزية",
+          "مرونة وقابلية توسع",
+          "بعيدة عن الأجهزة"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Fog",
+         "items": [
+          "معالجة موزعة على الحافة",
+          "تأخير أقل",
+          "بوابات ذكية تعالج أولياً"
+         ],
+         "tone": "green"
+        }
+       ]
+      },
+      "keep": "==السحابة بعيدة وكبيرة، الضباب قريب وسريع==."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "match",
+     "title": "صِل المكوّن بدوره",
+     "pairs": [
+      [
+       "Sensor",
+       "يحس"
+      ],
+      [
+       "Actuator",
+       "يتحرك"
+      ],
+      [
+       "Controller",
+       "يفكر"
+      ],
+      [
+       "Communicator",
+       "يتكلم"
+      ]
+     ]
+    },
+    {
+     "kind": "order",
+     "title": "رتّب الطبقات الثلاث من الأسفل",
+     "items": [
+      "Perception",
+      "Network",
+      "Application"
+     ]
+    }
+   ]
+  }
  }
 }
