@@ -601,5 +601,194 @@
     "md": "التفويض يكون **في الخادم**، وفحوص التطبيق راحة فقط. فزر مخفي في التطبيق مع endpoint بلا فحص يعني ثغرة."
    }
   ]
+ },
+ "core": {
+  "minutes": 16,
+  "hook": "جلسة أمن تطبيقات الهاتف ليست في برنامج الامتحان. لكن الفكرة بسيطة ومفيدة: الهاتف هو جهاز التحكم في أجهزة IoT، فإذا سقط سقطت معه.",
+  "parts": [
+   {
+    "title": "إدارة الهاتف",
+    "sub": "السياسة ثم التنفيذ.",
+    "sections": [
+     {
+      "h": "استراتيجية أمن الهاتف",
+      "en": "Mobile Security Strategy (MSS), BYOD",
+      "def": "طبقة السياسة: متطلبات الامتثال، وتقييم المخاطر، وسياسة الاستعمال.",
+      "v": {
+       "kind": "flow",
+       "title": "MSS يقرر و MSM ينفذ",
+       "items": [
+        {
+         "t": "MSS",
+         "d": "compliance, risk assessment, usage policy"
+        },
+        {
+         "t": "MSM / MDM",
+         "d": "push configuration, detect jailbreak"
+        },
+        {
+         "t": "Enforcement",
+         "d": "remote wipe, revocation, geofencing"
+        },
+        {
+         "t": "Compliance state",
+         "d": "continuously re-evaluated"
+        },
+        {
+         "t": "↺ MSS",
+         "d": "ثم تتكرر الدورة"
+        }
+       ]
+      },
+      "pts": [
+       "**BYOD:** يقلل كلفة العتاد، لكنه يصعّب فرض الضوابط ويثير خصوصية الموظف."
+      ],
+      "ex": "أكبر خطر في مصنع: هواتف الفنيين الشخصية على نفس Wi-Fi الذي يحمل حركة التحكم.",
+      "keep": "==MSS يقرر، MSM ينفذ==."
+     },
+     {
+      "h": "إدارة أمن الهاتف",
+      "en": "Mobile Security Management (MSM / MDM)",
+      "mem": true,
+      "def": "الضوابط التقنية التي تطبقها المنظمة على الهواتف التي تديرها.",
+      "pts": [
+       "**Remote wipe:** مسح الهاتف الضائع، أو التطبيق المُدار فقط (selective wipe).",
+       "**Access tracking:** جرد حي لكل جهاز وحالته، وسحب الوصول عند المخالفة.",
+       "**Geofencing:** أوامر الإعداد داخل حدود المنشأة فقط، مع العلم أن الموقع يمكن تزويره."
+      ],
+      "keep": "==امسح، اسحب، سيّج==."
+     },
+     {
+      "h": "التخزين الآمن",
+      "en": "Android Keystore, iOS Keychain",
+      "mem": true,
+      "def": "المفاتيح والاعتمادات تُحفظ في تخزين مدعوم بالعتاد، فلا تُستخرج.",
+      "pts": [
+       "**نتيجة متكررة:** tokens الأجهزة أو اعتمادات Wi-Fi في تخزين غير مشفر.",
+       "**«الـ sandbox يكفي»؟ لا:** يحمي من التطبيقات الأخرى فقط، لا من الوصول الفيزيائي."
+      ],
+      "keep": "==الخزنة العتادية، لا الدرج العادي==."
+     }
+    ]
+   },
+   {
+    "title": "التطوير والاختبار",
+    "sub": "الأمن من البداية، ثم الفحص.",
+    "sections": [
+     {
+      "h": "الأمن من البداية",
+      "en": "Shift-left, OWASP MASVS / MASTG",
+      "def": "دمج الأمن في كل مراحل التطوير، لا كبوابة أخيرة قبل الإصدار.",
+      "pts": [
+       "**MASVS:** متطلبات أمن قابلة للاختبار. و **MASTG:** منهج اختبارها.",
+       "**Threat modeling قبل الكود:** كيف يصادق التطبيق الأجهزة؟ ماذا يخزن؟"
+      ],
+      "keep": "==حرّك الأمن لليسار: من الآخر إلى الأول==."
+     },
+     {
+      "h": "أدوات الاختبار",
+      "en": "Static, dynamic, network, binary",
+      "mem": true,
+      "def": "أربع تقنيات متكاملة.",
+      "v": {
+       "kind": "flow",
+       "title": "خط اختبار تطبيق الهاتف (الشكل 2)",
+       "items": [
+        {
+         "t": "Static analysis",
+         "d": "APKTool, JADX: no execution"
+        },
+        {
+         "t": "Dynamic analysis",
+         "d": "Frida, MobSF: live behaviour"
+        },
+        {
+         "t": "Network analysis",
+         "d": "Burp Suite, Charles: TLS pinning"
+        },
+        {
+         "t": "Binary analysis",
+         "d": "Ghidra: native code, obfuscation"
+        }
+       ]
+      },
+      "pts": [
+       "**Static:** APKTool و JADX.",
+       "**Dynamic:** Frida.",
+       "**Network:** Burp Suite.",
+       "**Binary:** Ghidra.",
+       "**MobSF** يؤتمت static و dynamic."
+      ],
+      "keep": "==افكك، شغّل، اعترض، اقلب العكس==."
+     },
+     {
+      "h": "تثبيت الشهادة",
+      "en": "Certificate pinning",
+      "def": "التطبيق يقارن شهادة الخادم بقيمة مدمجة فيه، لا بأي شهادة موقعة.",
+      "pts": [
+       "**الثمن:** إذا انتهت الشهادة المثبتة بلا تحديث، يرفض التطبيق خادمه الشرعي.",
+       "**لا تضع شهادة الـ proxy على هاتفك الشخصي:** كل تطبيق سيثق بالاعتراض."
+      ],
+      "keep": "==تعرف بصمة بيتك، لا أي ختم رسمي==."
+     },
+     {
+      "h": "أمن الـ API",
+      "en": "Server-side authorization, rate limiting",
+      "mem": true,
+      "def": "العميل مدخل غير موثوق. كل خاصية أمنية تُفرض في الخادم.",
+      "ex": "زر «factory reset all devices» مخفي في التطبيق، لكن الـ endpoint لا يتحقق من الدور: أي مستخدم يرسل الطلب مباشرة.",
+      "pts": [
+       "**Rate limiting** ضد credential stuffing.",
+       "**الذكاء الاصطناعي:** نماذج ML تصنّف التطبيقات الخبيثة من خصائص static و dynamic."
+      ],
+      "keep": "==إخفاء الزر ليس قفلاً==."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "match",
+     "title": "صِل الأداة بفئتها",
+     "pairs": [
+      [
+       "APKTool",
+       "Static"
+      ],
+      [
+       "Frida",
+       "Dynamic"
+      ],
+      [
+       "Burp Suite",
+       "Network"
+      ],
+      [
+       "Ghidra",
+       "Binary"
+      ]
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل الضابط بمعناه",
+     "pairs": [
+      [
+       "Remote wipe",
+       "مسح الهاتف الضائع"
+      ],
+      [
+       "Geofencing",
+       "داخل حدود المنشأة"
+      ],
+      [
+       "Pinning",
+       "بصمة الخادم في التطبيق"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

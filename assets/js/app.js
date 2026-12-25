@@ -565,6 +565,15 @@ function renderStep(view, ctx, go) {
       <div class="stack-sm"><span class="small muted">كلمات ستقابلها</span><div class="chips">${(L.quick || []).map((k) => `<span class="badge badge-line" dir="ltr">${esc(k)}</span>`).join('')}</div></div>
       <div class="need-box"><h2>ستخرج من هذه الجلسة بـ</h2><ol>${L.memorize.map((x) => `<li>${esc(x.title)} <span class="badge badge-line">${esc(x.count)}</span></li>`).join('')}</ol></div>
     </div>${next('التالي: اقرأ وافهم')}`;
+  } else if (s.k === 'read' && L.core && skinLux() && lessonMeta(L.id)?.scope !== 'prep') {
+    // نفس درس «الدفتر» الذي تفتحه من المقاييس، مقسماً على أجزاء الجلسة
+    const parts = task.type === 'boost' ? 1 : (task.parts || 1), part = task.type === 'boost' ? 1 : (task.part || 1);
+    body = `<div class="stack-lg">
+      ${part === 1 && L.core.hook ? `<p class="lc-hook">${mdi(L.core.hook)}</p>` : ''}
+      ${parts > 1 ? `<div class="note">الجزء ${part} من ${parts} من الدرس.</div>` : ''}
+      ${coreChunk(L, part, parts)}
+      <a class="btn btn-ghost" href="#/l/${L.id}">افتح صفحة الدرس الكاملة</a>
+    </div>${next('أغلقت الدرس، التالي')}`;
   } else if (s.k === 'read') {
     const lvl = ctx.level;
     const text = task.type === 'boost' ? L.explain.simple : partSections(lvl === 'green' ? L.explain.deep : L.explain.simple, task.part || 1, task.parts || 1);
@@ -602,6 +611,7 @@ function renderStep(view, ctx, go) {
 
   const nb = $('[data-next]', view);
   if (nb) nb.onclick = () => go(ctx.step + 1);
+  $$('[data-reveal]', view).forEach((b) => { b.onclick = () => { const a = b.nextElementSibling; a.hidden = !a.hidden; b.textContent = a.hidden ? 'أظهر الجواب' : 'أخفِ الجواب'; }; });
 
   if (s.k === 'recall') {
     const ta = $('#recall', view);
@@ -932,6 +942,37 @@ function chanceBadge(l, long = false) {
   return long ? `<div class="chance ${cls}"><b>${t}</b><span>نصيبه من نقاط ${esc(c.basis)}${c.level === 'none' ? '. هذا لا يعني أنه لن يأتي' : ''}. تقدير وليس وعداً.</span></div>` : `<span class="badge chance-b ${cls}">${t}</span>`;
 }
 
+// مصطلح من الدرس (core): يُستعمل في صفحة الدرس وفي جلسة «ابدأ الآن» حتى يظهر نفس الدرس من المكانين
+const coreBody = (x) => `${x.def || x.pts ? `<div class="lc-d">${x.def ? `<p>${mdi(x.def)}</p>` : ''}${x.pts ? `<ul>${x.pts.map((p) => `<li>${mdi(p)}</li>`).join('')}</ul>` : ''}</div>` : ''}
+      ${x.md ? `<div class="lc-d"><div class="prose">${md(x.md)}</div></div>` : ''}
+      ${x.ex ? `<div class="lc-exm"><b>مثال</b><div class="prose">${md(x.ex)}</div></div>` : ''}
+      ${x.guard ? `<div class="lc-guard"><b>${esc(x.guard.t || 'الدفاع')}</b><ul>${x.guard.items.map((g) => `<li>${mdi(g)}</li>`).join('')}</ul></div>` : ''}
+`;
+const coreKeep = (x) => `${x.keep || x.hook ? `<div class="lc-keep"><b>احفظ</b>${x.keep ? `<div class="prose">${md(x.keep)}</div>` : ''}${x.hook ? `<span class="lc-hookline">حيلة للحفظ: ${mdi(x.hook)}</span>` : ''}</div>` : ''}`;
+const coreArticle = (x, LN, n) => `<article class="lc-t${x.atk ? ' atk' : ''}${x.v ? ' has-v' : ''}" id="cs-${n}" aria-labelledby="ch-${n}">
+        <div class="stack">
+          <div>${x.link ? `<p class="lc-link">${mdi(x.link)}</p>` : ''}<h3 id="ch-${n}"><span class="num">${LN}.${n}</span> ${mdi(x.h)} ${x.mem ? '<span class="lc-mem" title="يُحفظ">احفظ</span>' : ''}</h3>
+          ${x.en ? `<div class="lc-en" lang="en">${esc(x.en)}</div>` : ''}${x.past ? `<div class="lc-past">${esc(x.past)}</div>` : ''}</div>
+          ${coreBody(x)}
+        </div>
+        ${x.v ? diagram(x.v) : ''}
+        ${coreKeep(x)}
+        ${x.recall ? `<div class="lc-recall"><span class="k">توقّف وتذكّر</span><div class="q">${mdi(x.recall.q)}</div><button type="button" data-reveal>أظهر الجواب</button><div class="a prose small" hidden>${md(x.recall.a)}</div></div>` : ''}
+      </article>`;
+// جزء الجلسة من مصطلحات الدرس (نفس تقسيم الجلسات: الجزء part من parts)
+function coreChunk(L, part, parts) {
+  const all = L.core.parts.flatMap((p, pi) => p.sections.map((x) => ({ x, p, pi })));
+  const per = Math.ceil(all.length / parts);
+  const from = (part - 1) * per;
+  const LN = L.n ?? lessonMeta(L.id)?.n ?? '';
+  let last = -1;
+  return all.slice(from, from + per).map((o, i) => {
+    const h = o.pi !== last ? `<header class="lc-part"><h2>${mdi(o.p.title)}</h2>${o.p.sub ? `<p>${mdi(o.p.sub)}</p>` : ''}</header>` : '';
+    last = o.pi;
+    return h + coreArticle(o.x, LN, from + i + 1);
+  }).join('');
+}
+
 function viewLessonCore(view, { meta, m, st, L, lid, head }) {
   const C = L.core;
   const B = L.brief || {};
@@ -945,28 +986,13 @@ function viewLessonCore(view, { meta, m, st, L, lid, head }) {
   const terms = C.parts.flatMap((p) => p.sections);
   // المصطلح: الاسم ← تعريف عربي قصير ← جواب الامتحان على ورقة مسطرة ← الرسم
   // الفهم أولاً (تعريف بسيط، شرح بخطوات، مثال)، ثم «احفظ» منفصلة بوضوح عما يُفهم فقط
-  const body = (x) => `${x.def || x.pts ? `<div class="lc-d">${x.def ? `<p>${mdi(x.def)}</p>` : ''}${x.pts ? `<ul>${x.pts.map((p) => `<li>${mdi(p)}</li>`).join('')}</ul>` : ''}</div>` : ''}
-      ${x.md ? `<div class="lc-d"><div class="prose">${md(x.md)}</div></div>` : ''}
-      ${x.ex ? `<div class="lc-exm"><b>مثال</b><div class="prose">${md(x.ex)}</div></div>` : ''}
-      ${x.guard ? `<div class="lc-guard"><b>${esc(x.guard.t || 'الدفاع')}</b><ul>${x.guard.items.map((g) => `<li>${mdi(g)}</li>`).join('')}</ul></div>` : ''}
-`;
-  const keepBox = (x) => `${x.keep || x.hook ? `<div class="lc-keep"><b>احفظ</b>${x.keep ? `<div class="prose">${md(x.keep)}</div>` : ''}${x.hook ? `<span class="lc-hookline">حيلة للحفظ: ${mdi(x.hook)}</span>` : ''}</div>` : ''}`;
-  const memTag = (x) => (x.mem ? '<span class="lc-mem" title="يُحفظ">احفظ</span>' : '');
+  const body = coreBody, keepBox = coreKeep;
   let n = 0;
   const learn = `<div class="stack-lg" id="lc-learn"${part === 'learn' ? '' : ' hidden'}>
     <ol class="lc-toc">${C.parts.map((p, pi) => `<li><button type="button" data-go="lp-${pi}">${mdi(p.title)}</button></li>`).join('')}<li><button type="button" data-go-quick="q-terms">كل مصطلحات الدرس</button></li>${L.check.length ? '<li><button type="button" data-go-quick="q-q">أسئلة الأستاذ</button></li>' : ''}</ol>
     ${C.parts.map((p, pi) => `<section aria-labelledby="lp-${pi}h">
       <header class="lc-part" id="lp-${pi}"><h2 id="lp-${pi}h">${mdi(p.title)}</h2>${p.sub ? `<p>${mdi(p.sub)}</p>` : ''}</header>
-      ${p.sections.map((x) => { n++; return `<article class="lc-t${x.atk ? ' atk' : ''}${x.v ? ' has-v' : ''}" id="cs-${n}" aria-labelledby="ch-${n}">
-        <div class="stack">
-          <div>${x.link ? `<p class="lc-link">${mdi(x.link)}</p>` : ''}<h3 id="ch-${n}"><span class="num">${LN}.${n}</span> ${mdi(x.h)} ${memTag(x)}</h3>
-          ${x.en ? `<div class="lc-en" lang="en">${esc(x.en)}</div>` : ''}${x.past ? `<div class="lc-past">${esc(x.past)}</div>` : ''}</div>
-          ${body(x)}
-        </div>
-        ${x.v ? diagram(x.v) : ''}
-        ${keepBox(x)}
-        ${x.recall ? `<div class="lc-recall"><span class="k">توقّف وتذكّر</span><div class="q">${mdi(x.recall.q)}</div><button type="button" data-reveal>أظهر الجواب</button><div class="a prose small" hidden>${md(x.recall.a)}</div></div>` : ''}
-      </article>`; }).join('')}
+      ${p.sections.map((x) => { n++; return coreArticle(x, LN, n); }).join('')}
     </section>`).join('')}
     <div class="lc-next"><b>أنهيت الدرس</b><p>الآن راجعه في ${C.quickMinutes || 8} دقائق: كل المصطلحات بأسمائها فقط، ثم أسئلة الأستاذ.</p><button class="btn btn-primary btn-block" type="button" data-part="quick">انتقل إلى المراجعة السريعة</button></div>
   </div>`;

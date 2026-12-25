@@ -768,5 +768,315 @@
     "md": "في PoW النهائية **احتمالية**: أصعب مع كل كتلة لكنها ليست 100%. وفي PBFT و PoA **حتمية** بعد الـ commit. والمال والجسور يحتاجان نهائية مؤكدة. ولا آلية تتفوق في كل شيء."
    }
   ]
+ },
+ "core": {
+  "minutes": 22,
+  "hook": "الدرس 3 حمى المعاملة الواحدة. هذا الدرس يجيب عن سؤال أكبر: كيف تتفق شبكة فيها عقد كاذبة على نسخة واحدة من السجل؟ نبدأ بالنظرية (BFT و CAP)، ثم الآليات واحدة واحدة.",
+  "parts": [
+   {
+    "title": "النظرية",
+    "sub": "ماذا نطلب من الإجماع، وما حدوده.",
+    "sections": [
+     {
+      "h": "مسألة الإجماع",
+      "en": "Agreement, validity, termination",
+      "mem": true,
+      "def": "بروتوكول يجعل العقد الأمينة تتفق على قيمة واحدة، رغم وجود عقد بيزنطية تكذب وترسل رسائل متناقضة.",
+      "pts": [
+       "**Agreement:** كل العقد الأمينة تقرر نفس القيمة.",
+       "**Validity:** القيمة اقترحتها عقدة أمينة.",
+       "**Termination:** كل العقد الأمينة تقرر في وقت محدود."
+      ],
+      "keep": "==نفس القرار، قرار حقيقي، قرار ينتهي==."
+     },
+     {
+      "h": "الجنرالات البيزنطيون",
+      "en": "Byzantine generals, BFT",
+      "mem": true,
+      "def": "جنرالات يتواصلون برسل، وبعضهم خونة. الاتفاق ممكن إذا وفقط إذا كان الخونة أقل من الثلث.",
+      "v": {
+       "kind": "svg",
+       "caption": "الشكل 1 من الدرس، مسألة الجنرالات البيزنطيين: 4 أوفياء وخائن واحد. الإجماع ممكن إذا كان الخونة أقل من ثلث الكل",
+       "svg": "<svg viewBox=\"0 0 360 262\" role=\"img\" aria-label=\"Byzantine generals problem: five generals around a besieged city; four loyal generals send ATTACK, the traitor Gen. C sends RETREAT to some generals\" style=\"width:100%;max-width:440px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><line x1=\"180\" y1=\"26\" x2=\"180\" y2=\"128\" stroke=\"currentColor\" stroke-opacity=\".35\" stroke-width=\"1.5\"/><line x1=\"300\" y1=\"92\" x2=\"180\" y2=\"128\" stroke=\"currentColor\" stroke-opacity=\".35\" stroke-width=\"1.5\"/><line x1=\"262\" y1=\"210\" x2=\"180\" y2=\"128\" stroke=\"var(--bad)\" stroke-opacity=\".8\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><line x1=\"98\" y1=\"210\" x2=\"180\" y2=\"128\" stroke=\"currentColor\" stroke-opacity=\".35\" stroke-width=\"1.5\"/><line x1=\"60\" y1=\"92\" x2=\"180\" y2=\"128\" stroke=\"currentColor\" stroke-opacity=\".35\" stroke-width=\"1.5\"/><ellipse cx=\"180\" cy=\"128\" rx=\"70\" ry=\"30\" fill=\"var(--surface-2)\"/><text x=\"180\" y=\"125\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">Besieged City</text><text x=\"180\" y=\"141\" font-size=\"9.5\" text-anchor=\"middle\" opacity=\".8\">(blockchain: the ledger)</text><rect x=\"140\" y=\"7\" width=\"80\" height=\"38\" rx=\"10\" fill=\"var(--primary-soft)\"/><text x=\"180\" y=\"23\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Gen. A</text><text x=\"180\" y=\"38\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">ATTACK</text><rect x=\"260\" y=\"73\" width=\"80\" height=\"38\" rx=\"10\" fill=\"var(--primary-soft)\"/><text x=\"300\" y=\"89\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Gen. B</text><text x=\"300\" y=\"104\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">ATTACK</text><rect x=\"222\" y=\"191\" width=\"80\" height=\"38\" rx=\"10\" fill=\"var(--bad-bg)\" stroke=\"var(--bad)\" stroke-width=\"1.5\"/><text x=\"262\" y=\"207\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Gen. C</text><text x=\"262\" y=\"222\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--bad)\">TRAITOR!</text><rect x=\"58\" y=\"191\" width=\"80\" height=\"38\" rx=\"10\" fill=\"var(--primary-soft)\"/><text x=\"98\" y=\"207\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Gen. D</text><text x=\"98\" y=\"222\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">ATTACK</text><rect x=\"20\" y=\"73\" width=\"80\" height=\"38\" rx=\"10\" fill=\"var(--primary-soft)\"/><text x=\"60\" y=\"89\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Gen. E</text><text x=\"60\" y=\"104\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">ATTACK</text><text x=\"262\" y=\"246\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"var(--bad)\">says RETREAT to some generals</text></g></svg>"
+      },
+      "md": "$$n \\geq 3f + 1$$",
+      "ex": "اتحاد من 10 بنوك يشغّل PBFT: يتحمل حتى 3 بنوك خبيثة، لأن $10 \\geq 3 \\times 3 + 1$.",
+      "keep": "==ثلاثة أضعاف الخونة، وزيادة واحد==."
+     },
+     {
+      "h": "نظرية CAP",
+      "en": "Consistency, availability, partition tolerance",
+      "mem": true,
+      "def": "نظام موزع لا يضمن الثلاثة معاً. والانقسام لا يمكن استبعاده، فنختار بين C و A.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "BFT = CP",
+         "items": [
+          "يتوقف بدل بيانات غير متسقة"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Bitcoin = AP",
+         "items": [
+          "متاح دائماً",
+          "eventual consistency"
+         ],
+         "tone": "gray"
+        }
+       ]
+      },
+      "pts": [
+       "**Fork في Bitcoin:** كتلتان على نفس الارتفاع تخرقان الاتساق مؤقتاً. الفرع الذي يجمع PoW أكثر يفوز (longest chain rule)."
+      ],
+      "keep": "==تختار اثنين، والانقسام مفروض عليك==."
+     }
+    ]
+   },
+   {
+    "title": "الآليات",
+    "sub": "من يكتب الكتلة التالية؟",
+    "sections": [
+     {
+      "h": "إثبات العمل",
+      "en": "Proof of Work (PoW)",
+      "mem": true,
+      "def": "المعدّنون يتسابقون لإيجاد nonce يجعل الـ hash أقل من target.",
+      "md": "$$H(header \\,\\|\\, \\eta) < target$$",
+      "pts": [
+       "**الضبط:** الـ target يُعدَّل كل 2016 كتلة (حوالي أسبوعين) لتبقى كتلة كل 10 دقائق.",
+       "**الطاقة:** حوالي 100 إلى 200 TWh في السنة، وهي آلية أمن مقصودة.",
+       "**لماذا لا ينتقل Bitcoin إلى PoS؟** يحتاج hard fork واتفاقاً واسعاً، ولا سلطة مركزية تفرضه."
+      ],
+      "keep": "==لغز يتعب الجميع، ويُعاد ضبطه كل أسبوعين==."
+     },
+     {
+      "h": "إثبات الحصة",
+      "en": "Proof of Stake (PoS)",
+      "mem": true,
+      "def": "المدققون يحجزون عملة كضمان، ويُختار المدقق باحتمال يتناسب مع حصته.",
+      "md": "$$\\Pr[selected] = \\dfrac{s_i}{\\sum_j s_j}$$",
+      "pts": [
+       "**Slashing:** الغاش (مثل توقيع كتلتين متعارضتين) تُتلف حصته.",
+       "**Ethereum منذ سبتمبر 2022:** 32 ETH على الأقل، finality بعد حوالي 13 دقيقة (Casper FFG)، والطاقة نقصت حوالي 99.9%."
+      ],
+      "keep": "==ارهن مالك، تكسب حقك، وتخسره إن غششت==."
+     },
+     {
+      "h": "DPoS و PoA",
+      "en": "Delegated PoS, Proof of Authority",
+      "def": "في DPoS حاملو الرموز ينتخبون مندوبين ينتجون الكتل بالتناوب. وفي PoA مدققون معروفو الهوية تحميهم سمعتهم.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "DPoS (EOS)",
+         "items": [
+          "21 منتجاً منتخباً",
+          "آلاف المعاملات في الثانية",
+          "خطر التواطؤ"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "PoA (VeChain)",
+         "items": [
+          "لا لغز ولا حجز",
+          "الأمن = السمعة والقانون",
+          "مركزي إلى حد كبير"
+         ],
+         "tone": "gray"
+        }
+       ]
+      },
+      "keep": "==ننتخب الكتّاب، مقابل نعيّن الأعيان==."
+     },
+     {
+      "h": "إثبات الحظ",
+      "en": "Proof of Chance (PoC), VRF",
+      "mem": true,
+      "def": "حق الكتلة يُعطى بقرعة عشوائية يتحقق منها الجميع، مستقلة عن قوة الحساب وعن حجم الحصة.",
+      "v": {
+       "kind": "flow",
+       "title": "خطوات Proof of Chance كما في الدرس: قرعة VRF يتحقق منها الجميع، مستقلة عن قوة الحساب وعن الحصة",
+       "items": [
+        {
+         "t": "seed",
+         "d": "من hash الكتلة السابقة"
+        },
+        {
+         "t": "VRF",
+         "d": "كل عقدة تحسب π و β بمفتاحها الخاص"
+        },
+        {
+         "t": "β < θ",
+         "d": "إذا تحقق: العقدة مؤهلة"
+        },
+        {
+         "t": "Broadcast",
+         "d": "الكتلة + البرهان π"
+        },
+        {
+         "t": "Verify",
+         "d": "أي عقدة: VRF.Verify و H(π) < θ"
+        }
+       ]
+      },
+      "md": "$$(\\pi, \\beta) = VRF_{sk_i}(seed)$$\n\n$$\\beta < \\theta \\Rightarrow \\text{مؤهلة}$$",
+      "pts": [
+       "**لماذا VRF؟** رقم عادي يمكن تزويره. مخرج VRF محدد بالمفتاح والـ seed، والبرهان يثبته دون كشف المفتاح.",
+       "**Grinding:** الـ seed ثابت قبل الحساب، فلا إعادة للرمي. تستطيع العقدة إخفاء نتيجتها فقط.",
+       "**المقارنة:** بلا هدر طاقة، وعقدة بعملة واحدة لها نفس حظ عقدة بمليون. لكن تحتاج حماية ضد Sybil."
+      ],
+      "keep": "==قرعة عادلة بإيصال يتحقق منه الجميع، ولا تستطيع إعادة رمي النرد==."
+     },
+     {
+      "h": "آليات أخرى",
+      "en": "PBFT, Proof of History, NPoS",
+      "def": "ثلاث أفكار أخرى من الدرس.",
+      "pts": [
+       "**PBFT:** ثلاث مراحل (pre-prepare، prepare، commit)، finality فورية، لكن $O(n^2)$ رسالة.",
+       "**Proof of History (Solana):** سلسلة hash تقيس مرور الزمن، وليست إجماعاً وحدها.",
+       "**NPoS (Polkadot):** nominators يحجزون خلف validators يثقون بهم."
+      ],
+      "keep": "==3 مراحل، ساعة hash، ومرشِّحون==."
+     }
+    ]
+   },
+   {
+    "title": "الهجمات والنهاية",
+    "sub": "متى تصبح المعاملة نهائية؟",
+    "sections": [
+     {
+      "h": "Nothing-at-stake و Slashing",
+      "en": "Nothing-at-stake",
+      "def": "في PoS المبكر التصويت لكل الـ forks مجاني. الحل: Slashing يجعل الغش مكلفاً.",
+      "pts": [
+       "**مخالفات:** equivocation (كتلتان على نفس الارتفاع)، و surround voting في Ethereum."
+      ],
+      "keep": "==تصويت مجاني، ثم غش مجاني، فلنجعله مكلفاً==."
+     },
+     {
+      "h": "إجماع ناكاموتو والتعدين الأناني",
+      "en": "Nakamoto consensus, selfish mining",
+      "def": "إجماع Bitcoin = PoW + أطول سلسلة. والمعدّن الأناني يخفي كتله ثم يطلقها ليضيّع عمل الأمناء.",
+      "pts": [
+       "**Selfish mining:** يربح بأكثر من حوالي ثلث القوة (Eyal و Sirer، 2014).",
+       "**Forks مقصودة** مثل Bitcoin Cash سنة 2017 تصنع سلسلتين دائمتين."
+      ],
+      "keep": "==الأطول يفوز، والأناني يخفي==."
+     },
+     {
+      "h": "النهائية",
+      "en": "Probabilistic vs deterministic finality",
+      "mem": true,
+      "def": "متى تُعتبر المعاملة غير قابلة للعكس؟",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "احتمالية",
+         "items": [
+          "PoW، PoC",
+          "العكس يصعب مع كل كتلة",
+          "Bitcoin: 6 تأكيدات، حوالي ساعة"
+         ],
+         "tone": "gray"
+        },
+        {
+         "t": "حتمية",
+         "items": [
+          "PBFT، PoA، PoS الحديث",
+          "لا رجوع بعد الـ commit",
+          "Ethereum: حوالي 13 دقيقة"
+         ],
+         "tone": "blue"
+        }
+       ]
+      },
+      "pts": [
+       "**لماذا الحتمية؟** المالية والتشغيل البيني لا تقبل أي خطر عكس."
+      ],
+      "keep": "==شبه مؤكد، مقابل مختوم==."
+     },
+     {
+      "h": "جدول المقارنة",
+      "en": "Energy, speed, decentralization",
+      "def": "كل آلية تقايض بين الطاقة والسرعة واللامركزية.",
+      "v": {
+       "kind": "pairs",
+       "items": [
+        {
+         "a": "PoW",
+         "b": "طاقة عالية جداً، بطيء، لامركزي"
+        },
+        {
+         "a": "PoS",
+         "b": "طاقة منخفضة، متوسط، لامركزية متوسطة"
+        },
+        {
+         "a": "DPoS",
+         "b": "سريع، مجموعة منتخبة"
+        },
+        {
+         "a": "PBFT",
+         "b": "سريع، مجموعة صغيرة"
+        },
+        {
+         "a": "PoA",
+         "b": "سريع جداً، مركزي جداً"
+        },
+        {
+         "a": "PoC",
+         "b": "سريع، لامركزية متساوية (بحث)"
+        }
+       ]
+      },
+      "keep": "==سرعة، طاقة، لامركزية: اختر اثنين==."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "match",
+     "title": "صِل الآلية بمثالها",
+     "pairs": [
+      [
+       "PoW",
+       "Bitcoin"
+      ],
+      [
+       "PoS",
+       "Ethereum"
+      ],
+      [
+       "DPoS",
+       "EOS"
+      ],
+      [
+       "PoA",
+       "VeChain"
+      ],
+      [
+       "PoH",
+       "Solana"
+      ]
+     ]
+    },
+    {
+     "kind": "order",
+     "title": "رتّب مراحل PBFT",
+     "items": [
+      "pre-prepare",
+      "prepare",
+      "commit"
+     ]
+    }
+   ]
+  }
  }
 }

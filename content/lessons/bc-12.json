@@ -902,5 +902,324 @@
     "v": 3
    }
   ]
+ },
+ "core": {
+  "minutes": 24,
+  "hook": "آخر درس في المقرر، وهو خارج امتحان الأستاذ الحالي. نبدأ بسؤال بسيط: هل يمكن أن يكون اسمك أو بريدك هو مفتاحك العام؟ من هنا نصل إلى IBE ثم ABE ثم البث، ثم بروتوكولات MPC وأدواته.",
+  "parts": [
+   {
+    "title": "التشفير بالهوية",
+    "sub": "IBE: أي نص يصبح مفتاحاً عاماً.",
+    "sections": [
+     {
+      "h": "لماذا IBE؟",
+      "en": "PKI problem",
+      "def": "في PKI يحتاج Bob شهادة Alice، ثم يتحقق من سلسلتها حتى جذر موثوق، ثم يستعمل مفتاحها. IBE يحذف هذا كله.",
+      "keep": "==عنوانك هو قفلك==."
+     },
+     {
+      "h": "تعريف IBE",
+      "en": "Identity-Based Encryption",
+      "mem": true,
+      "def": "مولّد مفاتيح موثوق (PKG) يملك msk وينشر mpk. أي أحد يشفّر بـ mpk وهوية المستلم فقط، بلا شهادة.",
+      "v": {
+       "kind": "flow",
+       "title": "مسار IBE: لا شهادة في أي خطوة",
+       "items": [
+        {
+         "t": "PKG",
+         "d": "يحفظ msk وينشر mpk"
+        },
+        {
+         "t": "Encrypt",
+         "d": "بـ mpk + id فقط"
+        },
+        {
+         "t": "Extract",
+         "d": "d_id من msk لـ Alice"
+        },
+        {
+         "t": "Decrypt",
+         "d": "Alice بـ d_id"
+        }
+       ]
+      },
+      "md": "$$d_{id} = Extract(msk,\\ id)$$",
+      "pts": [
+       "**الأمن IND-ID-CPA:** لا خصم يميّز بين تشفير رسالتين لهوية لا يملك مفتاحها."
+      ],
+      "keep": "==مكتب واحد يصنع كل المفاتيح، والناس يقفلون بالأسماء==."
+     },
+     {
+      "h": "مخطط Boneh-Franklin",
+      "en": "Boneh-Franklin IBE (2001), bilinear pairing",
+      "def": "يستعمل pairing على منحنى إهليلجي. السر $s$، والمفتاح العام $P_{pub} = s \\cdot P$، ومفتاح Alice $d_{id} = s \\cdot Q_{id}$.",
+      "md": "$$e(s Q_{id},\\ rP) = e(Q_{id}, P)^{sr}$$\n\n$$= e(Q_{id},\\ P_{pub})^{r}$$",
+      "pts": [
+       "**لماذا يعمل؟** المرسل يعرف $r$ ويحسب الطرف الأيمن، و Alice تعرف $d_{id}$ وتحسب الأيسر، فيحصلان على نفس القناع."
+      ],
+      "keep": "==s و r يصعدان إلى الأس ويلتقيان هناك==."
+     },
+     {
+      "h": "حجز المفاتيح",
+      "en": "Key escrow",
+      "mem": true,
+      "def": "الـ PKG يحسب كل المفاتيح الخاصة، فيستطيع فك أي نص، حتى القديم. أما الـ CA في PKI فلا يملك المفاتيح الخاصة.",
+      "pts": [
+       "**الحلول:** Threshold IBE (تقسيم msk على عدة PKG)، أو Hierarchical IBE."
+      ],
+      "keep": "==صانع الأقفال الذي يحتفظ بنسخة من كل مفتاح==."
+     },
+     {
+      "h": "التشفير المؤجل زمنياً",
+      "en": "Timed-release encryption",
+      "def": "الهوية تاريخ مستقبلي. لا أحد يفك حتى يصدر الـ PKG مفتاح ذلك اليوم.",
+      "keep": "==كبسولة زمنية مفتاحها هو التاريخ==."
+     },
+     {
+      "h": "Threshold IBE",
+      "en": "(t, n) threshold IBE",
+      "def": "الـ msk مقسم بطريقة Shamir على n خادم. أي t خوادم ترسل مفاتيح جزئية تُجمع في مفتاح المستخدم.",
+      "ex": "DAO طبي (3، 5): خمس مؤسسات، ومفتاح الطبيب الجديد يُجمع من أي ثلاث. لا مؤسسة تصدر مفتاحاً وحدها.",
+      "keep": "==5 مكاتب بريد، وأي 3 تصنع المفتاح معاً==."
+     }
+    ]
+   },
+   {
+    "title": "السمات والبث",
+    "sub": "من يفك؟ من يحقق الشرط، أو من في القائمة.",
+    "sections": [
+     {
+      "h": "CP-ABE",
+      "en": "Ciphertext-Policy ABE",
+      "mem": true,
+      "def": "النص المشفر مقفل بسياسة منطقية على السمات، ومفتاح المستخدم يحمل سماته. يفك إذا حققت سماته السياسة.",
+      "v": {
+       "kind": "svg",
+       "caption": "سياسة CP-ABE في مثال الدرس: Dr. Martin يحقق الشجرة (Oncologist + Authorized-Staff)، والموظفة في الاستقبال لا تحققها",
+       "svg": "<svg viewBox=\"0 0 360 172\" role=\"img\" aria-label=\"Policy tree: AND of (Radiologist OR Oncologist) and Authorized-Staff\" style=\"width:100%;max-width:440px;direction:ltr\"><g font-family=\"JetBrains Mono, monospace\" fill=\"currentColor\"><line x1=\"180\" y1=\"24\" x2=\"110\" y2=\"84\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"180\" y1=\"24\" x2=\"270\" y2=\"84\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"84\" x2=\"55\" y2=\"146\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"84\" x2=\"165\" y2=\"146\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><rect x=\"145.0\" y=\"9\" width=\"70\" height=\"30\" rx=\"10\" fill=\"var(--primary)\"/><text x=\"180\" y=\"28\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">AND</text><rect x=\"80.0\" y=\"69\" width=\"60\" height=\"30\" rx=\"10\" fill=\"var(--primary)\"/><text x=\"110\" y=\"88\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">OR</text><rect x=\"200.0\" y=\"69\" width=\"140\" height=\"30\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"270\" y=\"88\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Authorized-Staff</text><rect x=\"5.0\" y=\"131\" width=\"100\" height=\"30\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"55\" y=\"150\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Radiologist</text><rect x=\"115.0\" y=\"131\" width=\"100\" height=\"30\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"165\" y=\"150\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Oncologist</text></g></svg>"
+      },
+      "ex": "السياسة «(Radiologist OR Oncologist) AND Authorized-Staff»: Dr. Martin يفك، وموظفة الاستقبال لا تفك.",
+      "keep": "==CP = Policy في الـ Ciphertext==."
+     },
+     {
+      "h": "KP-ABE",
+      "en": "Key-Policy ABE",
+      "def": "الأدوار معكوسة: النص يحمل سمات البيانات، والمفتاح يحمل السياسة. يناسب أسواق البيانات.",
+      "keep": "==KP = Policy في الـ Key==."
+     },
+     {
+      "h": "الإلغاء في ABE",
+      "en": "Revocation",
+      "def": "إلغاء مستخدم يعني إعادة مفاتيح الباقين وإعادة التشفير، وهذا مكلف.",
+      "pts": [
+       "**الحلول:** سمة بتاريخ انتهاء تُجدد دورياً، أو proxy re-encryption دون رؤية النص. والمشكلة ما زالت مفتوحة."
+      ],
+      "keep": "==بطاقة بتاريخ انتهاء، أو ساعي يعيد التغليف دون أن يفتح==."
+     },
+     {
+      "h": "التشفير بالبث",
+      "en": "Broadcast Encryption",
+      "mem": true,
+      "def": "المرسل يشفّر لمجموعة S من بين N مستخدم. من في S يفك، ولا تحالف من خارجها يفك ولو جمع مفاتيحه.",
+      "pts": [
+       "**الكفاءة:** حجم الـ header والمفاتيح يجب أن يكون أصغر من خطي في N.",
+       "**Naor-Pinkas (pay-TV):** الـ header يتناسب مع عدد الملغين، فهو كفء عندما يكون الإلغاء نادراً.",
+       "**Token-gated:** البلوكشين يسجل من يملك token، والبث يفرض ذلك على المحتوى تشفيرياً."
+      ],
+      "keep": "==القائمة تحدد من يشاهد، والمطرودون لا يفتحون ولو اجتمعوا==."
+     },
+     {
+      "h": "مقارنة الأنظمة الخمسة",
+      "en": "PKE, IBE, CP-ABE, KP-ABE, BE",
+      "mem": true,
+      "def": "كل نظام يشفّر إلى شيء مختلف.",
+      "v": {
+       "kind": "pairs",
+       "items": [
+        {
+         "a": "PKE",
+         "b": "إلى مفتاح عام. بلا escrow، لكن شهادات"
+        },
+        {
+         "a": "IBE",
+         "b": "إلى اسم. اختراق الـ PKG كارثي"
+        },
+        {
+         "a": "CP-ABE",
+         "b": "إلى سياسة. الإلغاء صعب"
+        },
+        {
+         "a": "KP-ABE",
+         "b": "إلى سمات. السياسة ثابتة في المفتاح"
+        },
+        {
+         "a": "Broadcast",
+         "b": "إلى قائمة مسماة. الحجم يكبر معها"
+        }
+       ]
+      },
+      "keep": "==مفتاح، اسم، سياسة، سمات، قائمة==."
+     }
+    ]
+   },
+   {
+    "title": "بروتوكولات MPC وأدواته",
+    "sub": "من النظرية إلى النشر.",
+    "sections": [
+     {
+      "h": "البروتوكولات الخمسة",
+      "en": "Yao, GMW, BGW, VIFF, SPDZ",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26 (الأستاذ السابق)",
+      "def": "كل بروتوكول موازنة مختلفة بين نموذج الأمن والأداء.",
+      "v": {
+       "kind": "pairs",
+       "items": [
+        {
+         "a": "Yao (1986)",
+         "b": "طرفان، garbled circuits"
+        },
+        {
+         "a": "GMW (1987)",
+         "b": "n طرف، كل AND يستعمل OT"
+        },
+        {
+         "a": "BGW (1988)",
+         "b": "Shamir بلا تشفير مفتاح عام"
+        },
+        {
+         "a": "VIFF (2008)",
+         "b": "إطار Python تاريخي"
+        },
+        {
+         "a": "SPDZ (2012)",
+         "b": "malicious، offline/online"
+        }
+       ]
+      },
+      "keep": "==ياو اثنان، GMW بوابات، BGW بلا تشفير، VIFF بايثون، SPDZ يحضّر مسبقاً==."
+     },
+     {
+      "h": "SPDZ",
+      "en": "Offline / online, Beaver triples",
+      "def": "المرحلة الثقيلة تعمل قبل معرفة المدخلات وتولّد Beaver triples. والمرحلة السريعة تستعمل triple واحداً وجولة واحدة لكل ضرب.",
+      "v": {
+       "kind": "flow",
+       "title": "SPDZ: العمل الثقيل قبل المدخلات",
+       "items": [
+        {
+         "t": "Offline",
+         "d": "Beaver triples بـ threshold HE أو OT"
+        },
+        {
+         "t": "Online",
+         "d": "triple + جولة لكل ضرب"
+        },
+        {
+         "t": "MACs",
+         "d": "تكشف الغش بلا ZKP"
+        }
+       ]
+      },
+      "pts": [
+       "**MACs** على الحصص تعطي أمناً ضد malicious بلا ZKP."
+      ],
+      "keep": "==حضّر المكونات صباحاً، واطبخ بسرعة عند الطلب==."
+     },
+     {
+      "h": "أدوات MPC",
+      "en": "SCALE-MAMBA, MP-SPDZ, FRESCO, ABY",
+      "def": "أربع أدوات من الدرس.",
+      "pts": [
+       "**SCALE-MAMBA:** malicious مبني على SPDZ، بلغة MAMBA.",
+       "**MP-SPDZ:** أكثر من 30 بروتوكولاً خلف واجهة Python واحدة.",
+       "**FRESCO:** إطار Java للمؤسسات.",
+       "**ABY:** طرفان، يمزج arithmetic و Boolean و Yao. مفيد للشبكات العصبية: الضرب arithmetic، و ReLU Boolean."
+      ],
+      "keep": "==مامبا، 30 نسخة، جافا، ومزيج اثنين==."
+     },
+     {
+      "h": "المزاد المختوم",
+      "en": "Sealed-bid auction with MPC",
+      "def": "كل مزايد يقسم عرضه على خوادم تحسب الفائز وسعر التسوية دون رؤية أي عرض.",
+      "v": {
+       "kind": "flow",
+       "title": "المزاد المختوم بـ MPC على البلوكشين",
+       "items": [
+        {
+         "t": "Commit",
+         "d": "hashes العروض on-chain قبل المزاد"
+        },
+        {
+         "t": "Share",
+         "d": "كل عرض مقسم على n خوادم"
+        },
+        {
+         "t": "Compute",
+         "d": "max أو Vickrey دون رؤية العروض"
+        },
+        {
+         "t": "Publish",
+         "d": "الفائز + السعر + ZKP"
+        }
+       ]
+      },
+      "ex": "مزاد بنجر السكر الدنماركي سنة 2008: ثلاثة خوادم مستقلة، ولا منظم رأى أي عرض.",
+      "keep": "==مزاد بلا منظم يرى، ونتيجة مع برهان==."
+     },
+     {
+      "h": "اختيار أداة MPC",
+      "en": "Security, circuit, parties, network, language",
+      "def": "خمسة معايير للاختيار، ثم تطبيق المستقبل.",
+      "pts": [
+       "**الأمن:** malicious للمال والطب، و semi-honest للبحث.",
+       "**الدائرة:** Boolean مع garbled circuits، و arithmetic مع SPDZ.",
+       "**الأطراف:** Yao لطرفين، والباقي لـ n.",
+       "**الشبكة البطيئة:** جولات قليلة.",
+       "**المستقبل:** ذكاء اصطناعي لامركزي يحفظ الخصوصية: MPC للبيانات، والبلوكشين للتنسيق والحوافز."
+      ],
+      "keep": "==أمن، دائرة، عدد، شبكة، لغة==."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "match",
+     "title": "صِل النظام بما يشفّر إليه",
+     "pairs": [
+      [
+       "IBE",
+       "اسم أو بريد"
+      ],
+      [
+       "CP-ABE",
+       "سياسة في النص"
+      ],
+      [
+       "KP-ABE",
+       "سياسة في المفتاح"
+      ],
+      [
+       "Broadcast",
+       "قائمة مستخدمين"
+      ]
+     ]
+    },
+    {
+     "kind": "order",
+     "title": "رتّب البروتوكولات زمنياً",
+     "items": [
+      "Yao",
+      "GMW",
+      "BGW",
+      "VIFF",
+      "SPDZ"
+     ]
+    }
+   ]
+  }
  }
 }

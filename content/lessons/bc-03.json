@@ -805,5 +805,294 @@
     "md": "الالتزام يخفي القيمة ولا يسمح بتغييرها. و Pedersen جمعي، فنتحقق أن المداخل تساوي المخارج دون رؤية المبالغ. و ZKP يُستعمل للتوسّع في ZK-Rollups وللخصوصية في Zcash."
    }
   ]
+ },
+ "core": {
+  "minutes": 20,
+  "hook": "كل ضمانات البلوكشين (الثبات، الأصالة، التحقق بلا ثقة) تأتي من أدوات تشفير. هنا نرى دور كل أداة في البلوكشين فقط، لأنها شُرحت بعمق في مقياس Sécurité IoT.",
+  "parts": [
+   {
+    "title": "الـ hash",
+    "sub": "البصمة التي تربط كل شيء.",
+    "sections": [
+     {
+      "h": "دالة الـ hash وخصائصها",
+      "en": "Hash function",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26 (الأستاذ السابق)",
+      "def": "تأخذ أي مدخل وتعطي مخرجاً بطول ثابت اسمه digest. في Bitcoin SHA-256 مرتين، وفي Ethereum Keccak-256.",
+      "v": {
+       "kind": "svg",
+       "caption": "الشكل 1 من الدرس، أثر الانهيار (avalanche): تغيير حرف واحد يعطي مخرجاً مختلفاً كلياً. القيم توضيحية",
+       "svg": "<svg viewBox=\"0 0 360 222\" role=\"img\" aria-label=\"Avalanche effect: changing 1 BTC to 2 BTC in the input gives a completely different SHA-256 output\" style=\"width:100%;max-width:440px;direction:ltr\"><g font-family=\"JetBrains Mono, monospace\" fill=\"currentColor\"><text x=\"14\" y=\"12\" font-size=\"10\" opacity=\".75\">Input 1</text><rect x=\"10\" y=\"18\" width=\"340\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"180.0\" y=\"36\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">\"Alice pays Bob <tspan fill=\"var(--primary)\" font-weight=\"800\">1</tspan> BTC\"</text><line x1=\"180.0\" y1=\"48\" x2=\"180.0\" y2=\"64\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><text x=\"188.0\" y=\"60\" font-size=\"9.5\" opacity=\".75\">SHA-256</text><rect x=\"10\" y=\"66\" width=\"340\" height=\"28\" rx=\"9\" fill=\"none\" stroke=\"var(--primary)\" stroke-opacity=\".5\"/><text x=\"180.0\" y=\"84\" font-size=\"10.5\" text-anchor=\"middle\">a3f4d2e1 9c8b7a56 4e3f2d1c 0b9a8765 …</text><text x=\"14\" y=\"112\" font-size=\"10\" opacity=\".75\">Input 2 (one character changed)</text><rect x=\"10\" y=\"118\" width=\"340\" height=\"28\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"180.0\" y=\"136\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">\"Alice pays Bob <tspan fill=\"var(--primary)\" font-weight=\"800\">2</tspan> BTC\"</text><line x1=\"180.0\" y1=\"148\" x2=\"180.0\" y2=\"164\" stroke=\"currentColor\" stroke-opacity=\".45\" stroke-width=\"1.5\"/><text x=\"188.0\" y=\"160\" font-size=\"9.5\" opacity=\".75\">SHA-256</text><rect x=\"10\" y=\"166\" width=\"340\" height=\"28\" rx=\"9\" fill=\"none\" stroke=\"var(--primary)\" stroke-opacity=\".5\"/><text x=\"180.0\" y=\"184\" font-size=\"10.5\" text-anchor=\"middle\">7e1c9f3a 2d4b8e70 f1a3c5d8 9b2e4f61 …</text><text x=\"180.0\" y=\"214\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">Completely different output</text></g></svg>"
+      },
+      "pts": [
+       "**Determinism:** نفس المدخل يعطي نفس المخرج دائماً.",
+       "**Pre-image resistance:** تعرف الـ hash، فلا تستطيع إيجاد المدخل.",
+       "**Second pre-image:** تعرف مدخلاً، فلا تجد آخر بنفس الـ hash.",
+       "**Collision resistance:** لا تجد أي زوج له نفس الـ hash.",
+       "**Avalanche:** تغيير bit واحد يغيّر المخرج كلياً."
+      ],
+      "keep": "==نفس، لا رجوع، لا ثانٍ، لا تصادم، انهيار==."
+     },
+     {
+      "h": "ثلاثة أدوار للـ hash",
+      "en": "Chaining, Merkle root, PoW",
+      "mem": true,
+      "def": "الـ hash يربط الكتل، ويحمي المعاملات، ويصنع لغز التعدين.",
+      "v": {
+       "kind": "flow",
+       "items": [
+        {
+         "t": "يربط",
+         "d": "كل كتلة تحفظ hash رأس السابقة"
+        },
+        {
+         "t": "يكشف",
+         "d": "Merkle root في الرأس يتغير مع أي معاملة"
+        },
+        {
+         "t": "يُتعب",
+         "d": "ابحث عن nonce يجعل الـ hash أقل من target"
+        }
+       ]
+      },
+      "pts": [
+       "**القاعدة:** k صفراً في البداية يعني $2^k$ محاولة في المتوسط.",
+       "**لماذا لا يحسب المهاجم مسبقاً؟** الـ hash الصالح يعتمد على محتوى كتلة لم توجد بعد."
+      ],
+      "keep": "==يربط، يكشف، يُتعب. وكل صفر إضافي يضاعف التعب==."
+     }
+    ]
+   },
+   {
+    "title": "التوقيع والتشفير",
+    "sub": "من أرسل، ومن يقرأ.",
+    "sections": [
+     {
+      "h": "التوقيع الرقمي",
+      "en": "Digital signature",
+      "mem": true,
+      "def": "التوقيع على معاملة يثبت شيئين: أن صاحب المفتاح الخاص أذن بها (authentication)، وأنه لا يستطيع الإنكار (non-repudiation).",
+      "v": {
+       "kind": "flow",
+       "title": "الشكل 2 من الدرس، توقيع المعاملة والتحقق منها: أي عقدة تتحقق بالمفتاح العام دون معرفة المفتاح الخاص",
+       "items": [
+        {
+         "t": "Transaction",
+         "d": "From Alice · To Bob · 1 BTC"
+        },
+        {
+         "t": "H(tx)",
+         "d": "SHA-256"
+        },
+        {
+         "t": "σ = Sign(sk, H(tx))",
+         "d": "المفتاح الخاص سري عند Alice"
+        },
+        {
+         "t": "Broadcast",
+         "d": "tx + σ إلى الشبكة"
+        },
+        {
+         "t": "Verify(pk, H(tx), σ)",
+         "d": "أي عقدة: قبول أو رفض"
+        }
+       ]
+      },
+      "md": "$$\\sigma = Sign(sk,\\ H(tx))$$\n\n$$Verify(pk,\\ H(tx),\\ \\sigma) = 1$$",
+      "keep": "==ختم لا يملكه غيرك، ونموذجه معلق للجميع==."
+     },
+     {
+      "h": "ECDSA والعنوان",
+      "en": "ECDSA, secp256k1",
+      "def": "توقيع Bitcoin على المنحنى secp256k1. المفتاح الخاص عدد عشوائي من 256 bit، والمفتاح العام نقطة على المنحنى.",
+      "md": "$$Q = sk \\cdot G$$",
+      "pts": [
+       "**العنوان القديم:** SHA256 ثم RIPEMD160 (أي 160 bit) ثم Base58Check (version + checksum).",
+       "**في Ethereum:** آخر 20 byte من Keccak-256 للمفتاح العام."
+      ],
+      "keep": "==سر، ثم نقطة، ثم بصمتان، ثم Base58==."
+     },
+     {
+      "h": "Schnorr و Taproot",
+      "en": "Schnorr, MuSig2",
+      "def": "فعّله Bitcoin في نوفمبر 2021. ميزته الخطية: توقيعات عدة أطراف تُجمع في توقيع واحد يشبه توقيع شخص واحد.",
+      "pts": [
+       "**النتيجة:** محفظة multisig بنفس حجم معاملة عادية، فتوفير مساحة وخصوصية.",
+       "**حد:** MuSig2 هو n-of-n، والعتبة مثل 3-of-5 تحتاج FROST."
+      ],
+      "keep": "==عدة أيادٍ، ختم واحد==."
+     },
+     {
+      "h": "التشفير الهجين",
+      "en": "Hybrid encryption (off-chain)",
+      "def": "البيانات الكبيرة تُشفَّر بمفتاح AES، وهذا المفتاح الصغير وحده يُشفَّر بالمفتاح العام للمستلم.",
+      "v": {
+       "kind": "flow",
+       "title": "مثال الدرس، التشفير الهجين لصورة طبية: البيانات خارج السلسلة، وعلى السلسلة الـ hash والمفتاح المشفر فقط",
+       "items": [
+        {
+         "t": "صورة طبية",
+         "d": "كبيرة جداً للسلسلة"
+        },
+        {
+         "t": "AES-256-GCM",
+         "d": "مفتاح جلسة عشوائي k"
+        },
+        {
+         "t": "IPFS",
+         "d": "الصورة المشفرة، hash المحتوى h"
+        },
+        {
+         "t": "ECIES",
+         "d": "تشفير k بمفتاح المريض العام"
+        },
+        {
+         "t": "Ethereum",
+         "d": "h + Enc_pk(k)"
+        }
+       ]
+      },
+      "pts": [
+       "**لماذا لا نشفّر كل شيء بالمفتاح العام؟** لأنه أبطأ بكثير، و RSA لا يشفر إلا رسالة أقصر من الـ modulus.",
+       "**مرونة المفاتيح:** لتغيير من يحق له الوصول نعيد تشفير مفتاح الجلسة فقط."
+      ],
+      "keep": "==القفل الثقيل للمفتاح الصغير، والسريع للصندوق الكبير==."
+     },
+     {
+      "h": "التشفير المتماثل الشكل",
+      "en": "Homomorphic encryption (Paillier)",
+      "def": "العقد الذكي على سلسلة عامة يكشف بياناته. Paillier يسمح بجمع قيم مشفرة دون فكها.",
+      "md": "$$Enc(m_1) \\cdot Enc(m_2) = Enc(m_1 + m_2)$$",
+      "pts": [
+       "**حد:** المقارنة (من الفائز في المزاد؟) تحتاج FHE أو MPC أو ZKP.",
+       "**لماذا ليس افتراضياً؟** FHE أبطأ بعدة رتب من الحساب العادي."
+      ],
+      "keep": "==تجمع الأظرف المغلقة دون فتحها==."
+     }
+    ]
+   },
+   {
+    "title": "المفاتيح والخصوصية",
+    "sub": "حماية المفتاح، والإثبات دون كشف.",
+    "sections": [
+     {
+      "h": "حماية المفتاح الخاص",
+      "en": "Hardware wallet, multisig, BIP-39",
+      "mem": true,
+      "def": "أغلب الخسائر الحقيقية تحدث هنا، لا في الرياضيات.",
+      "pts": [
+       "**Hardware wallet:** المفتاح في شريحة آمنة، والجهاز يوقّع داخلياً ويرسل التوقيع فقط.",
+       "**Multisig 2-of-3:** أي مفتاحين من ثلاثة (هاتف، جهاز، خزنة).",
+       "**BIP-39:** 12 كلمة من قاموس 2048، أي 132 bit (128 entropy + 4 checksum).",
+       "**ضاع المفتاح بلا نسخة؟** لا استرجاع: السيادة الذاتية مسؤولية كاملة."
+      ],
+      "keep": "==مفتاح في جهاز، مفتاحان من ثلاثة، وكلمات على ورق==."
+     },
+     {
+      "h": "UTXO مقابل الحسابات",
+      "en": "UTXO (Bitcoin) vs account (Ethereum)",
+      "def": "Bitcoin يمثل المال كمخرجات غير منفقة، و Ethereum يعطي كل عنوان رصيداً.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "UTXO",
+         "items": [
+          "عملة = مخرج غير منفق",
+          "خصوصية أفضل",
+          "أقل ملاءمة للعقود"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Account",
+         "items": [
+          "كل عنوان له رصيد",
+          "أسهل تتبعاً",
+          "أبسط للبرمجة"
+         ],
+         "tone": "gray"
+        }
+       ]
+      },
+      "keep": "==أوراق نقدية مقابل رصيد بنكي==."
+     },
+     {
+      "h": "دور العشوائية",
+      "en": "Randomness, ECDSA nonce",
+      "def": "المفتاح الخاص يجب أن يكون عشوائياً حقاً. و ECDSA يحتاج nonce جديداً لكل توقيع.",
+      "ex": "ثغرة Android SecureRandom سنة 2013 كررت الـ nonce، فكُشفت المفاتيح وسُرق Bitcoin.",
+      "keep": "==نفس الـ nonce مرتين = مفتاحك على الطاولة==."
+     },
+     {
+      "h": "الالتزام و Pedersen",
+      "en": "Commitment: hiding, binding",
+      "def": "تلتزم بقيمة دون كشفها، ثم تفتحها لاحقاً. Hiding: لا يكشف القيمة. Binding: لا تستطيع تغييرها.",
+      "md": "$$C = r \\cdot G + v \\cdot H$$",
+      "pts": [
+       "**جمعي:** العقدة تتحقق أن مجموع المداخل = مجموع المخرجات دون معرفة المبالغ (Confidential Transactions، Monero)."
+      ],
+      "keep": "==ظرف مختوم تستطيع جمعه دون فتحه==."
+     },
+     {
+      "h": "ZKP في البلوكشين",
+      "en": "ZK-Rollups, zk-SNARKs",
+      "past": "جاء في امتحان 2025/26 (الأستاذ السابق)",
+      "def": "إثبات دون كشف، لغرضين: التوسّع والخصوصية.",
+      "pts": [
+       "**ZK-Rollup:** آلاف المعاملات off-chain، وبرهان صحة واحد يتحقق منه عقد على Ethereum. المشغّل الخبيث يفشل برهانه.",
+       "**Optimistic rollup:** يفترض الصحة إلا إذا قُدّم fraud proof خلال فترة اعتراض.",
+       "**Zcash:** zk-SNARKs تخفي من أرسل لمن وكم."
+      ],
+      "keep": "==أثبت دون أن تكشف: للسرعة وللسر==."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "match",
+     "title": "صِل الأداة بدورها",
+     "pairs": [
+      [
+       "Hash",
+       "ربط الكتل و PoW"
+      ],
+      [
+       "ECDSA",
+       "من أرسل المعاملة؟"
+      ],
+      [
+       "Schnorr",
+       "تجميع التوقيعات"
+      ],
+      [
+       "Paillier",
+       "جمع قيم مشفرة"
+      ],
+      [
+       "Pedersen",
+       "توازن المبالغ دون كشفها"
+      ],
+      [
+       "ZKP",
+       "التوسّع والخصوصية"
+      ]
+     ]
+    },
+    {
+     "kind": "order",
+     "title": "رتّب خطوات العنوان القديم",
+     "items": [
+      "المفتاح العام Q",
+      "SHA256",
+      "RIPEMD160",
+      "Base58Check"
+     ]
+    }
+   ]
+  }
  }
 }
