@@ -682,5 +682,354 @@
     "v": 3
    }
   ]
+ },
+ "core": {
+  "minutes": 25,
+  "hook": "نضيف وظيفة إلى النواة وهي تعمل، دون إعادة ترجمة أو إقلاع: هذه هي الوحدة القابلة للتحميل. نفهم لماذا هي ممكنة، ثم دورة حياتها، ثم الأوامر، ثم نكتب وحدة بأيدينا، ثم نرى خطرها الأمني.",
+  "parts": [
+   {
+    "title": "المفهوم",
+    "sub": "نواة أحادية، لكن بقطع تُركّب.",
+    "sections": [
+     {
+      "h": "المعمارية الأحادية الوحداتية",
+      "en": "Monolithique modulaire",
+      "mem": true,
+      "def": "الخدمات الأساسية (المجدول، الذاكرة، الشبكة، VFS) في فضاء نواة واحد، فالأداء عالٍ. ويمكن إضافة وظائف أو إزالتها أثناء التشغيل.",
+      "keep": "==أداء النواة الأحادية + مرونة الوحدات==."
+     },
+     {
+      "h": "الوحدة القابلة للتحميل",
+      "en": "LKM (Loadable Kernel Module)",
+      "mem": true,
+      "def": "ملف مترجم بامتداد .ko، يُحمَّل ديناميكياً في ذاكرة النواة، ينفّذ بامتيازات النواة، ويُزال دون إيقاف النظام.",
+      "v": {
+       "kind": "pairs",
+       "title": "الأهداف الأربعة",
+       "items": [
+        {
+         "a": "Flexibility",
+         "b": "إضافة مشغّل دون انقطاع الخدمة"
+        },
+        {
+         "a": "Performance",
+         "b": "تنفيذ مباشر في فضاء النواة"
+        },
+        {
+         "a": "Memory efficiency",
+         "b": "غير المستعمل يبقى في القرص"
+        },
+        {
+         "a": "Independent maintenance",
+         "b": "تطوير واختبار مستقل"
+        }
+       ]
+      },
+      "keep": "==.ko، تحميل ديناميكي، امتيازات النواة، إزالة دون إيقاف==."
+     },
+     {
+      "h": "أصناف الوحدات",
+      "en": "Pilotes, systèmes de fichiers, réseau, utilitaires",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "أربعة أصناف، والمشغّلات أكثرها شيوعاً.",
+      "v": {
+       "kind": "compare",
+       "title": "أصناف الوحدات الأربعة",
+       "cols": [
+        {
+         "t": "مشغّلات",
+         "tone": "blue",
+         "items": [
+          "e1000، nvme"
+         ]
+        },
+        {
+         "t": "أنظمة ملفات",
+         "tone": "green",
+         "items": [
+          "ext4، fat، nfs",
+          "تعمل فوق VFS"
+         ]
+        },
+        {
+         "t": "شبكة",
+         "tone": "amber",
+         "items": [
+          "ipv6، ip_tables"
+         ]
+        },
+        {
+         "t": "أدوات",
+         "tone": "purple",
+         "items": [
+          "crypto، kvm"
+         ]
+        }
+       ]
+      },
+      "guard": {
+       "t": "في الامتحان",
+       "items": [
+        "«Le rôle principal d'un pilote de périphérique est…»: الجواب ==servir d'interface entre matériel et noyau==."
+       ]
+      },
+      "keep": "==مشغّلات (e1000)، أنظمة ملفات فوق VFS (ext4)، شبكة (ipv6)، أدوات (crypto، kvm)==."
+     }
+    ]
+   },
+   {
+    "title": "دورة الحياة والأوامر",
+    "sub": "من الكود إلى الإزالة.",
+    "sections": [
+     {
+      "h": "دورة الحياة",
+      "en": "Cycle de vie: 7 étapes",
+      "mem": true,
+      "def": "سبع مراحل: كتابة، بناء، تحميل، تهيئة، عمل، طلب إزالة، تنظيف.",
+      "v": {
+       "kind": "flow",
+       "title": "دورة حياة الوحدة: 7 مراحل (القسم 3)",
+       "items": [
+        {
+         "t": "كتابة الكود",
+         "d": "لا `main()` ولا `stdio.h`، ونطبع بـ `pr_info`"
+        },
+        {
+         "t": "البناء بـ Kbuild",
+         "d": "الناتج ملف `.ko` فيه vermagic"
+        },
+        {
+         "t": "التحميل: insmod أو modprobe",
+         "tone": "blue"
+        },
+        {
+         "t": "module_init",
+         "d": "يعيد 0 عند النجاح، وقيمة سالبة عند الفشل",
+         "tone": "blue"
+        },
+        {
+         "t": "محمّل",
+         "d": "يظهر في `lsmod` و `/proc/modules`",
+         "tone": "green"
+        },
+        {
+         "t": "rmmod",
+         "d": "فقط إن لم تكن مستعملة"
+        },
+        {
+         "t": "module_exit",
+         "d": "التنظيف"
+        }
+       ],
+       "play": true
+      },
+      "pts": [
+       "**لا `main()` ولا `stdio.h`:** الوحدة تستعمل واجهات النواة مباشرة.",
+       "**module_init** مثل المُنشئ: ==0 نجاح، وقيمة سالبة== (مثل `-EINVAL`) تلغي التحميل.",
+       "**module_exit** مثل المُهدِّم: يحرر الموارد ويمنع تسرب ذاكرة النواة.",
+       "**vermagic:** النواة ترفض وحدة مترجمة لنسخة مختلفة."
+      ],
+      "guard": {
+       "t": "نقطة دقيقة",
+       "items": [
+        "إذا فشلت التهيئة، ==لا تُستدعى module_exit==. التهيئة نفسها تحرر ما حجزته قبل أن تعيد الخطأ."
+       ]
+      },
+      "keep": "==كود ← Kbuild ← insmod ← init ← محمّلة ← rmmod ← exit==."
+     },
+     {
+      "h": "insmod مقابل modprobe",
+      "en": "insmod vs modprobe, dépendances",
+      "mem": true,
+      "def": "insmod يحمّل ملفاً واحداً دون التبعيات. modprobe يحمّل بالاسم ويحل التبعيات تلقائياً.",
+      "v": {
+       "kind": "compare",
+       "title": "insmod مقابل modprobe",
+       "cols": [
+        {
+         "t": "insmod",
+         "items": [
+          "يأخذ **ملف** .ko",
+          "**لا يحل** التبعيات",
+          "حمّل B قبل A بيدك"
+         ]
+        },
+        {
+         "t": "modprobe",
+         "tone": "blue",
+         "items": [
+          "يأخذ **اسم** الوحدة",
+          "يحل التبعيات **تلقائياً**",
+          "depmod ← modules.dep"
+         ]
+        }
+       ]
+      },
+      "ex": "الوحدة A تحتاج دوال من B. مع insmod يجب أن تحمّل B قبل A بنفسك. مع `sudo modprobe module_A` يحمّل B ثم A تلقائياً، بمعلومات depmod في modules.dep.",
+      "keep": "==insmod ملف بلا تبعيات، modprobe اسم مع التبعيات==."
+     },
+     {
+      "h": "الأوامر",
+      "en": "lsmod, insmod, modprobe, rmmod, modinfo, dmesg",
+      "mem": true,
+      "def": "ستة أوامر تكفي لإدارة الوحدات.",
+      "v": {
+       "kind": "pairs",
+       "items": [
+        {
+         "a": "lsmod",
+         "b": "الوحدات المحمّلة"
+        },
+        {
+         "a": "insmod file.ko",
+         "b": "تحميل دون تبعيات"
+        },
+        {
+         "a": "modprobe name",
+         "b": "تحميل مع التبعيات"
+        },
+        {
+         "a": "rmmod name",
+         "b": "إزالة"
+        },
+        {
+         "a": "modinfo name",
+         "b": "النسخة، الرخصة، المعاملات"
+        },
+        {
+         "a": "dmesg | tail",
+         "b": "آخر رسائل النواة"
+        }
+       ]
+      },
+      "keep": "==ls، ins، probe، rm، info، و dmesg للسجل==."
+     }
+    ]
+   },
+   {
+    "title": "المختبران",
+    "sub": "وحدة بسيطة، ثم وحدة بمعاملات.",
+    "sections": [
+     {
+      "h": "المختبر الأول: وحدة أساسية",
+      "en": "hello_lkm.c + Makefile",
+      "def": "دالة تهيئة ودالة تنظيف، تطبعان في سجل النواة بـ `pr_info` بدل `printf`.",
+      "ex": "```c\nMODULE_LICENSE(\"GPL\");\n\nstatic int __init hello_init(void) {\n    pr_info(\"hello_lkm: loaded\\n\");\n    return 0;\n}\nstatic void __exit hello_exit(void) {\n    pr_info(\"hello_lkm: unloaded\\n\");\n}\nmodule_init(hello_init);\nmodule_exit(hello_exit);\n```",
+      "pts": [
+       "**Makefile:** `obj-m += hello_lkm.o` ثم `make -C /lib/modules/$(uname -r)/build M=$(PWD) modules`.",
+       "**تنبيه الدرس:** المسافات البادئة في Makefile يجب أن تكون Tab.",
+       "**التسلسل:** `make` ← `sudo insmod hello_lkm.ko` ← `lsmod | grep hello_lkm` ← `dmesg | tail` ← `sudo rmmod hello_lkm`."
+      ],
+      "keep": "==pr_info للسجل، و 0 من init يعني نجاح==."
+     },
+     {
+      "h": "المختبر الثاني: المعاملات",
+      "en": "module_param",
+      "mem": true,
+      "def": "نمرر إعدادات عند التحميل دون إعادة ترجمة، مثل رقم المستشعر في IoT.",
+      "ex": "```c\nstatic int sensor_id = 101;\nmodule_param(sensor_id, int, 0644);\nMODULE_PARM_DESC(sensor_id, \"IoT Sensor ID\");\n```\n\n```bash\nsudo insmod param_lkm.ko sensor_id=205\ncat /sys/module/param_lkm/parameters/sensor_id\n```",
+      "pts": [
+       "**الأنواع:** `int`، و `charp` للنص، و `bool`.",
+       "**الصلاحية 0644** تجعل المعامل قابلاً للكتابة في sysfs."
+      ],
+      "keep": "==module_param(name, type, perm)، ويظهر تحت /sys/module==."
+     }
+    ]
+   },
+   {
+    "title": "الأمن و IoT",
+    "sub": "قوة النواة، وخطرها.",
+    "sections": [
+     {
+      "h": "المخاطر والحماية",
+      "en": "Sécurité des modules",
+      "mem": true,
+      "def": "الوحدة تعمل بامتيازات النواة وتتقاسم ذاكرتها، فوحدة خاطئة أو خبيثة تؤثر على النظام كله.",
+      "v": {
+       "kind": "compare",
+       "title": "الأمن",
+       "cols": [
+        {
+         "t": "المخاطر",
+         "tone": "red",
+         "items": [
+          "kernel panic",
+          "تسرب ذاكرة",
+          "رفع امتياز",
+          "rootkit"
+         ]
+        },
+        {
+         "t": "الحماية",
+         "tone": "green",
+         "items": [
+          "توقيع الوحدات",
+          "Secure Boot + lockdown",
+          "منع التحميل: `modules_disabled = 1`، لا رجعة حتى إعادة التشغيل"
+         ]
+        }
+       ]
+      },
+      "pts": [
+       "**المخاطر:** kernel panic، تسرب ذاكرة، رفع امتياز، و rootkit يخفي عمليات وملفات.",
+       "**التوقيع:** مع `CONFIG_MODULE_SIG_FORCE` تُرفض الوحدات غير الموقّعة.",
+       "**منع التحميل:** `kernel.modules_disabled = 1` يمنع أي وحدة ==حتى إعادة التشغيل==، ولا رجعة فيه."
+      ],
+      "keep": "==panic، تسرب، رفع امتياز، rootkit. والحماية: توقيع، Secure Boot، منع التحميل==."
+     },
+     {
+      "h": "تطبيقات IoT",
+      "en": "Passerelle IoT",
+      "def": "أجهزة IoT تعمل غالباً عن بعد دون مراقبة. مشغّل خاطئ قد يُسقط البوابة، ومشغّل خبيث قد يخترقها.",
+      "ex": "الزراعة الذكية: بوابة لينكس تكلّم المستشعرات عبر مشغّلات النواة. مشغّل خاطئ يقطع جمع البيانات.",
+      "keep": "==في IoT: تحديث موثّق + وحدات موقّعة + Secure Boot==."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب دورة حياة الوحدة",
+     "items": [
+      "Source",
+      "Kbuild",
+      "insmod / modprobe",
+      "module_init",
+      "Loaded",
+      "rmmod",
+      "module_exit"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل الأمر بعمله",
+     "pairs": [
+      [
+       "lsmod",
+       "الوحدات المحمّلة"
+      ],
+      [
+       "insmod",
+       "تحميل دون تبعيات"
+      ],
+      [
+       "modprobe",
+       "تحميل مع التبعيات"
+      ],
+      [
+       "modinfo",
+       "معلومات الوحدة"
+      ],
+      [
+       "dmesg",
+       "سجل النواة"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

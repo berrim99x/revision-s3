@@ -1041,7 +1041,7 @@ async function viewLesson(view, lid) {
     <a class="eyebrow" href="#/m/${m.id}" style="text-decoration:none">${esc(m.short || m.name)} · ${meta.scope === 'prep' ? 'تمهيد' : `الدرس ${meta.label || meta.n}`}</a>
     <h1>${esc(lessonName(meta))}</h1>
     ${meta.titleAr ? `<div class="sub-ltr">${esc(meta.title)}</div>` : ''}
-    <div class="row" style="gap:8px">${modBadge(m)}${scopeBadge(meta)}${L?.source?.teacher === 'current' ? '<span class="badge badge-ok">الأستاذ الحالي</span>' : ''}${L?.source?.label ? `<span class="badge badge-line" dir="ltr">${esc(L.source.label)}</span>` : ''}<span class="badge badge-line">${minutesWord(meta.minutes)}</span></div>
+    <div class="row" style="gap:8px">${modBadge(m)}${scopeBadge(meta)}${L?.source?.teacher === 'current' ? '<span class="badge badge-ok">الأستاذ الحالي</span>' : ''}${L?.source?.label ? `<span class="badge badge-line" dir="${adir(L.source.label)}">${esc(L.source.label)}</span>` : ''}<span class="badge badge-line">${minutesWord(meta.minutes)}</span></div>
   </div>`;
 
   if (!L) {
