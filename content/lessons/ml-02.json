@@ -641,5 +641,257 @@
     "md": "التطبيع يضع القيم بين 0 و 1: $(X - X_{min}) / (X_{max} - X_{min})$. والتوحيد يجعل المتوسط 0 والتباين 1: $(X - \\mu) / \\sigma$."
    }
   ]
+ },
+ "core": {
+  "minutes": 18,
+  "hook": "التعلم الآلي يعني أن النموذج يتعلم السلوك من البيانات، لا من كود نكتبه. نبني أربعة مفاهيم بالترتيب: البيانات، تقسيمها، كيف يتعلم النموذج، ثم هل يعمم على بيانات جديدة.",
+  "parts": [
+   {
+    "title": "البيانات وتقسيمها",
+    "sub": "المفهومان الأول والثاني.",
+    "sections": [
+     {
+      "h": "تعريف التعلم الآلي",
+      "en": "Machine Learning",
+      "mem": true,
+      "def": "فرع من الذكاء الاصطناعي يجعل الأنظمة تتعلم من البيانات، وتكتشف الأنماط، وتتخذ القرارات بأقل تدخل بشري.",
+      "pts": [
+       "**محطات:** 1957 Perceptron، 1986 Backpropagation، 2016 AlphaGo. كل قفزة جاءت من بيانات أكثر وحساب أقوى.",
+       "**المستقبل مع IoT:** Edge computing، Federated learning، Explainable AI، و 5G/6G."
+      ],
+      "keep": "==تعلّم، اكتشف، قرّر==."
+     },
+     {
+      "h": "السمات والتسميات",
+      "en": "Features and labels",
+      "mem": true,
+      "def": "السمات هي المدخلات القابلة للقياس (حرارة، اهتزاز). التسمية هي المتغير الهدف الذي نريد التنبؤ به.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Features",
+         "items": [
+          "مدخلات النموذج",
+          "رقمية، فئوية، سلسلة زمنية",
+          "Feature engineering: سمات جديدة من معرفة المجال"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Labels",
+         "items": [
+          "المتغير الهدف",
+          "مستمرة: regression",
+          "فئة منفصلة: classification"
+         ],
+         "tone": "green"
+        }
+       ]
+      },
+      "pts": [
+       "**بيانات مُسمّاة** (سمات + تسميات) ← supervised. **بيانات بلا تسميات** ← unsupervised."
+      ],
+      "ex": "صيانة تنبؤية: السمات = حرارة المحرك واهتزازه. التسمية = «عطل» أو «لا عطل».",
+      "keep": "==السمة سؤال، والتسمية جواب==."
+     },
+     {
+      "h": "تقسيم المجموعة",
+      "en": "Train / validation / test split",
+      "mem": true,
+      "def": "نقسم البيانات ثلاثة أقسام: نتعلم من الأول، نضبط بالثاني، ونقيّم مرة واحدة بالثالث.",
+      "v": {
+       "kind": "flow",
+       "title": "تقسيم المجموعة (الشريحة 10)",
+       "items": [
+        {
+         "t": "Train 60–80%",
+         "d": "fit parameters"
+        },
+        {
+         "t": "Validation 10–20%",
+         "d": "tune, early stop"
+        },
+        {
+         "t": "Test 10–20%",
+         "d": "final, use once"
+        }
+       ]
+      },
+      "pts": [
+       "**Validation:** لضبط hyperparameters واختيار النموذج و early stopping.",
+       "**Test يُستعمل مرة واحدة:** إعادة استعماله تحوّله إلى validation وتفسد تقدير التعميم.",
+       "**Cross-validation:** ندوّر التدريب والتحقق، مفيد مع البيانات القليلة في IoT."
+      ],
+      "keep": "==Train 60–80%، Validation 10–20%، Test 10–20% مرة واحدة==.",
+      "hook": "تمارين، اختبار تجريبي، ثم امتحان واحد."
+     }
+    ]
+   },
+   {
+    "title": "التعلم والتعميم",
+    "sub": "المفهومان الثالث والرابع.",
+    "sections": [
+     {
+      "h": "دورة التعلم",
+      "en": "Training loop",
+      "mem": true,
+      "def": "دورة من خمس خطوات نكررها حتى التقارب (convergence).",
+      "v": {
+       "kind": "flow",
+       "title": "دورة التدريب (الشريحة 12): كرر 2–5 حتى التقارب",
+       "items": [
+        {
+         "t": "1. Init",
+         "d": "random parameters"
+        },
+        {
+         "t": "2. Forward",
+         "d": "compute output"
+        },
+        {
+         "t": "3. Loss",
+         "d": "MSE / cross-entropy"
+        },
+        {
+         "t": "4. Backward",
+         "d": "gradients"
+        },
+        {
+         "t": "5. Update",
+         "d": "optimizer step (η)"
+        },
+        {
+         "t": "↺ 1. Init",
+         "d": "ثم تتكرر الدورة"
+        }
+       ]
+      },
+      "pts": [
+       "**Loss:** MSE للانحدار، Cross-Entropy للتصنيف.",
+       "**Optimizer:** Gradient Descent، SGD، Adam.",
+       "**Learning rate:** كبير جداً ← تدريب غير مستقر. صغير جداً ← تقارب بطيء."
+      ],
+      "keep": "==Init ← Forward ← Loss ← Backward ← Update، ونكرر 2–5==.",
+      "hook": "أمام، خطأ، خلف، صحّح."
+     },
+     {
+      "h": "نقص التعلم وفرط التعلم",
+      "en": "Underfitting vs overfitting",
+      "mem": true,
+      "def": "التعميم = أداء جيد على بيانات لم يرها النموذج. علامته أداء متقارب على train و test.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Underfitting",
+         "items": [
+          "نموذج بسيط جداً",
+          "ضعيف على train و test",
+          "العلاج: سعة أكبر، سمات أغنى"
+         ],
+         "tone": "amber"
+        },
+        {
+         "t": "Overfitting",
+         "items": [
+          "يحفظ الضجيج",
+          "عالٍ على train، ضعيف على test",
+          "العلاج: L1/L2، early stopping، augmentation"
+         ],
+         "tone": "red"
+        }
+       ]
+      },
+      "keep": "==Under: لم يفهم. Over: حفظ ولم يفهم==."
+     },
+     {
+      "h": "المفاضلة بين الانحياز والتباين",
+      "en": "Bias–variance trade-off",
+      "mem": true,
+      "def": "الانحياز خطأ من فرضيات مبسطة جداً. التباين خطأ من تعقيد زائد. تقليل أحدهما يزيد الآخر غالباً.",
+      "v": {
+       "kind": "flow",
+       "title": "Bias–variance مع زيادة التعقيد",
+       "items": [
+        {
+         "t": "Too simple",
+         "d": "high bias: underfit"
+        },
+        {
+         "t": "Sweet spot",
+         "d": "lowest total error"
+        },
+        {
+         "t": "Too complex",
+         "d": "high variance: overfit"
+        }
+       ]
+      },
+      "keep": "==بسيط: bias عالٍ (underfit). معقد: variance عالٍ (overfit). الهدف النقطة الحلوة==.",
+      "hook": "أرجوحة: تنزل بطرف فيصعد الآخر."
+     }
+    ]
+   },
+   {
+    "title": "المعالجة المسبقة",
+    "sub": "بيانات نظيفة قبل النموذج.",
+    "sections": [
+     {
+      "h": "التطبيع والتقييس",
+      "en": "Normalization vs standardization",
+      "mem": true,
+      "past": "جاء في امتحان أو استجواب سابق",
+      "def": "البيانات الحقيقية فيها ضجيج وقيم ناقصة وشاذة. ننظفها، ثم نضع السمات على مقياس واحد.",
+      "md": "التطبيع إلى المجال من 0 إلى 1:\n\n$$X_{norm} = \\frac{X - X_{min}}{X_{max} - X_{min}}$$\n\nالتقييس: متوسط صفر وتباين واحد:\n\n$$X' = \\frac{X - \\mu}{\\sigma}$$",
+      "ex": "حرارة $x = 30$، والمتوسط $\\mu = 25$، والانحراف $\\sigma = 5$. إذن $x' = (30-25)/5 = 1$: القيمة أعلى من المتوسط بانحراف واحد.",
+      "guard": {
+       "t": "في الامتحان",
+       "items": [
+        "==standard scaler== جاء في كل الاستجوابات: نحسب $x' = (x-\\mu)/\\sigma$ لكل سمة قبل إدخالها للنموذج."
+       ]
+      },
+      "keep": "==Normalization: مسطرة 0–1. Standardization: كم انحرافاً عن المتوسط==."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب دورة التعلم",
+     "items": [
+      "Initialization",
+      "Forward pass",
+      "Loss",
+      "Backward pass",
+      "Update"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل المشكلة بعلاجها",
+     "pairs": [
+      [
+       "Underfitting",
+       "سعة أكبر"
+      ],
+      [
+       "Overfitting",
+       "Regularization"
+      ],
+      [
+       "Learning rate كبير",
+       "تدريب غير مستقر"
+      ],
+      [
+       "بيانات قليلة",
+       "Cross-validation"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }
