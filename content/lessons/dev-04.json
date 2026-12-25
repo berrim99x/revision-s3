@@ -582,5 +582,271 @@
    }
   ],
   "note": "أغلب هذا الدرس توضيح إضافي مبني على أسئلة الامتحانات."
+ },
+ "core": {
+  "minutes": 35,
+  "hook": "Part B في امتحانات الساعة كله هنا: topics، retained، QoS، JSON مقابل binary، حساب معدل البيانات، الطوابع الزمنية، و seq. أغلبه ليس في ملف الأستاذ، فشرحناه كتوضيح إضافي بأرقام متحقق منها.",
+  "parts": [
+   {
+    "title": "MQTT من الأساس",
+    "sub": "لوحة إعلانات بعناوين.",
+    "sections": [
+     {
+      "h": "Broker و Topics",
+      "en": "MQTT publish/subscribe",
+      "mem": true,
+      "past": "جاء في امتحانات الساعة",
+      "def": "الـ broker خادم وسيط (مثلاً Mosquitto) يستقبل الرسائل ويوزّعها على من اشترك في الـ topic المطابق.",
+      "v": {
+       "kind": "svg",
+       "caption": "توضيح إضافي: publish/subscribe في MQTT مع wildcards (+ مستوى واحد، # كل المستويات)",
+       "svg": "<svg viewBox=\"0 0 360 208\" role=\"img\" aria-label=\"MQTT publish/subscribe: two ESP32 nodes publish temperature topics to a broker; a dashboard subscribes with the single-level wildcard plus, a database with the multi-level wildcard hash, and a phone app to one exact topic\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><defs><marker id=\"dv4a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><text x=\"50\" y=\"14\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Publishers</text><text x=\"180\" y=\"14\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Broker</text><text x=\"300\" y=\"14\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Subscribers</text><rect x=\"6\" y=\"34\" width=\"88\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"50.0\" y=\"50\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">ESP32 R101</text><text x=\"50.0\" y=\"63\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">publishes temp</text><rect x=\"6\" y=\"130\" width=\"88\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"50.0\" y=\"146\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">ESP32 R102</text><text x=\"50.0\" y=\"159\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">publishes temp</text><rect x=\"140\" y=\"76\" width=\"80\" height=\"50\" rx=\"9\" fill=\"var(--primary)\"/><text x=\"180.0\" y=\"92\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">Broker</text><text x=\"180.0\" y=\"105\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\" fill=\"var(--btn-ink)\">Mosquitto</text><rect x=\"250\" y=\"24\" width=\"104\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"302.0\" y=\"40\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Dashboard</text><text x=\"302.0\" y=\"53\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">campus/B1/+/temp</text><rect x=\"250\" y=\"82\" width=\"104\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"302.0\" y=\"98\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Database</text><text x=\"302.0\" y=\"111\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">campus/#</text><rect x=\"250\" y=\"140\" width=\"104\" height=\"38\" rx=\"9\" fill=\"var(--surface-2)\"/><text x=\"302.0\" y=\"156\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Phone app</text><text x=\"302.0\" y=\"169\" font-size=\"8\" text-anchor=\"middle\" opacity=\".85\">campus/B1/R101/temp</text><line x1=\"94\" y1=\"56\" x2=\"138\" y2=\"92\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><line x1=\"94\" y1=\"146\" x2=\"138\" y2=\"112\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><line x1=\"220\" y1=\"92\" x2=\"248\" y2=\"46\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><line x1=\"220\" y1=\"101\" x2=\"248\" y2=\"101\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><line x1=\"220\" y1=\"112\" x2=\"248\" y2=\"156\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4a)\"/><text x=\"6\" y=\"88\" font-size=\"7.5\">campus/B1/R101/temp</text><text x=\"6\" y=\"184\" font-size=\"7.5\">campus/B1/R102/temp</text><text x=\"180\" y=\"200\" font-size=\"8\" text-anchor=\"middle\">publishers and subscribers never talk directly: they only know the broker and the topic</text></g></svg>"
+      },
+      "pts": [
+       "**Topic:** اسم نصي هرمي بمستويات مفصولة بـ `/`، مثلاً `campus/B1/R101/temperature`.",
+       "**Wildcards** للاشتراك فقط: `+` مستوى واحد، و`#` كل المستويات الباقية (في الآخر).",
+       "**الفائدة:** فصل المنتج عن المستهلك. نضيف dashboard دون تغيير الحساس."
+      ],
+      "keep": "==`+` = مستوى واحد، `#` = كل الباقي==. ==الحساس لا يعرف من يقرأ==.",
+      "hook": "لوحة إعلانات بعناوين."
+     },
+     {
+      "h": "Retained و QoS",
+      "en": "Retained message, QoS 0/1/2",
+      "mem": true,
+      "past": "جاء في امتحانات الساعة",
+      "link": "ماذا لو اشترك dashboard جديد؟ وماذا لو ضاعت رسالة؟",
+      "def": "الرسالة retained يحفظها الـ broker ويرسلها فوراً لكل مشترك جديد. والـ QoS يحدد ضمان الوصول.",
+      "v": {
+       "kind": "svg",
+       "caption": "توضيح إضافي: مستويات QoS في MQTT ورسائل كل مستوى",
+       "svg": "<svg viewBox=\"0 0 368 200\" role=\"img\" aria-label=\"MQTT QoS levels: QoS 0 sends one PUBLISH with no acknowledgement; QoS 1 sends PUBLISH and waits for PUBACK; QoS 2 uses PUBLISH, PUBREC, PUBREL and PUBCOMP\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><defs><marker id=\"dv4q\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><text x=\"61\" y=\"14\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">QoS 0</text><text x=\"61\" y=\"27\" font-size=\"8.5\" text-anchor=\"middle\">at most once</text><text x=\"20\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">sender</text><text x=\"102\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">receiver</text><line x1=\"20\" y1=\"47\" x2=\"20\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"102\" y1=\"47\" x2=\"102\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"20\" y1=\"64\" x2=\"100\" y2=\"72\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"61.0\" y=\"62\" font-size=\"8\" text-anchor=\"middle\">PUBLISH</text><text x=\"181\" y=\"14\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">QoS 1</text><text x=\"181\" y=\"27\" font-size=\"8.5\" text-anchor=\"middle\">at least once</text><text x=\"140\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">sender</text><text x=\"222\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">receiver</text><line x1=\"140\" y1=\"47\" x2=\"140\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"222\" y1=\"47\" x2=\"222\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"140\" y1=\"64\" x2=\"220\" y2=\"72\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"181.0\" y=\"62\" font-size=\"8\" text-anchor=\"middle\">PUBLISH</text><line x1=\"222\" y1=\"94\" x2=\"142\" y2=\"102\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"181.0\" y=\"92\" font-size=\"8\" text-anchor=\"middle\">PUBACK</text><text x=\"301\" y=\"14\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">QoS 2</text><text x=\"301\" y=\"27\" font-size=\"8.5\" text-anchor=\"middle\">exactly once</text><text x=\"260\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">sender</text><text x=\"342\" y=\"42\" font-size=\"8\" text-anchor=\"middle\">receiver</text><line x1=\"260\" y1=\"47\" x2=\"260\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"342\" y1=\"47\" x2=\"342\" y2=\"176\" stroke=\"currentColor\" stroke-opacity=\".45\"/><line x1=\"260\" y1=\"64\" x2=\"340\" y2=\"72\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"301.0\" y=\"62\" font-size=\"8\" text-anchor=\"middle\">PUBLISH</text><line x1=\"342\" y1=\"94\" x2=\"262\" y2=\"102\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"301.0\" y=\"92\" font-size=\"8\" text-anchor=\"middle\">PUBREC</text><line x1=\"260\" y1=\"124\" x2=\"340\" y2=\"132\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"301.0\" y=\"122\" font-size=\"8\" text-anchor=\"middle\">PUBREL</text><line x1=\"342\" y1=\"154\" x2=\"262\" y2=\"162\" stroke=\"currentColor\" stroke-width=\"1.3\" marker-end=\"url(#dv4q)\"/><text x=\"301.0\" y=\"152\" font-size=\"8\" text-anchor=\"middle\">PUBCOMP</text><text x=\"180\" y=\"192\" font-size=\"8\" text-anchor=\"middle\">more messages = more reliability, but more traffic and delay</text></g></svg>"
+      },
+      "pts": [
+       "**QoS 0 (at most once):** بلا تأكيد، قد تضيع. يناسب telemetry متكرراً.",
+       "**QoS 1 (at least once):** PUBACK وإعادة إرسال. لا تضيع لكن قد تتكرر.",
+       "**QoS 2 (exactly once):** أربع رسائل، الأثقل.",
+       "**Last Will (LWT):** ينشرها الـ broker إذا انقطع الجهاز فجأة."
+      ],
+      "keep": "- ==retained = آخر حالة معروفة==.\n- ==QoS 0 قد تضيع، QoS 1 قد تتكرر، QoS 2 مرة واحدة==.",
+      "hook": "0 ارمِ، 1 وقّع، 2 وقّع مرتين."
+     },
+     {
+      "h": "MQTT مقابل HTTP/REST",
+      "mem": true,
+      "past": "جاء في امتحانات الساعة",
+      "def": "MQTT نشر واشتراك عبر broker باتصال دائم ورأس صغير. HTTP طلب ورد، عالمي في كل مكان.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "MQTT",
+         "items": [
+          "publish/subscribe عبر broker",
+          "اتصال TCP دائم، رأس 2 bytes",
+          "push فوري، QoS، retained، LWT",
+          "telemetry صغير ومتكرر"
+         ],
+         "tone": "green"
+        },
+        {
+         "t": "HTTP / REST",
+         "items": [
+          "request/response بلا broker",
+          "طلب مستقل، headers كبيرة",
+          "عالمي: متصفح، curl، firewalls",
+          "أوامر، استعلامات، REST APIs"
+         ],
+         "tone": "blue"
+        }
+       ]
+      },
+      "keep": "==MQTT خفيف ويدفع، HTTP عالمي ويُسأل==.",
+      "hook": "MQTT خفيف ويدفع، HTTP عالمي ويُسأل."
+     },
+     {
+      "h": "CoAP، AMQP، Node-RED",
+      "en": "Other names in the course",
+      "def": "ثلاثة أسماء في ملف الأستاذ.",
+      "pts": [
+       "**CoAP:** مثل REST لكن فوق UDP، للأجهزة المقيدة جداً. CON تحتاج ACK و NON بلا ACK.",
+       "**AMQP:** رسائل مؤسسات بطوابير (RabbitMQ).",
+       "**Node-RED:** برمجة مرئية بالتدفقات في المتصفح."
+      ],
+      "keep": "==CoAP صغير فوق UDP، AMQP مؤسسة، Node-RED رسم==."
+     }
+    ]
+   },
+   {
+    "title": "محتوى الرسالة وحجمها",
+    "sub": "ماذا نرسل، وكم يكلّف.",
+    "sections": [
+     {
+      "h": "Payload و metadata و ACK",
+      "mem": true,
+      "past": "جاء في امتحانات الساعة",
+      "def": "الـ payload البيانات نفسها، والـ metadata بيانات عنها، والـ ACK تأكيد استلام.",
+      "ex": "payload: `23.5`. metadata: device id، timestamp، الوحدة، seq.\nJSON: `{\"id\":7,\"t\":1712345678,\"v\":23.5}` = 32 bytes، وبالـ binary 10 bytes فقط.",
+      "pts": [
+       "**ACK:** إن لم يصل قبل timeout يُعاد الإرسال. الثمن: حركة وتأخير وتكرار ممكن."
+      ],
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "JSON",
+         "items": [
+          "مقروء ويصف نفسه",
+          "سهل التصحيح والتكامل",
+          "أكبر وتحليله أثقل"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Binary",
+         "items": [
+          "صغير وسريع",
+          "يحتاج schema في الطرفين",
+          "صعب القراءة والتغيير"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "keep": "==JSON وضوح، binary حجم==.",
+      "hook": "الرسالة وغلافها، والتوقيع، والحجم مقابل الوضوح."
+     },
+     {
+      "h": "حساب معدل البيانات",
+      "en": "Data rate",
+      "mem": true,
+      "past": "جاء في امتحانات الساعة",
+      "link": "الآن نحسب: كم بايت في الثانية؟",
+      "def": "حجم الرسالة = payload + overhead، ثم نضرب في عدد الرسائل في الثانية.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "title": "امتحان الساعة A",
+       "items": [
+        {
+         "t": "حجم الرسالة",
+         "d": "`10 + 14 = 24 B`"
+        },
+        {
+         "t": "عدد الرسائل",
+         "d": "20 Hz ← 20 في الثانية"
+        },
+        {
+         "t": "bytes/s",
+         "d": "`24 × 20 = 480 B/s`"
+        },
+        {
+         "t": "kbit/s",
+         "d": "`480 × 8 / 1000 = 3.84`"
+        },
+        {
+         "t": "التجميع: 10 عيّنات",
+         "d": "`10 × 10 + 14 = 114 B`، مرتان ← `228 B/s`",
+         "tone": "green"
+        }
+       ]
+      },
+      "pts": [
+       "امتحان B: `12 + 9 = 21 B`، 10 في الثانية ← `210 B/s` = `1.68 kbit/s`. وبالتجميع ← `58 B/s`.",
+       "**لماذا ينقص التجميع المعدل؟** لأن الـ overhead يُدفع مرة لكل رسالة. **الثمن:** تأخير، وضياع رسالة يضيّع كل قيمها."
+      ],
+      "keep": "==حجم × عدد في الثانية × 8 ÷ 1000==. واكتب فرضيتك في الورقة.",
+      "hook": "حجم × عدد × 8 ÷ 1000."
+     }
+    ]
+   },
+   {
+    "title": "الوقت والضياع",
+    "sub": "ساعتان مختلفتان، ورسائل تضيع أو تتأخر.",
+    "sections": [
+     {
+      "h": "الطوابع الزمنية: drift و delay",
+      "en": "Clock drift, end-to-end delay",
+      "mem": true,
+      "past": "جاء في امتحانات الساعة",
+      "def": "ساعة الجهاز وساعة الـ PC تنحرفان، فنقدّر التأخير نسبةً لأول سطر.",
+      "pts": [
+       "**أسباب الانحراف:** كريستالان مختلفان، `millis()` يعود إلى 0 عند إعادة التشغيل ويلتف بعد نحو 49.7 يوماً، NTP وتأخير النقل المتغير.",
+       "**التأخير النسبي:** `(pc − pc₀) − (dev − dev₀)`. مثال: `515 − 500 = 15 ms`.",
+       "بديل: ساعات متزامنة (NTP)، أو RTT / 2."
+      ],
+      "keep": "==التأخير = (pc − pc₀) − (dev − dev₀)==.",
+      "hook": "ساعتان، ولكل ساعة مزاجها."
+     },
+     {
+      "h": "seq والبيانات الضائعة",
+      "en": "Sequence numbers, missing data",
+      "mem": true,
+      "past": "جاء في امتحانات الساعة",
+      "link": "كيف نعرف أن رسالة ضاعت أو وصلت متأخرة؟ نرقّمها.",
+      "def": "الجهاز يرقّم رسائله 1، 2، 3…، فيكشف الخادم الثقوب والقفزات للخلف والتكرار.",
+      "v": {
+       "kind": "pairs",
+       "title": "ما نراه ← معناه",
+       "items": [
+        {
+         "a": "41، 42، 44",
+         "b": "43 ضاعت"
+        },
+        {
+         "a": "رقم أصغر من السابق",
+         "b": "إعادة ترتيب"
+        },
+        {
+         "a": "رقم مكرر",
+         "b": "نسخة مكررة: احذفها"
+        }
+       ]
+      },
+      "pts": [
+       "**التعامل:** علّمها missing (NaN) لا 0، أو interpolation مع علامة. وفي التحكم: بيانات قديمة ← حالة آمنة (fail-safe)."
+      ],
+      "keep": "==ثقب = ضياع، قفزة للخلف = ترتيب، صدى = تكرار==. و ==missing ليست 0==.",
+      "hook": "ثقب، قفزة للخلف، صدى."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "match",
+     "title": "صِل مستوى QoS بسلوكه",
+     "pairs": [
+      [
+       "QoS 0",
+       "قد تضيع"
+      ],
+      [
+       "QoS 1",
+       "قد تتكرر"
+      ],
+      [
+       "QoS 2",
+       "مرة واحدة بالضبط"
+      ],
+      [
+       "Retained",
+       "آخر حالة للمشترك الجديد"
+      ]
+     ]
+    },
+    {
+     "kind": "order",
+     "title": "رتّب خطوات حساب معدل البيانات",
+     "items": [
+      "حجم الرسالة = payload + overhead",
+      "عدد الرسائل في الثانية",
+      "bytes/s",
+      "kbit/s"
+     ]
+    }
+   ]
+  }
  }
 }

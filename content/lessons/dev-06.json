@@ -679,5 +679,282 @@
     "md": "الشفافية، وتحديد الغرض، و**تقليل البيانات**، والدقة، ومدة حفظ محدودة، والسرية، والمساءلة. ومعها الموافقة والملكية وخطر المراقبة والتحيز."
    }
   ]
+ },
+ "core": {
+  "minutes": 25,
+  "hook": "هذه الفصول عناوين فقط في ملف الأستاذ. السؤال المؤكد منها: «ماذا يعالج كل إجراء أمني؟» (نقطة واحدة في امتحانات الساعة). الباقي شرح مختصر لكل عنوان.",
+  "parts": [
+   {
+    "title": "من الفكرة إلى الجهاز في الميدان",
+    "sub": "دورة الحياة والمنهجيات.",
+    "sections": [
+     {
+      "h": "دورة الحياة",
+      "en": "Development lifecycle",
+      "def": "ست مراحل من الفكرة حتى سحب الجهاز من الخدمة.",
+      "v": {
+       "kind": "flow",
+       "title": "مراحل دورة الحياة كما في عنوان الفصل 2.1",
+       "items": [
+        {
+         "t": "Ideation",
+         "d": "الفكرة والحاجة"
+        },
+        {
+         "t": "Design",
+         "d": "متطلبات، معمارية، UML"
+        },
+        {
+         "t": "Development",
+         "d": "firmware، back-end، dashboard"
+        },
+        {
+         "t": "Testing",
+         "d": "unit ← acceptance"
+        },
+        {
+         "t": "Deployment",
+         "d": "تركيب وتجهيز"
+        },
+        {
+         "t": "Maintenance",
+         "d": "مراقبة، OTA، backup"
+        }
+       ],
+       "play": true
+      },
+      "keep": "==Ideation ← Design ← Development ← Testing ← Deployment ← Maintenance==.",
+      "hook": "فكّر، صمّم، اكتب، جرّب، ركّب، اعتنِ."
+     },
+     {
+      "h": "Agile و Scrum و Kanban",
+      "en": "Methodologies",
+      "def": "Agile تطوير تكراري بدفعات صغيرة. Scrum يطبّقه بـ sprints وأدوار. Kanban لوحة بتدفق مستمر.",
+      "pts": [
+       "**Scrum:** sprints من 1 إلى 4 أسابيع، Product Owner و Scrum Master و Developers، backlog، daily scrum.",
+       "**Kanban:** To do ← In progress ← Done، مع WIP limit."
+      ],
+      "keep": "==Scrum = sprints وأدوار، Kanban = لوحة و WIP limit==."
+     },
+     {
+      "h": "مستويات الاختبار",
+      "en": "Unit, integration, system, acceptance",
+      "def": "أربعة مستويات، من دالة واحدة إلى رأي الزبون.",
+      "v": {
+       "kind": "pairs",
+       "title": "المستوى ← مثال Smart Parking",
+       "play": true,
+       "items": [
+        {
+         "a": "Unit",
+         "b": "دالة free = 6 − occupied"
+        },
+        {
+         "a": "Integration",
+         "b": "حساس + ESP32 + MQTT"
+        },
+        {
+         "a": "System",
+         "b": "سيارة حقيقية تدخل"
+        },
+        {
+         "a": "Acceptance",
+         "b": "هل يلبي حاجة الزبون؟"
+        }
+       ]
+      },
+      "keep": "==القطعة، القطع معاً، الكل، رأي الزبون==. والتقنيات: ==automated، manual، exploratory==."
+     }
+    ]
+   },
+   {
+    "title": "النشر والصيانة",
+    "sub": "أين يعمل النظام، وكيف نعتني به.",
+    "sections": [
+     {
+      "h": "طرق النشر",
+      "en": "On-premises, cloud, hybrid",
+      "def": "على خوادم المؤسسة، أو عند مزوّد cloud، أو الاثنين معاً.",
+      "keep": "==on-premises تحكم كامل، cloud توسّع، hybrid القرار محلياً والتحليل في الـ cloud==."
+     },
+     {
+      "h": "Edge و Fog و Cloud",
+      "mem": true,
+      "link": "أين يتم الحساب؟",
+      "def": "Edge على الجهاز (أقل تأخير)، Fog طبقة وسطى (gateways)، Cloud مراكز بيانات بعيدة (أكبر قدرة).",
+      "v": {
+       "kind": "svg",
+       "caption": "توضيح إضافي: أين يتم الحساب في معماريات النشر، من الأقرب إلى الأبعد",
+       "svg": "<svg viewBox=\"0 0 360 198\" role=\"img\" aria-label=\"Edge, fog and cloud computing: devices at the bottom, edge next to them, fog in the middle, cloud at the top\" style=\"width:100%;max-width:460px;direction:ltr\">\n<g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\" text-anchor=\"middle\">\n<rect x=\"8\" y=\"8\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"25\" font-size=\"12\" font-weight=\"700\">Cloud computing</text>\n<text x=\"180.0\" y=\"40\" font-size=\"10\" opacity=\".85\">remote data centres · most storage and power · highest latency</text>\n<rect x=\"8\" y=\"54\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"71\" font-size=\"12\" font-weight=\"700\">Fog computing</text>\n<text x=\"180.0\" y=\"86\" font-size=\"10\" opacity=\".85\">gateways and local servers between the devices and the cloud</text>\n<rect x=\"8\" y=\"100\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"117\" font-size=\"12\" font-weight=\"700\">Edge computing</text>\n<text x=\"180.0\" y=\"132\" font-size=\"10\" opacity=\".85\">on or next to the device · lowest latency</text>\n<rect x=\"8\" y=\"146\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--primary)\"/>\n<text x=\"180.0\" y=\"163\" font-size=\"12\" font-weight=\"700\" fill=\"var(--btn-ink)\">Devices</text>\n<text x=\"180.0\" y=\"178\" font-size=\"10\" fill=\"var(--btn-ink)\" opacity=\".85\">sensors · actuators · microcontrollers</text>\n</g></svg>"
+      },
+      "ex": "الـ ESP32 يقرر فتح البوابة (edge)، خادم الموقف يشغّل الـ broker (fog)، إحصاءات المدينة كلها (cloud).",
+      "keep": "==قريب، وسط، بعيد==: كلما بعدنا ==زاد التأخير وزادت القدرة==.",
+      "hook": "قريب، وسط، بعيد."
+     },
+     {
+      "h": "الصيانة و DevOps",
+      "en": "Maintenance, DevOps",
+      "def": "الصيانة: مراقبة وتحديث ونسخ احتياطي. DevOps: أتمتة البناء والاختبار والنشر.",
+      "v": {
+       "kind": "flow",
+       "title": "توضيح إضافي: حلقة DevOps المعروفة، مطبّقة على firmware الأجهزة",
+       "items": [
+        {
+         "t": "Plan",
+         "d": "backlog"
+        },
+        {
+         "t": "Code",
+         "d": "Git"
+        },
+        {
+         "t": "Build & test",
+         "d": "Jenkins (CI)"
+        },
+        {
+         "t": "Release",
+         "d": "صورة موقّعة"
+        },
+        {
+         "t": "Deploy",
+         "d": "OTA تدريجي، Ansible"
+        },
+        {
+         "t": "Monitor",
+         "d": "تنبيهات، سجلات"
+        },
+        {
+         "t": "↺ Plan",
+         "d": "ثم تتكرر الدورة"
+        }
+       ],
+       "play": true
+      },
+      "pts": [
+       "تحديثات **موقّعة وتدريجية** مع rollback.",
+       "**Git** يحفظ النسخ، **Jenkins** يبني وينشر (CI/CD)، **Ansible** يجهّز الخوادم."
+      ],
+      "keep": "==راقب، حدّث، احفظ==. و ==Git يحفظ، Jenkins يبني، Ansible يجهّز==.",
+      "hook": "Git يحفظ، Jenkins يبني، Ansible يجهّز."
+     }
+    ]
+   },
+   {
+    "title": "الأمن والأخلاقيات",
+    "sub": "السؤال المؤكد: ماذا يعالج كل إجراء؟",
+    "sections": [
+     {
+      "h": "الأمن: امتحان A",
+      "en": "TLS, device identity, secure boot, OTA",
+      "mem": true,
+      "past": "جاء في امتحانات الساعة",
+      "def": "لكل إجراء أمني تهديد يعالجه.",
+      "v": {
+       "kind": "pairs",
+       "title": "الإجراء ← التهديد",
+       "play": true,
+       "items": [
+        {
+         "a": "TLS",
+         "b": "التنصت وتعديل الرسائل (MITM)"
+        },
+        {
+         "a": "Device identity",
+         "b": "انتحال جهاز وحقن بيانات"
+        },
+        {
+         "a": "Secure boot",
+         "b": "firmware معدّل أو خبيث"
+        },
+        {
+         "a": "Regular OTA",
+         "b": "ثغرات معروفة غير مصلحة"
+        }
+       ]
+      },
+      "keep": "==الطريق، الهوية، الإقلاع، الترقيع==.",
+      "hook": "الطريق، الهوية، الإقلاع، الترقيع."
+     },
+     {
+      "h": "الأمن: امتحان B",
+      "en": "Authentication, authorization, key storage, logging",
+      "mem": true,
+      "past": "جاء في امتحانات الساعة",
+      "def": "أربعة إجراءات أخرى، ولكل واحد تهديده.",
+      "v": {
+       "kind": "pairs",
+       "title": "الإجراء ← التهديد",
+       "play": true,
+       "items": [
+        {
+         "a": "Network authentication",
+         "b": "أجهزة غير مرخصة، نقاط وصول مزيفة"
+        },
+        {
+         "a": "Authorization",
+         "b": "تجاوز الصلاحيات"
+        },
+        {
+         "a": "Secure key storage",
+         "b": "استخراج المفاتيح واستنساخ الجهاز"
+        },
+        {
+         "a": "Logging & audit",
+         "b": "هجمات غير مكتشفة والإنكار"
+        }
+       ]
+      },
+      "keep": "==من يدخل، ماذا يفعل، أين المفتاح، من فعل==.",
+      "hook": "من يدخل، ماذا يفعل، أين المفتاح، من فعل."
+     },
+     {
+      "h": "الأخلاقيات وبيانات IoT",
+      "en": "Ethics, GDPR-like principles",
+      "def": "بيانات IoT تكشف السلوك: الكهرباء تكشف متى أنت في البيت، والموقف يسجّل اللوحات.",
+      "pts": [
+       "مبادئ: الشفافية، تحديد الغرض، تقليل البيانات، مدة حفظ محدودة، السرية، المساءلة.",
+       "قضايا: الموافقة، ملكية البيانات، المراقبة، التحيز، النفايات الإلكترونية."
+      ],
+      "keep": "==اجمع القليل، لغرض معلن، لمدة قصيرة، واحمِه==."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "match",
+     "title": "صِل الإجراء بالتهديد",
+     "pairs": [
+      [
+       "TLS",
+       "التنصت والتعديل"
+      ],
+      [
+       "Secure boot",
+       "firmware خبيث"
+      ],
+      [
+       "Authorization",
+       "تجاوز الصلاحيات"
+      ],
+      [
+       "Logging",
+       "الإنكار وعدم الكشف"
+      ]
+     ]
+    },
+    {
+     "kind": "order",
+     "title": "رتّب مستويات الاختبار",
+     "items": [
+      "Unit",
+      "Integration",
+      "System",
+      "Acceptance"
+     ]
+    }
+   ]
+  }
  }
 }

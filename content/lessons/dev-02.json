@@ -719,5 +719,247 @@
     "v": 3
    }
   ]
+ },
+ "core": {
+  "minutes": 25,
+  "hook": "كيف تصبح حرارة البيت البلاستيكي رقماً يقرؤه ESP32، ثم مروحة تشتغل؟ هذه طبقة الإدراك، وامتحان 2025/26 أعطاها 6 نقاط من 20 (sensors و actuators وسلوك كل شيء).",
+  "parts": [
+   {
+    "title": "من الظاهرة إلى الرقم",
+    "sub": "ماذا تفعل طبقة الإدراك، وكيف يُقاس.",
+    "sections": [
+     {
+      "h": "دور طبقة الإدراك",
+      "en": "Perception layer",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "تحوّل ظواهر العالم المادي إلى معلومات رقمية، والأوامر الرقمية إلى أفعال مادية.",
+      "pts": [
+       "**Sensing:** حرارة، ضغط، رطوبة، ضوء، حركة، غاز…",
+       "**Identification:** RFID، NFC، QR، معرّف الجهاز.",
+       "**Local processing:** تصفية، تجميع، معالجة أولية.",
+       "**Actuation:** فعل مادي استجابة لأمر."
+      ],
+      "keep": "==Sensing، Identification، Local processing، Actuation==.",
+      "hook": "أقيس، أعرف، أعالج، أنفذ."
+     },
+     {
+      "h": "مثال البيت البلاستيكي",
+      "en": "ESP32 + BME280",
+      "link": "نطبّق هذا على مثال الدرس.",
+      "def": "الـ BME280 حساس رقمي يقيس الحرارة والرطوبة والضغط، والـ ESP32 متحكم يعالج ويرسل.",
+      "v": {
+       "kind": "svg",
+       "caption": "مثال الدرس: عقدة حساس في بيت بلاستيكي. الإطار المنقط هو العقدة كلها، والـ BME280 وحده هو الحساس",
+       "svg": "<svg viewBox=\"0 0 360 244\" role=\"img\" aria-label=\"Greenhouse sensor node: the BME280 sensor sends measurements over I2C or SPI to the ESP32, which averages, checks a threshold, decides, drives a relay and fan, and sends data over Wi-Fi or BLE; the dashed box is the sensor node, the BME280 alone is the sensor\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><defs><marker id=\"dv2a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><rect x=\"94\" y=\"6\" width=\"196\" height=\"232\" rx=\"14\" fill=\"none\" stroke=\"var(--primary)\" stroke-opacity=\".7\" stroke-dasharray=\"5 4\"/><text x=\"192\" y=\"232\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--primary)\">IoT sensor node</text><rect x=\"6\" y=\"92\" width=\"76\" height=\"50\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"44.0\" y=\"114.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Greenhouse</text><text x=\"44.0\" y=\"128.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">T · H · P</text><rect x=\"104\" y=\"92\" width=\"64\" height=\"50\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"136.0\" y=\"114.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">BME280</text><text x=\"136.0\" y=\"128.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">the sensor</text><rect x=\"200\" y=\"84\" width=\"80\" height=\"66\" rx=\"10\" fill=\"var(--primary)\"/><text x=\"240.0\" y=\"114.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">ESP32</text><text x=\"240.0\" y=\"128.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\" fill=\"var(--btn-ink)\">avg · threshold</text><text x=\"240\" y=\"140\" font-size=\"8.5\" text-anchor=\"middle\" fill=\"var(--btn-ink)\" opacity=\".85\">decision</text><rect x=\"200\" y=\"14\" width=\"80\" height=\"40\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"240.0\" y=\"31.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Power</text><text x=\"240.0\" y=\"45.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">battery · deep sleep</text><rect x=\"200\" y=\"172\" width=\"80\" height=\"40\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"240.0\" y=\"189.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Relay → Fan</text><text x=\"240.0\" y=\"203.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">actuator</text><rect x=\"300\" y=\"92\" width=\"54\" height=\"50\" rx=\"10\" fill=\"var(--surface-2)\"/><text x=\"327.0\" y=\"114.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Network</text><text x=\"327.0\" y=\"128.0\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">layer 2</text><line x1=\"82\" y1=\"117\" x2=\"102\" y2=\"117\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><line x1=\"168\" y1=\"117\" x2=\"198\" y2=\"117\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><text x=\"183\" y=\"110\" font-size=\"8\" text-anchor=\"middle\">I2C/SPI</text><line x1=\"280\" y1=\"117\" x2=\"298\" y2=\"117\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><text x=\"327\" y=\"155\" font-size=\"8\" text-anchor=\"middle\">via Wi-Fi / BLE</text><line x1=\"240\" y1=\"54\" x2=\"240\" y2=\"82\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><line x1=\"240\" y1=\"150\" x2=\"240\" y2=\"170\" stroke=\"currentColor\" stroke-width=\"1.4\" marker-end=\"url(#dv2a)\"/><path d=\"M200 196 H44 V146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\" marker-end=\"url(#dv2a)\"/><text x=\"120\" y=\"190\" font-size=\"8.5\" text-anchor=\"middle\">T decreases</text></g></svg>"
+      },
+      "pts": [
+       "المسار: البيئة ← BME280 ← I2C أو SPI ← ESP32 ← Wi-Fi أو BLE ← الشبكة."
+      ],
+      "guard": {
+       "t": "لا تخلط",
+       "items": [
+        "**Sensor ≠ sensor node:** الـ BME280 وحده حساس. أما BME280 + ESP32 + الاتصال + المعالجة + الطاقة فهي **عقدة حساس IoT**."
+       ]
+      },
+      "keep": "==الحساس يقيس، والعقدة = حساس + متحكم + اتصال + طاقة==.",
+      "hook": "العين ≠ الحارس."
+     },
+     {
+      "h": "سلسلة القياس",
+      "en": "Sensing chain",
+      "def": "من حرارة فيزيائية (35 °C) إلى قيمة رقمية معايرة، في ثماني خطوات.",
+      "v": {
+       "kind": "flow",
+       "title": "سلسلة القياس كما في الدرس: من حرارة فيزيائية إلى قيمة رقمية معايرة",
+       "items": [
+        {
+         "t": "35 °C",
+         "d": "الحرارة الفيزيائية"
+        },
+        {
+         "t": "Sensing element",
+         "d": "تتغير خاصية كهربائية فيه"
+        },
+        {
+         "t": "Electrical signal",
+         "d": "إشارة كهربائية"
+        },
+        {
+         "t": "Signal conditioning",
+         "d": "تهيئة الإشارة"
+        },
+        {
+         "t": "ADC",
+         "d": "قيمة رقمية خام"
+        },
+        {
+         "t": "Calibration",
+         "d": "النتيجة 35.0 درجة"
+        }
+       ],
+       "play": true
+      },
+      "keep": "==عنصر استشعار ← إشارة كهربائية ← تهيئة ← ADC ← قيمة خام ← Calibration==.",
+      "hook": "يتأثر، يتكهرب، يتهيأ، يترقّم، يتصحح."
+     }
+    ]
+   },
+   {
+    "title": "ذكاء العقدة",
+    "sub": "لا ترسل كل شيء، ونم أغلب الوقت.",
+    "sections": [
+     {
+      "h": "المتوسط وكشف العتبة",
+      "en": "Averaging, threshold detection",
+      "mem": true,
+      "def": "العقدة لا ترسل كل قياس خام: تلخّص بالمتوسط، وتتكلم فقط عند حدث مهم.",
+      "ex": "خمسة قياسات: 34.8، 35.1، 35.0، 34.9، 35.2. المتوسط $\\frac{175.0}{5} = 35\\ ^\\circ C$، فترسل قيمة واحدة بدل خمس.\nوالعتبة: إذا $T > 30\\ ^\\circ C$ ترسل تنبيهاً فقط.",
+      "keep": "الفائدة: ==اتصال أقل، حركة شبكة أقل، طاقة أقل==.",
+      "hook": "لخّص، ولا تتكلم إلا للضرورة."
+     },
+     {
+      "h": "تسيير الطاقة",
+      "en": "Deep sleep cycle",
+      "def": "الـ ESP32 ينام نوماً عميقاً، يستيقظ (مثلاً كل 5 دقائق)، يقيس ويرسل، ثم يعود للنوم فوراً.",
+      "v": {
+       "kind": "flow",
+       "title": "دورة تسيير الطاقة كما في الدرس: الجهاز ينام أغلب الوقت",
+       "items": [
+        {
+         "t": "Deep sleep",
+         "d": "استهلاك ضئيل"
+        },
+        {
+         "t": "Wake up",
+         "d": "مثلاً كل 5 دقائق"
+        },
+        {
+         "t": "Read sensor",
+         "d": "قياس"
+        },
+        {
+         "t": "Process data",
+         "d": "متوسط، عتبة"
+        },
+        {
+         "t": "Transmit data",
+         "d": "ثم العودة إلى النوم"
+        },
+        {
+         "t": "↺ Deep sleep",
+         "d": "ثم تتكرر الدورة"
+        }
+       ],
+       "play": true
+      },
+      "keep": "==Deep sleep ← Wake up ← Read ← Process ← Transmit ← Deep sleep==.",
+      "hook": "نم، استيقظ، اقرأ، فكّر، أرسل، نم."
+     },
+     {
+      "h": "حلقة الاستشعار والقرار والتنفيذ",
+      "en": "Sensing, decision, actuation loop",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "link": "نضيف actuator: مروحة عبر relay.",
+      "def": "إذا تجاوزت الحرارة 30 °C، الـ ESP32 يشغّل relay موصولاً بمروحة، فتنخفض الحرارة.",
+      "keep": "==البيئة ← Sensor ← Controller ← Decision ← Actuator ← البيئة==.",
+      "hook": "أقيس، أقرر، أنفذ، فيتغير العالم."
+     },
+     {
+      "h": "Hysteresis والمتوسط المتحرك",
+      "en": "Hysteresis, moving average",
+      "mem": true,
+      "past": "توضيح إضافي، من امتحانات الساعة",
+      "def": "عتبة واحدة تجعل المروحة تتذبذب حول 30. الحل: عتبتان، أو متوسط آخر N قيم.",
+      "v": {
+       "kind": "svg",
+       "caption": "توضيح إضافي لسؤال الامتحان: عتبة واحدة تجعل المروحة تتذبذب، والعتبتان (hysteresis) تمنعان ذلك",
+       "svg": "<svg viewBox=\"-6 0 366 230\" role=\"img\" aria-label=\"Temperature trace near 28 degrees: with one threshold the fan switches 6 times, with hysteresis ON at 29 and OFF at 27 it switches 2 times\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><line x1=\"34\" y1=\"31.7\" x2=\"350\" y2=\"31.7\" stroke=\"var(--primary)\" stroke-opacity=\"1\" stroke-dasharray=\"6 4\"/><text x=\"30\" y=\"34.7\" font-size=\"8.5\" text-anchor=\"end\">29</text><line x1=\"34\" y1=\"118.3\" x2=\"350\" y2=\"118.3\" stroke=\"var(--primary)\" stroke-opacity=\"1\" stroke-dasharray=\"6 4\"/><text x=\"30\" y=\"121.3\" font-size=\"8.5\" text-anchor=\"end\">27</text><line x1=\"34\" y1=\"75.0\" x2=\"350\" y2=\"75.0\" stroke=\"var(--primary)\" stroke-opacity=\"0.5\" stroke-dasharray=\"2 3\"/><text x=\"30\" y=\"78.0\" font-size=\"8.5\" text-anchor=\"end\">28</text><text x=\"350\" y=\"27.7\" font-size=\"8.5\" text-anchor=\"end\" fill=\"var(--primary)\">ON ≥ 29 °C</text><text x=\"350\" y=\"129.3\" font-size=\"8.5\" text-anchor=\"end\" fill=\"var(--primary)\">OFF ≤ 27 °C</text><polyline points=\"34.0,92.3 56.6,70.7 79.1,79.3 101.7,66.3 124.3,49.0 146.9,27.3 169.4,44.7 192.0,66.3 214.6,83.7 237.1,105.3 259.7,122.7 282.3,101.0 304.9,79.3 327.4,70.7 350.0,83.7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><circle cx=\"34.0\" cy=\"92.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"56.6\" cy=\"70.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"79.1\" cy=\"79.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"101.7\" cy=\"66.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"124.3\" cy=\"49.0\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"146.9\" cy=\"27.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"169.4\" cy=\"44.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"192.0\" cy=\"66.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"214.6\" cy=\"83.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"237.1\" cy=\"105.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"259.7\" cy=\"122.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"282.3\" cy=\"101.0\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"304.9\" cy=\"79.3\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"327.4\" cy=\"70.7\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"350.0\" cy=\"83.7\" r=\"2.4\" fill=\"currentColor\"/><text x=\"30\" y=\"167\" font-size=\"8.5\" text-anchor=\"end\">28</text><rect x=\"34\" y=\"158\" width=\"316\" height=\"12\" rx=\"3\" fill=\"var(--surface-2)\"/><rect x=\"45.3\" y=\"158\" width=\"22.6\" height=\"12\" rx=\"2\" fill=\"var(--primary)\"/><rect x=\"90.4\" y=\"158\" width=\"112.9\" height=\"12\" rx=\"2\" fill=\"var(--primary)\"/><rect x=\"316.1\" y=\"158\" width=\"22.6\" height=\"12\" rx=\"2\" fill=\"var(--primary)\"/><text x=\"350\" y=\"182\" font-size=\"8.5\" text-anchor=\"end\">one threshold (28 °C): 6 switches</text><text x=\"30\" y=\"201\" font-size=\"8.5\" text-anchor=\"end\">27/29</text><rect x=\"34\" y=\"192\" width=\"316\" height=\"12\" rx=\"3\" fill=\"var(--surface-2)\"/><rect x=\"135.6\" y=\"192\" width=\"112.9\" height=\"12\" rx=\"2\" fill=\"var(--primary)\"/><text x=\"350\" y=\"216\" font-size=\"8.5\" text-anchor=\"end\">hysteresis (27/29 °C): 2 switches</text></g></svg>"
+      },
+      "pts": [
+       "**Hysteresis:** ON عند 29، OFF عند 27، وبينهما نحتفظ بالحالة. الثمن: تأرجح داخل المجال.",
+       "**Moving average:** متوسط آخر N قيم يزيل الضجيج. الثمن: تأخير (lag)."
+      ],
+      "keep": "==Hysteresis = عتبتان بينهما ذاكرة==. ==Moving average يزيل الضجيج ويضيف تأخيراً==.",
+      "hook": "بابان: واحد للدخول وواحد للخروج."
+     }
+    ]
+   },
+   {
+    "title": "المختبر",
+    "sub": "ESP32 + BME280 على الحاسوب.",
+    "sections": [
+     {
+      "h": "إعداد المختبر",
+      "en": "Lab: wiring and code",
+      "def": "نوصل BME280 بـ ESP32 عبر I2C، ونعرض القياسات على Serial Monitor عبر USB.",
+      "v": {
+       "kind": "pairs",
+       "title": "BME280 ← ESP32",
+       "items": [
+        {
+         "a": "VCC",
+         "b": "3.3 V"
+        },
+        {
+         "a": "GND",
+         "b": "GND"
+        },
+        {
+         "a": "SDA",
+         "b": "GPIO 21"
+        },
+        {
+         "a": "SCL",
+         "b": "GPIO 22"
+        }
+       ]
+      },
+      "ex": "```cpp\nAdafruit_BME280 bme;\nvoid setup() { Serial.begin(115200); if (!bme.begin(0x76)) { while (1); } }\nvoid loop() {\n  float t = bme.readTemperature();\n  float p = bme.readPressure() / 100.0F;   // hPa\n  Serial.println(t); delay(2000);\n}\n```",
+      "keep": "==SDA = GPIO 21، SCL = GPIO 22==، و ==baud rate = 115200==.",
+      "hook": "21 بيانات، 22 ساعة، 115200 سرعة."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب سلسلة القياس",
+     "items": [
+      "عنصر الاستشعار",
+      "إشارة كهربائية",
+      "تهيئة الإشارة",
+      "ADC",
+      "قيمة رقمية خام",
+      "Calibration"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل المكوّن بدوره",
+     "pairs": [
+      [
+       "BME280",
+       "حساس"
+      ],
+      [
+       "ESP32",
+       "متحكم"
+      ],
+      [
+       "Relay + مروحة",
+       "actuator"
+      ],
+      [
+       "I2C",
+       "اتصال الحساس بالمتحكم"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

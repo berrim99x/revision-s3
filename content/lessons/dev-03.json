@@ -579,5 +579,344 @@
     "md": "الإدراك: الحساسات والبوابة والأضواء. والشبكة: Wi-Fi و MQTT. والتطبيق: منطق العدّ والقرار، والتخزين، ولوحة المراقبة، والإحصاءات. وتنبّه: المخطط الرسمي فيه أخطاء فلا تنقلها."
    }
   ]
+ },
+ "core": {
+  "minutes": 35,
+  "hook": "امتحان 2025/26 كله كان تمرين تصميم واحد على 20 نقطة (Smart Parking). الأستاذ لم يتغير، فتوقّع نفس الشكل بحالة أخرى. نحل الموقف سؤالاً سؤالاً، ثم تطبّق الطريقة نفسها على أي حالة.",
+  "parts": [
+   {
+    "title": "شكل التمرين",
+    "sub": "ستة أسئلة بنفس الترتيب دائماً.",
+    "sections": [
+     {
+      "h": "هيكل تمرين التصميم",
+      "en": "Q1 to Q6",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "نص قصير يصف حالة (موقف بستة أماكن وبوابة، يُراقب من PC)، ثم ستة أسئلة.",
+      "v": {
+       "kind": "pairs",
+       "title": "السؤال ← النقاط",
+       "play": true,
+       "items": [
+        {
+         "a": "Q1: الأشياء والحساسات والمنفذات والمتحكم",
+         "b": "2"
+        },
+        {
+         "a": "Q2: السلوك العام",
+         "b": "2"
+        },
+        {
+         "a": "Q3: سلوك كل شيء",
+         "b": "4"
+        },
+        {
+         "a": "Q4: الاتصال والبروتوكولات",
+         "b": "2"
+        },
+        {
+         "a": "Q5: مخطط النشر",
+         "b": "5"
+        },
+        {
+         "a": "Q6: رسم المعمارية ووصفها",
+         "b": "5"
+        }
+       ]
+      },
+      "keep": "==أشياء ← سلوك عام ← سلوك كل شيء ← اتصال ← مخطط نشر ← معمارية==. والأثقل: ==Q5 و Q6 (5 نقاط لكل واحد)==.",
+      "hook": "من؟ ماذا يفعل الكل؟ كل واحد؟ كيف يتكلمون؟ أين يسكنون؟ في أي طابق؟"
+     }
+    ]
+   },
+   {
+    "title": "الحل سؤالاً سؤالاً",
+    "sub": "مثال Smart Parking من الحل النموذجي للأستاذ.",
+    "sections": [
+     {
+      "h": "Q1: قائمة الأشياء",
+      "en": "Things, sensors, actuators",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "عدّد العقول (things)، والعيون (sensors)، والأيادي (actuators)، والمتحكم.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Things",
+         "items": [
+          "Smart Parking Controller",
+          "Monitoring PC"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Sensors",
+         "items": [
+          "6 حساسات حضور (IR أو ultrasonic)",
+          "كاشف عند الدخول",
+          "كاشف عند الخروج"
+         ],
+         "tone": "green"
+        },
+        {
+         "t": "Actuators",
+         "items": [
+          "servo البوابة",
+          "LEDs: FULL / AVAILABLE",
+          "buzzer"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "pts": [
+       "**المتحكم:** ESP32 أو ESP8266 (NodeMCU) بـ Wi-Fi."
+      ],
+      "keep": "==2 عقول، 8 عيون، 3 أيادٍ==، و ==ESP32 بـ Wi-Fi==.",
+      "hook": "2 عقول، 8 عيون، 3 أيادٍ."
+     },
+     {
+      "h": "Q2: السلوك العام",
+      "en": "General behaviour",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "ماذا يفعل النظام ككل، في خمس جمل.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "items": [
+        {
+         "t": "يعدّ الأماكن الفارغة",
+         "d": "من 0 إلى 6، دائماً"
+        },
+        {
+         "t": "ممتلئ؟",
+         "d": "لا تُفتح البوابة للدخول",
+         "tone": "red"
+        },
+        {
+         "t": "مكان فارغ + سيارة عند الدخول",
+         "d": "افتح ثم أغلق بعد المرور",
+         "tone": "green"
+        },
+        {
+         "t": "سيارة عند الخروج",
+         "d": "افتح دائماً ثم أغلق"
+        },
+        {
+         "t": "الـ PC",
+         "d": "يعرض الحالة ويرسل أوامر"
+        }
+       ]
+      },
+      "keep": "==عُدّ، امنع إذا امتلأ، افتح إذا وُجد، الخروج دائماً، والـ PC يرى ويأمر==."
+     },
+     {
+      "h": "Q3: سلوك كل شيء",
+      "en": "Specific behaviour",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "link": "الآن نفصّل: ماذا يفعل كل مكوّن وحده؟",
+      "def": "لكل شيء فقرة: المكان، المتحكم، البوابة، الـ PC. والمتحكم هو القلب.",
+      "pts": [
+       "**كل مكان:** الحساس يقرأ occupied = 1 أو empty = 0 ويرسلها للمتحكم.",
+       "**المتحكم:** يحسب $free = 6 - occupied$. عند الدخول: إذا $free > 0$ يفتح، وإلا يعرض FULL. عند الخروج: يفتح دائماً. ينشر الحالة للـ PC ويستقبل أوامره.",
+       "**البوابة:** OPEN بضع ثوانٍ أو حتى تمر السيارة، ثم CLOSE.",
+       "**الـ PC:** dashboard للأماكن والعدد والبوابة، وأوامر: فتح/غلق، Auto/Manual، emergency stop."
+      ],
+      "v": {
+       "kind": "flow",
+       "title": "توضيح إضافي: تسلسل دخول سيارة عندما يوجد مكان فارغ",
+       "items": [
+        {
+         "t": "Entrance sensor",
+         "d": "سيارة تنتظر"
+        },
+        {
+         "t": "free > 0 ?",
+         "d": "الـ controller يتحقق"
+        },
+        {
+         "t": "Servo OPEN",
+         "d": "البوابة تُفتح"
+        },
+        {
+         "t": "Car passes",
+         "d": "الحساس يؤكد المرور"
+        },
+        {
+         "t": "Servo CLOSE",
+         "d": "ثم نشر الحالة إلى الـ PC"
+        }
+       ],
+       "play": true
+      },
+      "keep": "==free = 6 − occupied== هو قلب الحل. ==الخروج مسموح دائماً==.",
+      "hook": "free = 6 − occupied."
+     },
+     {
+      "h": "Q4: الاتصال والبروتوكولات",
+      "en": "Wi-Fi, MQTT topics",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "الـ ESP32 يتصل بالـ router عبر Wi-Fi، ويتكلم بـ MQTT (publish / subscribe).",
+      "v": {
+       "kind": "pairs",
+       "title": "topic ← اتجاهه",
+       "items": [
+        {
+         "a": "`parking/spots`",
+         "b": "صاعد"
+        },
+        {
+         "a": "`parking/free`",
+         "b": "صاعد"
+        },
+        {
+         "a": "`parking/gate/state`",
+         "b": "صاعد"
+        },
+        {
+         "a": "`parking/gate/cmd`",
+         "b": "نازل من الـ PC"
+        }
+       ]
+      },
+      "keep": "==Wi-Fi + MQTT==: ==3 تقارير صاعدة، أمر واحد نازل==.",
+      "hook": "3 تقارير صاعدة، أمر واحد نازل."
+     }
+    ]
+   },
+   {
+    "title": "الرسمان الكبيران",
+    "sub": "مخطط النشر (5) والمعمارية (5).",
+    "sections": [
+     {
+      "h": "Q5: عناصر مخطط النشر",
+      "en": "UML deployment diagram",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "مخطط النشر يُظهر أين يوجد كل عتاد وكل برنامج، وكيف يتصلون.",
+      "v": {
+       "kind": "pairs",
+       "title": "العنصر ← المعنى",
+       "items": [
+        {
+         "a": "«device» (صندوق ثلاثي الأبعاد)",
+         "b": "عتاد مادي"
+        },
+        {
+         "a": "«executionEnvironment»",
+         "b": "منصة برمجية: broker، OS"
+        },
+        {
+         "a": "«artifact» (ورقة)",
+         "b": "ملف برمجي: firmware، dashboard"
+        },
+        {
+         "a": "خط بين العقد",
+         "b": "اسم البروتوكول عليه"
+        }
+       ]
+      },
+      "pts": [
+       "الرسم في 4 خطوات: صندوق لكل عتاد، ثم المنصة داخله، ثم الـ artifact داخل من ينفّذه، ثم الخطوط بأسماء البروتوكولات."
+      ],
+      "keep": "==صندوق للعتاد، ورقة للبرنامج، خط عليه اسم البروتوكول==.",
+      "hook": "صندوق للعتاد، ورقة للبرنامج، خط عليه اسم اللغة."
+     },
+     {
+      "h": "المخطط المصحَّح",
+      "en": "Corrected deployment diagram",
+      "mem": true,
+      "link": "مخطط الحل الرسمي فيه أخطاء. هذه نسختنا المصحّحة.",
+      "def": "الحساسات تتصل بالمتحكم بأسلاك GPIO، والمتحكم يتصل بالـ broker والـ PC عبر Wi-Fi و MQTT.",
+      "v": {
+       "kind": "svg",
+       "caption": "مخطط النشر المصحَّح (من صنعنا): العتاد «device»، البرنامج «artifact» داخل الجهاز الذي ينفّذه، والـ broker «executionEnvironment»",
+       "svg": "<svg viewBox=\"0 0 360 384\" role=\"img\" aria-label=\"Corrected deployment diagram of the smart parking: three field devices connected by GPIO to the ESP32 controller device which holds the parking logic firmware artifact; the controller talks over Wi-Fi and MQTT to a server device that hosts the Mosquitto broker execution environment; the monitoring PC device holds the web dashboard artifact and talks to the broker over LAN and MQTT\" style=\"width:100%;max-width:480px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><polygon points=\"6,30 12,24 120,24 114,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"114,30 120,24 120,74 114,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"6\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"60.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"60.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">6 × spot sensor</text><text x=\"60.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">IR · ultrasonic</text><polygon points=\"124,30 130,24 238,24 232,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"232,30 238,24 238,74 232,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"124\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"178.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"178.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Entry + exit</text><text x=\"178.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">car detectors</text><polygon points=\"242,30 248,24 356,24 350,30\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"350,30 356,24 356,74 350,80\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"242\" y=\"30\" width=\"108\" height=\"50\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"296.0\" y=\"42\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"296.0\" y=\"55\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Gate servo</text><text x=\"296.0\" y=\"67\" font-size=\"8.5\" text-anchor=\"middle\" opacity=\".85\">LEDs · buzzer</text><line x1=\"60\" y1=\"80\" x2=\"139\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><line x1=\"178\" y1=\"80\" x2=\"180\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><line x1=\"296\" y1=\"80\" x2=\"221\" y2=\"124\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"104\" y=\"106\" font-size=\"8.5\" text-anchor=\"middle\">«GPIO»</text><text x=\"262\" y=\"106\" font-size=\"8.5\" text-anchor=\"middle\">«GPIO / PWM»</text><polygon points=\"84,124 90,118 282,118 276,124\" fill=\"var(--primary)\" opacity=\".55\"/><polygon points=\"276,124 282,118 282,210 276,216\" fill=\"var(--primary)\" opacity=\".75\"/><rect x=\"84\" y=\"124\" width=\"192\" height=\"92\" fill=\"var(--primary)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"180.0\" y=\"136\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\" fill=\"var(--btn-ink)\">«device»</text><text x=\"180.0\" y=\"149\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">IoT controller (ESP32)</text><rect x=\"100\" y=\"160\" width=\"160\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><path d=\"M246 164 h7 l4 4 v9 h-11 z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\".8\"/><text x=\"174.0\" y=\"173\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«artifact»</text><text x=\"174.0\" y=\"186\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">parking_logic.bin</text><path d=\"M180 216 V240 H90 V262\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"186\" y=\"236\" font-size=\"8.5\">«Wi-Fi · MQTT»</text><polygon points=\"6,262 12,256 178,256 172,262\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"172,262 178,256 178,348 172,354\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"6\" y=\"262\" width=\"166\" height=\"92\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"89.0\" y=\"274\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"89.0\" y=\"287\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Server / gateway</text><rect x=\"18\" y=\"298\" width=\"142\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\" stroke-dasharray=\"3 2\"/><text x=\"89.0\" y=\"311\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«executionEnvironment»</text><text x=\"89.0\" y=\"324\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Mosquitto broker</text><polygon points=\"188,262 194,256 356,256 350,262\" fill=\"var(--surface-2)\" opacity=\".55\"/><polygon points=\"350,262 356,256 356,348 350,354\" fill=\"var(--surface-2)\" opacity=\".75\"/><rect x=\"188\" y=\"262\" width=\"162\" height=\"92\" fill=\"var(--surface-2)\" stroke=\"currentColor\" stroke-opacity=\".35\"/><text x=\"269.0\" y=\"274\" font-size=\"8\" text-anchor=\"middle\" opacity=\".8\">«device»</text><text x=\"269.0\" y=\"287\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">Monitoring PC</text><rect x=\"200\" y=\"298\" width=\"138\" height=\"44\" rx=\"3\" fill=\"var(--surface)\" stroke=\"currentColor\" stroke-opacity=\".5\"/><path d=\"M324 302 h7 l4 4 v9 h-11 z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\".8\"/><text x=\"263.0\" y=\"311\" font-size=\"7.5\" text-anchor=\"middle\" opacity=\".8\">«artifact»</text><text x=\"263.0\" y=\"324\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\">Web dashboard</text><line x1=\"172\" y1=\"320\" x2=\"188\" y2=\"320\" stroke=\"currentColor\" stroke-width=\"1.2\"/><text x=\"180\" y=\"374\" font-size=\"8.5\" text-anchor=\"middle\">«LAN · MQTT» between the server and the PC</text></g></svg>"
+      },
+      "guard": {
+       "t": "لا تنقل أخطاء الحل الرسمي",
+       "items": [
+        "المحرك **عتاد**: «device» لا «artifact».",
+        "الحساسات لا تتصل بالشبكة: GPIO سلك محلي إلى المتحكم.",
+        "«الشبكة» ليست جهازاً: الـ broker يعمل على Server."
+       ]
+      },
+      "keep": "==المحرك يُلمس، فهو device==.",
+      "hook": "المحرك يُلمس، فهو device."
+     },
+     {
+      "h": "Q6: الطبقات الثلاث",
+      "en": "Perception, Network, Application",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "ارسم 3 طبقات (و4 مقبولة)، ثم صِف كيف تُجمع المعلومة وتُنقل وتُعالج، ودور كل طبقة.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "items": [
+        {
+         "t": "Perception",
+         "d": "6 حساسات + الدخول والخروج، servo، LEDs"
+        },
+        {
+         "t": "Network",
+         "d": "Wi-Fi، رسائل MQTT أو HTTP"
+        },
+        {
+         "t": "Application",
+         "d": "منطق العدّ والقرار، broker + JSON + تخزين، dashboard، إحصاءات",
+         "tone": "green"
+        }
+       ]
+      },
+      "keep": "==يحس، ينقل، يقرر ويعرض==.",
+      "hook": "يحس، ينقل، يقرر ويعرض."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب أسئلة التمرين",
+     "items": [
+      "الأشياء",
+      "السلوك العام",
+      "سلوك كل شيء",
+      "الاتصال",
+      "مخطط النشر",
+      "المعمارية"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل المكوّن بنوعه في مخطط النشر",
+     "pairs": [
+      [
+       "ESP32",
+       "«device»"
+      ],
+      [
+       "Mosquitto broker",
+       "«executionEnvironment»"
+      ],
+      [
+       "parking_logic.bin",
+       "«artifact»"
+      ],
+      [
+       "Gate servo",
+       "«device»"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

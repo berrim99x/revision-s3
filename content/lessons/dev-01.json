@@ -593,5 +593,278 @@
     "md": "خمسة أسئلة: ماذا نقيس وكم مرة؟ ما الأفعال وحدود السلامة؟ أين الحساب ولماذا؟ ما التهديدات والخصوصية؟ كيف نجهّز ونحدّث ونراقب؟"
    }
   ]
+ },
+ "core": {
+  "minutes": 25,
+  "hook": "امتحان 2025/26 (Smart Parking) طلب قائمة things و sensors و actuators، ثم البروتوكولات، ثم رسم المعمارية ودور كل طبقة. هذا الدرس يعطيك المفردات والهيكل.",
+  "parts": [
+   {
+    "title": "ما هو IoT؟",
+    "sub": "أشياء تقيس وتتكلم وتفكر.",
+    "sections": [
+     {
+      "h": "تعريف IoT ومكوناته",
+      "en": "Internet of Things",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "أنظمة فيها أشياء مادية (things) مجهزة بقدرات استشعار وحساب واتصال: تجمع البيانات، تتبادلها عبر الشبكات، وتطلق أفعالاً.",
+      "pts": [
+       "**Connected devices:** sensors لتقيس، و actuators لتنفذ.",
+       "**Communication:** شبكات قصيرة أو بعيدة المدى.",
+       "**Data processing:** تصفية وتحليل وقرار على الـ edge أو في الـ cloud.",
+       "**User interaction:** dashboards، تطبيقات، تنبيهات."
+      ],
+      "keep": "==devices، communication، processing، user interaction==.",
+      "hook": "يقيس، يتكلم، يفكر، يُظهر."
+     },
+     {
+      "h": "متى يكون IoT مفيداً؟",
+      "en": "Closing the loop",
+      "link": "لماذا نبني هذا كله؟",
+      "def": "عندما يغلق الحلقة بين الملاحظة والفهم والتدخّل، فتصبح الخدمة أأمن وأكفأ وأسرع استجابة.",
+      "v": {
+       "kind": "flow",
+       "title": "قيمة IoT حسب الدرس: إغلاق الحلقة بين الملاحظة والفهم والتدخّل",
+       "items": [
+        {
+         "t": "Observation",
+         "d": "جمع البيانات (sensors)"
+        },
+        {
+         "t": "Understanding",
+         "d": "التحليل (edge / cloud)"
+        },
+        {
+         "t": "Intervention",
+         "d": "التحكم (actuators)"
+        },
+        {
+         "t": "↺ Observation",
+         "d": "ثم تتكرر الدورة"
+        }
+       ],
+       "play": true
+      },
+      "keep": "==Observation ← Understanding ← Action==."
+     },
+     {
+      "h": "الخصائص والتحديات",
+      "en": "5 characteristics",
+      "def": "خمس صفات تجعل أنظمة IoT صعبة التصميم.",
+      "keep": "==Scale، Heterogeneity، Constraints، Security and privacy، Operational lifecycle==.",
+      "hook": "كثير، مختلف، ضعيف، مهدَّد، ويشيخ."
+     }
+    ]
+   },
+   {
+    "title": "المعمارية بالطبقات",
+    "sub": "من الجهاز إلى التطبيق.",
+    "sections": [
+     {
+      "h": "الطبقات الخمس",
+      "en": "Layered architecture",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "أغلب تطبيقات IoT تتبع معمارية بطبقات: من الجهاز الذي يقيس إلى التطبيق الذي يعرض.",
+      "v": {
+       "kind": "svg",
+       "caption": "المعمارية ذات الطبقات من الدرس، 5 طبقات من الجهاز إلى التطبيق، والاهتمامات العابرة تمر بها كلها",
+       "svg": "<svg viewBox=\"0 0 360 250\" role=\"img\" aria-label=\"Layered architecture of an IoT application: device, connectivity, edge or gateway, cloud or back-end, application, with cross-cutting concerns on the side\" style=\"width:100%;max-width:460px;direction:ltr\"><g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\"><rect x=\"8\" y=\"8\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--surface-2)\"/><text x=\"143\" y=\"26\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">5 · Application</text><text x=\"143\" y=\"41\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\">dashboards · mobile apps · alerts · workflows</text><rect x=\"8\" y=\"56\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--surface-2)\"/><text x=\"143\" y=\"74\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">4 · Cloud / back-end</text><text x=\"143\" y=\"89\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\">device mgmt · data · analytics/AI · integration</text><rect x=\"8\" y=\"104\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--surface-2)\"/><text x=\"143\" y=\"122\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">3 · Edge / gateway (optional)</text><text x=\"143\" y=\"137\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\">aggregate · translate protocols · local logic</text><rect x=\"8\" y=\"152\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--surface-2)\"/><text x=\"143\" y=\"170\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">2 · Connectivity (network)</text><text x=\"143\" y=\"185\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\">BLE · Wi-Fi · LoRaWAN · LTE · MQTT/CoAP/HTTP</text><rect x=\"8\" y=\"200\" width=\"270\" height=\"42\" rx=\"11\" fill=\"var(--primary)\"/><text x=\"143\" y=\"218\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--btn-ink)\">1 · Device (perception)</text><text x=\"143\" y=\"233\" font-size=\"9\" text-anchor=\"middle\" opacity=\".85\" fill=\"var(--btn-ink)\">sense · identify · process locally · act</text><rect x=\"288\" y=\"8\" width=\"64\" height=\"234\" rx=\"11\" fill=\"none\" stroke=\"var(--primary)\" stroke-opacity=\".6\" stroke-dasharray=\"5 4\"/><text x=\"304\" y=\"125.0\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" dominant-baseline=\"middle\" transform=\"rotate(-90 304 125.0)\">Cross-cutting concerns</text><text x=\"320\" y=\"125.0\" font-size=\"9.5\" font-weight=\"400\" text-anchor=\"middle\" dominant-baseline=\"middle\" transform=\"rotate(-90 320 125.0)\">security · reliability</text><text x=\"335\" y=\"125.0\" font-size=\"9.5\" font-weight=\"400\" text-anchor=\"middle\" dominant-baseline=\"middle\" transform=\"rotate(-90 335 125.0)\">observability · safety</text></g></svg>"
+      },
+      "pts": [
+       "**Device (perception):** تحوّل الظواهر المادية إلى بيانات، والأوامر إلى أفعال.",
+       "**Connectivity:** تنقل القياسات والأوامر.",
+       "**Edge/gateway** (اختيارية): تجمع وتترجم وتفكر محلياً.",
+       "**Cloud:** إدارة، بيانات، تحليل، تكامل.",
+       "**Application:** dashboards، apps، تنبيهات."
+      ],
+      "guard": {
+       "t": "في الامتحان",
+       "items": [
+        "الحل النموذجي يقبل **3 طبقات**: Perception، Network، Application. و4 طبقات مقبولة أيضاً. اعرف الخمس وكيف تُجمع في ثلاث."
+       ]
+      },
+      "keep": "- ==Device ← Connectivity ← Edge ← Cloud ← Application==.\n- ==3 طبقات: Perception، Network، Application==.",
+      "hook": "أحس، أنقل، أقرر قريباً، أخزن وأحلل، أعرض."
+     },
+     {
+      "h": "طبقة الاتصال",
+      "en": "Connectivity layer",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "link": "سؤال البروتوكولات في الامتحان يأتي من هنا.",
+      "def": "تنقل القياسات (telemetry) والأوامر بثلاثة أنواع من الروابط والبروتوكولات.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "محلي",
+         "items": [
+          "BLE",
+          "Zigbee / Thread",
+          "Wi-Fi",
+          "Ethernet"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "واسع",
+         "items": [
+          "LTE / 5G",
+          "NB-IoT / LTE-M",
+          "LoRaWAN",
+          "Satellite"
+         ],
+         "tone": "green"
+        },
+        {
+         "t": "التطبيق",
+         "items": [
+          "MQTT",
+          "CoAP",
+          "HTTP/REST",
+          "AMQP"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "keep": "==قريب، بعيد، ولغة الكلام==: مثلاً ==Wi-Fi + MQTT==.",
+      "hook": "قريب، بعيد، ولغة الكلام."
+     },
+     {
+      "h": "الـ Edge / gateway",
+      "en": "Edge gateway",
+      "def": "الـ gateway تجمع الأجهزة، تترجم البروتوكولات، وتشغّل منطقاً قريباً من الجهاز.",
+      "keep": "ثلاث فوائد: ==تأخير وعرض نطاق أقل، عمل دون اتصال، باب أمني واحد==.",
+      "hook": "أسرع، يعمل وحده، باب واحد."
+     },
+     {
+      "h": "الـ Cloud / back-end",
+      "en": "Cloud services",
+      "def": "خدمات قابلة للتوسّع من أربعة أنواع.",
+      "keep": "==Device management (OTA)، Data services (time-series)، Analytics/AI، Integration (APIs)==.",
+      "hook": "أدير، أخزن، أحلل، أربط."
+     },
+     {
+      "h": "الاهتمامات العابرة",
+      "en": "Cross-cutting concerns",
+      "def": "أشياء تعالَج في كل الطبقات، لا في طبقة واحدة.",
+      "keep": "==Authentication/authorization، Encryption، Reliability (QoS، retries)، Observability، Safety==.",
+      "hook": "من؟ سرّي؟ يصل؟ نراه؟ آمن؟"
+     }
+    ]
+   },
+   {
+    "title": "من المثال إلى التحليل",
+    "sub": "مجالات التطبيق، وأسئلة تحليل أي حالة.",
+    "sections": [
+     {
+      "h": "مجالات التطبيق",
+      "en": "Application domains",
+      "def": "خمسة مجالات، لكل واحد استعمالاته وتحدياته.",
+      "v": {
+       "kind": "pairs",
+       "title": "المجال ← مثال",
+       "items": [
+        {
+         "a": "Smart home",
+         "b": "thermostat، كاميرا"
+        },
+        {
+         "a": "Industrial IoT",
+         "b": "صيانة تنبؤية"
+        },
+        {
+         "a": "Healthcare / IoMT",
+         "b": "مراقبة المرضى"
+        },
+        {
+         "a": "Smart city",
+         "b": "smart parking"
+        },
+        {
+         "a": "Precision agriculture",
+         "b": "تحسين الري"
+        }
+       ]
+      },
+      "keep": "==بيت، مصنع، مستشفى، مدينة، حقل==."
+     },
+     {
+      "h": "قائمة تحليل حالة IoT",
+      "en": "5 questions",
+      "mem": true,
+      "link": "أمام أي حالة في الامتحان، ابدأ بهذه الأسئلة.",
+      "def": "خمسة أسئلة ترتّب تفكيرك قبل التصميم.",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "items": [
+        {
+         "t": "ماذا نقيس؟",
+         "d": "كم مرة، وبأي دقة"
+        },
+        {
+         "t": "ما الأفعال؟",
+         "d": "وحدود السلامة"
+        },
+        {
+         "t": "أين الحساب؟",
+         "d": "الجهاز، الـ edge، الـ cloud، ولماذا"
+        },
+        {
+         "t": "من يهاجم؟",
+         "d": "نموذج التهديد والخصوصية"
+        },
+        {
+         "t": "كيف نعتني؟",
+         "d": "التجهيز والتحديث والمراقبة",
+         "tone": "green"
+        }
+       ]
+      },
+      "keep": "==ماذا نقيس، ماذا نفعل، أين نفكر، من يهاجم، كيف نعتني==."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب الطبقات من الجهاز",
+     "items": [
+      "Device",
+      "Connectivity",
+      "Edge",
+      "Cloud",
+      "Application"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل البروتوكول بنوعه",
+     "pairs": [
+      [
+       "BLE",
+       "رابط محلي"
+      ],
+      [
+       "LoRaWAN",
+       "رابط واسع"
+      ],
+      [
+       "MQTT",
+       "بروتوكول تطبيق"
+      ],
+      [
+       "Zigbee",
+       "رابط محلي"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }
