@@ -771,5 +771,258 @@
     "v": 2
    }
   ]
+ },
+ "core": {
+  "minutes": 25,
+  "hook": "في امتحان 2025/26 جاء سؤال «اكتب سكربت NS-3 لمحاكاة شبكة الوصول». هذا من الأعمال التطبيقية، لكنه جاء في الورقة، فنتعلم هيكله. ونبدأ بما هو أساس الفصل: لماذا نحاكي، وبماذا نقيس.",
+  "parts": [
+   {
+    "title": "لماذا نحاكي؟",
+    "sub": "المحاكاة وأدواتها.",
+    "sections": [
+     {
+      "h": "النمذجة والمحاكاة",
+      "en": "Modeling & simulation",
+      "def": "نبني نموذجاً يبسّط الشبكة، ثم نحاكيه لنقيس الأداء، لأن التجربة الحقيقية مكلفة ومعقدة.",
+      "pts": [
+       "**Abstraction:** النموذج يبسّط. **Replication:** المحاكاة تعيد السلوك. **Focus:** نركز على خصائص قليلة.",
+       "**المحاكاة** عامة لكنها بطيئة. **الطرق التحليلية** أسرع لكنها محدودة."
+      ],
+      "hook": "بسّط، كرّر، ركّز."
+     },
+     {
+      "h": "محاكاة الأحداث المتقطعة",
+      "en": "Discrete-event simulation (DES)",
+      "mem": true,
+      "def": "الأحداث تقع في لحظات محددة، فنأخذ الحدث التالي من قائمة مرتبة زمنياً وننفذه. وهي مناسبة لـ IoT لأن الإرسال متقطع.",
+      "v": {
+       "kind": "flow",
+       "title": "Discrete-event simulation (الشريحة 10)",
+       "items": [
+        {
+         "t": "Event list",
+         "d": "time-ordered events"
+        },
+        {
+         "t": "Take next event",
+         "d": "jump to its time"
+        },
+        {
+         "t": "Process",
+         "d": "update state, schedule new events"
+        },
+        {
+         "t": "Stop",
+         "d": "list empty · max time · steady state"
+        }
+       ],
+       "play": true
+      },
+      "keep": "==Event list ← Event processing ← Termination==.",
+      "hook": "دفتر مواعيد: خذ الحدث التالي، نفّذه، أضف الجديد."
+     },
+     {
+      "h": "المحاكي والمقلّد ومنصة الاختبار",
+      "en": "Simulator, emulator, test-bed",
+      "def": "المحاكي نموذج على الحاسوب. المقلّد يعيد سلوك الأجهزة الحقيقية. منصة الاختبار أجهزة حقيقية في بيئة مضبوطة.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Simulator",
+         "items": [
+          "NS-3، OMNeT++",
+          "CupCarbon للمدن الذكية"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Emulator",
+         "items": [
+          "Cooja لـ Contiki",
+          "يقلد السلوك الحقيقي"
+         ],
+         "tone": "green"
+        },
+        {
+         "t": "Test-bed",
+         "items": [
+          "FIT IoT-LAB",
+          "أكثر من 3000 عقدة"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "hook": "ورق، مجسم، حقيقي."
+     },
+     {
+      "h": "أنماط مرور IoT",
+      "en": "IoT traffic patterns",
+      "def": "متى يرسل الجهاز؟ دورياً، أو عند حدث، أو باستمرار.",
+      "pts": [
+       "**Periodic:** ترموستات كل 5 دقائق. **Event-driven:** حساس باب، مرور متقطع. **Streaming:** كاميرا IP.",
+       "وأيضاً: بين الأجهزة مباشرة (D2D)، مع السحابة (D2C)، ومتقطع لتوفير الطاقة (LPWAN)."
+      ],
+      "hook": "دوري، بالحدث، مستمر."
+     }
+    ]
+   },
+   {
+    "title": "بماذا نقيس؟",
+    "sub": "المقاييس والحدود.",
+    "sections": [
+     {
+      "h": "جودة الخدمة وجودة التجربة",
+      "en": "QoS vs QoE",
+      "mem": true,
+      "def": "QoS موضوعية تقيسها الآلة. QoE ذاتية: كيف يرى المستعمل الخدمة.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "QoS",
+         "items": [
+          "موضوعي وقابل للقياس",
+          "throughput، latency، overhead"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "QoE",
+         "items": [
+          "ذاتي، يشمل عوامل إنسانية",
+          "MOS، رضا المستعمل"
+         ],
+         "tone": "green"
+        }
+       ]
+      },
+      "keep": "==QoS الآلة تقيس، QoE الإنسان يحكم==."
+     },
+     {
+      "h": "مقاييس الأداء",
+      "en": "PDR, latency, RSSI",
+      "mem": true,
+      "def": "نسبة الحزم الواصلة، والزمن بين الإرسال والاستقبال، وقوة الإشارة المستقبلة.",
+      "md": "- $PDR = \\dfrac{N_{rx}}{N_{tx}} \\times 100\\%$\n- $Latency = T_R - T_S$\n- $RSSI = P_t + G - PL$: قدرة الإرسال + كسب الهوائي − خسارة المسار.",
+      "ex": "أرسل الحساس 200 حزمة ووصلت 184: $PDR = 92\\%$. وإذا كانت القدرة 14 dBm والكسب 2 dBi والخسارة 120 dB: $RSSI = -104$ dBm. (أمثلة توضيحية من عندنا.)",
+      "pts": [
+       "**المكرر:** الحزمة تصل لكن ACK يضيع، فتُعاد. العلاج: أرقام تسلسل."
+      ],
+      "keep": "==PDR قسمة، Latency طرح، RSSI جمع وطرح==.",
+      "hook": "الوقت يُطرح، الحزم تُقسم، الإشارة تُجمع وتُطرح."
+     },
+     {
+      "h": "حدود شبكات IoT واللاسلكي",
+      "en": "Limitations",
+      "def": "أهم الحدود: التوسع، الموثوقية، التوافق، والأداء. والهواء نفسه ضعيف ومزدحم ومكشوف.",
+      "pts": [
+       "**في التوجيه:** موارد قليلة، موت العقد (energy holes)، تأخير.",
+       "**في اللاسلكي:** المدى، التداخل، fading، hidden و exposed node، والأمن."
+      ],
+      "hook": "كبر، ثبات، تفاهم، أداء."
+     }
+    ]
+   },
+   {
+    "title": "سكربت NS-3",
+    "sub": "متعلق بالأعمال التطبيقية، لكنه جاء في الامتحان.",
+    "sections": [
+     {
+      "h": "هيكل سكربت NS-3 لشبكة 6LoWPAN",
+      "en": "NS-3 script structure",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "ثماني خطوات بالترتيب: العقد، المواقع، الراديو 802.15.4، IPv6، 6LoWPAN، العناوين، التطبيقات، التشغيل.",
+      "v": {
+       "kind": "flow",
+       "title": "هيكل سكربت NS-3 لشبكة 6LoWPAN (Q5.3، متعلق بالـ TP)",
+       "items": [
+        {
+         "t": "Nodes + mobility",
+         "d": "NodeContainer, ConstantPosition"
+        },
+        {
+         "t": "LrWpanHelper",
+         "d": "802.15.4 + PAN ID 1"
+        },
+        {
+         "t": "InternetStackHelper",
+         "d": "IPv6"
+        },
+        {
+         "t": "SixLowPanHelper",
+         "d": "adaptation layer"
+        },
+        {
+         "t": "Ipv6AddressHelper",
+         "d": "2001:11::/64"
+        },
+        {
+         "t": "UDP echo apps",
+         "d": "server node 0, clients 1..5"
+        },
+        {
+         "t": "Simulator::Run",
+         "d": "then Destroy"
+        }
+       ],
+       "play": true
+      },
+      "ex": "```cpp\nNodeContainer nodes; nodes.Create(6);   // 0 = edge router\nLrWpanHelper lrWpan;\nNetDeviceContainer lr = lrWpan.Install(nodes);\nlrWpan.CreateAssociatedPan(lr, 1);   // PAN ID 1\nInternetStackHelper ip; ip.SetIpv4StackInstall(false); ip.Install(nodes);\nSixLowPanHelper six;\nNetDeviceContainer sd = six.Install(lr);\nIpv6AddressHelper addr;\naddr.SetBase(Ipv6Address(\"2001:11::\"), Ipv6Prefix(64));\naddr.Assign(sd);\n// UdpEchoServer on node 0, UdpEchoClient on sensors\nSimulator::Run(); Simulator::Destroy();\n```",
+      "guard": {
+       "t": "انتبه",
+       "items": [
+        "استعمل بادئة شبكة الوصول من سؤال العنونة (`2001:11::/64`)، وربط الشبكة بـ PAN ID 1.",
+        "النسخة الكاملة المصححة في ملف الدرس القديم (أعمق). لم نشغّلها لأن NS-3 غير مثبت عندنا."
+       ]
+      },
+      "keep": "==عقد، مواقع، راديو، IPv6، تكييف، عناوين، تطبيقات، تشغيل==.",
+      "hook": "عقد، مواقع، راديو، IPv6، تكييف، عناوين، تطبيقات، تشغيل."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب خطوات سكربت NS-3",
+     "items": [
+      "Nodes",
+      "Mobility",
+      "LrWpan + PAN",
+      "IPv6 stack",
+      "6LoWPAN",
+      "Addresses",
+      "Applications",
+      "Run"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل المقياس بصيغته",
+     "pairs": [
+      [
+       "PDR",
+       "المستقبَل ÷ المرسَل"
+      ],
+      [
+       "Latency",
+       "T_R − T_S"
+      ],
+      [
+       "RSSI",
+       "P_t + G − PL"
+      ],
+      [
+       "QoE",
+       "حكم المستعمل"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

@@ -698,5 +698,354 @@
     "md": "في القفزة الواحدة يصل الجهاز مباشرة. وفي عدة قفزات تمر البيانات عبر عقد وسيطة، والفائدة: تداخل أقل، وتغطية أوسع، وتوازن حمل، وطاقة أقل."
    }
   ]
+ },
+ "core": {
+  "minutes": 25,
+  "hook": "ثلاثة أسئلة من امتحان 2025/26 جاءت من هنا: البروتوكول الخفيف للأجهزة المقيدة (CoAP)، ونماذج الاتصال (D2D و D2C)، وتعريف D2D. نبدأ بكيف نختار تقنية الاتصال، ثم كيف تتكلم الأجهزة، ثم بأي بروتوكول.",
+  "parts": [
+   {
+    "title": "كيف نختار تقنية الاتصال؟",
+    "sub": "المدى، التردد، الطوبولوجيا، الطاقة.",
+    "sections": [
+     {
+      "h": "الاتصال في IoT",
+      "en": "IoT communication",
+      "def": "الطرق التي تتبادل بها الأجهزة البيانات فيما بينها، أو مع منصة مركزية: سحابة، بوابة، edge.",
+      "pts": [
+       "الهدف: تأخير قليل، تسليم موثوق وآمن، وطاقة قليلة."
+      ]
+     },
+     {
+      "h": "معايير الاختيار",
+      "en": "Range, frequency, topology, power",
+      "def": "نختار التقنية حسب المدى أولاً، ثم نطاق التردد، ثم الطوبولوجيا والطاقة.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Short-range",
+         "items": [
+          "حتى عشرات الأمتار",
+          "Bluetooth، VLC"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Medium-range",
+         "items": [
+          "عشرات إلى مئات الأمتار",
+          "Wi-Fi، 802.15.4"
+         ],
+         "tone": "green"
+        },
+        {
+         "t": "Long-range",
+         "items": [
+          "أكثر من ميل",
+          "الخلوي، LPWA"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "pts": [
+       "**مرخّص:** الخلوي و NB-IoT، باشتراك وجودة أفضل. **غير مرخّص:** نطاقات ISM مجانية (Wi-Fi، Bluetooth) بلا استعمال حصري.",
+       "نطاقات ISM ثلاثة: `902–928 MHz` و`2.4 GHz` و`5.725–5.850 GHz`.",
+       "**Star** في التقنيات القصيرة والبعيدة، **Mesh** في المتوسطة (Wi-Fi، 802.15.4)."
+      ],
+      "keep": "==المدى، التردد (مرخّص أو ISM)، الطوبولوجيا، الطاقة==.",
+      "hook": "المرخّص بفلوس ومضمون، ISM مجاني ومزدحم."
+     },
+     {
+      "h": "قفزة واحدة أم عدة قفزات",
+      "en": "One-hop vs multi-hop",
+      "def": "في القفزة الواحدة يرسل الجهاز مباشرة إلى البوابة. في القفزات المتعددة تمر البيانات عبر عقد وسيطة تعمل كموجهات.",
+      "pts": [
+       "فوائد multi-hop: تداخل أقل، تغطية أوسع، توازن الحمل، طاقة أقل. وهي شائعة في capillary networks و WSN."
+      ],
+      "hook": "قفزة واحدة أم سلسلة جيران."
+     },
+     {
+      "h": "اتجاه الإرسال",
+      "en": "Full-duplex, half-duplex, simplex; uplink, downlink",
+      "def": "Full-duplex: اتجاهان في نفس الوقت. Half-duplex: اتجاهان بالتناوب. Simplex: اتجاه واحد.",
+      "pts": [
+       "أمثلة: الهاتف (full)، walkie-talkie (half)، راديو FM أو جهاز التحكم (simplex).",
+       "**في IoT:** uplink = من الجهاز إلى السحابة (بيانات الحساسات). downlink = من السحابة إلى الجهاز (أوامر، تحديثات firmware).",
+       "**في MQTT:** الجهاز ينشر (publish) في الـ uplink، ويشترك (subscribe) في الأوامر في الـ downlink."
+      ],
+      "keep": "==صاعد = من الحساس، نازل = إلى الحساس==.",
+      "hook": "هاتف، لاسلكي الشرطة، راديو السيارة."
+     }
+    ]
+   },
+   {
+    "title": "كيف تتكلم الأجهزة؟",
+    "sub": "نماذج الاتصال وأنماط الرسائل.",
+    "sections": [
+     {
+      "h": "نماذج الاتصال",
+      "en": "D2D, D2G, D2C",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "ثلاثة نماذج من منظور الجهاز: مع جهاز آخر مباشرة، أو عبر بوابة، أو مع السحابة.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Device-to-Device",
+         "items": [
+          "تفاعل مباشر بلا متحكم مركزي",
+          "ZigBee، 802.15.4",
+          "التحدي: التوافق"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Device-to-Gateway",
+         "items": [
+          "البوابة نقطة الاتصال المركزية",
+          "تتبع، تحديد الموقع"
+         ],
+         "tone": "green"
+        },
+        {
+         "t": "Device-to-Cloud",
+         "items": [
+          "البيانات للسحابة: تخزين وتحليل",
+          "MQTT، HTTP"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "guard": {
+       "t": "في الامتحان",
+       "items": [
+        "«An IoT communication model can be»: ==D2C و D2D== كلاهما صحيح.",
+        "«D2D = direct interaction between IoT devices»: **صحيح**."
+       ]
+      },
+      "keep": "==D2D مباشر، D2G عبر بوابة، D2C إلى السحابة==.",
+      "hook": "زميل، مراقب، إدارة."
+     },
+     {
+      "h": "أنماط تبادل الرسائل",
+      "en": "Request-response, publish-subscribe, push-pull, exclusive pair",
+      "mem": true,
+      "link": "النماذج تقول «مع من». والأنماط تقول «كيف تُرسل الرسالة».",
+      "def": "أربعة أنماط من المنظور التشغيلي.",
+      "v": {
+       "kind": "pairs",
+       "title": "النمط ← الفكرة",
+       "play": true,
+       "items": [
+        {
+         "a": "Request-Response",
+         "b": "العميل يطلب والخادم يجيب: HTTP"
+        },
+        {
+         "a": "Publish-Subscribe",
+         "b": "ناشر ← broker ← مشتركون: MQTT"
+        },
+        {
+         "a": "Push-Pull",
+         "b": "المنتج يدفع إلى طابور، والمستهلك يسحب"
+        },
+        {
+         "a": "Exclusive Pair",
+         "b": "اتصال دائم في الاتجاهين: WebSockets"
+        }
+       ]
+      },
+      "keep": "==Request-Response، Publish-Subscribe، Push-Pull، Exclusive Pair==.",
+      "hook": "سؤال، لوحة إعلانات، صندوق بريد، مكالمة مفتوحة."
+     }
+    ]
+   },
+   {
+    "title": "التقنيات والبروتوكولات",
+    "sub": "من الراديو إلى التطبيق.",
+    "sections": [
+     {
+      "h": "التقنيات التقليدية",
+      "en": "ZigBee, Bluetooth/BLE, NFC, Wi-Fi",
+      "def": "موثوقة وسريعة، لكنها إما تستهلك طاقة أكثر (Wi-Fi، Bluetooth) أو قصيرة المدى (ZigBee، BLE).",
+      "pts": [
+       "**ZigBee:** مبني على IEEE 802.15.4، في `2.4 GHz`، طوبولوجيات star و mesh و cluster-tree.",
+       "**Bluetooth:** IEEE 802.15.1. و**BLE** منذ الإصدار 4.0: طاقة منخفضة و 40 قناة.",
+       "**NFC:** `13.56 MHz`، مدى بضعة سنتيمترات، للدفع.",
+       "**Wi-Fi:** IEEE 802.11، حتى 100 م. و**802.11ah (HaLow)** نسخة IoT: طاقة أقل ومدى أطول."
+      ]
+     },
+     {
+      "h": "تقنيات LPWA",
+      "en": "LTE-M, NB-IoT, LoRaWAN",
+      "mem": true,
+      "link": "التقليدية لا تجمع المدى البعيد مع الطاقة القليلة. لهذا جاءت LPWA.",
+      "def": "تغطية واسعة وطاقة وتكلفة منخفضة، مقابل سرعة أقل وتأخير أكبر.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "LTE-M",
+         "items": [
+          "3GPP، طيف مرخّص",
+          "1.4 MHz، ~200 kbps",
+          "يدعم التنقل"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "NB-IoT",
+         "items": [
+          "3GPP، طيف مرخّص",
+          "اختراق قوي للجدران",
+          "بطارية طويلة"
+         ],
+         "tone": "green"
+        },
+        {
+         "t": "LoRaWAN",
+         "items": [
+          "LoRa Alliance، غير مرخّص",
+          "0.3–50 kbps، حتى 15 km",
+          "تعديل CSS، أمن AES"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "keep": "==LTE-M يتنقل، NB-IoT يخترق الجدران، LoRaWAN بعيد ومجاني==.",
+      "hook": "LTE-M يتنقل، NB-IoT يخترق الجدران، LoRa يصل بعيداً مجاناً."
+     },
+     {
+      "h": "أنواع البروتوكولات",
+      "en": "General-purpose, lightweight, vendor-specific",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "ثلاثة أنواع: عامة مثل IP و SNMP، وخفيفة للأجهزة المقيدة مثل CoAP، وخاصة بالمصنّع.",
+      "pts": [
+       "**لماذا الخفيفة؟** الحساس الصغير لا يتحمل بروتوكولات الإنترنت الثقيلة.",
+       "**CoAP:** مضغوط وثنائي (binary)، فوق UDP، متوافق مع HTTP، ويدعم multicast.",
+       "**OMA LWM2M:** لإدارة الأجهزة المقيدة عن بعد، ويعمل غالباً مع CoAP."
+      ],
+      "guard": {
+       "t": "سؤال الامتحان",
+       "items": [
+        "البروتوكول الخفيف للأجهزة المقيدة = ==CoAP==، وليس IP."
+       ]
+      },
+      "keep": "==IP عام، CoAP خفيف، والباقي خاص==.",
+      "hook": "IP عام، CoAP خفيف، والباقي خاص."
+     },
+     {
+      "h": "مكدس IoT من أربع طبقات",
+      "en": "IoT protocol stack",
+      "mem": true,
+      "def": "TCP/IP التقليدي ثقيل على IoT، فيُستعمل مكدس من أربع طبقات محسّن للطاقة.",
+      "v": {
+       "kind": "flow",
+       "title": "مكدس IoT من 4 طبقات وأهم بروتوكولاته (الشرائح 177–179)",
+       "items": [
+        {
+         "t": "Application",
+         "d": "CoAP, MQTT, MQTT-SN (not HTTP: heavy)"
+        },
+        {
+         "t": "Transport",
+         "d": "UDP preferred (TCP heavy), DCCP, SCTP"
+        },
+        {
+         "t": "Network",
+         "d": "IPv6 / 6LoWPAN, RPL (DAG)"
+        },
+        {
+         "t": "Physical / Link",
+         "d": "802.15.4, BLE, Wi-Fi, LoRa, Sigfox, cellular"
+        }
+       ],
+       "play": true
+      },
+      "pts": [
+       "**Transport:** UDP هو المفضل لأنه خفيف وبلا اتصال. TCP موثوق لكنه ثقيل.",
+       "**Network:** RPL يبني DAG للتوجيه منخفض الطاقة (الدرس 9)."
+      ],
+      "keep": "==Physical: الراديو، Network: RPL، Transport: UDP، Application: CoAP و MQTT==.",
+      "hook": "راديو، RPL، UDP، CoAP/MQTT."
+     },
+     {
+      "h": "التطبيقات ومثال الصحة",
+      "en": "Applications, e-Health, WBAN",
+      "def": "كل تطبيق IoT يمر بأربع مراحل: يجمع، ينقل، يحلل، يتصرف.",
+      "v": {
+       "kind": "flow",
+       "title": "دورة عمل تطبيق IoT (الشريحة 188)",
+       "items": [
+        {
+         "t": "Collect",
+         "d": "sensors and devices"
+        },
+        {
+         "t": "Communicate",
+         "d": "secure transmission"
+        },
+        {
+         "t": "Analyze",
+         "d": "extract insights"
+        },
+        {
+         "t": "Act",
+         "d": "take action"
+        }
+       ],
+       "play": true
+      },
+      "pts": [
+       "**في الصحة:** حساسات تُلبس أو تُزرع تكوّن **WBAN**، وهي شبكة حول الجسم (معيار IEEE 802.15 BAN).",
+       "WBAN تسمح بتنقل المستخدم بعكس WSN، وأوفر طاقة."
+      ],
+      "keep": "==Collect ← Communicate ← Analyze ← Act==.",
+      "hook": "شبكة تلبسها."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "match",
+     "title": "صِل النمط بمثاله",
+     "pairs": [
+      [
+       "Request-Response",
+       "HTTP"
+      ],
+      [
+       "Publish-Subscribe",
+       "MQTT"
+      ],
+      [
+       "Exclusive Pair",
+       "WebSockets"
+      ],
+      [
+       "Lightweight protocol",
+       "CoAP"
+      ]
+     ]
+    },
+    {
+     "kind": "order",
+     "title": "رتّب دورة عمل التطبيق",
+     "items": [
+      "Collect",
+      "Communicate",
+      "Analyze",
+      "Act"
+     ]
+    }
+   ]
+  }
  }
 }

@@ -699,5 +699,257 @@
     "md": "مسطّح أو هرمي برؤوس مجموعات مثل LEACH، ومتمحور حول البيانات أو حول الموقع، واستباقي بجداول أو عند الطلب. ومتطلبات IoT: الطاقة، والتوسع، والتنقل."
    }
   ]
+ },
+ "core": {
+  "minutes": 25,
+  "hook": "في امتحان 2025/26 جاء QCM 8: «أي خوارزمية تتحكم في توقيت رسائل التحكم في RPL؟»، والجواب Trickle. نفهم أولاً لماذا التوجيه في IoT مختلف، ثم نبني شجرة RPL رسالةً رسالة.",
+  "parts": [
+   {
+    "title": "التوجيه في IoT",
+    "sub": "لماذا لا يكفي توجيه الإنترنت.",
+    "sections": [
+     {
+      "h": "لماذا التوجيه في IoT مختلف؟",
+      "en": "Routing in IoT",
+      "def": "التوجيه يختار أفضل مسار للبيانات. وفي IoT يجب أن يوفر الطاقة، ويعمل بذاكرة قليلة، ويتحمل روابط ضعيفة.",
+      "pts": [
+       "**المتطلبات:** طاقة قليلة، عدد كبير (250 جهازاً على الأقل)، حركة الأجهزة، تقارب سريع، رسائل قصيرة، وأمن خفيف."
+      ],
+      "hook": "طاقة، عدد، حركة، سرعة، حركة مرور، أمن."
+     },
+     {
+      "h": "تصنيفات التوجيه",
+      "en": "Flat/hierarchical, proactive/reactive",
+      "def": "نصنّف حسب البنية، وحسب ما نوجّه به، وحسب متى نبني المسار.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Proactive",
+         "items": [
+          "جداول دائمة",
+          "تسليم سريع، طاقة أكثر",
+          "OLSR، DSDV"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Reactive",
+         "items": [
+          "مسار عند الطلب",
+          "طاقة أقل، تأخير أكبر",
+          "AODV، DSR"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "pts": [
+       "**Flat:** كل العقد متساوية. **Hierarchical:** عناقيد ورؤوس عناقيد، مثل LEACH.",
+       "**Data-centric:** نوجّه بالخاصية (حرارة) لا بالعنوان. **Location-based:** بالإحداثيات."
+      ],
+      "hook": "من يتكلم؟ بماذا نوجه؟ متى نبني المسار؟"
+     }
+    ]
+   },
+   {
+    "title": "بروتوكول RPL",
+    "sub": "شجرة بلا حلقات، جذرها البوابة.",
+    "sections": [
+     {
+      "h": "ما هو RPL؟",
+      "en": "RPL (RFC 6550)",
+      "mem": true,
+      "def": "البروتوكول الرئيسي للتوجيه في شبكات LLN: proactive، من نوع distance-vector، ويعمل فوق IPv6 (route-over).",
+      "pts": [
+       "يبني الشبكة على شكل **DODAG**: شجرة كل مساراتها تتجه نحو جذر، وبلا حلقات.",
+       "الجذر عادة هو الموجه الحدّي **LBR** (بوابة IoT)."
+      ],
+      "v": {
+       "kind": "svg",
+       "caption": "DODAG في RPL: DIO تنزل من الجذر، DAO تصعد نحوه، والرتبة تزيد مع البعد. رسم توضيحي (قيم الرتبة للتبسيط)",
+       "svg": "<svg viewBox=\"0 0 330 262\" role=\"img\" aria-label=\"RPL DODAG with ranks, DIO downward and DAO upward\" style=\"width:100%;max-width:440px;direction:ltr\"><defs><marker id=\"net9ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"currentColor\"/></marker></defs><g font-family=\"JetBrains Mono, monospace\" fill=\"currentColor\"><g stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\".7\"><line x1=\"165\" y1=\"40\" x2=\"104\" y2=\"80\"/><line x1=\"165\" y1=\"40\" x2=\"226\" y2=\"80\"/><line x1=\"104\" y1=\"108\" x2=\"72\" y2=\"138\"/><line x1=\"104\" y1=\"108\" x2=\"136\" y2=\"138\"/><line x1=\"226\" y1=\"108\" x2=\"226\" y2=\"136\"/><line x1=\"226\" y1=\"164\" x2=\"226\" y2=\"190\"/></g><line x1=\"146\" y1=\"140\" x2=\"214\" y2=\"104\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-dasharray=\"4 4\" opacity=\".6\"/><rect x=\"120\" y=\"12\" width=\"90\" height=\"28\" rx=\"7\" fill=\"currentColor\" opacity=\".9\"/><text x=\"165\" y=\"31\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--surface,#fff)\">LBR root</text><text x=\"216\" y=\"31\" font-size=\"11\">rank 1</text><g stroke=\"currentColor\" stroke-width=\"1.5\" fill=\"none\"><circle cx=\"104\" cy=\"94\" r=\"14\"/><circle cx=\"226\" cy=\"94\" r=\"14\"/><circle cx=\"72\" cy=\"152\" r=\"14\"/><circle cx=\"136\" cy=\"152\" r=\"14\"/><circle cx=\"226\" cy=\"150\" r=\"14\"/><circle cx=\"226\" cy=\"204\" r=\"14\" stroke-dasharray=\"3 2\"/></g><g font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\"><text x=\"104\" y=\"99\">A</text><text x=\"226\" y=\"99\">B</text><text x=\"72\" y=\"157\">C</text><text x=\"136\" y=\"157\">D</text><text x=\"226\" y=\"155\">E</text><text x=\"226\" y=\"209\">F</text></g><g font-size=\"11\"><text x=\"122\" y=\"99\">rank 2</text><text x=\"244\" y=\"90\">rank 2</text><text x=\"72\" y=\"182\" text-anchor=\"middle\">rank 3</text><text x=\"136\" y=\"182\" text-anchor=\"middle\">rank 3</text><text x=\"244\" y=\"154\">rank 3</text><text x=\"244\" y=\"208\">rank 4</text><text x=\"244\" y=\"222\">leaf</text></g><line x1=\"22\" y1=\"44\" x2=\"22\" y2=\"200\" stroke=\"currentColor\" stroke-width=\"1.7\" marker-end=\"url(#net9ah)\"/><text x=\"30\" y=\"60\" font-size=\"12\" font-weight=\"700\">DIO</text><text x=\"30\" y=\"75\" font-size=\"10\">down</text><line x1=\"312\" y1=\"200\" x2=\"312\" y2=\"44\" stroke=\"currentColor\" stroke-width=\"1.7\" marker-end=\"url(#net9ah)\"/><text x=\"304\" y=\"60\" font-size=\"12\" font-weight=\"700\" text-anchor=\"end\">DAO</text><text x=\"304\" y=\"75\" font-size=\"10\" text-anchor=\"end\">up</text><text x=\"165\" y=\"242\" font-size=\"10.5\" text-anchor=\"middle\">solid = preferred parent</text><text x=\"165\" y=\"257\" font-size=\"10.5\" text-anchor=\"middle\">dashed = other candidate parent</text></g></svg>"
+      },
+      "keep": "==RPL: proactive، distance-vector، يبني DODAG جذره LBR==.",
+      "hook": "شجرة بلا حلقات، جذرها البوابة."
+     },
+     {
+      "h": "رسائل التحكم الثلاث",
+      "en": "DIO, DAO, DIS",
+      "mem": true,
+      "def": "ثلاث رسائل ICMPv6 تبني الشجرة وتحافظ عليها.",
+      "v": {
+       "kind": "pairs",
+       "title": "الرسالة ← دورها",
+       "play": true,
+       "items": [
+        {
+         "a": "DIO",
+         "b": "إعلان من الجذر إلى الأسفل: اكتشاف واختيار الأب"
+        },
+        {
+         "a": "DAO",
+         "b": "من الابن إلى الأعلى: تسجيل الطريق النازل"
+        },
+        {
+         "a": "DIS",
+         "b": "عقدة جديدة تطلب DIO من جيرانها"
+        }
+       ]
+      },
+      "pts": [
+       "**DIO يحمل:** RPL instance، الرتبة (Rank)، MOP (storing أو non-storing)، و DODAG ID (عادة عنوان الجذر)."
+      ],
+      "keep": "==DIO إعلان ↓، DAO تسجيل ↑، DIS سؤال==.",
+      "hook": "DIO = إعلان ↓، DAO = تسجيل ↑، DIS = سؤال ؟"
+     },
+     {
+      "h": "الرتبة ودالة الهدف",
+      "en": "Rank and Objective Function",
+      "mem": true,
+      "def": "الرتبة موقع العقدة بالنسبة للجذر: الجذر أصغرها، وتزيد كلما ابتعدنا. ودالة الهدف (OF) قواعد اختيار أفضل أب.",
+      "pts": [
+       "**منع الحلقات:** رتبة العقدة أكبر دائماً من رتبة أبيها.",
+       "**المقاييس:** ETX (موثوقية الرابط)، طاقة العقدة، عدد القفزات."
+      ],
+      "keep": "==الرتبة = البعد عن الجذر، OF = قواعد اختيار الأب==.",
+      "hook": "الرتبة = رقم الجيل، OF = قواعد اختيار الأب."
+     },
+     {
+      "h": "انضمام عقدة وبناء الشجرة",
+      "en": "Building the DODAG",
+      "mem": true,
+      "link": "الآن نجمع الرسائل والرتبة: كيف تكبر الشجرة؟",
+      "def": "الجذر يبث DIO، والجار يقرر الانضمام بـ OF، فيصبح ابناً ويحسب رتبته، ثم يعلن DIO خاصاً به إن كان موجهاً.",
+      "v": {
+       "kind": "flow",
+       "title": "انضمام عقدة إلى DODAG (الشرائح 117–119)",
+       "items": [
+        {
+         "t": "DIS (optional)",
+         "d": "new node asks for DIO"
+        },
+        {
+         "t": "DIO received",
+         "d": "rank, MOP, metrics, DODAG ID"
+        },
+        {
+         "t": "OF decides",
+         "d": "join? preferred parent"
+        },
+        {
+         "t": "Compute rank",
+         "d": "> parent rank (no loops)"
+        },
+        {
+         "t": "Router: send DIO",
+         "d": "leaf: stay silent"
+        },
+        {
+         "t": "Send DAO",
+         "d": "build downward route"
+        }
+       ],
+       "play": true
+      },
+      "pts": [
+       "العقد التي لا توجّه **أوراق**: لا ترسل DIO، وعندها تتوقف الموجة."
+      ],
+      "ex": "عقدة جديدة X ترسل DIS. الموجهان A و B يردان بـ DIO (رتبتهما 2). تختار X الأب A لأن ETX أقل، فتصبح رتبتها 3، ثم ترسل DAO إلى A.",
+      "keep": "==إعلان، اختيار، رتبة، إعادة إعلان، والورقة تسكت==."
+     },
+     {
+      "h": "التوجيه الصاعد والنازل",
+      "en": "Upward vs downward routing",
+      "mem": true,
+      "def": "الصاعد من كل العقد إلى الجذر (many-to-one) ويُبنى بـ DIO. النازل من الجذر إلى عقدة معينة ويُبنى بـ DAO.",
+      "pts": [
+       "**Storing:** كل موجه يحفظ طرق من تحته. **Non-storing:** الجذر وحده يحفظ، ويضع المسار الكامل في الحزمة. (توضيح إضافي، فالشريحة 125 فيها العنوان فقط.)"
+      ],
+      "keep": "==الصعود بالـ DIO، النزول بالـ DAO==."
+     },
+     {
+      "h": "مؤقت Trickle",
+      "en": "Trickle timer (RFC 6206)",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "link": "متى يرسل RPL رسائل DIO؟ لا بانتظام، بل حسب حالة الشبكة.",
+      "def": "يرسل كثيراً عندما تتغير الشبكة، وقليلاً عندما تستقر، ويسكت إذا سمع جيرانه يقولون نفس الشيء.",
+      "v": {
+       "kind": "flow",
+       "title": "Trickle timer (RFC 6206): قليل في الهدوء، سريع عند التغير",
+       "items": [
+        {
+         "t": "Interval I",
+         "d": "c = 0, random t in [I/2, I)"
+        },
+        {
+         "t": "Hear consistent DIO",
+         "d": "c = c + 1"
+        },
+        {
+         "t": "At time t",
+         "d": "send only if c < k"
+        },
+        {
+         "t": "End of interval",
+         "d": "I = 2I (≤ Imax)"
+        },
+        {
+         "t": "Inconsistency",
+         "d": "I = Imin"
+        }
+       ],
+       "play": true
+      },
+      "guard": {
+       "t": "سؤال الامتحان",
+       "items": [
+        "الجواب ==Trickle Timer==. أما **Dijkstra** فخوارزمية أقصر مسار، لا علاقة لها بالتوقيت.",
+        "الدرس يذكره في سطر واحد، وشرح الخطوات توضيح إضافي."
+       ]
+      },
+      "keep": "==الاستقرار: ضاعف الفترة. التغير: ارجع إلى Imin. سمعت k رسائل: اسكت==.",
+      "hook": "هادئ = أبطأ، متغير = أسرع، سمعته = اسكت."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "match",
+     "title": "صِل الرسالة بدورها",
+     "pairs": [
+      [
+       "DIO",
+       "إعلان من الجذر"
+      ],
+      [
+       "DAO",
+       "تسجيل الطريق النازل"
+      ],
+      [
+       "DIS",
+       "طلب DIO"
+      ],
+      [
+       "Trickle",
+       "توقيت رسائل DIO"
+      ]
+     ]
+    },
+    {
+     "kind": "order",
+     "title": "رتّب انضمام عقدة",
+     "items": [
+      "تستقبل DIO",
+      "تطبق OF وتختار أباً",
+      "تحسب رتبتها",
+      "ترسل DAO إلى أبيها"
+     ]
+    }
+   ]
+  }
  }
 }

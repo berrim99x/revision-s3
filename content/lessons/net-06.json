@@ -17,7 +17,7 @@
   "lists"
  ],
  "hasPastExam": true,
- "pastExamNote": "**صلة بامتحان 2025/26:** QCM 2 (**beacon-enabled mode**: الصحيح a، b، d؛ و c «إلزامي لكل شبكات 802.15.4» **خطأ**)، صح/خطأ 3 (**FFD** يمكن أن يكون coordinator أو router أو end device، و **RFD** جهاز نهائي فقط: **صحيح**)، وسؤال الحالة Q5.1 (اختيار التقنية **IEEE 802.15.4 + 6LoWPAN** وطوبولوجيا **mesh/star**، و **PAN ID** في حساب IID).",
+ "pastExamNote": "**صلة بامتحان 2025/26:** QCM 2 عن **beacon-enabled mode** (الصحيح a، b، d؛ و c «إلزامي لكل شبكات 802.15.4» **خطأ**)، صح/خطأ 3 (**FFD** يمكن أن يكون coordinator أو router أو end device، و **RFD** جهاز نهائي فقط: **صحيح**)، وسؤال الحالة Q5.1 (اختيار التقنية **IEEE 802.15.4 + 6LoWPAN** وطوبولوجيا **mesh/star**، و **PAN ID** في حساب IID).",
  "idea": "**IEEE 802.15.4** يعرّف **الطبقتين PHY و MAC** لشبكات LR-WPAN (قصيرة المدى، بطيئة، منخفضة الطاقة)، وفوقه تعمل ZigBee و Thread و 6LoWPAN. فيه نوعان من الأجهزة: **FFD** (كامل، قد يكون منسق الشبكة) و **RFD** (بسيط، جهاز نهائي فقط). ويعمل بوضعين: **beacon-enabled** (المنسق يرسل منارات، وزمن منظم في **superframe** فيه فترة نوم لتوفير الطاقة وفترات مضمونة **GTS**) أو **non-beacon** (CSMA/CA بلا تزامن). أما **LPWAN** فللمدى البعيد، وأشهرها **LoRaWAN**: طبقة MAC فوق تعديل **LoRa (CSS)**، بطوبولوجيا **star-of-stars**، ووصول **ALOHA**، و **3 فئات أجهزة A/B/C**.",
  "quick": [
   "IoT access network",
@@ -752,5 +752,316 @@
     "md": "الفئة A إلزامية: نافذتا استقبال بعد كل إرسال فقط، وهي **الأوفر طاقة**. والفئة B تضيف منارات ونوافذ مجدولة. والفئة C تستقبل **دائماً** فهي الأكثر استهلاكاً."
    }
   ]
+ },
+ "core": {
+  "minutes": 30,
+  "hook": "في امتحان 2025/26: وضع beacon-enabled (QCM 2)، و FFD مقابل RFD (صح/خطأ 3)، واختيار التقنية في سؤال الحالة (IEEE 802.15.4 و PAN ID). نبني المعيار طبقة طبقة، ثم ننتقل إلى LPWAN و LoRaWAN.",
+  "parts": [
+   {
+    "title": "IEEE 802.15.4",
+    "sub": "المعيار الذي تقوم عليه ZigBee و 6LoWPAN.",
+    "sections": [
+     {
+      "h": "معيار IEEE 802.15.4",
+      "en": "LR-WPAN standard",
+      "mem": true,
+      "def": "معيار يعرّف طبقتين فقط، PHY و MAC، للشبكات الشخصية منخفضة المعدل. وتبني فوقه ZigBee و Thread و 6LoWPAN.",
+      "pts": [
+       "**الطوبولوجيا:** star، peer-to-peer، mesh، cluster tree.",
+       "**PAN ID:** معرّف فريد لكل شبكة، تتشاركه كل عقدها.",
+       "**العنوانان:** عنوان موسّع 64 بت (EUI-64) فريد، أو عنوان قصير 16 بت داخل الشبكة.",
+       "MAC لا تعرّف التوجيه. التوجيه في mesh يتم في الطبقة 2 (mesh-under) أو الطبقة 3 (RPL)."
+      ],
+      "keep": "==طبقتان (PHY و MAC)، PAN ID مشترك، عنوان 64 أو 16 بت==.",
+      "hook": "طبقتان، أربع طوبولوجيات، معرّف واحد، عنوانان."
+     },
+     {
+      "h": "الجهاز الكامل والجهاز المختصر",
+      "en": "FFD vs RFD",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "def": "FFD له كل القدرات: يمكن أن يكون منسق الشبكة أو موجهاً أو جهازاً نهائياً. RFD جهاز نهائي فقط.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "FFD",
+         "items": [
+          "توجيه وربط وتكوين الشبكة",
+          "PAN coordinator أو coordinator أو end device",
+          "يتصل بأي جهاز"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "RFD",
+         "items": [
+          "جهاز مبسط بلا توجيه",
+          "end device فقط: حساس، مفتاح",
+          "يتصل بـ FFD فقط"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "pts": [
+       "كل شبكة تحتاج FFD واحداً على الأقل يكون **PAN coordinator**."
+      ],
+      "guard": {
+       "t": "في الامتحان",
+       "items": [
+        "عبارة «FFD = coordinator أو router أو end device، و RFD = end device فقط»: **صحيحة**."
+       ]
+      },
+      "keep": "==FFD: كل الأدوار. RFD: جهاز نهائي فقط، يتكلم مع FFD==.",
+      "hook": "الأستاذ يدير ويوصل، والتلميذ يجيب فقط."
+     },
+     {
+      "h": "الطبقة الفيزيائية",
+      "en": "802.15.4 PHY",
+      "def": "27 قناة في ثلاثة نطاقات.",
+      "v": {
+       "kind": "pairs",
+       "title": "النطاق ← القنوات والمعدل",
+       "play": true,
+       "items": [
+        {
+         "a": "2.4 GHz",
+         "b": "16 قناة، 250 kbps، عالمي"
+        },
+        {
+         "a": "915 MHz",
+         "b": "10 قنوات، 40 kbps، أمريكا"
+        },
+        {
+         "a": "868 MHz",
+         "b": "قناة واحدة، 20 kbps، أوروبا"
+        }
+       ]
+      },
+      "pts": [
+       "**إطار PHY:** preamble (32 بت للتزامن) + SFD + PHY header (الطول) + PSDU (إطار MAC)."
+      ],
+      "keep": "==16 + 10 + 1 = 27 قناة، و 250 و 40 و 20 kbps==."
+     },
+     {
+      "h": "طبقة MAC",
+      "en": "802.15.4 MAC",
+      "def": "تدير الوصول للقناة، وترسل المنارات، وتربط الأجهزة بالشبكة وتفكها، وتؤمّن الاتصال.",
+      "pts": [
+       "**4 أنواع إطارات:** Data، Beacon، Acknowledgment، MAC command.",
+       "**بنية الإطار:** header (frame control، sequence number، العناوين) + payload + FCS لكشف الأخطاء."
+      ],
+      "keep": "==Data، Beacon، ACK، MAC command==.",
+      "hook": "بيانات، منارة، شكر، أمر."
+     },
+     {
+      "h": "وضع المنارة ووضع بلا منارة",
+      "en": "Beacon-enabled vs non-beacon",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26",
+      "link": "أهم ما في MAC: هل يوجد جرس ينظّم الوقت أم لا؟",
+      "def": "في beacon-enabled يرسل PAN coordinator منارات دورية تنظم الوقت في superframe. في non-beacon لا منارات ولا تزامن.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Beacon-enabled",
+         "items": [
+          "منارات دورية من PAN coordinator",
+          "superframe: نشاط ثم نوم",
+          "slotted CSMA/CA + GTS",
+          "موفر للطاقة، أعقد"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Non-beacon",
+         "items": [
+          "لا منارات ولا تزامن",
+          "unslotted CSMA/CA فقط",
+          "لا GTS",
+          "أبسط، أقل توفيراً"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "guard": {
+       "t": "سؤال الامتحان",
+       "items": [
+        "الصحيح: ==superframe بفترتين نشطة وخاملة، النوم في الخاملة، منارات دورية من PAN coordinator==.",
+        "«Beacon-enabled إلزامي لكل الشبكات»: **خطأ**، فالوضع الآخر موجود."
+       ]
+      },
+      "keep": "==Beacon-enabled اختياري، موفر، فيه superframe و GTS==.",
+      "hook": "مدرسة بجرس أم سوق بلا مواعيد."
+     },
+     {
+      "h": "الإطار الأعلى",
+      "en": "Superframe",
+      "mem": true,
+      "def": "يبدأ بمنارة، ثم فترة نشطة من 16 فترة، ثم فترة خاملة ينام فيها الكل.",
+      "v": {
+       "kind": "flow",
+       "title": "Superframe في 802.15.4 (الشرائح 83–85)",
+       "items": [
+        {
+         "t": "Beacon",
+         "d": "PAN coordinator: synchronization"
+        },
+        {
+         "t": "CAP",
+         "d": "slotted CSMA/CA (contention)"
+        },
+        {
+         "t": "CFP",
+         "d": "up to 7 GTS (no contention)"
+        },
+        {
+         "t": "Inactive period",
+         "d": "all devices sleep"
+        }
+       ],
+       "play": true
+      },
+      "pts": [
+       "**CAP:** الأجهزة تتنافس بـ slotted CSMA/CA.",
+       "**CFP:** حتى 7 فترات مضمونة GTS للبيانات الحرجة، بلا تصادم."
+      ],
+      "keep": "==Beacon ← CAP للتنافس ← CFP فيه حتى 7 GTS ← Inactive للنوم==.",
+      "hook": "جرس، 16 حصة (منافسة + 7 محجوزة)، ثم نوم."
+     }
+    ]
+   },
+   {
+    "title": "LPWAN و LoRaWAN",
+    "sub": "عندما نحتاج كيلومترات.",
+    "sections": [
+     {
+      "h": "معمارية LPWAN",
+      "en": "LPWAN architecture",
+      "def": "أجهزة منخفضة الطاقة تتصل عبر مسافات واسعة بتكلفة ومعدل منخفضين، وغالباً بطوبولوجيا star.",
+      "pts": [
+       "**الصنفان:** غير مرخّص (LoRa، Sigfox) للمناطق النائية والجبلية، وخلوي مرخّص (LTE-M، NB-IoT) للمدن.",
+       "**Star:** قفزة واحدة وتوفير للبطارية، لكن عطل البوابة يفصل كل العقد."
+      ],
+      "keep": "==مرخّص في المدينة، مجاني في الجبل==."
+     },
+     {
+      "h": "LoRa و LoRaWAN",
+      "en": "LoRa (PHY) vs LoRaWAN (MAC)",
+      "mem": true,
+      "def": "LoRa هو الراديو: تعديل CSS من Semtech. و LoRaWAN هو بروتوكول MAC فوقه من LoRa Alliance.",
+      "v": {
+       "kind": "flow",
+       "title": "LoRaWAN: star-of-stars (الشرائح 95–96)",
+       "items": [
+        {
+         "t": "End devices",
+         "d": "LoRa (CSS), ALOHA, classes A/B/C"
+        },
+        {
+         "t": "Gateways",
+         "d": "bridge, forward over IP"
+        },
+        {
+         "t": "Network Server",
+         "d": "authentication, encryption, de-duplication, routing"
+        },
+        {
+         "t": "Application Server",
+         "d": "interprets data, builds downlink"
+        }
+       ],
+       "play": true
+      },
+      "pts": [
+       "**Spreading Factor:** كلما صغر زادت السرعة وقصر المدى.",
+       "**MAC = ALOHA:** يرسل دون انتظار قناة خالية، فيوفر الطاقة. ولا يدعم IP أصلياً.",
+       "**Network Server:** يصادق، يشفر، يوجه، ويحذف المكرر."
+      ],
+      "keep": "==LoRa راديو (CSS)، LoRaWAN قواعد (ALOHA)، طوبولوجيا star-of-stars==.",
+      "hook": "LoRa راديو، LoRaWAN قواعد."
+     },
+     {
+      "h": "فئات أجهزة LoRaWAN",
+      "en": "Class A, B, C",
+      "mem": true,
+      "def": "تختلف الفئات في متى يستمع الجهاز للـ downlink، وكلما استمع أكثر استهلك أكثر.",
+      "v": {
+       "kind": "pairs",
+       "title": "الفئة ← متى يستمع",
+       "play": true,
+       "items": [
+        {
+         "a": "A (إلزامية)",
+         "b": "نافذتا RX1 و RX2 بعد كل uplink فقط: الأوفر"
+        },
+        {
+         "a": "B",
+         "b": "منارة دورية + ping slots في مواعيد"
+        },
+        {
+         "a": "C",
+         "b": "RX2 مفتوحة دائماً: الأقل توفيراً"
+        }
+       ]
+      },
+      "keep": "==A بعد الإرسال، B في مواعيد، C دائماً==.",
+      "hook": "A يسمع بعد أن يتكلم، B يسمع في مواعيد، C يسمع دائماً."
+     },
+     {
+      "h": "العنونة والتفعيل في LoRaWAN",
+      "en": "DevEUI, AppEUI, DevAddr; ABP vs OTAA",
+      "def": "ثلاثة معرّفات، وطريقتان لتفعيل الجهاز.",
+      "pts": [
+       "**DevEUI:** معرّف عالمي للجهاز (EUI-64). **AppEUI:** معرّف عالمي للتطبيق (EUI-64).",
+       "**DevAddr:** عنوان 32 بت = NwkID من 7 بتات + NwkAddr من 25 بتاً.",
+       "**ABP:** المفاتيح معدّة مسبقاً. **OTAA:** المفاتيح تُتبادل مع الشبكة (Join request و Join accept).",
+       "**ADR:** الشبكة تضبط معدل البيانات وقدرة الإرسال حسب القناة."
+      ],
+      "keep": "==DevAddr = 7 + 25 بت. ABP مسبق، OTAA عبر الهواء==.",
+      "hook": "هوية الجهاز، هوية التطبيق، عنوان في الشبكة."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "match",
+     "title": "صِل المصطلح بمعناه",
+     "pairs": [
+      [
+       "FFD",
+       "كل الأدوار"
+      ],
+      [
+       "RFD",
+       "جهاز نهائي فقط"
+      ],
+      [
+       "GTS",
+       "فترة مضمونة بلا تنافس"
+      ],
+      [
+       "Class C",
+       "يستمع دائماً"
+      ]
+     ]
+    },
+    {
+     "kind": "order",
+     "title": "رتّب مراحل الـ superframe",
+     "items": [
+      "Beacon",
+      "CAP",
+      "CFP",
+      "Inactive"
+     ]
+    }
+   ]
+  }
  }
 }
