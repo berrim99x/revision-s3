@@ -808,7 +808,7 @@ function diagram(d) {
     inner = `<div class="dg-chain">${d.rows.map((row) => `<div class="row-ch">${row.map((n, i) => (i ? `<span class="unit"><span class="eg">${n.e ? `<small>${mdi(n.e)}</small>` : ''}<i aria-hidden="true">→</i></span>${node(n)}</span>` : node(n))).join('')}</div>`).join('')}</div>`;
   } else if (d.kind === 'pairs') {
     // وضعية ← جواب (مثل تمرين الحالات)
-    inner = `<div class="dg-pairs">${d.items.map((x) => `<div class="pr"><span class="a">${mdi(x.a)}</span><span class="b${x.tone ? ' tone-' + x.tone : ''}" dir="ltr">${mdi(x.b)}</span></div>`).join('')}</div>`;
+    inner = `<div class="dg-pairs">${d.items.map((x) => `<div class="pr"><span class="a">${mdi(x.a)}</span><span class="b${x.tone ? ' tone-' + x.tone : ''}${/[\u0600-\u06FF]/.test(x.b) || String(x.b).length > 14 ? ' long' : ''}" dir="${/[\u0600-\u06FF]/.test(x.b) ? 'rtl' : 'ltr'}">${mdi(x.b)}</span></div>`).join('')}</div>`;
   } else if (d.kind === 'formula') {
     inner = `<div class="dg-formula"><div class="tex">${md('$$' + d.tex + '$$')}</div>${d.legend ? `<ul>${d.legend.map((x) => `<li><span dir="ltr">${md('$' + x.s + '$', { inline: true })}</span> ${mdi(x.d)}</li>`).join('')}</ul>` : ''}</div>`;
   }

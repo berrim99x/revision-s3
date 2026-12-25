@@ -811,5 +811,366 @@
     "md": "الالتزام Pedersen يخفي **المبلغ**، و ring signatures تخفي **المرسل**، و zk-SNARK يخفي **كل شيء**، والـ mixers تكسر الربط بين العناوين. و Monero أضعف من Zcash لأنه يخفي بين decoys."
    }
   ]
+ },
+ "core": {
+  "minutes": 35,
+  "hook": "الجزء الأول: ماذا نبني فوق البلوكشين (منصات، DeFi، DAO). الجزء الثاني: كيف يُهاجَم وكيف نحميه، ثم كيف نخفي ما نريد إخفاءه.",
+  "parts": [
+   {
+    "title": "التطبيقات اللامركزية",
+    "sub": "المنصات، ثم المال اللامركزي، ثم الحوكمة.",
+    "sections": [
+     {
+      "h": "منصات dApps",
+      "en": "EOS, BNB Smart Chain, Polkadot",
+      "def": "ثلاث منصات، لكل واحدة سبب يختارها المطورون من أجله.",
+      "v": {
+       "kind": "pairs",
+       "title": "المنصة ← لماذا تُختار",
+       "items": [
+        {
+         "a": "EOS / EOSIO",
+         "b": "مجانية للمستخدم: المطور يرهن EOS للموارد"
+        },
+        {
+         "a": "BNB Smart Chain",
+         "b": "رسوم سنتات + توافق EVM كامل (PancakeSwap)"
+        },
+        {
+         "a": "Polkadot",
+         "b": "سلاسل متخصصة تتواصل فيما بينها"
+        }
+       ]
+      },
+      "keep": "==EOS مجاني، BNB رخيص ومتوافق مع EVM، Polkadot متصل==.",
+      "hook": "مجاني، رخيص، متصل."
+     },
+     {
+      "h": "DeFi",
+      "en": "Decentralized Finance",
+      "mem": true,
+      "def": "خدمات مالية (تداول، إقراض، مشتقات، stablecoins) كعقود ذكية على سلسلة عامة، بلا بنك ولا وسيط ولا إذن.",
+      "pts": [
+       "المكونات: Stablecoins (DAI، USDC)، DEX (Uniswap)، Yield farming (Yearn)، Lending (Aave، Compound)، Derivatives، Insurance.",
+       "القيمة المقفلة في الذروة أكثر من 250 مليار دولار (نوفمبر 2021)."
+      ],
+      "keep": "==DeFi = بنك كامل بعقود ذكية، بلا وسيط وبلا إذن==.",
+      "hook": "بنك كامل بلا موظفين."
+     },
+     {
+      "h": "الـ AMM والـ Slippage",
+      "en": "Automated Market Maker",
+      "mem": true,
+      "link": "كيف تتبادل توكنين في DEX بلا بائع أمامك؟ بمجمع سيولة وثابت ضرب.",
+      "def": "الـ AMM عقد يحمل مجمع سيولة من توكنين، ويسعّر بحيث يبقى حاصل ضرب الاحتياطيين ثابتاً.",
+      "pts": [
+       "$x \\cdot y = k$",
+       "شراء y يُنقصه من المجمع، فيرتفع سعره $x/y$ أثناء الصفقة."
+      ],
+      "keep": "==$x \\cdot y = k$==. ==Slippage = سعر التنفيذ أسوأ من السعر المعروض==.",
+      "hook": "أرجوحة: كلما أخذت من طرف، ارتفع ثمنه."
+     },
+     {
+      "h": "الإقراض و Flash loan",
+      "en": "Aave, flash loan",
+      "mem": true,
+      "def": "Aave يقرض بضمان وبفائدة ترتفع مع الاستعمال. والـ flash loan قرض بلا ضمان يُرد في نفس المعاملة.",
+      "v": {
+       "kind": "flow",
+       "title": "Flash loan: كله في معاملة واحدة، وأي فشل = revert للكل",
+       "items": [
+        {
+         "t": "Borrow",
+         "d": "بلا ضمان"
+        },
+        {
+         "t": "Use",
+         "d": "arbitrage / swap"
+        },
+        {
+         "t": "Repay + fee",
+         "d": "في نفس المعاملة"
+        },
+        {
+         "t": "أو Revert",
+         "d": "كأنه لم يحدث"
+        }
+       ],
+       "play": true
+      },
+      "pts": [
+       "المراكز ناقصة الضمان تُصفّى تلقائياً.",
+       "إن لم يُرد الـ flash loan مع الرسوم، تُلغى المعاملة كلها كأن القرض لم يوجد: يعتمد على **ذرّية** المعاملة."
+      ],
+      "keep": "==Flash loan: بلا ضمان، يُرد في نفس المعاملة، وإلا revert للكل==.",
+      "hook": "قرض الدقيقة: ترجعه قبل أن تغادر، وإلا يُمحى كل شيء."
+     },
+     {
+      "h": "DAO و Composability",
+      "en": "Governance, money legos",
+      "def": "الـ DAO منظمة تحكمها عقود وتصويت on-chain. والـ composability تعني أن أي بروتوكول يستدعي أي آخر في نفس المعاملة.",
+      "ex": "MakerDAO: حاملو MKR يصوّتون على ضمانات DAI ونسبها، والتصويت الناجح يحدّث العقد بلا مدير. وAxie Infinity انهار (death spiral) لأنه احتاج لاعبين جدداً باستمرار.",
+      "keep": "==DAO = تصويت on-chain وتنفيذ تلقائي==. ==Composability: آمن بقدر أضعف اعتمادية==.",
+      "hook": "برلمان بلا رئيس، ومكعبات ليغو."
+     }
+    ]
+   },
+   {
+    "title": "الهجمات والدفاعات",
+    "sub": "ثلاثة مستويات للهجوم.",
+    "sections": [
+     {
+      "h": "تصنيف الهجمات",
+      "en": "Attack taxonomy",
+      "mem": true,
+      "atk": true,
+      "def": "الهجمات في ثلاثة مستويات: البروتوكول، العقد الذكي، والاقتصاد.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Protocol",
+         "items": [
+          "51%",
+          "Sybil",
+          "Eclipse",
+          "Selfish mining",
+          "Long-range (PoS)"
+         ],
+         "tone": "red"
+        },
+        {
+         "t": "Smart contract",
+         "items": [
+          "Re-entrancy",
+          "Overflow",
+          "Flash loan attack",
+          "Access control bug",
+          "Rug pull"
+         ],
+         "tone": "amber"
+        },
+        {
+         "t": "Economic",
+         "items": [
+          "MEV",
+          "Oracle manipulation",
+          "Governance",
+          "Bridge exploit",
+          "Wash trading"
+         ],
+         "tone": "blue"
+        }
+       ]
+      },
+      "keep": "==القواعد، الشيفرة، المال==.",
+      "hook": "القواعد، الشيفرة، المال."
+     },
+     {
+      "h": "هجمات البروتوكول",
+      "en": "Sybil, Eclipse, Long-range",
+      "atk": true,
+      "def": "Sybil هويات مزيفة كثيرة. Eclipse عزل عقدة بأقران خبيثة. Long-range تاريخ بديل بمفاتيح مدقق قديم.",
+      "pts": [
+       "**Sybil:** الوقاية بجعل المشاركة مكلفة (عمل أو رهن).",
+       "**Eclipse:** الضحية ترى سلسلة مزيفة. الدفاع: أقران عشوائيون وحد لكل نطاق IP.",
+       "**Long-range:** مستحيل في PoW. دفاع Ethereum هو **weak subjectivity**: العقدة الجديدة تبدأ من نقطة تفتيش حديثة موثوقة."
+      ],
+      "keep": "==Eclipse = عزل عقدة==، ==Long-range = PoS فقط==.",
+      "hook": "Eclipse = كسوف: القمر يحجب الشمس عن عقدتك."
+     },
+     {
+      "h": "Re-entrancy و CEI",
+      "en": "Checks-Effects-Interactions",
+      "mem": true,
+      "atk": true,
+      "past": "جاء في امتحان 2025/26 (الأستاذ السابق)",
+      "link": "أشهر ثغرة عقود، وهي ما تحميه دالة refund في تمرين الامتحان.",
+      "def": "العقد يرسل Ether قبل تحديث حالته، فيعود المستقبل ويستدعي الدالة مراراً ويسحب في كل مرة.",
+      "ex": "```solidity\n// VULNERABLE: send first, update after\n(bool ok, ) = msg.sender.call{value: amount}(\"\");\nbalances[msg.sender] = 0;\n\n// FIXED: update first, then send\nbalances[msg.sender] = 0;\n(bool ok, ) = msg.sender.call{value: amount}(\"\");\n```",
+      "v": {
+       "kind": "flow",
+       "title": "Checks-Effects-Interactions: الترتيب الذي يمنع re-entrancy",
+       "items": [
+        {
+         "t": "Checks",
+         "d": "require(...)"
+        },
+        {
+         "t": "Effects",
+         "d": "تحديث الحالة أولاً"
+        },
+        {
+         "t": "Interactions",
+         "d": "إرسال / استدعاء خارجي أخيراً"
+        }
+       ],
+       "play": true
+      },
+      "keep": "==Checks ← Effects ← Interactions==: ==حدّث الحالة قبل الإرسال==. The DAO 2016 ← hard fork ← Ethereum Classic.",
+      "hook": "اشطب اسمه من الدفتر، ثم أعطه المال."
+     },
+     {
+      "h": "الدفاعات",
+      "en": "4 defenses",
+      "mem": true,
+      "def": "أربع طرق لحماية العقود.",
+      "pts": [
+       "**Formal verification:** إثبات رياضي أن خاصية صحيحة دائماً.",
+       "**Time-locks:** تأخير 48–72 ساعة قبل تنفيذ الترقية.",
+       "**Multisig m-of-n:** بشرط مفاتيح مستقلة فعلاً.",
+       "**Bug bounties:** مكافأة من يبلّغ عن الثغرات."
+      ],
+      "keep": "==أثبت، أخّر، وزّع، كافئ==.",
+      "hook": "أثبت، أخّر، وزّع، كافئ."
+     },
+     {
+      "h": "الجسور: الحلقة الأضعف",
+      "en": "Wormhole, Ronin",
+      "atk": true,
+      "def": "الجسور بين السلاسل تحرس مجمعات أصول ضخمة، فخسرت حوالي 2 مليار دولار في 2022 وحدها.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Wormhole: 320 مليون $",
+         "items": [
+          "تعليمة Solana قديمة",
+          "رسائل مزورة بلا توقيعات الحراس",
+          "120,000 wETH بلا غطاء"
+         ],
+         "tone": "red"
+        },
+        {
+         "t": "Ronin: 625 مليون $",
+         "items": [
+          "multisig 5 من 9",
+          "لكن 5 مفاتيح عند منظمة واحدة",
+          "Phishing، ولم يُلاحَظ 6 أيام"
+         ],
+         "tone": "red"
+        }
+       ]
+      },
+      "keep": "==Wormhole: خطأ تحقق توقيعات==، ==Ronin: مفاتيح غير مستقلة==.",
+      "hook": "الجسر يحرس كنزاً، فكل اللصوص يقصدونه."
+     }
+    ]
+   },
+   {
+    "title": "الخصوصية",
+    "sub": "السلسلة شفافة. كيف نخفي المبلغ أو المرسل أو كل شيء؟",
+    "sections": [
+     {
+      "h": "إثبات بلا كشف",
+      "en": "Zero-Knowledge Proof",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26 (الأستاذ السابق)",
+      "def": "برهان يثبت أنك تعرف سراً، أو أن معاملة صحيحة، دون كشف السر نفسه. لذلك يعزز الخصوصية.",
+      "keep": "==ZKP: تُثبت المعرفة دون كشف السر==."
+     },
+     {
+      "h": "تقنيات الخصوصية الأربع",
+      "en": "Privacy techniques",
+      "mem": true,
+      "link": "من هذه الفكرة ومن أفكار أخرى، أربع تقنيات تخفي أشياء مختلفة.",
+      "def": "كل تقنية تخفي جزءاً مختلفاً من المعاملة.",
+      "v": {
+       "kind": "pairs",
+       "title": "التقنية ← ماذا تخفي",
+       "play": true,
+       "items": [
+        {
+         "a": "Confidential Txs (Pedersen)",
+         "b": "المبلغ"
+        },
+        {
+         "a": "Ring signatures",
+         "b": "المرسل"
+        },
+        {
+         "a": "zk-SNARKs (Zcash)",
+         "b": "كل شيء"
+        },
+        {
+         "a": "Mixer (Tornado Cash)",
+         "b": "الربط بين العناوين"
+        }
+       ]
+      },
+      "pts": [
+       "**Range proofs:** تثبت أن المبلغ في المجال المسموح، وبدونها يُلتزم بمبلغ سالب فتُخلق عملات. Monero يستعمل Bulletproofs.",
+       "**Stealth addresses:** عنوان لمرة واحدة يولّده المرسل من المفتاح العام للمستقبل.",
+       "**Nullifiers** في Zcash تمنع الإنفاق المزدوج."
+      ],
+      "keep": "==Pedersen: المبلغ، Ring: المرسل، zk-SNARK: كل شيء، Mixer: الربط==.",
+      "hook": "ظرف للمبلغ، قناع للمرسل، شهادة بلا تفاصيل، وزحام يضيّع الأثر."
+     },
+     {
+      "h": "التحليل وكشف الهوية",
+      "en": "Pseudonymous, common-input heuristic",
+      "def": "Bitcoin و Ethereum مستعاران (pseudonymous) لكن شفافان جنائياً: كل حركة مسجلة للأبد.",
+      "pts": [
+       "**Common-input heuristic:** معاملة بعدة مدخلات ← المفاتيح غالباً لنفس المحفظة. يفشل أمام CoinJoin."
+      ],
+      "keep": "==Pseudonymous ≠ anonymous==.",
+      "hook": "القناع يخفي الوجه، لكن الآثار على الرمل تبقى."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب CEI",
+     "items": [
+      "Checks",
+      "Effects",
+      "Interactions"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل التقنية بما تخفيه",
+     "pairs": [
+      [
+       "Pedersen commitments",
+       "المبلغ"
+      ],
+      [
+       "Ring signatures",
+       "المرسل"
+      ],
+      [
+       "zk-SNARKs",
+       "كل شيء"
+      ],
+      [
+       "Mixer",
+       "الربط بين العناوين"
+      ]
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل الهجوم بمستواه",
+     "pairs": [
+      [
+       "Eclipse",
+       "Protocol"
+      ],
+      [
+       "Re-entrancy",
+       "Smart contract"
+      ],
+      [
+       "Oracle manipulation",
+       "Economic"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

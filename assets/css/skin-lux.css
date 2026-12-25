@@ -367,3 +367,7 @@ mark.mm { background: linear-gradient(transparent 55%, color-mix(in srgb, var(--
 .chance-b.ch-low, .chance-b.ch-none { color: var(--ink-2); border: 1.5px solid var(--line); background: var(--bg); }
 .lc-exm > *, .lc-keep > *, .lc-d > *, .lc-guard > * { min-width: 0; }
 .lc-exm pre, .lc-keep pre, .lc-d pre { overflow-x: auto; max-width: 100%; font-size: 13px; }
+/* الشيفرة تُكتب كما هي: لا ligatures (>= لا تتحول إلى ≥) */
+[data-skin="lux"] pre, [data-skin="lux"] code { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+/* أزواج بقيمة طويلة أو عربية: تلتف داخل العمود */
+.dg-pairs .b.long { flex: 0 1 auto; max-width: 58%; height: auto; min-height: 36px; padding: 6px 10px; font-size: 14px; line-height: 1.55; text-align: center; font-family: var(--font); }

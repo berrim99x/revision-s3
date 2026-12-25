@@ -742,5 +742,307 @@
     "md": "حلقة على مصفوفة تكبر قد تتجاوز حد الـ gas فتتعطل الدالة للأبد، والحل: mapping أو دفعات أو pull over push. وتحويل التوكن: تحقق من الرصيد، ثم اطرح من المرسل، ثم أضف للمستقبل."
    }
   ]
+ },
+ "core": {
+  "minutes": 40,
+  "hook": "أهم درس للتمرين الطويل: في 2025/26 كان تمرين عقد ذكي على 6 نقاط (اشرح msg.sender، اشرح refund خطوة بخطوة، أضف متغيرات ودوال). نبني هنا كل ما تحتاجه، قطعة قطعة.",
+  "parts": [
+   {
+    "title": "ما هو العقد الذكي؟",
+    "sub": "برنامج يعيش على السلسلة.",
+    "sections": [
+     {
+      "h": "العقد الذكي",
+      "en": "Smart contract",
+      "mem": true,
+      "def": "برنامج مخزّن بشكل دائم على البلوكشين، تنفّذه عقد الشبكة تلقائياً عند استدعائه.",
+      "pts": [
+       "**Autonomous:** يُنفَّذ بلا تدخل بشري.",
+       "**Deterministic:** نفس المدخلات والحالة تعطي نفس النتيجة عند كل عقدة.",
+       "**Tamper-resistant:** لا يغيّر أحد الشيفرة بعد النشر، حتى صاحبها.",
+       "وأيضاً: self-executing بلا وسيط، شفاف (Etherscan)، ونتيجته irreversible."
+      ],
+      "keep": "==Autonomous، Deterministic، Tamper-resistant==.",
+      "hook": "وحده، دائماً نفسه، لا يُلمس."
+     },
+     {
+      "h": "كيف يُنفَّذ العقد؟",
+      "en": "Execution on every full node",
+      "link": "ماذا يحدث عندما يستدعي مستخدم دالة في عقد؟",
+      "def": "المستخدم يرسل معاملة موقّعة إلى عنوان العقد، وكل full node ينفّذها في EVM.",
+      "v": {
+       "kind": "flow",
+       "title": "Figure 1: تنفيذ العقد على كل full node. إذا فشل أي فحص: revert (إرجاع الحالة، والرسوم مدفوعة)",
+       "items": [
+        {
+         "t": "EOA",
+         "d": "معاملة موقّعة إلى عنوان العقد"
+        },
+        {
+         "t": "1 Load",
+         "d": "تحميل bytecode"
+        },
+        {
+         "t": "2 Decode",
+         "d": "function selector"
+        },
+        {
+         "t": "3 Execute",
+         "d": "opcodes"
+        },
+        {
+         "t": "4 Read/Write",
+         "d": "الحالة (storage)"
+        },
+        {
+         "t": "5 Emit",
+         "d": "events في receipt"
+        }
+       ],
+       "play": true
+      },
+      "keep": "النتيجة: ==تحديث الحالة + events==، أو ==revert: الحالة ترجع والرسوم مدفوعة==."
+     },
+     {
+      "h": "مزايا وحدود",
+      "en": "Pros and limits",
+      "def": "العقد لا ينام ولا يغش، لكنه لا يرى العالم الخارجي ولا يُصلَّح بسهولة.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "مزايا",
+         "items": [
+          "بلا وسيط",
+          "بلا ثقة",
+          "متاح 24/7",
+          "مقاوم للرقابة",
+          "قابل للتدقيق"
+         ],
+         "tone": "green"
+        },
+        {
+         "t": "حدود",
+         "items": [
+          "يحتاج oracles",
+          "أخطاء دائمة",
+          "وضع قانوني غير واضح",
+          "gas مرتفع",
+          "لا تعديل بلا ترقية"
+         ],
+         "tone": "red"
+        }
+       ]
+      },
+      "ex": "The DAO (2016): ثغرة re-entrancy سُرق فيها حوالي 60 مليون دولار، وانتهت بـ hard fork.",
+      "keep": "==oracles، أخطاء دائمة، قانون، gas، لا تعديل==."
+     }
+    ]
+   },
+   {
+    "title": "لغة Solidity قطعة قطعة",
+    "sub": "من الهيكل إلى الأنواع.",
+    "sections": [
+     {
+      "h": "تشريح عقد Solidity",
+      "en": "Contract anatomy",
+      "mem": true,
+      "def": "Solidity لغة ثابتة الأنواع، تُترجم إلى EVM bytecode بالمترجم solc. والعقد سبعة عناصر.",
+      "ex": "```solidity\npragma solidity ^0.8.0;\ncontract HelloBlockchain {\n    string public message;            // state variable\n    constructor(string memory _msg) { message = _msg; }  // once\n    function setMessage(string memory _msg) public { message = _msg; }  // gas\n    function getMessage() public view returns (string memory) { return message; }\n}\n```",
+      "pts": [
+       "**constructor** يعمل مرة واحدة بالضبط عند النشر.",
+       "دالة **view** تقرأ فقط: مجانية إذا استُدعيت off-chain. **الكتابة في الحالة تكلّف gas دائماً.**"
+      ],
+      "keep": "==pragma، contract، state variables، mapping، event، constructor، functions==.",
+      "hook": "نسخة، عقد، متغيرات، قاموس، أحداث، باني، دوال."
+     },
+     {
+      "h": "الأنواع والظهور",
+      "en": "Types, visibility",
+      "mem": true,
+      "def": "أنواع أساسية (uint، int، bool، address، bytes32، string) وأربع درجات ظهور.",
+      "pts": [
+       "`uint8` من 0 إلى 255، و`uint256` هو الافتراضي لأن كلمة EVM = 256 bit.",
+       "`address` = 20 بايت.",
+       "لا floating-point: الإجماع يحتاج حساباً حتمياً."
+      ],
+      "guard": {
+       "t": "فخ",
+       "items": [
+        "`private` مخفي عن العقود الأخرى فقط، لكنه **مقروء على السلسلة**. لا تخزّن سراً فيه."
+       ]
+      },
+      "keep": "==public (getter تلقائي)، private، internal، external==. و ==private ليس سرياً==.",
+      "hook": "private ≠ سري: الجدار زجاجي."
+     },
+     {
+      "h": "الحساب والـ overflow",
+      "en": "Arithmetic, overflow",
+      "def": "منذ Solidity 0.8.0 الـ overflow يسبب revert تلقائياً. والقسمة صحيحة.",
+      "ex": "`7 / 2 = 3`، `2 ** 10 = 1024`، `17 % 5 = 2`. وقبل 0.8.0: `255 + 1 = 0` في uint8، لذلك استُعملت SafeMath.",
+      "keep": "==0.8.0+: overflow ← revert==. ==7 / 2 = 3==.",
+      "hook": "عدّاد السيارة القديم: بعد 999999 يرجع 000000."
+     },
+     {
+      "h": "المصفوفات والـ Mapping",
+      "en": "Arrays, mapping",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26 (الأستاذ السابق)",
+      "link": "كيف نحفظ رصيد أو مساهمة كل عنوان؟ بالـ mapping.",
+      "def": "الـ mapping جدول hash من مفتاح (عادة address) إلى قيمة، مخزّن في storage الدائم.",
+      "ex": "```solidity\nmapping(address => uint) public contributions;\ncontributions[msg.sender] += msg.value;\n```",
+      "pts": [
+       "المصفوفة ديناميكية `uint256[]` أو ثابتة `address[5]`، تبدأ من 0، والخروج عن الحدود يسبب revert."
+      ],
+      "keep": "- الـ mapping ==بلا طول ولا iteration==.\n- مفتاح غير مضبوط ← ==قيمة صفرية: 0، false، address(0)==.",
+      "hook": "دفتر هاتف: تسأل عن اسم فتجد رقمه، أو صفراً إن لم يُكتب."
+     }
+    ]
+   },
+   {
+    "title": "من يستدعي؟ وكم يدفع؟",
+    "sub": "التحكم في الوصول واستقبال المال.",
+    "sections": [
+     {
+      "h": "msg.sender",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26 (الأستاذ السابق)",
+      "def": "متغير عام يضعه EVM: العنوان الذي استدعى الدالة الحالية (EOA أو عقد آخر). لا يمكن تزويره.",
+      "pts": [
+       "أساس التحكم في الوصول: نقارنه بعنوان مخزّن مثل `owner`.",
+       "في الـ constructor: `owner = msg.sender` يجعل من نشر العقد مالكه."
+      ],
+      "keep": "==msg.sender = عنوان من استدعى الدالة، يضعه EVM ولا يُزوَّر==.",
+      "hook": "من يضغط الزر الآن؟"
+     },
+     {
+      "h": "الـ Modifier",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26 (الأستاذ السابق)",
+      "link": "نفس الفحص (هل المستدعي هو المالك؟) يتكرر في دوال كثيرة. نكتبه مرة واحدة.",
+      "def": "فحص شرط قابل لإعادة الاستعمال يوضع على الدوال، و`_;` مكان جسم الدالة.",
+      "ex": "```solidity\nmodifier onlyOwner() {\n    require(msg.sender == owner, \"Not owner\");\n    _;\n}\nfunction pause() public onlyOwner { paused = true; }\n```",
+      "keep": "==`_;` = مكان جسم الدالة==. عدة modifiers: ==تنفّذ الدالة إذا نجحت كلها==.",
+      "hook": "حارس الباب يفحص، ثم `_;` يفتح الباب."
+     },
+     {
+      "h": "payable و receive و msg.value",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26 (الأستاذ السابق)",
+      "def": "الدالة `payable` تستقبل Ether، و`msg.value` هو المبلغ المرسل بالـ wei.",
+      "ex": "```solidity\nfunction contribute() public payable {\n    require(msg.value > 0, \"Contribution must be greater than 0\");\n    contributions[msg.sender] += msg.value;\n}\n```",
+      "pts": [
+       "`receive() external payable` يستقبل تحويلات Ether العادية بلا استدعاء دالة.",
+       "`address(this).balance` رصيد العقد."
+      ],
+      "keep": "==بلا payable لا يستقبل Ether==. و $1\\ ETH = 10^{18}\\ wei$.",
+      "hook": "بلا payable، الآلة ترفض قطع النقود."
+     },
+     {
+      "h": "الـ Events",
+      "en": "event, emit, indexed",
+      "def": "الحدث يُعرَّف بـ `event` ويُطلق بـ `emit`، ويُخزَّن في log الـ receipt لا في storage.",
+      "keep": "==Events أرخص من storage، و indexed قابل للبحث==.",
+      "hook": "الإيصال يخرج من الآلة، ولا يبقى داخلها."
+     },
+     {
+      "h": "الحلقات غير المحدودة",
+      "en": "Unbounded loops",
+      "atk": true,
+      "def": "حلقة على مصفوفة ديناميكية تكبر تكلفتها مع الحجم، حتى تتجاوز block gas limit فتتعطل الدالة للأبد.",
+      "keep": "ثلاثة حلول: ==mappings، دفعات، `pull over push`==.",
+      "hook": "لا توزّع على الطابور كله؛ دع كل واحد يأتي ليأخذ نصيبه."
+     }
+    ]
+   },
+   {
+    "title": "تمرين العقد في الامتحان",
+    "sub": "كيف تقرأ دالة، وكيف تكتب واحدة.",
+    "sections": [
+     {
+      "h": "قراءة دالة خطوة بخطوة",
+      "en": "Checks, Effects, Interactions",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26 (الأستاذ السابق)",
+      "def": "اقرأ الدالة سطراً سطراً بثلاث مراحل: فحص، ثم تعديل الحالة، ثم إرسال.",
+      "ex": "```solidity\nfunction refund(uint amount) public {\n    require(contributions[msg.sender] >= amount, \"Insufficient contribution\");\n    contributions[msg.sender] -= amount;\n    payable(msg.sender).transfer(amount);\n}\n```",
+      "v": {
+       "kind": "flow",
+       "play": true,
+       "title": "refund بالترتيب",
+       "items": [
+        {
+         "t": "Check",
+         "d": "تتحقق `require` أن مساهمة المستدعي تكفي، وإلا revert"
+        },
+        {
+         "t": "Effect",
+         "d": "تطرح المبلغ من `contributions[msg.sender]`"
+        },
+        {
+         "t": "Interaction",
+         "d": "ترسل المبلغ بالـ wei إلى `msg.sender` بـ `transfer`",
+         "tone": "green"
+        }
+       ]
+      },
+      "keep": "==Check ← Effect ← Interaction==. تحديث الحالة قبل الإرسال ==يحمي من re-entrancy==.",
+      "hook": "تحقق، عدّل، أرسل."
+     },
+     {
+      "h": "دالة transfer في توكن",
+      "en": "SimpleToken.transfer",
+      "mem": true,
+      "link": "نفس الطريقة تكتب بها دالة جديدة.",
+      "def": "دالة transfer تتحقق من الرصيد، تطرح من المرسل، تضيف للمستقبل، ثم تعلن الحدث.",
+      "ex": "```solidity\nfunction transfer(address to, uint256 amount) public returns (bool) {\n    require(balanceOf[msg.sender] >= amount, \"Insufficient\");\n    balanceOf[msg.sender] -= amount;\n    balanceOf[to] += amount;\n    emit Transfer(msg.sender, to, amount);\n    return true;\n}\n```",
+      "pts": [
+       "ERC-20 الكامل يضيف: symbol، decimals، approve، allowance، transferFrom."
+      ],
+      "keep": "==تحقق، اطرح، أضف، أعلن==.",
+      "hook": "تحقق، اطرح، أضف، أعلن."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب أسطر refund",
+     "items": [
+      "فحص المساهمة بـ require",
+      "طرح المبلغ من contributions",
+      "إرسال المبلغ بـ transfer"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل الكلمة بمعناها",
+     "pairs": [
+      [
+       "msg.sender",
+       "من استدعى الدالة"
+      ],
+      [
+       "msg.value",
+       "المبلغ المرسل بالـ wei"
+      ],
+      [
+       "payable",
+       "تستقبل Ether"
+      ],
+      [
+       "_;",
+       "مكان جسم الدالة"
+      ],
+      [
+       "view",
+       "تقرأ فقط"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }

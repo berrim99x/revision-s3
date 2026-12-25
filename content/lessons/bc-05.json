@@ -789,5 +789,392 @@
     "md": "الرسوم = gas المستعمل × سعر الوحدة، والتحويل البسيط 21,000 gas. ونفاد الـ gas يلغي التغييرات **والرسوم تُدفع**. والـ hard fork ترفضه العقد القديمة، والـ soft fork تقبله."
    }
   ]
+ },
+ "core": {
+  "minutes": 35,
+  "hook": "كيف يُبنى البلوكشين من الداخل؟ نبدأ من الصورة الكبيرة (5 طبقات)، ثم ننزل إلى الكتلة والمعاملة، ثم الحالة، ثم من يدفع لمن.",
+  "parts": [
+   {
+    "title": "الصورة الكبيرة",
+    "sub": "خمس طبقات فوق بعضها، وشبكة بلا خادم.",
+    "sections": [
+     {
+      "h": "الطبقات الخمس",
+      "en": "5-layer architecture",
+      "mem": true,
+      "def": "نظام البلوكشين 5 طبقات، كل طبقة تعتمد على ضمانات التي تحتها.",
+      "v": {
+       "kind": "svg",
+       "caption": "Figure 1: الطبقات الخمس. كل طبقة تعتمد على ضمانات التي تحتها، والتشفير في الأسفل يجعل كل شيء ممكناً",
+       "svg": "<svg viewBox=\"0 0 360 244\" role=\"img\" aria-label=\"Five-layer blockchain architecture, from cryptographic foundation at the bottom to application at the top\" style=\"width:100%;max-width:460px;direction:ltr\">\n<g font-family=\"Readex Pro, sans-serif\" fill=\"currentColor\" text-anchor=\"middle\">\n<rect x=\"8\" y=\"8\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"25\" font-size=\"12\" font-weight=\"700\">5 · Application</text>\n<text x=\"180.0\" y=\"40\" font-size=\"10\" opacity=\".85\">Wallets · DApps · Smart Contracts · APIs · UI</text>\n<rect x=\"8\" y=\"54\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"71\" font-size=\"12\" font-weight=\"700\">4 · Consensus</text>\n<text x=\"180.0\" y=\"86\" font-size=\"10\" opacity=\".85\">PoW · PoS · BFT · PoC · Block production · Finality</text>\n<rect x=\"8\" y=\"100\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"117\" font-size=\"12\" font-weight=\"700\">3 · Data</text>\n<text x=\"180.0\" y=\"132\" font-size=\"10\" opacity=\".85\">Blocks · Transactions · Merkle Trees · State · UTXO · Receipts</text>\n<rect x=\"8\" y=\"146\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"180.0\" y=\"163\" font-size=\"12\" font-weight=\"700\">2 · Network (P2P)</text>\n<text x=\"180.0\" y=\"178\" font-size=\"10\" opacity=\".85\">Node discovery · Propagation · Gossip · Peers</text>\n<rect x=\"8\" y=\"192\" width=\"344\" height=\"40\" rx=\"12\" fill=\"var(--primary)\"/>\n<text x=\"180.0\" y=\"209\" font-size=\"12\" font-weight=\"700\" fill=\"var(--btn-ink)\">1 · Cryptographic Foundation</text>\n<text x=\"180.0\" y=\"224\" font-size=\"10\" fill=\"var(--btn-ink)\" opacity=\".85\">Hash (SHA-256, Keccak) · ECDSA/Schnorr · VRF · Merkle proofs</text>\n</g></svg>",
+       "play": false
+      },
+      "pts": [
+       "**التشفير:** hash، توقيعات ECDSA/Schnorr، Merkle proofs.",
+       "**الشبكة P2P:** نشر المعاملات والكتل بـ Gossip.",
+       "**البيانات:** الكتل والمعاملات والحالة، وهي ما تخزّنه full nodes.",
+       "**الإجماع:** PoW، PoS، BFT. يقرأ من طبقة البيانات ويكتب فيها.",
+       "**التطبيقات:** المحافظ، DApps، العقود الذكية."
+      ],
+      "keep": "من الأسفل للأعلى: ==Cryptographic ← Network ← Data ← Consensus ← Application==.",
+      "hook": "تشبكة بيانات تجمع تطبيقات."
+     },
+     {
+      "h": "شبكة P2P والـ Gossip",
+      "en": "Overlay P2P, gossip protocol",
+      "link": "الطبقة الثانية: كيف تصل معاملة واحدة لكل العقد بلا خادم مركزي؟",
+      "def": "كل عقدة تتصل مباشرة بأقران (peers)، وكل جديد تمرّره لأقرانها، وهم لأقرانهم.",
+      "ex": "في Bitcoin تصل المعاملة أو الكتلة لأغلب العقد في ثوانٍ قليلة.",
+      "keep": "==Gossip protocol== في ==طبقة الشبكة==: كل عقدة تمرّر الجديد لأقرانها."
+     }
+    ]
+   },
+   {
+    "title": "الكتلة والمعاملة",
+    "sub": "ما تحمله الكتلة، وكيف تدخلها المعاملة.",
+    "sections": [
+     {
+      "h": "الكتلة",
+      "en": "Block = header + body",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26 (الأستاذ السابق)",
+      "link": "الطبقة الثالثة (البيانات) مصنوعة من كتل. ماذا في الكتلة؟",
+      "def": "الكتلة رأس (header) فيه 5 عناصر، وجسم (body) فيه المعاملات المرتبة.",
+      "v": {
+       "kind": "svg",
+       "caption": "الكتلة: الـ header يحمل hash الـ header السابق (الرابط) و Merkle root (ملخص المعاملات)",
+       "svg": "<svg viewBox=\"0 0 360 150\" role=\"img\" aria-label=\"Two blocks: each header holds the previous header hash, Merkle root, timestamp, difficulty and nonce; the body holds the transactions\" style=\"width:100%;max-width:460px;direction:ltr\">\n<g font-family=\"JetBrains Mono, monospace\" font-size=\"9.5\" fill=\"currentColor\">\n<rect x=\"6\" y=\"8\" width=\"150\" height=\"134\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<rect x=\"204\" y=\"8\" width=\"150\" height=\"134\" rx=\"12\" fill=\"var(--surface-2)\"/>\n<text x=\"81\" y=\"24\" text-anchor=\"middle\" font-weight=\"700\" font-family=\"Readex Pro, sans-serif\" font-size=\"11\">Block i-1</text>\n<text x=\"279\" y=\"24\" text-anchor=\"middle\" font-weight=\"700\" font-family=\"Readex Pro, sans-serif\" font-size=\"11\">Block i</text>\n<rect x=\"14\" y=\"32\" width=\"134\" height=\"70\" rx=\"8\" fill=\"none\" stroke=\"var(--primary)\" stroke-width=\"1.5\"/>\n<rect x=\"212\" y=\"32\" width=\"134\" height=\"70\" rx=\"8\" fill=\"none\" stroke=\"var(--primary)\" stroke-width=\"1.5\"/>\n<text x=\"20\" y=\"46\">H(prev header)</text><text x=\"20\" y=\"60\">Merkle root</text><text x=\"20\" y=\"74\">timestamp</text><text x=\"20\" y=\"88\">difficulty · nonce</text>\n<text x=\"218\" y=\"46\" font-weight=\"700\">H(Block i-1)</text><text x=\"218\" y=\"60\">Merkle root</text><text x=\"218\" y=\"74\">timestamp</text><text x=\"218\" y=\"88\">difficulty · nonce</text>\n<text x=\"20\" y=\"122\">body: tx1 tx2 … txk</text><text x=\"218\" y=\"122\">body: tx1 tx2 … txk</text>\n<text x=\"81\" y=\"136\" text-anchor=\"middle\" font-size=\"8.5\" opacity=\".7\">header = 80 bytes (Bitcoin)</text>\n<g stroke=\"var(--primary)\" stroke-width=\"1.6\" fill=\"none\"><path d=\"M148 44 C176 44 180 44 210 44\"/><path d=\"M204 40 l6 4 -6 4\"/></g>\n</g></svg>"
+      },
+      "pts": [
+       "**Hash الـ header السابق:** هذا ما **يربط الكتل** في سلسلة.",
+       "**Merkle root:** hash واحد يلخّص كل المعاملات. نحسب hash كل معاملة، ثم hash كل زوج، حتى يبقى hash واحد.",
+       "**Timestamp**، و**Difficulty target**، و**Nonce** (PoW) أو توقيع المدقّق (PoS)."
+      ],
+      "guard": {
+       "t": "فخ",
+       "items": [
+        "**hash الكتلة يُحسب على الـ header فقط**، لأن المعاملات ملخّصة أصلاً في الـ Merkle root."
+       ]
+      },
+      "keep": "- الرأس: ==prev hash، Merkle root، timestamp، difficulty، nonce==.\n- ==prev hash يربط الكتل==، و ==Merkle root يحمي المعاملات==.",
+      "hook": "سابق، شجرة، وقت، صعوبة، رقم."
+     },
+     {
+      "h": "رأس كتلة Bitcoin",
+      "en": "Bitcoin header: 80 bytes",
+      "mem": true,
+      "def": "في Bitcoin الرأس 80 بايت بالضبط، والمعاملات ليست ضمنها.",
+      "v": {
+       "kind": "pairs",
+       "title": "الحقل ← الحجم بالبايت",
+       "items": [
+        {
+         "a": "version",
+         "b": "4"
+        },
+        {
+         "a": "previous block hash",
+         "b": "32"
+        },
+        {
+         "a": "Merkle root",
+         "b": "32"
+        },
+        {
+         "a": "timestamp",
+         "b": "4"
+        },
+        {
+         "a": "bits (الصعوبة)",
+         "b": "4"
+        },
+        {
+         "a": "nonce",
+         "b": "4"
+        }
+       ]
+      },
+      "keep": "`4 + 32 + 32 + 4 + 4 + 4 = 80`",
+      "hook": "الهاشان 32 و 32، والباقي 4."
+     },
+     {
+      "h": "المعاملة",
+      "en": "Transaction",
+      "mem": true,
+      "def": "المعاملة تعليمة موقّعة تشفيرياً لتغيير حالة البلوكشين.",
+      "pts": [
+       "ستة عناصر: المفتاح العام للمرسل، عنوان المستقبل، المبلغ أو التعليمة، الرسوم، nonce، التوقيع.",
+       "**Transaction nonce:** عدّاد لكل حساب في Ethereum، يبدأ من 0 ويزيد 1 مع كل معاملة."
+      ],
+      "ex": "رقم حساب Alice هو 6. مهاجم يعيد بث معاملة قديمة لها برقم 3. العقد ترفضها لأن الرقم 3 استُعمل.",
+      "guard": {
+       "t": "لا تخلط",
+       "items": [
+        "**Transaction nonce ≠ mining nonce.** الأول يمنع replay attacks، والثاني يُبحث عنه في PoW."
+       ]
+      },
+      "keep": "==من، إلى، كم، بكم، رقم، توقيع==. و ==nonce المعاملة يمنع replay==.",
+      "hook": "تذكرة مرقّمة: كل رقم يُستعمل مرة واحدة."
+     },
+     {
+      "h": "دورة حياة المعاملة والـ Mempool",
+      "en": "Transaction lifecycle, mempool",
+      "mem": true,
+      "link": "من التوقيع إلى التأكيد: أين تنتظر المعاملة؟",
+      "def": "المعاملة تمر بست مراحل، وتنتظر في الـ mempool حتى يختارها منتج الكتلة.",
+      "v": {
+       "kind": "flow",
+       "title": "Figure 2: دورة حياة المعاملة من التوقيع إلى التأكيد",
+       "items": [
+        {
+         "t": "Create",
+         "d": "توقيع بالمفتاح الخاص"
+        },
+        {
+         "t": "Broadcast",
+         "d": "إلى شبكة P2P"
+        },
+        {
+         "t": "Mempool",
+         "d": "انتظار حسب الرسوم"
+        },
+        {
+         "t": "Block Assembly",
+         "d": "اختيار وتجميع"
+        },
+        {
+         "t": "Consensus",
+         "d": "تحقق وإضافة"
+        },
+        {
+         "t": "Confirmed",
+         "d": "تحديث الحالة"
+        }
+       ],
+       "play": true
+      },
+      "pts": [
+       "**Mempool:** مخزن محلي للمعاملات الصحيحة غير المؤكدة. **لكل عقدة mempool خاص.**",
+       "الأولوية لأعلى رسوم لكل وحدة حساب.",
+       "معاملة عالقة؟ أرسل معاملة بنفس الـ nonce ورسوم أعلى. وفي Bitcoin: RBF أو CPFP.",
+       "التحديث **ذرّي (atomic):** كله أو لا شيء."
+      ],
+      "keep": "==Create ← Broadcast ← Mempool ← Block Assembly ← Consensus ← Confirmed==.",
+      "hook": "أكتب، أرسل، أنتظر، أُجمَع، أُقبَل، أُثبَّت."
+     }
+    ]
+   },
+   {
+    "title": "الحالة والحسابات",
+    "sub": "ماذا تغيّر المعاملة؟ ومن يقرأ من خارج السلسلة؟",
+    "sections": [
+     {
+      "h": "حالة العالم",
+      "en": "World state, Merkle Patricia Trie",
+      "def": "صورة كاملة لكل الأرصدة وتخزين العقود عند ارتفاع كتلة معيّن.",
+      "pts": [
+       "جدول: address ↦ {balance, nonce, code, storage}.",
+       "الحالة **لا تُخزَّن داخل الكتل**: تُشتق بتطبيق كل المعاملات بالترتيب من genesis block.",
+       "لكن Ethereum يحفظ الحالة الحالية في **Merkle Patricia Trie** للبحث السريع والبراهين."
+      ],
+      "keep": "==الحالة تُشتق من المعاملات، لا تُخزَّن في الكتل==.",
+      "hook": "صورة فوتوغرافية للحسابات، ختمها في رأس الكتلة."
+     },
+     {
+      "h": "نوعا الحسابات في Ethereum",
+      "en": "EOA vs Contract Account",
+      "mem": true,
+      "def": "حساب يتحكم فيه إنسان بمفتاح خاص، وحساب تتحكم فيه شيفرة منشورة.",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "EOA",
+         "items": [
+          "مفتاح خاص عند إنسان",
+          "balance + nonce",
+          "يبدأ المعاملات"
+         ],
+         "tone": "blue"
+        },
+        {
+         "t": "Contract Account",
+         "items": [
+          "شيفرة منشورة، بلا مفتاح خاص",
+          "balance + nonce + bytecode + storage",
+          "لا يبدأ معاملة: يُستدعى فقط"
+         ],
+         "tone": "amber"
+        }
+       ]
+      },
+      "keep": "==العقد لا يبدأ معاملة ولا يملك مفتاحاً خاصاً==.",
+      "hook": "الإنسان يضغط الزر، والآلة تنفّذ."
+     },
+     {
+      "h": "الـ EVM والحتمية",
+      "en": "EVM, deterministic, sandboxed",
+      "mem": true,
+      "link": "من ينفّذ شيفرة العقد؟ كل full node، ويجب أن يصل الجميع للنتيجة نفسها.",
+      "def": "الـ EVM محرك ينفّذ bytecode العقود. هو حتمي ومعزول: نفس المدخل ونفس الحالة تعطي نفس النتيجة عند كل العقد.",
+      "keep": "ممنوع في العقد: ==APIs خارجية، عشوائية حقيقية، ساعة الحائط، floating-point==.",
+      "hook": "لا إنترنت، لا نرد، لا ساعة، لا فاصلة."
+     },
+     {
+      "h": "مشكلة الـ Oracle",
+      "en": "Oracle",
+      "mem": true,
+      "past": "جاء في امتحان 2025/26 (الأستاذ السابق)",
+      "link": "العقد لا يطلب من الإنترنت. فكيف يعرف سعر سهم أو قراءة حساس IoT؟",
+      "def": "الـ Oracle خدمة تجلب بيانات العالم الحقيقي وتنشرها on-chain كمعاملة، فتصبح متاحة للعقود.",
+      "pts": [
+       "**Chainlink:** عدة مشغلين وعدة مصادر، ثم **median** على السلسلة.",
+       "**Garbage in, garbage out:** العقد لا يتحقق من صدق البيانات."
+      ],
+      "keep": "==البلوكشين مغلق وحتمي==، و ==Oracle ينشر البيانات الخارجية كمعاملة==.",
+      "hook": "المخبر الذي ينقل أخبار المدينة إلى القرية."
+     }
+    ]
+   },
+   {
+    "title": "الحوافز والتغيّرات",
+    "sub": "من يُكافأ، وماذا يحدث عند تغيير القواعد.",
+    "sections": [
+     {
+      "h": "الحوافز",
+      "en": "Block reward, fees, halving",
+      "def": "منتج الكتلة يُكافأ بعملة جديدة (block reward) وبرسوم المعاملات.",
+      "pts": [
+       "**Halving** في Bitcoin: المكافأة تنقسم على 2 كل **210,000 كتلة**، وتصل للصفر حوالي **2140**.",
+       "بعدها الرسوم وحدها هي الحافز."
+      ],
+      "keep": "==مكافأة + رسوم==، و ==halving كل 210,000 كتلة==.",
+      "hook": "راتب (مكافأة) + بقشيش (رسوم)."
+     },
+     {
+      "h": "الـ Gas",
+      "en": "Gas limit, gas price",
+      "mem": true,
+      "def": "وحدة قياس العمل الحسابي في EVM، ولكل opcode تكلفة محددة.",
+      "pts": [
+       "المعاملة تحدد **gas limit** (الحد الأقصى) و**gas price**.",
+       "$fee = gas\\ used \\times gas\\ price$"
+      ],
+      "guard": {
+       "t": "فخ",
+       "items": [
+        "إذا **نفد الـ gas**: كل تغييرات الحالة تُلغى (revert)، لكن **الرسوم تُدفع**."
+       ]
+      },
+      "keep": "==نفد الـ gas: revert والرسوم مدفوعة==.",
+      "hook": "وقود السيارة: إن نفد في الطريق، لا تصل، لكنك دفعت ثمنه."
+     },
+     {
+      "h": "Receipts و Bloom filter",
+      "en": "Receipt trie, Bloom filter",
+      "def": "الـ receipt نتيجة المعاملة (gas used، status، logs). والـ Bloom filter بنية مضغوطة للبحث في الـ logs.",
+      "pts": [
+       "كل الـ receipts في receipt trie، وجذره في الـ header.",
+       "Bloom filter: «بالتأكيد لا» صادقة دائماً، و«ربما» تحتاج تأكيداً."
+      ],
+      "keep": "==receipt = gas used + status + logs==."
+     },
+     {
+      "h": "Hard fork و Soft fork",
+      "en": "Forks",
+      "mem": true,
+      "def": "تغيير قواعد البروتوكول: إما غير متوافق مع القديم (hard) أو متوافق (soft).",
+      "v": {
+       "kind": "compare",
+       "cols": [
+        {
+         "t": "Hard fork",
+         "items": [
+          "غير متوافق",
+          "العقد القديمة ترفض الكتل الجديدة",
+          "قد تنقسم السلسلة",
+          "التحديث إجباري"
+         ],
+         "tone": "red"
+        },
+        {
+         "t": "Soft fork",
+         "items": [
+          "متوافق",
+          "العقد القديمة تقبلها",
+          "لا انقسام",
+          "التحديث غير إجباري"
+         ],
+         "tone": "green"
+        }
+       ]
+      },
+      "ex": "Bitcoin Cash (2017): hard fork عند الكتلة 478558 لتكبير الكتلة إلى 8 MB بدل 1 MB. النتيجة سلسلتان: BTC و BCH.",
+      "keep": "==Hard = غير متوافق وقد ينقسم==، ==Soft = متوافق==.",
+      "hook": "Hard = طريقان، Soft = طريق واحد بقواعد أشد."
+     },
+     {
+      "h": "Uncle blocks و Reorg",
+      "en": "Ommer, reorganization",
+      "def": "الـ uncle كتلة صحيحة لم تُختر بسبب تأخر الشبكة. والـ reorg انتقال العقدة إلى فرع أطول.",
+      "pts": [
+       "Ethereum زمن PoW كان يعطي أصحاب الـ uncles مكافأة جزئية.",
+       "في الـ reorg: معاملات الفرع المتروك ترجع للـ mempool."
+      ],
+      "keep": "==uncle = صحيحة لكن متأخرة==، و ==reorg يعيد المعاملات للـ mempool==.",
+      "hook": "العمّ: ابن صالح لم يُختر للعرش."
+     }
+    ]
+   }
+  ],
+  "quick": {
+   "interact": [
+    {
+     "kind": "order",
+     "title": "رتّب الطبقات من الأسفل",
+     "items": [
+      "Cryptographic",
+      "Network",
+      "Data",
+      "Consensus",
+      "Application"
+     ]
+    },
+    {
+     "kind": "order",
+     "title": "رتّب دورة حياة المعاملة",
+     "items": [
+      "Create",
+      "Broadcast",
+      "Mempool",
+      "Block Assembly",
+      "Consensus",
+      "Confirmed"
+     ]
+    },
+    {
+     "kind": "match",
+     "title": "صِل المفهوم بدوره",
+     "pairs": [
+      [
+       "prev hash",
+       "يربط الكتل"
+      ],
+      [
+       "Merkle root",
+       "يلخّص المعاملات"
+      ],
+      [
+       "transaction nonce",
+       "يمنع replay"
+      ],
+      [
+       "Oracle",
+       "يجلب بيانات خارجية"
+      ]
+     ]
+    }
+   ]
+  }
  }
 }
