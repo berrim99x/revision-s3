@@ -325,10 +325,10 @@ textarea.answer { font-family: var(--mono); font-size: 14px; line-height: 1.6; m
 .dg-chain .row-ch { display: flex; flex-wrap: wrap; row-gap: var(--s2); justify-content: center; align-items: flex-end; direction: ltr; }
 .dg-chain .unit { display: inline-flex; align-items: flex-end; }
 .dg-chain .ch { display: inline-flex; flex-direction: column; align-items: center; background: var(--tn-bg, var(--primary-soft)); border-radius: var(--radius-md); padding: 6px 12px; text-align: center; }
-.dg-chain .ch b { color: var(--tn, var(--primary)); font-size: var(--fs-sm); direction: ltr; unicode-bidi: isolate; }
+.dg-chain .ch b { color: var(--tn, var(--primary)); font-size: var(--fs-sm); unicode-bidi: isolate; }
 .dg-chain .ch small { font-size: var(--fs-xs); color: var(--ink-2); }
 .dg-chain .eg { display: inline-flex; flex-direction: column; align-items: center; padding: 0 6px 6px; min-width: 26px; }
-.dg-chain .eg small { font-size: 11px; font-weight: 600; color: var(--ink); white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
+.dg-chain .eg small { font-size: 11px; font-weight: 600; color: var(--ink); white-space: nowrap; unicode-bidi: isolate; }
 .dg-chain .eg i { font-style: normal; color: var(--ink-2); line-height: 1; }
 .brief .diagram { margin: 0; }
 .dg-pairs { display: flex; flex-direction: column; gap: var(--s2); }
@@ -457,3 +457,13 @@ dialog.sheet::backdrop { background: rgb(8 12 24 / .5); }
 .swap-link { background: none; border: 0; padding: 0; font: inherit; color: var(--primary); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .toast.action { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
 .toast.action button { background: none; border: 0; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: var(--s1) var(--s2); flex-shrink: 0; }
+/* ورقة المراجعة السريعة (من درس الدفتر) */
+.sheet-terms { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.sheet-t { padding: var(--s2) var(--s3); border: 1px solid var(--line, #dde3ee); border-radius: 10px; break-inside: avoid; }
+.sheet-t.mem-t { border-inline-start: 4px solid #7C5CFF; }
+.sheet-th { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.sheet-th .num { color: #C62828; font-weight: 700; font-size: .85em; }
+.sheet-past { font-size: .72em; color: #C62828; border: 1px solid currentColor; border-radius: 999px; padding: 0 6px; }
+.sheet-t .prose p { margin: 2px 0 0; }
+@media print { .sheet-terms { gap: 4pt; } .sheet-t { padding: 3pt 6pt; font-size: 9.5pt; } }
+.sub-ltr[dir="rtl"] { direction: rtl; }

@@ -6,6 +6,10 @@ import { recordAnswer, dueMistakes, readiness, LEVELS, mistakesCount, lessonMast
 import { md, mdi, isolateLatin } from './render.js';
 // اتجاه النص من محتواه، لا من أول حرف (dir="auto" يقلب سؤالاً عربياً يبدأ بمصطلح لاتيني)
 // الشيفرة والمعادلات لا تُحسب
+// بطاقة فيها أي كلمة عربية تُكتب من اليمين: جملتها عربية حتى لو غلبت المصطلحات اللاتينية
+// مصطلح فيه شيفرة بين `…` يُعرض شيفرةً، لا علامات ظاهرة
+const termHtml = (t) => (String(t ?? '').includes('`') ? mdi(String(t)) : esc(t));
+const fdir = (t) => (/[\u0621-\u064A]/.test(String(t || '')) ? 'rtl' : 'ltr');
 const adir = (src) => {
   const t = String(src || '').replace(/```[\s\S]*?```|`[^`]*`|\$[^$]*\$/g, ' ');
   const a = (t.match(/[\u0621-\u064A]/g) || []).length, l = (t.match(/[A-Za-zÀ-ÿ]/g) || []).length;
@@ -478,7 +482,9 @@ async function viewSession(view, rawId) {
       return;
     }
     const mem = ready.flatMap((X) => X.memorize).sort((a, b) => (b.star ? 1 : 0) - (a.star ? 1 : 0));
-    L = { id: null, memorize: mem, flashcards: ready.flatMap((X) => X.flashcards) };
+    // درس «الدفتر»: ما يُحفظ وما جاء سابقاً من كل درس (بأرقامه الأصلية)
+    const coreGroups = ready.filter((X) => X.core).map((X) => ({ X, terms: X.core.parts.flatMap((p) => p.sections).map((t, i) => ({ ...t, _i: i + 1 })).filter((t) => t.mem || t.past) })).filter((g) => g.terms.length);
+    L = { id: null, memorize: mem, flashcards: ready.flatMap((X) => X.flashcards), coreGroups };
   }
 
   // درس لم يُجهَّز بعد (المرحلة 2): نسمح بالمراجعة من الملف الأصلي
@@ -562,7 +568,7 @@ function renderStep(view, ctx, go) {
   if (s.k === 'look') {
     body = `<div class="stack">
       <div class="card stack-sm"><span class="label-src">الفكرة في سطرين</span><div class="prose">${md(L.idea)}</div></div>
-      <div class="stack-sm"><span class="small muted">كلمات ستقابلها</span><div class="chips">${(L.quick || []).map((k) => `<span class="badge badge-line" dir="ltr">${esc(k)}</span>`).join('')}</div></div>
+      <div class="stack-sm"><span class="small muted">كلمات ستقابلها</span><div class="chips">${(L.quick || []).map((k) => `<span class="badge badge-line" dir="${adir(k)}">${esc(k)}</span>`).join('')}</div></div>
       <div class="need-box"><h2>ستخرج من هذه الجلسة بـ</h2><ol>${L.memorize.map((x) => `<li>${esc(x.title)} <span class="badge badge-line">${esc(x.count)}</span></li>`).join('')}</ol></div>
     </div>${next('التالي: اقرأ وافهم')}`;
   } else if (s.k === 'read' && L.core && skinLux() && lessonMeta(L.id)?.scope !== 'prep') {
@@ -600,7 +606,11 @@ function renderStep(view, ctx, go) {
   } else if (s.k === 'flash') {
     body = `<div id="deck"></div>${next('التالي')}`;
   } else if (s.k === 'points') {
-    body = `<div class="stack">${L.memorize.map((x) => memCard(x, L)).join('')}</div>${next('التالي: البطاقات')}`;
+    // درس «الدفتر»: المصطلحات وما يُحفظ منها، بلا جمل الامتحان الجاهزة
+    const groups = !skinLux() ? null : L.coreGroups?.length ? L.coreGroups : L.core ? [{ X: L, terms: L.core.parts.flatMap((p) => p.sections) }] : null;
+    body = groups
+      ? `<div class="stack">${groups.map((g) => `${groups.length > 1 ? `<h2 style="font-size:var(--fs-md)">${esc(lessonName(lessonMeta(g.X.id)))}</h2>` : ''}${sheetTerms(g.terms, g.X.n ?? lessonMeta(g.X.id)?.n ?? '')}`).join('')}</div>${next('التالي: البطاقات')}`
+      : `<div class="stack">${L.memorize.map((x) => memCard(x, L)).join('')}</div>${next('التالي: البطاقات')}`;
   } else if (s.k === 'quiz') {
     body = `<div id="quiz"></div>`;
   } else if (s.k === 'result') {
@@ -609,7 +619,7 @@ function renderStep(view, ctx, go) {
 
   view.innerHTML = sessionHead(task, m, steps, ctx.step) + body;
 
-  const nb = $('[data-next]', view);
+  const nb = $('.guide-actions [data-next]', view);
   if (nb) nb.onclick = () => go(ctx.step + 1);
   $$('[data-reveal]', view).forEach((b) => { b.onclick = () => { const a = b.nextElementSibling; a.hidden = !a.hidden; b.textContent = a.hidden ? 'أظهر الجواب' : 'أخفِ الجواب'; }; });
 
@@ -759,7 +769,7 @@ function flashDeck(box, cards, onDone) {
     const c = queue[0];
     box.innerHTML = `<div class="stack">
       <div class="between"><span class="flash-count" dir="ltr">${total - queue.length + 1} / ${total}</span><span class="xsmall muted">${flipped ? 'الجواب' : 'اضغط على البطاقة لتقلبها'}</span></div>
-      <button class="flash-inner btn-block" style="border:0;cursor:pointer;color:inherit" aria-label="${flipped ? 'الجواب' : 'اقلب البطاقة'}"><span class="face" dir="${adir(flipped ? c.back : c.front)}">${flipped ? `<span class="muted xsmall">${esc(c.front)}</span><b style="font-size:var(--fs-md)">${mdi(c.back)}</b>` : `<b style="font-size:var(--fs-lg)">${mdi(c.front)}</b>`}</span></button>
+      <button class="flash-inner btn-block" style="border:0;cursor:pointer;color:inherit" aria-label="${flipped ? 'الجواب' : 'اقلب البطاقة'}"><span class="face" dir="${fdir(flipped ? c.back : c.front)}">${flipped ? `<span class="muted xsmall" dir="${fdir(c.front)}">${esc(c.front)}</span><b style="font-size:var(--fs-md)">${mdi(c.back)}</b>` : `<b style="font-size:var(--fs-lg)">${mdi(c.front)}</b>`}</span></button>
       ${flipped ? `<div class="row" style="justify-content:center"><button class="btn btn-soft" data-k="1">عرفتها</button><button class="btn btn-secondary" data-k="0">لم أعرفها</button></div>` : ''}
     </div>`;
     isolateLatin(box);
@@ -814,8 +824,8 @@ function diagram(d) {
   } else if (d.kind === 'chain') {
     // سلاسل قصيرة من اليسار لليمين؛ السهم ملتصق بالعقدة فلا يبقى وحيداً عند التفاف السطر
     // n.e = ما يحدث على السهم (إشارة، أمر)، فيبقى السهم مع العقدة التالية عند الالتفاف
-    const node = (n) => `<span class="ch${n.tone ? ' tone-' + n.tone : ''}"><b>${mdi(n.t)}</b>${n.d ? `<small>${mdi(n.d)}</small>` : ''}</span>`;
-    inner = `<div class="dg-chain">${d.rows.map((row) => `<div class="row-ch">${row.map((n, i) => (i ? `<span class="unit"><span class="eg">${n.e ? `<small>${mdi(n.e)}</small>` : ''}<i aria-hidden="true">→</i></span>${node(n)}</span>` : node(n))).join('')}</div>`).join('')}</div>`;
+    const node = (n) => `<span class="ch${n.tone ? ' tone-' + n.tone : ''}"><b dir="${adir(n.t)}">${mdi(n.t)}</b>${n.d ? `<small dir="${adir(n.d)}">${mdi(n.d)}</small>` : ''}</span>`;
+    inner = `<div class="dg-chain">${d.rows.map((row) => `<div class="row-ch">${row.map((n, i) => (i ? `<span class="unit"><span class="eg">${n.e ? `<small dir="${adir(n.e)}">${mdi(n.e)}</small>` : ''}<i aria-hidden="true">→</i></span>${node(n)}</span>` : node(n))).join('')}</div>`).join('')}</div>`;
   } else if (d.kind === 'pairs') {
     // وضعية ← جواب (مثل تمرين الحالات)
     inner = `<div class="dg-pairs">${d.items.map((x) => `<div class="pr"><span class="a">${mdi(x.a)}</span><span class="b${x.tone ? ' tone-' + x.tone : ''}${/[\u0600-\u06FF]/.test(x.b) || String(x.b).length > 14 ? ' long' : ''}" dir="${/[\u0600-\u06FF]/.test(x.b) ? 'rtl' : 'ltr'}">${mdi(x.b)}</span></div>`).join('')}</div>`;
@@ -847,6 +857,7 @@ function wirePlay(root) {
       els.forEach((e) => { const s = Number(e.dataset.step); e.classList.toggle('off', s > k); e.classList.toggle('now', !cumulative && s === k && total > 1); });
       const el = els.find((e) => Number(e.dataset.step) === k);
       cap.innerHTML = caps[k - 1]?.innerHTML || esc(el ? ([...el.children].map((c) => c.textContent.trim()).filter(Boolean).join('، ') || el.textContent.trim()) : '');
+      isolateLatin(cap);
       cnt.textContent = `${k} / ${total}`;
       prev.disabled = k <= 1;
       next.textContent = k >= total ? 'من البداية' : 'التالي';
@@ -1007,8 +1018,8 @@ function viewLessonCore(view, { meta, m, st, L, lid, head }) {
     ${L.check.length ? `<section class="stack" aria-labelledby="q-q"><header class="lc-qh"><h2 id="q-q">أسئلة الأستاذ</h2><p>${L.check.length} سؤالاً بأسلوب امتحانه، تُحسب في جاهزيتك.</p></header><div id="lesson-quiz"><button class="btn btn-primary btn-block" id="quiz-start">ابدأ الأسئلة</button></div></section>` : ''}
     <section class="stack" aria-labelledby="q-c"><header class="lc-qh"><h2 id="q-c">بطاقات</h2><p>${L.flashcards.length} بطاقة.</p></header><div id="lesson-deck"></div></section>
     <details class="qa"><summary><span>الكلمات المفتاحية وقائمة التغطية</span><span class="chev">عرض</span></summary><div class="ans stack">
-      <div class="kw">${L.keywords.map((k) => `<div class="term">${esc(k.term ?? k.t)}</div><div>${mdi(k.ar ?? k.d)}</div>`).join('')}</div>
-      <ul class="cover">${L.coverage.map((c) => `<li><span class="st${c.ok ? '' : ' no'}">${c.ok ? '✓' : '!'}</span><div class="stack-sm" style="gap:0"><span>${c.star ? '⭐ ' : ''}${esc(c.src)}</span><span class="xsmall muted">${esc(c.where)}</span></div></li>`).join('')}</ul></div></details>
+      <div class="kw">${L.keywords.map((k) => `<div class="term">${termHtml(k.term ?? k.t)}</div><div>${mdi(k.ar ?? k.d)}</div>`).join('')}</div>
+      <ul class="cover">${L.coverage.map((c) => `<li><span class="st${c.ok ? '' : ' no'}">${c.ok ? '✓' : '!'}</span><div class="stack-sm" style="gap:0"><span>${c.star ? '⭐ ' : ''}${termHtml(c.src)}</span><span class="xsmall muted">${esc(c.where)}</span></div></li>`).join('')}</ul></div></details>
     ${L.sourceNotes?.length ? `<section class="card quiet stack-sm"><b class="small">ملاحظات على المصدر</b><ul class="small">${L.sourceNotes.map((x) => `<li>${mdi(x)}</li>`).join('')}</ul></section>` : ''}
   </div>`;
 
@@ -1156,17 +1167,17 @@ ${B ? '' : `      <div class="between"><div class="seg" role="group" aria-label=
     ${sec('explain', 2, `${(L.reminders || []).map(reminderBox).join('')}<div class="card prose" id="explain">${B ? md(L.explain.simple) : explainHtml(depth)}</div>${B && extraMd.trim() ? `<details class="qa deeper"><summary><span>🔍 شرح أعمق (اختياري)</span><span class="chev">افتح</span></summary><div class="ans prose">${md(extraMd)}</div></details>` : ''}`)}
     ${sec('example', 3, L.example ? `<div class="card stack-sm"><b>${esc(L.example.title)}</b>${srcLabel(L.example.src)}<div class="prose">${md(L.example.md)}</div></div>` : '<p class="muted">لا مثال في هذا الدرس.</p>')}
     ${sec('diagram', 4, (L.diagrams || []).map(diagram).join('') || '<p class="muted">لا مخطط.</p>')}
-    ${sec('kw', 5, `<div class="kw">${L.keywords.map((k) => `<div class="term">${esc(k.term ?? k.t)}</div><div>${mdi(k.ar ?? k.d)}</div>`).join('')}</div>`)}
+    ${sec('kw', 5, `<div class="kw">${L.keywords.map((k) => `<div class="term">${termHtml(k.term ?? k.t)}</div><div>${mdi(k.ar ?? k.d)}</div>`).join('')}</div>`)}
     ${sec('mem', 6, L.memorize.map((x) => memCard(x, L)).join(''))}
     ${sec('pit', 7, L.mistakes.map((x) => `<div class="pitfall">${ICON.alert}<div>${mdi(x)}</div></div>`).join(''))}
     ${sec('check', 8, checkInner)}
     ${sec('flash', 9, '<div id="lesson-deck"></div>')}
     ${sec('cover', 10, `<p class="small muted">كل عنصر في ملف الدرس، وأين تجده هنا. ⭐ = جاء في امتحان سابق.</p>
-      <ul class="cover">${L.coverage.map((c) => `<li><span class="st${c.ok ? '' : ' no'}" aria-label="${c.ok ? 'مغطّى' : 'ناقص'}">${c.ok ? '✓' : '!'}</span><div class="stack-sm" style="gap:0"><span>${c.star ? '⭐ ' : ''}${esc(c.src)}</span><span class="xsmall muted">${esc(c.where)}</span></div></li>`).join('')}</ul>`)}
+      <ul class="cover">${L.coverage.map((c) => `<li><span class="st${c.ok ? '' : ' no'}" aria-label="${c.ok ? 'مغطّى' : 'ناقص'}">${c.ok ? '✓' : '!'}</span><div class="stack-sm" style="gap:0"><span>${c.star ? '⭐ ' : ''}${termHtml(c.src)}</span><span class="xsmall muted">${esc(c.where)}</span></div></li>`).join('')}</ul>`)}
 
     ${B ? `<details class="qa"><summary><span>🔑 الكلمات المفتاحية وقائمة التغطية</span><span class="chev">عرض</span></summary><div class="ans stack">
-      <div class="kw">${L.keywords.map((k) => `<div class="term">${esc(k.term ?? k.t)}</div><div>${mdi(k.ar ?? k.d)}</div>`).join('')}</div>
-      <ul class="cover">${L.coverage.map((c) => `<li><span class="st${c.ok ? '' : ' no'}">${c.ok ? '✓' : '!'}</span><div class="stack-sm" style="gap:0"><span>${c.star ? '⭐ ' : ''}${esc(c.src)}</span><span class="xsmall muted">${esc(c.where)}</span></div></li>`).join('')}</ul></div></details>` : ''}
+      <div class="kw">${L.keywords.map((k) => `<div class="term">${termHtml(k.term ?? k.t)}</div><div>${mdi(k.ar ?? k.d)}</div>`).join('')}</div>
+      <ul class="cover">${L.coverage.map((c) => `<li><span class="st${c.ok ? '' : ' no'}">${c.ok ? '✓' : '!'}</span><div class="stack-sm" style="gap:0"><span>${c.star ? '⭐ ' : ''}${termHtml(c.src)}</span><span class="xsmall muted">${esc(c.where)}</span></div></li>`).join('')}</ul></div></details>` : ''}
     ${L.sourceNotes?.length ? `<section class="card quiet stack-sm" aria-labelledby="sn-h"><h2 id="sn-h" class="small" style="font-weight:700">ملاحظات على المصدر</h2><ul class="small">${L.sourceNotes.map((n) => `<li>${mdi(n)}</li>`).join('')}</ul>
       <p class="xsmall muted">المصدر: <span dir="ltr">${esc(L.source.file)}</span>${L.source.where ? `، ${esc(L.source.where)}` : L.source.pages ? ` (${countWord(L.source.pages, ['صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة'])})` : ''}.</p></section>` : ''}
     </div>
@@ -1293,6 +1304,8 @@ async function viewModule(view, mid) {
 /* ------------------------------------------------------------------ */
 /* ورقة المراجعة السريعة (للطباعة)                                       */
 /* ------------------------------------------------------------------ */
+// قائمة المصطلحات المختصرة (ورقة المراجعة + خطوة «النقاط» في الجلسة)
+const sheetTerms = (terms, LN) => `<ol class="sheet-terms">${terms.map((x, i) => `<li class="sheet-t${x.mem ? ' mem-t' : ''}"><div class="sheet-th"><span class="num">${esc(String(LN))}.${x._i ?? i + 1}</span> <b>${mdi(x.h)}</b>${x.mem ? ' <span class="lc-mem">احفظ</span>' : ''}${x.past ? ' <span class="sheet-past">جاء سابقاً</span>' : ''}</div>${x.en ? `<div class="lc-en" lang="en" dir="ltr">${esc(x.en)}</div>` : ''}<div class="prose small">${md(x.keep || x.def || '')}</div>${x.hook ? `<div class="xsmall muted">حيلة للحفظ: ${mdi(x.hook)}</div>` : ''}</li>`).join('')}</ol>`;
 async function viewSheet(view, mid) {
   const m = DATA.byId[mid];
   if (!m) return viewNotFound(view);
@@ -1301,13 +1314,23 @@ async function viewSheet(view, mid) {
   for (const l of m.lessons.filter((x) => x.scope === 'in')) {
     const L = l.ready ? await loadLesson(l.id) : null;
     if (!L) { blocks.push(`<li class="small muted">${esc(lessonName(l))}: قيد الإعداد</li>`); continue; }
-    blocks.push(`<section class="stack-sm" style="break-inside:auto"><h2 style="font-size:var(--fs-md)">${esc(lessonName(l))} <span class="sub-ltr" style="display:inline">${esc(l.title)}</span></h2>
-      ${L.memorize.map((x) => `<div class="mem" style="padding:var(--s3) var(--s4)"><b>${x.star ? '⭐ ' : ''}${esc(x.title)} <span class="xsmall muted">(${esc(x.count)})</span></b><div class="prose small">${md(x.remember)}</div><div class="exam-line small" dir="${langDir(mid)}">${md(x.exam)}</div>${x.hook ? `<div class="xsmall">🪝 ${mdi(x.hook)}</div>` : ''}</div>`).join('')}
+    const head = `<h2 style="font-size:var(--fs-md)">${esc(lessonName(l))}</h2>${l.titleAr ? `<div class="sub-ltr" dir="ltr">${esc(l.title)}</div>` : ''}`;
+    if (L.core) {
+      // من درس «الدفتر»: اسم كل مصطلح + ما يجب حفظه فقط (بلا جمل الامتحان الجاهزة، حُذفت بطلب المستخدم)
+      const terms = L.core.parts.flatMap((p) => p.sections);
+      const LN = L.n ?? l.n;
+      blocks.push(`<section class="stack-sm sheet-l" style="break-inside:auto">${head}
+      ${sheetTerms(terms, LN)}
+    </section>`);
+      continue;
+    }
+    blocks.push(`<section class="stack-sm" style="break-inside:auto">${head}
+      ${L.memorize.map((x) => `<div class="mem" style="padding:var(--s3) var(--s4)"><b>${x.star ? '⭐ ' : ''}${esc(x.title)} <span class="xsmall muted">(${esc(x.count)})</span></b><div class="prose small">${md(x.remember)}</div>${x.hook ? `<div class="xsmall">🪝 ${mdi(x.hook)}</div>` : ''}</div>`).join('')}
     </section>`);
   }
   view.innerHTML = `<div class="page-head">
     <div class="print-only xsmall">${esc(DATA.meta.university)} · ${esc(DATA.meta.department)} · ${esc(DATA.meta.level)} ${esc(DATA.meta.specialty)}</div>
-    ${modBadge(m)}<h1>ورقة المراجعة السريعة</h1><div class="sub-ltr">${esc(m.name)} · ${longDate(examDate(m, st))}</div>
+    ${modBadge(m)}<h1>ورقة المراجعة السريعة</h1><div class="sub-ltr" dir="ltr">${esc(m.name)}</div><div class="small muted">الامتحان: ${longDate(examDate(m, st))}</div><p class="small">كل مصطلح باسمه، ثم ما يجب حفظه منه فقط. الشرح والرسوم في صفحة الدرس.</p>
     <div class="row no-print"><button class="btn btn-primary" id="pr">${ICON.print} اطبع أو احفظ PDF</button></div>
   </div><div class="stack">${blocks.join('')}</div>`;
   $('#pr', view).onclick = () => window.print();
@@ -1609,7 +1632,7 @@ async function examsSection(m) {
   const row = (p) => {
     const b = bestScore(p.id);
     return `<a class="lesson-row" href="#/past/${p.id}"><span class="num">${p.kind === 'mock' ? esc(p.id.slice(-1).toUpperCase()) : '📄'}</span>
-      <span class="grow"><span>${esc(p.title)}</span><span class="sub-ltr">${esc(p.titleSrc)}</span>
+      <span class="grow"><span>${esc(p.title)}</span><span class="sub-ltr" dir="${adir(p.titleSrc || '')}">${esc(p.titleSrc)}</span>
       <span class="row xsmall" style="gap:6px;margin-top:4px"><span class="badge badge-line" dir="ltr">${esc(p.lang)}</span>${p.level ? `<span class="badge badge-blue">${esc(p.level)}</span>` : ''}${b != null ? `<span class="badge badge-ok">أفضل نتيجة <span dir="ltr">${fmtN(b)}/20</span></span>` : ''}</span></span></a>`;
   };
   const past = E.papers.filter((p) => p.kind === 'past');
@@ -1643,7 +1666,7 @@ async function viewPaper(view, eid) {
   const hist = examHist(eid);
   view.innerHTML = `<div class="page-head" style="${modStyle(m)}">
     <a class="eyebrow" href="#/m/${m.id}" style="text-decoration:none">${esc(m.short || m.name)} · ${isMock ? 'امتحان مقترح' : 'ورقة سابقة محلولة'}</a>
-    <h1>${esc(p.title)}</h1><div class="sub-ltr">${esc(p.titleSrc)}</div>
+    <h1>${esc(p.title)}</h1><div class="sub-ltr" dir="${adir(p.titleSrc || '')}">${esc(p.titleSrc)}</div>
     <div class="row xsmall" style="gap:8px">${modBadge(m)}<span class="badge badge-line">${minutesWord(p.minutes)}</span><span class="badge badge-line">لغة الورقة: <span dir="ltr">${esc(p.lang)}</span></span>${isMock ? '<span class="badge badge-mid">امتحان مقترح للتدريب – غير رسمي</span>' : `<span class="badge badge-line">${esc(p.year)}</span>`}</div>
   </div>
   <div class="stack-lg">
@@ -1676,7 +1699,7 @@ async function viewExam(view, eid, taskId) {
   let timerId = null;
   onLeave(() => clearInterval(timerId));
   const head = (sub) => `<div class="guide-head"><div class="between"><a class="btn btn-ghost" href="#/past/${eid}" style="padding:0">${ICON.back} خروج</a>${modBadge(m)}</div>
-    <div class="stack-sm" style="gap:4px"><span class="xsmall muted">${esc(sub)}</span><h1 style="font-size:var(--fs-xl)">${esc(p.title)}</h1><span class="sub-ltr">${esc(p.titleSrc)}</span></div></div>`;
+    <div class="stack-sm" style="gap:4px"><span class="xsmall muted">${esc(sub)}</span><h1 style="font-size:var(--fs-xl)">${esc(p.title)}</h1><span class="sub-ltr" dir="${adir(p.titleSrc || '')}">${esc(p.titleSrc)}</span></div></div>`;
   const rerender = () => { clearInterval(timerId); render(); afterRender(view); };
 
   const render = () => {

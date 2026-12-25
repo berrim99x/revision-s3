@@ -50,15 +50,16 @@ export const mdi = (src) => md(src, { inline: true });
 
 // يلف كل مقطع لاتيني داخل نص عربي في <bdi> حتى لا تنقلب الجملة
 // يشمل الحروف اليونانية (σ، λ…) لأنها تُكتب مع الصيغ اللاتينية
-const LATIN_RUN = /[(\[]?[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF0-9][A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF0-9 .,:;_\-\/+&'’()\[\]%#=<>*^|~@!?→←–—°±×÷≤≥≈]*[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF0-9)\]%]|[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF]/g;
+const LATIN_RUN = /\\?[(\[]?[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF0-9][A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF0-9 .,:;_\-\/+&'’()\[\]%#=<>*^|~@!?→←–—°±×÷≤≥≈\\{}−∥⋅√∑∞∈≠′″⌊⌋]*[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF0-9)\]%}]|[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF]/g;
 const HAS_LATIN_LETTER = /[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF]/;
+const STRONG_L0 = /[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF0-9]/;
 const SKIP = 'CODE,PRE,BDI,SCRIPT,STYLE,TEXTAREA,INPUT,SELECT,OPTION,svg,math';
 
 export function isolateLatin(root) {
   if (!root) return;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
-      if (!HAS_LATIN_LETTER.test(node.nodeValue) && !/[0-9][:\/.,]{2}|[:\/.,]{2}[0-9]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+      if (!HAS_LATIN_LETTER.test(node.nodeValue) && !/[0-9][:\/.,]{2}|[:\/.,]{2}[0-9]|\[\d+(?:,\s*\d+)+\]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
       const p = node.parentElement;
       if (!p || p.closest(SKIP) || p.closest('[dir="ltr"], .katex, .ltr, .exam-line, .term, .sub-ltr, .no-bidi')) return NodeFilter.FILTER_REJECT;
       // إذا كان النص كله لاتينياً بلا عربي، لا حاجة للعزل داخل عنصره
@@ -80,12 +81,18 @@ export function isolateLatin(root) {
       while (/^[(\[]/.test(run) && bal(run) > 0) { run = run.slice(1); start++; }
       while (/[)\]]$/.test(run) && bal(run) < 0) run = run.slice(0, -1);
       // أرقام فقط تُترك كما هي، إلا عنوان IPv6 مثل 2001:11::/64: «::» أو فاصلان متتاليان يقلبان ترتيبه في سياق عربي
-      if (!HAS_LATIN_LETTER.test(run) && !/[:\/.,][:\/.,]/.test(run)) continue;
+      // واستشهاد مثل [1, 2] يبقى كما يظهر في PDF، وإلا صار [2 ,1]
+      if (!HAS_LATIN_LETTER.test(run) && !/[:\/.,][:\/.,]/.test(run) && !/^\[\d+(?:,\s*\d+)+\]$/.test(run)) continue;
       changed = true;
       if (start > last) frag.appendChild(document.createTextNode(text.slice(last, start)));
-      const b = document.createElement('bdi');
-      b.textContent = run;
-      frag.appendChild(b);
+      // «Label: value» داخل سطر عربي: العنوان والنقطتان والقيمة ثلاث قطع، وإلا ظهرت القيمة قبل العنوان
+      for (const piece of run.split(/(:\s+)/)) {
+        if (!piece) continue;
+        if (/^:\s+$/.test(piece) || !STRONG_L0.test(piece)) { frag.appendChild(document.createTextNode(piece)); continue; }
+        const b = document.createElement('bdi');
+        b.textContent = piece;
+        frag.appendChild(b);
+      }
       last = start + run.length;
     }
     if (!changed) continue;
@@ -118,7 +125,11 @@ function groupLatin(root) {
     const kids = [...blk.childNodes];
     // كتلة كلها لاتينية (بلا عربي): عزل واحد يشمل ترقيمها، فتبقى النقطة في آخر الجملة
     const all = blk.textContent;
-    if (!AR_LETTER.test(all) && !/[←→⇐⇒↔⟶⟵]/.test(all) && /[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF]/.test(all) && balanced(all)
+    // عنصر داخلي (غامق، رابط…) داخل سطر عربي: لا نعزله كله، حتى تبقى «:» في آخره خارج العزل وفي جهتها الصحيحة
+    let host = blk;
+    while (host.parentElement && getComputedStyle(host).display.startsWith('inline')) host = host.parentElement;
+    const inlineInAr = host !== blk && AR_LETTER.test(host.textContent);
+    if (!inlineInAr && !AR_LETTER.test(all) && !/[←→⇐⇒↔⟶⟵]/.test(all) && /[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF]/.test(all) && balanced(all)
       && kids.every((c) => c.nodeType === 3 || (c.nodeType === 1 && INLINE.has(c.tagName) && getComputedStyle(c).display.startsWith('inline')))) {
       const b = document.createElement('bdi');
       b.setAttribute('dir', 'ltr');
@@ -148,9 +159,11 @@ function groupLatin(root) {
       const inline = c.nodeType === 3 || (c.nodeType === 1 && INLINE.has(c.tagName) && getComputedStyle(c).display.startsWith('inline'));
       if (!inline || AR_LETTER.test(t) || /[←→⇐⇒↔⟶⟵]/.test(t)) { flush(); continue; }
       if (!STRONG_L.test(t)) {
-        if (SEP_OK.test(t)) { if (run.length) run.push(c); } else flush();
+        // «:» تفصل عنواناً عن قيمته: حدّ للمجموعة، ولا تدخل فيها
+        if (SEP_OK.test(t) && !t.includes(':')) { if (run.length) run.push(c); } else flush();
         continue;
       }
+      if (/:\s*$/.test(t)) { flush(); continue; }
       run.push(c);
     }
     flush();

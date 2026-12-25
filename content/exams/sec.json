@@ -1188,7 +1188,7 @@
       "sec-09",
       "sec-10"
      ],
-     "statement": "**Section A: Multiple Choice Questions (5 points)**: choose one answer.\n\n**Q1.** Compared with steganography, watermarking mainly prioritizes:\n\n- a) secrecy of the very existence of the message\n- b) robustness against modification such as compression\n- c) encryption speed\n- d) key exchange\n\n**Q2.** A hybrid post-quantum key exchange:\n\n- a) uses only RSA with larger keys\n- b) requires a quantum computer\n- c) replaces encryption by hashing\n- d) combines a classical exchange (ECDH) with a post-quantum KEM so security holds if either is unbroken\n\n**Q3.** In mutual authentication (e.g. mutual TLS):\n\n- a) both the device and the server authenticate each other\n- b) only the client proves its identity\n- c) only the server proves its identity\n- d) no certificates are used\n\n**Q4.** RBAC grants permissions based on:\n\n- a) the IP address only\n- b) arbitrary attributes and context only\n- c) the user's role\n- d) the time of day only\n\n**Q5.** A dataset is k-anonymous when:\n\n- a) each record is encrypted with k keys\n- b) each record is indistinguishable from at least k − 1 others on its quasi-identifiers\n- c) k sensitive values are deleted\n- d) noise of scale k is added\n\n**Q6.** ProVerif and Tamarin are used for:\n\n- a) side-channel analysis\n- b) password cracking\n- c) symbolic verification of security protocols\n- d) packet capture\n\n**Q7.** Verifying that one record belongs to a Merkle tree of n records needs about:\n\n- a) O(log n) sibling hashes\n- b) n hashes\n- c) n² hashes\n- d) no hash at all\n\n**Q8.** GPS spoofing mainly threatens the ______ of location data.\n\n- a) anonymity of the server\n- b) availability of the cloud\n- c) compression ratio\n- d) integrity (authenticity)\n\n**Q9.** Nmap is mainly used for:\n\n- a) password auditing\n- b) network discovery and port/service enumeration\n- c) disk imaging\n- d) web proxying\n\n**Q10.** Which statement about IPS is correct?\n\n- a) An IPS only writes logs\n- b) An IPS cannot use signatures\n- c) An IPS can block traffic, so its false positives can drop legitimate traffic\n- d) An IPS replaces encryption",
+     "statement": "**Section A: Multiple Choice Questions (5 points)**: choose one answer.\n\n**Q1.** Compared with steganography, watermarking mainly prioritizes:\n\n- a) secrecy of the very existence of the message\n- b) robustness against modification such as compression\n- c) encryption speed\n- d) key exchange\n\n**Q2.** A hybrid post-quantum key exchange:\n\n- a) uses only RSA with larger keys\n- b) requires a quantum computer\n- c) replaces encryption by hashing\n- d) combines a classical exchange (ECDH) with a post-quantum KEM so security holds if either is unbroken\n\n**Q3.** In mutual authentication (e.g. mutual TLS):\n\n- a) both the device and the server authenticate each other\n- b) only the client proves its identity\n- c) only the server proves its identity\n- d) no certificates are used\n\n**Q4.** RBAC grants permissions based on:\n\n- a) the IP address only\n- b) arbitrary attributes and context only\n- c) the user's role\n- d) the time of day only\n\n**Q5.** A dataset is k-anonymous when:\n\n- a) each record is encrypted with k keys\n- b) each record is indistinguishable from at least k − 1 others on its quasi-identifiers\n- c) k sensitive values are deleted\n- d) noise of scale k is added\n\n**Q6.** ProVerif and Tamarin are used for:\n\n- a) side-channel analysis\n- b) password cracking\n- c) symbolic verification of security protocols\n- d) packet capture\n\n**Q7.** Verifying that one record belongs to a Merkle tree of n records needs about:\n\n- a) O(log n) sibling hashes\n- b) n hashes\n- c) n² hashes\n- d) no hash at all\n\n**Q8.** GPS spoofing mainly threatens the ........ of location data.\n\n- a) anonymity of the server\n- b) availability of the cloud\n- c) compression ratio\n- d) integrity (authenticity)\n\n**Q9.** Nmap is mainly used for:\n\n- a) password auditing\n- b) network discovery and port/service enumeration\n- c) disk imaging\n- d) web proxying\n\n**Q10.** Which statement about IPS is correct?\n\n- a) An IPS only writes logs\n- b) An IPS cannot use signatures\n- c) An IPS can block traffic, so its false positives can drop legitimate traffic\n- d) An IPS replaces encryption",
      "wants": "- 10 أسئلة × 0.5، **جواب واحد** لكل سؤال (كما في امتحان 2025/26).\n- الخيارات الخاطئة غالباً تخلط تقنيتين من جلستين مختلفتين.",
      "rubric": [
       {
@@ -1410,7 +1410,7 @@
      "lessons": [
       "sec-07"
      ],
-     "statement": "**Section C: Practical and Problem-Solving (9 points)**\n\n**Q1.** A smart-health platform publishes the table below. ZIP and Age are quasi-identifiers; Disease is sensitive.\n\n| # | ZIP | Age | Disease |\n|---|---|---|---|\n| 1 | 39101 | 23 | Flu |\n| 2 | 39105 | 27 | Asthma |\n| 3 | 39108 | 25 | Flu |\n| 4 | 39201 | 34 | Diabetes |\n| 5 | 39207 | 31 | Diabetes |\n| 6 | 39209 | 38 | Diabetes |\n\n1) Generalize ZIP to its first 3 digits (391\\*\\*) and Age to decades (20–29). Give the result and its k.\n\n2) Your neighbour lives in ZIP 39207 and is 31. What can an attacker learn? Name the attack.\n\n3) Compute ℓ for each group and propose a fix that gives ℓ = 3. What is the cost?",
+     "statement": "**Section C: Practical and Problem-Solving (9 points)**\n\n**Q1.** A smart-health platform publishes the table below. ZIP and Age are quasi-identifiers; Disease is sensitive.\n\n| # | ZIP | Age | Disease |\n|---|---|---|---|\n| 1 | 39101 | 23 | Flu |\n| 2 | 39105 | 27 | Asthma |\n| 3 | 39108 | 25 | Flu |\n| 4 | 39201 | 34 | Diabetes |\n| 5 | 39207 | 31 | Diabetes |\n| 6 | 39209 | 38 | Diabetes |\n\n1) Generalize ZIP to its first 3 digits (`391**`) and Age to decades (20–29). Give the result and its k.\n\n2) Your neighbour lives in ZIP 39207 and is 31. What can an attacker learn? Name the attack.\n\n3) Compute ℓ for each group and propose a fix that gives ℓ = 3. What is the cost?",
      "wants": "- جدول معمم ← k ← هجوم التجانس ← ℓ لكل مجموعة ← تعميم أكبر.",
      "rubric": [
       {
@@ -1420,7 +1420,7 @@
       },
       {
        "pts": 0.75,
-       "t": "الجار في 392\\*\\* و 30–39 ← Diabetes مؤكد: homogeneity attack",
+       "t": "الجار في `392**` و 30–39 ← Diabetes مؤكد: homogeneity attack",
        "l": "sec-07"
       },
       {
@@ -1430,11 +1430,11 @@
       },
       {
        "pts": 0.75,
-       "t": "تعميم إلى 39\\*\\*\\* و 20–39 ← k = 6، ℓ = 3؛ الثمن: فائدة أقل",
+       "t": "تعميم إلى `39***` و 20–39 ← k = 6، ℓ = 3؛ الثمن: فائدة أقل",
        "l": "sec-07"
       }
      ],
-     "answer": "1)\n\n| Group | ZIP | Age | Diseases |\n|---|---|---|---|\n| G1 | 391\\*\\* | 20–29 | Flu, Asthma, Flu |\n| G2 | 392\\*\\* | 30–39 | Diabetes, Diabetes, Diabetes |\n\nEach group has 3 records, so the table is **3-anonymous** (k = 3).\n\n2) The neighbour falls in G2, where all three records have Diabetes: the attacker learns the disease with certainty without identifying the row. This is the **homogeneity attack**.\n\n3) G1 has 2 distinct values (ℓ = 2), G2 has 1 (ℓ = 1), so the table is only 1-diverse. Generalizing to ZIP 39\\*\\*\\* and Age 20–39 gives one group of 6 records with {Flu, Asthma, Diabetes}: **k = 6, ℓ = 3**. The cost is lower data utility (coarser regions and ages).",
+     "answer": "1)\n\n| Group | ZIP | Age | Diseases |\n|---|---|---|---|\n| G1 | `391**` | 20–29 | Flu, Asthma, Flu |\n| G2 | `392**` | 30–39 | Diabetes, Diabetes, Diabetes |\n\nEach group has 3 records, so the table is **3-anonymous** (k = 3).\n\n2) The neighbour falls in G2, where all three records have Diabetes: the attacker learns the disease with certainty without identifying the row. This is the **homogeneity attack**.\n\n3) G1 has 2 distinct values (ℓ = 2), G2 has 1 (ℓ = 1), so the table is only 1-diverse. Generalizing to ZIP `39***` and Age 20–39 gives one group of 6 records with {Flu, Asthma, Diabetes}: **k = 6, ℓ = 3**. The cost is lower data utility (coarser regions and ages).",
      "explain": "- الجلسة 7، القسم 1.1: k-anonymity، homogeneity attack، ℓ-diversity.",
      "official": []
     },

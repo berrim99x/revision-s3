@@ -1002,7 +1002,7 @@
       },
       {
        "pts": 1,
-       "t": "The DAO hack 2016 (~60M$، ثم hard fork و Ethereum Classic)",
+       "t": "اختراق The DAO سنة 2016 (حوالي 60 مليون دولار، ثم hard fork و Ethereum Classic)",
        "l": "bc-08"
       },
       {
@@ -1026,7 +1026,7 @@
        "l": "bc-08"
       }
      ],
-     "answer": "1) **Re-entrancy**: the contract sends Ether with an external call **before** setting the balance to zero. It is the bug of **The DAO hack (2016)**, where about 3.6 million ETH (~$60M) was drained, leading to the hard fork that created Ethereum Classic.\n\n2) The attacker deploys a contract that deposits some Ether, then calls `withdrawAll()`. The bank sends the Ether with `call`, which triggers the attacker's `receive`/fallback function. That function calls `withdrawAll()` again: since `balances[attacker]` has not been set to zero yet, the check passes and the bank pays again. The loop repeats until the bank is empty or gas runs out; only then are the balances set to zero.\n\n3) Checks-effects-interactions: update the state before the external call.\n\n```solidity\nfunction withdrawAll() public {\n    uint amount = balances[msg.sender];\n    require(amount > 0, \"Nothing to withdraw\");   // 1. Checks\n    balances[msg.sender] = 0;                     // 2. Effects: update state first\n    (bool ok, ) = msg.sender.call{value: amount}(\"\");\n    require(ok, \"Transfer failed\");               // 3. Interaction last\n}\n```\n\n4) Any two of: professional security audits before deployment, formal verification, bug-bounty programmes, time-locks on upgrades.",
+     "answer": "1) **Re-entrancy**: the contract sends Ether with an external call **before** setting the balance to zero. It is the bug of **The DAO hack (2016)**, where about 3.6 million ETH (about USD 60M) was drained, leading to the hard fork that created Ethereum Classic.\n\n2) The attacker deploys a contract that deposits some Ether, then calls `withdrawAll()`. The bank sends the Ether with `call`, which triggers the attacker's `receive`/fallback function. That function calls `withdrawAll()` again: since `balances[attacker]` has not been set to zero yet, the check passes and the bank pays again. The loop repeats until the bank is empty or gas runs out; only then are the balances set to zero.\n\n3) Checks-effects-interactions: update the state before the external call.\n\n```solidity\nfunction withdrawAll() public {\n    uint amount = balances[msg.sender];\n    require(amount > 0, \"Nothing to withdraw\");   // 1. Checks\n    balances[msg.sender] = 0;                     // 2. Effects: update state first\n    (bool ok, ) = msg.sender.call{value: amount}(\"\");\n    require(ok, \"Transfer failed\");               // 3. Interaction last\n}\n```\n\n4) Any two of: professional security audits before deployment, formal verification, bug-bounty programmes, time-locks on upgrades.",
      "explain": "- **لماذا يعمل الهجوم هنا في Solidity 0.8؟** لأن الرصيد **يُصفَّر** (`= 0`) ولا يُطرح، فلا underflow يوقف الهجوم (قارن بمثال الدرس 8–9).\n- الكود المصلح متحقق منه (يُترجم).",
      "official": []
     }

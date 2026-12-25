@@ -209,7 +209,7 @@
    "id": "m3",
    "title": "مزايا وحدود",
    "count": "5 + 5",
-   "remember": "- **مزايا:** بلا وسيط، بلا ثقة، 24/7، ضد الرقابة، قابل للتدقيق.\n- **حدود:** يحتاج **oracles**، **أخطاء دائمة**، **قانون غير واضح**، **gas مرتفع**، **لا تعديل** بلا ترقية.\n- مثال: **The DAO 2016** (re-entrancy، ~60M$، hard fork) و **bZx 2020** (flash loans + oracle).",
+   "remember": "- **مزايا:** بلا وسيط، بلا ثقة، 24/7، ضد الرقابة، قابل للتدقيق.\n- **حدود:** يحتاج **oracles**، **أخطاء دائمة**، **قانون غير واضح**، **gas مرتفع**، **لا تعديل** بلا ترقية.\n- مثال: **The DAO 2016** (re-entrancy، حوالي 60 مليون دولار، hard fork) و **bZx 2020** (flash loans + oracle).",
    "exam": "Advantages: no intermediary costs, trustless enforcement, 24/7 global availability, censorship resistance, public auditability. Limitations: no off-chain data without oracles, permanent exploitable bugs, unclear legal status, high gas costs for complex logic, and no modification unless upgrade patterns (e.g., proxy contracts) were planned.",
    "hook": "**الآلة لا تنام ولا تغش، لكنها لا ترى ولا تتعلم من أخطائها.**",
    "one": "الخطأ في العقد يبقى، لذلك التدقيق قبل النشر."
@@ -332,7 +332,7 @@
  "think": [
   {
    "q": "إذا كانت شيفرة العقد لا تُعدَّل بعد النشر، ماذا يحدث إذا وُجد خطأ؟",
-   "a": "في أبسط حالة يبقى العقد عالقاً ويخسر المستخدمون (The DAO 2016: re-entrancy، ~60M$، ثم hard fork). المطورون الخبراء يخططون مسبقاً لـ **proxy contracts** أو ينشرون نسخة جديدة وينقلون المستخدمين."
+   "a": "في أبسط حالة يبقى العقد عالقاً ويخسر المستخدمون (The DAO 2016: re-entrancy، حوالي 60 مليون دولار، ثم hard fork). المطورون الخبراء يخططون مسبقاً لـ **proxy contracts** أو ينشرون نسخة جديدة وينقلون المستخدمين."
   },
   {
    "q": "ما هو msg.sender ولماذا هو أساس التحكم في الوصول؟",
@@ -510,7 +510,7 @@
   },
   {
    "front": "The DAO 2016",
-   "back": "re-entrancy، ~60M$، hard fork"
+   "back": "re-entrancy، حوالي 60 مليون دولار، hard fork"
   },
   {
    "front": "bZx 2020",

@@ -21,7 +21,7 @@
    "**معادلات في كل ورقة:** Gabor (الفرض)، BCE وDice وregularization وgradient descent (2025/26)، MSE وMAE وTV (Assignment).",
    "**جداول بدمج الخلايا** (`\\multicolumn`/`\\multirow` + `\\cline`) في ورقتين.",
    "**الحاشية** في ورقتين، و**الماكرو** `\\newcommand` في ورقتين (مع فخ الفراغ).",
-   "**خلط** `\\ref`/`\\cite` في ورقتين، و**`\\printbibliography` مع BibTeX** في ورقتين، و`IEEEtran` في ورقتين.",
+   "**خلط** `\\ref`/`\\cite` في ورقتين، و **`\\printbibliography` مع BibTeX** في ورقتين، و`IEEEtran` في ورقتين.",
    "**صنف report بفصول وشكل Conny** في ورقتين.",
    "**سؤال محاضرة واحد** فقط في الأوراق الثلاث: كتابة **ملخص (abstract)** بـ LaTeX، 5 نقاط (2025/26).",
    "لغة الورقة: فرنسية في 2024/25، **إنجليزية** في 2025/26 وفي Assignment.",
@@ -153,7 +153,7 @@
      "rubric": [
       {
        "pts": 1,
-       "t": "هيكل LaTeX صحيح: `\\documentclass` + `document` + بيئة `abstract`",
+       "t": "هيكل LaTeX صحيح: `\\documentclass`، `document`، بيئة `abstract`",
        "l": "init-1"
       },
       {
@@ -209,7 +209,7 @@
      "rubric": [
       {
        "pts": 2,
-       "t": "الحزم الناقصة: `graphicx`، `multirow`، `amsmath` (+`amssymb`)، `hyperref`، `cite`، `fncychap` [Conny]",
+       "t": "الحزم الناقصة: `graphicx`، `multirow`، `amsmath` مع `amssymb`، `hyperref`، `cite`، `fncychap` بنمط Conny",
        "l": "init-1"
       },
       {
@@ -244,7 +244,7 @@
       },
       {
        "pts": 1,
-       "t": "سطر 56: `$\\mathbb{R}^n$` (وضع رياضي + `amssymb`)",
+       "t": "سطر 56: `$\\mathbb{R}^n$` (وضع رياضي، `amssymb`)",
        "l": "init-2"
       },
       {
@@ -352,12 +352,12 @@
      "rubric": [
       {
        "pts": 0.5,
-       "t": "`\\documentclass[a4paper]{report}` (أو `geometry` بخيار a4paper)",
+       "t": "المطلوب: `\\documentclass[a4paper]{report}` (أو `geometry` بخيار a4paper)",
        "l": "init-1"
       },
       {
        "pts": 0.5,
-       "t": "`\\title{Document de test des outils fondamentaux de \\LaTeX{}}`",
+       "t": "المطلوب: `\\title{Document de test des outils fondamentaux de \\LaTeX{}}`",
        "l": "init-1"
       },
       {
@@ -367,7 +367,7 @@
       },
       {
        "pts": 0.5,
-       "t": "`\\maketitle` بعد `\\begin{document}`",
+       "t": "المطلوب: `\\maketitle` بعد `\\begin{document}`",
        "l": "init-1"
       }
      ],
@@ -417,7 +417,7 @@
      "rubric": [
       {
        "pts": 1,
-       "t": "`\\newcommand{\\adn}{acide désoxyribonucléique}`",
+       "t": "المطلوب: `\\newcommand{\\adn}{acide désoxyribonucléique}`",
        "l": "init-1"
       },
       {
@@ -456,7 +456,7 @@
       },
       {
        "pts": 0.75,
-       "t": "`itemize` بـ 5 عناصر، كل رمز داخل `$...$`",
+       "t": "المطلوب: `itemize` بـ 5 عناصر، كل رمز داخل `$...$`",
        "l": "init-1"
       }
      ],
@@ -480,12 +480,12 @@
      "rubric": [
       {
        "pts": 1.5,
-       "t": "`table` + `\\centering` + `\\caption` تحت الجدول + `\\label` + `\\ref` في الجملة",
+       "t": "المطلوب: `table`، `\\centering`، `\\caption` تحت الجدول، `\\label`، `\\ref` في الجملة",
        "l": "init-2"
       },
       {
        "pts": 1,
-       "t": "`{|c|c||c|c|}` (الخط المزدوج)",
+       "t": "المطلوب: `{|c|c||c|c|}` (الخط المزدوج)",
        "l": "init-2"
       },
       {
@@ -495,12 +495,12 @@
       },
       {
        "pts": 1,
-       "t": "`\\multicolumn{2}{c|}{1556}` في الصف الأول",
+       "t": "المطلوب: `\\multicolumn{2}{c|}{1556}` في الصف الأول",
        "l": "init-2"
       },
       {
        "pts": 1,
-       "t": "`\\cline{3-4}` (مرتان) و`\\cline{1-2}` في أماكنها",
+       "t": "المطلوب: `\\cline{3-4}` (مرتان) و`\\cline{1-2}` في أماكنها",
        "l": "init-2"
       }
      ],
@@ -554,7 +554,7 @@
       },
       {
        "pts": 1,
-       "t": "سطر 13: `\\sum_{i=1}^{N}` + سطر 15: حذف `\\\\` المعزولة",
+       "t": "سطر 13: `\\sum_{i=1}^{N}`، سطر 15: حذف `\\\\` المعزولة",
        "l": "init-2"
       },
       {
@@ -579,7 +579,7 @@
       },
       {
        "pts": 1,
-       "t": "سطرا 29–30: رابط كامل `https://` + `\\cite{1}` بدل `\\ref{2}`",
+       "t": "سطرا 29–30: رابط كامل `https://`، `\\cite{1}` بدل `\\ref{2}`",
        "l": "init-3"
       },
       {
@@ -609,32 +609,32 @@
      "rubric": [
       {
        "pts": 1,
-       "t": "الديباجة: `report` + الحزم (`amsmath`، `graphicx`، `cite`، `hyperref`)",
+       "t": "الديباجة: `report`، الحزم (`amsmath`، `graphicx`، `cite`، `hyperref`)",
        "l": "init-1"
       },
       {
        "pts": 0.5,
-       "t": "العنوان والمؤلف والتاريخ + `\\maketitle`",
+       "t": "العنوان والمؤلف والتاريخ، `\\maketitle`",
        "l": "init-1"
       },
       {
        "pts": 1.5,
-       "t": "`fncychap` [Conny] + 4 فصول `\\chapter`",
+       "t": "المطلوب: `fncychap` بنمط Conny + 4 فصول `\\chapter`",
        "l": "init-1"
       },
       {
        "pts": 0.5,
-       "t": "`\\section{Loss Functions}` (2.1)",
+       "t": "المطلوب: `\\section{Loss Functions}` (2.1)",
        "l": "init-1"
       },
       {
        "pts": 1,
-       "t": "MAE (2.1): `\\frac`، `\\sum`، `|...|`، `\\hat{y}_i`، `\\label`",
+       "t": "معادلة MAE رقم 2.1: `\\frac`، `\\sum`، `|...|`، `\\hat{y}_i`، `\\label`",
        "l": "init-2"
       },
       {
        "pts": 1,
-       "t": "TV (2.2): `\\sqrt`، `x_{i+1,j}`، الأسس",
+       "t": "معادلة TV رقم 2.2: `\\sqrt`، `x_{i+1,j}`، الأسس",
        "l": "init-2"
       },
       {
@@ -644,12 +644,12 @@
       },
       {
        "pts": 1.5,
-       "t": "الصورة: `\\includegraphics` + `\\caption` + `\\label` + `Fig.~\\ref`",
+       "t": "الصورة: `\\includegraphics`، `\\caption`، `\\label`، `Fig.~\\ref`",
        "l": "init-2"
       },
       {
        "pts": 1.5,
-       "t": "الاستشهاد: `\\cite{hatamizadeh2022unetr}` + `\\bibliographystyle{IEEEtran}` + `\\bibliography{references}`",
+       "t": "الاستشهاد: `\\cite{hatamizadeh2022unetr}`، `\\bibliographystyle{IEEEtran}`، `\\bibliography{references}`",
        "l": "init-3"
       },
       {
@@ -692,7 +692,7 @@
      "rubric": [
       {
        "pts": 1,
-       "t": "LaTeX: `\\title` + `\\maketitle` + بيئة `abstract` + سطر Keywords، يُترجَم",
+       "t": "المطلوب: LaTeX: `\\title`، `\\maketitle`، بيئة `abstract`، سطر Keywords، يُترجَم",
        "l": "init-1"
       },
       {
@@ -727,7 +727,7 @@
       },
       {
        "pts": 0.5,
-       "t": "Keywords 4–5، لا تكرر العنوان كله",
+       "t": "المطلوب: Keywords 4–5، لا تكرر العنوان كله",
        "l": "init-4"
       }
      ],
@@ -750,7 +750,7 @@
      "rubric": [
       {
        "pts": 2,
-       "t": "الحزم: `graphicx`، `float`، `multirow`، `hyperref` (أو `url`)، `fncychap` [Conny]",
+       "t": "الحزم: `graphicx`، `float`، `multirow`، `hyperref` (أو `url`)، `fncychap` بنمط Conny",
        "l": "init-1"
       },
       {
@@ -820,7 +820,7 @@
       },
       {
        "pts": 1,
-       "t": "سطر 48: `\\bibliographystyle{IEEEtran}` + `\\bibliography{references}`",
+       "t": "سطر 48: `\\bibliographystyle{IEEEtran}`، `\\bibliography{references}`",
        "l": "init-3"
       }
      ],
@@ -859,7 +859,7 @@
       },
       {
        "pts": 0.75,
-       "t": "IMRAD = Introduction، Methods، Results And Discussion",
+       "t": "المطلوب: IMRAD = Introduction، Methods، Results And Discussion",
        "l": "init-5"
       },
       {
@@ -985,22 +985,22 @@
      "rubric": [
       {
        "pts": 0.5,
-       "t": "`\\documentclass[a4paper]{report}`",
+       "t": "المطلوب: `\\documentclass[a4paper]{report}`",
        "l": "init-1"
       },
       {
        "pts": 0.5,
-       "t": "`\\title` و`\\author`",
+       "t": "المطلوب: `\\title` و`\\author`",
        "l": "init-1"
       },
       {
        "pts": 0.5,
-       "t": "`\\usepackage{datetime}` + `\\date{\\today{} at \\currenttime}`",
+       "t": "المطلوب: `\\usepackage{datetime}`، `\\date{\\today{} at \\currenttime}`",
        "l": "init-1"
       },
       {
        "pts": 0.5,
-       "t": "`\\maketitle` بعد `\\begin{document}`",
+       "t": "المطلوب: `\\maketitle` بعد `\\begin{document}`",
        "l": "init-1"
       }
      ],
@@ -1021,7 +1021,7 @@
      "rubric": [
       {
        "pts": 0.5,
-       "t": "`\\newcommand{\\iot}{Internet of Things}`",
+       "t": "المطلوب: `\\newcommand{\\iot}{Internet of Things}`",
        "l": "init-1"
       },
       {
@@ -1058,7 +1058,7 @@
       },
       {
        "pts": 0.75,
-       "t": "`itemize` بـ 3 عناصر والرموز في `$...$`",
+       "t": "المطلوب: `itemize` بـ 3 عناصر والرموز في `$...$`",
        "l": "init-1"
       }
      ],
@@ -1079,12 +1079,12 @@
      "rubric": [
       {
        "pts": 0.5,
-       "t": "`table` + `\\centering` + `\\caption` + `\\label` + `\\ref`",
+       "t": "المطلوب: `table`، `\\centering`، `\\caption`، `\\label`، `\\ref`",
        "l": "init-2"
       },
       {
        "pts": 0.5,
-       "t": "`{|c|c||c|c|}`",
+       "t": "المطلوب: `{|c|c||c|c|}`",
        "l": "init-2"
       },
       {
@@ -1094,17 +1094,17 @@
       },
       {
        "pts": 0.75,
-       "t": "`\\multirow{2}{*}{MQTT}` و`\\multirow{2}{*}{IPv6}` + `multirow`",
+       "t": "المطلوب: `\\multirow{2}{*}{MQTT}` و`\\multirow{2}{*}{IPv6}`، `multirow`",
        "l": "init-2"
       },
       {
        "pts": 0.5,
-       "t": "`\\cline{2-2}\\cline{4-4}`",
+       "t": "المطلوب: `\\cline{2-2}\\cline{4-4}`",
        "l": "init-2"
       },
       {
        "pts": 0.25,
-       "t": "`\\multicolumn{2}{c|}{IPv4 / IPv6}`",
+       "t": "المطلوب: `\\multicolumn{2}{c|}{IPv4 / IPv6}`",
        "l": "init-2"
       }
      ],
@@ -1229,17 +1229,17 @@
      "rubric": [
       {
        "pts": 1.5,
-       "t": "الديباجة: `report` + `amsmath`، `graphicx`، `multirow`، `float`، `cite`، `hyperref`",
+       "t": "الديباجة: `report`، `amsmath`، `graphicx`، `multirow`، `float`، `cite`، `hyperref`",
        "l": "init-1"
       },
       {
        "pts": 1,
-       "t": "`\\title` + `\\author` + `\\date{\\today}` + `\\maketitle` + `\\tableofcontents`",
+       "t": "المطلوب: `\\title`، `\\author`، `\\date{\\today}`، `\\maketitle`، `\\tableofcontents`",
        "l": "init-1"
       },
       {
        "pts": 1,
-       "t": "`fncychap` [Conny] + 3 فصول",
+       "t": "المطلوب: `fncychap` بنمط Conny + 3 فصول",
        "l": "init-1"
       },
       {
@@ -1249,32 +1249,32 @@
       },
       {
        "pts": 2,
-       "t": "مدخلا .bib: `@article` + مفتاح + author بـ `and` + title + journal + volume + number + pages `--` + year",
+       "t": "مدخلا .bib: `@article`، مفتاح + author بـ `and`، title + journal + volume + number + pages `--`، year",
        "l": "init-3"
       },
       {
        "pts": 1,
-       "t": "`\\cite{k1,k2}` + `\\bibliographystyle{IEEEtran}` + `\\bibliography{references}`",
+       "t": "المطلوب: `\\cite{k1,k2}`، `\\bibliographystyle{IEEEtran}`، `\\bibliography{references}`",
        "l": "init-3"
       },
       {
        "pts": 2,
-       "t": "`align`: 3 معادلات مرقّمة (2.1–2.3) بـ `&=` و`\\frac` و`\\label`",
+       "t": "المطلوب: `align`: 3 معادلات مرقّمة (2.1–2.3) بـ `&=` و`\\frac` و`\\label`",
        "l": "init-2"
       },
       {
        "pts": 0.5,
-       "t": "`itemize` + `\\eqref`",
+       "t": "المطلوب: `itemize`، `\\eqref`",
        "l": "init-2"
       },
       {
        "pts": 2.5,
-       "t": "الجدول: caption فوق + `\\label` + `\\multirow{2}` في العنوان + `\\multicolumn{2}{c|}{Dataset}` + `\\cline{3-4}` + `\\multirow` لـ Classical ML + `\\cline{2-4}`",
+       "t": "الجدول: caption فوق، `\\label`، `\\multirow{2}` في العنوان، `\\multicolumn{2}{c|}{Dataset}`، `\\cline{3-4}`، `\\multirow` لـ Classical ML، `\\cline{2-4}`",
        "l": "init-2"
       },
       {
        "pts": 1,
-       "t": "الصورة: `\\includegraphics[width=...]{ids.png}` + caption + label + `\\ref`",
+       "t": "الصورة: `\\includegraphics[width=...]{ids.png}`، caption + label، `\\ref`",
        "l": "init-2"
       },
       {
