@@ -467,3 +467,4 @@ dialog.sheet::backdrop { background: rgb(8 12 24 / .5); }
 .sheet-t .prose p { margin: 2px 0 0; }
 @media print { .sheet-terms { gap: 4pt; } .sheet-t { padding: 3pt 6pt; font-size: 9.5pt; } }
 .sub-ltr[dir="rtl"] { direction: rtl; }
+code.nw { white-space: nowrap; }

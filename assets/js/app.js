@@ -954,8 +954,13 @@ function chanceBadge(l, long = false) {
 }
 
 // مصطلح من الدرس (core): يُستعمل في صفحة الدرس وفي جلسة «ابدأ الآن» حتى يظهر نفس الدرس من المكانين
-const coreBody = (x) => `${x.def || x.pts ? `<div class="lc-d">${x.def ? `<p>${mdi(x.def)}</p>` : ''}${x.pts ? `<ul>${x.pts.map((p) => `<li>${mdi(p)}</li>`).join('')}</ul>` : ''}</div>` : ''}
-      ${x.md ? `<div class="lc-d"><div class="prose">${md(x.md)}</div></div>` : ''}
+// القانون قبل الأمثلة: صيغة (مخطط formula أو $$ في md) تأتي بعد التعريف مباشرة، ثم النقاط والمثال
+const lawFirst = (x) => !!(x.md && x.md.includes('$$'));
+const coreBody = (x) => `${x.def ? `<div class="lc-d"><p>${mdi(x.def)}</p></div>` : ''}
+      ${x.v?.kind === 'formula' ? diagram(x.v) : ''}
+      ${lawFirst(x) ? `<div class="lc-d"><div class="prose">${md(x.md)}</div></div>` : ''}
+      ${x.pts ? `<div class="lc-d"><ul>${x.pts.map((p) => `<li>${mdi(p)}</li>`).join('')}</ul></div>` : ''}
+      ${x.md && !lawFirst(x) ? `<div class="lc-d"><div class="prose">${md(x.md)}</div></div>` : ''}
       ${x.ex ? `<div class="lc-exm"><b>مثال</b><div class="prose">${md(x.ex)}</div></div>` : ''}
       ${x.guard ? `<div class="lc-guard"><b>${esc(x.guard.t || 'الدفاع')}</b><ul>${x.guard.items.map((g) => `<li>${mdi(g)}</li>`).join('')}</ul></div>` : ''}
 `;
@@ -966,7 +971,7 @@ const coreArticle = (x, LN, n) => `<article class="lc-t${x.atk ? ' atk' : ''}${x
           ${x.en ? `<div class="lc-en" lang="en">${esc(x.en)}</div>` : ''}${x.past ? `<div class="lc-past">${esc(x.past)}</div>` : ''}</div>
           ${coreBody(x)}
         </div>
-        ${x.v ? diagram(x.v) : ''}
+        ${x.v && x.v.kind !== 'formula' ? diagram(x.v) : ''}
         ${coreKeep(x)}
         ${x.recall ? `<div class="lc-recall"><span class="k">توقّف وتذكّر</span><div class="q">${mdi(x.recall.q)}</div><button type="button" data-reveal>أظهر الجواب</button><div class="a prose small" hidden>${md(x.recall.a)}</div></div>` : ''}
       </article>`;

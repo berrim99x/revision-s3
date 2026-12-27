@@ -307,7 +307,8 @@
 .lc-li .num { color: var(--bad); font-weight: 700; direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
 .lc-li summary b { display: block; direction: ltr; text-align: right; line-height: 1.5; unicode-bidi: isolate; }
 .lc-li summary .ar2 { color: var(--ink-2); font-size: 15px; }
-.lc-li summary .st { color: var(--bad); font-size: 13px; font-weight: 600; }
+.lc-li summary .st { color: var(--bad); font-size: 13px; font-weight: 600; margin-inline-start: 8px; }
+.lc-li summary .lc-mem { margin-inline-start: 6px; }
 .lc-li summary:hover b { color: var(--primary); }
 .lc-li > div { padding: 0 0 var(--s5); display: grid; gap: var(--s3); }
 .lc-li[open] > summary b { color: var(--primary); }

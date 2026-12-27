@@ -50,16 +50,18 @@ export const mdi = (src) => md(src, { inline: true });
 
 // يلف كل مقطع لاتيني داخل نص عربي في <bdi> حتى لا تنقلب الجملة
 // يشمل الحروف اليونانية (σ، λ…) لأنها تُكتب مع الصيغ اللاتينية
-const LATIN_RUN = /\\?[(\[]?[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF0-9][A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF0-9 .,:;_\-\/+&'’()\[\]%#=<>*^|~@!?→←–—°±×÷≤≥≈\\{}−∥⋅√∑∞∈≠′″⌊⌋]*[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF0-9)\]%}]|[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF]/g;
-const HAS_LATIN_LETTER = /[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF]/;
-const STRONG_L0 = /[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF0-9]/;
+const LATIN_RUN = /\\?[(\[]?(?:[+\-−±](?=[0-9]))?[A-Za-zÀ-ÖØ-öø-ɏ\u0370-\u03FF0-9][A-Za-zÀ-ÖØ-öø-ɏ\u0370-\u03FF\u0300-\u036F\u1D00-\u1DBF\u2070-\u209F0-9 .,:;_\-\/+&'’()\[\]%#$=<>*^|~@!?→←–—°±×÷≤≥≈\\{}−∥⋅√∑∞∈≠′″⌊⌋]*[A-Za-zÀ-ÖØ-öø-ɏ\u0370-\u03FF\u0300-\u036F\u1D00-\u1DBF\u2070-\u209F0-9)\]%}]|[A-Za-zÀ-ÖØ-öø-ɏ\u0370-\u03FF]|[+\-−±][0-9]/g;
+const HAS_LATIN_LETTER = /[A-Za-zÀ-ÖØ-öø-ɏ\u0370-\u03FF\u1D00-\u1DBF\u2070-\u209F]/;
+const STRONG_L0 = /[A-Za-zÀ-ÖØ-öø-ɏ\u0370-\u03FF0-9]/;
 const SKIP = 'CODE,PRE,BDI,SCRIPT,STYLE,TEXTAREA,INPUT,SELECT,OPTION,svg,math';
 
 export function isolateLatin(root) {
   if (!root) return;
+  // شيفرة قصيرة لا تنقسم على سطرين (وإلا ظهر نصفاها في ترتيب مقلوب داخل السطر العربي)
+  for (const c of root.querySelectorAll('code')) if (!c.closest('pre') && c.textContent.length <= 24) c.classList.add('nw');
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
-      if (!HAS_LATIN_LETTER.test(node.nodeValue) && !/[0-9][:\/.,]{2}|[:\/.,]{2}[0-9]|\[\d+(?:,\s*\d+)+\]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+      if (!HAS_LATIN_LETTER.test(node.nodeValue) && !/[0-9][:\/.,]{2}|[:\/.,]{2}[0-9]|\[\d+(?:,\s*\d+)+\]|(?:^|[\s(])[+\-−±]\d/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
       const p = node.parentElement;
       if (!p || p.closest(SKIP) || p.closest('[dir="ltr"], .katex, .ltr, .exam-line, .term, .sub-ltr, .no-bidi')) return NodeFilter.FILTER_REJECT;
       // إذا كان النص كله لاتينياً بلا عربي، لا حاجة للعزل داخل عنصره
@@ -82,7 +84,7 @@ export function isolateLatin(root) {
       while (/[)\]]$/.test(run) && bal(run) < 0) run = run.slice(0, -1);
       // أرقام فقط تُترك كما هي، إلا عنوان IPv6 مثل 2001:11::/64: «::» أو فاصلان متتاليان يقلبان ترتيبه في سياق عربي
       // واستشهاد مثل [1, 2] يبقى كما يظهر في PDF، وإلا صار [2 ,1]
-      if (!HAS_LATIN_LETTER.test(run) && !/[:\/.,][:\/.,]/.test(run) && !/^\[\d+(?:,\s*\d+)+\]$/.test(run)) continue;
+      if (!HAS_LATIN_LETTER.test(run) && !/[:\/.,][:\/.,]/.test(run) && !/^\[\d+(?:,\s*\d+)+\]$/.test(run) && !/^[+\-−±]\d/.test(run)) continue;
       changed = true;
       if (start > last) frag.appendChild(document.createTextNode(text.slice(last, start)));
       // «Label: value» داخل سطر عربي: العنوان والنقطتان والقيمة ثلاث قطع، وإلا ظهرت القيمة قبل العنوان
@@ -106,13 +108,14 @@ export function isolateLatin(root) {
 // ينقلب ترتيب قطعها («le **mode noyau** est» تظهر «est mode noyau le»). نجمع القطع المتتالية
 // التي لا يفصلها إلا فراغ أو ترقيم لاتيني في عزل واحد LTR. الأسهم ← → تبقى فاصلاً: سلاسلها مقصودة من اليمين.
 const AR_LETTER = /[\u0600-\u06FF]/;
-const STRONG_L = /[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF0-9]/;
+const STRONG_L = /[A-Za-zÀ-ÖØ-öø-ɏ\u0370-\u03FF0-9]/;
 const SEP_OK = /^[\s,.:;\/\-+=&'"()\[\]%×÷*|^_]*$/;
 const INLINE = new Set(['BDI', 'CODE', 'STRONG', 'EM', 'B', 'I', 'A', 'SPAN', 'SUB', 'SUP', 'KBD', 'MARK', 'SMALL', 'U', 'S', 'DEL', 'INS']);
 // «7)» و«(a)» ترقيم وليس قوساً مفتوحاً
 const balanced = (t0) => { const t = t0.replace(/^\s*[0-9a-zA-Z]{1,2}\)/, ''); return balanced0(t); };
 const balanced0 = (t) => (t.match(/\(/g) || []).length === (t.match(/\)/g) || []).length && (t.match(/\[/g) || []).length === (t.match(/\]/g) || []).length;
 
+const SOLO = '.num,.badge,.lc-mem,.sheet-past,.pill';
 function groupLatin(root) {
   const blocks = [root, ...root.querySelectorAll('*')].filter((el) => {
     if (el.closest(SKIP) || el.closest('.katex, bdi, [dir="ltr"], .ltr, .no-bidi, .exam-line, .term, .sub-ltr')) return false;
@@ -129,8 +132,21 @@ function groupLatin(root) {
     let host = blk;
     while (host.parentElement && getComputedStyle(host).display.startsWith('inline')) host = host.parentElement;
     const inlineInAr = host !== blk && AR_LETTER.test(host.textContent);
-    if (!inlineInAr && !AR_LETTER.test(all) && !/[←→⇐⇒↔⟶⟵]/.test(all) && /[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF]/.test(all) && balanced(all)
+    if (!inlineInAr && !AR_LETTER.test(all) && !/[←→⇐⇒↔⟶⟵]/.test(all) && /[A-Za-zÀ-ÖØ-öø-ɏ\u0370-\u03FF]/.test(all) && balanced(all)
       && kids.every((c) => c.nodeType === 3 || (c.nodeType === 1 && INLINE.has(c.tagName) && getComputedStyle(c).display.startsWith('inline')))) {
+      // رقم المصطلح في أول العنوان يبقى خارج العزل، في أقصى اليمين
+      const lead = [];
+      while (kids.length && (kids[0].nodeType === 3 ? !kids[0].nodeValue.trim() : kids[0].matches(SOLO))) lead.push(kids.shift());
+      // وشارة الدرس في آخر السطر (LaTeX 2/3) تبقى خارجه أيضاً
+      while (kids.length && (kids[kids.length - 1].nodeType === 3 ? !kids[kids.length - 1].nodeValue.trim() : kids[kids.length - 1].matches(SOLO))) kids.pop();
+      if (!kids.length) continue;
+      // نقطة آخر السطر تبقى خارج العزل، فتظهر في آخر السطر العربي لا بجانب رقم القائمة
+      const last = kids[kids.length - 1];
+      if (last.nodeType === 3 && /^\s*[.،,;؛]\s*$/.test(last.nodeValue)) kids.pop();
+      else if (last.nodeType === 3 && /[^\s.،,;؛]\s*[.،,;؛]\s*$/.test(last.nodeValue)) {
+        const m = last.nodeValue.match(/[.،,;؛]\s*$/);
+        last.splitText(m.index);
+      }
       const b = document.createElement('bdi');
       b.setAttribute('dir', 'ltr');
       b.className = 'lgrp';
@@ -145,7 +161,7 @@ function groupLatin(root) {
       while (run.length && !STRONG_L.test(run[run.length - 1].textContent)) run.pop();
       const members = run.filter((x) => STRONG_L.test(x.textContent));
       const txt = run.map((x) => x.textContent).join('');
-      if (members.length >= 2 && /[A-Za-zÀ-ÖØ-öø-ÿ\u0370-\u03FF]/.test(txt) && balanced(txt)) {
+      if (members.length >= 2 && /[A-Za-zÀ-ÖØ-öø-ɏ\u0370-\u03FF]/.test(txt) && balanced(txt)) {
         const b = document.createElement('bdi');
         b.setAttribute('dir', 'ltr');
         b.className = 'lgrp';
@@ -164,6 +180,8 @@ function groupLatin(root) {
         continue;
       }
       if (/:\s*$/.test(t)) { flush(); continue; }
+      // رقم مصطلح أو شارة (4.1، احفظ…) جزء من العنوان العربي: لا يدخل مع الكلمة اللاتينية بعده، وإلا ظهر يسارها
+      if (c.nodeType === 1 && c.matches(SOLO)) { flush(); continue; }
       run.push(c);
     }
     flush();
