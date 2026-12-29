@@ -356,6 +356,10 @@ mark.mm { background: linear-gradient(transparent 55%, color-mix(in srgb, var(--
 .lc-exm .prose .table-wrap { margin-block: 6px; }
 /* جداول الحساب خطوة بخطوة: عمود الخطوة لا يضيق حتى ينكسر سطر لكل كلمة، وعمود الحساب يبدأ بنفس الموضع */
 .lc-exm table:not(:has(tr > :nth-child(3))) :is(td, th):first-child { width: 34%; min-width: 6.5em; font-weight: 600; color: var(--ink-2); }
+/* جداول المعطيات (3 إلى 5 أعمدة قصيرة) تدخل في عرض الهاتف بلا تمرير */
+.lc-exm table:has(tr > :nth-child(3)) { min-width: 0; }
+.lc-exm table:has(tr > :nth-child(3)) :is(td, th) { padding: 6px 8px; white-space: normal; }
+.lc-exm table:has(tr > :nth-child(3)) td:first-child { min-width: 0; font-weight: 600; color: var(--ink-2); }
 .lc-exm table:not(:has(tr > :nth-child(3))) td:last-child .katex { font-size: 1.02em; }
 .lc-keep { border: 1.5px solid var(--memo); border-inline-start-width: 5px; padding: var(--s3) var(--s4); display: grid; gap: 6px; background: var(--memo-bg); }
 .lc-keep > b { color: var(--memo); font-size: 15px; }
