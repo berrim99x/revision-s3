@@ -187,3 +187,21 @@ function groupLatin(root) {
     flush();
   }
 }
+
+// معادلة أعرض من مكانها: نصغّر خطها حتى تدخل كاملة (حتى 55%)، فلا يظهر شريط تمرير تحتها
+export function fitMath(root = document) {
+  for (const el of root.querySelectorAll('.math-block, .dg-formula .tex')) {
+    if (!el.clientWidth) continue;
+    el.style.fontSize = '';
+    const k = el.clientWidth / el.scrollWidth;
+    if (k < 1) el.style.fontSize = Math.max(0.55, Math.floor(k * 100) / 100 - 0.01) + 'em';
+  }
+}
+if (typeof window !== 'undefined') {
+  let t;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => fitMath(), 150); });
+  document.addEventListener('toggle', (e) => fitMath(e.target), true);
+  document.fonts?.ready.then(() => fitMath());
+  // تبويب أو زر يُظهر جزءاً كان مخفياً
+  document.addEventListener('click', () => requestAnimationFrame(() => fitMath()), true);
+}

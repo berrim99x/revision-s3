@@ -3,7 +3,7 @@
 import * as store from './store.js';
 import { buildPlan, examDate, quizLevel, countsFn } from './planner.js';
 import { recordAnswer, dueMistakes, readiness, LEVELS, mistakesCount, lessonMastery, levelFromScore, setCounts } from './srs.js';
-import { md, mdi, isolateLatin } from './render.js';
+import { md, mdi, isolateLatin, fitMath } from './render.js';
 // اتجاه النص من محتواه، لا من أول حرف (dir="auto" يقلب سؤالاً عربياً يبدأ بمصطلح لاتيني)
 // الشيفرة والمعادلات لا تُحسب
 // بطاقة فيها أي كلمة عربية تُكتب من اليمين: جملتها عربية حتى لو غلبت المصطلحات اللاتينية
@@ -189,6 +189,7 @@ async function router() {
 
 function afterRender(view, { focus = true } = {}) {
   isolateLatin(view);
+  requestAnimationFrame(() => fitMath(view));
   wirePlay(view);
   const h1 = $('h1', view);
   if (h1) {
